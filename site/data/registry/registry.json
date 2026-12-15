@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "a4f3a76d51bb51b0d4cff64b8b014fe0545f4490ea3a67448018db3ffd7c0d98",
+    "fingerprint": "140a7bcdf64de24390e85e5ad763c7b750fa616cf553b806a74aa732ea108b78",
     "summary": {
-      "total": 4416,
+      "total": 4418,
       "builtin": 249,
-      "declarative": 4167,
+      "declarative": 4169,
       "by_kind": {
         "command": 53,
         "query": 196,
-        "resource": 4167
+        "resource": 4169
       },
       "by_stability": {
         "behaviorally_verified": 157,
         "experimental": 82,
-        "implemented": 4177
+        "implemented": 4179
       },
       "mcp_tools": 226,
-      "mcp_resources": 4225,
+      "mcp_resources": 4227,
       "http_routes": 231,
       "cli_commands": 139,
       "modules": 98,
@@ -106471,7 +106471,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -107109,7 +107109,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 741,
+        "capabilities": 742,
         "capability_ids": []
       },
       {
@@ -107217,7 +107217,7 @@
     ]
   },
   "index": {
-    "fingerprint": "58d5eb4274504fb92c2f2b82b888062d7e8ca81aa729c74051e2255562d541b0",
+    "fingerprint": "87aea7aacd5bc744e66f84b596f0857c066c87a59925a7b9d262b3cf829f81ea",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -107257,7 +107257,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -107271,7 +107271,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 741,
+      "test": 742,
       "use-case": 50,
       "workspace": 1
     },
@@ -114299,7 +114299,7 @@
         "description": "The cluster machines that derive a branch for a session, and the limits each must meet.",
         "path": ".ai/repo/offload/derive.yaml",
         "source_class": "derive-offload",
-        "bytes": 2269
+        "bytes": 3316
       },
       {
         "uri": "majordomus://distribution-model/share/distribution.yaml",
@@ -114684,7 +114684,7 @@
         "title": "The build cache, as a person sees it",
         "path": "docs/BUILD_CACHE.md",
         "source_class": "document",
-        "bytes": 7677
+        "bytes": 8342
       },
       {
         "uri": "majordomus://document/docs/CAPABILITIES.md",
@@ -115062,7 +115062,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 124226
+        "bytes": 124699
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -115089,7 +115089,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 20486
+        "bytes": 21746
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -115143,7 +115143,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161238
+        "bytes": 161469
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -135552,6 +135552,17 @@
         "bytes": 1856
       },
       {
+        "uri": "majordomus://issue/I5208",
+        "kind": "issue",
+        "identity": "I5208",
+        "title": "An offload host is chosen only under its load ceiling: the probe reads each host's load per core and skips one above the declared ceiling, naming the measured load",
+        "description": "The derive-offload declaration carries `max_load_per_core` (a default for every host, which a host may override; 0 asks nothing). The host observation script also reports the one-minute load average and the online core count, as `loadavg <value>` and `cores <n>` lines. offload probe and offload derive judge them after the disk. A host over its ceiling is `over_load`. A host that cannot report while a ceiling is asked is `unknown_load`. Each carries its reason, with the measured load and the ceiling, and neither is chosen. A waiter already in a host's queue checks the ceiling again before it takes the lock, and moves to another eligible host rather than wait behind work it does not own.",
+        "path": ".ai/repo/project/issues/I5208.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4328
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -151080,6 +151091,14 @@
         "bytes": 9891
       },
       {
+        "uri": "majordomus://test/test/cases/5343_proton_is_an_offload_host.sh",
+        "kind": "test",
+        "identity": "test/cases/5343_proton_is_an_offload_host.sh",
+        "path": "test/cases/5343_proton_is_an_offload_host.sh",
+        "source_class": "case",
+        "bytes": 3112
+      },
+      {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
         "kind": "test",
         "identity": "test/cases/534_the_overview_answers_four_questions.sh",
@@ -153365,7 +153384,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",
@@ -153527,7 +153546,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 741
+      "objects": 742
     },
     {
       "name": "use-case",

@@ -93578,6 +93578,58 @@
         }
       },
       {
+        "id": "majordomus://issue/I5208",
+        "kind": "issue",
+        "label": "I5208",
+        "summary": "An offload host is chosen only under its load ceiling: the probe reads each host's load per core and skips one above the declared ceiling, naming the measured load",
+        "route": "/cockpit/objects/issue/i5208",
+        "source": ".ai/repo/project/issues/I5208.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture host whose stand-in reports `loadavg 12` and `cores 4`, under a ceiling of 2 per core, is `over_load` and not chosen, and the probe names 3.0 per core against 2",
+            "A host that reports no load while a ceiling is asked is `unknown_load` and not chosen; with max_load_per_core 0 the same host is eligible",
+            "Two eligible hosts with empty queues, the first over its ceiling: the derive goes to the second",
+            "A waiter whose host rises over its ceiling before its turn moves to another eligible host and withdraws its ticket",
+            "Negative control: with the ceiling removed from the declaration, the over-loaded first host is chosen again"
+          ],
+          "created_at": "2026-12-14",
+          "depends_on": [],
+          "evidence_required": [
+            "an_offload_host_is_chosen_under_its_load_ceiling"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "Judging a host by its available memory: I4829",
+            "Serialising every Rust job on a host through slot claims: I4864",
+            "Moving v6, meilisearch or the CI runners off proton: the owner's services, not this repository's"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5208.yaml",
+            ".ai/repo/offload/derive.yaml",
+            "share/schemas/majordomus/derive-offload/derive-offload.v1.schema.json",
+            "share/allow/derive-offload.txt",
+            "apps/majordomus-cli/src/offload/declaration.rs",
+            "apps/majordomus-cli/src/offload/queue.rs",
+            "apps/majordomus-cli/src/offload/host.rs",
+            "apps/majordomus-cli/src/commands/offload.rs",
+            "apps/majordomus-cli/tests/offload.rs",
+            "docs/OFFLOAD.md",
+            "test/cases/5343_proton_is_an_offload_host.sh"
+          ],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine"
+          ],
+          "slug": "an-offload-host-is-chosen-under-its-load-ceiling",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123504,6 +123556,13 @@
         "label": "test/cases/533_source_links_name_the_built_commit.sh",
         "route": "/cockpit/objects/test/test-cases-533-source-links-name-the-built-commit-sh",
         "source": "test/cases/533_source_links_name_the_built_commit.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5343_proton_is_an_offload_host.sh",
+        "kind": "test",
+        "label": "test/cases/5343_proton_is_an_offload_host.sh",
+        "route": "/cockpit/objects/test/test-cases-5343-proton-is-an-offload-host-sh",
+        "source": "test/cases/5343_proton_is_an_offload_host.sh"
       },
       {
         "id": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
@@ -169238,6 +169297,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5208",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5208",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177758,6 +177827,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5343_proton_is_an_offload_host.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182854,8 +182928,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4905,
-      "edges": 11092,
+      "nodes": 4907,
+      "edges": 11095,
       "acyclic": false,
       "truncated": false
     }
