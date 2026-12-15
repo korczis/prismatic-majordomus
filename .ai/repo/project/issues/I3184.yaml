@@ -35,4 +35,16 @@ validation:
 evidence_required:
   - "case_a_host_lists_its_runtimes"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-11-30T19:05:30Z
+started_at: 2026-11-30T19:03:45Z
+started_event: sha256:1e170aa98091437774e2783577ee97f5c698cecbf40fddee24e7180b1684e337
+completed_at: 2026-11-30T19:05:30Z
+completed_event: sha256:589a89c82d1cf38bd61078b2d46246dabb92e493482a66e488f83d833df2e69c
+evidence:
+  - covers: "case_a_host_lists_its_runtimes"
+    type: ci
+    command: "bash test/run.sh 4665_a_host_lists_its_runtimes; cargo test --test host_runtimes; cargo test --doc lease::host"
+    result: "delivered by #3203 (535d36e4bae, 47112a3f828) through train 20261128a and 0c8d53a23b6, released in v1.4.0, unchanged at ce920ad21fc. Master validate run https://github.com/korczis/prismatic-majordomus/actions/runs/46185464062 at 54fcf798031: suite-shard (2) job 141105213476 ok 4665_a_host_lists_its_runtimes (two servers of two repositories listed from a directory in no repository; the one that never wrote to the index found by the process table; the index deleted, both still listed; the first server killed, its entry listed stale, never live; the reader writes nothing); rust (3) job 141104385942 ok tests/host_runtimes.rs a_host_lists_its_runtimes_from_outside_every_repository; rust (1) job 141104385882 ok the lease::host doctests (index_path, read_index, remember, parse_process_table, executable_version) and capability::builtin::server::host_runtimes. README.md:556-560 keeps 'not a daemon' and says the inventory needs no process of its own. The intent criterion nothing-in-the-mesh-waits-on-something-dead#host-lists-its-runtimes now records evidence: test with ref test/cases/4665_a_host_lists_its_runtimes.sh, in the change that records this issue done"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46185464062"
+    commit: ce920ad21fc3dcf86610fa14458fd53721edbeb0
+    recorded_at: 2026-11-30T19:04:51Z

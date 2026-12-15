@@ -388,7 +388,7 @@ mj_skills_shadow_doctrine() {
   local bin share out rc=0 path message remedy n=0
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   { [ -x "$bin" ] && command -v jq >/dev/null 2>&1; } || {
     mj_doctrine_skip skill "reachable" "the executable or jq is not here, so whether a personal command hides a projected skill is not judged (unknown, never a pass)" "majordomus run editors.status"
     return 0
@@ -422,7 +422,7 @@ mj_skills_proof_doctrine() {
   local bin share out rc=0 n=0 fails=0 level code subject message reproduce fleet=""
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   if [ ! -x "$bin" ]; then
     mj_doctrine_skip skill "proof" "the executable that derives skill proof is not built, so no skill's proof is judged here (unknown, never a pass)" "bin/majordomus-cli skills verify"
     return 0
@@ -442,10 +442,12 @@ mj_skills_proof_doctrine() {
   fi
   while IFS=$'\037' read -r level code subject message reproduce; do
     [ -n "$code" ] || continue
-    # no test here names a stamped fleet skill and nothing here need invoke it: the pack
-    # proves both (fleet provenance, above). A contract finding is never the pack's to waive.
+    # no test here names a stamped fleet skill, nothing here need invoke it and no gate here
+    # need verify it: the pack proves all three (fleet provenance, above), and a local
+    # `skills verify` gate would fail on it by design, since the executable's verdict stays
+    # untested. A contract finding is never the pack's to waive.
     case "$code" in
-      untested|unused|unevidenced)
+      untested|unused|unevidenced|unenforced)
         if mj_skills_fleet_proved "$subject"; then
           case " $fleet " in *" $subject "*) ;; *) fleet="$fleet $subject" ;; esac
           continue

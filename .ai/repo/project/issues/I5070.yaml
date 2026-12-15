@@ -1,0 +1,49 @@
+id: I5070
+milestone: the-server-runs-on-an-async-stack
+title: "axum is the default stack, released, running on every hub and the hosted server, and proven by observing the served deployments and an image smoke that speaks MCP and WebSocket"
+slug: axum-is-the-default
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Once I5069's committed result regresses no route's p95, make axum-server a default feature and move tiny_http behind the non-default feature tiny-http for one release as the way back (the default build still carries one stack). Release it; let every enrolled node's hub take it through consented self-update (ADR 0235); redeploy the hosted server. Prove production by observation, not by the Pages snapshot (which renders in process through no HTTP stack): served.observe reads the commit and http_stack from each deployment and hub, and the image smoke is extended from /api/v1/ready and /api/v1/live to an MCP initialize on /mcp and a WebSocket subscribe on /events against the built image. I2488 is closed with a pointer to I5069 and this issue."
+why: "The owner's order of 2026-12-03: work is done only when it is on master, deployed and verified. ADR 0247 decision 5. Critique finding production-proofs-do-not-prove: the snapshot is rendered by ui.handle in process (commands/web.rs:96-122) and the image smoke fetches only two probes (.github/actions/image-smoke/action.yml:44-49)."
+current_state: "tiny_http is the default; axum is compiled with --features axum-server (I5059-I5073)."
+desired_state: "The default build serves axum; a build with --features tiny-http still serves tiny_http for one release; every online node's hub and the hosted server report http_stack axum at the released commit; the extended image smoke and the production checks pass."
+scope:
+  - "apps/majordomus-cli/Cargo.toml"
+  - "apps/majordomus-cli/src/commands/serve.rs"
+  - "apps/majordomus-cli/src/shared.rs"
+  - "apps/majordomus-cli/src/capability/builtin/served.rs"
+  - ".github/actions/image-smoke/action.yml"
+  - ".github/workflows/docker-image.yml"
+  - ".github/workflows/validate.yml"
+  - ".ai/repo/project/issues/I2488.yaml"
+  - "docs/SURFACES.md"
+  - "docs/DISTRIBUTION.md"
+  - ".ai/repo/project/issues/I5070.yaml"
+non_scope:
+  - "Removing tiny_http: I5072"
+acceptance_criteria:
+  - "Without a feature flag, majordomus serve runs axum and the whole suite passes; with --features tiny-http the HTTP tests pass on tiny_http"
+  - "The image smoke completes an MCP initialize on /mcp and a WebSocket subscribe on /events against the image built from the PR"
+  - "served.observe reports, for the hosted deployment and for each online node's hub, the released commit and http_stack axum"
+  - "majordomus mesh peers lists every online node on the released version"
+  - "I2488 carries its completion with evidence pointing at I5069's committed result"
+validation:
+  - "bash test/run.sh"
+  - "majordomus served"
+  - "majordomus mesh peers"
+evidence_required:
+  - "axum_served_in_production"
+depends_on:
+  - I5061
+  - I5062
+  - I5064
+  - I5066
+  - I5068
+  - I5069
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#production-serves-axum-and-tiny-http-is-gone"
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#the-move-is-measured"
+created_at: 2026-12-05
+updated_at: 2026-12-05

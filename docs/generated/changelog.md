@@ -1,11 +1,324 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the layer's release records, the decisions dated in each release's window, and the commits in its range; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.2.0 -->
+     Generator: majordomus-cli 1.5.0 -->
 # Changelog
 
 Every entry below is derived: a section per release the layer records, its decisions the ADRs dated inside that release's window, its changes the conventional commits in its range, its artifacts the record's own evidence. Nothing here is written by hand, and `majordomus generate changelog --check` fails when it stops matching the tree.
 
-Current version: **1.2.0**
+Current version: **1.5.0**
+
+## v1.5.0 — 2026-12-04
+
+### Decisions
+
+- **ADR-0235** A node follows the release only by consent, and hands its server over in order _(proposed)_
+- **ADR-0234** An enrolled machine is a mesh node out of the box — its servers bind every interface, the tailnet asks the checkout port, and a mesh read never waits on a build _(proposed)_
+
+### Added
+
+- **mesh**: the hosted hub is this repository's default rendezvous (I3827) (`4c5d8fb41`)
+- **site**: a journal article on why landed is not released (`3c2a3cb65`)
+- **site**: a journal article on how a landing is judged where it lands (`4a18f5f9e`)
+- **site**: every published page carries a validated share contract (I4869) (`45ee6b74c`)
+- **docs**: every hand-written link resolves; the site projection refuses one it would unlink (`d7172db99`)
+- **ci**: under allocation landing the version workflow proposes nothing and refuses an owed version (`afe2de070`)
+- **install**: a stopped installation leaves a usable one (I3178) (`573cb0283`)
+- **release**: the follower requires provenance and the mesh shows the rollout (I4728, I2721, I2723) (`adef6b032`)
+- **mesh**: the hub installs a release through self update and shares its lock (I4816) (`7e72303b1`)
+- **mesh**: the hub runs as a service of its host and follows the release by itself (I4816) (`5d87fdbfd`)
+- **release**: self update, a consented follower and versions on the mesh (I2720, I2721, I2723) (`30cd8576f`)
+- **mesh**: an enrolled machine is a mesh node out of the box (ADR 0234, I2411) (`653b1b9c4`)
+- **site**: link the film from the homepage hero and the README (`695a11e8c`)
+- **finish**: a push names a tree its branch's last finished task did not verify (I4610) (`51421089a`)
+- **finish**: a verification keeps its output and names the log (I3123) (`01ddf8b0a`)
+- **scope**: a task's scope is widened in place (`acdb21fbd`)
+
+### Fixed
+
+- **quality**: the baseline drops the example debt I4927 paid (I4927) (`094546752`)
+- **mesh**: a public hub signs nothing a stranger wrote (I4927) (`c56d0819a`)
+- **release**: the follower's rounds are a function of their own (I2721) (`64c1523ba`)
+- **site**: /plan/dag/ lists milestone edges, the issue pairs move to the waiting milestone (`44a0aae60`)
+- **board**: one-frame-one-kit-one-library-per-job has a lane in share/board.yaml (`0a17c2bbf`)
+- **plan**: I4848, I4812 and I4813 claim the files they write (`2c493a150`)
+- **test**: case 4778's bare remote names the branch the case pushes (`a4c231288`)
+- **plan**: I4849 I4850 I4852 I4853 I4854 I4856 I4859 I4865 I4534 claim the files they write (`2fc98d9d1`)
+- **plan**: eight new issues serve a criterion of their intent; derive top 20261129f (`54d49c17a`)
+- **plan**: the link scanners compile under mawk; derive top 20261129f (`54dfc235a`)
+- **ui**: the UI's bar carries the site map count #3263 and #3266 raised (`6f0e2cc6a`)
+- **ci**: plan-record-cases runs case 4778, which reads the plan (`45a6e1f27`)
+- **plan**: I4893 and I4896 lead with no loopback address in their objective (`c05497a30`)
+- **board**: the-ui-implements-through-the-mesh has a lane in share/board.yaml (`8103d63cd`)
+- **site**: the Czech copy names the article's navigation entries in Czech (`7b4a1c551`)
+- **site**: the Czech copy names the article's navigation entries in Czech (`0d5840c51`)
+- **site**: the share gate closes the second review's gaps (I4879) (`ab5881347`)
+- **ci**: the coverage run measures the library and the tests, never the benches (I4866) (`388a77e86`)
+- **test**: case 2721 derives its tampered release, publishes it last, packs fewer fixtures (I2721) (`8adbb6c10`)
+- **site**: the seats article's Czech translation records its relinked source's digest (`8e41da437`)
+- **site**: the share gate refuses what a review of I4869 found (I4879) (`b7423aca3`)
+- **ci**: the coverage job's bound is 90 minutes on a train top (I4866) (`30b853da1`)
+- **site**: a duplicate that names another page canonical stays out of the sitemap (I4869) (`51214e13c`)
+- **site**: the share-check test names no home directory (I4869) (`4d13793bf`)
+- **install**: breaker frees own lock; coverage frees disk; 2721 at 600 s (I3178, I4866, I2721) (`e796fb927`)
+- **check**: the scope refusal names scope widen; I4260 is delivered by case 2114 (`de5e1a4cd`)
+- **plan**: the ADR 0134 records serve their intent criterion (`6655053ba`)
+- **install**: a stale lock breaker is taken over by its owner's pid, never by its age (I3178) (`ac614e3cf`)
+- **test**: the rust_bin stub declares mj_rust_mesh_read (#3108, I2411) (`3211bf507`)
+- **install**: the probe runs where executables can run, and the dry run says it decides (`dffb71b8a`)
+- **site**: case 535 loads the shared link library; the tracked list goes after the last projection (`14f865881`)
+- **test**: every fixture brings the workflows its cases declare they cover (#3089, I4524) (`b1bde5edd`)
+- **install**: the installer installs a Linux build the C library can load (`6b014b567`)
+- **test**: case 4783 skips, rather than passes, where it cannot run (#3213, I4816) (`2b6a0441a`)
+- **test**: the not-installed self.update case serves a release past any crate (#3110, I2720) (`f8ab82384`)
+- **ci**: english-only allows I4816's verbatim owner quotes (#3213, I4816) (`d2c4c55dd`)
+- **docs**: the mesh guide links its own section by the anchor zola gives it (#3108, I2411) (`44b3d87c4`)
+- **test**: case 4783 counts only commands that change the service manager (#3213, I4816) (`f144c1e61`)
+- **mesh**: an enrolled key is found with contains, as clippy asks (I2411) (`983df201f`)
+- **ci**: release-record-cases runs case 4520, which names the release record (I4520) (`7570fed5a`)
+- **mesh**: the hub service passes its gates and the release is 1.4.0 (I4816) (`061d17af5`)
+- **plan**: evidence records the trunk commit it is given (I4410) (`ebcb1e373`)
+- **ci**: telemetry does not run for a cancelled validate run (I4524) (`b77aeb575`)
+- **start**: the refusal over an active task names its opener and offers a worktree (I4652) (`62c0052ed`)
+- **site**: link the film from the README only; the site publishes no link it cannot decide (`c233ea6e1`)
+- **finish**: a verify command runs in the caller's environment (I4520) (`cfe0d8d18`)
+- **scope**: scope answers --help, and its use case belongs to a feature (`0a07674de`)
+- **install**: the installer installs a Linux build the C library can load (`63dab72e5`)
+
+### Documentation
+
+- **plan**: one kit on every surface — intent, milestone and slices S0-S12 (v2) (`2906cf50c`)
+- the manuals name the browser release probe and the pull requests' real states (`3961b5b12`)
+- **plan**: the UI starts any issue's, milestone's or intent's implementation through the mesh (`5aec3fd3f`)
+- **rules**: under landing allocation the release seat records the version a landing allocates (`02cdd4210`)
+- **mesh**: the jetson hub boots into the mesh at 1.4.0, and its build cache is firewalled again (`2c61c9607`)
+- **plan**: file I4848-I4860, the stranded work 30 handovers still owe (`c467252c7`)
+- **plan**: plan ADR 0134 slices C, D and E as I4838-I4844 (`ef64af9fe`)
+- **mesh**: the release origin in the hub help is code, not a bare URL rustdoc refuses (I4816) (`fcc7bcbab`)
+- **knowledge**: reason six open design questions of #3210 and #3212 before asking the owner (`2894a260e`)
+- **skills**: the integrator skill's version rises to 8 with its two new lessons (`2906f2425`)
+- **plan**: I4705 serves the claim-evidence intent's public-text criterion (`50c7d3173`)
+- **plan**: the --commit example is a shape, not a command nothing runs (I4410) (`a36c8bbae`)
+- **release**: an example for every public item of the follower (I2721) (`2d3f2b57b`)
+- **mesh**: the macOS firewall admits a server per executable; fix a private doc link (`f9464ec24`)
+- **plan**: six generic findings of an adopter's multi-session run (I4701-I4706) (`0c57f3d78`)
+- **adr**: the prompt-pack ADR's heading says 124, not 121 (`f13de31e0`)
+- **mesh**: a coordination claim points at the seat rule instead of copying its scopes (`b23caaccf`)
+- **knowledge**: evolve 2026-11-07, the coordinator's and seat 7b's lessons carried (`3054b8449`)
+- **claims**: what a record's attribution guarantees, and that it is supplied, not verified (I0704) (`de0ad0acc`)
+
+### Tests
+
+- **mesh**: every invisible character a stranger can send is dropped (I4927) (`2dc4c5292`)
+- **install**: the interrupted-update case stops the staging unpack, not the probe (I3178, I2106) (`7c7ed36a1`)
+- **release**: the follower's thread ends before its server writes its profile (I2721) (`9b112e3b6`)
+- **release**: run follower_view's enabled arm, a tick without an installation and the model's base (`9a2974d8c`)
+- **mesh**: enrolled_here has no impossible arm, and its identity refusals run (I4816) (`5aa5b56a3`)
+- **release**: run every daemon-side line 28c's differential left uncovered (I2720, I2721, I2723) (`84c957881`)
+- **mesh**: run the hub-service and mesh branches the 28c differential found uncovered (I4816) (`179d76894`)
+- **ci**: the version workflow's allocation read fails closed and runs the real release next (`58263d4ca`)
+- case 3049 names the claim it proves, record-attribution (I0704) (`3ef6f7397`)
+- **mesh**: every changed hub service line runs in a test; staging updates ask nothing (I4816) (`866acdfd4`)
+- **mesh**: case 4654 declares its tailnet off beside its multicast (case 3847) (`45c238f43`)
+- **install**: the libc case is 1017, not 1010 (`116a38b64`)
+
+### Housekeeping
+
+- **site**: derive top 20261128c observed at its last commit (`1a8a5e16e`)
+- **site**: derive top 20261128c observed at its last commit (`1954c7108`)
+- **site**: derive the delivery projection at the branch head (`069744f78`)
+- **site**: derive the delivery projection at the branch head (`2797e2870`)
+- **site**: derive the delivery projection at the branch head (`1e73df37c`)
+- **site**: derive the delivery projection at the branch head (`f77574c9d`)
+- **site**: derive the delivery projection at the branch head (`557d1ba44`)
+- **site**: derive top 20261128c observed at its last commit (`4ef636adc`)
+- **site**: derive the delivery projection at the branch head (`ac60b1ee4`)
+- **plan**: track the hosted hub's remaining limits (I4929 I4931 I4933 I4934 I4935 I4936) (`3801e6c0c`)
+- **site**: derive top 20261130h observed at its master merge 7a3a8a635f3 (`85ba75350`)
+- **site**: derive top 20261129f2 observed at its last commit (`a8b4fb666`)
+- **derive**: top 20261128c's delivery data observes its coverage commits (`10c124180`)
+- **plan**: file I4914 and give I4893, I4896 a criterion to serve (`f78d02aae`)
+- **plan**: record I4260 done, delivered by scope widen and case 2114 (`ba6e1e407`)
+- **plan**: record I3090, I3184, I4530, I4572 done and file I4892-I4896 (`1e7138af8`)
+- **derive**: top 20261128c's delivery data observes its final commit (`845ff1ac1`)
+- **derive**: the merged tree's derived data follows its merge commit (I4869) (`cd8f53247`)
+- **derive**: top 20261128c's delivery data observes its last commit again (`3fe37fe1c`)
+- **plan**: a repeated devtask.implement request never starts a second run, also concurrently (`1e6e627d5`)
+- **derive**: top 20261128c's delivery data observes its last commit (`30ffc4ded`)
+- **knowledge**: leave two candidates to the train that already decides them (`6c861523b`)
+- **plan**: record four adopter findings (I4684, I3770, I2127, I4416, I1995, I4863) (`b46eaa801`)
+- **knowledge**: evolve 2026-11-29, four candidates decided (`fe7c91d9e`)
+- **plan**: record 2 issues delivered on master (`46aa1945a`)
+- **release**: top 20261128c declares 1.5.0 (`c8d4a6e8e`)
+- **plan**: I0925, I0926 and I0932 drop their dependencies on cancelled issues (`7fa31e0fc`)
+- **release**: record v1.4.0 and the metadata it publishes (`0a6e470d5`)
+- **plan**: record ten issues delivered by unnamed merges, batch 2 (`0f1e346bd`)
+- **plan**: intent-lifecycle is critiqued and nine delivered intent issues are recorded done (`111e85c65`)
+- **derive**: regenerate the derived data after the master merge (`acbf1342e`)
+- **derive**: regenerate the derived data after the master merge (`dd876d54c`)
+- **derive**: re-derive after merging master into I4524 (`0b013e59b`)
+- **derive**: regenerate the derived data after the master merge (`c395fd787`)
+- **derive**: regenerate the derived artifacts after merging master (`f436daf40`)
+- **derive**: the merge's history-derived projections, as scripts/derive wrote them (I4513) (`290039dbd`)
+- **derive**: the generated surfaces read the committed merge of master (`2e6cd49df`)
+- **derive**: the generated surfaces read the committed merge of master (`33899e1fe`)
+- **derive**: refresh the derived data after the master merge (`2a6ff94eb`)
+- **plan**: I4000 is recorded done, case 4000 and the store's key tests run at master (`26baaebe5`)
+- **derive**: regenerate derived artifacts after merging master (`72dcfbb3e`)
+- **derive**: regenerate after merging master (`baa40374d`)
+- **governance**: accept scope widen as shell debt beside start (`fe12f9132`)
+
+### Formatting
+
+- **mesh**: the hub help line fits the width and the code is rustfmt-stable (I4816) (`046f347fc`)
+
+### Published
+
+- `macos-aarch64` — majordomus-v1.5.0-aarch64-apple-darwin.tar.gz (`30ab123d6cf5`)
+- `macos-x86_64` — majordomus-v1.5.0-x86_64-apple-darwin.tar.gz (`c2f81a99f646`)
+- `linux-x86_64-gnu` — majordomus-v1.5.0-x86_64-unknown-linux-gnu.tar.gz (`dba1dda985bc`)
+- `linux-x86_64-musl` — majordomus-v1.5.0-x86_64-unknown-linux-musl.tar.gz (`edd091d6b8a1`)
+- `linux-aarch64-gnu` — majordomus-v1.5.0-aarch64-unknown-linux-gnu.tar.gz (`18af88a23296`)
+- `linux-aarch64-musl` — majordomus-v1.5.0-aarch64-unknown-linux-musl.tar.gz (`40506b76d7f4`)
+
+
+## v1.4.0 — 2026-11-28
+
+### Added
+
+- **server**: a host lists every Majordomus runtime of its user, with no checkout open (I3184) (`535d36e4b`)
+- **worktree**: every deleting sweep asks one liveness predicate, failing closed (I4346) (`82d02e42d`)
+- **intent**: a criterion cites the repository's own check (I3395) (`0cf73335a`)
+
+### Fixed
+
+- **test**: case 3991 waits for the released state as it waits for the release event (`a83174d78`)
+- **worktree**: a bounded fetch runs ssh in batch mode unless the person chose the ssh (`55fdd713e`)
+- **integration**: a drain's second signal ends the groups it leads before it ends the process (`5583f7f64`)
+- **process**: name the macOS boot by its session uuid and bound the reader past the kill (`cb00b23fe`)
+- **evidence**: declared_verifications owns a discovery; case 367 lints clean (I3395, #2973) (`9e4d9abba`)
+- **docs**: the build host's guard section has an anchor zola and GitHub both resolve (I4343, #2745) (`78122fc3c`)
+- **mesh**: BuildHostObserved links the check that judges it (I4343) (`375e828a3`)
+- **mesh**: the build-host observation's public items carry examples and are formatted (I4343) (`d977e8fb3`)
+- **mesh**: the build-host observation event lists its fields for the mesh check (`38a00c7fa`)
+- **intent**: verification runs are ordered canonically and documented (I3395) (`d85662cc2`)
+- **ci**: plan-record-cases runs case 4266, which reads the plan (#2611) (`7a5ae8558`)
+- **derive**: a lock path that cannot be made is named and given up on (`8cbb25cc2`)
+- **mesh**: a build host observes its own guard every five minutes (I4343) (`58b9d705d`)
+- **plan**: plan show names why a root issue waits and reads milestone counts by name (I4266) (`af5337aeb`)
+
+### Tests
+
+- **runtimes**: the host's version question and the test log writer are run (`98c508fff`)
+- **runtimes**: cover every changed line of the host inventory (I3184) (`0c8d53a23`)
+- **mesh**: mesh.doctor not asked for the build host observes none (I4343, #2745) (`9551f8a9a`)
+- **worktree**: a path no tree holds and a mesh that names nothing are judged (I4346, #2979) (`d7c95a86e`)
+- **mesh**: every changed line of the build host observation is run by a test (I4343, #2745) (`67cf9d4fd`)
+- **worktree**: every line the liveness predicate adds runs under a test (I4346, #2979) (`0cfca8700`)
+- **evidence**: every line of --verify is run by a test (I3395, #2973) (`038324350`)
+- **server**: the host inventory's public items carry examples, lease::host a test (I3184) (`47112a3f8`)
+- **worktree**: the environment holder is a process macOS lets anyone read (I4346) (`494eb8d23`)
+
+### Housekeeping
+
+- **derive**: top 20261128a's derived data follows its last merge (`aa4aec40e`)
+- **release**: top 20261128a declares 1.4.0; server.rs owns its second discovery (I3184) (`0f0c83cd0`)
+- **plan**: record I4634, I4721, I4810 done from merged work (merged_not_recorded drift) (`5befc37a4`)
+- **release**: record v1.3.0 and the metadata it publishes (`ff07ab53f`)
+- **derive**: train 21b's delivery observes its own head (`b6b64de28`)
+- **derive**: the derived data of #2745 observes its committed merge da92be066b5 (`43c578375`)
+
+### Published
+
+- `macos-aarch64` — majordomus-v1.4.0-aarch64-apple-darwin.tar.gz (`55dab21f813e`)
+- `macos-x86_64` — majordomus-v1.4.0-x86_64-apple-darwin.tar.gz (`74d54936ad6b`)
+- `linux-x86_64-gnu` — majordomus-v1.4.0-x86_64-unknown-linux-gnu.tar.gz (`ca10b5ba89e8`)
+- `linux-x86_64-musl` — majordomus-v1.4.0-x86_64-unknown-linux-musl.tar.gz (`6d59e91bc29e`)
+- `linux-aarch64-gnu` — majordomus-v1.4.0-aarch64-unknown-linux-gnu.tar.gz (`e462f0f3cb45`)
+- `linux-aarch64-musl` — majordomus-v1.4.0-aarch64-unknown-linux-musl.tar.gz (`4ed4714f4791`)
+
+
+## v1.3.0 — 2026-11-27
+
+### Added
+
+- **plan**: a pull request's merge does not move the committed delivery (I4634) (`f44e89839`)
+
+### Fixed
+
+- **plan**: intake records serve a criterion, I4337 waits on its blocker; derive top 20261127b (`8a58a4ad8`)
+- **generate**: regenerate the artifact registry from this tree, not the primary checkout's share (`a615e38a4`)
+- **pages**: homepage-check holds the hero's delivery counts to the delivery the page renders (I4810) (`6c773ada0`)
+- **skills**: a fleet skill the pack proves owes no local skills verify gate (I4336) (`701267435`)
+- **board**: the milestones #3140 and #3130 open have a lane in share/board.yaml (`5cd2b9b29`)
+- **ci**: plan-record-cases runs 4634_a_merge_does_not_move_the_committed_delivery (I4634) (`ed34ffd07`)
+- **worktree**: the reclaim lock is a flock within the crate's MSRV (I4712) (`20f1be2ea`)
+- **process**: a bounded subprocess's output is read while it runs (I4713) (`8e2b42120`)
+- **doctor**: the printed npm remedy declares why it is not a build (I4595) (`1111d4407`)
+- **worktree**: two recoverers of a dead owner's lock never both hold it (I4712) (`37121d359`)
+- **test**: case 104 asks whether python3 runs, not whether it is on PATH (I4685) (`242d354f9`)
+- **process**: a bounded subprocess ends with everything it started (I4712) (`1a6127bc0`)
+- **pages-check**: resolve the deploy subject's abbreviated commit once (I4685) (`f861ebeba`)
+- **test**: case 4634 reads the projection without a pager (I4634) (`b22698595`)
+- **doctor**: keep a prompting mix from swallowing the checkout list (I4595) (`893a75c57`)
+- **doctor**: name a checkout whose dependency install is behind its lockfile (I4595) (`862950a4e`)
+
+### Documentation
+
+- **plan**: file eleven intake records of 2026-11-22 (I4673-I4683) and extend three (`929b77ce7`)
+- **adr**: ADR 0199 is accepted with its Fabric amendment (gate G0) (`8c46bc158`)
+- **knowledge**: record the owner's 2026-11-25 answers on Fabric gate G0 and I3184 (`344ab341f`)
+- **plan**: I4754 serves the mesh intent's criterion that two sessions never share an item (`6b93dd024`)
+- **plan**: workspace adoption findings I4803 I4804 I4805 I4806 I4807 I4808 (`34349bf8d`)
+- **plan**: I4712 and I4713 serve their milestone's criterion (`b6ac92742`)
+- **plan**: I4740, I4741 and I4742 name the criteria of their intent they serve (`d948df025`)
+- **plan**: I4357 notes an allocation its client gave up on (`bdecf4fd1`)
+- **plan**: I4740, I4741 and I4742 record three liveness lessons from the OpenTTD adopter (`98f34005b`)
+- **plan**: an issue start claims it, overlaps get a landing order, I4684 (`5c55c0a2e`)
+- **plan**: Fabric gates G0-G5 as milestones and I4721-I4728; the host milestone stops waiting (`72679d9df`)
+- **plan**: I4718 a delivery observing a throwaway commit is refused locally (`5f179cdf3`)
+- **adr**: amend ADR 0199 into Majordomus Fabric's opt-in host agent (`e2e51a9d2`)
+- **knowledge**: record the owner's decisions that start Majordomus Fabric (`64c18cef4`)
+- **plan**: derive delivery observed at the combined top 4354b754239 (`e13b7568b`)
+- **plan**: derive delivery observed at the combined top e21b7cdf4fe (`06298de3e`)
+- **plan**: I4668, I4670 and I4671 serve their milestones' criteria (`e21b7cdf4`)
+- **plan**: derive delivery observed at the combined top 1111d440753 (`41d227803`)
+- **plan**: derive delivery observed at 242d354f985, a commit on origin (`e8c8db3e0`)
+- **worktree**: the lock's documentation names no private item (I4712) (`836436e0c`)
+- **plan**: derive delivery observed at b22698595ee (`46a70991f`)
+- **plan**: derive delivery observed at the merge of master d02c59d447c (`44b68f08f`)
+- **plan**: four generic findings of a long multi-session run (I4668-I4671) (`213bdf684`)
+- **plan**: derive delivery observed at 7118e6fc8b5 (`c4fca22b8`)
+- **plan**: derive delivery observed at f56deff7836 (`e228f9594`)
+- **knowledge**: record the owner's decision that a push may start at 35 GiB free (`dad6814e4`)
+- **plan**: derive delivery observed at 8f4424d3d89 (`8b3154835`)
+- **plan**: derive delivery observed at ab8b6903134 (`f38ecf164`)
+- **plan**: derive delivery observed at f44e8983975 (`d5514f3b0`)
+
+### Tests
+
+- **process**: a bounded run's drain has no branch it never takes (I4713) (`ad18cb72d`)
+- **process**: every changed line of I4712 is run by a test (I4712) (`9b8c4bd0c`)
+- **doctor**: renumber the install-currency case to 4595 (I4595) (`7c97174d3`)
+
+### Housekeeping
+
+- **plan**: record 44 issues delivered by merged work (merged_not_recorded drift) (`edd3e0cac`)
+- **derive**: the combined top derives to itself after #3092's fix and five plan pull requests (`706ba20a6`)
+- **plan**: a downstream adopter's 1.2.0 findings are planned (I4778-I4793) (`bb7d7e492`)
+- **derive**: delivery.json carries I4685, observed at a commit on origin (`43f9ddbf8`)
+- **derive**: delivery.json observes master, not the offload's stash commit (`f6d7e5364`)
+- **release**: record v1.2.0 and the metadata it publishes (`d410a2405`)
+- **derive**: the delivery dataset observes a commit on origin, not the offload's throwaway one (`e0542ae58`)
+
+### Published
+
+- `macos-aarch64` — majordomus-v1.3.0-aarch64-apple-darwin.tar.gz (`480b76fea007`)
+- `macos-x86_64` — majordomus-v1.3.0-x86_64-apple-darwin.tar.gz (`1f0f95cbe8a4`)
+- `linux-x86_64-gnu` — majordomus-v1.3.0-x86_64-unknown-linux-gnu.tar.gz (`cb42ad3933ca`)
+- `linux-x86_64-musl` — majordomus-v1.3.0-x86_64-unknown-linux-musl.tar.gz (`8dc91fe8c06a`)
+- `linux-aarch64-gnu` — majordomus-v1.3.0-aarch64-unknown-linux-gnu.tar.gz (`608e4402f6cc`)
+- `linux-aarch64-musl` — majordomus-v1.3.0-aarch64-unknown-linux-musl.tar.gz (`d8f0df5dd21c`)
+
 
 ## v1.2.0 — 2026-11-22
 
@@ -1127,12 +1440,12 @@ Current version: **1.2.0**
 - **ADR-0207** A new mechanism is admitted only with the measured problem it removes _(proposed)_
 - **ADR-0206** Public outreach begins only after a stranger has finished a first task unaided _(proposed)_
 - **ADR-0205** What a runtime can do is a set of separately evidenced facts, and detection never authorises _(proposed)_
-- **ADR-0204** The hub is reached privately over the tailnet first; a public ingress is a deployment target, never an application change _(proposed)_
-- **ADR-0203** GitHub Pages is a signed bootstrap anchor for the mesh, never its signalling channel _(proposed)_
-- **ADR-0202** The mesh routes work to an identity, never an address, and selects among proven transports instead of implementing NAT traversal _(proposed)_
+- **ADR-0204** The hub is reached privately over the tailnet first; a public ingress is a deployment target, never an application change _(accepted)_
+- **ADR-0203** GitHub Pages is a signed bootstrap anchor for the mesh, never its signalling channel _(accepted)_
+- **ADR-0202** The mesh routes work to an identity, never an address, and selects among proven transports instead of implementing NAT traversal _(accepted)_
 - **ADR-0201** The persistent runtime is the authority; every operator surface, Lumen included, is a client of it _(proposed)_
 - **ADR-0200** Supervision repairs only what is idempotent, owned and verified, and never restarts blindly _(proposed)_
-- **ADR-0199** A hub is a declared host service; a working checkout's server stays a client's child _(proposed)_
+- **ADR-0199** A hub is a declared host service; a working checkout's server stays a client's child _(accepted)_
 - **ADR-0198** Delivery is judged by verified outcomes landed per day, with lead time p95 as its control, never by commits, pull requests or sessions _(proposed)_
 - **ADR-0197** The backlog is bounded by a declared bound that every session reads at start, and the bound reports rather than refuses _(proposed)_
 - **ADR-0196** Delivery latency targets are budgets of benchmark policy, measured per phase, and never a correctness gate on runners the repository does not own _(proposed)_

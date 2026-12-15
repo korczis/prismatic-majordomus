@@ -24,4 +24,6 @@ validation:
 evidence_required:
   - "a_derive_refuses_mid_merge_case"
 created_at: 2026-10-21
-updated_at: 2026-10-21
+updated_at: 2026-12-01
+cancelled: true
+completion: "Cancelled 2026-12-01 as superseded: a57482183bf delivered the refusal, then I3963 reversed it on purpose (1a8d5535774, fix(derive): a merge of master derives in one go). scripts/derive now derives a staged merge as the commit it will be and refuses only a merge with unresolved paths or unstaged changes (scripts/derive, the MERGE_HEAD block). Case 3837 holds what remains. Verified on master cbbca8e33af by the zero-backlog analysis (session zero-backlog-20261201)."

@@ -61,6 +61,7 @@ pub mod gates;
 pub(crate) mod graph;
 pub(crate) mod guard;
 pub mod health;
+pub(crate) mod hub_service;
 pub(crate) mod integration;
 pub mod intent_realization;
 pub mod intents;
@@ -87,6 +88,7 @@ pub mod release;
 pub mod repository;
 pub mod rules;
 mod scope;
+pub mod self_update;
 pub mod served;
 pub mod server;
 pub mod session_domain;
@@ -165,8 +167,9 @@ pub use quality::{QualityAnswer, QualityInput, QUALITY_URI};
 pub use repository::{RepositoryReport, REPOSITORY_URI};
 pub use scope::{normalise_path, ClassifyInput, ScopeReport, SCOPE_URI};
 pub use server::{
-    Checkouts, Desired, LeaseView, ServerStanding, ServerStatus, ServerStatusInput, ServerView,
-    SERVER_URI,
+    Checkouts, Desired, FoundBy, HostIndexView, HostProcessView, HostRuntime, HostRuntimes,
+    LeaseView, ProcessTableView, ServerStanding, ServerStatus, ServerStatusInput, ServerView,
+    VersionSource, RUNTIMES_URI, SERVER_URI,
 };
 pub use session_domain::{IdentityReport, MachineReport, IDENTITY_URI, MACHINE_URI};
 pub use trace::{TraceCommitInput, TraceIssueInput, TraceReportInput, TRACEABILITY_URI};
@@ -244,7 +247,8 @@ pub fn modules() -> Vec<ModuleDescriptor> {
         convergence,
         trace,
         product,
-        observatory
+        observatory,
+        self_update
     ]
 }
 
