@@ -123,7 +123,7 @@ method to deploy against anyone's network.
 
 ## A worked example
 
-Take proton behind NAT P and the edge slug behind NAT E (illustrative addresses). Proton's private
+Take homeserver behind NAT P and the edge slug behind NAT E (illustrative addresses). Homeserver's private
 address is `10.0.0.12:41641`. A STUN query returns its server-reflexive address `203.0.113.7:51820`
 — the mapping NAT P opened for that outbound query. The edge learns its own reflexive address
 `198.51.100.9:51820` the same way. The coordinator hands each peer the other's reflexive candidate.
@@ -137,7 +137,7 @@ keeps the relayed candidate instead. Both outcomes are correct; only the path di
 ## Its place in the edge design
 
 In [Fronting a Home Origin from a PaaS Edge](@/academy/papers/mj-tr-0257.md) the home origin
-(*proton*) sits behind a residential NAT and the exposed slug reaches it over an encrypted overlay.
+(*homeserver*) sits behind a residential NAT and the exposed slug reaches it over an encrypted overlay.
 NAT traversal is the mechanism that makes that edge-to-origin link possible without opening any port
 at home. The paper's honest claim is two co-equal paths — direct when the NATs permit it, relayed
 through [DERP](@/academy/glossary/derp.md) when they do not — and this page explains exactly which
@@ -161,7 +161,7 @@ the point is to know, and to be able to prove, which paths exist and which do no
 The overlay a node joins, the candidate path it selected and whether it is direct or relayed are
 observable through the running product: the capability registry over
 [the JSON API](@/docs/api-capabilities.md) and [MCP](@/docs/mcp.md), its contract the
-[OpenAPI document](/openapi.json), and the delivery at [/ui/](/ui/). The priority-ordered candidate
+[OpenAPI document](/openapi.json), and the delivery at [`/ui/`](@/docs/ui.md). The priority-ordered candidate
 search is a best-first search over a small graph — run
 [Dijkstra and A* side by side](https://korczis.github.io/algoglyph/#/p/pathfinding-compare) in the
 [algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph) to see why the first

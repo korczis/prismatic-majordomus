@@ -82,18 +82,18 @@ tunnels, and the one invariant that keeps the coordinator off the data path.
 ## A worked example
 
 Because a node is reached by identity rather than by physical address, the overlay stays stable under
-movement. *proton* (the home origin) and the exposed PaaS slug are each named, tagged nodes of the
-tailnet. A client never addresses proton's residential IP — it never has one that is reachable. The
-slug addresses proton by its overlay identity (or by its MagicDNS name, which resolves to that
-identity), and that address does not change when proton's ISP reassigns its public address or when
+movement. *homeserver* (the home origin) and the exposed PaaS slug are each named, tagged nodes of the
+tailnet. A client never addresses homeserver's residential IP — it never has one that is reachable. The
+slug addresses homeserver by its overlay identity (or by its MagicDNS name, which resolves to that
+identity), and that address does not change when homeserver's ISP reassigns its public address or when
 the slug is rebuilt on a fresh replica.
 
-Trace one change: proton's ISP gives it a new public address. proton tells the coordinator its new
+Trace one change: homeserver's ISP gives it a new public address. homeserver tells the coordinator its new
 candidate endpoints; the coordinator relays them to the slug (the only peer the policy lets reach
-proton); the slug's existing WireGuard session to proton's *key* simply follows to the new endpoint.
+homeserver); the slug's existing WireGuard session to homeserver's *key* simply follows to the new endpoint.
 No traffic touched the coordinator — it only re-introduced the endpoints. The ACL still says the slug
-may reach proton and nothing else, so the blast radius of a compromised slug is bounded by policy,
-not by the accident of where proton now sits.
+may reach homeserver and nothing else, so the blast radius of a compromised slug is bounded by policy,
+not by the accident of where homeserver now sits.
 
 ## A diagram
 
@@ -108,7 +108,7 @@ flowchart TB
   subgraph DP["Data plane — encrypted bytes (WireGuard)"]
     direction LR
     N1["Node: edge slug&lt;br/&gt;tag:edge"]
-    N2["Node: proton (origin)&lt;br/&gt;tag:origin"]
+    N2["Node: homeserver (origin)&lt;br/&gt;tag:origin"]
     REL(("DERP relay"))
     N1 &lt;--&gt;|"direct path (punched)"| N2
     N1 -.-&gt;|"relayed path (strict NAT)"| REL
@@ -124,7 +124,7 @@ relayed, under keys the coordinator never holds.</p>
 ## Its place in the edge design
 
 In [Fronting a Home Origin from a PaaS Edge](@/academy/papers/mj-tr-0257.md) the overlay is the
-*only* way the exposed slug reaches the hidden origin: proton has no public address, so without the
+*only* way the exposed slug reaches the hidden origin: homeserver has no public address, so without the
 tailnet the slug has nothing to forward to. The overlay's ACL is what bounds the blast radius of a
 compromised slug — it can reach only what the policy grants — but because grants are additive, the
 effective policy must be checked with real negative probes rather than assumed. The control/data
@@ -153,7 +153,7 @@ the shape of the overlay, not to circumvent it.
 The node list, the ACL-effective reachability and each peer's direct/relay state are exposed by the
 running Majordomus surfaces: [the MCP surface](@/docs/mcp.md) for an attached client, the
 [capability registry](@/docs/api-capabilities.md) and its [OpenAPI document](/openapi.json) for the
-JSON API, the delivery view at [/ui/](/ui/), and the live operating view at [/cockpit/](/cockpit/).
+JSON API, the delivery view at [`/ui/`](@/docs/ui.md), and the live operating view at [`/cockpit/`](@/docs/cockpit.md).
 The effective-reachability question is a graph computation you can run in the
 [algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).
 

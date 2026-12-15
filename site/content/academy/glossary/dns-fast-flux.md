@@ -152,7 +152,7 @@ coordinates the overlay exposes its own capabilities as tools and as HTTP so tha
 driven and recorded rather than done by hand: the MCP tools are documented at
 [the MCP surface](@/docs/mcp.md), the registry at [the capability registry](@/docs/api-capabilities.md),
 the machine-readable contract is the [OpenAPI document](/openapi.json), and the running delivery is at
-[/ui/](/ui/). The component, community and shortest-path analyses themselves are runnable and
+[`/ui/`](@/docs/ui.md). The component, community and shortest-path analyses themselves are runnable and
 visual in the [algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).
 
 ## Related work and references

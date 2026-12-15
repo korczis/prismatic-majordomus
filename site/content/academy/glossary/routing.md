@@ -76,15 +76,15 @@ are two readings of the same identity".
 
 The edge holds this route table, published by the control plane:
 
-> `Host: app.example` + path `/ui/*`  → service `majordomus-ui`  → overlay identity `proton` → dial `100.64.0.12:443`
-> `Host: app.example` + path `/mcp`    → service `majordomus-mcp` → overlay identity `proton` → dial `100.64.0.12:443`
+> `Host: app.example` + path `/ui/*`  → service `majordomus-ui`  → overlay identity `homeserver` → dial `100.64.0.12:443`
+> `Host: app.example` + path `/mcp`    → service `majordomus-mcp` → overlay identity `homeserver` → dial `100.64.0.12:443`
 > anything else                         → `404`, before any dial
 
 A request `GET https://app.example/ui/sessions` matches the first rule, resolves to the service
-`majordomus-ui`, whose identity is `proton`, and is dialed over the overlay to `100.64.0.12:443`. The
+`majordomus-ui`, whose identity is `homeserver`, and is dialed over the overlay to `100.64.0.12:443`. The
 address appears only at the last step and only as the current endpoint of a named identity; change
-where `proton` lives and the first three columns do not move. On the wire, the packet to
-`100.64.0.12` is encrypted to `proton`'s key because `100.64.0.12` is in `proton`'s `AllowedIPs`, and
+where `homeserver` lives and the first three columns do not move. On the wire, the packet to
+`100.64.0.12` is encrypted to `homeserver`'s key because `100.64.0.12` is in `homeserver`'s `AllowedIPs`, and
 the reply is accepted only because its source is in that same list — the route and the ACL are the
 one decision.
 
@@ -99,7 +99,7 @@ flowchart LR
     R2["/mcp → majordomus-mcp"]
     R3["else → 404"]
   end
-  SVC["service identity&lt;br/&gt;proton (public key)"]
+  SVC["service identity&lt;br/&gt;homeserver (public key)"]
   DIAL(["dial over overlay&lt;br/&gt;AllowedIPs ∋ 100.64.0.12:443"])
   REQ --&gt; RT
   R1 --&gt; SVC
@@ -130,7 +130,7 @@ layered, ordered selection explored interactively at
 The services the edge routes to are the Majordomus surfaces themselves: the MCP tools at
 [the MCP surface](@/docs/mcp.md), the [capability registry](@/docs/api-capabilities.md), the
 [OpenAPI document](/openapi.json) that enumerates every routable operation, and the running delivery
-at [/ui/](/ui/). The published route map is a node/edge graph — identities and the addresses each
+at [`/ui/`](@/docs/ui.md). The published route map is a node/edge graph — identities and the addresses each
 carries — you can lay out and explore in the
 [algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).
 

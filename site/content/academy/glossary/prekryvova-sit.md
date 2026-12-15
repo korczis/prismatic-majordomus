@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/overlay-tailnet/"
-source_digest = "a9ad656f51d81c69aab7716ddc51b4487d40b77aa6c27634ee09b36046c37768"
+source_digest = "d6f31ce7f3b891b01032a817ef6720d3d9612bd0c6fca17232917ea2a9351cf9"
 tags = ["překryvová-síť", "tailnet", "řídicí-plán", "datový-plán", "ACL", "WireGuard"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/co-je-wireguard/", "academy/glossary/derp-rele/", "academy/glossary/pruchod-nat/", "academy/glossary/reverzni-proxy/"]
 [extra.translations]
@@ -84,18 +84,18 @@ WireGuard, a ona jediná invarianta, která drží koordinátora mimo datovou ce
 ## Příklad
 
 Protože se uzel dosahuje podle identity, nikoli podle fyzické adresy, zůstává overlay stabilní i při
-přesunu. *proton* (domácí server) a vystavený PaaS slug jsou každý pojmenovaným, otagovaným uzlem
-tailnetu. Klient nikdy neadresuje protonovu rezidenční IP — žádnou dosažitelnou nemá. Slug adresuje
-proton podle jeho identity overlaye (nebo podle jeho jména MagicDNS, které se na tu identitu
-překládá) a tato adresa se nemění, když protonův poskytovatel přeřadí jeho veřejnou adresu nebo když
+přesunu. *homeserver* (domácí server) a vystavený PaaS slug jsou každý pojmenovaným, otagovaným uzlem
+tailnetu. Klient nikdy neadresuje homeserverovu rezidenční IP — žádnou dosažitelnou nemá. Slug adresuje
+homeserver podle jeho identity overlaye (nebo podle jeho jména MagicDNS, které se na tu identitu
+překládá) a tato adresa se nemění, když homeserverův poskytovatel přeřadí jeho veřejnou adresu nebo když
 je slug přestavěn na čerstvé replice.
 
-Vysledujme jednu změnu: protonův poskytovatel mu dá novou veřejnou adresu. proton oznámí koordinátorovi
+Vysledujme jednu změnu: homeserverův poskytovatel mu dá novou veřejnou adresu. homeserver oznámí koordinátorovi
 své nové kandidátské koncové body; koordinátor je předá slugu (jedinému peeru, jemuž politika dovolí
-na proton dosáhnout); stávající relace WireGuard slugu na protonův *klíč* prostě následuje na nový
+na homeserver dosáhnout); stávající relace WireGuard slugu na homeserverův *klíč* prostě následuje na nový
 koncový bod. Žádný provoz se nedotkl koordinátora — ten jen znovu představil koncové body. ACL stále
-říká, že slug smí dosáhnout na proton a na nic jiného, takže dosah škody při kompromitaci slugu je
-ohraničen politikou, nikoli náhodou toho, kde proton teď sedí.
+říká, že slug smí dosáhnout na homeserver a na nic jiného, takže dosah škody při kompromitaci slugu je
+ohraničen politikou, nikoli náhodou toho, kde homeserver teď sedí.
 
 ## Diagram
 
@@ -110,7 +110,7 @@ flowchart TB
   subgraph DP["Datový plán — šifrované bajty (WireGuard)"]
     direction LR
     N1["Uzel: edge slug&lt;br/&gt;tag:edge"]
-    N2["Uzel: proton (server)&lt;br/&gt;tag:origin"]
+    N2["Uzel: homeserver (server)&lt;br/&gt;tag:origin"]
     REL(("Relé DERP"))
     N1 &lt;--&gt;|"přímá cesta (probitá)"| N2
     N1 -.-&gt;|"cesta přes relé (přísný NAT)"| REL
@@ -126,7 +126,7 @@ relé, pod klíči, které koordinátor nikdy nedrží.</p>
 ## Jeho role v edge návrhu
 
 V článku [Předsazení domácího serveru před PaaS edge](@/academy/papers/predsazeni-domaciho-serveru.md)
-je overlay *jediným* způsobem, jak vystavený slug dosáhne skrytého serveru: proton nemá veřejnou
+je overlay *jediným* způsobem, jak vystavený slug dosáhne skrytého serveru: homeserver nemá veřejnou
 adresu, takže bez tailnetu nemá slug kam přeposílat. ACL overlaye je to, co ohraničuje dosah škody
 při kompromitaci slugu — dosáhne jen na to, co politika uděluje — jenže protože jsou udělení aditivní,
 musí se efektivní politika ověřovat skutečnými negativními sondami, nikoli předpokládat. Oddělení
@@ -154,7 +154,7 @@ overlaye, ne jej obcházet.
 Seznam uzlů, efektivní dosažitelnost podle ACL a stav přímo/přes relé pro každého peera vystavují
 běžící rozhraní Majordomu: [MCP rozhraní](@/docs/mcp.md) pro připojeného klienta,
 [registr schopností](@/docs/api-capabilities.md) a jeho [dokument OpenAPI](/openapi.json) pro JSON
-API, pohled delivery na [/ui/](/ui/) a živý provozní pohled na [/cockpit/](/cockpit/). Otázka
+API, pohled delivery na [`/ui/`](@/docs/ui.md) a živý provozní pohled na [`/cockpit/`](@/docs/cockpit.md). Otázka
 efektivní dosažitelnosti je grafový výpočet, který si lze spustit v
 [grafovém pracovišti algoglyphu](https://korczis.github.io/algoglyph/#/graph).
 

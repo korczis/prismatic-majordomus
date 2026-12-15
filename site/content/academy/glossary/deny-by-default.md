@@ -122,7 +122,7 @@ them.
 The decision the gate makes is the registry's, and the registry is open in the running product: the
 capability registry over [the JSON API](@/docs/api-capabilities.md) and [MCP](@/docs/mcp.md), its
 contract the [OpenAPI document](/openapi.json), and the delivery rendered for a person at
-[/ui/](/ui/) and [/cockpit/](/cockpit/). Each capability carries its effect (read versus mutation),
+[`/ui/`](@/docs/ui.md) and [`/cockpit/`](@/docs/cockpit.md). Each capability carries its effect (read versus mutation),
 which is precisely the field a binding authorisation decision tests.
 
 ## How it is measured — tests and benchmarks

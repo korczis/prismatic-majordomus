@@ -129,7 +129,7 @@ refuses every path no grant allows, and the design proves it by trying one and w
 The edge and its overlay are coordinated by the Majordomus control plane, whose capabilities are
 reachable as tools and as HTTP. The MCP tools are documented at [the MCP surface](@/docs/mcp.md) and
 the registry at [the capability registry](@/docs/api-capabilities.md); the machine-readable contract
-is the [OpenAPI document](/openapi.json); the running delivery for a person is at [/ui/](/ui/); and
+is the [OpenAPI document](/openapi.json); the running delivery for a person is at [`/ui/`](@/docs/ui.md); and
 the reachability-graph reasoning is runnable in the
 [algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).
 

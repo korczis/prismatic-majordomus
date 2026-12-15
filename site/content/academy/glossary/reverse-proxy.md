@@ -16,7 +16,7 @@ A **reverse proxy** is a server that accepts a client's request and forwards it 
 on the client's behalf, then returns the origin's response as if it had produced it. In the edge
 design it is the single internet-facing process on the PaaS slug: it terminates the public
 connection, authorises it, and relays it across the encrypted overlay to the home origin
-(*proton*), which is never reachable directly. The origin stays hidden and keeps all state; the
+(*homeserver*), which is never reachable directly. The origin stays hidden and keeps all state; the
 proxy holds almost nothing and can be rebuilt from a declaration in minutes.
 
 ## Forward proxy versus reverse proxy
@@ -25,7 +25,7 @@ The two are mirror images, and conflating them is the first mistake to avoid. A 
 acts for the *client*: a browser or a corporate gateway routes a user's outbound requests through
 it, and the servers on the far side see the proxy, not the user. A **reverse proxy** acts for the
 *server*: it sits in front of one or more origins, and the clients on the near side see the proxy,
-not the origin behind it. The edge slug is unambiguously a reverse proxy — it fronts *proton*, it
+not the origin behind it. The edge slug is unambiguously a reverse proxy — it fronts *homeserver*, it
 is addressed by the public hostname, and clients never learn the origin's overlay address. The
 distinction matters because the trust and authorisation questions are entirely different: a reverse
 proxy is a thing the *origin's* operator deploys to control who reaches the origin, which is exactly
@@ -72,7 +72,7 @@ Authorization: Bearer <token>
 After the proxy's hygiene, what crosses the overlay to the origin is:
 
 ```console
-Host: proton.internal              ← rewritten to what the origin serves
+Host: origin.example              ← rewritten to what the origin serves
 Origin: https://edge.example.dev   ← validated, preserved for cross-origin checks
 X-Forwarded-For: 203.0.113.9       ← replaced with the real client address the proxy observed
 Authorization: Bearer <token>      ← forwarded, but see "the gate is not the proxy" below
@@ -111,7 +111,7 @@ flowchart LR
     AUTH --&gt;|"no / unknown"| DENY["401 — stops here"]
     AUTH --&gt;|"yes (owner, read in v1)"| HY
   end
-  subgraph HOME["Home origin (proton), over the overlay"]
+  subgraph HOME["Home origin (homeserver), over the overlay"]
     O["Majordomus control plane"]
   end
   C --&gt;|"HTTPS request"| T
@@ -157,7 +157,7 @@ and operating interfaces.
   reaches.
 - [The OpenAPI document](/openapi.json) — the contract the JSON API and Swagger UI are generated
   from.
-- [The delivery UI](/ui/) and [the Cockpit](/cockpit/) — the interfaces a person opens.
+- [The delivery UI](@/docs/ui.md) and [the Cockpit](@/docs/cockpit.md) — the interfaces a person opens.
 
 ## Related work and references
 

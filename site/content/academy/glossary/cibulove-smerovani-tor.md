@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/onion-routing-tor/"
-source_digest = "0c6c5ed912210a093cfba73d00be3653257b2bbb57a0ea0a14337238f485a610"
+source_digest = "4f2a84b01b2384990283004c2f10ad509cfa9508a4f9c6d8f924b92918ff99d9"
 tags = ["Tor", "cibulové-směrování", "anonymita", "OSINT", "konsensus-relé", "veřejná-data"]
 related = ["academy/glossary/rychla-rotace-dns/"]
 [extra.translations]
@@ -127,7 +127,7 @@ Výše uvedené shlukování rodin relé je grafový výpočet nad veřejnými d
 vystavuje své schopnosti jako nástroje i HTTP, takže analýzy se řídí a zaznamenávají spíš než dělají
 ručně: nástroje MCP jsou na [ploše MCP](@/docs/mcp.md), registr na
 [registru schopností](@/docs/api-capabilities.md), strojově čitelný kontrakt je
-[dokument OpenAPI](/openapi.json) a běžící doručení je na [/ui/](/ui/). Analýzy komponent a komunit
+[dokument OpenAPI](/openapi.json) a běžící doručení je na [`/ui/`](@/docs/ui.md). Analýzy komponent a komunit
 jsou spustitelné a vizuální v [algoglyphově grafové dílně](https://korczis.github.io/algoglyph/#/graph).
 
 ## Související práce a reference

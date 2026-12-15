@@ -147,7 +147,7 @@ flowchart LR
 ## Its place in the edge design
 
 In [Fronting a Home Origin from a PaaS Edge](@/academy/papers/mj-tr-0257.md), neither the home
-origin (*proton*) nor the exposed slug has a standing public address the other can dial. STUN is
+origin (*homeserver*) nor the exposed slug has a standing public address the other can dial. STUN is
 the first fact each node contributes to the overlay's coordination: it is how a node discovers the
 server-reflexive candidate it can advertise. Everything else in [NAT traversal](@/academy/glossary/nat-traversal.md)
 — [hole punching](@/academy/glossary/hole-punching.md) to open the mapping, [ICE](@/academy/glossary/ice.md)
@@ -178,7 +178,7 @@ The edge and its overlay are coordinated by the Majordomus control plane, whose 
 reachable as tools and as HTTP. The MCP tools are documented at [the MCP surface](@/docs/mcp.md)
 and the registry at [the capability registry](@/docs/api-capabilities.md); the machine-readable
 contract is the [OpenAPI document](/openapi.json); and the running delivery for a person is at
-[/ui/](/ui/).
+[`/ui/`](@/docs/ui.md).
 
 ## How it is measured — tests and benchmarks
 

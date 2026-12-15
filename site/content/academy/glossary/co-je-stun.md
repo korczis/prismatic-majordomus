@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/stun/"
-source_digest = "5cb202e159d984554f7b9a4d1d318fb4b14ee38043a65ff938f0da66ceca6c7c"
+source_digest = "72e2b34838256a27559f7538bfcd59f3a102fc92c94a31739ef26bcd28aaaa7a"
 tags = ["STUN", "NAT", "reflexní-adresa", "průchod", "RFC-5389", "RFC-5780", "keepalive", "STUN-přes-TLS"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/ice-sestaveni-spojeni/", "academy/glossary/probijeni-der/"]
 [extra.translations]
@@ -145,7 +145,7 @@ flowchart LR
 ## Místo v návrhu edge
 
 V článku [Předsazení domácího serveru před PaaS edge](@/academy/papers/predsazeni-domaciho-serveru.md)
-nemá ani domácí server (*proton*), ani vystavený slug stálou veřejnou adresu, kterou by ten druhý
+nemá ani domácí server (*homeserver*), ani vystavený slug stálou veřejnou adresu, kterou by ten druhý
 vytočil. STUN je první fakt, jímž každý uzel přispěje overlayové koordinaci: je to způsob, jak uzel
 objeví server-reflexního kandidáta, kterého může ohlásit. Vše ostatní v
 [průchodu NAT](@/academy/glossary/pruchod-nat.md) — [proražení díry](@/academy/glossary/probijeni-der.md)
@@ -175,7 +175,7 @@ ustálí na nejlepší dostupné cestě malým grafem.
 Edge a jeho overlay koordinuje řídicí rovina Majordomu, jejíž schopnosti jsou dostupné jako
 nástroje i jako HTTP. Nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr na
 [registru schopností](@/docs/api-capabilities.md); strojově čitelný kontrakt je
-[dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [/ui/](/ui/).
+[dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [`/ui/`](@/docs/ui.md).
 
 ## Jak se to měří — testy a benchmarky
 

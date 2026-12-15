@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/single-point-of-failure/"
-source_digest = "a87af0a0efe62ef76293007b73fe9307b750740980d214335787dd2fa95210b9"
+source_digest = "815f6b163d91117f52573549b25b7308400b6311f6baeb000875c047445fe262"
 tags = ["SPOF", "dostupnost", "spolehlivost", "režimy-selhání", "odolnost"]
 related = ["academy/glossary/skalovani-na-nulu/", "academy/glossary/kontrola-zdravi-a-prepnuti/", "academy/glossary/turn-rele/"]
 [extra.translations]
@@ -108,7 +108,7 @@ flowchart LR
   C["Klient"]
   S["Slug edge&lt;br/&gt;(SPOF)"]
   R(["DERP relé&lt;br/&gt;(SPOF pro relé cestu)"])
-  O["Server (proton)&lt;br/&gt;(SPOF)"]
+  O["Server (homeserver)&lt;br/&gt;(SPOF)"]
   C --&gt; S
   S --&gt;|"přímá cesta"| O
   S -. "relé cesta (přidá SPOF)" .-&gt; R
@@ -142,7 +142,7 @@ odstranil, a odkládá se, dokud není prokazatelně zaměnitelný druhý server
 Řídicí rovina, která koordinuje edge a jeho overlay, je dostupná jako nástroje i jako HTTP. Nástroje MCP
 jsou na [ploše MCP](@/docs/mcp.md) a registr na [registru schopností](@/docs/api-capabilities.md);
 strojově čitelný kontrakt je [dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na
-[/ui/](/ui/). Procházení závislostí, které tato stránka popisuje, je samo grafem — komponenty jako
+[`/ui/`](@/docs/ui.md). Procházení závislostí, které tato stránka popisuje, je samo grafem — komponenty jako
 uzly, „závisí na" jako hrany — a úvahu o cestách a dosažitelnosti nad ním lze interaktivně prozkoumat
 v [grafové dílně algoglyph](https://korczis.github.io/algoglyph/#/graph).
 

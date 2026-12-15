@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/ice/"
-source_digest = "9f8158934c19e17bc52fba2849b1e28263970ef683c546a1c2643c6c873a57d2"
+source_digest = "575f3d2d7548e596cad59d1d89a59f25e5037901d1a0f4c587588844c852405c"
 tags = ["ICE", "kandidát", "kontrola-spojení", "priorita", "RFC-8445", "trickle-ICE", "nominace", "restart-ICE"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/co-je-stun/", "academy/glossary/probijeni-der/", "academy/glossary/derp-rele/"]
 [extra.translations]
@@ -172,7 +172,7 @@ ustálí na nejlepší dostupné cestě.
 Overlay, který tito kandidáti popisují, koordinuje řídicí rovina Majordomu. Její nástroje MCP jsou
 popsány na [ploše MCP](@/docs/mcp.md) a registr na [registru schopností](@/docs/api-capabilities.md);
 strojově čitelný kontrakt je [dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na
-[/ui/](/ui/).
+[`/ui/`](@/docs/ui.md).
 
 ## Jak se to měří — testy a benchmarky
 

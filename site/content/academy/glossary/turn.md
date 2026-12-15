@@ -120,7 +120,7 @@ sessions. Neither end accepts an unsolicited inbound packet.</p>
 ## Its place in the edge design
 
 In [Fronting a Home Origin from a PaaS Edge](@/academy/papers/mj-tr-0257.md), the home origin
-(*proton*) may sit behind a NAT that defeats a direct path. TURN — in its supervised form,
+(*homeserver*) may sit behind a NAT that defeats a direct path. TURN — in its supervised form,
 [DERP](@/academy/glossary/derp.md) — is what makes the design robust rather than best-effort: there
 is always *a* path, so a hostile NAT degrades latency but never connectivity. The relay is also a
 point where the design must be honest about [single points of failure](@/academy/glossary/single-point-of-failure.md)
@@ -137,7 +137,7 @@ beside [STUN](@/academy/glossary/stun.md), [hole punching](@/academy/glossary/ho
 The overlay and its relays are coordinated by the Majordomus control plane, reachable as tools and
 as HTTP. The MCP tools are documented at [the MCP surface](@/docs/mcp.md) and the registry at
 [the capability registry](@/docs/api-capabilities.md); the machine-readable contract is the
-[OpenAPI document](/openapi.json); and the running delivery is at [/ui/](/ui/). The priority-ordered
+[OpenAPI document](/openapi.json); and the running delivery is at [`/ui/`](@/docs/ui.md). The priority-ordered
 choice between a direct and a relayed candidate is a shortest-path computation you can run and watch
 in the [algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).
 

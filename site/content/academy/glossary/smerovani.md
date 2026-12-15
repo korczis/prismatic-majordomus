@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/routing/"
-source_digest = "86bd383bd2b31df9a40ac04a02eb2e772ad1943775c5b9e9004d4c523dd51704"
+source_digest = "b510126637218e2444f26ce9a57a197995d7b7bbb59c4a5eba8caa7debcb3977"
 tags = ["směrování", "cesty", "reverzní-proxy", "identita-služby", "cryptokey-routing"]
 related = ["academy/glossary/sitovani-v-uzivatelskem-prostoru/", "academy/glossary/dns-s-delenym-horizontem/", "academy/glossary/hygiena-hlavicek/"]
 [extra.translations]
@@ -77,15 +77,15 @@ identity".
 
 Edge drží tuto tabulku cest, publikovanou řídicí rovinou:
 
-> `Host: app.example` + cesta `/ui/*`  → služba `majordomus-ui`  → overlayová identita `proton` → vytoč `100.64.0.12:443`
-> `Host: app.example` + cesta `/mcp`    → služba `majordomus-mcp` → overlayová identita `proton` → vytoč `100.64.0.12:443`
+> `Host: app.example` + cesta `/ui/*`  → služba `majordomus-ui`  → overlayová identita `homeserver` → vytoč `100.64.0.12:443`
+> `Host: app.example` + cesta `/mcp`    → služba `majordomus-mcp` → overlayová identita `homeserver` → vytoč `100.64.0.12:443`
 > cokoli jiného                          → `404`, před jakýmkoli vytočením
 
 Požadavek `GET https://app.example/ui/sessions` odpovídá prvnímu pravidlu, vyřeší se na službu
-`majordomus-ui`, jejíž identita je `proton`, a vytočí se přes overlay na `100.64.0.12:443`. Adresa se
+`majordomus-ui`, jejíž identita je `homeserver`, a vytočí se přes overlay na `100.64.0.12:443`. Adresa se
 objeví až v posledním kroku a jen jako aktuální koncový bod pojmenované identity; změňte, kde
-`proton` žije, a první tři sloupce se nehnou. Na drátě se paket na `100.64.0.12` zašifruje klíči
-`protonu`, protože `100.64.0.12` je v `AllowedIPs` `protonu`, a odpověď se přijme jen proto, že její
+`homeserver` žije, a první tři sloupce se nehnou. Na drátě se paket na `100.64.0.12` zašifruje klíči
+`homeserveru`, protože `100.64.0.12` je v `AllowedIPs` `homeserveru`, a odpověď se přijme jen proto, že její
 zdroj je v témž seznamu — cesta a ACL jsou jedno rozhodnutí.
 
 ## Diagram
@@ -99,7 +99,7 @@ flowchart LR
     R2["/mcp → majordomus-mcp"]
     R3["jinak → 404"]
   end
-  SVC["identita služby&lt;br/&gt;proton (veřejný klíč)"]
+  SVC["identita služby&lt;br/&gt;homeserver (veřejný klíč)"]
   DIAL(["vytoč přes overlay&lt;br/&gt;AllowedIPs ∋ 100.64.0.12:443"])
   REQ --&gt; RT
   R1 --&gt; SVC
@@ -128,7 +128,7 @@ uspořádaný výběr jako ten prozkoumatelný interaktivně na [algoglyphu](htt
 
 Služby, na něž edge směruje, jsou samy plochy Majordomu: nástroje MCP na [ploše MCP](@/docs/mcp.md),
 [registr schopností](@/docs/api-capabilities.md), [dokument OpenAPI](/openapi.json), jenž vyjmenuje
-každou směrovatelnou operaci, a běžící doručení na [/ui/](/ui/). Publikovaná mapa cest je graf uzlů a
+každou směrovatelnou operaci, a běžící doručení na [`/ui/`](@/docs/ui.md). Publikovaná mapa cest je graf uzlů a
 hran — identity a adresy, jež každá nese — který lze rozložit a prozkoumat v
 [algoglyphově ploše grafů](https://korczis.github.io/algoglyph/#/graph).
 

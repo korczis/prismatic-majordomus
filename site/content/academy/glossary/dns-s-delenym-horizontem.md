@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/split-horizon-dns/"
-source_digest = "e0dd129debfb59de322c8205f4830234eea5873bd74b53a00f7cdaf3a8a8b9af"
+source_digest = "8b0d1ef0671cb3c4ad034ba8ef98c59ef26af36bb36f92e61e3669a7e6adafcd"
 tags = ["DNS", "dělený-horizont", "resolver", "směrování", "pasivní-DNS"]
 related = ["academy/glossary/smerovani/", "academy/glossary/rychla-rotace-dns/"]
 [extra.translations]
@@ -82,13 +82,13 @@ pozitivní závazek — o důvod víc, proč edge funkci odkládá, dokud ten d�
 Overlayový resolver (dosahovaný z `100.64.0.0/10`, rozsahu tailnetu) je dotázán na `app.example.org`
 a odpoví:
 
-> `app.example.org.  A  100.96.0.12   (TTL 30)`  — overlayová adresa serveru
+> `app.example.org.  A  100.64.0.12   (TTL 30)`  — overlayová adresa serveru
 
 Veřejný resolver je dotázán na totožné jméno a odpoví:
 
 > `app.example.org.  A  203.0.113.50  (TTL 300)`  — veřejná adresa edge slugu
 
-Interní klient tak otevře přímé overlayové spojení na `100.96.0.12`; externí klient dosáhne
+Interní klient tak otevře přímé overlayové spojení na `100.64.0.12`; externí klient dosáhne
 `203.0.113.50`, je na edge autorizován a přeposlán dál. Nic ve jméně ani jednomu klientu neřeklo,
 kterou odpověď dostane; povědělo mu to jen jeho stanoviště. Obránce, který obě pozorování porovná,
 vidí přesně ten nesoulad, jenž odlišuje dělený horizont od obyčejného jména.
@@ -124,10 +124,10 @@ flowchart LR
     EC["Externí klient"]
     ER["Veřejný resolver&lt;br/&gt;(externí pohled)"]
   end
-  O["Server&lt;br/&gt;100.96.0.12"]
+  O["Server&lt;br/&gt;100.64.0.12"]
   E["Edge slug&lt;br/&gt;203.0.113.50"]
   IC --&gt;|"app.example.org?"| IR
-  IR --&gt;|"A 100.96.0.12 (TTL 30)"| IC
+  IR --&gt;|"A 100.64.0.12 (TTL 30)"| IC
   IC --&gt;|"přímo"| O
   EC --&gt;|"app.example.org?"| ER
   ER --&gt;|"A 203.0.113.50 (TTL 300)"| EC
@@ -158,7 +158,7 @@ jména a druhý podle hostitele a cesty.
 Edge a jeho overlay koordinuje řídicí rovina Majordomu, jejíž schopnosti jsou dostupné jako nástroje i
 jako HTTP. Nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr na
 [registru schopností](@/docs/api-capabilities.md); strojově čitelný kontrakt je
-[dokument OpenAPI](/openapi.json); běžící doručení pro člověka je na [/ui/](/ui/); a úvahu o rozdělení
+[dokument OpenAPI](/openapi.json); běžící doručení pro člověka je na [`/ui/`](@/docs/ui.md); a úvahu o rozdělení
 dosažitelnosti lze spustit v [grafové dílně algoglyphu](https://korczis.github.io/algoglyph/#/graph).
 
 ## Jak se to měří — testy a benchmarky

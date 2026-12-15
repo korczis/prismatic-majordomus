@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/userspace-networking/"
-source_digest = "2044a01fbe5270eb92f6dc5c48f4ecf3f663d922d4e6defb97cbe081e47d4c15"
+source_digest = "0b01d0d83080e95d7159587108be1a8c83b0270ce93416f471486b60dc80aff5"
 tags = ["uživatelský-prostor", "netstack", "WireGuard", "tailscaled", "neprivilegovaný"]
 related = ["academy/glossary/skalovani-na-nulu/", "academy/glossary/smerovani/"]
 [extra.translations]
@@ -124,7 +124,7 @@ schválení cest, jež vyžaduje, je tentýž postoj jako [výchozí odepření]
 
 Klient overlaye, jejž řídicí rovina koordinuje, je dostupný přes plochy Majordomu: nástroje MCP na
 [ploše MCP](@/docs/mcp.md), [registr schopností](@/docs/api-capabilities.md), [dokument OpenAPI](/openapi.json)
-a běžící doručení na [/ui/](/ui/). Graf schválených cest, jejž overlay tvoří — uzly a podsítě, jež
+a běžící doručení na [`/ui/`](@/docs/ui.md). Graf schválených cest, jejž overlay tvoří — uzly a podsítě, jež
 každý smí nést — je ten druh struktury uzlů a hran, který lze rozložit a prozkoumat v
 [algoglyphově ploše grafů](https://korczis.github.io/algoglyph/#/graph).
 

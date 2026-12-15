@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/turn/"
-source_digest = "08ea94b4500be619506da01aa5e1e7283f696c9e03fa47d27dd2c0ec20898b10"
+source_digest = "e20724d5e8a6594ab2235c5eabadb28e24595faa9b94cd5902ac63b10714b6a3"
 tags = ["TURN", "relé", "NAT", "průchod", "RFC-8656"]
 related = ["academy/glossary/kontrola-zdravi-a-prepnuti/", "academy/glossary/jediny-bod-selhani/"]
 [extra.translations]
@@ -117,7 +117,7 @@ nevyžádaný příchozí paket.</p>
 ## Role v návrhu edge
 
 V článku [Předsazení domácího serveru před PaaS edge](@/academy/papers/predsazeni-domaciho-serveru.md)
-může domácí server (*proton*) sedět za NAT, který porazí přímou cestu. TURN — ve své dohlížené
+může domácí server (*homeserver*) sedět za NAT, který porazí přímou cestu. TURN — ve své dohlížené
 podobě [DERP](@/academy/glossary/derp-rele.md) — je to, co návrh činí robustním, ne jen best-effort:
 vždy existuje *nějaká* cesta, takže nepřátelský NAT zhorší latenci, ale nikdy ne konektivitu. Relé je
 také místo, kde návrh musí být upřímný o [jediných bodech selhání](@/academy/glossary/jediny-bod-selhani.md)
@@ -132,7 +132,7 @@ a [průchodu NAT](@/academy/glossary/pruchod-nat.md), procedury, kterou relé do
 
 Overlay a jeho relé koordinuje řídicí rovina Majordomu, dostupná jako nástroje i jako HTTP. Nástroje
 MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr na [registru schopností](@/docs/api-capabilities.md);
-strojově čitelný kontrakt je [dokument OpenAPI](/openapi.json); a běžící doručení je na [/ui/](/ui/).
+strojově čitelný kontrakt je [dokument OpenAPI](/openapi.json); a běžící doručení je na [`/ui/`](@/docs/ui.md).
 Prioritně řazená volba mezi přímým a relé kandidátem je výpočet nejkratší cesty, který lze spustit a
 sledovat v [algoglyphově ploše grafů](https://korczis.github.io/algoglyph/#/graph).
 

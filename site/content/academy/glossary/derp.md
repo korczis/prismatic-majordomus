@@ -68,7 +68,7 @@ relayed connection is never treated as a second-class failure.
 
 ## A worked example
 
-Suppose the direct attempt between the edge and proton fails (a symmetric NAT on proton's side). Both
+Suppose the direct attempt between the edge and homeserver fails (a symmetric NAT on homeserver's side). Both
 peers already hold a list of DERP regions, each with a round-trip estimate: region `fra` at 18 ms,
 `ams` at 24 ms, `lhr` at 29 ms (illustrative). Each peer picks its lowest-latency region as its home
 region and advertises it; the relayed path runs through a region both can agree on. Traffic flows
@@ -85,7 +85,7 @@ flowchart LR
   subgraph EDGE["Edge slug"]
     e["tailscaled"]
   end
-  subgraph HOME["Origin: proton (strict NAT)"]
+  subgraph HOME["Origin: homeserver (strict NAT)"]
     o["tailscaled"]
   end
   D(("DERP relay · home region&lt;br/&gt;(routes by destination key)"))
@@ -103,7 +103,7 @@ trying for a direct path and move onto it the moment a hole-punch succeeds.</p>
 ## Its place in the edge design
 
 In [Fronting a Home Origin from a PaaS Edge](@/academy/papers/mj-tr-0257.md) the relayed path is the
-guarantee that the exposed slug can always reach the hidden origin, even when proton sits behind a
+guarantee that the exposed slug can always reach the hidden origin, even when homeserver sits behind a
 NAT that forbids a direct punch. The relay changes the data plane's *route*, never its encryption,
 which is exactly the [control-plane / data-plane](@/academy/glossary/overlay-tailnet.md) separation
 the paper leans on — the relay is on the data path but the data is opaque to it, and *who may relay to
@@ -128,7 +128,7 @@ computation as a shortest-path search.
 Whether a peer's path is direct or relayed, and which region a relay chose, are observable through
 the running product: the capability registry over [the JSON API](@/docs/api-capabilities.md) and
 [the MCP surface](@/docs/mcp.md), its contract the [OpenAPI document](/openapi.json), and the delivery
-at [/ui/](/ui/). Region selection is a cost-based choice over a weighted graph — explore it in
+at [`/ui/`](@/docs/ui.md). Region selection is a cost-based choice over a weighted graph — explore it in
 [Dijkstra and A* compared](https://korczis.github.io/algoglyph/#/p/pathfinding-compare) in the
 algoglyph workbench.
 

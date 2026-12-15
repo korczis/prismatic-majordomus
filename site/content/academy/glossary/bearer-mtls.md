@@ -116,7 +116,7 @@ flowchart LR
   subgraph EDGE["PaaS edge"]
     V{"authenticate:&lt;br/&gt;bearer valid?&lt;br/&gt;or mTLS identity?"}
   end
-  subgraph ORIGIN["Origin (proton)"]
+  subgraph ORIGIN["Origin (homeserver)"]
     Z{"authorise:&lt;br/&gt;identity × capability&lt;br/&gt;× effect × project"}
     A["effect happens here"]
   end
@@ -157,7 +157,7 @@ authorised effect; naming that gap is part of keeping the design honest.
 The control plane that mediates the edge is reachable as tools and as HTTP. The MCP tools are
 documented at [the MCP surface](@/docs/mcp.md) and the registry at
 [the capability registry](@/docs/api-capabilities.md); the machine-readable contract is the
-[OpenAPI document](/openapi.json); and the running delivery for a person is at [/ui/](/ui/).
+[OpenAPI document](/openapi.json); and the running delivery for a person is at [`/ui/`](@/docs/ui.md).
 
 ## How it is measured — tests and benchmarks
 

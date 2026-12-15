@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/scale-to-zero/"
-source_digest = "e28a2e2000364e618590fa5d2aafe5ae0b68754a637d4e71173a05c413ce72a9"
+source_digest = "525f550eb55aaed22a7d0db28c43629bf766061fe6820a567c427ec4950afa04"
 tags = ["škálování-na-nulu", "studený-start", "latence", "dostupnost", "PaaS"]
 related = ["academy/glossary/kontrola-zdravi-a-prepnuti/", "academy/glossary/jediny-bod-selhani/", "academy/glossary/sitovani-v-uzivatelskem-prostoru/"]
 [extra.translations]
@@ -83,7 +83,7 @@ neznamená a pouze rozdělení, které je oddělí, cokoli užitečného říká
 
 ## Proč server nesmí na nulu
 
-Spolehlivostní argument článku stojí na tom, že domácí server (*proton*) je **nepřetržitě přítomen**:
+Spolehlivostní argument článku stojí na tom, že domácí server (*homeserver*) je **nepřetržitě přítomen**:
 drží řídicí rovinu, trvalý stav a dlouhodobou overlayovou identitu. Kdyby šel server pro nedostatek
 provozu zastavit, platil by každý první požadavek studený start měřený ne stovkami milisekund, ale
 tím, co zabere obnova stavového domácího serveru — a hůř, zmizení serveru je výpadek cesty, ne pomalý
@@ -131,7 +131,7 @@ a u serveru odmítne — a řekne, co dělá.
 Edge a jeho overlay koordinuje řídicí rovina Majordomu, jejíž schopnosti jsou dostupné jako nástroje
 i jako HTTP. Nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr na
 [registru schopností](@/docs/api-capabilities.md); strojově čitelný kontrakt je
-[dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [/ui/](/ui/).
+[dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [`/ui/`](@/docs/ui.md).
 
 ## Jak se to měří — testy a benchmarky
 

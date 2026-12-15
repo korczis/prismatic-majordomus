@@ -62,7 +62,7 @@ supervised system.
   address. The cookie is itself encrypted, so it leaks nothing about load to a passive observer.
 - **Roaming by latest authenticated source address.** A peer is pinned by its *key*, not by its
   address. When an **authenticated** data packet arrives from a new source address, WireGuard
-  updates that peer's endpoint to the new address. This is what lets proton move networks, or a
+  updates that peer's endpoint to the new address. This is what lets homeserver move networks, or a
   mobile node change from Wi-Fi to cellular, without re-establishing anything — the tunnel follows
   the key. The safety hinge is the word *authenticated*: only a packet that already decrypts and
   verifies under the peer's session keys can move the endpoint, so an off-path spoofer cannot
@@ -83,15 +83,15 @@ verify, not assume. The aim is to know and prove the membership of the overlay, 
 
 WireGuard decides which peer a packet belongs to by its key, not by a connection — this is
 *cryptokey routing*. Each peer configures, per remote peer, a public key and a set of allowed IPs.
-The edge slug lists proton's public key against proton's overlay address `100.64.0.12/32`; proton
+The edge slug lists homeserver's public key against homeserver's overlay address `100.64.0.12/32`; homeserver
 lists the edge's key against `100.64.0.9/32`. An inbound encrypted packet is accepted only if it
 authenticates under the key bound to its source, and an outbound packet to `100.64.0.12` is
-encrypted only to proton's key. A packet whose inner source address is not in the sender's allowed
+encrypted only to homeserver's key. A packet whose inner source address is not in the sender's allowed
 IPs is dropped, so a stolen session cannot claim another overlay address.
 
-Now suppose proton's ISP reassigns its public address mid-session. The first data packet from the
-new address still authenticates under proton's existing session keys, so the edge slug updates
-proton's endpoint to the new address and the tunnel continues — no new handshake, no dropped
+Now suppose homeserver's ISP reassigns its public address mid-session. The first data packet from the
+new address still authenticates under homeserver's existing session keys, so the edge slug updates
+homeserver's endpoint to the new address and the tunnel continues — no new handshake, no dropped
 connection. A packet that claimed the new address but did *not* authenticate would be discarded and
 would change nothing. Roaming and authentication are, again, the same decision.
 
@@ -102,7 +102,7 @@ flowchart LR
   subgraph EDGE["Edge slug (userspace)"]
     ke["key: edge pub&lt;br/&gt;allowed IPs: 100.64.0.12/32"]
   end
-  subgraph HOME["Origin: proton"]
+  subgraph HOME["Origin: homeserver"]
     ko["key: origin pub&lt;br/&gt;allowed IPs: 100.64.0.9/32"]
   end
   ke &lt;==&gt;|"Noise_IK · 1-RTT handshake&lt;br/&gt;then ChaCha20-Poly1305 data"| ko
@@ -131,7 +131,7 @@ proves *who*, and the overlay policy bounds *what* that who may reach.
 The overlay's node identities and the effective reachability between them are observable in the
 running product rather than asserted: the capability registry over [the JSON API](@/docs/api-capabilities.md)
 and [the MCP surface](@/docs/mcp.md), its machine-readable contract the [OpenAPI document](/openapi.json),
-and the delivery view at [/ui/](/ui/). The tailnet is a graph of keyed peers and permitted edges, so
+and the delivery view at [`/ui/`](@/docs/ui.md). The tailnet is a graph of keyed peers and permitted edges, so
 its reachability and shortest-path questions are ordinary graph algorithms a reader can run
 interactively in the [algoglyph graph workbench](https://korczis.github.io/algoglyph/#/graph).
 

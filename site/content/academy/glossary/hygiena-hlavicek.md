@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/header-hygiene/"
-source_digest = "2b7f31a39fdf4e8d347fdc5d7e507194dbe73058271aabb14ff814543e561a98"
+source_digest = "06b64a5928bce939caa897f133cb34c661ce799e6a23fdb51b903bbeca5eb464"
 tags = ["hlavičky", "reverzní-proxy", "X-Forwarded-For", "podvržení", "hranice-důvěry"]
 related = ["academy/glossary/smerovani/", "academy/glossary/bearer-a-mtls/", "academy/glossary/acl-opravneni/"]
 [extra.translations]
@@ -144,7 +144,7 @@ sama neustavila.
 Edge a jeho overlay koordinuje řídicí rovina Majordomu, jejíž schopnosti jsou dostupné jako nástroje i
 jako HTTP. Nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr na
 [registru schopností](@/docs/api-capabilities.md); strojově čitelný kontrakt je
-[dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [/ui/](/ui/).
+[dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [`/ui/`](@/docs/ui.md).
 
 ## Jak se to měří — testy a benchmarky
 

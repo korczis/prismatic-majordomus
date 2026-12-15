@@ -5,7 +5,7 @@ template = "paper.html"
 [extra]
 lang = "cs"
 translated_from = "academy/papers/mj-tr-0257/"
-source_digest = "6ed0827ee93c918bbc1f2e0dfe2dd3764974de15f496d7fdf51972179342dfb1"
+source_digest = "1efcf1a8fc24b0fd9ed07fa2d3cf72bd71f203f4771b1771bec64980d789b631"
 tags = ["MJ-TR-0257", "ADR 0257", "okraj", "overlay", "NAT", "WireGuard"]
 related = ["academy/glossary/pruchod-nat/", "academy/glossary/co-je-wireguard/", "academy/glossary/derp-rele/", "academy/glossary/vychozi-odepreni/", "academy/glossary/co-je-stun/", "academy/glossary/ice-sestaveni-spojeni/", "academy/glossary/probijeni-der/", "academy/glossary/prekryvova-sit/", "academy/glossary/reverzni-proxy/", "academy/glossary/vyvazovani-zateze/"]
 [extra.translations]
@@ -16,7 +16,7 @@ en = "academy/papers/mj-tr-0257/"
 
 ## Abstrakt
 
-Domácí server — zde zvaný *proton* — umí provozovat plný řídicí plán Majordomu, a přesto sedí za
+Domácí server — zde zvaný *homeserver* — umí provozovat plný řídicí plán Majordomu, a přesto sedí za
 domácím NAT a nemá veřejnou adresu. Malý slug platformy na službě typu Platform-as-a-Service
 (PaaS) veřejnou adresu má, ale málo paměti a žádný trvalý lokální disk. Tento záznam popisuje, jak
 se ty dva spojí tak, že se z veřejného slugu stane **autentizovaný HTTP vstup (ingress)** pro
@@ -91,8 +91,8 @@ origin drží vše.
     <p class="border-t border-default px-4 py-2 text-xs text-body-subtle" data-academy-graph-note>Načítá se interaktivní vrstvený graf; textová mapa níže je tentýž obrázek.</p>
   </div>
   <p class="fig-cap mt-3 text-sm text-body-subtle">Obrázek 1 — celý systém, oba směry a obě cesty. Požadavek teče klient &rarr; okraj &rarr; origin a odpověď se vrací po týchž hranách; okraj dosáhne originu přímo, když to síť dovolí, a přes relé DERP, když ne. Vykresleno pomocí Cytoscape a rozvrženo vrstveným algoritmem ELK, takže hrany mají směr a nekříží se; stiskněte <kbd>Zvětšit</kbd> (nebo <kbd>f</kbd>) pro maximalizaci a každý box odkazuje na svůj pojem glosáře.</p>
-  <details class="mt-4 rounded-base border border-default bg-neutral-primary-soft"><summary class="cursor-pointer px-4 py-3 text-sm font-medium text-heading">Tentýž systém jako text — 6 uzlů, 6 hran</summary><ul class="divide-y divide-default border-t border-default text-sm"><li class="px-4 py-3"><strong class="text-heading">Klient</strong> (internet) — HTTPS požadavek / odpověď &rarr; Reverzní proxy</li><li class="px-4 py-3"><strong class="text-heading">Reverzní proxy</strong> (okraj PaaS, axum jeden proces) &rarr; Klient overlaye (userspace)</li><li class="px-4 py-3"><strong class="text-heading">Klient overlaye (userspace)</strong> (okraj PaaS) — přímá cesta overlaye &rarr; domácí klient overlaye; cesta přes relé (NAT brání přímé) &rarr; relé DERP</li><li class="px-4 py-3"><strong class="text-heading">Relé DERP</strong> (šifrovaný overlay) — přeposláno, stále šifrované &rarr; domácí klient overlaye</li><li class="px-4 py-3"><strong class="text-heading">Klient overlaye</strong> (domov, tailscaled) &rarr; Aplikace Majordomus</li><li class="px-4 py-3"><strong class="text-heading">Aplikace Majordomus</strong> (domácí origin proton, za NAT, řídicí plán)</li></ul></details>
-  <script type="application/json" class="academy-graph-data">{"direction":"RIGHT","nodes":[{"id":"net","label":"Internet","kind":"group"},{"id":"edge","label":"Okraj PaaS — vystavený slug","kind":"group"},{"id":"overlay","label":"Šifrovaný overlay (WireGuard tailnet)","kind":"group"},{"id":"home","label":"Domov — origin (proton), za NAT","kind":"group"},{"id":"client","parent":"net","label":"Klient — prohlížeč · curl · MCP klient"},{"id":"r","parent":"edge","label":"Reverzní proxy (axum, jeden proces)","route":"/academy/glossary/reverzni-proxy/"},{"id":"ts","parent":"edge","label":"Klient overlaye (tailscaled, userspace)","route":"/academy/glossary/sitovani-v-uzivatelskem-prostoru/"},{"id":"d","parent":"overlay","label":"Relé DERP","route":"/academy/glossary/derp-rele/"},{"id":"to","parent":"home","label":"Klient overlaye (tailscaled)","route":"/academy/glossary/prekryvova-sit/"},{"id":"a","parent":"home","label":"Aplikace Majordomus (řídicí plán)","route":"/ui/"}],"edges":[{"source":"client","target":"r","label":"HTTPS požadavek / odpověď"},{"source":"r","target":"ts","label":""},{"source":"ts","target":"to","label":"přímá cesta overlaye"},{"source":"ts","target":"d","label":"cesta přes relé (NAT brání přímé)"},{"source":"d","target":"to","label":"přeposláno, stále šifrované"},{"source":"to","target":"a","label":""}]}</script>
+  <details class="mt-4 rounded-base border border-default bg-neutral-primary-soft"><summary class="cursor-pointer px-4 py-3 text-sm font-medium text-heading">Tentýž systém jako text — 6 uzlů, 6 hran</summary><ul class="divide-y divide-default border-t border-default text-sm"><li class="px-4 py-3"><strong class="text-heading">Klient</strong> (internet) — HTTPS požadavek / odpověď &rarr; Reverzní proxy</li><li class="px-4 py-3"><strong class="text-heading">Reverzní proxy</strong> (okraj PaaS, axum jeden proces) &rarr; Klient overlaye (userspace)</li><li class="px-4 py-3"><strong class="text-heading">Klient overlaye (userspace)</strong> (okraj PaaS) — přímá cesta overlaye &rarr; domácí klient overlaye; cesta přes relé (NAT brání přímé) &rarr; relé DERP</li><li class="px-4 py-3"><strong class="text-heading">Relé DERP</strong> (šifrovaný overlay) — přeposláno, stále šifrované &rarr; domácí klient overlaye</li><li class="px-4 py-3"><strong class="text-heading">Klient overlaye</strong> (domov, tailscaled) &rarr; Aplikace Majordomus</li><li class="px-4 py-3"><strong class="text-heading">Aplikace Majordomus</strong> (domácí origin homeserver, za NAT, řídicí plán)</li></ul></details>
+  <script type="application/json" class="academy-graph-data">{"direction":"RIGHT","nodes":[{"id":"net","label":"Internet","kind":"group"},{"id":"edge","label":"Okraj PaaS — vystavený slug","kind":"group"},{"id":"overlay","label":"Šifrovaný overlay (WireGuard tailnet)","kind":"group"},{"id":"home","label":"Domov — origin (homeserver), za NAT","kind":"group"},{"id":"client","parent":"net","label":"Klient — prohlížeč · curl · MCP klient"},{"id":"r","parent":"edge","label":"Reverzní proxy (axum, jeden proces)","route":"/academy/glossary/reverzni-proxy/"},{"id":"ts","parent":"edge","label":"Klient overlaye (tailscaled, userspace)","route":"/academy/glossary/sitovani-v-uzivatelskem-prostoru/"},{"id":"d","parent":"overlay","label":"Relé DERP","route":"/academy/glossary/derp-rele/"},{"id":"to","parent":"home","label":"Klient overlaye (tailscaled)","route":"/academy/glossary/prekryvova-sit/"},{"id":"a","parent":"home","label":"Aplikace Majordomus (řídicí plán)","route":"/docs/ui/"}],"edges":[{"source":"client","target":"r","label":"HTTPS požadavek / odpověď"},{"source":"r","target":"ts","label":""},{"source":"ts","target":"to","label":"přímá cesta overlaye"},{"source":"ts","target":"d","label":"cesta přes relé (NAT brání přímé)"},{"source":"d","target":"to","label":"přeposláno, stále šifrované"},{"source":"to","target":"a","label":""}]}</script>
 </figure>
 
 ### 3.1 Co okraj dělá a co ne
@@ -177,7 +177,7 @@ edge:
     host: edge.example.dev          # router platformy zde ukončuje TLS
     behind_proxy: true              # fakt o topologii, NE autorizační model
   origin:
-    runtime: proton                 # pojmenovaný běh, ne zaměnitelný fond
+    runtime: homeserver                 # pojmenovaný běh, ne zaměnitelný fond
     via: overlay                    # přímo, když to jde, přes relé (DERP), když ne
   authorize:
     gate: I5155                     # návrhově přijato; potmě do ověření v produkci
@@ -213,7 +213,7 @@ sequenceDiagram
   participant C as Klient
   participant E as Okraj (slug)
   participant D as Relé DERP
-  participant O as Origin (proton)
+  participant O as Origin (homeserver)
   C-&gt;&gt;E: HTTPS požadavek (TLS ukončeno na routeru platformy)
   Note over E: autorizace — identita, schopnost, účinek, projekt
   alt přímá cesta overlaye dostupná
@@ -324,7 +324,7 @@ Akademie popisuje systém, který si čtenář může otevřít. Registr schopno
 [JSON API a nástroje MCP](@/academy/glossary/reverzni-proxy.md), které edge předsazuje — popsáno v
 [registru schopností](@/docs/api-capabilities.md) a na [ploše MCP](@/docs/mcp.md) — jeho strojový
 kontrakt je [dokument OpenAPI](/openapi.json) a dodávka se pro člověka vykresluje na
-[/ui/](/ui/) a [/cockpit/](/cockpit/). Tokové obrázky výše jsou orientované, vrstvené grafy;
+[`/ui/`](@/docs/ui.md) a [`/cockpit/`](@/docs/cockpit.md). Tokové obrázky výše jsou orientované, vrstvené grafy;
 prioritně řazené prohledávání kandidátů, které provádí ICE, a výběr podle ceny, který dělá volič
 relé, jsou tytéž best-first a shortest-path algoritmy, jež si lze interaktivně vyzkoušet na
 [algoglyphu](https://korczis.github.io/algoglyph/#/p/pathfinding-compare).

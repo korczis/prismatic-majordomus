@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/deny-by-default/"
-source_digest = "5aa3cbeb7c72011794408269b324d81551f649a88ffb053af2f8ab8e456eb2ba"
+source_digest = "fcbc5ab753a6eba3e9c0ff9486e6e7b026da01981ef920ac39cc581efd8968bb"
 tags = ["výchozí-odepření", "autorizace", "autentizace", "fail-closed", "dosah-škod"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/reverzni-proxy/", "academy/glossary/vyvazovani-zateze/"]
 [extra.translations]
@@ -119,8 +119,8 @@ nikdy ne recept, jak je obejít.
 
 Rozhodnutí, které brána dělá, je rozhodnutí registru, a registr je v běžícím produktu otevřený:
 registr schopností přes [JSON API](@/docs/api-capabilities.md) a [MCP](@/docs/mcp.md), jeho kontrakt
-je [dokument OpenAPI](/openapi.json) a dodávka vykreslená pro člověka je na [/ui/](/ui/) a
-[/cockpit/](/cockpit/). Každá schopnost nese svůj účinek (čtení versus mutace), což je právě to pole,
+je [dokument OpenAPI](/openapi.json) a dodávka vykreslená pro člověka je na [`/ui/`](@/docs/ui.md) a
+[`/cockpit/`](@/docs/cockpit.md). Každá schopnost nese svůj účinek (čtení versus mutace), což je právě to pole,
 které vázané autorizační rozhodnutí testuje.
 
 ## Jak se to měří — testy a benchmarky

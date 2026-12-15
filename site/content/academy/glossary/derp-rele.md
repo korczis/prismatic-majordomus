@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/derp/"
-source_digest = "aff644e58274f9595d92e1256ed6fec524809de1405a06cb8e74f29a67605885"
+source_digest = "f79df306a0a41dd22ec30a91d819698704dc03dffa368dc469c2b63b8acd6787"
 tags = ["DERP", "relé", "TURN", "záloha", "domovský-region", "řídicí-plán"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/pruchod-nat/", "academy/glossary/co-je-wireguard/", "academy/glossary/ice-sestaveni-spojeni/", "academy/glossary/probijeni-der/", "academy/glossary/prekryvova-sit/"]
 [extra.translations]
@@ -67,7 +67,7 @@ se spojení přes relé nikdy nepovažuje za druhořadé selhání.
 
 ## Příklad
 
-Předpokládejme, že přímý pokus mezi edge a protonem selže (symetrický NAT na straně protonu). Oba
+Předpokládejme, že přímý pokus mezi edge a homeserverem selže (symetrický NAT na straně homeserveru). Oba
 peeři už drží seznam regionů DERP, každý s odhadem round-tripu: region `fra` 18 ms, `ams` 24 ms,
 `lhr` 29 ms (ilustrativní). Každý peer si zvolí region s nejnižší latencí jako svůj domovský a oznámí
 jej; relayovaná cesta vede regionem, na němž se oba shodnou. Provoz teče *okamžitě* po té cestě přes
@@ -83,7 +83,7 @@ flowchart LR
   subgraph EDGE["Slug okraje"]
     e["tailscaled"]
   end
-  subgraph HOME["Origin: proton (přísný NAT)"]
+  subgraph HOME["Origin: homeserver (přísný NAT)"]
     o["tailscaled"]
   end
   D(("Relé DERP · domovský region&lt;br/&gt;(směruje podle cílového klíče)"))
@@ -101,7 +101,7 @@ přímou cestu a přejdou na ni ve chvíli, kdy uspěje probití.</p>
 ## Jeho role v edge návrhu
 
 V článku [Předsazení domácího serveru před okraj PaaS](@/academy/papers/predsazeni-domaciho-serveru.md)
-je cesta přes relé zárukou, že vystavený slug vždy dosáhne skrytého serveru, i když proton sedí za
+je cesta přes relé zárukou, že vystavený slug vždy dosáhne skrytého serveru, i když homeserver sedí za
 NAT, který přímé probití zakazuje. Relé mění *trasu* datového plánu, nikdy jeho šifrování, což je
 přesně ono oddělení [řídicího a datového plánu](@/academy/glossary/prekryvova-sit.md), o které se
 článek opírá — relé je na datové cestě, ale data jsou pro ně neprůhledná, a *kdo smí komu přeposílat*
@@ -124,7 +124,7 @@ jako hledání nejkratší cesty.
 
 Zda je cesta peeru přímá nebo přes relé a který region relé zvolilo, je pozorovatelné v běžícím
 produktu: registr schopností přes [JSON API](@/docs/api-capabilities.md) a [MCP rozhraní](@/docs/mcp.md),
-jeho kontrakt je [dokument OpenAPI](/openapi.json) a dodávka je na [/ui/](/ui/). Výběr regionu je
+jeho kontrakt je [dokument OpenAPI](/openapi.json) a dodávka je na [`/ui/`](@/docs/ui.md). Výběr regionu je
 podle ceny vedená volba nad váženým grafem — prozkoumejte ji v
 [Dijkstra a A* porovnané](https://korczis.github.io/algoglyph/#/p/pathfinding-compare) v pracovišti
 algoglyphu.

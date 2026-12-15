@@ -177,7 +177,7 @@ settles on the best available path.
 The overlay these candidates describe is coordinated by the Majordomus control plane. Its MCP tools
 are documented at [the MCP surface](@/docs/mcp.md) and the registry at
 [the capability registry](@/docs/api-capabilities.md); the machine-readable contract is the
-[OpenAPI document](/openapi.json); and the running delivery for a person is at [/ui/](/ui/).
+[OpenAPI document](/openapi.json); and the running delivery for a person is at [`/ui/`](@/docs/ui.md).
 
 ## How it is measured — tests and benchmarks
 

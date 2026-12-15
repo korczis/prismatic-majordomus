@@ -101,7 +101,7 @@ everything else, a clean error or an honest "unknown" beats a silent re-route.
 ## Why the edge defers it — and what would make it built
 
 The paper is explicit (§3.1 and §8): version one fronts **one** origin — the named runtime
-*proton* — and backends are *not* interchangeable. Balancing therefore applies only to provably
+*homeserver* — and backends are *not* interchangeable. Balancing therefore applies only to provably
 retry-safe operations, and a true `503` or an `unknown_outcome` is sometimes the only correct
 answer rather than a re-route that hides a problem or double-executes a mutation. Deferring load
 balancing honestly means: it is named in the design, its semantics are stated, and it is **not**
@@ -127,7 +127,7 @@ flowchart TB
   B2["Backend B&lt;br/&gt;(interchangeable replica)"]
   B3["Backend C&lt;br/&gt;(interchangeable replica)"]
   H["Health probes&lt;br/&gt;remove the unhealthy"]
-  NOTE["v1 of the edge: DEFERRED —&lt;br/&gt;a single named origin (proton),&lt;br/&gt;backends are NOT a pool"]
+  NOTE["v1 of the edge: DEFERRED —&lt;br/&gt;a single named origin (homeserver),&lt;br/&gt;backends are NOT a pool"]
   C --&gt; LB
   LB --&gt;|"round-robin / least-conn / weighted"| B1
   LB --&gt;|"consistent / rendezvous / Maglev hash"| B2
@@ -169,7 +169,7 @@ under stated conditions, not a recipe for inducing misbehaviour.
 - [The capability registry](@/docs/api-capabilities.md) — every capability, with its effect (read
   versus mutation), which is exactly what decides whether a call is retry-safe.
 - [The OpenAPI document](/openapi.json) — the contract the JSON API is generated from.
-- [The delivery UI](/ui/) — the interface a person opens.
+- [The delivery UI](@/docs/ui.md) — the interface a person opens.
 - [The algoglyph pathfinding comparison](https://korczis.github.io/algoglyph/#/p/pathfinding-compare)
   — backend selection as a cost-based search, run interactively.
 

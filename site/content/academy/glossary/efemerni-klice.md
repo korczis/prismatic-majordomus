@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/ephemeral-auth-keys/"
-source_digest = "63c9ae2d9bc47f57e50cff7420bcd5b53b9c49f8f930ec331855ec6027eb46a3"
+source_digest = "18cdd27cd4be3a5a7846ae6cd18f8d714189e5e1075f3c3f789301744be4d4e5"
 tags = ["efemérní-klíče", "přístupový-klíč", "overlay", "nejmenší-oprávnění", "tajemství"]
 related = ["academy/glossary/acl-opravneni/", "academy/glossary/bearer-a-mtls/"]
 [extra.translations]
@@ -161,7 +161,7 @@ ta, co prošumí; přihlašovací věc, která vydrží, uzel nikdy neopustí.
 Edge a jeho overlay koordinuje řídicí rovina Majordomu, jejíž schopnosti jsou dostupné jako nástroje
 i jako HTTP. Nástroje MCP jsou popsány na [ploše MCP](@/docs/mcp.md) a registr na
 [registru schopností](@/docs/api-capabilities.md); strojově čitelný kontrakt je
-[dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [/ui/](/ui/).
+[dokument OpenAPI](/openapi.json); a běžící doručení pro člověka je na [`/ui/`](@/docs/ui.md).
 
 ## Jak se to měří — testy a benchmarky
 
