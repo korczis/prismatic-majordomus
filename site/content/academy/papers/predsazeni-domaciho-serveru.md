@@ -5,7 +5,7 @@ template = "paper.html"
 [extra]
 lang = "cs"
 translated_from = "academy/papers/mj-tr-0257/"
-source_digest = "8c244924ee98c56d6937190f7fe09f2536558c1e0e16dc9e48472f90ee866e32"
+source_digest = "1efcf1a8fc24b0fd9ed07fa2d3cf72bd71f203f4771b1771bec64980d789b631"
 tags = ["MJ-TR-0257", "ADR 0257", "okraj", "overlay", "NAT", "WireGuard"]
 related = ["academy/glossary/pruchod-nat/", "academy/glossary/co-je-wireguard/", "academy/glossary/derp-rele/", "academy/glossary/vychozi-odepreni/", "academy/glossary/co-je-stun/", "academy/glossary/ice-sestaveni-spojeni/", "academy/glossary/probijeni-der/", "academy/glossary/prekryvova-sit/", "academy/glossary/reverzni-proxy/", "academy/glossary/vyvazovani-zateze/"]
 [extra.translations]
@@ -16,7 +16,7 @@ en = "academy/papers/mj-tr-0257/"
 
 ## Abstrakt
 
-Domácí server — zde zvaný *proton* — umí provozovat plný řídicí plán Majordomu, a přesto sedí za
+Domácí server — zde zvaný *homeserver* — umí provozovat plný řídicí plán Majordomu, a přesto sedí za
 domácím NAT a nemá veřejnou adresu. Malý slug platformy na službě typu Platform-as-a-Service
 (PaaS) veřejnou adresu má, ale málo paměti a žádný trvalý lokální disk. Tento záznam popisuje, jak
 se ty dva spojí tak, že se z veřejného slugu stane **autentizovaný HTTP vstup (ingress)** pro
@@ -74,33 +74,26 @@ server. Požadavek z internetu ukončí TLS na routeru platformy, dorazí ke slu
 přeposlán originu přes overlay. Odpověď se vrací stejnou cestou. Slug nedrží žádný trvalý stav;
 origin drží vše.
 
-<pre class="mermaid">
-flowchart LR
-  subgraph NET["Internet"]
-    C["Klient&lt;br/&gt;(prohlížeč · curl · MCP klient)"]
-  end
-  subgraph EDGE["Okraj PaaS — vystavený slug"]
-    direction TB
-    R["Reverzní proxy&lt;br/&gt;(axum, jeden proces)"]
-    TS["Klient overlaye&lt;br/&gt;(tailscaled, userspace)"]
-    R --- TS
-  end
-  subgraph OV["Šifrovaný overlay (WireGuard tailnet)"]
-    D(("Relé DERP"))
-  end
-  subgraph HOME["Domov — origin (proton), za NAT"]
-    direction TB
-    TO["Klient overlaye&lt;br/&gt;(tailscaled)"]
-    A["Aplikace Majordomus&lt;br/&gt;(řídicí plán)"]
-    TO --- A
-  end
-  C &lt;--&gt;|"HTTPS požadavek / odpověď"| R
-  TS &lt;--&gt;|"přímá cesta overlaye"| TO
-  TS &lt;--&gt;|"cesta přes relé (když NAT brání přímé)"| D
-  D &lt;--&gt;|"přeposláno, stále šifrované"| TO
-</pre>
-
-<p class="fig-cap text-sm text-body-subtle">Obrázek 1 — celý systém, oba směry a obě cesty. Požadavek teče klient → okraj → origin a odpověď se vrací po týchž hranách; okraj dosáhne originu přímo, když to síť dovolí, a přes relé DERP, když ne. Vykresleno vrstveným rozvržením Mermaidu, takže hrany mají směr a nekříží se.</p>
+<figure id="paper-architecture" data-academy-graph="architecture" class="not-format my-8">
+  <div class="overflow-hidden rounded-base border border-default bg-neutral-primary-soft">
+    <div class="flex flex-wrap items-center gap-2 border-b border-default px-4 py-3">
+      <span class="font-mono text-xs uppercase tracking-wide text-body-subtle">Celý systém jako vrstvený graf</span>
+      <div class="ms-auto flex flex-wrap items-center gap-2">
+        <div class="inline-flex" role="group" aria-label="Přiblížení">
+          <button type="button" data-academy-graph-zoom="out" hidden aria-label="Oddálit" title="Oddálit" class="rounded-s-base border border-default bg-neutral-primary-soft px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:z-10 focus:outline-none focus:ring-2 focus:ring-brand">&minus;</button>
+          <button type="button" data-academy-graph-zoom="in" hidden aria-label="Přiblížit" title="Přiblížit" class="-ms-px border border-default bg-neutral-primary-soft px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:z-10 focus:outline-none focus:ring-2 focus:ring-brand">+</button>
+          <button type="button" data-academy-graph-fit hidden title="Vejít celý graf" class="-ms-px rounded-e-base border border-default bg-neutral-primary-soft px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:z-10 focus:outline-none focus:ring-2 focus:ring-brand">Vejít</button>
+        </div>
+        <button type="button" data-academy-graph-expand hidden aria-pressed="false" class="rounded-base border border-default px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:outline-none focus:ring-2 focus:ring-brand">Zvětšit</button>
+      </div>
+    </div>
+    <div class="relative min-w-0"><div class="h-80 min-w-0 sm:h-96 lg:h-[32rem]" data-academy-graph-canvas aria-hidden="true"></div></div>
+    <p class="border-t border-default px-4 py-2 text-xs text-body-subtle" data-academy-graph-note>Načítá se interaktivní vrstvený graf; textová mapa níže je tentýž obrázek.</p>
+  </div>
+  <p class="fig-cap mt-3 text-sm text-body-subtle">Obrázek 1 — celý systém, oba směry a obě cesty. Požadavek teče klient &rarr; okraj &rarr; origin a odpověď se vrací po týchž hranách; okraj dosáhne originu přímo, když to síť dovolí, a přes relé DERP, když ne. Vykresleno pomocí Cytoscape a rozvrženo vrstveným algoritmem ELK, takže hrany mají směr a nekříží se; stiskněte <kbd>Zvětšit</kbd> (nebo <kbd>f</kbd>) pro maximalizaci a každý box odkazuje na svůj pojem glosáře.</p>
+  <details class="mt-4 rounded-base border border-default bg-neutral-primary-soft"><summary class="cursor-pointer px-4 py-3 text-sm font-medium text-heading">Tentýž systém jako text — 6 uzlů, 6 hran</summary><ul class="divide-y divide-default border-t border-default text-sm"><li class="px-4 py-3"><strong class="text-heading">Klient</strong> (internet) — HTTPS požadavek / odpověď &rarr; Reverzní proxy</li><li class="px-4 py-3"><strong class="text-heading">Reverzní proxy</strong> (okraj PaaS, axum jeden proces) &rarr; Klient overlaye (userspace)</li><li class="px-4 py-3"><strong class="text-heading">Klient overlaye (userspace)</strong> (okraj PaaS) — přímá cesta overlaye &rarr; domácí klient overlaye; cesta přes relé (NAT brání přímé) &rarr; relé DERP</li><li class="px-4 py-3"><strong class="text-heading">Relé DERP</strong> (šifrovaný overlay) — přeposláno, stále šifrované &rarr; domácí klient overlaye</li><li class="px-4 py-3"><strong class="text-heading">Klient overlaye</strong> (domov, tailscaled) &rarr; Aplikace Majordomus</li><li class="px-4 py-3"><strong class="text-heading">Aplikace Majordomus</strong> (domácí origin homeserver, za NAT, řídicí plán)</li></ul></details>
+  <script type="application/json" class="academy-graph-data">{"direction":"RIGHT","nodes":[{"id":"net","label":"Internet","kind":"group"},{"id":"edge","label":"Okraj PaaS — vystavený slug","kind":"group"},{"id":"overlay","label":"Šifrovaný overlay (WireGuard tailnet)","kind":"group"},{"id":"home","label":"Domov — origin (homeserver), za NAT","kind":"group"},{"id":"client","parent":"net","label":"Klient — prohlížeč · curl · MCP klient"},{"id":"r","parent":"edge","label":"Reverzní proxy (axum, jeden proces)","route":"/academy/glossary/reverzni-proxy/"},{"id":"ts","parent":"edge","label":"Klient overlaye (tailscaled, userspace)","route":"/academy/glossary/sitovani-v-uzivatelskem-prostoru/"},{"id":"d","parent":"overlay","label":"Relé DERP","route":"/academy/glossary/derp-rele/"},{"id":"to","parent":"home","label":"Klient overlaye (tailscaled)","route":"/academy/glossary/prekryvova-sit/"},{"id":"a","parent":"home","label":"Aplikace Majordomus (řídicí plán)","route":"/docs/ui/"}],"edges":[{"source":"client","target":"r","label":"HTTPS požadavek / odpověď"},{"source":"r","target":"ts","label":""},{"source":"ts","target":"to","label":"přímá cesta overlaye"},{"source":"ts","target":"d","label":"cesta přes relé (NAT brání přímé)"},{"source":"d","target":"to","label":"přeposláno, stále šifrované"},{"source":"to","target":"a","label":""}]}</script>
+</figure>
 
 ### 3.1 Co okraj dělá a co ne
 
@@ -184,7 +177,7 @@ edge:
     host: edge.example.dev          # router platformy zde ukončuje TLS
     behind_proxy: true              # fakt o topologii, NE autorizační model
   origin:
-    runtime: proton                 # pojmenovaný běh, ne zaměnitelný fond
+    runtime: homeserver                 # pojmenovaný běh, ne zaměnitelný fond
     via: overlay                    # přímo, když to jde, přes relé (DERP), když ne
   authorize:
     gate: I5155                     # návrhově přijato; potmě do ověření v produkci
@@ -220,7 +213,7 @@ sequenceDiagram
   participant C as Klient
   participant E as Okraj (slug)
   participant D as Relé DERP
-  participant O as Origin (proton)
+  participant O as Origin (homeserver)
   C-&gt;&gt;E: HTTPS požadavek (TLS ukončeno na routeru platformy)
   Note over E: autorizace — identita, schopnost, účinek, projekt
   alt přímá cesta overlaye dostupná
@@ -236,6 +229,22 @@ sequenceDiagram
 </pre>
 
 <p class="fig-cap text-sm text-body-subtle">Obrázek 2 — cesta požadavku, oba směry a oba režimy. Krok autorizace je místo, kde se neautorizovaný požadavek zastaví; <code>401</code> na okraji není důkaz, že k originu nic nedorazilo, proto důkaz brány potřebuje korelaci na straně originu.</p>
+
+<figure id="paper-requestpath" data-p5-figure="request-path" class="not-format my-8">
+  <div class="overflow-hidden rounded-base border border-default bg-neutral-primary-soft">
+    <div class="flex flex-wrap items-center gap-2 border-b border-default px-4 py-3">
+      <span class="font-mono text-xs uppercase tracking-wide text-body-subtle">Obrázek 2b — cesta požadavku, animovaně</span>
+      <div class="ms-auto flex flex-wrap items-center gap-2">
+        <button type="button" data-p5-play hidden class="rounded-base border border-default px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:outline-none focus:ring-2 focus:ring-brand">Pozastavit</button>
+        <button type="button" data-p5-mode hidden aria-pressed="false" class="rounded-base border border-default px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:outline-none focus:ring-2 focus:ring-brand">Ukázat cestu přes relé</button>
+        <button type="button" data-p5-expand hidden aria-pressed="false" class="rounded-base border border-default px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:outline-none focus:ring-2 focus:ring-brand">Zvětšit</button>
+      </div>
+    </div>
+    <div class="relative min-w-0"><div class="min-h-[16rem] min-w-0" data-p5-canvas aria-hidden="true"></div></div>
+    <p class="border-t border-default px-4 py-2 text-xs text-body-subtle" data-p5-note>Zde se načte interaktivní animace cesty požadavku. Bez ní: požadavek vyjde od klienta, je autorizován na okraji a pak dosáhne originu buď přímo přes overlay (&approx;61&nbsp;ms), nebo — když NAT brání přímé cestě — přeposlán přes relé DERP (&approx;95&nbsp;ms) &mdash; cesta přes relé je ta delší.</p>
+  </div>
+  <figcaption class="mt-3 text-sm text-body-subtle">Obrázek 2b — tatáž cesta požadavku, řízená. Přehrajte nebo pozastavte paket, přepínejte mezi přímým režimem a režimem přes relé DERP a stiskněte <kbd>Zvětšit</kbd> (nebo <kbd>Escape</kbd> pro opuštění) pro maximalizaci. Cesta přes relé je viditelně delší, což je celý ten rozdíl &approx;61&nbsp;ms vs &approx;95&nbsp;ms, na němž model níže stojí. Vykresleno pomocí p5.js; respektuje motiv a pro čtenáře s preferencí omezeného pohybu kreslí jediný statický snímek.</figcaption>
+</figure>
 
 **Latenci lze modelovat, ne měřit.** Jeden okružní čas — kotva návrhu je kolem 61 ms — **neurčuje**
 HTTP p95. Latence HTTP závisí na studeném versus teplém slugu, přímé versus relayované cestě,
@@ -315,7 +324,7 @@ Akademie popisuje systém, který si čtenář může otevřít. Registr schopno
 [JSON API a nástroje MCP](@/academy/glossary/reverzni-proxy.md), které edge předsazuje — popsáno v
 [registru schopností](@/docs/api-capabilities.md) a na [ploše MCP](@/docs/mcp.md) — jeho strojový
 kontrakt je [dokument OpenAPI](/openapi.json) a dodávka se pro člověka vykresluje na
-[/ui/](/ui/) a [/cockpit/](/cockpit/). Tokové obrázky výše jsou orientované, vrstvené grafy;
+[`/ui/`](@/docs/ui.md) a [`/cockpit/`](@/docs/cockpit.md). Tokové obrázky výše jsou orientované, vrstvené grafy;
 prioritně řazené prohledávání kandidátů, které provádí ICE, a výběr podle ceny, který dělá volič
 relé, jsou tytéž best-first a shortest-path algoritmy, jež si lze interaktivně vyzkoušet na
 [algoglyphu](https://korczis.github.io/algoglyph/#/p/pathfinding-compare).

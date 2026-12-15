@@ -24,7 +24,7 @@
       "title": "Rules",
       "description": "Every rule in force here — the vendored doctrine package and this repository's own — with the class it declares, the artefacts it names as its enforcement, whether the tree holds them, and the rules either side of it in the dependency graph.",
       "weight": 46,
-      "count": 195,
+      "count": 196,
       "dir": "rules",
       "statuses": [
         "active"
@@ -126,7 +126,7 @@
       "route": null,
       "title": null,
       "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-      "count": 370
+      "count": 371
     },
     {
       "kind": "domain",
@@ -174,7 +174,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1479
+      "count": 1493
     },
     {
       "kind": "knowledge",
@@ -182,7 +182,7 @@
       "route": null,
       "title": null,
       "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-      "count": 267
+      "count": 291
     },
     {
       "kind": "mesh-declaration",
@@ -246,7 +246,7 @@
       "route": "/rules/",
       "title": "Rules",
       "reason": null,
-      "count": 195
+      "count": 196
     },
     {
       "kind": "scope",
@@ -262,7 +262,7 @@
       "route": "/sessions/",
       "title": null,
       "reason": null,
-      "count": 96
+      "count": 97
     },
     {
       "kind": "skill",
@@ -286,7 +286,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 738
+      "count": 753
     },
     {
       "kind": "use-case",
@@ -18741,6 +18741,38 @@
     },
     {
       "kind": "rule",
+      "id": "majordomus://rule/project.a-deployment-is-checked@1",
+      "identity": "project.a-deployment-is-checked@1",
+      "slug": "project-a-deployment-is-checked-1",
+      "cockpit": "/cockpit/objects/rule/project-a-deployment-is-checked-1",
+      "title": "A deployment is checked before it runs",
+      "status": "active",
+      "tags": [
+        "deployment",
+        "security",
+        "generated"
+      ],
+      "source": ".ai/repo/rules/project/a-deployment-is-checked.v1.md",
+      "references": [
+        {
+          "edge": "depends_on",
+          "label": "project.derived-files-regenerated@1",
+          "kind": "rule",
+          "route": "/rules/project-derived-files-regenerated-1/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.generated-artifacts-are-typed@1",
+          "kind": "rule",
+          "route": "/rules/project-generated-artifacts-are-typed-1/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "rule",
       "id": "majordomus://rule/project.a-derive-offload-waits-its-turn@1",
       "identity": "project.a-derive-offload-waits-its-turn@1",
       "slug": "project-a-derive-offload-waits-its-turn-1",
@@ -20070,6 +20102,13 @@
           "label": "adr-0091",
           "kind": "adr",
           "route": "/adrs/adr-0091/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.a-deployment-is-checked@1",
+          "kind": "rule",
+          "route": "/rules/project-a-deployment-is-checked-1/",
           "external": false
         },
         {
@@ -21603,6 +21642,13 @@
           "label": "adr-0085",
           "kind": "adr",
           "route": "/adrs/adr-0085/",
+          "external": false
+        },
+        {
+          "edge": "depends_on",
+          "label": "project.a-deployment-is-checked@1",
+          "kind": "rule",
+          "route": "/rules/project-a-deployment-is-checked-1/",
           "external": false
         },
         {

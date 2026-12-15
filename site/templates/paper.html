@@ -9,4 +9,6 @@
 {% block scripts %}
 {%- if page is defined and 'class="mermaid"' in page.content %}{% include "partials/mermaid.html" %}{% endif -%}
 {%- if page is defined and 'data-chart' in page.content %}{% include "partials/charts.html" %}{% endif -%}
+{%- if page is defined and 'data-academy-graph' in page.content %}{% include "partials/academy-graph.html" %}{% endif -%}
+{%- if page is defined and 'data-p5-figure' in page.content %}{% include "partials/p5.html" %}{% endif -%}
 {% endblock scripts %}

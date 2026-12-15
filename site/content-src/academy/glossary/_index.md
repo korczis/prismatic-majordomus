@@ -13,46 +13,36 @@ languages. Where a term is a security technique, it is explained at the level of
 detection — what it is, how it is recognised and analysed — and never as an operational recipe for
 attacking a system.
 
-The cards above are the entries that are finished. Ten terms are now full bilingual pages, grouped by
-theme:
+The cards above are the entries, and every one of them is now a full bilingual page — a perex, a
+rigorous mechanism, a worked example, a maximizable diagram, a detection section and references, in
+both English and Czech. They are grouped here by theme so a reader can follow one thread of the
+design rather than the alphabet:
 
 - **Reaching a machine behind NAT** — [NAT traversal](@/academy/glossary/nat-traversal.md),
-  [STUN](@/academy/glossary/stun.md), [ICE](@/academy/glossary/ice.md) and
-  [hole punching](@/academy/glossary/hole-punching.md).
-- **The encrypted overlay** — [WireGuard](@/academy/glossary/wireguard.md), the
-  [overlay / tailnet](@/academy/glossary/overlay-tailnet.md) it builds, and the
+  [STUN](@/academy/glossary/stun.md), [ICE](@/academy/glossary/ice.md),
+  [hole punching](@/academy/glossary/hole-punching.md) and, when no direct path can be opened,
+  [TURN](@/academy/glossary/turn.md).
+- **The encrypted overlay** — [WireGuard](@/academy/glossary/wireguard.md),
+  [userspace networking](@/academy/glossary/userspace-networking.md) (how it runs unprivileged in one
+  slug), the [overlay / tailnet](@/academy/glossary/overlay-tailnet.md) it builds, and the
   [DERP relay](@/academy/glossary/derp.md).
 - **The edge, the proxy and the gate** — [reverse proxy](@/academy/glossary/reverse-proxy.md),
+  [routing and routes](@/academy/glossary/routing.md),
+  [header hygiene](@/academy/glossary/header-hygiene.md),
   [load balancing](@/academy/glossary/load-balancing.md) and
   [deny by default](@/academy/glossary/deny-by-default.md).
+- **Identity, keys and access** — [ACL grants](@/academy/glossary/acl-grants.md),
+  [ephemeral auth keys](@/academy/glossary/ephemeral-auth-keys.md) and
+  [bearer tokens and mTLS](@/academy/glossary/bearer-mtls.md).
+- **Availability and failure** — [scale-to-zero](@/academy/glossary/scale-to-zero.md),
+  [health check and failover](@/academy/glossary/health-check-failover.md) and the
+  [single point of failure](@/academy/glossary/single-point-of-failure.md) the design must not create.
+- **Names and horizons** — [split-horizon DNS](@/academy/glossary/split-horizon-dns.md), the benign
+  case of answering a name differently depending on who asks.
+- **Studied the way a defender studies an adversary** — two concealment techniques explained for the
+  open-source investigator, at the level of recognition, clustering and honest attribution, never as
+  attack recipes: [DNS fast-flux](@/academy/glossary/dns-fast-flux.md) and
+  [onion routing and Tor](@/academy/glossary/onion-routing-tor.md).
 
-## Still being written
-
-The paper names more terms than have their own page yet. Each will become a bilingual, paper-quality
-entry in the same form; until then they are defined here, and the issue I5188 tracks them as the
-remaining work.
-
-- **TURN** — the standard relay protocol DERP generalises; the fallback path when no direct path can
-  be opened. (DERP, the supervised path's relay, has its own page.)
-- **Userspace networking** — running the network stack as an ordinary process rather than in the
-  kernel, which is how the overlay runs inside one slug without privileged access. (Covered within
-  the WireGuard page; a page of its own is planned.)
-- **Routing / routes** — how a request's host and path select which backend serves it, bound to a
-  service identity rather than to an address.
-- **Split-horizon DNS** — serving a different answer for the same name depending on who asks, so an
-  internal client reaches the origin directly and an external one reaches the edge. Deferred in v1.
-- **Header hygiene** — stripping and rewriting the headers a proxy forwards so a client cannot forge
-  trust the origin would otherwise believe. (Covered within the reverse-proxy page.)
-- **ACL grants** — the overlay's access-control list: which node may reach which, checked as
-  effective policy and with real negative probes, not assumed from presence on the network.
-- **Ephemeral auth keys** — short-lived, single-use keys a node uses to join the overlay, so a
-  leaked key expires rather than granting lasting access.
-- **Scale-to-zero** — a platform stopping a slug that has no traffic, and what the paper's
-  home-origin outage budget has to say about the cold start that follows.
-- **Health check / failover** — how an edge decides a backend is unhealthy, and why a false
-  "healthy" or an unsafe retry can be worse than a plain error. (Covered within the load-balancing
-  page.)
-- **Bearer / mTLS** — a bearer token proves possession; mutual TLS proves identity on both ends. Why
-  a bearer accepted at the edge has, for now, no defined authorisation meaning at the origin.
-- **Single point of failure** — one component whose loss takes the whole path down, and where the
-  edge design concentrates risk and where it must not.
+Every term the paper leans on now has its own finished page; the issue **I5188** tracked them from
+first draft to this depth.

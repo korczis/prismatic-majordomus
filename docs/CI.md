@@ -155,6 +155,9 @@ gate that could not reach its subject — no network, no published branch — is
 unverified by name, with its exit, and refuses `completed` as well: a session that could not
 measure the site is not evidence that it is stale, but it is no evidence that it is current
 either, which is what `completed` claims. `partial` and `blocked` are never refused over it.
+The refusal quotes the gate's reason: on exit 10 its first line that starts with `FAIL` or
+`fail`, else its last non-empty line (a done gate that prints `not yet: <reason>`); on exit 0
+and on any other exit its last line (I5223).
 
 To force full validation of a pull request, add the label `ci:full`; the `labeled` event
 re-plans it. To see why a gate ran or did not, read the `plan` job's summary or the
@@ -330,6 +333,35 @@ Rust cases drive the executable `MAJORDOMUS_BIN` names when it is set (CI
 builds it once per job and hands it to every case), and build it once through cargo
 otherwise; the two whose assertions are cargo's own (the crate's HTTP and projection suites,
 the doc examples, the benchmark build) keep cargo.
+
+## Where the jobs run
+
+Repository variables choose the runner. `vars.MJ_SHARD_RUNNER` moves the five Linux matrices
+of `validate.yml` (case 5057, I5074), `vars.MJ_PAGES_RUNNER` moves the publication jobs of
+`pages.yml`, and `vars.MJ_AGGREGATE_RUNNER` moves the `ci` verdict. Each is a runner label,
+and each falls back to `ubuntu-latest` when it is unset. A label is capacity only as wide as
+the runners that carry it. Before you route to one, count them (`gh api
+repos/<owner>/<repo>/actions/runners`), and watch the queued jobs per label, not the host's
+load. On 2026-12-13 every one of these variables named `lundra`, which two runners carried for
+this repository. 109 jobs queued on those two while the hosted pool had room again, and the
+plan job of top #3639 waited from 10:26Z to 14:58Z.
+
+`runs-on` is read when a job is queued. A queued job keeps the runner it was given after the
+variable changes, so changing the variable only moves the jobs dispatched afterwards. A plain
+`gh run cancel` leaves a job queued for a self-hosted runner where it is. Force-cancel the run
+(`gh api -X POST repos/<owner>/<repo>/actions/runs/<id>/force-cancel`, as above for a hung
+job), then run it again.
+
+Where the jobs run is the owner's decision, like the cooperation model
+(`project.the-cooperation-model-is-the-owners-word`). On 2026-12-14 the owner decided, in
+these words, "Shardy hosted, verdikt na proton": the shards run hosted and only
+`MJ_AGGREGATE_RUNNER` names `proton`. The same evening the `lundra` label was taken off the
+proton runner, so that runner takes only jobs routed to `proton`. From 2026-12-13 to 12-14
+the variables were changed three times. Each of the owner's answers lived only in one
+machine's `.ai/local`, and a session set the variables back without asking. A
+session that changes a routing variable first finds the owner's recorded answer, and reads
+the current routing with `gh variable list`, never from this page. I5222 owes the tracked
+record and the check that compares the live variables with it.
 
 ## The browser probe
 

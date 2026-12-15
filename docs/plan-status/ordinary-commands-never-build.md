@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | ACTIVE | 2/5 | 3 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. |
+| [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | ACTIVE | 2/6 | 4 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. |
 
 ## Issues
 
@@ -20,6 +20,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4965](https://majordomus.dev/plan/i4965/) | READY | 0 | — | generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does |
 | [I5076](https://majordomus.dev/plan/i5076/) | READY | 0 | — | A checkout's own build names its commit, so a borrowed MAJORDOMUS_BIN is not rebuilt for lack of MAJORDOMUS_BIN_COMMIT |
 | [I5153](https://majordomus.dev/plan/i5153/) | DONE | 0 | — | The generation refusal names the untracked files of the crate, and the crate's CI artifact directory is ignored |
+| [I5221](https://majordomus.dev/plan/i5221/) | READY | 0 | — | A checkout's own executable is credited with its HEAD only when the version it carries is the crate's |
 
 ## Findings
 
@@ -27,3 +28,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4914` | shares lib/rust_bin.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4914` | shares lib/rust_bin.sh with I5076; they may not run concurrently |
+| WARN | `scope_conflict` | `I4914` | shares test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh with I5209; they may not run concurrently |
+| WARN | `scope_conflict` | `I4914` | shares lib/rust_bin.sh with I5221; they may not run concurrently |
+| WARN | `scope_conflict` | `I4914` | shares test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh with I5224; they may not run concurrently |
+| WARN | `scope_conflict` | `I4965` | shares test/cases/4941_a_foreign_share_is_refused_at_commit.sh with I5209; they may not run concurrently |
+| WARN | `scope_conflict` | `I4965` | shares test/cases/4941_a_foreign_share_is_refused_at_commit.sh with I5224; they may not run concurrently |
+| WARN | `scope_conflict` | `I5076` | shares test/cases/5059_a_checkouts_own_build_names_its_commit.sh with I5209; they may not run concurrently |
+| WARN | `scope_conflict` | `I5076` | shares lib/rust_bin.sh with I5221; they may not run concurrently |
+| WARN | `scope_conflict` | `I5076` | shares test/cases/5059_a_checkouts_own_build_names_its_commit.sh with I5224; they may not run concurrently |
+| WARN | `scope_conflict` | `I5221` | shares test/cases/5059_a_checkouts_own_build_names_its_commit.sh with I5224; they may not run concurrently |

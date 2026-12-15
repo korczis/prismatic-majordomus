@@ -37,6 +37,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/tests/intent.rs with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/capability/builtin/intents.rs with I4486; they may not run concurrently |
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/capability/builtin/intents.rs with I4622; they may not run concurrently |
+| WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/intent.rs with I4857; they may not run concurrently |
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/intent_realization.rs with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/intent.rs with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4812` | shares scripts/ci with I4813; they may not run concurrently |
@@ -45,12 +46,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4812` | shares scripts/ci with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4812` | shares scripts/ci with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I4812` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
-| WARN | `scope_conflict` | `I4812` | shares scripts/ci with I5010; they may not run concurrently |
-| WARN | `scope_conflict` | `I4812` | shares scripts/ci with I5011; they may not run concurrently |
 | WARN | `scope_conflict` | `I4812` | shares scripts/ci with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4812` | shares .github/workflows/validate.yml with I5074; they may not run concurrently |
+| WARN | `scope_conflict` | `I4812` | shares scripts/ci with I5188; they may not run concurrently |
+| WARN | `scope_conflict` | `I4812` | shares scripts/ci with I5222; they may not run concurrently |
 | WARN | `scope_conflict` | `I4895` | shares site/data with I5053; they may not run concurrently |
 | WARN | `scope_conflict` | `I4895` | shares docs/generated with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4895` | shares docs/generated with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4895` | shares docs/generated with I5169; they may not run concurrently |
 | WARN | `scope_conflict` | `I4895` | shares site/data with I5188; they may not run concurrently |
+| WARN | `scope_conflict` | `I4895` | shares test/cases/4895_intent_criteria_name_what_judges_them.sh with I5209; they may not run concurrently |
+| WARN | `scope_conflict` | `I4895` | shares test/cases/4895_intent_criteria_name_what_judges_them.sh with I5224; they may not run concurrently |

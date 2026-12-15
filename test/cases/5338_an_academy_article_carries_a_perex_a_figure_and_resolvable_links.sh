@@ -210,6 +210,32 @@ MD
 run 10 fx
 expect_grep 'FAIL academy .*one\.md links no live backend surface'
 
+# ---------------------------------------------------------------- a Cytoscape figure is a figure too
+# A page whose only figure is a `data-academy-graph` Cytoscape+ELK graph (ADR 0257) — no mermaid
+# fence, no data-chart table — satisfies the diagram-container requirement, so the academy's
+# layered concept maps count as the diagrams they are.
+acad_good fx
+cat > fx/academy/glossary/one.md <<'MD'
++++
+title = "One"
+template = "page.html"
+[extra]
+lang = "en"
+[extra.translations]
+cs = "academy/glossary/jedna/"
++++
+## Perex
+
+A complete academy article whose only figure is a Cytoscape+ELK layered graph.
+
+<figure id="g" data-academy-graph="concept"><div data-academy-graph-canvas></div></figure>
+
+See [two](@/academy/glossary/two.md), and open [the OpenAPI document](/openapi.json).
+MD
+run 0 fx
+expect_grep '^OK   academy .*every academy article \(2\)'
+expect_no_grep 'FAIL'
+
 # ---------------------------------------------------------------- the real tree
 expect_exit 0 "$CHECK" --academy "$ROOT/site/content-src"
 expect_grep '^OK   academy .*every academy article'

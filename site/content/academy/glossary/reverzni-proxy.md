@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/reverse-proxy/"
-source_digest = "419c5cc508202ea832344f8cbe99b0ac8d392fa08e74902249cbfcca050c481d"
+source_digest = "1b6dbe17ac4d45a9e65b8c12c2c18ee9fb69c443b7552b681791d2ffa10ca381"
 tags = ["reverzní-proxy", "ingress", "hygiena-hlaviček", "websocket", "edge"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/vyvazovani-zateze/", "academy/glossary/vychozi-odepreni/", "academy/glossary/prekryvova-sit/"]
 [extra.translations]
@@ -17,7 +17,7 @@ en = "academy/glossary/reverse-proxy/"
 **Reverzní proxy** je server, který přijme požadavek klienta a přepošle jej *origin* serveru
 jménem klienta, a poté vrátí odpověď originu, jako by ji vytvořila sama. V návrhu edge je to jediný
 proces na slugu obrácený do internetu: ukončí veřejné spojení, autorizuje je a přepošle přes
-šifrovaný overlay na domácí origin (*proton*), který není nikdy dosažitelný přímo. Origin zůstává
+šifrovaný overlay na domácí origin (*homeserver*), který není nikdy dosažitelný přímo. Origin zůstává
 skrytý a drží veškerý stav; proxy nedrží téměř nic a lze ji z deklarace znovu postavit během minut.
 
 ## Dopředná proxy versus reverzní proxy
@@ -26,7 +26,7 @@ Jsou to zrcadlové obrazy a jejich záměna je první chybou, které je třeba s
 proxy** jedná za *klienta*: prohlížeč nebo firemní brána skrz ni směruje odchozí požadavky uživatele
 a servery na druhé straně vidí proxy, nikoli uživatele. **Reverzní proxy** jedná za *server*: stojí
 před jedním či více originy a klienti na bližší straně vidí proxy, nikoli origin za ní. Edge slug je
-jednoznačně reverzní proxy — stojí před *protonem*, je adresován veřejným jménem hosta a klienti se
+jednoznačně reverzní proxy — stojí před *homeserverem*, je adresován veřejným jménem hosta a klienti se
 nikdy nedozvědí overlay adresu originu. Rozlišení je důležité, protože otázky důvěry a autorizace
 jsou zcela odlišné: reverzní proxy je to, co nasadí *provozovatel originu*, aby řídil, kdo origin
 dosáhne — přesně to, co návrh edge potřebuje.
@@ -72,7 +72,7 @@ Authorization: Bearer <token>
 Po hygieně proxy přejde přes overlay na origin toto:
 
 ```console
-Host: proton.internal              ← přepsáno na to, co origin obsluhuje
+Host: origin.example              ← přepsáno na to, co origin obsluhuje
 Origin: https://edge.example.dev   ← ověřeno, zachováno pro kontroly cizího původu
 X-Forwarded-For: 203.0.113.9       ← nahrazeno skutečnou adresou klienta, kterou proxy viděla
 Authorization: Bearer <token>      ← přeposláno, viz „brána není proxy" níže
@@ -110,7 +110,7 @@ flowchart LR
     AUTH --&gt;|"ne / neznámé"| DENY["401 — končí zde"]
     AUTH --&gt;|"ano (v1: vlastník, čtení)"| HY
   end
-  subgraph HOME["Domácí origin (proton), přes overlay"]
+  subgraph HOME["Domácí origin (homeserver), přes overlay"]
     O["Řídicí plán Majordoma"]
   end
   C --&gt;|"HTTPS požadavek"| T
@@ -153,7 +153,7 @@ provoz.
 - [MCP povrch](@/docs/mcp.md) — nástroje, které připojení klienti volají.
 - [Registr schopností](@/docs/api-capabilities.md) — každá schopnost a povrchy, jichž dosáhne.
 - [Dokument OpenAPI](/openapi.json) — smlouva, z níž je generováno JSON API a Swagger UI.
-- [Rozhraní pro dodávku](/ui/) a [Cockpit](/cockpit/) — rozhraní, která člověk otevírá.
+- [Rozhraní pro dodávku](@/docs/ui.md) a [Cockpit](@/docs/cockpit.md) — rozhraní, která člověk otevírá.
 
 ## Související práce a reference
 

@@ -2,8 +2,22 @@
   "schema": 1,
   "source": ".ai/repo/sessions/",
   "contract": "share/schemas/majordomus/session-record/session-record.v1.schema.json",
-  "count": 96,
+  "count": 97,
   "sessions": [
+    {
+      "session_id": "s-20261215151852-e526",
+      "closed_at": "2026-12-15T16:14:07Z",
+      "started_at": "2026-12-15T15:18:52Z",
+      "outcome": "closed",
+      "branch": "chore/evolve-20261215-a7c9a8",
+      "path": ".ai/repo/sessions/20261215T161407Z--s-20261215151852-e526--chore-evolve-20261215-a7c9a8--9981d45--1b455653a76d5e8b.md",
+      "route": "/sessions/s-20261215151852-e526/",
+      "summary": "# What Happened\n\n1 commit(s) on chore/evolve-20261215-a7c9a8, 8ded34f..9981d45:\n\n- 9981d45026e7 chore(evolve): three lessons of 2026-12-15, and a rebaser step that stages by path\n\n19 file(s) changed since the episode opened.\n\n# Progress Notes\n\nThis episode recorded no checkpoint, so it left no note of its own about what it was doing or why. Everything above and below is derived.\n\nA worker that records progress with `majordomus checkpoint` puts its own words here; one that does not leaves this paragraph.\n\n# Decisions\n\nThis episode recorded no decision. `majordomus decision` is what puts one here and in the durable record; nothing infers one from a diff.\n\n# Open Questions\n\nNone. Nothing on this branch is blocking acceptance.\n\n# Outcome\n\nThe episode ended on a close the provider reported: the window was closed, cleared or logged out of deliberately.\n\nAt the close: on chore/evolve-20261215-a7c9a8 at 9981d45, working tree clean.\nNo task was active, so nothing here was measured against a declared scope.\nNothing was left blocking acceptance.\n\n\nComposed by `majordomus session close` from what this episode wrote down and what git and the ledger can prove. Every statement above is one or the other; nothing here is a summary a model was asked for after the fact.",
+      "commits": [
+        "9981d45"
+      ],
+      "changed_files": []
+    },
     {
       "session_id": "s-20261205192831-2e72",
       "closed_at": "2026-12-05T23:02:06Z",

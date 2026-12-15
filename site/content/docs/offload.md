@@ -1,7 +1,7 @@
 +++
 title = "The derive offload"
 description = "the derive offload: a branch's derive run on a declared cluster machine in its turn — the commands and exit codes, the `derive-offload` declaration, host choice by free space and queue length, the FIFO queue with dead-waiter removal, the bundle round trip with its refusals and a build directory of each derive's own, and the board and mesh etiquette"
-weight = 63
+weight = 64
 [extra]
 source = "docs/OFFLOAD.md"
 +++
@@ -109,7 +109,13 @@ work no queue sees: v6, meilisearch, the GitLab and GitHub runners, and builds s
 Its sshd then stopped answering, and five offload derives ended with exit 12. Last in the list,
 it takes a derive only while every other host already has one. I5208 adds the load ceiling the
 probe would honour, and with it proton can come first. Nothing yet weighs a host's memory
-(I4829) or serialises the Rust jobs on it (I4864).
+(I4829) or serialises the Rust jobs on it (I4864). Until then, proton stays last and makes a
+poor build or derive host whenever its own services are busy. On 2026-12-14 those included v6's
+BEAM, meilisearch, a VM test, and a GitLab and a GitHub runner. Its load reached 50 to 117, its
+ssh timed out during the banner exchange, and the offload derives that depended on that
+session died with it (I5194). The proton CI runner also carried the `lundra` label,
+so it took the heavy shards routed to lundra. The owner had that label removed, and
+`docs/CI.md` ("Where the jobs run") says where its jobs go now.
 `test/cases/5343_proton_is_an_offload_host.sh` refuses a declaration without proton, with
 proton under the builder floor, or with proton away from the tailnet address the mesh
 declaration dials it at, and refuses this list when it disagrees with the declaration.
@@ -176,6 +182,11 @@ v1 waiter still races for the lock until its session stops using it.
    staged, and the worktree is compared with that snapshot. A derive that deletes a tracked
    file is refused before anything is applied. The bundles are removed from the host, and so
    is its worktree unless `--keep` is given or the derive failed.
+
+Commit and push from the machine that asked for the derive, not from the host. On 2026-12-13
+and 12-14, a `git push` run on proton exited 141 (SIGPIPE) after its pre-push hook had
+passed, even with its output sent to a file. Pushing the same
+commit from the Mac, with an executable built from the exact crate, worked.
 
 The machine's own derive lock (`project.one-derive-at-a-time`) is not taken: it guards this
 machine, and this machine is not deriving. On the host, `scripts/derive` takes that host's

@@ -86,7 +86,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I4569; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I4812; they may not run concurrently |
+| WARN | `scope_conflict` | `I2867` | shares test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh with I4857; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/pages.yml with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I5074; they may not run concurrently |
+| WARN | `scope_conflict` | `I2867` | shares test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh with I5209; they may not run concurrently |
+| WARN | `scope_conflict` | `I2867` | shares test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh with I5224; they may not run concurrently |

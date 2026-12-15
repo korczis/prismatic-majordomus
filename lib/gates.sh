@@ -361,7 +361,7 @@ mj_validate_completion_gates() {
 # the one every other gate has — finish `partial` or `blocked`, which this validator never
 # refuses, or finish `completed` from where the publication can be measured.
 mj_validate_publication_currency() {
-  local id gates g runs out rc
+  local id gates g runs out rc reason
 
   if ! mj_load_current; then
     mj_doctrine_skip gate "-" "no active task; nothing claims to be finished"
@@ -409,10 +409,16 @@ mj_validate_publication_currency() {
     # is the whole verdict. The gate is executed as a file, so its own shebang applies —
     # `sh -c "<path>"` execs it, it does not interpret it.
     rc=0; out="$( cd "$MJ_ROOT" && sh -c "$runs" 2>&1 )" || rc=$?
+    # The reason of a refusal is the gate's first FAIL line, which a gate that prints a
+    # verdict per check (scripts/ci/pages-check) gives among lines that passed; a gate that
+    # prints no such line (`not yet: <reason>`, the fleet's done gate) gives its last line,
+    # the one exits 0 and 12 quote. Never an empty reason (I5223).
+    reason="$(printf '%s\n' "$out" | grep -E '^(FAIL|fail)' | head -n 1 || true)"
+    [ -n "$reason" ] || reason="$(printf '%s\n' "$out" | sed '/^[[:space:]]*$/d' | sed -n '$p')"
     case "$rc" in
       0)  mj_doctrine_ok gate "$g" "$(printf '%s' "$out" | sed -n '$p' | cut -c1-160)" ;;
       10) mj_doctrine_fail gate "$g" \
-            "the published site is not a projection of the trunk: $(printf '%s' "$out" | grep -E '^(FAIL|fail)' | head -n 1 | cut -c1-200)" \
+            "the published site is not a projection of the trunk: $(printf '%s' "$reason" | cut -c1-200)" \
             "$runs" ;;
       *)  mj_doctrine_fail gate "$g" \
             "could not be reached (exit $rc), so the publication is unverified and never a pass; completed needs a verdict that was read: $(printf '%s' "$out" | sed -n '$p' | cut -c1-160)" \

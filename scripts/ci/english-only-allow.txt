@@ -91,3 +91,57 @@ fixture campaigns/majordomus-release-15min-pack/README.md an operator brief kept
 edition handbook/cs cs the Czech edition of the handbook: the product explained to Czech readers, built by handbook/build.py from the tree it describes
 edition site/i18n/cs cs the Czech translation memory of the published site: every English segment of the built pages and its machine translation, which scripts/site-build turns into the /cs/ copy of the site (ADR 0218)
 fixture .ai/repo/project/issues/I4816.yaml its current_state quotes the owner's AskUserQuestion question and answer and the owner's two orders of 2026-11-28 verbatim in Czech, as the owner-answer rule requires; rewriting them would forge the record
+
+# --- The academy's Czech counterparts (MJ-TR-0257, I5188). Each is a page written for
+# Czech readers and published beside its English counterpart; the source English page carries
+# the body digest each one records. The generated site/content/ projection inherits the same
+# letters from its source. The language-switcher label on the English index is Czech by design.
+name Česky
+translation site/content-src/academy/glossary/acl-opravneni.md cs the Czech counterpart of the academy page academy/glossary/acl-grants, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/acl-opravneni.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/bearer-a-mtls.md cs the Czech counterpart of the academy page academy/glossary/bearer-mtls, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/bearer-a-mtls.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/cibulove-smerovani-tor.md cs the Czech counterpart of the academy page academy/glossary/onion-routing-tor, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/cibulove-smerovani-tor.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/co-je-stun.md cs the Czech counterpart of the academy page academy/glossary/stun, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/co-je-stun.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/co-je-wireguard.md cs the Czech counterpart of the academy page academy/glossary/wireguard, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/co-je-wireguard.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/derp-rele.md cs the Czech counterpart of the academy page academy/glossary/derp, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/derp-rele.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/dns-s-delenym-horizontem.md cs the Czech counterpart of the academy page academy/glossary/split-horizon-dns, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/dns-s-delenym-horizontem.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/efemerni-klice.md cs the Czech counterpart of the academy page academy/glossary/ephemeral-auth-keys, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/efemerni-klice.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/hygiena-hlavicek.md cs the Czech counterpart of the academy page academy/glossary/header-hygiene, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/hygiena-hlavicek.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/ice-sestaveni-spojeni.md cs the Czech counterpart of the academy page academy/glossary/ice, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/ice-sestaveni-spojeni.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/jediny-bod-selhani.md cs the Czech counterpart of the academy page academy/glossary/single-point-of-failure, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/jediny-bod-selhani.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/kontrola-zdravi-a-prepnuti.md cs the Czech counterpart of the academy page academy/glossary/health-check-failover, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/kontrola-zdravi-a-prepnuti.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/prekryvova-sit.md cs the Czech counterpart of the academy page academy/glossary/overlay-tailnet, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/prekryvova-sit.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/probijeni-der.md cs the Czech counterpart of the academy page academy/glossary/hole-punching, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/probijeni-der.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/pruchod-nat.md cs the Czech counterpart of the academy page academy/glossary/nat-traversal, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/pruchod-nat.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/reverzni-proxy.md cs the Czech counterpart of the academy page academy/glossary/reverse-proxy, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/reverzni-proxy.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/rychla-rotace-dns.md cs the Czech counterpart of the academy page academy/glossary/dns-fast-flux, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/rychla-rotace-dns.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/sitovani-v-uzivatelskem-prostoru.md cs the Czech counterpart of the academy page academy/glossary/userspace-networking, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/sitovani-v-uzivatelskem-prostoru.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/skalovani-na-nulu.md cs the Czech counterpart of the academy page academy/glossary/scale-to-zero, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/skalovani-na-nulu.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/smerovani.md cs the Czech counterpart of the academy page academy/glossary/routing, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/smerovani.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/turn-rele.md cs the Czech counterpart of the academy page academy/glossary/turn, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/turn-rele.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/vychozi-odepreni.md cs the Czech counterpart of the academy page academy/glossary/deny-by-default, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/vychozi-odepreni.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/glossary/vyvazovani-zateze.md cs the Czech counterpart of the academy page academy/glossary/load-balancing, written for Czech readers with the same facts and published beside it
+translation site/content/academy/glossary/vyvazovani-zateze.md cs the generated projection of the Czech academy counterpart above
+translation site/content-src/academy/papers/predsazeni-domaciho-serveru.md cs the Czech counterpart of the academy page academy/papers/mj-tr-0257, written for Czech readers with the same facts and published beside it
+translation site/content/academy/papers/predsazeni-domaciho-serveru.md cs the generated projection of the Czech academy counterpart above

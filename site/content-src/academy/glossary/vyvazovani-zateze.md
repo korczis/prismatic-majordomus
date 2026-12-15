@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "academy/glossary/load-balancing/"
-source_digest = "c1979290221846f361835d2f63d379bd54eb51bd49ebb5d01695ccb3cd77d069"
+source_digest = "9f0db6738153838169a942bf7b2a30b119ae0026beb891460882d5db30d85c5b"
 tags = ["vyvažování-zátěže", "health-check", "failover", "idempotence", "odloženo"]
 related = ["academy/papers/predsazeni-domaciho-serveru/", "academy/glossary/reverzni-proxy/", "academy/glossary/vychozi-odepreni/"]
 [extra.translations]
@@ -29,20 +29,45 @@ prostředí s odlišným stavem, odlišnými projekty nebo odlišnými efekty �
 *směrováním požadavku na špatné místo* a slib rovnocenné odpovědi je porušen. Návrh edge nepřizná
 zaměnitelnost jako výchozí, a proto jako výchozí nevyvažuje.
 
-## Strategie, stručně
+## Strategie výběru, od round-robinu po konzistentní hashování
 
-Běžné strategie se liší jen tím, jak vybírají mezi backendy považovanými za zaměnitelné:
+Běžné strategie se liší jen tím, jak vybírají mezi backendy považovanými za zaměnitelné, a volba
+mění rovnoměrnost rozprostření za lokalitu a snášenlivost měnícího se fondu:
 
-- **Round-robin** — každý backend po řadě; nejjednodušší, ignoruje zátěž.
+- **Round-robin** — každý backend po řadě; nejjednodušší, ignoruje zátěž, předpokládá rovnou cenu i
+  kapacitu.
 - **Nejméně spojení** — backend s nejméně probíhajícími požadavky; přizpůsobí se nerovnoměrné ceně
-  požadavků.
+  požadavků, aniž by ji musel modelovat.
+- **Vážené** — backendy dostávají podíly úměrné deklarované kapacitě; round-robin je jeho instancí
+  s rovnými vahami.
 - **Hashování / afinita** — klíč (adresa klienta, relace) je zahashován na pevný backend, takže
-  klient dopadá stále na týž; mění rovnoměrnost za lokalitu.
-- **Vážené** — backendy dostávají podíly úměrné deklarované kapacitě; obecný případ, jehož instancí
-  s rovnými vahami je round-robin.
+  klient dopadá stále na týž; mění rovnoměrnost za lokalitu a teplo cache.
 
-Žádná z nich zde není otázkou návodu; podstatné je, že každá *předpokládá* rovnocennost backendů a
-každá je chybná ve chvíli, kdy rovnocenné nejsou.
+Prosté modulo hashování má osudovou vlastnost, jakmile se fond může měnit: přidání či odebrání
+jediného backendu přemapuje téměř každý klíč, vyhodí cache a všem rozbije afinitu. Techniky, jež to
+napravují, jsou pokročilým jádrem tématu a všechny tři minimalizují *rozvrat* — kolik klíčů se při
+změně členství přesune:
+
+- **Konzistentní hashování** umístí backendy i klíče na jeden hashovací kruh; klíč obslouží nejbližší
+  backend po směru hodin, takže přidání či odebrání backendu přemapuje jen klíče v jeho oblouku —
+  zhruba `1/N` z nich — místo všech. Virtuální uzly (několik pozic na kruhu na jeden backend)
+  vyhladí jinak hrbolaté rozprostření. Je to standardní odpověď na „udrž afinitu stabilní, zatímco
+  se fond mění".
+- **Rendezvous (highest-random-weight) hashování** oboduje každou dvojici `(klíč, backend)` hashem a
+  zvolí nejvýše bodovaný backend. Nepotřebuje kruh, dává tutéž vlastnost minimálního rozvratu a čistě
+  váží podle kapacity — za cenu obodování každého kandidáta při každém vyhledání.
+- **Maglev hashování** staví vyhledávací tabulku pevné velikosti, jež je zároveň rovnoměrně vyvážená
+  a při výpadku backendu téměř bez rozvratu; kompromisem je větší předpočítaná tabulka za vyhledání
+  v `O(1)`, proto je oblíbená při velmi vysokých frekvencích požadavků, kde je bodování na vyhledání
+  příliš drahé.
+
+**Vyvažování podle zdraví** stojí nad kteroukoli z nich. Místo aby „v rotaci" bral jako binární stav,
+vyzrálý vyvažovač se *odklání* od pomalých či rozkolísaných backendů, dokud se zotaví: *detekce
+odlehlých* vyřadí backend, jehož míra chyb či latence překročí práh, a zkusmo jej znovu připustí;
+*EWMA* latence každého backendu nechá vyvažovač upřednostnit trvale rychlejší; a *power-of-two-choices*
+náhodně navzorkuje dva backendy a pošle požadavek méně zatíženému z dvojice — levná aproximace
+nejméně-spojení, jež se vyhýbá stádnímu efektu, kdy se každý požadavek najednou vrhne na jediný
+„nejlepší" backend.
 
 ## Kontroly zdraví a failover
 
@@ -55,7 +80,11 @@ Vyvažovač musí rozhodnout, které backendy jsou zdravé, a zde jsou ostré hr
   přehraje na jiném — je správné jen tehdy, je-li operace **idempotentní**. Přehrání neidempotentní
   *mutace* ji může provést dvakrát.
 
-### Řešený příklad — co smí a co nesmí být opakováno
+Idempotence tedy není detailem logiky opakování; je *předpokladem* toho, aby byl failover vůbec
+bezpečný. Vyvažovač, který nerozezná čtení od mutace, nemůže opakovat nic bez rizika dvojího efektu,
+a právě proto edge před jakýmkoli zvažovaným přehráním čte efekt každého volání z registru.
+
+## Řešený příklad — co smí a co nesmí být opakováno
 
 Uvažme dva požadavky na Majordoma přes edge:
 
@@ -69,16 +98,24 @@ Uvažme dva požadavky na Majordoma přes edge:
 Pravidlo, které edge drží, zní: vyvažovač smí automaticky opakovat jen operace prokazatelně bezpečné
 k opakování; u všeho ostatního je čistá chyba nebo poctivé „neznámo" lepší než tiché přesměrování.
 
-## Proč to edge odkládá
+## Proč to edge odkládá — a co by to postavilo
 
 Článek je výslovný (§3.1 a §8): verze jedna stojí před **jedním** originem — jmenovaným běhovým
-prostředím *proton* — a backendy *nejsou* zaměnitelné. Vyvažování tedy platí jen pro prokazatelně
+prostředím *homeserver* — a backendy *nejsou* zaměnitelné. Vyvažování tedy platí jen pro prokazatelně
 bezpečně opakovatelné operace a pravdivé `503` nebo `unknown_outcome` je někdy jedinou správnou
 odpovědí, nikoli přesměrováním, které skryje problém nebo mutaci provede dvakrát. Poctivě odložit
 vyvažování znamená: je v návrhu pojmenováno, jeho sémantika je uvedena a **není** tvrzeno, že je
 dodáno. Postoj, který zde činí „dosud nerozhodnuto" bezpečným, je týž, který střeží ingress —
 [výchozí odepření](@/academy/glossary/vychozi-odepreni.md): nic se nevyvažuje, nepřesměrovává ani
 neopakuje, dokud rozhodnutí neřekne, že je to v pořádku.
+
+Odloženo není trvalé. Proměnit vyvažování z *odloženého* v *postavené* vyžaduje, aby se staly
+pravdivými a prokazatelnými, ne předpokládanými, čtyři věci: (1) **deklarovaná množina rovnocenných
+backendů** — více než jedno běhové prostředí, jež prokazatelně vrací na týž požadavek tutéž odpověď;
+(2) **bezpečnost opakování podle schopnosti** čtená z efektu registru (čtení versus mutace), aby
+vyvažovač věděl, co smí přehrát; (3) **kontroly zdraví, jež chytí falešně zdravý** backend, ne jen
+ten mrtvý; a (4) **protokol výsledku**, jenž nechá klienta srovnat neznámý výsledek podle id, místo
+aby byl tiše opakován. Dokud to neplatí, není co poctivě vyvažovat.
 
 ## Diagram
 
@@ -90,19 +127,19 @@ flowchart TB
   B2["Backend B<br/>(zaměnitelná replika)"]
   B3["Backend C<br/>(zaměnitelná replika)"]
   H["Sondy zdraví<br/>odeberou nezdravé"]
-  NOTE["v1 edge: ODLOŽENO —<br/>jediný jmenovaný origin (proton),<br/>backendy NEJSOU fond"]
+  NOTE["v1 edge: ODLOŽENO —<br/>jediný jmenovaný origin (homeserver),<br/>backendy NEJSOU fond"]
   C --> LB
   LB -->|"round-robin / nejméně spojení / vážené"| B1
-  LB --> B2
+  LB -->|"konzistentní / rendezvous / Maglev hash"| B2
   LB -->|"failover (opakovat jen je-li idempotentní)"| B3
-  H -.->|"označí mimo provoz"| LB
+  H -.->|"označí mimo provoz / vyřadí odlehlé"| LB
   NOTE -.-> LB
 ```
 <p class="fig-cap text-sm text-body-subtle">Vyvažovač před zaměnitelnými backendy, se sondami zdraví a
 šipkou failoveru — a poznámka, na které návrh edge trvá: v1 je toto odloženo, protože jediný origin
 není fond. Failover smí opakovat jen operace prokazatelně idempotentní.</p>
 
-## Jeho role v návrhu edge
+## Jeho místo v návrhu edge
 
 V tabulce edge funkcí v článku je vyvažování zátěže **pojmenované, ale odložené** — jedna z funkcí,
 které edge ve v1 *nedodává*, uvedená tak, aby nebyla propašována. Poctivě ji odložit je samo o sobě
@@ -129,12 +166,33 @@ postup, jak chybné chování vyvolat.
 - [Registr schopností](@/docs/api-capabilities.md) — každá schopnost s jejím efektem (čtení versus
   mutace), což přesně rozhoduje, zda je volání bezpečné k opakování.
 - [Dokument OpenAPI](/openapi.json) — smlouva, z níž je generováno JSON API.
-- [Rozhraní pro dodávku](/ui/) — rozhraní, které člověk otevírá.
+- [Rozhraní pro dodávku](@/docs/ui.md) — rozhraní, které člověk otevírá.
+- [Srovnání hledání cest v algoglyphu](https://korczis.github.io/algoglyph/#/p/pathfinding-compare)
+  — výběr backendu jako hledání podle ceny, interaktivně.
+
+## Jak se to měří — testy a benchmarky
+
+Protože je vyvažování odloženo, je většina jeho čísel poctivě *odložena* také — není fond, který by
+se měřil. Co *je* dnes testovatelné, je bezpečnostní předpoklad: test čte efekt každé schopnosti z
+registru a tvrdí, že neidempotentní (mutační) volání se při failoveru nikdy automaticky neopakuje a
+že backend, jenž odpoví na sondu, ale selže na skutečné práci, by byl vyřazen místo krmení provozem.
+Čísla, jež by existovala, až bude vyvažování *postaveno* — rovnoměrnost rozprostření (variační
+koeficient zátěže napříč backendy), latence failoveru a podíl klíčů přemapovaných při změně členství
+u konzistentního oproti modulo hashování — jsou zde pojmenována jako zamýšlená metoda, k měření nad
+skutečným fondem, ne vymýšlena. Všechna tři zůstávají *odložena*.
 
 ## Související práce a reference
 
 - Dokumentace HAProxy a Envoy — vyvažování na L4 versus L7, kontrola zdraví a detekce odlehlých
   backendů tak, jak je zavedeno v produkčních proxy.
+- D. Karger a kol., *Consistent Hashing and Random Trees* — konstrukce kruhu, jež omezuje, kolik
+  klíčů se přesune při změně fondu.
+- D. Thaler a C. Ravishankar, *Using Name-Based Mappings to Increase Hit Rates* — rendezvous
+  (highest-random-weight) hashování.
+- D. Eisenbud a kol., *Maglev: A Fast and Reliable Software Network Load Balancer* — schéma
+  vyhledávací tabulky pro vysoké frekvence požadavků.
+- M. Mitzenmacher, *The Power of Two Choices in Randomized Load Balancing* — proč navzorkování dvou
+  backendů obchází stádní efekt.
 - Literatura o idempotenci a opakování — proč smějí být přehrány jen bezpečné/idempotentní metody, a
   pojem efektu „nejvýše jednou" versus „alespoň jednou".
 - Specifikace Model Context Protocol — sémantika zrušení a výsledku, díky níž může klient srovnat

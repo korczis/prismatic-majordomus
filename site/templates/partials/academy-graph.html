@@ -1,0 +1,12 @@
+{#- The academy concept-graph viewer (site/academy-graph.js, ADR 0257). Cytoscape, ELK and the
+    cytoscape-elk adapter are pinned via npm and vendored to static/js at build; none is loaded by
+    the base layout. The viewer is deferred and fetches the three, in order, the first time a
+    `<figure data-academy-graph>` nears the viewport — never on a page without one. The library
+    URLs ride on this script's tag because the figure itself lives in raw Markdown, where
+    get_url cannot run. Progressive: without JS each figure is the node-by-node list it carries.
+    Included only by pages whose content holds a `data-academy-graph` figure. -#}
+<script defer src="{{ get_url(path="js/academy-graph.js") }}"
+  data-base="{{ config.base_url | trim_end(pat="/") }}"
+  data-cytoscape-src="{{ get_url(path="js/cytoscape.min.js") }}"
+  data-elk-src="{{ get_url(path="js/elk.min.js") }}"
+  data-elk-adapter-src="{{ get_url(path="js/cytoscape-elk.js") }}"></script>

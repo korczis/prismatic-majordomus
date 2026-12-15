@@ -1,0 +1,33 @@
+id: I5240
+milestone: finished-work-reaches-a-verified-release
+title: "A completed finish note shows the owner the live URL, the served commit read from production and a real-browser capture"
+slug: a-finish-note-shows-the-owner-what-was-done
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "`majordomus finish --outcome completed` reads the completion note (or the newest handover it falls back to) for three things, as `project.land-and-publish` clause 10 requires of a done report: a live URL (an https URL of a declared web surface), the served commit (40 hex, with where it was read from production), and a real-browser capture (a path or artifact URL of a screenshot, GIF or Playwright trace). Where the policy says the task publishes, a note missing any of them is refused with exit 10 naming what is missing; where it publishes nothing, the note names the merged pull request and the trunk's green run instead."
+why: "The owner's standing policy of 2026-12-15, verbatim: 'dokud to neni pushed, deployed, nasazane, overene v browseru live, pokryto testy, tak neni hotovo, chci videt na vlastni oci, toto je policy from now on'. The evolve of that day put it into land-and-publish clause 10 and into the reporting steps of the integrator and evolve skills (case 5350), which a worker reads. Nothing yet refuses a finish whose note shows the owner nothing: the note doctrine checks only the handover sections (lib/handover.sh), and the at-finish publication gate (majordomus.publication-currency) measures the deployment but leaves no evidence the owner can open."
+current_state: "Measured at origin/master 8ded34f7e908: lib/finish.sh stages --note and hands it to the note doctrine, which checks the required sections of a handover; no check reads a URL, a served commit or a capture from it."
+desired_state: "A completed finish of a publishing task carries, in its recorded note, the live URL, the served commit read from production and the capture; a finish without them is refused naming each missing item, and the brief and /ui show the three beside the finished task."
+scope:
+  - ".ai/repo/project/issues/I5240.yaml"
+  - "lib/finish.sh"
+  - "lib/handover.sh"
+  - ".ai/repo/policy.yaml"
+  - "test/cases/5350_the_owner_sees_what_was_done.sh"
+non_scope:
+  - "Taking the capture itself: the release probe and the Verify production job already do"
+  - "Changing the publication-currency gate's measurement"
+depends_on: []
+serves:
+  - "finished-work-reaches-a-verified-release#finished-work-names-its-landing"
+acceptance_criteria:
+  - "A fixture task that publishes finishes completed with a note naming an https URL, a 40-hex served commit read from production and a capture path"
+  - "The same note without the capture is refused with exit 10 naming 'real-browser capture'; likewise for the URL and the commit"
+  - "A task that publishes nothing finishes with the merged pull request and the trunk's run named instead"
+  - "Negative control: with the check removed, the note without a capture finishes completed and the case fails"
+validation:
+  - "bash test/run.sh 5350_the_owner_sees_what_was_done"
+evidence_required:
+  - "a_finish_note_shows_the_owner_what_was_done"
+created_at: 2026-12-15
