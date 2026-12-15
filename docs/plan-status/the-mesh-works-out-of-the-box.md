@@ -95,6 +95,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3835` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I3835` | shares apps/majordomus-cli/src/mesh with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I3835` | shares apps/majordomus-cli/src/mesh with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I3835` | shares apps/majordomus-cli/src/mesh with I5232; they may not run concurrently |
 | WARN | `scope_conflict` | `I3837` | shares test/cases with I3932; they may not run concurrently |
 | WARN | `scope_conflict` | `I3837` | shares test/cases with I3940; they may not run concurrently |
 | WARN | `scope_conflict` | `I3837` | shares test/cases with I3992; they may not run concurrently |
@@ -215,6 +216,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4673` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4673` | shares apps/majordomus-cli/src/mesh/doctor.rs with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4673` | shares docs/MESH.md with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I4673` | shares apps/majordomus-cli/src/mesh/config.rs with I5232; they may not run concurrently |
 | WARN | `scope_conflict` | `I4677` | shares docs/MESH.md with I4678; they may not run concurrently |
 | WARN | `scope_conflict` | `I4677` | shares docs/MESH.md with I4683; they may not run concurrently |
 | WARN | `scope_conflict` | `I4677` | shares docs/MESH.md with I4740; they may not run concurrently |
@@ -225,6 +227,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4677` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4677` | shares apps/majordomus-cli/src/mesh/doctor.rs with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4677` | shares docs/MESH.md with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I4677` | shares apps/majordomus-cli/src/mesh/config.rs with I5232; they may not run concurrently |
 | WARN | `scope_conflict` | `I4678` | shares docs/MESH.md with I4683; they may not run concurrently |
 | WARN | `scope_conflict` | `I4678` | shares docs/MESH.md with I4740; they may not run concurrently |
 | WARN | `scope_conflict` | `I4678` | shares docs/MESH.md with I4753; they may not run concurrently |

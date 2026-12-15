@@ -5,7 +5,7 @@ weight = 10
 [extra]
 id = "rebaser"
 status = "active"
-version = 1
+version = 2
 source = ".ai/repo/skills/rebaser/SKILL.md"
 +++
 {% raw %}
@@ -85,6 +85,14 @@ session claims is theirs to merge into; tell them the strategy instead. The land
 merges master only into train tops and repair lanes it holds (`project.the-cooperation-model-is-the-owners-word`).
 Work in the branch's canonical worktree (`majordomus worktree`, `docs/WORKTREES.md`), or in
 a scratch worktree as `prs repair --apply` does — never in somebody else's checkout.
+
+A handover is not ownership: the board and the landing seat's assignment are. A script that
+merges master into several worktrees checks each one first. It stops on a tree that is not
+clean (`git status --porcelain` empty), and it commits nothing when the merge brought
+nothing (`git rev-parse HEAD` unchanged and no `MERGE_HEAD`). It stages the paths the merge
+and its derive wrote, never `git add -A`. On 2026-12-15 such a loop ran a no-op merge in a
+branch the landing seat had assigned to another session that morning. Its `git add -A`
+committed and pushed that session's half-done edits under a merge message.
 
 ### 4. Before any rewrite, a rescue ref you have proven
 

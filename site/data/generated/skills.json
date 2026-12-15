@@ -387,7 +387,7 @@
       "title": "Bring a branch current by the cheapest safe strategy",
       "description": "Decide, from the integration engine's own assessment, whether a branch needs nothing, master merged in, a repair by its owner, a fresh branch from master or to wait, and carry out only that, with every rewrite preceded by a rescue ref and every push a fast-forward.",
       "status": "active",
-      "version": 1,
+      "version": 2,
       "tags": [
         "integration",
         "merge",
@@ -412,7 +412,7 @@
         "the head pushed, the run of the required check it started, and the queue read again afterwards"
       ],
       "path": ".ai/repo/skills/rebaser/SKILL.md",
-      "sha256": "f0aef975a88083e702abab84e51c69a96f262aa48540cd74787196af355b94b9",
+      "sha256": "ac3ad4a4b1b5011c01f2a71b4638afb9c3c6cc5cab7d416e88af0c9f02a53b95",
       "examples": [
         {
           "path": ".ai/repo/skills/rebaser/examples/a-link-behind-master.md",

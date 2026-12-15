@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "3a04789732bfcdc5978c6fc74916da0610412dd8c760bb1fdbcec4004ad9c34e",
+    "fingerprint": "b9329964a717123b7aa5eafee2563d6c658ee0b8b4ea0133b89bb68889a6004f",
     "summary": {
-      "total": 4402,
+      "total": 4410,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4169,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4169
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4179
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4227,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1481,
         "capability_ids": []
       },
       {
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 267,
+        "capabilities": 273,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "29d4fdabaca240b3588d9a4014ade1325c70f213f12d15261e2d540812491d82",
+    "fingerprint": "4a9c4b739d5620f69eeeb1d432f9b7d411253fc9a5b8f70f67ec28867cdef4f3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,8 +103031,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
-      "knowledge": 267,
+      "issue": 1481,
+      "knowledge": 273,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 56989
+        "bytes": 57411
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162264
+        "bytes": 162551
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131300,6 +131300,28 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5231",
+        "kind": "issue",
+        "identity": "I5231",
+        "title": "A pull request that only files or records an issue is not that issue's delivery",
+        "description": "plan delivery and plan drift count a merged pull request named by title or branch as an issue's delivery only when its merge changes something the issue scopes, other than the issue's own record, as I5048 already requires of a commit naming an issue.",
+        "path": ".ai/repo/project/issues/I5231.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2219
+      },
+      {
+        "uri": "majordomus://issue/I5232",
+        "kind": "issue",
+        "identity": "I5232",
+        "title": "check, finish and the server read the mesh declaration the same way, and a missing source class is named",
+        "description": "An adopter whose knowledge sources lack the mesh-declaration class is told so by doctor and by check, instead of the server reporting the mesh off while check and finish read the file and see it on; and update reports the drift of sources.yaml against the skeleton's classes.",
+        "path": ".ai/repo/project/issues/I5232.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2221
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -135125,6 +135147,96 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 1851,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261215152103-9375-33117143fc73",
+        "kind": "knowledge",
+        "identity": "s-20261215152103-9375-33117143fc73",
+        "title": "gh issue close on an issue that a plan record backs does not close it: scripts/github-sync sets each GitHub issue's state from the record's derived status and reopens it (gh issue reopen) when the record is not complete; 33 issues closed by hand on 2026-12-14 were reopened by github-actions within hours (#3434 at 18:29Z, #3534 at 01:36Z), and the closing that lasts is plan start/verify/done with evidence, landed (PR-3678)",
+        "description": "Observed as defect about scripts/github-sync in episode s-20261215152103-9375.",
+        "path": ".ai/repo/knowledge/curated/s-20261215152103-9375-33117143fc73.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1977,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261215152103-9375-3f454ab208d6",
+        "kind": "knowledge",
+        "identity": "s-20261215152103-9375-3f454ab208d6",
+        "title": "a new bash unit under scripts/ passed every local gate and its own case, then failed the structure job in CI with shell.undeclared because .ai/repo/automation/inventory.jsonl did not declare it; hit twice on 2026-12-15 (scripts/ci/verify-production in PR-3672, scripts/ci/no-fleet-addresses in PR-3675), each costing a hosted validate cycle; bin/majordomus shell check catches it locally in seconds",
+        "description": "Observed as friction about .ai/repo/automation/inventory.jsonl in episode s-20261215152103-9375.",
+        "path": ".ai/repo/knowledge/curated/s-20261215152103-9375-3f454ab208d6.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1980,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261215152103-9375-67a35143f287",
+        "kind": "knowledge",
+        "identity": "s-20261215152103-9375-67a35143f287",
+        "title": "a dotted-address scan of a public tree missed fleet addresses written as octets (Ipv4Addr::new(100, x, y, z)) in two tests; running the touched modules' tests locally caught them before CI, and the gate of PR-3675 (I5213) adds an octet shape",
+        "description": "Observed as drift about apps/majordomus-cli/src/quality/leak-patterns.tsv in episode s-20261215152103-9375.",
+        "path": ".ai/repo/knowledge/curated/s-20261215152103-9375-67a35143f287.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1651,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261215152103-9375-7f30c15857a0",
+        "kind": "knowledge",
+        "identity": "s-20261215152103-9375-7f30c15857a0",
+        "title": "a scripted 'merge master, derive, git add -A, commit' loop over several linked worktrees committed another session's in-progress edits under a merge message on 2026-12-15: the branch already held master, so the merge was a no-op, and git add -A staged the other session's working tree; before writing in a worktree this session did not create, read the board for the branch's owner, require git status clean, and stage by path",
+        "description": "Observed as defect about scripts/derive in episode s-20261215152103-9375.",
+        "path": ".ai/repo/knowledge/curated/s-20261215152103-9375-7f30c15857a0.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2013,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261215152103-9375-827dab77dc55",
+        "kind": "knowledge",
+        "identity": "s-20261215152103-9375-827dab77dc55",
+        "title": "plan drift counts a merged pull request as an issue's delivery when its title or branch names the issue, including a range such as I4577-I4588, and exempts only merges that change nothing but plan records; an evolve pull request that filed I4577..I4588 and changed knowledge records (#3012) therefore reads as their delivery, and on 2026-12-15 drift listed I4577, I4588, I4668, I4671 as merged_not_recorded although the cases they promise are not on master",
+        "description": "Observed as defect about apps/majordomus-cli/src/plan/delivery.rs in episode s-20261215152103-9375.",
+        "path": ".ai/repo/knowledge/curated/s-20261215152103-9375-827dab77dc55.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2167,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261215152103-9375-d8f08762e339",
+        "kind": "knowledge",
+        "identity": "s-20261215152103-9375-d8f08762e339",
+        "title": "check and finish read the mesh declaration from its file and see the mesh enabled, while the server, mesh doctor and the runtime read it only through the index source class mesh-declaration; an adopter whose sources.yaml predates that class gets 'the mesh is off' from the server and finish --check refuses every push with 'scope was never claimed', and no output names the missing class (reported by a peer from an adopter's scrub, 2026-12-15)",
+        "description": "Observed as defect about apps/majordomus-cli/src/mesh/config.rs in episode s-20261215152103-9375.",
+        "path": ".ai/repo/knowledge/curated/s-20261215152103-9375-d8f08762e339.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2053,
         "tags": [
           "derived",
           "observation"
@@ -142280,7 +142392,7 @@
         "path": ".ai/repo/skills/rebaser/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 7271,
+        "bytes": 7886,
         "tags": [
           "integration",
           "merge",
@@ -149070,7 +149182,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1481
     },
     {
       "name": "knowledge",
@@ -149080,7 +149192,7 @@
       "identity": [
         "id"
       ],
-      "objects": 267
+      "objects": 273
     },
     {
       "name": "mesh-declaration",

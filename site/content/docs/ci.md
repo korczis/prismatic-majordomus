@@ -84,6 +84,12 @@ refuses to run without `MAJORDOMUS_BIN`. Its model is `.ai/repo/ci/github.yaml`,
 runs its steps against a scripted adapter. The gate in validate stays what it was: it bounds
 how late the trunk may be when that workflow fails, and names the manual apply as the remedy.
 
+The projection runs one way. An issue closed by hand on GitHub whose record is not complete is
+reopened by the next `scripts/github-sync --apply`: 33 issues closed with `gh issue close` on
+2026-12-14 were all open again by the next morning. An issue is closed by recording its
+completion (`majordomus plan start`, `verify`, `done`, with the evidence its record requires)
+and landing that record; the sync then closes it.
+
 A fourth keeps each pull request's metadata current. `.github/workflows/pr-meta.yml` runs on
 every `pull_request_target` event that can change what a pull request serves or carries
 (opened, edited, synchronize, labeled) and applies `scripts/github-sync --prs --pr <number>`

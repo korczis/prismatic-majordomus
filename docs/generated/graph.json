@@ -93370,6 +93370,78 @@
         }
       },
       {
+        "id": "majordomus://issue/I5231",
+        "kind": "issue",
+        "label": "I5231",
+        "summary": "A pull request that only files or records an issue is not that issue's delivery",
+        "route": "/cockpit/objects/issue/i5231",
+        "source": ".ai/repo/project/issues/I5231.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "plan drift no longer lists an issue as merged_not_recorded on the strength of a merge that only filed it",
+            "A merge that changes a file the issue scopes is still its delivery"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "ci"
+          ],
+          "milestone": "truthful-plan-surfaces",
+          "non_scope": [
+            "The commit-subject path, which I5048 already decides"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5231.yaml",
+            "apps/majordomus-cli/src/plan/delivery.rs",
+            "apps/majordomus-cli/src/plan/drift.rs"
+          ],
+          "serves": [],
+          "slug": "filing-an-issue-is-not-delivering-it",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib plan::delivery plan::drift"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5232",
+        "kind": "issue",
+        "label": "I5232",
+        "summary": "check, finish and the server read the mesh declaration the same way, and a missing source class is named",
+        "route": "/cockpit/objects/issue/i5232",
+        "source": ".ai/repo/project/issues/I5232.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture repository with a mesh declaration and no mesh-declaration source class gets a doctor finding naming the class",
+            "update names the skeleton classes a fixture's sources.yaml lacks"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "ci"
+          ],
+          "milestone": "adopter-upgrades",
+          "non_scope": [
+            "Editing any adopter's repository from this one"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5232.yaml",
+            "apps/majordomus-cli/src/mesh/config.rs",
+            ".ai/repo/knowledge/sources.yaml"
+          ],
+          "serves": [],
+          "slug": "one-reading-of-the-mesh-declaration",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::config"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -98336,6 +98408,126 @@
           "about": "apps/majordomus-cli/src/capability/handler.rs",
           "class": "lesson",
           "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215152103-9375-33117143fc73",
+        "kind": "knowledge",
+        "label": "s-20261215152103-9375-33117143fc73",
+        "summary": "gh issue close on an issue that a plan record backs does not close it: scripts/github-sync sets each GitHub issue's state from the record's derived status and reopens it (gh issue reopen) when the record is not complete; 33 issues closed by hand on 2026-12-14 were reopened by github-actions within hours (#3434 at 18:29Z, #3534 at 01:36Z), and the closing that lasts is plan start/verify/done with evidence, landed (PR-3678)",
+        "route": "/cockpit/objects/knowledge/s-20261215152103-9375-33117143fc73",
+        "source": ".ai/repo/knowledge/curated/s-20261215152103-9375-33117143fc73.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/github-sync",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215152103-9375-3f454ab208d6",
+        "kind": "knowledge",
+        "label": "s-20261215152103-9375-3f454ab208d6",
+        "summary": "a new bash unit under scripts/ passed every local gate and its own case, then failed the structure job in CI with shell.undeclared because .ai/repo/automation/inventory.jsonl did not declare it; hit twice on 2026-12-15 (scripts/ci/verify-production in PR-3672, scripts/ci/no-fleet-addresses in PR-3675), each costing a hosted validate cycle; bin/majordomus shell check catches it locally in seconds",
+        "route": "/cockpit/objects/knowledge/s-20261215152103-9375-3f454ab208d6",
+        "source": ".ai/repo/knowledge/curated/s-20261215152103-9375-3f454ab208d6.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/automation/inventory.jsonl",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215152103-9375-67a35143f287",
+        "kind": "knowledge",
+        "label": "s-20261215152103-9375-67a35143f287",
+        "summary": "a dotted-address scan of a public tree missed fleet addresses written as octets (Ipv4Addr::new(100, x, y, z)) in two tests; running the touched modules' tests locally caught them before CI, and the gate of PR-3675 (I5213) adds an octet shape",
+        "route": "/cockpit/objects/knowledge/s-20261215152103-9375-67a35143f287",
+        "source": ".ai/repo/knowledge/curated/s-20261215152103-9375-67a35143f287.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/quality/leak-patterns.tsv",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215152103-9375-7f30c15857a0",
+        "kind": "knowledge",
+        "label": "s-20261215152103-9375-7f30c15857a0",
+        "summary": "a scripted 'merge master, derive, git add -A, commit' loop over several linked worktrees committed another session's in-progress edits under a merge message on 2026-12-15: the branch already held master, so the merge was a no-op, and git add -A staged the other session's working tree; before writing in a worktree this session did not create, read the board for the branch's owner, require git status clean, and stage by path",
+        "route": "/cockpit/objects/knowledge/s-20261215152103-9375-7f30c15857a0",
+        "source": ".ai/repo/knowledge/curated/s-20261215152103-9375-7f30c15857a0.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/derive",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215152103-9375-827dab77dc55",
+        "kind": "knowledge",
+        "label": "s-20261215152103-9375-827dab77dc55",
+        "summary": "plan drift counts a merged pull request as an issue's delivery when its title or branch names the issue, including a range such as I4577-I4588, and exempts only merges that change nothing but plan records; an evolve pull request that filed I4577..I4588 and changed knowledge records (#3012) therefore reads as their delivery, and on 2026-12-15 drift listed I4577, I4588, I4668, I4671 as merged_not_recorded although the cases they promise are not on master",
+        "route": "/cockpit/objects/knowledge/s-20261215152103-9375-827dab77dc55",
+        "source": ".ai/repo/knowledge/curated/s-20261215152103-9375-827dab77dc55.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/plan/delivery.rs",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215152103-9375-d8f08762e339",
+        "kind": "knowledge",
+        "label": "s-20261215152103-9375-d8f08762e339",
+        "summary": "check and finish read the mesh declaration from its file and see the mesh enabled, while the server, mesh doctor and the runtime read it only through the index source class mesh-declaration; an adopter whose sources.yaml predates that class gets 'the mesh is off' from the server and finish --check refuses every push with 'scope was never claimed', and no output names the missing class (reported by a peer from an adopter's scrub, 2026-12-15)",
+        "route": "/cockpit/objects/knowledge/s-20261215152103-9375-d8f08762e339",
+        "source": ".ai/repo/knowledge/curated/s-20261215152103-9375-d8f08762e339.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/mesh/config.rs",
+          "class": "lesson",
+          "date": "2026-12-15",
           "epistemics": "observed",
           "route": "project",
           "tags": [
@@ -168756,6 +168948,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5231",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5231",
+        "target": "majordomus://milestone/truthful-plan-surfaces",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5232",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5232",
+        "target": "majordomus://milestone/adopter-upgrades",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -170022,6 +170234,36 @@
       },
       {
         "source": "majordomus://knowledge/s-20261213233804-bc8f-eecce598651e",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215152103-9375-33117143fc73",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215152103-9375-3f454ab208d6",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215152103-9375-67a35143f287",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215152103-9375-7f30c15857a0",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215152103-9375-827dab77dc55",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215152103-9375-d8f08762e339",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -182292,8 +182534,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4895,
+      "edges": 11044,
       "acyclic": false,
       "truncated": false
     }

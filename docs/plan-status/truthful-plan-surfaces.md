@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [truthful-plan-surfaces](https://majordomus.dev/plan/truthful-plan-surfaces/) | ACTIVE | 25/57 | 26 | 5 | 0 | 1 | 0 | Every plan surface draws every milestone in the graph's order, each issue with its declared status beside the delivery stage inferred from branches, pull requests, merges, tags and the published site; a merged but unrecorded issue turns the trunk red past a window; no milestone carries a typed version; every relationship is a drawn, clickable diagram; every code block is highlighted by one engine with one token-derived palette. |
+| [truthful-plan-surfaces](https://majordomus.dev/plan/truthful-plan-surfaces/) | ACTIVE | 25/58 | 27 | 5 | 0 | 1 | 0 | Every plan surface draws every milestone in the graph's order, each issue with its declared status beside the delivery stage inferred from branches, pull requests, merges, tags and the published site; a merged but unrecorded issue turns the trunk red past a window; no milestone carries a typed version; every relationship is a drawn, clickable diagram; every code block is highlighted by one engine with one token-derived palette. |
 
 ## Issues
 
@@ -72,6 +72,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4894](https://majordomus.dev/plan/i4894/) | READY | 0 | — | plan drift reads what is published, not a stale local observation |
 | [I5048](https://majordomus.dev/plan/i5048/) | READY | 0 | — | A commit naming an issue is its delivery only when it changes something the issue scopes |
 | [I5049](https://majordomus.dev/plan/i5049/) | READY | 0 | — | plan drift reads each issue's status at the revision it says it is live at |
+| [I5231](https://majordomus.dev/plan/i5231/) | READY | 0 | — | A pull request that only files or records an issue is not that issue's delivery |
 
 ## Findings
 
@@ -216,6 +217,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3442` | shares apps/majordomus-cli/src/plan/delivery.rs with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I3442` | shares apps/majordomus-cli/src/plan/delivery.rs with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I3442` | shares docs/generated/capabilities.md with I5079; they may not run concurrently |
+| WARN | `scope_conflict` | `I3442` | shares apps/majordomus-cli/src/plan/delivery.rs with I5231; they may not run concurrently |
 | WARN | `scope_conflict` | `I3443` | shares apps/majordomus-cli/src/capability/builtin/product.rs with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I3443` | shares apps/majordomus-cli/src/product.rs with I3752; they may not run concurrently |
 | WARN | `scope_conflict` | `I3443` | shares apps/majordomus-cli/src/ui/roadmap.rs with I3756; they may not run concurrently |
@@ -409,6 +411,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4702` | shares apps/majordomus-cli/src/plan/delivery.rs with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I4702` | shares apps/majordomus-cli/src/plan/delivery.rs with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I4702` | shares lib/plan.sh with I5050; they may not run concurrently |
+| WARN | `scope_conflict` | `I4702` | shares apps/majordomus-cli/src/plan/delivery.rs with I5231; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares share/skeleton/policy.yaml with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares apps/majordomus-cli/src/capability/builtin/plan.rs with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4704` | shares share/skeleton/policy.yaml with I4781; they may not run concurrently |
@@ -440,4 +443,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4894` | shares apps/majordomus-cli/src/plan/delivery.rs with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I4894` | shares docs/generated with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4894` | shares docs/generated with I5079; they may not run concurrently |
+| WARN | `scope_conflict` | `I4894` | shares apps/majordomus-cli/src/plan/delivery.rs with I5231; they may not run concurrently |
 | WARN | `scope_conflict` | `I5048` | shares apps/majordomus-cli/src/plan/delivery.rs with I5049; they may not run concurrently |
+| WARN | `scope_conflict` | `I5048` | shares apps/majordomus-cli/src/plan/delivery.rs with I5231; they may not run concurrently |
+| WARN | `scope_conflict` | `I5049` | shares apps/majordomus-cli/src/plan/drift.rs with I5231; they may not run concurrently |

@@ -1,0 +1,27 @@
+id: I5231
+milestone: truthful-plan-surfaces
+title: "A pull request that only files or records an issue is not that issue's delivery"
+slug: filing-an-issue-is-not-delivering-it
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "plan delivery and plan drift count a merged pull request named by title or branch as an issue's delivery only when its merge changes something the issue scopes, other than the issue's own record, as I5048 already requires of a commit naming an issue."
+why: "On 2026-12-15 plan drift at origin/master 82fe48b listed I4577 and I4588 as merged_not_recorded with proof pull request 3012 via title_or_branch. That pull request was an evolve run whose title named the range I4577-I4588: it filed those issues and changed knowledge records, so the planning-only exemption did not apply. Neither issue's promised case exists on master. A records sweep that trusted the drift would have recorded them done."
+current_state: "named_by() in apps/majordomus-cli/src/plan/delivery.rs maps a merge to every declared issue its title or branch names (the I1405 rule, ranges included); assess() exempts only merges whose commit is in e.planning (changing nothing but plan records and their projections)."
+desired_state: "A title- or branch-named merge is an issue's delivery only when its diff touches the issue's scope outside the issue's own record; otherwise it is reported with via title_or_branch_unscoped and is not merged_not_recorded. A case proves an evolve-style merge that files a range of issues delivers none of them, and a merge that touches one issue's scope delivers that one."
+scope:
+  - ".ai/repo/project/issues/I5231.yaml"
+  - "apps/majordomus-cli/src/plan/delivery.rs"
+  - "apps/majordomus-cli/src/plan/drift.rs"
+non_scope:
+  - "The commit-subject path, which I5048 already decides"
+depends_on: []
+acceptance_criteria:
+  - "plan drift no longer lists an issue as merged_not_recorded on the strength of a merge that only filed it"
+  - "A merge that changes a file the issue scopes is still its delivery"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib plan::delivery plan::drift"
+evidence_required:
+  - ci
+serves: []
+created_at: 2026-12-15
