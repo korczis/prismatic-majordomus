@@ -93370,6 +93370,49 @@
         }
       },
       {
+        "id": "majordomus://issue/I5244",
+        "kind": "issue",
+        "label": "I5244",
+        "summary": "A run a restart replaced is compacted at the expiry, and a capacity refusal compacts at once",
+        "route": "/cockpit/objects/issue/i5244",
+        "source": ".ai/repo/project/issues/I5244.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A stream silent past the expiry whose runtime beats under a newer instance is compacted at the expiry; a stream with no newer instance, or whose newer instance is silent too, keeps the full retention",
+            "A replaced run that published a handover nobody has taken is kept",
+            "An event refused for capacity by a live ingest is counted, and the supervisor compacts on its next beat after the count grows, not at its scheduled pass"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [
+            "I2825"
+          ],
+          "evidence_required": [
+            "ci"
+          ],
+          "milestone": "mesh-journal-converges",
+          "non_scope": [
+            "The claim-release convergence, stale-link recovery and rejection-storm reporting I2825 delivered",
+            "Changing the expiry, the retention or the per-node quotas themselves"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5244.yaml",
+            "apps/majordomus-cli/src/mesh/journal.rs",
+            "apps/majordomus-cli/src/mesh/cooperation.rs",
+            "docs/MESH.md",
+            "site/content/docs/mesh.md"
+          ],
+          "slug": "a-restart-replaced-run-is-compacted-at-the-expiry",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::journal",
+            "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cooperation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -168756,6 +168799,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5244",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5244",
+        "target": "majordomus://issue/I2825",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5244",
+        "target": "majordomus://milestone/mesh-journal-converges",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182292,8 +182350,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4888,
+      "edges": 11037,
       "acyclic": false,
       "truncated": false
     }

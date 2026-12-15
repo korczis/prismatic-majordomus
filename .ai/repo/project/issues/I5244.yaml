@@ -1,0 +1,33 @@
+id: I5244
+milestone: mesh-journal-converges
+title: "A run a restart replaced is compacted at the expiry, and a capacity refusal compacts at once"
+slug: a-restart-replaced-run-is-compacted-at-the-expiry
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Shorten the time a node's stream quota stays full after server restarts: a stream whose runtime has since beaten under a newer, live instance is due for compaction once the expiry has passed (not the expiry plus the 15-minute retention), and the cooperation supervisor compacts on the next heartbeat after a live ingest refused an event for capacity instead of waiting for its sixtieth beat."
+why: "I2825 (DONE on master) fixed the 2026-10-19 capacity deadlock: a node full of a dead stream frees itself on the supervisor's unforced compaction, and the release then arrives (mesh::journal::tests::a_node_full_of_a_dead_stream_frees_itself_and_a_release_then_arrives). That path still waits for the scheduled pass (every sixty heartbeats, five minutes at the defaults) and for every silent stream's full retention, so a claim's release refused for capacity can stay unseen for about twenty minutes after the restarts that filled the quota. PR #2620 (branch fix/a-superseded-mesh-stream-is-compacted-at-once, head a3dfb80ed484) carried the change and its tests but was never landed; it was closed on 2026-12-15 as outside I2825's acceptance criteria, which master meets by other code, and this record keeps the work. Its commits stay reachable at refs/pull/2620/head and on the branch."
+current_state: "On master 8ded34f7e908, Cooperation's supervisor compacts only when tick % 60 == 59 (apps/majordomus-cli/src/mesh/cooperation.rs), and Journal::compact makes a stream due only when it has been silent longer than expiry + retention, whether or not a newer instance of its runtime is beating. The journal counts capacity rejections only in the shared rejected tally."
+desired_state: "Journal counts live-ingest capacity refusals (capacity_refusals()); the supervisor compacts on the next beat after that count grows; a stream replaced by a newer instance of the same runtime that is itself within its expiry is due after the expiry alone, while two silent instances of one runtime keep the full retention and a replaced run that offers an untaken handover is still kept. docs/MESH.md's compaction section says so."
+scope:
+  - ".ai/repo/project/issues/I5244.yaml"
+  - "apps/majordomus-cli/src/mesh/journal.rs"
+  - "apps/majordomus-cli/src/mesh/cooperation.rs"
+  - "docs/MESH.md"
+  - "site/content/docs/mesh.md"
+non_scope:
+  - "The claim-release convergence, stale-link recovery and rejection-storm reporting I2825 delivered"
+  - "Changing the expiry, the retention or the per-node quotas themselves"
+depends_on:
+  - I2825
+acceptance_criteria:
+  - "A stream silent past the expiry whose runtime beats under a newer instance is compacted at the expiry; a stream with no newer instance, or whose newer instance is silent too, keeps the full retention"
+  - "A replaced run that published a handover nobody has taken is kept"
+  - "An event refused for capacity by a live ingest is counted, and the supervisor compacts on its next beat after the count grows, not at its scheduled pass"
+validation:
+  - "bin/majordomus plan validate"
+  - "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::journal"
+  - "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cooperation"
+evidence_required:
+  - ci
+created_at: 2026-12-15
