@@ -421,3 +421,88 @@ mj_validate_publication_currency() {
   done
   return 0
 }
+
+# ---------------------------------------------------------------- public surfaces are audited
+# A repository that publishes a surface (a GitHub Pages site, a deployment, a published
+# directory) declares a site-audit gate and a Markdown gate in its CI model, or says in its
+# policy that it has no public surface and why (I5242). The fleet rule
+# fleet.public-surfaces-stay-modern asks every adopter for both gates, and before this
+# `doctor` reported nothing for a repository that deployed a site no gate ever audited.
+#
+# Which gate is which is the model's word, never a guess from a command line: a gate whose
+# id is the check's (`site-audit`, `markdown`), or one that lists the check under
+# `public_surface`. Whether a surface exists is read from the tree and the policy, never from
+# the network: a workflow that deploys to GitHub Pages, `ui.publish`, a deployment object
+# under .ai/repo/deployments/, or a gh-pages branch some remote holds. `surfaces.public: none`
+# with `surfaces.because` stops the judgement; `auto`, the skeleton's value, and an absent
+# key judge what is found. Whether the vendored rules ask for it is I5224's question.
+
+MJ_SURFACE_CHECKS="site-audit markdown"
+
+# mj_public_surface_found — the first public surface the tree declares, as a phrase, or failure
+mj_public_surface_found() {
+  local f d r
+  for f in "$MJ_ROOT"/.github/workflows/*.yml "$MJ_ROOT"/.github/workflows/*.yaml; do
+    [ -f "$f" ] || continue
+    grep -qE 'actions/(deploy-pages|upload-pages-artifact)|peaceiris/actions-gh-pages|JamesIves/github-pages-deploy-action' "$f" \
+      && { printf 'a GitHub Pages deploy (%s)' "$(mj_rel "$f")"; return 0; }
+  done
+  d="$(mj_ylist "$MJ_POL_FLAT" ui.publish | head -n 1)"
+  [ -z "$d" ] || { printf 'a published directory (ui.publish: %s)' "$d"; return 0; }
+  for f in "$MJ_ROOT"/.ai/repo/deployments/*.yaml; do
+    [ -f "$f" ] || continue
+    grep -q '^kind: deployment[[:space:]]*$' "$f" && { printf 'a deployment (%s)' "$(mj_rel "$f")"; return 0; }
+  done
+  r="$(git -C "$MJ_ROOT" for-each-ref --format='%(refname:short)' 'refs/remotes/*/gh-pages' 2>/dev/null | head -n 1)"
+  [ -z "$r" ] || { printf 'a GitHub Pages branch (%s)' "$r"; return 0; }
+  return 1
+}
+
+# mj_public_surface_gate <check> — the first gate of the model that is <check>, or nothing
+mj_public_surface_gate() {
+  awk -v want="$1" '
+    /^gates\.[0-9]+\.id=/ { split($0, kv, "="); split(kv[1], k, "."); v = substr($0, index($0, "=") + 1)
+                            id[k[2]] = v; if (v == want) hit[k[2]] = 1; if (k[2] + 1 > n) n = k[2] + 1 }
+    /^gates\.[0-9]+\.public_surface\.[0-9]+=/ { split($0, kv, "="); split(kv[1], k, ".")
+                            if (substr($0, index($0, "=") + 1) == want) hit[k[2]] = 1 }
+    END { for (i = 0; i < n; i++) if (i in hit) { print id[i]; exit } }
+  ' "$MJ_GATE_FLAT"
+}
+
+# mj_public_surface_doctor — doctor's finding: OK when every check has its gate, FAIL naming
+# the surface and the missing gates, INFO where there is no surface or the policy says none.
+mj_public_surface_doctor() {
+  local declared because why c g missing="" found="" pol
+  pol="$(mj_rel "$MJ_POLICY_FILE")"
+  declared="$(mj_pol surfaces.public)"
+  because="$(mj_pol surfaces.because)"
+  case "$declared" in
+    ''|auto) ;;
+    none)
+      if [ -z "$because" ]; then
+        mj_fail surface "$pol" "surfaces.public is none and surfaces.because gives no reason; a repository says why it publishes nothing" "docs/CI.md#public-surfaces-are-audited"
+      elif why="$(mj_public_surface_found)"; then
+        mj_warn surface "$pol" "surfaces.public is none ($because), and the tree carries $why; the declaration stops the audit, the deploy does not" "docs/CI.md#public-surfaces-are-audited"
+      else
+        mj_info surface "$pol" "no public surface ($because)"
+      fi
+      return 0 ;;
+    *) mj_fail surface "$pol" "surfaces.public is auto or none, not '$declared'" "docs/CI.md#public-surfaces-are-audited"; return 0 ;;
+  esac
+  why="$(mj_public_surface_found)" || {
+    mj_info surface "-" "no public surface found (no Pages deploy, ui.publish, deployment or gh-pages branch); nothing to audit"
+    return 0; }
+  if [ ! -f "$MJ_ROOT/.ai/repo/ci/gates.yaml" ] || ! mj_gate_model_load; then
+    mj_fail surface ".ai/repo/ci/gates.yaml" "the repository publishes $why, and no readable CI model declares its site-audit and markdown gates; declare them, or surfaces.public: none with surfaces.because in $pol" "docs/CI.md#public-surfaces-are-audited"
+    return 0
+  fi
+  for c in $MJ_SURFACE_CHECKS; do
+    g="$(mj_public_surface_gate "$c")"
+    if [ -n "$g" ]; then found="$found $c=$g"; else missing="$missing $c"; fi
+  done
+  if [ -z "$missing" ]; then
+    mj_ok surface ".ai/repo/ci/gates.yaml" "$why is audited by gates:$found"
+  else
+    mj_fail surface ".ai/repo/ci/gates.yaml" "the repository publishes $why, and the CI model declares no gate for:$missing (a gate with that id, or public_surface: [<check>]); fleet.public-surfaces-stay-modern needs both, or surfaces.public: none with surfaces.because in $pol" "docs/CI.md#public-surfaces-are-audited"
+  fi
+}

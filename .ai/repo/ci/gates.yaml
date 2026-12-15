@@ -180,6 +180,9 @@ gates:
     always: true
     runs: scripts/ci/core-check
     summary: doctor, watch, the context documents, the continuity commands, plan validate, the offline GitHub projection, every reference a document makes and every relative link and fragment it carries, the derived site data
+    # the Markdown gate of the published site (I5242): scripts/ci/reference-check refuses a
+    # broken path, relative link or fragment in every hand-written document
+    public_surface: [markdown]
 
   - id: evidence-check
     job: structure
@@ -800,6 +803,8 @@ gates:
     lane: proof
     requires: [site-build]
     runs: scripts/rust-check --doc && bin/majordomus-cli bench system.http. --transport system --profile ci --no-write --check && scripts/ui audit --report && bash test/run.sh --no-skips --runs-in ui
+    # the site audit of the published surfaces (I5242), in a browser at every width
+    public_surface: [site-audit]
     summary: "every warm screen of the UI within the latency budget the benchmark policy declares, measured over a real socket; then every discovered page of every surface the executable serves — built directories and the routes it renders itself — at every width the theme implies, in a browser, against the responsive, semantic, component and WCAG invariants; the report is rendered at /tests/ui; then the cases that drive the UI in a browser (majordomus-skip-runs-in: ui), with no skip excused"
 
   # The one gate that measures the published site rather than this tree: the advertised

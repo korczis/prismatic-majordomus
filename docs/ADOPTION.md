@@ -134,6 +134,9 @@ Typical first edits:
   workers to read every session
 - change `profiles.default` to `routine` for a maintenance-heavy repository
 - add a project-specific verification requirement by adding a profile
+- if the repository publishes a site (a Pages workflow, `ui.publish`, a deployment), declare
+  its site-audit and Markdown gates in `.ai/repo/ci/gates.yaml`; if it publishes nothing, set
+  `surfaces.public: none` with `surfaces.because` ([CI.md](CI.md#public-surfaces-are-audited))
 
 ## Several workers at once
 

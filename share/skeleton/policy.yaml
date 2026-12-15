@@ -235,3 +235,12 @@ ui:
   visibility: public
   publish: []
   evidence: []
+
+# Whether this repository publishes a surface (I5242). `auto`: doctor finds one (a workflow that
+# deploys to GitHub Pages, ui.publish, a deployment under .ai/repo/deployments/, a gh-pages
+# branch) and then requires a gate for each public-surface check in .ai/repo/ci/gates.yaml: a
+# site audit and a Markdown gate, each a gate with that id (site-audit, markdown) or one that
+# lists it under `public_surface`. `none` says the repository publishes nothing, with `because`.
+surfaces:
+  public: auto
+  because: ""

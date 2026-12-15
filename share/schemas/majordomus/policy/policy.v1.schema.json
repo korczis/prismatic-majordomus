@@ -656,6 +656,22 @@
           }
         }
       }
+    },
+    "surfaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Whether the repository publishes a surface (I5242). `doctor` finds one from the tree and the policy (a workflow that deploys to GitHub Pages, ui.publish, a deployment object, a gh-pages branch) and then requires a site-audit and a markdown gate in the CI model. An absent block reads as auto.",
+      "properties": {
+        "public": {
+          "type": "string",
+          "enum": ["auto", "none"],
+          "description": "auto judges what doctor finds; none says the repository publishes nothing and stops the judgement, and needs `because`."
+        },
+        "because": {
+          "type": "string",
+          "description": "Why the repository publishes no surface; required with public: none, and empty otherwise."
+        }
+      }
     }
   }
 }

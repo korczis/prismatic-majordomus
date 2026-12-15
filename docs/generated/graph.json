@@ -93370,6 +93370,53 @@
         }
       },
       {
+        "id": "majordomus://issue/I5242",
+        "kind": "issue",
+        "label": "I5242",
+        "summary": "doctor fails a repository that publishes a surface and declares no site-audit and Markdown gate, unless the policy says `surfaces.public: none` and why",
+        "route": "/cockpit/objects/issue/i5242",
+        "source": ".ai/repo/project/issues/I5242.yaml",
+        "facts": {
+          "created_at": "2026-12-15",
+          "current_state": "A repository that deploys a site and declares no gate that audits it gets 0 failures from doctor.",
+          "depends_on": [],
+          "evidence_required": [
+            "a_public_surface_declares_its_gates_case"
+          ],
+          "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+          "non_scope": [
+            "Running the audit or the Markdown gate: doctor checks they are declared; I5241 runs them at a stage and CI runs them",
+            "What a site audit or a Markdown gate checks (the owner's site-audit skill and the fleet rule say)",
+            "The general `requires` field of vendored rules (I5224)",
+            "Reading the forge or the published site to find a surface: doctor reads the tree, the policy and the local refs"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5242.yaml",
+            "lib/gates.sh",
+            "lib/doctor.sh",
+            "share/skeleton/policy.yaml",
+            "share/schemas/majordomus/policy/policy.v1.schema.json",
+            "share/allow/policy.txt",
+            ".ai/repo/ci/gates.yaml",
+            "docs/CI.md",
+            "docs/ADOPTION.md",
+            "test/cases/5352_a_public_surface_declares_its_gates.sh"
+          ],
+          "serves": [
+            "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
+          ],
+          "slug": "a-public-surface-declares-its-gates",
+          "validation": [
+            "bash test/run.sh 5352_a_public_surface_declares_its_gates 3340_a_fresh_init_leaves_doctor_clean 03_update",
+            "bin/majordomus doctor",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123252,6 +123299,13 @@
         "label": "test/cases/534_the_overview_answers_four_questions.sh",
         "route": "/cockpit/objects/test/test-cases-534-the-overview-answers-four-questions-sh",
         "source": "test/cases/534_the_overview_answers_four_questions.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5352_a_public_surface_declares_its_gates.sh",
+        "kind": "test",
+        "label": "test/cases/5352_a_public_surface_declares_its_gates.sh",
+        "route": "/cockpit/objects/test/test-cases-5352-a-public-surface-declares-its-gates-sh",
+        "source": "test/cases/5352_a_public_surface_declares_its_gates.sh"
       },
       {
         "id": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
@@ -168756,6 +168810,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5242",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5242",
+        "target": "majordomus://milestone/a-downstream-adopters-findings-are-fixed-in-the-tool",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177241,6 +177305,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5352_a_public_surface_declares_its_gates.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182292,8 +182361,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4889,
+      "edges": 11037,
       "acyclic": false,
       "truncated": false
     }

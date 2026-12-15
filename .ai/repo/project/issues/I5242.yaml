@@ -1,0 +1,43 @@
+id: I5242
+milestone: a-downstream-adopters-findings-are-fixed-in-the-tool
+title: "doctor fails a repository that publishes a surface and declares no site-audit and Markdown gate, unless the policy says `surfaces.public: none` and why"
+slug: a-public-surface-declares-its-gates
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "doctor finds whether the repository publishes a surface, from the tree and the policy and never the network: a workflow that deploys to GitHub Pages (actions/deploy-pages, actions/upload-pages-artifact, peaceiris/actions-gh-pages, JamesIves/github-pages-deploy-action), `ui.publish`, a deployment object under .ai/repo/deployments/, or a gh-pages branch a remote holds. A repository with one passes only when its CI model declares a gate for each public-surface check, `site-audit` and `markdown`, by the gate's id or by `public_surface: [<check>]` on the gate; otherwise doctor fails naming the surface and the missing check. The policy's new `surfaces` block (`public: auto | none`, `because`) lets a repository say it publishes nothing, with its reason."
+why: "Owner order of 2026-12-15, verbatim: \"vzdy modernizuj veskere pages / markdowns / gh pages / landing - toto musi byt enforced rule/policy for all majordomus repos and done automagically with each commit/push as hook\". The fleet rule fleet.public-surfaces-stay-modern (pack v8) ends its failure clause with 'A repository with a public surface and no gate fails `majordomus doctor` under this rule', and nothing in the tool made that true. Reported by a downstream session the same day. Verified on master 8ded34f7e908: mj_cmd_doctor (lib/doctor.sh:81-86) dispatches the doctrine registry and the environment, reasoning, layout and kit-licence reports, and none reads .github/workflows, ui.publish or the deployments for a surface nobody audits; the skeleton policy (share/skeleton/policy.yaml:233) and its schema have no key to say a repository publishes nothing; mj_fleet_report (lib/fleet.sh:517) checks only the vendored files' hashes. Related and not duplicated: I5224 (a vendored rule declares the policy keys and gate kinds it needs, on fix/I5223-an-at-finish-refusal-names-its-reason) is the general mechanism a rule would use to require these gates; this issue is the concrete public-surface check, which holds in every repository whether or not the fleet pack is vendored, and a later `requires: [{gate: site-audit}]` entry of I5224 can name it."
+current_state: "A repository that deploys a site and declares no gate that audits it gets 0 failures from doctor."
+desired_state: "lib/gates.sh finds the first public surface and the gate of each check; doctor reports OK naming the gates, FAIL naming the surface and what is missing (no readable model, or no gate for a check), INFO for no surface, and with surfaces.public: none a FAIL when `because` is empty, a WARN when a surface is there anyway, INFO otherwise; any other word FAILs. The skeleton declares `surfaces: {public: auto, because: \"\"}`, the policy schema and its allow list carry it, and this repository marks ui-audit `public_surface: [site-audit]` and core-check `public_surface: [markdown]` (its reference-check refuses a broken link or fragment in every hand-written document). docs/CI.md and docs/ADOPTION.md say so."
+scope:
+  - ".ai/repo/project/issues/I5242.yaml"
+  - "lib/gates.sh"
+  - "lib/doctor.sh"
+  - "share/skeleton/policy.yaml"
+  - "share/schemas/majordomus/policy/policy.v1.schema.json"
+  - "share/allow/policy.txt"
+  - ".ai/repo/ci/gates.yaml"
+  - "docs/CI.md"
+  - "docs/ADOPTION.md"
+  - "test/cases/5352_a_public_surface_declares_its_gates.sh"
+non_scope:
+  - "Running the audit or the Markdown gate: doctor checks they are declared; I5241 runs them at a stage and CI runs them"
+  - "What a site audit or a Markdown gate checks (the owner's site-audit skill and the fleet rule say)"
+  - "The general `requires` field of vendored rules (I5224)"
+  - "Reading the forge or the published site to find a surface: doctor reads the tree, the policy and the local refs"
+depends_on: []
+acceptance_criteria:
+  - "In a fixture with a workflow using actions/deploy-pages and no CI model, doctor exits 10 naming the workflow and the missing model; with only a site-audit gate it names markdown as missing; a gate with `public_surface: [markdown]` makes it pass with an OK naming both gates"
+  - "ui.publish, a deployment object and a remote gh-pages branch are each found and named"
+  - "surfaces.public: none without because fails; with because it is a WARN while a surface exists and INFO when none does; surfaces.public: maybe fails"
+  - "This repository's doctor reports the surface audited by ui-audit and core-check with 0 failures"
+  - "The case fails on master, whose init seeds no surfaces block and whose doctor has no surface finding"
+validation:
+  - "bash test/run.sh 5352_a_public_surface_declares_its_gates 3340_a_fresh_init_leaves_doctor_clean 03_update"
+  - "bin/majordomus doctor"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "a_public_surface_declares_its_gates_case"
+serves:
+  - "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
+created_at: 2026-12-15

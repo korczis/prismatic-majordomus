@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "3a04789732bfcdc5978c6fc74916da0610412dd8c760bb1fdbcec4004ad9c34e",
+    "fingerprint": "e167a2c02a07a34dbf37c6fb58a9892b7b44fd0b713f03d0e4c0e8fbe9d5ec68",
     "summary": {
-      "total": 4402,
+      "total": 4404,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4163,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4163
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4173
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4221,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 739,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "29d4fdabaca240b3588d9a4014ade1325c70f213f12d15261e2d540812491d82",
+    "fingerprint": "ea61a688cb8c3ef0e91b33d4efde1090eb9e9d4b8c87bf4452b8e0d3fc191682",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 739,
       "use-case": 50,
       "workspace": 1
     },
@@ -110387,7 +110387,7 @@
         "title": "Adoption",
         "path": "docs/ADOPTION.md",
         "source_class": "document",
-        "bytes": 9210
+        "bytes": 9492
       },
       {
         "uri": "majordomus://document/docs/ADOPTION_FIRST_RUN.md",
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 56989
+        "bytes": 58438
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162264
+        "bytes": 162500
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114190,7 +114190,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121811
+        "bytes": 122043
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -114230,7 +114230,7 @@
         "identity": "lib/gates.sh",
         "path": "lib/gates.sh",
         "source_class": "library",
-        "bytes": 24077
+        "bytes": 29177
       },
       {
         "uri": "majordomus://implementation/lib/handover.sh",
@@ -131300,6 +131300,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5242",
+        "kind": "issue",
+        "identity": "I5242",
+        "title": "doctor fails a repository that publishes a surface and declares no site-audit and Markdown gate, unless the policy says `surfaces.public: none` and why",
+        "description": "doctor finds whether the repository publishes a surface, from the tree and the policy and never the network: a workflow that deploys to GitHub Pages (actions/deploy-pages, actions/upload-pages-artifact, peaceiris/actions-gh-pages, JamesIves/github-pages-deploy-action), `ui.publish`, a deployment object under .ai/repo/deployments/, or a gh-pages branch a remote holds. A repository with one passes only when its CI model declares a gate for each public-surface check, `site-audit` and `markdown`, by the gate's id or by `public_surface: [<check>]` on the gate; otherwise doctor fails naming the surface and the missing check. The policy's new `surfaces` block (`public: auto | none`, `because`) lets a repository say it publishes nothing, with its reason.",
+        "path": ".ai/repo/project/issues/I5242.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5217
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146793,6 +146804,14 @@
         "bytes": 6860
       },
       {
+        "uri": "majordomus://test/test/cases/5352_a_public_surface_declares_its_gates.sh",
+        "kind": "test",
+        "identity": "test/cases/5352_a_public_surface_declares_its_gates.sh",
+        "path": "test/cases/5352_a_public_surface_declares_its_gates.sh",
+        "source_class": "case",
+        "bytes": 5331
+      },
+      {
         "uri": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/535_content_links_name_the_built_commit.sh",
@@ -149070,7 +149089,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",
@@ -149232,7 +149251,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 739
     },
     {
       "name": "use-case",

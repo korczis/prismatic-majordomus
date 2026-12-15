@@ -1583,6 +1583,11 @@
     },
     {
       "source": "lib/doctor.sh",
+      "target": "lib/gates.sh",
+      "kind": "sources"
+    },
+    {
+      "source": "lib/doctor.sh",
       "target": "lib/project.sh",
       "kind": "sources"
     },
@@ -2024,6 +2029,11 @@
     {
       "source": "lib/fleet.sh",
       "target": ".ai/repo/skills",
+      "kind": "uses"
+    },
+    {
+      "source": "lib/gates.sh",
+      "target": ".ai/repo/policy.yaml",
       "kind": "uses"
     },
     {

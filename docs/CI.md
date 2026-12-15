@@ -214,6 +214,35 @@ hand-written document names, and every relative link and fragment it carries, re
 showing it as plain text, so `scripts/ci/link-check`, which decides the built site, is never
 handed a link that was silently dropped.
 
+### Public surfaces are audited
+
+A repository that publishes a surface declares a gate for each public-surface check, a site
+audit and a Markdown gate, and `majordomus doctor` fails it until it does (I5242). doctor finds
+the surface from the tree and the policy, never the network: a workflow that deploys to GitHub
+Pages (`actions/deploy-pages`, `actions/upload-pages-artifact`, `peaceiris/actions-gh-pages`,
+`JamesIves/github-pages-deploy-action`), the policy's `ui.publish`, a deployment object under
+`.ai/repo/deployments/`, or a `gh-pages` branch a remote holds. A gate is the check's when its
+id is the check's (`site-audit`, `markdown`) or when it lists the check:
+
+```yaml
+  - id: ui-audit
+    public_surface: [site-audit]   # this repository's browser audit of every surface it serves
+  - id: core-check
+    public_surface: [markdown]     # its reference-check refuses a broken link or fragment
+```
+
+A repository that publishes nothing says so in its policy, with its reason, and is not judged:
+
+```yaml
+surfaces:
+  public: none        # auto, the skeleton's value, judges what doctor finds
+  because: "a library; its documentation is published by the registry"
+```
+
+`none` without `because` fails, and `none` beside a surface the tree still carries is a WARN
+naming it. This is the check the fleet rule `fleet.public-surfaces-stay-modern` names in its
+failure clause; the case is `test/cases/5352_a_public_surface_declares_its_gates.sh`.
+
 ## The suite in parallel
 
 `test/run.sh` runs the cases through a bounded pool when `MJ_TEST_JOBS` is set: that many
