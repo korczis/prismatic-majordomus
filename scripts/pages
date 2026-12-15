@@ -249,7 +249,11 @@ cmd_derived() {
     fi
   fi
   if [ -n "$MERGE_SCRATCH" ]; then
+    # The scratch tree is judged with its own share/, as `generate` in the tree it writes
+    # reads it: the launcher would name this checkout's, which lies outside the scratch tree,
+    # and the share's own projections then read as stale on every merge (I4513).
     out="$(cd "$MERGE_SCRATCH/tree" && env -u GIT_INDEX_FILE -u GIT_DIR -u GIT_WORK_TREE MAJORDOMUS_NO_BUILD=1 \
+      MAJORDOMUS_SHARE="$MERGE_SCRATCH/tree/share" \
       "$cli" generate --check --repo "$MERGE_SCRATCH/tree" 2>&1)" || rc=$?
     merge_scratch_remove
   else

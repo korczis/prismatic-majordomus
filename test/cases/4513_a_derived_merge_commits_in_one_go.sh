@@ -38,6 +38,11 @@ while [ $# -gt 0 ]; do
   case "$1" in --check) check=1 ;; --repo) repo="$2"; shift ;; esac; shift
 done
 want="$(git -C "$repo" log --no-merges --format=%s | LC_ALL=C sort)"
+# the launcher names its own checkout's share/ unless told; a tree judged with another's is stale
+share="${MAJORDOMUS_SHARE:-$(cd "$(dirname "$0")/.." && pwd)/share}"
+if [ -n "$check" ] && [ "$(cd "$share" && pwd -P)" != "$(cd "$repo/share" && pwd -P)" ]; then
+  echo "generated artifact(s) stale: docs/generated/share.txt (differs)"; exit 10
+fi
 if [ -n "$check" ]; then
   [ "$want" = "$(cat "$repo/docs/generated/history.txt" 2>/dev/null)" ] && exit 0
   echo "generated artifact(s) stale: docs/generated/history.txt (differs)"; exit 10
@@ -69,6 +74,7 @@ D="$T/scripts/derive"
 derive_commit() { git add -A; expect_exit 0 "$D" || exit 1; git add -A; expect_exit 0 git commit -qm "$1" || exit 1; }
 worktrees() { git worktree list | wc -l | tr -d ' '; }
 
+mkdir -p share; echo kinds > share/kinds.yaml
 echo seed > docs/seed.md; echo notes > notes.txt
 derive_commit "base"
 master="$(git rev-parse --abbrev-ref HEAD)"
