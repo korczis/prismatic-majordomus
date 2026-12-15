@@ -394,6 +394,27 @@ No page is sampled, the Czech copies included. A finding still fails the shard t
 page and names the page and the spec. Case 3603 drives three shards of a fixture site in a
 browser. Reproduce one CI shard with `MJ_PROBE_SHARD=2/6 MJ_PROBE_JOBS=4 scripts/interaction-probe`.
 
+## Where the jobs run
+
+Most jobs run on GitHub's hosted `ubuntu-latest`, but the heavy ones run where a repository variable
+names a runner label, so the owner can move their minutes to the repository's own runners in the
+mesh by setting one variable, and unset it to bring them back:
+
+- the `ci` verdict reads `vars.MJ_AGGREGATE_RUNNER`;
+- the five shard matrices (`suite-shard`, `rust`, `site-probe-shard`, `interaction-probe-shard`,
+  `ui-shard`) and the four heavy single jobs (`build`, `site`, `coverage`, `structure`, I5250)
+  read `vars.MJ_SHARD_RUNNER`;
+- `pages.yml`'s publication jobs read `vars.MJ_PAGES_RUNNER`.
+
+Unset, each runs on `ubuntu-latest`, and a fork's pull request always does, because a fork never
+runs on the repository's own machines. A runner named for these jobs must carry what the hosted
+image gives them: `google-chrome` for the probes and the site's language probe, and `zsh` and
+`shellcheck` (installed with `sudo apt-get` only where they are missing). Coverage frees the
+hosted image's disk only on a hosted runner, because on the repository's own runner those paths
+are the host's. Which variables are set is the owner's decision; case 5057 holds the jobs to
+these expressions. A job is routed when it is queued, so a run queued before a variable changed
+keeps the runner it was given until it is rerun.
+
 ## Caches and artifacts
 
 Caches hold reusable dependency and build state; artifacts carry a job's outputs to a

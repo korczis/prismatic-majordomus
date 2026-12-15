@@ -93370,6 +93370,48 @@
         }
       },
       {
+        "id": "majordomus://issue/I5250",
+        "kind": "issue",
+        "label": "I5250",
+        "summary": "The heavy single jobs of validate run where the shard variable says",
+        "route": "/cockpit/objects/issue/i5250",
+        "source": ".ai/repo/project/issues/I5250.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "build, site, coverage and structure run on the fork guard, then vars.MJ_SHARD_RUNNER, then 'ubuntu-latest'; with the variable unset each resolves to ubuntu-latest as before",
+            "coverage's disk-freeing step runs only on a hosted runner",
+            "Case 5057 refuses a heavy job back on a plain runner and the disk step without its hosted guard, each on a mutated copy, and refuses master's workflow before this change"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "shard_runner_is_a_variable_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Setting or changing any MJ_*_RUNNER variable: the owner's decision",
+            "Provisioning a self-hosted runner with google-chrome, zsh or shellcheck",
+            "The remaining single jobs (plan, structure-b, suite, evidence, site-probe, interactions, ui-checks, ui, cockpit, mesh-lab, pages, rustdoc-surface) and the macOS and install jobs"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5250.yaml",
+            ".github/workflows/validate.yml",
+            "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
+            "docs/CI.md"
+          ],
+          "serves": [],
+          "slug": "the-heavy-single-jobs-run-where-the-shard-variable-says",
+          "updated_at": "2026-12-15",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5057_the_shard_matrices_run_where_a_variable_says 26_ci_wiring",
+            "actionlint .github/workflows/validate.yml"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -168756,6 +168798,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5250",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5250",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182292,8 +182344,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4888,
+      "edges": 11036,
       "acyclic": false,
       "truncated": false
     }

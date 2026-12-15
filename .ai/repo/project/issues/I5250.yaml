@@ -1,0 +1,33 @@
+id: I5250
+milestone: ci-critical-path
+title: "The heavy single jobs of validate run where the shard variable says"
+slug: the-heavy-single-jobs-run-where-the-shard-variable-says
+priority: p1
+profile: implementation
+parallel_safe: true
+serves: []
+objective: "Let validate.yml's heavy single jobs build, site, coverage and structure run where vars.MJ_SHARD_RUNNER points, behind the shards' fork guard and hosted fallback, and make their host-touching steps safe on the repository's own runner."
+why: "On 2026-12-15 the account's hosted pool ran two jobs at a time with 35 validate runs queued, while the mesh's own runners (lundra-1, lundra-3, imac-1) sat idle: the shard matrices already followed vars.MJ_SHARD_RUNNER, but every run still waited on hosted slots for its single jobs. Asked whether the heavy single jobs should follow a mesh runner variable, the owner answered 'Route heavy jobs' (AskUserQuestion, 2026-12-15 ~18:15Z, session a7c9a8, recorded with majordomus decision)."
+current_state: "Done in this change. build, site, coverage and structure run on the shard expression (the fork guard and 'ubuntu-latest', else vars.MJ_SHARD_RUNNER, else 'ubuntu-latest'). structure and structure-b install shellcheck with sudo only where it is missing and unpack actionlint into $RUNNER_TEMP instead of /usr/local/bin, so an unprivileged runner runs them. coverage's step that deletes hosted-image paths runs only when runner.environment is github-hosted, because on the repository's own runner those paths are the host's. Case 5057 holds the four jobs to the expression and the disk step to hosted runners, each refused on a mutated copy, and refuses master's unrouted workflow. docs/CI.md gains 'Where the jobs run'."
+desired_state: "Setting vars.MJ_SHARD_RUNNER moves the shard matrices and the heavy single jobs of every non-fork validate run to that runner, unsetting it brings them back to ubuntu-latest, and no step deletes a path of the repository's own runner."
+scope:
+  - ".ai/repo/project/issues/I5250.yaml"
+  - ".github/workflows/validate.yml"
+  - "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh"
+  - "docs/CI.md"
+non_scope:
+  - "Setting or changing any MJ_*_RUNNER variable: the owner's decision"
+  - "Provisioning a self-hosted runner with google-chrome, zsh or shellcheck"
+  - "The remaining single jobs (plan, structure-b, suite, evidence, site-probe, interactions, ui-checks, ui, cockpit, mesh-lab, pages, rustdoc-surface) and the macOS and install jobs"
+acceptance_criteria:
+  - "build, site, coverage and structure run on the fork guard, then vars.MJ_SHARD_RUNNER, then 'ubuntu-latest'; with the variable unset each resolves to ubuntu-latest as before"
+  - "coverage's disk-freeing step runs only on a hosted runner"
+  - "Case 5057 refuses a heavy job back on a plain runner and the disk step without its hosted guard, each on a mutated copy, and refuses master's workflow before this change"
+validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5057_the_shard_matrices_run_where_a_variable_says 26_ci_wiring"
+  - "actionlint .github/workflows/validate.yml"
+evidence_required:
+  - "shard_runner_is_a_variable_case"
+depends_on: []
+created_at: 2026-12-15
+updated_at: 2026-12-15

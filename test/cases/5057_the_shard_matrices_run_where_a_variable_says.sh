@@ -22,6 +22,10 @@
 #   4  each of those holds is refused on a mutated copy: a shard without the fork guard, a
 #      shard whose fallback is not ubuntu-latest, a new matrix job left on a plain runner, a
 #      macOS job reading the variable, and a ci job moved to the shard variable
+#   6  the heavy single jobs build, site, coverage and structure (I5250, owner 2026-12-15,
+#      "Route heavy jobs") run on exactly the shard expression too, and coverage's step that
+#      deletes hosted-image paths runs only on a hosted runner, because on the repository's own
+#      runner those paths are the host's; each refused on a mutated copy
 #   5  pages.yml's publication jobs (owed, rustdoc, ui-snapshot, deploy) run on exactly
 #      vars.MJ_PAGES_RUNNER, otherwise ubuntu-latest, with no fork guard because the
 #      workflow has no pull_request trigger (owner decision 2026-12-09, "Deploys and PR
@@ -29,6 +33,7 @@
 . "$ROOT/test/lib.sh"
 
 SHARDS="suite-shard rust site-probe-shard interaction-probe-shard ui-shard"
+HEAVY="build site coverage structure"
 GUARD="github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest'"
 SHARD_EXPR="\${{ $GUARD || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}"
 AGG_EXPR="\${{ $GUARD || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest' }}"
@@ -57,18 +62,29 @@ holds() {
     case "$r" in *'matrix.'*) continue ;; esac
     [ "$r" = "$SHARD_EXPR" ] || { echo "    matrix job $job runs on '$r', not on the shard expression '$SHARD_EXPR'"; return 1; }
   done <<<"$rows"
-  # 2. exactly the five read the variable, each a matrix job; nothing on macOS does
+  # 2. exactly the five matrices and the four heavy jobs read the variable; nothing on macOS does
   n=0
   while IFS="$(printf '\t')" read -r job m r; do
     case "$r" in *MJ_SHARD_RUNNER*) ;; *) continue ;; esac
-    case " $SHARDS " in *" $job "*) ;; *) echo "    $job reads vars.MJ_SHARD_RUNNER and is not one of the shard matrices ($SHARDS)"; return 1 ;; esac
+    case " $HEAVY " in *" $job "*) n=$((n + 1)); continue ;; esac
+    case " $SHARDS " in *" $job "*) ;; *) echo "    $job reads vars.MJ_SHARD_RUNNER and is neither a shard matrix ($SHARDS) nor a heavy job ($HEAVY)"; return 1 ;; esac
     [ "$m" = 1 ] || { echo "    $job reads vars.MJ_SHARD_RUNNER and is not a matrix job"; return 1; }
     n=$((n + 1))
   done <<<"$rows"
+  # 6. the heavy single jobs carry exactly the shard expression, and coverage deletes the
+  # hosted image's paths only on a hosted runner
+  for job in $HEAVY; do
+    r="$(awk -F'\t' -v j="$job" '$1 == j { print $3 }' <<<"$rows")"
+    [ "$r" = "$SHARD_EXPR" ] || { echo "    heavy job $job runs on '$r', not on the shard expression"; return 1; }
+  done
+  awk '$0 == "  coverage:" {f=1; next} /^  [a-zA-Z0-9_-]+:$/ {f=0} f' "$v" \
+    | awk '/- name: free the runner disk/ {f=1; next} f && /^      - / {exit} f' \
+    | grep -q "^        if: runner.environment == 'github-hosted'$" \
+    || { echo "    coverage deletes hosted-image paths on any runner; on the repository's own runner they are the host's"; return 1; }
   for job in $SHARDS; do
     grep -q "^$job	" <<<"$rows" || { echo "    the shard matrix $job is gone from $v; its minutes moved, so this case's list must follow"; return 1; }
   done
-  [ "$n" = 5 ] || { echo "    $n jobs read vars.MJ_SHARD_RUNNER, not the five shard matrices"; return 1; }
+  [ "$n" = 9 ] || { echo "    $n jobs read vars.MJ_SHARD_RUNNER, not the five shard matrices and four heavy jobs"; return 1; }
   if grep -qE "^(install|bench|macos)	.*MJ_SHARD_RUNNER" <<<"$rows"; then
     echo "    a macOS or install job reads vars.MJ_SHARD_RUNNER; a self-hosted Linux label cannot stand in for it"; return 1
   fi
@@ -104,6 +120,13 @@ refused "the macos job reading the shard variable" "$T/macos.yml"
 awk '/^  ci:$/{f=1} f && /^    runs-on: /{sub(/MJ_AGGREGATE_RUNNER/, "MJ_SHARD_RUNNER"); f=0} {print}' "$V" > "$T/ci.yml"
 cmp -s "$V" "$T/ci.yml" && { echo "    the ci mutation changed nothing"; exit 1; }
 refused "the ci job on the shard variable" "$T/ci.yml"
+# 6. a heavy job back on a plain runner, and the disk step running on the repository's runner
+awk '/^  site:$/{f=1} f && /^    runs-on: /{print "    runs-on: ubuntu-latest"; f=0; next} {print}' "$V" > "$T/heavy-plain.yml"
+cmp -s "$V" "$T/heavy-plain.yml" && { echo "    the heavy-job mutation changed nothing"; exit 1; }
+refused "the site job back on a plain runner" "$T/heavy-plain.yml"
+grep -v "^        if: runner.environment == 'github-hosted'$" "$V" > "$T/disk.yml"
+cmp -s "$V" "$T/disk.yml" && { echo "    the disk-step mutation changed nothing"; exit 1; }
+refused "coverage freeing the disk on any runner" "$T/disk.yml"
 # 5. the publication jobs of pages.yml run where vars.MJ_PAGES_RUNNER says. pages.yml runs on
 # a push to master, the schedule and a dispatch, never on a pull request, so it runs no
 # pull request's code and needs no fork guard; a pull_request trigger would end that.

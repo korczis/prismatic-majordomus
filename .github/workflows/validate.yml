@@ -303,7 +303,9 @@ jobs:
   build:
     needs: plan
     timeout-minutes: 45
-    runs-on: ubuntu-latest
+    # One of the heavy single jobs (I5250, owner 2026-12-15 "Route heavy jobs"): it runs where
+    # vars.MJ_SHARD_RUNNER points, behind the same fork guard and hosted fallback as the shards.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
       - id: rust
@@ -379,7 +381,9 @@ jobs:
   structure:
     needs: [plan, build]
     timeout-minutes: 55
-    runs-on: ubuntu-latest
+    # One of the heavy single jobs (I5250, owner 2026-12-15 "Route heavy jobs"): it runs where
+    # vars.MJ_SHARD_RUNNER points, behind the same fork guard and hosted fallback as the shards.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
@@ -409,7 +413,7 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
-      - run: sudo apt-get install -y shellcheck >/dev/null
+      - run: command -v shellcheck >/dev/null || sudo apt-get install -y shellcheck >/dev/null
       # `generation-converges` runs the generator, and the editor projection is one of its
       # targets: it reads the tracked justfile's recipes through `just --dump` (ADR 0140) and
       # refuses without it, so this job owes `just` exactly as the jobs that set Rust up do.
@@ -420,8 +424,10 @@ jobs:
         env:
           ACTIONLINT_VERSION: "1.7.7"
         run: |
-          curl -sSL --max-time 120 "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" | sudo tar xz -C /usr/local/bin actionlint
-          actionlint -version
+          mkdir -p "$RUNNER_TEMP/actionlint"
+          curl -sSL --max-time 120 "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" | tar xz -C "$RUNNER_TEMP/actionlint" actionlint
+          echo "$RUNNER_TEMP/actionlint" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/actionlint/actionlint" -version
       - uses: actions/download-artifact@v4
         with:
           name: ci-plan
@@ -496,7 +502,7 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
-      - run: sudo apt-get install -y shellcheck >/dev/null
+      - run: command -v shellcheck >/dev/null || sudo apt-get install -y shellcheck >/dev/null
       - uses: taiki-e/install-action@v2
         with:
           tool: just
@@ -504,8 +510,10 @@ jobs:
         env:
           ACTIONLINT_VERSION: "1.7.7"
         run: |
-          curl -sSL --max-time 120 "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" | sudo tar xz -C /usr/local/bin actionlint
-          actionlint -version
+          mkdir -p "$RUNNER_TEMP/actionlint"
+          curl -sSL --max-time 120 "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" | tar xz -C "$RUNNER_TEMP/actionlint" actionlint
+          echo "$RUNNER_TEMP/actionlint" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/actionlint/actionlint" -version
       - uses: actions/download-artifact@v4
         with:
           name: ci-plan
@@ -1028,7 +1036,9 @@ jobs:
     needs: plan
     if: needs.plan.outputs.rust_coverage == 'true' || needs.plan.outputs.coverage_differential == 'true'
     timeout-minutes: 90
-    runs-on: ubuntu-latest
+    # One of the heavy single jobs (I5250, owner 2026-12-15 "Route heavy jobs"): it runs where
+    # vars.MJ_SHARD_RUNNER points, behind the same fork guard and hosted fallback as the shards.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
@@ -1077,7 +1087,10 @@ jobs:
       # 85G free before the removal and 110G after, and the runner was still shut down, while
       # the instrumented benches ran (I4866). The cause is the instrumented benches, which
       # scripts/rust-coverage no longer runs; the step stays as cheap logging of the disk.
+      # Only on a hosted image: on the repository's own runner (I5250) these paths are the
+      # host's, not a throwaway image's, and nothing here may delete them.
       - name: free the runner disk for the instrumented build
+        if: runner.environment == 'github-hosted'
         working-directory: .
         timeout-minutes: 5
         run: |
@@ -1335,7 +1348,9 @@ jobs:
     # on the next head (39317142394): its bound is 60 min; the steps before it now take 25 min
     # with the Czech copy built, so the job is 105
     timeout-minutes: 105
-    runs-on: ubuntu-latest
+    # One of the heavy single jobs (I5250, owner 2026-12-15 "Route heavy jobs"): it runs where
+    # vars.MJ_SHARD_RUNNER points, behind the same fork guard and hosted fallback as the shards.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
