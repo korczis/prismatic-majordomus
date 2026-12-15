@@ -115,7 +115,7 @@ mod tests {
         std::fs::write(ai.join("repo/policy.yaml"), policy).unwrap();
         std::fs::write(
             ai.join("repo/mesh/mesh.yaml"),
-            "enabled: true\ntrust:\n  policy: tofu\n",
+            "enabled: true\ntrust:\n  allow:\n    - ab12\n",
         )
         .unwrap();
         dir

@@ -329,9 +329,13 @@ pub fn judge_facts(asked: &str, rel: Option<&str>, facts: EditFacts<'_>) -> Edit
     }
 }
 
-/// Whether the repository at `root` declares its mesh enabled: a declaration under
-/// `.ai/repo/mesh/` whose top-level `enabled` is `true`. Read from the files, not the index:
-/// this runs before every edit.
+/// Whether the repository at `root` has a mesh in force: a declaration under
+/// `.ai/repo/mesh/` that opens a mesh for some machine once the trust root has narrowed it
+/// (I5245). Read from the files, not the index: this runs before every edit. The working
+/// tree's copy is held against the trunk's copy at the same path as
+/// [`crate::mesh::root::resolve`] holds it, so a key a branch adds opens nothing before the
+/// trunk lists it, and trust on first use opens nothing the trunk never held — the runtime
+/// of such a branch runs no mesh, and nothing could be claimed on it.
 ///
 /// ```
 /// use majordomus_cli::guard::mesh_declared_enabled;
@@ -348,44 +352,126 @@ pub fn judge_facts(asked: &str, rel: Option<&str>, facts: EditFacts<'_>) -> Edit
 /// assert!(!mesh_declared_enabled(dir.path()));
 /// std::fs::write(mesh.join("mesh.yaml"), "enabled: true\ntrust:\n  policy: deny_unknown\n  allow: []\n").unwrap();
 /// assert!(!mesh_declared_enabled(dir.path()));
-/// // a listed key, or trust on first use, opens it
+/// // a listed key opens it; trust on first use does not, from a declaration no trunk holds
 /// std::fs::write(mesh.join("mesh.yaml"), "enabled: true\ntrust:\n  allow:\n    - \"ab12\"\n").unwrap();
 /// assert!(mesh_declared_enabled(dir.path()));
 /// std::fs::write(mesh.join("mesh.yaml"), "enabled: true\ntrust:\n  policy: tofu\n").unwrap();
-/// assert!(mesh_declared_enabled(dir.path()));
+/// assert!(!mesh_declared_enabled(dir.path()));
 /// ```
 pub fn mesh_declared_enabled(root: &Path) -> bool {
     let Ok(entries) = std::fs::read_dir(root.join(".ai/repo/mesh")) else {
         return false;
     };
+    let mut trunk: Option<Option<String>> = None;
     entries.flatten().any(|e| {
         let p = e.path();
-        matches!(p.extension().and_then(|x| x.to_str()), Some("yaml" | "yml"))
-            && std::fs::read_to_string(&p)
+        if !matches!(p.extension().and_then(|x| x.to_str()), Some("yaml" | "yml")) {
+            return false;
+        }
+        let Some(working) = std::fs::read_to_string(&p)
+            .ok()
+            .and_then(|t| crate::metadata::yaml::parse_mapping(&t).ok())
+        else {
+            return false;
+        };
+        // narrowing never opens what the working tree keeps closed: no trunk to ask
+        if !MeshTerms::of(&working).opens() {
+            return false;
+        }
+        let branch = trunk
+            .get_or_insert_with(|| crate::mesh::root::trunk_branch(root))
+            .clone();
+        let name = e.file_name().to_string_lossy().to_string();
+        let held = branch.and_then(|b| {
+            crate::mesh::root::trunk_copy(root, &b, &format!(".ai/repo/mesh/{name}"))
+        });
+        // a copy that is not text or does not parse turns the mesh off, as the runtime's does
+        let held = held.map(|bytes| {
+            String::from_utf8(bytes)
                 .ok()
-                .and_then(|t| crate::metadata::yaml::parse_mapping(&t).ok())
-                .is_some_and(|m| declares_open_mesh(&m))
+                .and_then(|text| crate::metadata::yaml::parse_mapping(&text).ok())
+        });
+        opens_in_force(&working, held.as_ref().map(Option::as_ref))
     })
 }
 
-/// Whether a parsed declaration opens a mesh for some machine: enabled, and either trusting
-/// on first use or listing at least one key. One that is closed to everyone (deny_unknown,
-/// the default, with an empty `trust.allow`) runs no mesh on any machine
-/// (`mesh::manager::closed_to`), so nothing can be claimed on it and it asks for nothing.
-fn declares_open_mesh(m: &serde_json::Map<String, serde_json::Value>) -> bool {
-    if m.get("enabled").and_then(|v| v.as_bool()) != Some(true) {
-        return false;
+/// What a declaration says about opening a mesh: on or off, trust on first use, and the keys
+/// `trust.allow` lists.
+struct MeshTerms {
+    enabled: bool,
+    tofu: bool,
+    allow: Vec<String>,
+}
+
+impl MeshTerms {
+    fn of(m: &serde_json::Map<String, serde_json::Value>) -> Self {
+        let trust = m.get("trust");
+        MeshTerms {
+            enabled: m.get("enabled").and_then(|v| v.as_bool()) == Some(true),
+            tofu: trust
+                .and_then(|t| t.get("policy"))
+                .and_then(|p| p.as_str())
+                .is_some_and(|p| p == "tofu"),
+            allow: trust
+                .and_then(|t| t.get("allow"))
+                .and_then(|a| a.as_array())
+                .map(|a| {
+                    a.iter()
+                        .filter_map(|k| k.as_str().map(str::to_string))
+                        .collect()
+                })
+                .unwrap_or_default(),
+        }
     }
-    let trust = m.get("trust");
-    let tofu = trust
-        .and_then(|t| t.get("policy"))
-        .and_then(|p| p.as_str())
-        .is_some_and(|p| p == "tofu");
-    let listed = trust
-        .and_then(|t| t.get("allow"))
-        .and_then(|a| a.as_array())
-        .is_some_and(|a| !a.is_empty());
-    tofu || listed
+
+    /// Whether these terms, as they stand, open a mesh for some machine: enabled, and either
+    /// trusting on first use or listing at least one key. One that is closed to everyone
+    /// (deny_unknown, the default, with an empty `trust.allow`) runs no mesh on any machine
+    /// (`mesh::manager::closed_to`), so nothing can be claimed on it and it asks for nothing.
+    fn opens(&self) -> bool {
+        self.enabled && (self.tofu || !self.allow.is_empty())
+    }
+}
+
+/// Whether the working tree's declaration opens a mesh once the trust root has narrowed it by
+/// `trunk`: `None` when the trunk holds no copy (trust on first use is then not honoured),
+/// `Some(None)` when its copy does not parse (the mesh is off), else the trunk's copy, which
+/// keeps the mesh on only if both are, trust on first use only if both trust on first use, and
+/// only the keys both list — [`crate::mesh::root::narrow`], read for the one question.
+///
+/// ```
+/// use majordomus_cli::guard::opens_in_force;
+/// let map = |y: &str| majordomus_cli::metadata::yaml::parse_mapping(y).unwrap();
+/// let seed = map("enabled: true\ntrust:\n  policy: deny_unknown\n  allow: []\n");
+/// let enrol = map("enabled: true\ntrust:\n  allow:\n    - aa\n");
+/// let tofu = map("enabled: true\ntrust:\n  policy: tofu\n");
+/// // the commit that lists the first key, against a trunk closed to everyone: still closed
+/// assert!(!opens_in_force(&enrol, Some(Some(&seed))));
+/// // once the trunk lists the key, it opens
+/// assert!(opens_in_force(&enrol, Some(Some(&enrol))));
+/// // trust on first use: only from a trunk that trusts on first use too
+/// assert!(!opens_in_force(&tofu, None));
+/// assert!(!opens_in_force(&tofu, Some(Some(&seed))));
+/// assert!(opens_in_force(&tofu, Some(Some(&tofu))));
+/// // no trunk copy: a listed key opens it; a trunk copy that does not parse turns it off
+/// assert!(opens_in_force(&enrol, None));
+/// assert!(!opens_in_force(&enrol, Some(None)));
+/// ```
+pub fn opens_in_force(
+    working: &serde_json::Map<String, serde_json::Value>,
+    trunk: Option<Option<&serde_json::Map<String, serde_json::Value>>>,
+) -> bool {
+    let w = MeshTerms::of(working);
+    match trunk {
+        None => w.enabled && !w.allow.is_empty(),
+        Some(None) => false,
+        Some(Some(t)) => {
+            let t = MeshTerms::of(t);
+            w.enabled
+                && t.enabled
+                && ((w.tofu && t.tofu) || w.allow.iter().any(|k| t.allow.contains(k)))
+        }
+    }
 }
 
 /// `session.edits_require_claim` of the repository at `root`, or why its policy could not
@@ -708,10 +794,11 @@ mod tests {
         assert!(policy.contains(line), "the skeleton declares the switch");
         let policy = policy.replace(line, &format!("edits_require_claim: {required}"));
         std::fs::write(ai.join("repo/policy.yaml"), policy).unwrap();
-        // open when it is on: trust on first use, so it runs a mesh on some machine
+        // open when it is on: a listed key, so it runs a mesh on some machine (no trunk holds
+        // a copy in a bare directory, so trust on first use would open nothing, I5245)
         std::fs::write(
             ai.join("repo/mesh/mesh.yaml"),
-            format!("enabled: {mesh}\ntrust:\n  policy: tofu\n"),
+            format!("enabled: {mesh}\ntrust:\n  allow:\n    - ab12\n"),
         )
         .unwrap();
         dir
@@ -753,10 +840,75 @@ mod tests {
         );
         std::fs::write(
             mesh.join("other.yml"),
-            "enabled: true\ntrust:\n  policy: tofu\n",
+            "enabled: true\ntrust:\n  allow:\n    - ab12\n",
         )
         .unwrap();
         assert!(mesh_declared_enabled(off.path()));
+    }
+
+    /// The commit that opens a closed mesh (I5245): a branch listing the first key of a
+    /// declaration the trunk keeps closed to everyone has no mesh in force, and asks for no
+    /// claim, until the trunk lists that key.
+    #[test]
+    fn the_declaration_is_judged_as_the_trust_root_holds_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let git = |args: &[&str]| {
+            let ok = std::process::Command::new("git")
+                .args(["-c", "user.email=t@example.com", "-c", "user.name=t"])
+                .args(args)
+                .current_dir(root)
+                .output()
+                .unwrap()
+                .status
+                .success();
+            assert!(ok, "git {args:?}");
+        };
+        let declare = |trust: &str| {
+            let mesh = root.join(".ai/repo/mesh");
+            std::fs::create_dir_all(&mesh).unwrap();
+            std::fs::write(
+                mesh.join("mesh.yaml"),
+                format!("enabled: true\ntrust:\n{trust}"),
+            )
+            .unwrap();
+        };
+        git(&["init", "-q", "-b", "master"]);
+        declare("  policy: deny_unknown\n  allow: []\n");
+        git(&["add", "-A"]);
+        git(&["commit", "-q", "-m", "seed"]);
+        assert!(
+            !mesh_declared_enabled(root),
+            "the seed is closed to everyone"
+        );
+        git(&["checkout", "-q", "-b", "enrol"]);
+        declare("  allow:\n    - aa\n");
+        assert!(
+            !mesh_declared_enabled(root),
+            "a key the trunk does not list opens nothing"
+        );
+        declare("  policy: tofu\n");
+        assert!(
+            !mesh_declared_enabled(root),
+            "nor does tofu the trunk refuses"
+        );
+        declare("  allow:\n    - aa\n");
+        git(&["add", "-A"]);
+        git(&["commit", "-q", "-m", "enrol"]);
+        git(&["checkout", "-q", "master"]);
+        git(&["merge", "-q", "--ff-only", "enrol"]);
+        assert!(
+            mesh_declared_enabled(root),
+            "the trunk lists the key: it is in force"
+        );
+        // a trunk copy that does not parse turns it off
+        std::fs::write(root.join(".ai/repo/mesh/mesh.yaml"), "enabled: [\n").unwrap();
+        git(&["commit", "-q", "-am", "broken"]);
+        declare("  allow:\n    - aa\n");
+        assert!(
+            !mesh_declared_enabled(root),
+            "a trunk copy that does not parse"
+        );
     }
 
     #[test]

@@ -99,7 +99,7 @@ fn beside_a_server_that_does_not_run_the_mesh_the_guard_asks_it_and_enforces_not
     f.write(".ai/repo/policy.yaml", &policy);
     f.write(
         ".ai/repo/mesh/mesh.yaml",
-        "enabled: true\ntrust:\n  policy: tofu\n",
+        "enabled: true\ntrust:\n  allow:\n    - ab12\n",
     );
     let _served = common::Served::start(&f.root(), &[]);
 
@@ -143,7 +143,7 @@ fn over_mcp_the_guard_answers_from_the_servers_own_mesh() {
     f.write(".ai/repo/policy.yaml", &policy);
     f.write(
         ".ai/repo/mesh/mesh.yaml",
-        "enabled: true\ntrust:\n  policy: tofu\n",
+        "enabled: true\ntrust:\n  allow:\n    - ab12\n",
     );
     let served = common::Served::start(&f.root(), &[]);
 

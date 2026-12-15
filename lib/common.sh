@@ -2169,7 +2169,7 @@ mj_mesh_root_is_tool_tree() {
 # Always returns 0 (its callers run under set -e); MJ_MESH_CLAIMED says whether the scope is
 # now claimed, and when it is not MJ_MESH_WHY says why and MJ_MESH_FIX the act that cures it.
 mj_mesh_task_claim() { # <task id> <scope, one path per word> <intent> <issue>
-  local id="$1" scope="$2" intent="$3" issue="$4" out key err said via=""
+  local id="$1" scope="$2" intent="$3" issue="$4" out key err said via="" closed
   MJ_MESH_CLAIMED=0; MJ_MESH_WHY=""; MJ_MESH_FIX=""
   mj_mesh_task_bin || { MJ_MESH_WHY="$MJ_MESH_BIN_WHY"; MJ_MESH_FIX="$MJ_MESH_BIN_FIX"; return 0; }
   set -- --session "task-$id" --advisory --task "$id" --repo "$MJ_ROOT" --format json
@@ -2181,8 +2181,22 @@ mj_mesh_task_claim() { # <task id> <scope, one path per word> <intent> <issue>
   key="$(printf '%s' "$out" | jq -r '.key // empty' 2>/dev/null || true)"
   # the claim's own last word, without the log lines a server-less run prints on the way
   said="$(grep -v -E '^[0-9TZ:.-]+ +(INFO|DEBUG|TRACE) ' "$err" 2>/dev/null | grep -v '^[[:space:]]*$' | tail -n 1)"
+  # a runtime closed to this machine names the key it judged: in the refusal the claim prints
+  # (its JSON error), or on stderr
+  closed="$({ printf '%s\n' "$out"; cat "$err" 2>/dev/null; } \
+    | sed -n "s/.*closed: this machine's key \([0-9a-f]\{64\}\) is not in trust\.allow.*/\1/p" \
+    | head -n 1)"
   [ "$err" = /dev/null ] || rm -f "$err"
   if [ -z "$key" ]; then
+    # A runtime closed to this machine's key (mesh::manager::closed_to) runs no mesh here, and
+    # no server changes that: only a trunk that lists the key does. The key is recorded, so the
+    # pre-push `finish --check`, which asks nothing, judges what this attempt met (I5245).
+    if [ -n "$closed" ]; then
+      grep -q "^mesh_closed: $closed\$" "$MJ_CUR" 2>/dev/null || printf 'mesh_closed: %s\n' "$closed" >> "$MJ_CUR"
+      MJ_MESH_WHY="this machine's runtime runs no mesh: the declaration in force does not list its key $closed"
+      MJ_MESH_FIX="majordomus mesh enrol, then land the declaration on the trunk; the claim is due once the trunk lists the key"
+      return 0
+    fi
     MJ_MESH_WHY="no shared server of this checkout answered with a running mesh${said:+ ($said)}"
     MJ_MESH_FIX="majordomus serve ensure, then majordomus check (check claims the running task's scope once a server answers)"
     return 0
@@ -2269,35 +2283,110 @@ mj_mesh_task_release() { # <task id>
   return 0
 }
 
-# Whether the repository declares its mesh enabled: a tracked declaration under
-# .ai/repo/mesh/ whose top-level `enabled` is true. The declaration is what the server obeys
-# (ADR 0059); whether a server runs right now is another question, and a task is judged
-# against what the repository declared, not against which processes happen to be up.
+# Whether the repository has a mesh in force: a tracked declaration under .ai/repo/mesh/ that
+# opens a mesh for some machine once the trust root has narrowed it (mesh/root.rs, I2135). The
+# runtime obeys the working tree's declaration narrowed by the trunk's copy at the same path:
+# on only if both are on, trust on first use only if both trust on first use, and only the keys
+# both list; with no copy on the trunk, trust on first use is not honoured. Judged here the same
+# way (I5245): the working tree alone said "open" for the branch that lists the first key, while
+# that branch's own runtime, obeying a trunk closed to everyone, answered "not_active: closed",
+# so the commit that opens a mesh could not pass its own pre-push. Whether a server runs right
+# now is another question; a task is judged against what the repository has in force.
 mj_mesh_declared_enabled() {
   local f
   for f in $(mj_git ls-files -- '.ai/repo/mesh/*.yaml' '.ai/repo/mesh/*.yml' 2>/dev/null); do
-    mj_mesh_declaration_open "$MJ_ROOT/$f" && return 0
+    mj_mesh_declaration_open "$f" && return 0
   done
   return 1
 }
 
-# Whether one declaration opens a mesh for some machine: `enabled: true`, and either
-# `trust.policy: tofu` or at least one key in `trust.allow`. A declaration closed to everyone
+# The trunk the trust root consults, the way worktree::identity::detect_trunk finds it: what a
+# remote calls its default branch, else init.defaultBranch when that branch exists, else the
+# one of main and master that exists, else the primary checkout's branch. Empty when none.
+mj_mesh_trunk_branch() {
+  local r b
+  for r in $(mj_git remote 2>/dev/null); do
+    b="$(mj_git symbolic-ref -q "refs/remotes/$r/HEAD" 2>/dev/null || true)"
+    b="${b#refs/remotes/"$r"/}"
+    case "$b" in '' | refs/*) ;; *) printf '%s' "$b"; return 0 ;; esac
+  done
+  b="$(mj_git config --get init.defaultBranch 2>/dev/null || true)"
+  if [ -n "$b" ] && mj_git show-ref -q --verify "refs/heads/$b" 2>/dev/null; then
+    printf '%s' "$b"; return 0
+  fi
+  r=""
+  for b in main master; do
+    mj_git show-ref -q --verify "refs/heads/$b" 2>/dev/null && r="$r $b"
+  done
+  case "$r" in ' '*' '*) ;; ' '?*) printf '%s' "${r# }"; return 0 ;; esac
+  b="$(mj_git worktree list --porcelain 2>/dev/null | sed -n 's|^branch refs/heads/||p' | head -n 1)"
+  printf '%s' "$b"
+}
+
+# What one declaration (on stdin) says about opening a mesh, one term a line: `enabled`,
+# `tofu`, and `allow <key>` for each key `trust.allow` lists, inline or as a block list.
+mj_mesh_declaration_terms() {
+  awk -v q="'" '
+    function key(v) { sub(/[[:space:]]+#.*$/, "", v); gsub(/"/, "", v); gsub(q, "", v)
+      gsub(/^[[:space:]]+|[[:space:]]+$/, "", v); if (v != "") print "allow " v }
+    /^enabled:[[:space:]]*true[[:space:]]*(#.*)?$/ { print "enabled" }
+    /^trust:[[:space:]]*(#.*)?$/ { trust = 1; allow = 0; next }
+    trust && /^[^[:space:]#]/ { trust = 0; allow = 0 }
+    trust && /^[[:space:]]+policy:[[:space:]]*["]?tofu["]?[[:space:]]*(#.*)?$/ { print "tofu"; next }
+    trust && /^[[:space:]]+allow:[[:space:]]*\[/ {
+      s = $0; sub(/^[^[]*\[/, "", s); sub(/\].*$/, "", s)
+      n = split(s, a, ","); for (i = 1; i <= n; i++) key(a[i]); allow = 0; next }
+    trust && /^[[:space:]]+allow:[[:space:]]*(#.*)?$/ { allow = 1; next }
+    trust && allow && /^[[:space:]]+-[[:space:]]*[^[:space:]]/ {
+      s = $0; sub(/^[[:space:]]+-[[:space:]]*/, "", s); key(s); next }
+    trust && allow && /^[[:space:]]+[A-Za-z_]+:/ { allow = 0 }
+  '
+}
+
+# The terms of the declaration in force at <path> (tracked, relative to the root): the working
+# tree's narrowed by the trunk's copy, as mesh::root::resolve narrows it. A trunk copy that
+# says nothing (it does not parse) turns the mesh off, as the runtime's refusal does.
+mj_mesh_declaration_in_force() { # <path>
+  local f="$1" branch w t k
+  w="$(mj_mesh_declaration_terms < "$MJ_ROOT/$f" 2>/dev/null)"
+  branch="$(mj_mesh_trunk_branch)"
+  if [ -z "$branch" ] || ! t="$(mj_git show "refs/heads/$branch:$f" 2>/dev/null)"; then
+    # the trunk holds no copy: trust on first use is not honoured from the working tree
+    printf '%s\n' "$w" | grep -v -x tofu
+    return 0
+  fi
+  t="$(printf '%s\n' "$t" | mj_mesh_declaration_terms)"
+  for k in enabled tofu; do
+    printf '%s\n' "$w" | grep -q -x "$k" && printf '%s\n' "$t" | grep -q -x "$k" && echo "$k"
+  done
+  printf '%s\n' "$w" | grep '^allow ' | while IFS= read -r k; do
+    printf '%s\n' "$t" | grep -q -x -F "$k" && printf '%s\n' "$k"
+  done
+  return 0
+}
+
+# Whether the declaration in force at <path> opens a mesh for some machine: enabled, and
+# either trusting on first use or listing at least one key. One closed to everyone
 # (deny_unknown, the default, with nobody listed: the seed `init` writes since I2412) runs no
 # mesh on any machine, so nothing can be claimed on it — the same rule as
 # mesh::manager::closed_to and guard::mesh_declared_enabled.
-mj_mesh_declaration_open() { # <file>
-  awk '
-    /^enabled:[[:space:]]*true[[:space:]]*$/ { enabled = 1 }
-    /^trust:[[:space:]]*$/ { trust = 1; allow = 0; next }
-    trust && /^[^[:space:]#]/ { trust = 0; allow = 0 }
-    trust && /^[[:space:]]+policy:[[:space:]]*tofu[[:space:]]*$/ { open = 1 }
-    trust && /^[[:space:]]+allow:[[:space:]]*\[[[:space:]]*[^][:space:]]/ { open = 1 }
-    trust && /^[[:space:]]+allow:[[:space:]]*$/ { allow = 1; next }
-    trust && allow && /^[[:space:]]+-[[:space:]]*[^[:space:]]/ { open = 1 }
-    trust && allow && /^[[:space:]]+[A-Za-z_]+:/ { allow = 0 }
-    END { exit !(enabled && open) }
-  ' "$1" 2>/dev/null
+mj_mesh_declaration_open() { # <path>
+  local terms
+  terms="$(mj_mesh_declaration_in_force "$1")"
+  printf '%s\n' "$terms" | grep -q -x enabled || return 1
+  printf '%s\n' "$terms" | grep -q -x -e tofu -e 'allow .*'
+}
+
+# Whether the mesh in force lists <key> or trusts on first use: a machine whose runtime said
+# it was closed to that key may claim nothing until this holds.
+mj_mesh_in_force_admits() { # <key>
+  local f terms
+  for f in $(mj_git ls-files -- '.ai/repo/mesh/*.yaml' '.ai/repo/mesh/*.yml' 2>/dev/null); do
+    terms="$(mj_mesh_declaration_in_force "$f")"
+    printf '%s\n' "$terms" | grep -q -x enabled || continue
+    printf '%s\n' "$terms" | grep -q -x -e tofu -e "allow $1" && return 0
+  done
+  return 1
 }
 
 # A task works on the mesh (I2289, project.a-task-works-on-the-mesh). On a repository that
@@ -2313,13 +2402,20 @@ mj_validate_task_on_the_mesh() {
   fi
   local id key; id="$(mj_cur id)"
   if ! mj_mesh_declared_enabled; then
-    mj_doctrine_skip mesh "$id" "the repository declares no enabled mesh"
+    mj_doctrine_skip mesh "$id" "the repository has no mesh in force (none declared enabled and open, or the trunk does not hold what opens it)"
     MJ_DOCTRINE_SKIPPED=1; return 0
   fi
   key="$(sed -n 's/^mesh_claim: //p' "$MJ_CUR" 2>/dev/null | head -n 1)"
   if [ -n "$key" ]; then
     mj_doctrine_ok mesh "$id" "the scope is claimed on the mesh as $key"
     return 0
+  fi
+  # this machine's own runtime said it is closed to its key (I5245): nothing can be claimed
+  # until the trunk lists that key, and then the claim is due again
+  key="$(sed -n 's/^mesh_closed: //p' "$MJ_CUR" 2>/dev/null | tail -n 1)"
+  if [ -n "$key" ] && ! mj_mesh_in_force_admits "$key"; then
+    mj_doctrine_skip mesh "$id" "this machine's runtime runs no mesh: the declaration in force does not list its key $key, so nothing can be claimed on it (majordomus mesh enrol, then land the declaration on the trunk; the claim is due once the trunk lists the key)"
+    MJ_DOCTRINE_SKIPPED=1; return 0
   fi
   if [ "${MJ_DOCTRINE_CMD:-}" = finish ] && [ -n "${MJ_FINISH_OUTCOME:-}" ] && [ "$MJ_FINISH_OUTCOME" != completed ]; then
     mj_doctrine_skip mesh "$id" "the scope was never claimed on the mesh; outcome is $MJ_FINISH_OUTCOME, not completed, so it is not refused"

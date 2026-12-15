@@ -770,7 +770,7 @@ fail: it reports `WARN mesh` naming why and the repair. With no enabled mesh, `s
 only through a server that already answers.
 
 That claim is enforced (I2289, rule `majordomus.task-on-the-mesh`). On a repository whose
-tracked declaration says `enabled: true`, `check` reports an active task whose record carries
+declaration in force opens a mesh, `check` reports an active task whose record carries
 no `mesh_claim` under `mesh`, and `finish --outcome completed` refuses it, the refusal recorded
 with the rule named. The state is repairable without ending the task, by one command:
 `majordomus check` brings the checkout's server up as `start` does, under the same switches,
@@ -785,8 +785,21 @@ generation. When the claim cannot happen, the `FAIL mesh` line says what the att
 runtime switched off, no executable at all, a server that did not converge, the claim's own
 refusal) and its reproduce field the act that cures it, never a server that did not answer when
 the cause was elsewhere. `finish --check`, the pre-push gate, is a question and claims nothing.
-`partial`, `blocked`, `no_match` and `failed` are not refused, and a repository with no enabled
-mesh is not judged.
+`partial`, `blocked`, `no_match` and `failed` are not refused, and a repository with no mesh in
+force is not judged.
+
+The declaration judged is the one the runtime obeys (I5245; see *Which copy of the declaration
+is obeyed*): the working tree's copy narrowed by the trunk's. `check`, `finish`, `finish
+--check` and the edit guard narrow it the same way before they ask for a claim, so the branch
+that lists the first machine in a declaration the trunk keeps closed to everyone, whose own
+runtime answers `not_active: closed`, is asked for no claim and passes its own pre-push; a
+`tofu` declaration the trunk never held asks for none either. A machine enrolling into a mesh
+already open to others meets the same wall: its runtime is closed to its key until its line
+reaches the trunk. When a claim is refused `closed: this machine's key <key> …`, the key is
+recorded in the task's record as `mesh_closed:`, and while the declaration in force does not
+list it the doctrine says so under `mesh`, naming `majordomus mesh enrol` and the landing that
+cure it, instead of refusing. Once the trunk lists the key, the claim is due again: `check`
+claims it and an unclaimed completed `finish` is refused.
 
 An edit can be asked for its claim before it happens (I2735). With `session.edits_require_claim:
 true` in the policy, the provider's pre-tool hook (`.claude/hooks/majordomus-edit-guard`, for

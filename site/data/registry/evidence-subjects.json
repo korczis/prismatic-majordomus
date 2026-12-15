@@ -13705,6 +13705,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:5354_the_commit_that_opens_the_mesh_passes_its_own_check",
+          "path": "test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:578_an_unknown_gate_refuses_completed",
           "path": "test/cases/578_an_unknown_gate_refuses_completed.sh",
           "category": "e2e"
@@ -16079,6 +16085,12 @@
           "via": "behaviour",
           "test": "suite:4610_a_push_names_a_tree_its_branch_did_not_verify",
           "path": "test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:5354_the_commit_that_opens_the_mesh_passes_its_own_check",
+          "path": "test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh",
           "category": "e2e"
         },
         {
@@ -25554,6 +25566,16 @@
           "category": "e2e",
           "inputs": [
             "test/cases/3151_a_task_is_claimed_when_it_starts.sh",
+            ".ai/repo/rules/vendor/majordomus/rules/task-on-the-mesh.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:5354_the_commit_that_opens_the_mesh_passes_its_own_check",
+          "path": "test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh",
             ".ai/repo/rules/vendor/majordomus/rules/task-on-the-mesh.v1.md"
           ]
         }

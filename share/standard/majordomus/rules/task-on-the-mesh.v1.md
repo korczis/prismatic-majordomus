@@ -4,7 +4,7 @@ version: 1
 kind: rule
 title: A task on a repository whose mesh is enabled works on the mesh
 description: When the repository declares its mesh enabled, an active task's scope is claimed on the mesh — `start` brings the checkout's shared server up and claims it, `check` and `finish` claim it again when a server answers — and a task completed without that claim is refused.
-statement: On a repository whose tracked mesh declaration is enabled, a task is not completed until its scope has been claimed on the mesh as the session task-<id>; partial, blocked, no_match and failed are never refused for it.
+statement: On a repository whose mesh declaration in force (the working tree's narrowed by the trunk's copy) opens a mesh, a task is not completed until its scope has been claimed on the mesh as the session task-<id>; partial, blocked, no_match and failed are never refused for it.
 status: active
 class: blocking
 depends_on: []
@@ -16,7 +16,7 @@ x-majordomus:
   enforced_by: [check, finish]
   exit_code: 10
   claims: []
-  tests: [test/cases/3068_a_task_off_the_mesh_is_refused.sh, test/cases/3067_a_task_is_claimed_on_the_mesh.sh, test/cases/3151_a_task_is_claimed_when_it_starts.sh]
+  tests: [test/cases/3068_a_task_off_the_mesh_is_refused.sh, test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh, test/cases/3067_a_task_is_claimed_on_the_mesh.sh, test/cases/3151_a_task_is_claimed_when_it_starts.sh]
 ---
 
 # Rationale
@@ -43,9 +43,18 @@ running task when the record has none and a server answers, and `finish` does th
 the contract is judged, so a server that came up after the task started is all a task needs;
 `finish --check` is a question and claims nothing.
 
+The declaration judged is the one the runtime obeys (I5245): the working tree's copy narrowed
+by the trunk's (`mesh/root.rs`), on only if both are on, trusting on first use only if both
+do, listing only the keys both list. So the branch that lists the first machine in a
+declaration the trunk keeps closed to everyone asks for no claim its own runtime would refuse,
+and its pre-push passes. A machine whose own runtime answered that it is closed to its key
+(`closed: this machine's key …`) has that key recorded as `mesh_closed:` and is not asked for a
+claim while the declaration in force does not list it; once the trunk lists it, the claim is
+due again.
+
 # Failure behaviour
 
 `check` reports the missing claim under `mesh`. `finish --outcome completed` refuses it, and
 the refusal is recorded like every other, naming this rule. `partial`, `blocked`, `no_match`
 and `failed` are not refused: a worker whose server never came up still has a way out. A
-repository that declares no enabled mesh is not judged at all.
+repository with no mesh in force is not judged at all.

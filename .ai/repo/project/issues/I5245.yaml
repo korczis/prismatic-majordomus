@@ -1,0 +1,41 @@
+id: I5245
+milestone: every-session-joins-the-mesh
+title: "the mesh doctrine and the edit guard judge the declaration in force, so the commit that opens a closed mesh passes its own pre-push"
+slug: the-commit-that-opens-the-mesh-passes-its-own-check
+priority: p1
+profile: debugging
+parallel_safe: true
+objective: "check, finish, finish --check and the edit guard ask for a task's mesh claim only when the declaration in force (the working tree's copy narrowed by the trunk's, as mesh/root.rs narrows it) opens a mesh, and not of a machine whose own runtime answered that it is closed to its key until the trunk lists that key."
+why: "On 2026-12-15 a supervised repository's branch that lists the first two machines' keys in its seed declaration (enabled, deny_unknown, allow []) could not be pushed: its pre-push finish --check failed 'FAIL mesh … this task's scope was never claimed on it', and majordomus mesh claim answered 'refused: not_active: closed … not in trust.allow'. The shell's mj_mesh_declared_enabled and guard::mesh_declared_enabled read the working tree, which lists the keys, while the runtime obeys the trust root, which keeps only keys the trunk lists (I2135) and honours tofu only from a trunk copy. So the commit that opens a closed mesh required a claim its own runtime refuses, and the only exits were --no-verify or finishing partial. The same holds for every machine that enrols into a mesh already open to others: the trunk does not list its key until its enrolment lands."
+current_state: "lib/common.sh mj_mesh_declared_enabled and mj_mesh_declaration_open judge each tracked declaration from the working tree; guard::mesh_declared_enabled reads the files and declares_open_mesh honours tofu from any copy; mj_mesh_task_claim discards the reason a closed runtime gives; mj_validate_task_on_the_mesh fails every unclaimed task on a mesh the working tree opens."
+desired_state: "mj_mesh_declaration_in_force narrows each tracked declaration by the trunk's copy (the trunk found as worktree::identity::detect_trunk finds it), as guard::opens_in_force does with mesh::root::trunk_copy, the same read resolve uses; a claim refused 'closed: this machine's key <k>' records mesh_closed: <k> in the task record; the doctrine skips a task whose machine's key the declaration in force does not admit, naming the key and the enrolment that cures it, and fails it again once the trunk lists the key."
+scope:
+  - "lib/common.sh"
+  - "apps/majordomus-cli/src/guard.rs"
+  - "apps/majordomus-cli/src/mesh/root.rs"
+  - "share/schemas/majordomus/current/current.v1.schema.json"
+  - "share/standard/majordomus/rules/task-on-the-mesh.v1.md"
+  - ".ai/repo/rules/vendor/majordomus/rules/task-on-the-mesh.v1.md"
+  - "test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh"
+  - "docs/MESH.md"
+  - ".ai/repo/project/issues/I5245.yaml"
+non_scope:
+  - "What the runtime obeys: mesh/root.rs's narrowing is unchanged, only read by the doctrine too"
+  - "finish --check claiming anything: it stays a question and reads what check or start recorded"
+  - "Rendezvous endpoints, seeds and broadcast networks, which open no mesh by themselves"
+depends_on: [I5165]
+acceptance_criteria:
+  - "A branch that lists the first key in a declaration the trunk holds closed to everyone passes check, finish --check and a completed finish with no claim"
+  - "A tofu declaration the trunk never held asks for no claim"
+  - "A task on a mesh whose trunk lists a key is refused unclaimed, as before"
+  - "A machine whose runtime answered closed to its key is not refused, and check names the key; once the trunk lists the key, finish --check refuses the unclaimed task and check claims it"
+  - "guard::opens_in_force holds the working tree's declaration against the trunk's as mesh::root::narrow does, with doctests for each case"
+  - "Case 5354 fails on origin/master's lib/common.sh"
+validation:
+  - "bash test/run.sh 5354_the_commit_that_opens_the_mesh_passes_its_own_check 5207_check_claims_the_scope_through_any_executable 3068_a_task_off_the_mesh_is_refused 3067_a_task_is_claimed_on_the_mesh 3151_a_task_is_claimed_when_it_starts"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib guard:: mesh::root::"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "the_commit_that_opens_the_mesh_passes_its_own_check_case"
+serves: []
+created_at: 2026-12-15

@@ -93416,6 +93416,53 @@
         }
       },
       {
+        "id": "majordomus://issue/I5245",
+        "kind": "issue",
+        "label": "I5245",
+        "summary": "the mesh doctrine and the edit guard judge the declaration in force, so the commit that opens a closed mesh passes its own pre-push",
+        "route": "/cockpit/objects/issue/i5245",
+        "source": ".ai/repo/project/issues/I5245.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A branch that lists the first key in a declaration the trunk holds closed to everyone passes check, finish --check and a completed finish with no claim",
+            "A tofu declaration the trunk never held asks for no claim",
+            "A task on a mesh whose trunk lists a key is refused unclaimed, as before",
+            "A machine whose runtime answered closed to its key is not refused, and check names the key; once the trunk lists the key, finish --check refuses the unclaimed task and check claims it",
+            "guard::opens_in_force holds the working tree's declaration against the trunk's as mesh::root::narrow does, with doctests for each case",
+            "Case 5354 fails on origin/master's lib/common.sh"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [
+            "I5165"
+          ],
+          "evidence_required": [
+            "the_commit_that_opens_the_mesh_passes_its_own_check_case"
+          ],
+          "milestone": "every-session-joins-the-mesh",
+          "non_scope": [
+            "What the runtime obeys: mesh/root.rs's narrowing is unchanged, only read by the doctrine too",
+            "finish --check claiming anything: it stays a question and reads what check or start recorded",
+            "Rendezvous endpoints, seeds and broadcast networks, which open no mesh by themselves"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "debugging",
+          "scope": [
+            "lib/common.sh",
+            "apps/majordomus-cli/src/guard.rs",
+            "apps/majordomus-cli/src/mesh/root.rs",
+            "share/schemas/majordomus/current/current.v1.schema.json",
+            "share/standard/majordomus/rules/task-on-the-mesh.v1.md",
+            ".ai/repo/rules/vendor/majordomus/rules/task-on-the-mesh.v1.md",
+            "test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh",
+            "docs/MESH.md",
+            ".ai/repo/project/issues/I5245.yaml"
+          ],
+          "serves": [],
+          "slug": "the-commit-that-opens-the-mesh-passes-its-own-check"
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123305,6 +123352,13 @@
         "label": "test/cases/534_the_overview_answers_four_questions.sh",
         "route": "/cockpit/objects/test/test-cases-534-the-overview-answers-four-questions-sh",
         "source": "test/cases/534_the_overview_answers_four_questions.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh",
+        "kind": "test",
+        "label": "test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh",
+        "route": "/cockpit/objects/test/test-cases-5354-the-commit-that-opens-the-mesh-passes-its-own-check-sh",
+        "source": "test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh"
       },
       {
         "id": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
@@ -168819,6 +168873,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5245",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5245",
+        "target": "majordomus://issue/I5165",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5245",
+        "target": "majordomus://milestone/every-session-joins-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177309,6 +177378,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182360,8 +182434,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4889,
-      "edges": 11037,
+      "nodes": 4891,
+      "edges": 11041,
       "acyclic": false,
       "truncated": false
     }

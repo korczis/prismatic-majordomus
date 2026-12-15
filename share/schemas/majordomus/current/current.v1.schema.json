@@ -126,6 +126,11 @@
     "mesh_claim": {
       "type": "string",
       "description": "The key of the advisory claim `start` took on the mesh for this task's scope, as the mesh session task-<id>, when the checkout's shared server answered (I2288). Absent when no server answered; `finish` closes the session."
+    },
+    "mesh_closed": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "The key of this machine that its own runtime answered it is closed to when the task's scope was claimed (I5245): the declaration in force does not list it, so nothing can be claimed until the trunk does. While the declaration in force admits no such key, the mesh doctrine does not ask the task for a claim."
     }
   }
 }

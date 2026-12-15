@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "f64d09b017636cb5c742827292bfab8503d853dbac6f0337df82eff8ace99cbe",
+    "fingerprint": "8750c5803d460e57ee613cf8188b32c5adab277d72758eaaf3a293b011d2a86e",
     "summary": {
-      "total": 4404,
+      "total": 4406,
       "builtin": 241,
-      "declarative": 4163,
+      "declarative": 4165,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4163
+        "resource": 4165
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4173
+        "implemented": 4175
       },
       "mcp_tools": 220,
-      "mcp_resources": 4221,
+      "mcp_resources": 4223,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1480,
+        "capabilities": 1481,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 739,
+        "capabilities": 740,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5892d39a59af48e83a4866a29e6ee60a957fa335020b921cefe133d8f7f14a5c",
+    "fingerprint": "ba1ea5fa990ce5c8b064a47005585f14ef538e470091edf1364c893b7b3af332",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1480,
+      "issue": 1481,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 739,
+      "test": 740,
       "use-case": 50,
       "workspace": 1
     },
@@ -110819,7 +110819,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 119498
+        "bytes": 120572
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162452
+        "bytes": 162459
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114142,7 +114142,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 128625
+        "bytes": 134082
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -131311,6 +131311,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5245",
+        "kind": "issue",
+        "identity": "I5245",
+        "title": "the mesh doctrine and the edit guard judge the declaration in force, so the commit that opens a closed mesh passes its own pre-push",
+        "description": "check, finish, finish --check and the edit guard ask for a task's mesh claim only when the declaration in force (the working tree's copy narrowed by the trunk's, as mesh/root.rs narrows it) opens a mesh, and not of a machine whose own runtime answered that it is closed to its key until the trunk lists that key.",
+        "path": ".ai/repo/project/issues/I5245.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4379
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -138808,7 +138819,7 @@
         "path": ".ai/repo/rules/vendor/majordomus/rules/task-on-the-mesh.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 2930,
+        "bytes": 3707,
         "tags": [
           "mesh",
           "coordination",
@@ -146812,6 +146823,14 @@
         "bytes": 6860
       },
       {
+        "uri": "majordomus://test/test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh",
+        "kind": "test",
+        "identity": "test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh",
+        "path": "test/cases/5354_the_commit_that_opens_the_mesh_passes_its_own_check.sh",
+        "source_class": "case",
+        "bytes": 7504
+      },
+      {
         "uri": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/535_content_links_name_the_built_commit.sh",
@@ -149089,7 +149108,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1480
+      "objects": 1481
     },
     {
       "name": "knowledge",
@@ -149251,7 +149270,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 739
+      "objects": 740
     },
     {
       "name": "use-case",

@@ -90,9 +90,7 @@ pub fn resolve(root: &Path, working: Option<&Object>) -> Resolved {
             narrowed: Vec::new(),
         };
     };
-    let trunk = crate::worktree::RepositoryIdentity::discover(root)
-        .ok()
-        .and_then(|identity| identity.trunk().branch.clone());
+    let trunk = trunk_branch(root);
     let config = match MeshConfig::parse(object) {
         Ok(config) => config,
         Err(e) => {
@@ -137,17 +135,45 @@ pub fn resolve(root: &Path, working: Option<&Object>) -> Resolved {
     }
 }
 
-/// The trunk's committed copy of the declaration at `path`, parsed; `None` when the trunk
-/// holds no file there or git cannot be asked.
-fn committed(root: &Path, branch: &str, path: &str) -> Option<Result<MeshConfig, MeshError>> {
+/// The trunk the trust root consults for the repository at `root`, as
+/// [`crate::worktree::RepositoryIdentity`] names it; `None` when none can be named.
+///
+/// ```
+/// use majordomus_cli::mesh::root::trunk_branch;
+/// let nowhere = tempfile::tempdir().unwrap();
+/// assert_eq!(trunk_branch(nowhere.path()), None, "not a git repository");
+/// ```
+pub fn trunk_branch(root: &Path) -> Option<String> {
+    crate::worktree::RepositoryIdentity::discover(root)
+        .ok()
+        .and_then(|identity| identity.trunk().branch.clone())
+}
+
+/// The bytes the local branch `branch` holds at `path`; `None` when it holds no file there or
+/// git cannot be asked. The one read of a trunk copy, shared by
+/// [`resolve`] and the edit guard (I5245), so both hold the same copy against the working tree.
+///
+/// ```
+/// use majordomus_cli::mesh::root::trunk_copy;
+/// let nowhere = tempfile::tempdir().unwrap();
+/// assert_eq!(trunk_copy(nowhere.path(), "master", ".ai/repo/mesh/mesh.yaml"), None);
+/// ```
+pub fn trunk_copy(root: &Path, branch: &str, path: &str) -> Option<Vec<u8>> {
     let spec = format!("refs/heads/{branch}:{path}");
     let out = crate::git::read_only(root)
         .args(["show", &spec])
         .output()
         .ok()
         .filter(|out| out.status.success())?;
+    Some(out.stdout)
+}
+
+/// The trunk's committed copy of the declaration at `path`, parsed; `None` when the trunk
+/// holds no file there or git cannot be asked.
+fn committed(root: &Path, branch: &str, path: &str) -> Option<Result<MeshConfig, MeshError>> {
+    let bytes = trunk_copy(root, branch, path)?;
     let named = format!("{branch}:{path}");
-    let parsed = String::from_utf8(out.stdout)
+    let parsed = String::from_utf8(bytes)
         .map_err(|e| e.to_string())
         .and_then(|text| crate::metadata::yaml::parse_mapping(&text))
         .map_err(|e| MeshError::Config(format!("{named}: {e}")))
