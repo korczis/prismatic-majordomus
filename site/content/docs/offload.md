@@ -99,6 +99,21 @@ Adding a machine is one entry under `hosts:`. The machine needs ssh access witho
 a checkout of this repository at `remote.checkout` whose `origin` it can fetch, and the
 toolchain `scripts/derive` builds with. `offload probe` is the check that it answers.
 
+The declared hosts, in the order that breaks a tie: `lundra`, `macbook-2`, `imac`, `proton`.
+On the owner's order of 2026-12-14, proton is the mesh's build-disk tier. It has about 700 GB
+free and the korytnacka NAS on `/mnt/nas`, while the MacBooks sit at or under the 35 GiB builder
+floor and lundra is nearly full. Its own minimum is that builder floor. It is listed last for
+now, because the probe ranks a host only by the derives in its queue and then by this order,
+and never by the machine's load. On its first day proton's load reached 40 to 80 on 4 cores from
+work no queue sees: v6, meilisearch, the GitLab and GitHub runners, and builds started by hand.
+Its sshd then stopped answering, and five offload derives ended with exit 12. Last in the list,
+it takes a derive only while every other host already has one. I5208 adds the load ceiling the
+probe would honour, and with it proton can come first. Nothing yet weighs a host's memory
+(I4829) or serialises the Rust jobs on it (I4864).
+`test/cases/5343_proton_is_an_offload_host.sh` refuses a declaration without proton, with
+proton under the builder floor, or with proton away from the tailnet address the mesh
+declaration dials it at, and refuses this list when it disagrees with the declaration.
+
 ## Choosing a host
 
 Every declared host is asked once, over ssh, for the free space under its home and for its
