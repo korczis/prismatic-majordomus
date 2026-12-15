@@ -154,7 +154,7 @@ the seam, and the case asserts the seam announces itself rather than skipping si
 `test/cases/5350_the_owner_sees_what_was_done.sh` holds clause 10 where it is carried out: the
 reporting steps of the integrator and evolve skills and this clause each name the live URL,
 the served commit read from production and the real-browser capture, and a copy with any one
-of them removed is refused. Holding a finish note to the same three is I5231.
+of them removed is refused. Holding a finish note to the same three is I5240.
 
 `test/cases/3470_the_release_follows_the_work.sh` holds clause 9. It builds a clone of a bare
 origin with a recorded release and a fix landed after it, and expects:

@@ -6,7 +6,7 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "3c1d0e43320e367134de1917d60f60674eab780e59ef2cf73b78386c77915e41",
+    "fingerprint": "b1fa97162e4395135beaeef1252fad27646795521fb5141fe6eaca421c6c19ba",
     "summary": {
       "total": 4420,
       "builtin": 241,
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b5912f21783db75d32a4e6162e853b7ed0c5b3665a1ef4d50d9860468ce30e71",
+    "fingerprint": "88625dc9d6bb4b1742a876b9eda8b11377c71389946dfe2f55da656b35e98960",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -131344,12 +131344,12 @@
         "bytes": 2255
       },
       {
-        "uri": "majordomus://issue/I5231",
+        "uri": "majordomus://issue/I5240",
         "kind": "issue",
-        "identity": "I5231",
+        "identity": "I5240",
         "title": "A completed finish note shows the owner the live URL, the served commit read from production and a real-browser capture",
         "description": "`majordomus finish --outcome completed` reads the completion note (or the newest handover it falls back to) for three things, as `project.land-and-publish` clause 10 requires of a done report: a live URL (an https URL of a declared web surface), the served commit (40 hex, with where it was read from production), and a real-browser capture (a path or artifact URL of a screenshot, GIF or Playwright trace). Where the policy says the task publishes, a note missing any of them is refused with exit 10 naming what is missing; where it publishes nothing, the note names the merged pull request and the trunk's green run instead.",
-        "path": ".ai/repo/project/issues/I5231.yaml",
+        "path": ".ai/repo/project/issues/I5240.yaml",
         "section": "project",
         "source_class": "issue",
         "bytes": 3218
@@ -135264,7 +135264,7 @@
         "uri": "majordomus://knowledge/s-20261215145541-0077-7542a1e3c864",
         "kind": "knowledge",
         "identity": "s-20261215145541-0077-7542a1e3c864",
-        "title": "the owner's standing policy of 2026-12-15, relayed verbatim by the coordinating session: 'dokud to neni pushed, deployed, nasazane, overene v browseru live, pokryto testy, tak neni hotovo, chci videt na vlastni oci, toto je policy from now on'; done already meant on the trunk, deployed and verified, and what is new is that the owner sees the evidence: a done report and its finish note carry the live URL, the served commit read from production and a real-browser capture against production; now land-and-publish clause 10 and the reporting steps of the integrator and evolve skills (case 5350), with the finish-note check owed as I5231",
+        "title": "the owner's standing policy of 2026-12-15, relayed verbatim by the coordinating session: 'dokud to neni pushed, deployed, nasazane, overene v browseru live, pokryto testy, tak neni hotovo, chci videt na vlastni oci, toto je policy from now on'; done already meant on the trunk, deployed and verified, and what is new is that the owner sees the evidence: a done report and its finish note carry the live URL, the served commit read from production and a real-browser capture against production; now land-and-publish clause 10 and the reporting steps of the integrator and evolve skills (case 5350), with the finish-note check owed as I5240",
         "description": "Observed as drift about .ai/repo/rules/project/land-and-publish.v1.md in episode s-20261215145541-0077.",
         "path": ".ai/repo/knowledge/curated/s-20261215145541-0077-7542a1e3c864.md",
         "section": "knowledge",

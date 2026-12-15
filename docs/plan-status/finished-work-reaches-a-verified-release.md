@@ -17,7 +17,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|---|
 | [I3200](https://majordomus.dev/plan/i3200/) | BLOCKED | 2 | I2709 | The trunk's protection is compared with the CI model, and a drift is a finding that names the change |
 | [I3212](https://majordomus.dev/plan/i3212/) | BLOCKED | 1 | I3204 | Two open pull requests that realise the same issue are reported as duplicates, with the survivor named |
-| [I5231](https://majordomus.dev/plan/i5231/) | READY | 0 | — | A completed finish note shows the owner the live URL, the served commit read from production and a real-browser capture |
+| [I5240](https://majordomus.dev/plan/i5240/) | READY | 0 | — | A completed finish note shows the owner the live URL, the served commit read from production and a real-browser capture |
 
 ## Findings
 

@@ -93533,12 +93533,12 @@
         }
       },
       {
-        "id": "majordomus://issue/I5231",
+        "id": "majordomus://issue/I5240",
         "kind": "issue",
-        "label": "I5231",
+        "label": "I5240",
         "summary": "A completed finish note shows the owner the live URL, the served commit read from production and a real-browser capture",
-        "route": "/cockpit/objects/issue/i5231",
-        "source": ".ai/repo/project/issues/I5231.yaml",
+        "route": "/cockpit/objects/issue/i5240",
+        "source": ".ai/repo/project/issues/I5240.yaml",
         "facts": {
           "acceptance_criteria": [
             "A fixture task that publishes finishes completed with a note naming an https URL, a 40-hex served commit read from production and a capture path",
@@ -93560,7 +93560,7 @@
           "priority": "p1",
           "profile": "implementation",
           "scope": [
-            ".ai/repo/project/issues/I5231.yaml",
+            ".ai/repo/project/issues/I5240.yaml",
             "lib/finish.sh",
             "lib/handover.sh",
             ".ai/repo/policy.yaml",
@@ -98654,7 +98654,7 @@
         "id": "majordomus://knowledge/s-20261215145541-0077-7542a1e3c864",
         "kind": "knowledge",
         "label": "s-20261215145541-0077-7542a1e3c864",
-        "summary": "the owner's standing policy of 2026-12-15, relayed verbatim by the coordinating session: 'dokud to neni pushed, deployed, nasazane, overene v browseru live, pokryto testy, tak neni hotovo, chci videt na vlastni oci, toto je policy from now on'; done already meant on the trunk, deployed and verified, and what is new is that the owner sees the evidence: a done report and its finish note carry the live URL, the served commit read from production and a real-browser capture against production; now land-and-publish clause 10 and the reporting steps of the integrator and evolve skills (case 5350), with the finish-note check owed as I5231",
+        "summary": "the owner's standing policy of 2026-12-15, relayed verbatim by the coordinating session: 'dokud to neni pushed, deployed, nasazane, overene v browseru live, pokryto testy, tak neni hotovo, chci videt na vlastni oci, toto je policy from now on'; done already meant on the trunk, deployed and verified, and what is new is that the owner sees the evidence: a done report and its finish note carry the live URL, the served commit read from production and a real-browser capture against production; now land-and-publish clause 10 and the reporting steps of the integrator and evolve skills (case 5350), with the finish-note check owed as I5240",
         "route": "/cockpit/objects/knowledge/s-20261215145541-0077-7542a1e3c864",
         "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-7542a1e3c864.md",
         "status": "verified",
@@ -169249,12 +169249,12 @@
         "kind": "belongs_to"
       },
       {
-        "source": "majordomus://issue/I5231",
+        "source": "majordomus://issue/I5240",
         "target": "kind:issue",
         "kind": "is_a"
       },
       {
-        "source": "majordomus://issue/I5231",
+        "source": "majordomus://issue/I5240",
         "target": "majordomus://milestone/finished-work-reaches-a-verified-release",
         "kind": "belongs_to"
       },

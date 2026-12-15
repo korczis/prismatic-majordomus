@@ -1,4 +1,4 @@
-id: I5231
+id: I5240
 milestone: finished-work-reaches-a-verified-release
 title: "A completed finish note shows the owner the live URL, the served commit read from production and a real-browser capture"
 slug: a-finish-note-shows-the-owner-what-was-done
@@ -10,7 +10,7 @@ why: "The owner's standing policy of 2026-12-15, verbatim: 'dokud to neni pushed
 current_state: "Measured at origin/master 8ded34f7e908: lib/finish.sh stages --note and hands it to the note doctrine, which checks the required sections of a handover; no check reads a URL, a served commit or a capture from it."
 desired_state: "A completed finish of a publishing task carries, in its recorded note, the live URL, the served commit read from production and the capture; a finish without them is refused naming each missing item, and the brief and /ui show the three beside the finished task."
 scope:
-  - ".ai/repo/project/issues/I5231.yaml"
+  - ".ai/repo/project/issues/I5240.yaml"
   - "lib/finish.sh"
   - "lib/handover.sh"
   - ".ai/repo/policy.yaml"
