@@ -37,4 +37,17 @@ depends_on: []
 serves:
   - "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
 created_at: 2026-10-30
-updated_at: 2026-11-18
+updated_at: 2026-12-15T12:27:31Z
+started_at: 2026-12-15T12:26:24Z
+started_event: sha256:a7592ea67e2a8c1f156dedd4e6a403efc9f655005a974520cb8bdae9f69b6fe7
+verified_at: 2026-12-15T12:26:57Z
+verified_event: sha256:11ae839ed36e6ea2bd9690a73da46de322387118d256dc5bd1a18f417d020a74
+completed_at: 2026-12-15T12:27:31Z
+completed_event: sha256:aed66b639d8491d95066691d89452c8d7490be9459f01b2068ef56b1fc061eac
+evidence:
+  - covers: "test"
+    type: test
+    command: "bash test/run.sh 4653_telemetry_does_not_run_for_a_cancelled_validate_run && actionlint .github/workflows/telemetry.yml && bin/majordomus plan validate"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #None (v1.5.0)"
+    commit: b1bde5eddda4210cc79d2c24244df37edea9de6a
+    recorded_at: 2026-12-15T12:25:57Z

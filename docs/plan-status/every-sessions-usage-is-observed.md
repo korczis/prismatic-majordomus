@@ -9,22 +9,22 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [every-sessions-usage-is-observed](https://majordomus.dev/plan/every-sessions-usage-is-observed/) | ACTIVE | 1/13 | 4 | 8 | 0 | 0 | 0 | Token consumption, model and cost of every session of a declared provider (docs/generated/providers.md) on this repository are recorded automatically from what the provider itself reports, and recorded as not observed, with the reason, where the provider reports nothing Majordomus can receive; they are attributed to session, task, issue and intent, shown in /ui with a click-through to the reported event, and used to judge what Majordomus costs and saves, with no estimate shown as a measurement. |
+| [every-sessions-usage-is-observed](https://majordomus.dev/plan/every-sessions-usage-is-observed/) | ACTIVE | 2/13 | 7 | 4 | 0 | 0 | 0 | Token consumption, model and cost of every session of a declared provider (docs/generated/providers.md) on this repository are recorded automatically from what the provider itself reports, and recorded as not observed, with the reason, where the provider reports nothing Majordomus can receive; they are attributed to session, task, issue and intent, shown in /ui with a click-through to the reported event, and used to judge what Majordomus costs and saves, with no estimate shown as a measurement. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
 | [I3287](https://majordomus.dev/plan/i3287/) | DONE | 0 | — | A provider declares how it reports usage, with the evidence, beside its lifecycle |
-| [I3288](https://majordomus.dev/plan/i3288/) | READY | 1 | I0301, I3287 | The shared server receives Claude Code's OpenTelemetry usage events over loopback and records them as reported |
-| [I3289](https://majordomus.dev/plan/i3289/) | BLOCKED | 2 | I3288 | Turning usage collection on is a dry-run plan the person consents to, never a committed repository setting |
+| [I3288](https://majordomus.dev/plan/i3288/) | DONE | 1 | I0301, I3287 | The shared server receives Claude Code's OpenTelemetry usage events over loopback and records them as reported |
+| [I3289](https://majordomus.dev/plan/i3289/) | READY | 2 | I3288 | Turning usage collection on is a dry-run plan the person consents to, never a committed repository setting |
 | [I3290](https://majordomus.dev/plan/i3290/) | BLOCKED | 3 | I0301, I3287, I3289 | Codex usage is read from app-server increments, and a cumulative total is never summed |
-| [I3291](https://majordomus.dev/plan/i3291/) | BLOCKED | 2 | I3288 | Gemini CLI usage events map onto the same record, thought tokens included |
+| [I3291](https://majordomus.dev/plan/i3291/) | READY | 2 | I3288 | Gemini CLI usage events map onto the same record, thought tokens included |
 | [I3292](https://majordomus.dev/plan/i3292/) | READY | 1 | I0301, I3287, I3660 | Reported tokens, a price-list estimate and a billed amount are three fields, and the billing mode says which account paid |
-| [I3293](https://majordomus.dev/plan/i3293/) | BLOCKED | 2 | I3288 | Usage is attributed to the session, task and issue it was spent on, from records the repository already keeps |
+| [I3293](https://majordomus.dev/plan/i3293/) | READY | 2 | I3288 | Usage is attributed to the session, task and issue it was spent on, from records the repository already keeps |
 | [I3294](https://majordomus.dev/plan/i3294/) | BLOCKED | 4 | I3293, I3292, I0304 | /ui shows usage by provider, model, session, task and issue, and every figure opens its reported events |
 | [I3295](https://majordomus.dev/plan/i3295/) | BLOCKED | 3 | I3292, I3293, I0402 | A task declared over its token budget is told so, and refused only where policy says refuse |
-| [I3296](https://majordomus.dev/plan/i3296/) | BLOCKED | 2 | I3288 | Each compaction is measured: the context before and after, from the provider's report |
+| [I3296](https://majordomus.dev/plan/i3296/) | READY | 2 | I3288 | Each compaction is measured: the context before and after, from the provider's report |
 | [I3297](https://majordomus.dev/plan/i3297/) | BLOCKED | 3 | I3293, I0501 | A waste finding names its evidence and confidence and is never presented as a saving |
 | [I3298](https://majordomus.dev/plan/i3298/) | READY | 0 | — | The benchmark declares one arm per mechanism and per agent topology, and a short-task hypothesis beside the long-work one |
 | [I3299](https://majordomus.dev/plan/i3299/) | READY | 0 | — | Majordomus's own overhead in an adopting repository is measured per operation against declared budgets |
@@ -33,22 +33,20 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/usage.rs with I3292; they may not run concurrently |
-| WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/tests/economics.rs with I3352; they may not run concurrently |
-| WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/usage.rs with I3353; they may not run concurrently |
-| WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/mod.rs with I3367; they may not run concurrently |
-| WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/usage.rs with I3377; they may not run concurrently |
-| WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/usage.rs with I3378; they may not run concurrently |
-| WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/usage.rs with I3382; they may not run concurrently |
-| WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/usage.rs with I3390; they may not run concurrently |
-| WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/tests/economics.rs with I3352; they may not run concurrently |
+| WARN | `scope_conflict` | `I3289` | shares apps/majordomus-cli/src/economics with I3291; they may not run concurrently |
+| WARN | `scope_conflict` | `I3289` | shares apps/majordomus-cli/src/capability/builtin/economics.rs with I3293; they may not run concurrently |
+| WARN | `scope_conflict` | `I3289` | shares apps/majordomus-cli/src/economics with I3296; they may not run concurrently |
+| WARN | `scope_conflict` | `I3291` | shares apps/majordomus-cli/src/economics/usage.rs with I3293; they may not run concurrently |
+| WARN | `scope_conflict` | `I3291` | shares apps/majordomus-cli/src/economics/usage.rs with I3296; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/src/economics with I3353; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/src/economics with I3367; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/src/economics with I3377; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/src/economics with I3378; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/src/economics with I3382; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/src/economics with I3390; they may not run concurrently |
+| WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/tests/economics.rs with I4501; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares docs/generated/economics.json with I4523; they may not run concurrently |
+| WARN | `scope_conflict` | `I3293` | shares apps/majordomus-cli/src/economics with I3296; they may not run concurrently |
 | WARN | `scope_conflict` | `I3298` | shares apps/majordomus-cli/src/economics with I3366; they may not run concurrently |
 | WARN | `scope_conflict` | `I3298` | shares docs/generated/economics.json with I3757; they may not run concurrently |
 | WARN | `scope_conflict` | `I3298` | shares docs/generated/economics.json with I3762; they may not run concurrently |
@@ -99,6 +97,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3299` | shares docs/generated/benchmarks.json with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares docs/generated/benchmarks.json with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/check.sh with I5021; they may not run concurrently |
-| WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I5047; they may not run concurrently |
-| WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares docs/generated/benchmarks.json with I5079; they may not run concurrently |

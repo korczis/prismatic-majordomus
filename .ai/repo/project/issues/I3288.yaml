@@ -45,4 +45,29 @@ evidence_required:
   - "test_a_missing_cache_write_reads_absent"
   - "case_a_silent_provider_is_absent"
 created_at: 2026-10-18
-updated_at: 2026-10-22
+updated_at: 2026-12-15T12:13:52Z
+started_at: 2026-12-15T12:12:21Z
+started_event: sha256:b6fde85d99b4363f0392a9d01a977e2ff0ae8fc6d289f840be11c401f51af0ce
+verified_at: 2026-12-15T12:13:11Z
+verified_event: sha256:a432c0933e0d12f0e6fe9799a81b2cdcb788b6f2969b44aee50f0333f7450784
+completed_at: 2026-12-15T12:13:52Z
+completed_event: sha256:5c5ff73aba7e550fc0dc68b03c9c6cd619340c090103024a7f1856bbd23f547e
+evidence:
+  - covers: "case_claude_code_usage_is_received"
+    type: test
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test economics && cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib economics::usage"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #2363 (v1.0.0-alpha.8)"
+    commit: 4cfa5374f8c330b7eb074a2803219d7179f00d82
+    recorded_at: 2026-12-15T12:08:56Z
+  - covers: "test_a_missing_cache_write_reads_absent"
+    type: test
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test economics && cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib economics::usage"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #2363 (v1.0.0-alpha.8)"
+    commit: 4cfa5374f8c330b7eb074a2803219d7179f00d82
+    recorded_at: 2026-12-15T12:10:20Z
+  - covers: "case_a_silent_provider_is_absent"
+    type: test
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test economics && cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib economics::usage"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #2363 (v1.0.0-alpha.8)"
+    commit: 4cfa5374f8c330b7eb074a2803219d7179f00d82
+    recorded_at: 2026-12-15T12:10:50Z

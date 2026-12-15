@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [execution-telemetry](https://majordomus.dev/plan/execution-telemetry/) | ACTIVE | 1/4 | 0 | 3 | 0 | 0 | 1 | Execution telemetry is recorded for providers that report it truthfully, and absence is recorded as absence rather than estimated. |
+| [execution-telemetry](https://majordomus.dev/plan/execution-telemetry/) | ACTIVE | 1/4 | 1 | 2 | 0 | 0 | 1 | Execution telemetry is recorded for providers that report it truthfully, and absence is recorded as absence rather than estimated. |
 
 ## Issues
 
@@ -17,10 +17,23 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|---|
 | [I0301](https://majordomus.dev/plan/i0301/) | DONE | 0 | — | Define the execution record, including what an absence looks like |
 | [I0302](https://majordomus.dev/plan/i0302/) | CANCELLED | 1 | I0301 | Record telemetry a provider reports, and refuse anything it did not |
-| [I0303](https://majordomus.dev/plan/i0303/) | BLOCKED | 2 | I3288 | Prove a silent provider produces an explicit absence, never a guess |
+| [I0303](https://majordomus.dev/plan/i0303/) | READY | 2 | I3288 | Prove a silent provider produces an explicit absence, never a guess |
 | [I0304](https://majordomus.dev/plan/i0304/) | BLOCKED | 3 | I0303 | Read the measurements back through the history surface, under a bound |
 | [I0305](https://majordomus.dev/plan/i0305/) | BLOCKED | 4 | I0304 | Publish the telemetry claim and record what remains unmeasured |
 
 ## Findings
 
-None about this milestone or its issues.
+| level | code | subject | message |
+|---|---|---|---|
+| WARN | `scope_conflict` | `I0303` | shares test/cases with I0703; they may not run concurrently |
+| WARN | `scope_conflict` | `I0303` | shares test/cases with I0820; they may not run concurrently |
+| WARN | `scope_conflict` | `I0303` | shares test/cases with I0841; they may not run concurrently |
+| WARN | `scope_conflict` | `I0303` | shares test/cases with I1953; they may not run concurrently |
+| WARN | `scope_conflict` | `I0303` | shares test/cases with I1954; they may not run concurrently |
+| WARN | `scope_conflict` | `I0303` | shares test/cases with I2405; they may not run concurrently |
+| WARN | `scope_conflict` | `I0303` | shares test/cases with I2487; they may not run concurrently |
+| WARN | `scope_conflict` | `I0303` | shares test/cases with I2488; they may not run concurrently |
+| WARN | `scope_conflict` | `I0303` | shares test/cases with I2750; they may not run concurrently |
+| WARN | `scope_conflict` | `I0303` | shares test/cases with I3975; they may not run concurrently |
+| WARN | `scope_conflict` | `I0303` | shares test/cases with I4493; they may not run concurrently |
+| WARN | `scope_conflict` | `I0303` | shares test/cases with I4499; they may not run concurrently |
