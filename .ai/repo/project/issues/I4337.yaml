@@ -44,17 +44,4 @@ evidence_required:
 serves:
   - "the-layer-evolves-when-it-is-due#evolution-does-not-feed-itself"
 created_at: 2026-10-28
-updated_at: 2026-12-15T12:21:19Z
-started_at: 2026-12-15T12:20:16Z
-started_event: sha256:c8e438ce27c908ca234f55859c0803e2b3907809e78031f445b77dacc98ccb1e
-verified_at: 2026-12-15T12:20:48Z
-verified_event: sha256:e6d30d8908cd7fd006d731985a3e7d5faa72eccc23c9e6af3699ec2fd0c77aba
-completed_at: 2026-12-15T12:21:19Z
-completed_event: sha256:f273109f0c37f6c18b6d2f56ccf882467790e209d26cf34af37e8fecb96124ad
-evidence:
-  - covers: "suite"
-    type: test
-    command: "env -u MAJORDOMUS_SHARE majordomus knowledge check && env -u MAJORDOMUS_SHARE majordomus skills check && env -u MAJORDOMUS_SHARE bash test/run.sh 3004_evolve_is_a_procedure_of_existing_commands && env -u MAJORDOMUS_SHARE bash test/run.sh 391_skills_are_proven_capabilities && env -u MAJORDOMUS_SHARE bash test/run.sh 4337_a_changed_skill_raises_its_version && bin/majordomus plan validate"
-    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #None (v1.0.0-alpha.10)"
-    commit: cb73b83f72a1f5d5f3936fe195af6abf3bb89be5
-    recorded_at: 2026-12-15T12:20:01Z
+updated_at: 2026-10-29
