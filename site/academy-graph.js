@@ -106,6 +106,10 @@
         'target-arrow-shape': 'triangle', 'arrow-scale': 1,
         'curve-style': 'taxi', 'taxi-direction': 'horizontal', 'taxi-turn': '50%',
         'label': 'data(label)', 'font-size': 11, 'font-weight': 600, 'color': p.sub,
+        // A label wraps to a narrow column so it fits in the gap between two layers: ELK sizes
+        // the nodes but never the edge labels, so an unwrapped label is wider than the gap and
+        // sits on the boxes it joins (the spec measures this: no label may cover a node).
+        'text-wrap': 'wrap', 'text-max-width': 84,
         'text-background-color': p.ground, 'text-background-opacity': 0.9,
         'text-background-padding': 3, 'text-rotation': 'none'
       } },
@@ -178,25 +182,41 @@
     // confirm the drawing came up and that zoom, fit and expand move the view the drawing holds.
     fig.mjAcademyGraph = cy;
 
+    // The gap between layers is where an edge's label is drawn (taxi edges turn at its middle), so
+    // it is wider than the label column the edge style wraps to. ELK reads spacing from the graph
+    // that holds the nodes, so a group (a compound node) needs it too: without it the nodes inside a
+    // group fall back to ELK's 20px default and the labels between them cover their boxes.
+    var spacing = {
+      'elk.layered.spacing.nodeNodeBetweenLayers': horizontal ? 112 : 72,
+      'elk.layered.spacing.edgeNodeBetweenLayers': 28,
+      'elk.spacing.edgeNode': 20,
+      'elk.spacing.nodeNode': 34
+    };
+
     function runLayout() {
+      // Listen before running, so a layout that stops synchronously is still heard. Once ELK has
+      // placed the nodes, size to the drawing and mark the figure laid out: the browser spec waits
+      // for that mark before it measures the drawing, since until then every node sits at the origin.
+      cy.one('layoutstop', function () {
+        shrinkToGraph();
+        fig.setAttribute('data-academy-graph-laid-out', '');
+      });
       cy.layout({
         name: 'elk',
         nodeDimensionsIncludeLabels: true,
-        elk: {
+        nodeLayoutOptions: function (node) { return node.isParent() ? spacing : {}; },
+        elk: Object.assign({
           algorithm: 'layered',
           'elk.direction': dir,
-          'elk.layered.spacing.nodeNodeBetweenLayers': horizontal ? 58 : 48,
-          'elk.spacing.nodeNode': 34,
           'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
           'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
           'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
           'elk.edgeRouting': 'ORTHOGONAL',
           'elk.padding': '[top=20,left=20,bottom=20,right=20]'
-        }
+        }, spacing)
       }).run();
-      // ELK lays out asynchronously; size to the drawing once it settles (and now, for the
-      // synchronous case). shrinkToGraph is a hoisted declaration, so this forward reference holds.
-      cy.one('layoutstop', function () { shrinkToGraph(); });
+      // ELK lays out asynchronously; size to the drawing now as well, for the first paint.
+      // shrinkToGraph is a hoisted declaration, so these forward references hold.
       shrinkToGraph();
     }
 

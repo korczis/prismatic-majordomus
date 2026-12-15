@@ -1,6 +1,9 @@
 // The academy's layered concept graph (site/academy-graph.js, ADR 0257): once ELK has laid the
-// drawing out, zoom in and out move the zoom within its bounds, Fit brings every node back into
-// view, and Expand maximises the figure to the whole viewport and restores it. The drawing is read
+// drawing out, no edge label covers a node, zoom in and out move the zoom within its bounds, Fit
+// brings every node back into view, and Expand maximises the figure to the whole viewport and
+// restores it. ELK sizes the nodes but never the edge labels, so a gap between layers narrower than
+// a label puts it on the boxes it joins; the label check measures that with Cytoscape's own
+// bounding boxes, after the figure marks itself laid out (data-academy-graph-laid-out). The drawing is read
 // through the figure's own mjAcademyGraph (the Cytoscape instance), the same way site/graph.js's
 // spec reads mjGraph. The canvas itself is not a control the markup declares, so no spec claims it.
 const KEYS = ['data-academy-graph-zoom', 'data-academy-graph-fit', 'data-academy-graph-expand'];
@@ -21,6 +24,26 @@ export default {
       await page.locator(`[data-mj-figure="${f}"]`).scrollIntoViewIfNeeded();
       try { await page.waitForFunction((i) => !!document.querySelector(`[data-mj-figure="${i}"]`).mjAcademyGraph, f, { timeout: 15000 }); }
       catch { fail(`academy graph ${f + 1} never drew (no Cytoscape instance on its figure after 15s)`); }
+    }
+    // Once laid out, no edge label may cover a node (a figure that never drew is reported above).
+    for (const f of figures) {
+      const drawn = await page.evaluate((i) => !!document.querySelector(`[data-mj-figure="${i}"]`).mjAcademyGraph, f);
+      if (!drawn) continue;
+      const laid = await page.waitForFunction((i) => document.querySelector(`[data-mj-figure="${i}"]`).hasAttribute('data-academy-graph-laid-out'), f, { timeout: 15000 }).then(() => true, () => false);
+      if (!laid) { fail(`academy graph ${f + 1} never finished its layout (no data-academy-graph-laid-out after 15s)`); continue; }
+      const covered = await page.evaluate((i) => {
+        const cy = document.querySelector(`[data-mj-figure="${i}"]`).mjAcademyGraph;
+        const hit = (a, b) => a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+        const boxes = cy.nodes().filter((n) => n.isChildless()).map((n) => ({ name: n.data('label'), b: n.boundingBox({ includeLabels: false, includeOverlays: false }) }));
+        const out = [];
+        cy.edges().forEach((e) => {
+          if (!e.data('label')) return;
+          const lb = e.boundingBox({ includeNodes: false, includeEdges: false, includeLabels: true, includeMainLabels: true, includeSourceLabels: false, includeTargetLabels: false, includeOverlays: false });
+          boxes.forEach((n) => { if (hit(lb, n.b)) out.push(`"${e.data('label')}" covers "${n.name}"`); });
+        });
+        return out;
+      }, f);
+      if (covered.length) fail(`academy graph ${f + 1}: ${covered.length} edge label(s) cover a node: ${covered.join('; ')}`);
     }
     const still = (i) => page.waitForFunction((j) => { const cy = document.querySelector(`[data-mj-figure="${j}"]`).mjAcademyGraph; return cy && !cy.animated(); }, i, { timeout: 5000 }).catch(() => {});
     const view = (i) => page.evaluate((j) => { const cy = document.querySelector(`[data-mj-figure="${j}"]`).mjAcademyGraph; return { z: cy.zoom(), min: cy.minZoom(), max: cy.maxZoom() }; }, i);
