@@ -1,7 +1,7 @@
 +++
 title = "A plan carries the intent it serves, and is reviewed before it is executed"
 description = "A plan carries the intent it serves, and is reviewed before it is executed"
-weight = 72
+weight = 73
 [extra]
 kind = "rule"
 slug = "project-a-plan-carries-the-intent-it-serves-1"
@@ -50,7 +50,9 @@ they found becomes a record the repository can refuse.
 `gap_criterion_unanswered`, `condition_without_observation`, `gap_unknown_intent`,
 `gap_without_commit`, `gap_work_issue_serves_other`, `critique_unknown_class`,
 `rejected_without_reason`, `planned_into_unknown_issue`, `planned_into_unrelated_issue`,
-`executing_without_critique`, `executing_with_open_blocker`.
+`executing_without_critique`, `executing_with_open_blocker`, and `critique_invalid` or
+`gap_invalid` for a critique or gap file that fails its schema: such a file is named against
+the intent it declares and is never read as no critique (`plan_not_critiqued`).
 
 Reported and not fatal: `intent_not_planned`, `criterion_weakly_covered`, `duplicate_work`,
 `milestone_contributes_nothing`, `plan_not_critiqued`, `duplicate_serves`.

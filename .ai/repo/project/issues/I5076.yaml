@@ -35,4 +35,16 @@ depends_on: []
 serves:
   - "every-capability-has-one-owner-and-the-cli-never-builds#fallback-is-generation-verified"
 created_at: 2026-12-05
-updated_at: 2026-12-05
+updated_at: 2026-12-09T15:28:14Z
+started_at: 2026-12-09T15:24:00Z
+started_event: sha256:0c4316f68b52e01d31308f5ed43b9ff92155b56ce9c9a35498e28de386734b98
+completed_at: 2026-12-09T15:28:14Z
+completed_event: sha256:c1e4d4556dbf0b30d90b15f760291294ade53e9241a352837569c382f363d1d6
+evidence:
+  - covers: "a_checkouts_own_build_names_its_commit"
+    type: ci
+    command: "bash test/run.sh 5059_a_checkouts_own_build_names_its_commit 4627_a_merge_does_not_borrow_a_foreign_executable 4618_the_resolver_borrows_a_sibling_executable"
+    result: "case 5059 and its neighbours passed in master's validate run 47760271416 on 207ceb4ef61 (suite and shards green); fb5aaf34f87 is an ancestor of origin/master"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47760271416"
+    commit: 207ceb4ef6163288614ffccd195453123a6d128e
+    recorded_at: 2026-12-09T15:26:00Z

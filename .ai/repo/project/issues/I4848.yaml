@@ -54,3 +54,15 @@ evidence_required:
 serves:
   - "intent-bound-work#resume-detects-drift"
 created_at: 2026-11-29
+started_at: 2026-12-04T15:18:10Z
+started_event: sha256:a153a9877ec007c57b0228c6eeaf308dd1e3117c479430ccc66fcbf2c5ade9fb
+updated_at: 2026-12-04T15:18:56Z
+completed_at: 2026-12-04T15:18:56Z
+completed_event: sha256:f5aa35207638b40892ce5b646a39879803c63565a96293e36e01d76c0e011074
+evidence:
+  - covers: "four_finished_branches_of_10_10_land_or_retire"
+    type: manual
+    command: "bin/majordomus plan validate; git ls-remote origin \"refs/rescue/20261204/*\"; gh pr list --state all --search \"I4848\""
+    result: "Every head is kept at refs/rescue/20261204/<branch> on origin (601281227a8, 2f95b9d1f85, 44bb0a69597, cdf05ba4839); no branch deleted, no head force-pushed. feature/economics-pilot-runs LANDS in this pull request: its one source change (pilot suite repetitions 2 -> 6, so every task can meet the methodology's 5 pairs per category) is ported onto current master. fix/a-reclaim-spares-a-worktree-in-use RETIRED as delivered: I4346 (82d02e42d90, landed a6ec54678de) made reap-orphans ask worktree liveness per candidate, failing closed; I2109 lands cancelled with that reason. fix/a-layer-names-the-tool-it-was-written-for RETIRED as I1980's own work: it implements open I1980 (27 files, +941/-34, conflicts in repository.rs and docs/RELEASE.md, and WRITTEN_FOR_READ_SINCE 0.15.1 is stale against 1.5.0), so the port is I1980's task from the rescue ref; its two filed records I1993 and I1994 land open under adopter-upgrades (I1994's bug is still on master: app.rs looks up schema(\"manifest\") while the registry key is majordomus.manifest/v1). fix/entry-floor-measured-and-cut RETIRED unported: still applicable (0 conflicts, ~389 lines) but its timings of 2026-09-15 predate ADR 0224's no-build entry, so a port must be measured again first; kept at its rescue ref. plan validate: 0 failures."
+    commit: 77a8aaaa86ce60c8dc629c52a1b201f448c509e2
+    recorded_at: 2026-12-04T15:18:41Z

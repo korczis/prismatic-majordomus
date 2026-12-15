@@ -37,4 +37,15 @@ evidence_required:
 serves:
   - "landing-survives-any-session#vacant-seat-is-taken"
 created_at: 2026-12-05
-updated_at: 2026-12-05
+updated_at: 2026-12-07T06:22:44Z
+started_at: 2026-12-07T06:21:28Z
+started_event: sha256:0a7cc53e89c1e6be7b276c539fa5b03c9c091409680bf68f8a13bcf2b4c01519
+completed_at: 2026-12-07T06:22:44Z
+completed_event: sha256:9a43ee79d5f1d8bc35aa44d620ca4a519497db0f419e1f7fbcbed56bb67005e4
+evidence:
+  - covers: "5055_the_mesh_decides_by_consensus"
+    type: test
+    command: "bash test/run.sh 5055_the_mesh_decides_by_consensus 3824_the_bootstrap_says_what_the_cooperation_rule_says 3150_the_cooperation_model_is_one_record"
+    result: "3 passed, 0 failed on master 207ceb4ef61"
+    commit: 207ceb4ef6163288614ffccd195453123a6d128e
+    recorded_at: 2026-12-07T06:22:20Z

@@ -42,3 +42,15 @@ evidence_required:
   - "the_second_adoption_run_fixes_land_or_retire"
 serves: []
 created_at: 2026-11-29
+started_at: 2026-12-11T20:17:21Z
+started_event: sha256:2913a67567a8324af9a98fd05fb866795cce5bf9f91dc8d92e745f2869f6b77d
+updated_at: 2026-12-11T20:18:33Z
+completed_at: 2026-12-11T20:18:33Z
+completed_event: sha256:7388d6c0777fce9f95519f8bd5cfa22d3ed8051475d5c597874ea8a1b31425c8
+evidence:
+  - covers: "the_second_adoption_run_fixes_land_or_retire"
+    type: manual
+    command: "bin/majordomus plan validate; git ls-remote origin 'refs/rescue/*'; gh pr list --state all --search I4852"
+    result: "Measured at origin/master 560220456eb on 2026-12-11. Heads 9bf5bdd5d45 (refs/rescue/stale-prs-20261128/fix/init-projects-into-a-region-over-a-hand-written-target), 12b2ca93584, 052b6cce131, 11bec2a8c1d and 18bb2d14291 (refs/rescue/wip/fix/*) were already on origin; c84cb4541e7 was local only and is now kept at refs/rescue/stranded-20261211/fix/doctor-counts-every-failure-it-prints-wip. Nothing deleted or force-pushed. I2589 lands narrowed (I4257, aa1777d9661, delivered criteria 1 and 3); I2586, I2599, I2600, I2603 and I2606 land as READY records, none owned by another master issue. plan validate: 0 failures."
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-11T20:18:09Z

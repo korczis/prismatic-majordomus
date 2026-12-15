@@ -145,7 +145,7 @@ fn a_server_that_lost_its_lease_says_so_and_takes_on_nobody_new() {
         "a server nothing has taken a lease from claims to be the one: {before}"
     );
     assert!(
-        lease::probe(&url, repo.root()),
+        lease::probe(&url, repo.root(), None),
         "the probe accepts the server it is looking for"
     );
     let ready = readiness(&url);
@@ -178,7 +178,7 @@ fn a_server_that_lost_its_lease_says_so_and_takes_on_nobody_new() {
         "everything else is as true of it as before — which is the whole difficulty"
     );
     assert!(
-        !lease::probe(&url, repo.root()),
+        !lease::probe(&url, repo.root(), None),
         "a client with a remembered address is not answered as though this were the one"
     );
     // and its readiness says it is not ready, and why (I2157)

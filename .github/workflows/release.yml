@@ -411,13 +411,17 @@ jobs:
       # deploy path (site-deploy-one-path); it starts the one that exists. It runs whether
       # or not the commit step had anything to push, because a rerun after a failed deploy
       # is precisely the case with nothing to commit and everything to publish.
+      #
+      # `cause=release` names the run "pages (the release deploy)", which is how the release
+      # path tells this deploy from every other dispatch of pages.yml by the same token, such as
+      # validate's evidence refresh (I5167, .ai/repo/ci/release-path.yaml).
       - name: ask Pages to publish the default branch, because nothing else will
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh workflow run pages.yml --ref "${{ github.event.repository.default_branch }}" \
-            || { echo "::error::could not start the pages workflow; the release metadata is committed but unpublished. Start it by hand: gh workflow run pages.yml --ref ${{ github.event.repository.default_branch }}"; exit 1; }
+          gh workflow run pages.yml --ref "${{ github.event.repository.default_branch }}" -f cause=release \
+            || { echo "::error::could not start the pages workflow; the release metadata is committed but unpublished. Start it by hand: gh workflow run pages.yml --ref ${{ github.event.repository.default_branch }} -f cause=release"; exit 1; }
           echo "pages requested on ${{ github.event.repository.default_branch }}"
 
   # ------------------------------------------------------------------ image

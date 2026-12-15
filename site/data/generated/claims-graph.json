@@ -177,6 +177,15 @@
       "note": "ADR 0164. The session is the identity the caller supplies (the provider session a hook names, MAJORDOMUS_PROVIDER_SESSION, or the provider's declared session variable), so it is supplied, never verified. A record proves which session Majordomus was told wrote it, not who the worker was; a process that sets another session's variable is attributed to that session. With several episodes open and no supplied identity, the record names no session rather than a guess. With no episode open at all, workers cannot be told apart and the active task is the caller's."
     },
     {
+      "id": "claim:executable-record-attribution",
+      "kind": "claim",
+      "label": "A record the executable writes (a plan transition, a continuity publish, a reasoning record), through the command line or MCP, names the caller's own episode and never the episode the checkout opened last",
+      "status": "guaranteed",
+      "route": "/guarantees/executable-record-attribution/",
+      "external": false,
+      "note": "I4291. The executable resolves the caller as the shell does (an explicit key from the MCP connection's episode, MJ_SESSION_KEY, the provider's session variable, or the one open episode); a key that names no open episode names none."
+    },
+    {
       "id": "claim:decision-attribution",
       "kind": "claim",
       "label": "A decision record without a task, a head and a reason is reported, and does not block",
@@ -184,6 +193,15 @@
       "route": "/guarantees/decision-attribution/",
       "external": false,
       "note": "decisions.md is hand-editable by design, so an unattributable entry is a warning. finish still refuses when a profile requires a record it cannot find."
+    },
+    {
+      "id": "claim:owner-answer-record",
+      "kind": "claim",
+      "label": "An answer the owner gave is a tracked record that holds the question, the options and the answer byte for byte, refuses a selection or free text the provider transcript does not hold, and is reported when its stored text no longer matches its digest",
+      "status": "guaranteed",
+      "route": "/guarantees/owner-answer-record/",
+      "external": false,
+      "note": "I4669. Written by question record into .ai/repo/answers/, never edited; a correction is a new record that names the old one in supersedes, and other records cite it as owner-answer:<id>."
     },
     {
       "id": "claim:blocker-store",
@@ -2750,6 +2768,13 @@
       "external": false
     },
     {
+      "id": "impl:apps/majordomus-cli/src/session/attribution.rs",
+      "kind": "implementation",
+      "label": "apps/majordomus-cli/src/session/attribution.rs",
+      "route": null,
+      "external": false
+    },
+    {
       "id": "impl:apps/majordomus-cli/src/shared.rs",
       "kind": "implementation",
       "label": "apps/majordomus-cli/src/shared.rs",
@@ -4213,6 +4238,13 @@
       "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/45_github_projection.sh"
     },
     {
+      "id": "test:test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+      "kind": "test",
+      "label": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+      "external": true,
+      "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/4669_an_owner_answer_carries_its_provenance.sh"
+    },
+    {
       "id": "test:test/cases/486_rustdoc_composition.sh",
       "kind": "test",
       "label": "test/cases/486_rustdoc_composition.sh",
@@ -4795,8 +4827,18 @@
       "kind": "specified_by"
     },
     {
+      "source": "claim:executable-record-attribution",
+      "target": "source:docs/CLI.md",
+      "kind": "specified_by"
+    },
+    {
       "source": "claim:decision-attribution",
       "target": "source:docs/DOCTRINE.md",
+      "kind": "specified_by"
+    },
+    {
+      "source": "claim:owner-answer-record",
+      "target": "source:docs/SCHEMAS.md",
       "kind": "specified_by"
     },
     {
@@ -6085,8 +6127,18 @@
       "kind": "implemented_by"
     },
     {
+      "source": "claim:executable-record-attribution",
+      "target": "impl:apps/majordomus-cli/src/session/attribution.rs",
+      "kind": "implemented_by"
+    },
+    {
       "source": "claim:decision-attribution",
       "target": "impl:lib/check.sh",
+      "kind": "implemented_by"
+    },
+    {
+      "source": "claim:owner-answer-record",
+      "target": "impl:lib/question.sh",
       "kind": "implemented_by"
     },
     {
@@ -7285,8 +7337,18 @@
       "kind": "proved_by"
     },
     {
+      "source": "claim:executable-record-attribution",
+      "target": "test:test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh",
+      "kind": "proved_by"
+    },
+    {
       "source": "claim:decision-attribution",
       "target": "test:test/cases/21_decision_question.sh",
+      "kind": "proved_by"
+    },
+    {
+      "source": "claim:owner-answer-record",
+      "target": "test:test/cases/4669_an_owner_answer_carries_its_provenance.sh",
       "kind": "proved_by"
     },
     {

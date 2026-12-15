@@ -270,10 +270,11 @@ never expedited, and every decision leaves its evidence.
 Clauses 2, 3 and 6 are also acts of a session, and are decided by the record: the landing claim
 on the mesh, the members and the judged head named in the top's pull request, the queued pull
 request and the head the lander pinned, and the rescue refs left before a move. Clause 7's two
-limits are, today, the seats' operating numbers read from this record. The build guard in
-`lib/rust_bin.sh` holds the five builders (`mj_rust_builders_check`, I3825) but still refuses
-only below its own 5 GiB default: holding a build to 35 GiB in code waits on the owner's answer
-whether it becomes the default on hosts whose steady headroom is below it (I3825).
+limits are held in code by the build guard in `lib/rust_bin.sh` (I3825): it refuses a local
+build beside five running builders (`mj_rust_builders_check`) and below 35 GiB free
+(`mj_rust_min_free_default`, the machine floor), naming the limit, the measured value and the
+override. A CI runner and an offload run keep the 5 GiB build floor: a runner's volume is its
+job's alone, and an offload host is admitted by the `min_free_gib` its declaration states.
 
 # Verification
 

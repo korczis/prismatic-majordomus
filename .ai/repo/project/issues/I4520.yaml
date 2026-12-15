@@ -29,4 +29,18 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-10-30
-updated_at: 2026-10-30
+updated_at: 2026-12-01T13:51:05Z
+started_at: 2026-12-01T13:48:40Z
+started_event: sha256:52da0cc5e5049495a11670a10d04707c78b9648d1d98fc0e7ce1614e5a6ad3e6
+verified_at: 2026-12-01T13:49:38Z
+verified_event: sha256:646a391495039dbe0dac94cdf73e6c69afb46c3ce48a30482ae262abe72cb41e
+completed_at: 2026-12-01T13:51:05Z
+completed_event: sha256:eb3c9491a1830402e92560e59444086a7357dac4c1aa137b44930eff79150eb8
+evidence:
+  - covers: "test"
+    type: ci
+    command: "test/run.sh 4520_a_verify_command_runs_in_the_callers_environment"
+    result: "case 4520 passed in train 28f2's validate (run 46603176635, head a8b4fb666e7); fix 584459f646a (#2758) on master at cbbca8e33af through #3286"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46603176635"
+    commit: cbbca8e33aff6702cb01f9d84d414c5d3f6f128f
+    recorded_at: 2026-12-01T13:50:37Z

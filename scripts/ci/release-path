@@ -34,7 +34,9 @@
 #
 # The release path is read from outside the release workflow, from the runs GitHub lists:
 # a run of the release workflow; a validate run on a record branch (the record's verdict);
-# a pages run of the trunk that the release's token dispatched. --self excludes the caller.
+# a pages run of the trunk that the release's token dispatched under the model's
+# pages_release_title, the name release.yml gives it (I5167): the same token dispatches pages
+# for validate's evidence refresh too, and that run is no release. --self excludes the caller.
 #
 # Never cancelled by this, by construction: anything of the release path, and any run whose
 # event is not pull_request — master's validate, the schedule, a dispatch. `yield` cancels
@@ -97,6 +99,7 @@ W_VERDICT="$(model verdict)"
 RECORD_PREFIX="$(model record_branch_prefix)"
 W_PAGES="$(model pages)"
 PAGES_BY="$(model pages_dispatched_by)"
+PAGES_TITLE="$(model pages_release_title)"
 TRUNK="$(model trunk)"
 LABEL="$(model label)"
 EXEMPT="$(model exempt_label)"
@@ -137,7 +140,7 @@ read_runs() {
     fi
     jq -c '(.workflow_runs // [])[] | {id, path, event, head_branch, status, html_url,
              head_sha: (.head_sha // ""), created_at: (.created_at // ""),
-             by: (.triggering_actor.login // .actor.login // ""),
+             by: (.triggering_actor.login // .actor.login // ""), title: (.display_title // ""),
              pr: (.pull_requests[0].number // null)}' <<<"$out" >> "$tmp" 2>/dev/null \
       || { RUNS_ERR="the $s runs were not JSON"; rm -f "$tmp"; return 1; }
   done
@@ -149,13 +152,13 @@ read_runs() {
 # unit separator US (0x1f): a tab is whitespace to `read`, which folds an empty field away.
 release_path_runs() {
   jq -r --arg self "$SELF" --arg rel "$W_RELEASE" --arg ver "$W_VERDICT" --arg pfx "$RECORD_PREFIX" \
-        --arg pages "$W_PAGES" --arg by "$PAGES_BY" --arg trunk "$TRUNK" '
+        --arg pages "$W_PAGES" --arg by "$PAGES_BY" --arg title "$PAGES_TITLE" --arg trunk "$TRUNK" '
     def wf($p): ((.path // "") | startswith($p));
     .[] | select((.id | tostring) != $self)
     | (if wf($rel) then "the release run of \(.head_branch // "?")"
        elif wf($ver) and ((.head_branch // "") | startswith($pfx)) then "the record verdict on \(.head_branch)"
        elif wf($pages) and .head_branch == $trunk and .event == "workflow_dispatch"
-            and (.by == $by) then "the release deploy of \($trunk)"
+            and (.by == $by) and (.title == $title) then "the release deploy of \($trunk)"
        else empty end) as $what
     | "\(.id)\u001f\($what)\u001f\(.status)\u001f\(.html_url // "")"' <<<"$RUNS"
 }

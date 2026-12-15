@@ -13,6 +13,8 @@ scope:
   - ".ai/repo/project/issues/I3600.yaml"
   - ".ai/repo/project/issues/I3601.yaml"
   - ".ai/repo/project/issues/I3604.yaml"
+  - ".ai/repo/project/issues/I3603.yaml"
+  - ".ai/repo/project/issues/I3605.yaml"
   - ".ai/repo/project/issues/I4853.yaml"
   - "docs/MAJORDOMUS_UI.md"
   - "docs/UI.md"
@@ -47,3 +49,15 @@ evidence_required:
   - "the_ui_language_and_trains_branches_land_or_retire"
 serves: []
 created_at: 2026-11-29
+started_at: 2026-12-11T20:20:00Z
+started_event: sha256:67f4d6aacd8e10abde99323f8f4b6f14601d8bf5d900fcef93f9f74e66c1de5b
+updated_at: 2026-12-11T20:21:16Z
+completed_at: 2026-12-11T20:21:16Z
+completed_event: sha256:9da9c266cf536b0ca49efbfdc8cd6425c5ba85666acb5794aed819cb17d22300
+evidence:
+  - covers: "the_ui_language_and_trains_branches_land_or_retire"
+    type: manual
+    command: "bin/majordomus plan validate; git ls-remote origin 'refs/rescue/*'; gh pr list --state all --search I4853"
+    result: "Measured at origin/master 560220456eb on 2026-12-11. No head was on origin; each is kept at refs/rescue/stranded-20261211/<branch> (feature/every-control-works-in-every-language b7176c53036, feature/the-ui-draws-the-trains 7c392fb7e68, feature/the-ui-audit-is-split 3344ab6747a). Nothing deleted or force-pushed. I3600 cancelled as superseded by I3091 (0ada9533fb2); I3604 lands with I3940 (b0e33db797d) named as delivering its sharding, only the language-copy sampler criterion owed; I3601, I3603 and I3605 (two more ids these branches carried) land as READY. plan validate: 0 failures."
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-11T20:20:57Z
