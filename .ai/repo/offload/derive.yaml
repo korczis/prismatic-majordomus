@@ -41,9 +41,23 @@ hosts:
     address: korczis@100.64.0.13
     identity_file: ~/.ssh/cluster_ed25519
     description: M4 Pro, 12 cores, 24 GB
-  # the iMac (aaba18ea): Intel i5-7600, 4 cores, 32 GB; listed last, so a tie goes to a faster
-  # machine. Its disk was full until 2026-10-13: `min_free_gib` is what keeps it out when it fills.
+  # the iMac (aaba18ea): Intel i5-7600, 4 cores, 32 GB; listed after the faster machines, so a
+  # tie goes to one of them. Its disk was full until 2026-10-13: `min_free_gib` is what keeps it
+  # out when it fills.
   - id: imac
     address: korczis@100.64.0.17
     identity_file: ~/.ssh/cluster_ed25519
     description: Intel i5-7600, 4 cores, 32 GB
+  # proton (320fa1cb): x86_64 Ubuntu 24.04, Xeon E3-1220 v6, 4 cores, 46 GB, about 700 GB free on
+  # its own disk, with the korytnacka NAS mounted at /mnt/nas: the mesh's build-disk tier by the
+  # owner's order of 2026-12-14 ("tohle by strasne offload vsem macbooks + lundra"). Its minimum
+  # is the 35 GiB builder floor, not the default 10, because it also runs the GitLab and GitHub
+  # runners and must never fill the way lundra did. It is listed last for now. The probe ranks
+  # only by the derives in a queue, never by a machine's load, and proton's load from work the
+  # queue cannot see (v6, meilisearch, the runners, builds started by hand) reached 40 to 80 on
+  # its 4 cores on 2026-12-14, where its sshd stopped answering. Last, it takes a derive only
+  # when every other host already has one. I5208 adds the load ceiling that lets it come first.
+  - id: proton
+    address: korczis@100.111.146.102
+    min_free_gib: 35
+    description: Xeon E3-1220 v6, 4 cores, 46 GB, 700 GB free, korytnacka NAS on /mnt/nas

@@ -1012,6 +1012,13 @@ server whose eight hub addresses are all unreachable starts, discovers and links
 answers requests, exactly as one with none (`mesh status` shows the `rendezvous` provider
 `running` with `sent 0`).
 
+**Where derives run.** The machines a derive is offloaded to are declared in
+`.ai/repo/offload/derive.yaml` ([OFFLOAD.md](@/docs/offload.md)) and reached at the same tailnet
+addresses as the hubs. proton has been declared there since 2026-12-14 as the mesh's
+build-disk tier, listed last until the probe honours a load ceiling (I5208). The shared sccache
+store is separate: it is published as a signed offer (Build-cache offers above) and is not part
+of the offload declaration.
+
 **The hosted hub.** Revoked. `https://prismatic-majordomus.gigalixirapp.com` was the one
 public hub (ADR 0220, I3827). On 2026-12-12 Gigalixir reported that it answered unauthenticated
 internet requests to `/mcp`, `/api/v1/*`, `/ui` and `/cockpit` with data, some of them from
