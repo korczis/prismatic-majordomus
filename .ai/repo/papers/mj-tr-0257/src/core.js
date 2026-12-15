@@ -46,6 +46,6 @@ var UI = {
   refsLead: L('Every source the paper cites, gathered from its pages, with the pages that cite it.'),
   citedBy: L('Cited by'), print: L('Printed from'), source: L('Source of record'),
   security: L('Security note'), securityBody: L('Hostnames and internal or tailnet addresses of the lab appear on purpose; no credential, key, token, seed or secret-store path appears anywhere in this paper.'),
-  heroCap: L('A request goes down from the client through the edge and the tunnel to proton, and its answer comes back up the same path; DERP relays the tunnel only when no direct path forms.'),
+  heroCap: L('A request goes down from the client through the edge and the tunnel to server, and its answer comes back up the same path; DERP relays the tunnel only when no direct path forms.'),
   partOf: L('Part'), updated: L('Updated'), fig: L('Fig.')
 };

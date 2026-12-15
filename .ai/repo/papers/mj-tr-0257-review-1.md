@@ -6,7 +6,7 @@ status: received
 date: 2026-12-13
 reviewer: ChatGPT (pasted by the owner)
 related:
-  - adr:0257-the-gigalixir-edge-fronts-the-proton-origin
+  - adr:0257-the-gigalixir-edge-fronts-the-server-origin
   - milestone:the-edge-is-declared-and-generated
 ---
 
@@ -39,9 +39,9 @@ Acceptance: a limited client does a permitted read, cannot start a mutation thro
 projection of the same capability, cannot read another project.
 
 ## P0-2 Weighted `/api/* -> fleet` can deliver work to the wrong machine
-Proton and lundra are not interchangeable: repository, checkout, runtime, session and
+Server and lundra are not interchangeable: repository, checkout, runtime, session and
 execution matter. docs/EXECUTIONS.md: idempotency holds only while one server retains the
-execution. Scenario: proton starts an execution, the reply is lost, the edge retries the POST
+execution. Scenario: server starts an execution, the reply is lost, the edge retries the POST
 on lundra, lundra does not know it, two executions run. docs/MCP.md already refuses to retry an
 uncertain sent `tools/call` and returns an unknown outcome; the edge must keep that.
 Backend eligibility per operation: service and repository identity, capability and protocol

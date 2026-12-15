@@ -105,7 +105,7 @@ var MODELS = (() => {
           box_(C[0], C[1], Math.min(110, W * 0.22), 40, W < 480 ? 'Coord.' : 'Coordination', W < 480 ? '' : 'candidates', TOKEN('--violet'));
           box_(R[0], R[1], Math.min(96, W * 0.2), 38, 'DERP', W < 480 ? '' : 'relay', TOKEN('--amber'));
           box_(A[0], A[1], bw, 52, 'Edge', W < 480 ? '' : 'PaaS slug', TOKEN('--lime'));
-          box_(B[0], B[1], bw, 52, 'proton', W < 480 ? '' : 'home origin', TOKEN('--teal'));
+          box_(B[0], B[1], bw, 52, 'server', W < 480 ? '' : 'home origin', TOKEN('--teal'));
           if (!r) return;
           if (!ctx.REDUCE && t < 4) st.t += 0.012;
           const ph = Math.floor(t), f = t - ph;
@@ -143,7 +143,7 @@ var MODELS = (() => {
       const [chart, dispose] = ec(root);
       $('[data-o=rows]', box).innerHTML = M.hosts.map((x) => {
         const a = x.rtt_ms; const cell = (v) => `<td class="num" style="color:var(--fig-ink);border-color:var(--fig-line)">${v == null ? '–' : v + ' ' + ui(T, U.ms)}</td>`;
-        return `<tr><td style="color:var(--fig-ink);border-color:var(--fig-line)"><a href="#t-${({ 'jetson-tx2': 'jetson', proton: 'mothership' })[x.host] || x.host}" style="color:var(--mj-accent)">${x.host}</a></td><td style="color:var(--fig-ink);border-color:var(--fig-line)">${a.length ? x.path : ui(T, U.none) + ' (0 ' + ui(T, U.of) + '\u00A0' + x.sent + ')'}</td>${cell(q(a, 0))}${cell(q(a, 0.5))}${cell(q(a, 0.95))}${cell(q(a, 1))}</tr>`;
+        return `<tr><td style="color:var(--fig-ink);border-color:var(--fig-line)"><a href="#t-${({ 'jetson-tx2': 'jetson', server: 'mothership' })[x.host] || x.host}" style="color:var(--mj-accent)">${x.host}</a></td><td style="color:var(--fig-ink);border-color:var(--fig-line)">${a.length ? x.path : ui(T, U.none) + ' (0 ' + ui(T, U.of) + '\u00A0' + x.sent + ')'}</td>${cell(q(a, 0))}${cell(q(a, 0.5))}${cell(q(a, 0.95))}${cell(q(a, 1))}</tr>`;
       }).join('');
       const draw = (v) => {
         if (v === 'regions') {

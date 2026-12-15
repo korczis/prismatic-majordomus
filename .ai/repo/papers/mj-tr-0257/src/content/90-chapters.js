@@ -2,29 +2,29 @@
    limits), the overview figure and the tables the models read. */
 
 FLOWS.hero = {
-  alt: L('A client on the internet resolves the one public name, then sends an HTTPS request with a token to the platform router, which hands it to the edge. The edge authenticates and forwards it through userspace tailscaled over WireGuard, through the home NAT, to proton, the one origin, which serves Majordomus. Each answer returns the same way. DERP relays the tunnel when no direct path exists.'),
+  alt: L('A client on the internet resolves the one public name, then sends an HTTPS request with a token to the platform router, which hands it to the edge. The edge authenticates and forwards it through userspace tailscaled over WireGuard, through the home NAT, to server, the one origin, which serves Majordomus. Each answer returns the same way. DERP relays the tunnel when no direct path exists.'),
   nodes: [
     { id: 'client', kind: 'actor', icon: 'user', t: L('Client'), s: L('person or agent'), go: 'authz-context' },
     { id: 'edge', kind: 'edge', icon: 'gate', t: L('Edge'), s: L('authenticate, forward'), go: 'edge' },
     { id: 'derp', kind: 'relay', icon: 'relay', t: L('DERP relay'), s: L('only if no direct path'), go: 'derp' },
     { id: 'ts', kind: 'edge', icon: 'chip', t: L('Userspace tailscaled'), s: L('SOCKS5, no TUN'), go: 'userspace' },
-    { id: 'proton', kind: 'home', icon: 'ship', t: L('proton'), s: L('the one origin'), go: 'origin' }
+    { id: 'server', kind: 'home', icon: 'ship', t: L('server'), s: L('the one origin'), go: 'origin' }
   ],
   edges: [
     { s: 'client', t: 'edge', kind: 'duplex', l: L('HTTPS + token') },
     { s: 'edge', t: 'ts', kind: 'duplex', l: L('dial out') },
-    { s: 'ts', t: 'proton', kind: 'duplex', l: L('WireGuard') },
+    { s: 'ts', t: 'server', kind: 'duplex', l: L('WireGuard') },
     { s: 'ts', t: 'derp', kind: 'fallback', l: L('if punching fails') },
-    { s: 'derp', t: 'proton', kind: 'fallback' }
+    { s: 'derp', t: 'server', kind: 'fallback' }
   ] };
 
 FLOWS.problem = {
-  alt: L('Before: an anonymous caller reached the slug and read its control surfaces. After: the same anonymous caller is refused at the edge with 401, and only an authenticated request is forwarded to the surfaces, which now live on proton.'),
+  alt: L('Before: an anonymous caller reached the slug and read its control surfaces. After: the same anonymous caller is refused at the edge with 401, and only an authenticated request is forwarded to the surfaces, which now live on server.'),
   nodes: [
     { id: 'anon', kind: 'hazard', icon: 'user', t: L('Anonymous caller'), s: L('no token') },
     { id: 'old', kind: 'hazard', icon: 'alert', t: L('Before: the slug'), s: L('/mcp /api /ui open'), go: 'exposure' },
     { id: 'new', kind: 'edge', icon: 'gate', t: L('After: the edge'), s: L('401 without a token'), go: 'edge' },
-    { id: 'surf', kind: 'home', icon: 'ship', t: L('Surfaces on proton'), s: L('only after auth'), go: 'origin' }
+    { id: 'surf', kind: 'home', icon: 'ship', t: L('Surfaces on server'), s: L('only after auth'), go: 'origin' }
   ],
   edges: [
     { s: 'anon', t: 'old', kind: 'duplex', l: L('reads everything') },
@@ -33,12 +33,12 @@ FLOWS.problem = {
   ] };
 
 FLOWS.traversal = {
-  alt: L('The edge and proton each ask a STUN server for their public mapping, exchange the candidates through the coordination plane, then send probes to each other at the same moment. If the probes cross the two NATs a direct WireGuard path forms and carries traffic both ways; if not, both fall back to the DERP relay.'),
+  alt: L('The edge and server each ask a STUN server for their public mapping, exchange the candidates through the coordination plane, then send probes to each other at the same moment. If the probes cross the two NATs a direct WireGuard path forms and carries traffic both ways; if not, both fall back to the DERP relay.'),
   nodes: [
     { id: 'coord', kind: 'infra', icon: 'mesh', t: L('Coordination'), s: L('exchanges candidates'), go: 'tailnet' },
     { id: 'stun', kind: 'infra', icon: 'radar', t: L('STUN'), s: L('your public mapping'), go: 'stun' },
     { id: 'a', kind: 'edge', icon: 'gate', t: L('Edge'), s: L('behind PaaS NAT'), go: 'edge' },
-    { id: 'b', kind: 'home', icon: 'ship', t: L('proton'), s: L('behind home NAT'), go: 'origin' },
+    { id: 'b', kind: 'home', icon: 'ship', t: L('server'), s: L('behind home NAT'), go: 'origin' },
     { id: 'derp', kind: 'relay', icon: 'relay', t: L('DERP'), s: L('if punching fails'), go: 'derp' }
   ],
   edges: [
@@ -96,12 +96,12 @@ FLOWS.responsibility = {
   ] };
 
 FLOWS.limits = {
-  alt: L('A public client depends on the edge, which is a single point for the public path only; the owner\'s devices reach proton directly over the tailnet and never need the edge.'),
+  alt: L('A public client depends on the edge, which is a single point for the public path only; the owner\'s devices reach server directly over the tailnet and never need the edge.'),
   nodes: [
     { id: 'c', kind: 'actor', icon: 'user', t: L('Public client') },
     { id: 'own', kind: 'actor', icon: 'user', t: L('Owner devices'), s: L('on the tailnet'), go: 'tailnet' },
     { id: 'e', kind: 'relay', icon: 'gate', t: L('Edge'), s: L('single point'), go: 'edge' },
-    { id: 'o', kind: 'home', icon: 'ship', t: L('proton'), go: 'origin' }
+    { id: 'o', kind: 'home', icon: 'ship', t: L('server'), go: 'origin' }
   ],
   edges: [
     { s: 'c', t: 'e', kind: 'duplex' },
@@ -152,30 +152,30 @@ var HATS = {
   router: { t: L('Router'), d: L('Host and path choose the origin service. The matcher has exact semantics and every hop normalises paths the same way.'), go: 'router', when: L('First release') },
   balancer: { t: L('Balancer'), d: L('Only reads proven interchangeable are spread across origins; a mutation stays on its owning runtime and a lost answer is reported, not retried.'), go: 'balancer', when: L('Considered, deferred') },
   dns: { t: L('DNS'), d: L('One public record points at the edge; inside, the tailnet and dnsmasq resolve the fleet (split horizon). An authoritative DNS service is a separate contract.'), go: 'split-dns', when: L('Considered, deferred') },
-  nat: { t: L('NAT'), d: L('proton already masquerades its NAS subnet. Reaching a chosen inside service through the edge is a separate contract with its own grants.'), go: 'masquerade', when: L('Considered, deferred') }
+  nat: { t: L('NAT'), d: L('server already masquerades its NAS subnet. Reaching a chosen inside service through the edge is a separate contract with its own grants.'), go: 'masquerade', when: L('Considered, deferred') }
 };
 
 CHAPTERS.push(
   { slug: 'problem', ord: 1, part: 'motivation', e: L('Motivation'), t: L('The problem'),
     lead: L('One box has the public name, the other has the power, and neither can be dialed from the internet.'),
     key: [L('On 2026-12-12 the platform scaled the hosted application to zero because anonymous callers read its control surfaces.'),
-      L('proton, reinstalled the same week as the home mothership, has the compute and the fleet but no public address.'),
+      L('server, reinstalled the same week as the home mothership, has the compute and the fleet but no public address.'),
       L('The thesis: invert the roles, so the public box holds nothing and only decides who may pass.')],
-    src: ['ADR 0257 Context', 'I5155', 'memory: proton-mothership-server'], rel: ['exposure', 'slug', 'mothership'],
+    src: ['ADR 0257 Context', 'I5155', 'memory: server-mothership-server'], rel: ['exposure', 'slug', 'mothership'],
     blocks: [
       { h: L('Two machines, a lopsided pair') },
-      { p: L(`<p>The hosted slug on Gigalixir has what a public service needs: a stable hostname and TLS terminated by the platform's router. On 2026-12-12 the platform scaled it to zero replicas, because anonymous callers were reading its control surfaces, <code>/mcp</code>, <code>/api</code>, <code>/ui</code> and <code>/cockpit</code>; the only guard was a deny-list that an audit defeated five ways. That is ${a('exposure', 'the exposure')}.</p><p>The same week ${a('mothership', 'proton')}, a Fujitsu RX1330 M3 in the owner's home, was reinstalled headless with Ubuntu 24.04 as the mothership. It has RAID10 storage, a secrets vault, monitoring, package mirrors and the fleet behind it, but it sits behind the home router's ${a('nat', 'NAT')} and has no public address.</p>`) },
+      { p: L(`<p>The hosted slug on Gigalixir has what a public service needs: a stable hostname and TLS terminated by the platform's router. On 2026-12-12 the platform scaled it to zero replicas, because anonymous callers were reading its control surfaces, <code>/mcp</code>, <code>/api</code>, <code>/ui</code> and <code>/cockpit</code>; the only guard was a deny-list that an audit defeated five ways. That is ${a('exposure', 'the exposure')}.</p><p>The same week ${a('mothership', 'server')}, a Fujitsu RX1330 M3 in the owner's home, was reinstalled headless with Ubuntu 24.04 as the mothership. It has RAID10 storage, a secrets vault, monitoring, package mirrors and the fleet behind it, but it sits behind the home router's ${a('nat', 'NAT')} and has no public address.</p>`) },
       { cards: [
         { t: L('The slug'), d: L('Public name and platform TLS. Burned for being an open surface. About 256 MB, no tunnel device, no raw ports.'), go: 'slug' },
         { t: L('The mothership'), d: L('Compute, disk and the fleet. No public address; reachable only over the tailnet.'), go: 'mothership' }
       ] },
       { h: L('Before and after') },
-      { flow: 'problem', cap: L('The same anonymous call has two outcomes: before, it read everything; after, it is refused at the edge and never reaches proton.') },
+      { flow: 'problem', cap: L('The same anonymous call has two outcomes: before, it read everything; after, it is refused at the edge and never reaches server.') },
       { h: L('The question') },
       { p: L(`<p>The owner asked what layer the two boxes can form between them, the layer a commercial tunnel would otherwise be: something between a balancer, a proxy, a router, DNS and NAT. The answer this paper develops is narrower and more honest: an <strong>authenticated HTTP ingress over an overlay</strong>. Balancing, DNS and NAT are real, but each is a later contract with its own proof (<a href="#ch-inversion">chapter 5</a>).</p>`) },
       { callout: L('<strong>Thesis.</strong> Invert the roles: the public slug becomes an authenticating edge and the home box the origin it forwards to, over a path that only ever dials out. Authorization stays on the origin for every entry, so the move removes the class of exposure instead of relocating it.') },
       { h: L('The obvious answers, and why they were set aside') },
-      { p: L(`<p><strong>Open a port at home.</strong> A port forward on the home router would give proton an inbound path in one line of configuration. ADR 0204 rejected it for this lab: it puts a listener on the household's public address, and every scanner on the internet finds it within hours. Whatever stands behind such a port must then be perfect on its own.</p><p><strong>Rent a tunnel.</strong> Commercial ${a('reverse-tunnel', 'reverse tunnels')} solve the reachability problem well, and one already serves a research tool from rpi4. They do not solve the part that failed on 2026-12-12: who may call which capability, decided in one place. A tunnel forwards; it does not authorize.</p><p><strong>Keep the slug, add a deny-list.</strong> That was the state that failed. A deny-list names what is forbidden and lets everything else through, so every new route is public until somebody remembers it.</p>`) },
+      { p: L(`<p><strong>Open a port at home.</strong> A port forward on the home router would give server an inbound path in one line of configuration. ADR 0204 rejected it for this lab: it puts a listener on the household's public address, and every scanner on the internet finds it within hours. Whatever stands behind such a port must then be perfect on its own.</p><p><strong>Rent a tunnel.</strong> Commercial ${a('reverse-tunnel', 'reverse tunnels')} solve the reachability problem well, and one already serves a research tool from rpi4. They do not solve the part that failed on 2026-12-12: who may call which capability, decided in one place. A tunnel forwards; it does not authorize.</p><p><strong>Keep the slug, add a deny-list.</strong> That was the state that failed. A deny-list names what is forbidden and lets everything else through, so every new route is public until somebody remembers it.</p>`) },
       { h: L('What this paper covers') },
       { steps: [
         L(`Why two boxes behind NAT cannot dial each other, and how an overlay meets them anyway (<a href="#ch-traversal">chapter 2</a>).`),
@@ -236,10 +236,10 @@ CHAPTERS.push(
   backbone: tailscale            # userspace tailscaled, SOCKS5
   auth: { mode: token }          # the I5155 gate
   origin:
-    - { host: proton, health: /api/v1/ready }
+    - { host: server, health: /api/v1/ready }
   routes:
-    - { match: "/mcp",    to: proton }
-    - { match: "/api/v1", to: proton }
+    - { match: "/mcp",    to: server }
+    - { match: "/api/v1", to: server }
   gate: I5155                    # dark until the lifecycle says otherwise` },
       { h: L('The work, planned for the mesh') },
       { h: L('What the generator owns') },
@@ -257,7 +257,7 @@ CHAPTERS.push(
 
   { slug: 'evaluation', ord: 8, part: 'evaluation', e: L('Evaluation'), t: L('Measured, and what is still a model'),
     lead: L('Real round trips across the home tailnet, six end-to-end cases against a stub origin, and a latency model clearly marked as one.'),
-    key: [L('On 2026-12-13, 40 tailnet pings each: proton answered directly with a median of 8 ms, jetson-tx2 15 ms, rpi4 14 ms.'),
+    key: [L('On 2026-12-13, 40 tailnet pings each: server answered directly with a median of 8 ms, jetson-tx2 15 ms, rpi4 14 ms.'),
       L('lundra answered none of 40 pings through the Frankfurt relay: an honest finding, not a smoothed one.'),
       L('The edge-to-origin latency on the public path is not measured yet; the simulator is illustrative until I5182 records distributions.')],
     src: ['data/measurements-2026-12-13.json', 'tailscale ping --c 40', 'tailscale netcheck', 'I5182', 'review 1 §9'], rel: ['latency', 'health', 'derp', 'gate', 'tailnet'],
@@ -269,7 +269,7 @@ CHAPTERS.push(
       { p: L(`<p>The three nodes that answered did so directly, over the LAN, with medians between 8 and 15 ms. The spread is wider than the medians suggest: jetson-tx2 peaked at 102 ms and rpi4 at 85 ms, the small boards answering slowly when busy. These are LAN round trips through WireGuard, measured from inside the house; they say how quickly the overlay answers at home and nothing about the internet path an edge would use.</p><p>lundra answered none of its 40 pings while its path showed the Frankfurt relay. Minutes later the same node appeared direct on the LAN and answered in 8 ms. The relay label named a path that carried nothing, which is why the paper reports what was measured rather than what a status line claimed.</p>`) },
       { h: L('How to reproduce it') },
       { steps: [
-        L(`On a machine of the tailnet, run <code>tailscale ping --c 40 --until-direct=false proton</code> and the same for each node.`),
+        L(`On a machine of the tailnet, run <code>tailscale ping --c 40 --until-direct=false server</code> and the same for each node.`),
         L(`Run <code>tailscale netcheck</code> for UDP, the mapping behaviour and the latency to every relay region.`),
         L(`Record the output with the time and the command in a file like <code>data/measurements-2026-12-13.json</code>, leaving out the public address.`),
         L(`Rebuild the paper; the chart and the table read the file.`)
@@ -335,7 +335,7 @@ CHAPTERS.push(
       { h: L('Threats to validity') },
       { p: L(`<ul><li><strong>One vantage point.</strong> Every round trip was measured from one laptop on the home LAN, on one morning. A different hour, a busy NAS or another client would give other numbers.</li><li><strong>A model is not a measurement.</strong> The latency and DNS models state their assumptions; they show which leg dominates, not how fast the system is.</li><li><strong>The record disagrees with itself.</strong> Several decisions the paper relies on are still <code>proposed</code> while the manuals describe them as in force (<a href="#ch-mesh">chapter 4</a>). The paper cites both and says which it follows.</li><li><strong>Nothing public runs.</strong> Every claim about the edge describes a design and its tests, not a deployment.</li></ul>`) },
       { h: L('What would change the design') },
-      { p: L(`<p>If the platform allowed a TUN device, the userspace SOCKS5 hop would go. If the home NAT became endpoint-independent, most roaming clients would reach proton directly and the relay would become rare. If measured distributions showed the edge-to-origin leg dominating, a direct client-to-origin path (ADR 0251) would move from deferred to next. Each of these is a measurement away, and the paper will say so when it is taken.</p>`) },
+      { p: L(`<p>If the platform allowed a TUN device, the userspace SOCKS5 hop would go. If the home NAT became endpoint-independent, most roaming clients would reach server directly and the relay would become rare. If measured distributions showed the edge-to-origin leg dominating, a direct client-to-origin path (ADR 0251) would move from deferred to next. Each of these is a measurement away, and the paper will say so when it is taken.</p>`) },
       { p: L(`<p>Measured distributions for every leg (I5182), cold and warm, direct and relayed; the restartable identity (I5179); the authorization context (I5177); and the resilient-ingress options of <a href="#ch-resilience">chapter 9</a>, each only when its own evidence exists.</p>`) }
     ] }
 );

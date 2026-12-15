@@ -67,6 +67,6 @@ Any worker of the mesh can carry it. Run it whenever the work a paper describes 
 
 ## Current papers
 
-- [`mj-tr-0257-fronting-a-home-origin.md`](mj-tr-0257-fronting-a-home-origin.md): the Gigalixir-edge / proton-origin fabric (ADR 0257), with the home lab, the mesh, NAT traversal and resilient ingress. Its build is in [`mj-tr-0257/`](mj-tr-0257/README.md).
+- [`mj-tr-0257-fronting-a-home-origin.md`](mj-tr-0257-fronting-a-home-origin.md): the Gigalixir-edge / server-origin fabric (ADR 0257), with the home lab, the mesh, NAT traversal and resilient ingress. Its build is in [`mj-tr-0257/`](mj-tr-0257/README.md).
 - [`mj-tr-0257-review-1.md`](mj-tr-0257-review-1.md): the external review of that design.
 - [`mj-tr-0256-owner-review.md`](mj-tr-0256-owner-review.md): the owner's own review of ADR 0256, which the paper's chapter 12 carries.

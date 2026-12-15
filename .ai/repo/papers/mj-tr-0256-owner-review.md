@@ -6,7 +6,7 @@ status: received
 date: 2026-12-13
 reviewer: the owner
 related:
-  - adr:0257-the-gigalixir-edge-fronts-the-proton-origin
+  - adr:0257-the-gigalixir-edge-fronts-the-server-origin
   - paper:mj-tr-0257-fronting-a-home-origin
   - review:mj-tr-0257-review-1
 ---

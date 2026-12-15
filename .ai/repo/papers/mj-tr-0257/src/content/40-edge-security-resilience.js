@@ -97,7 +97,7 @@ TERMS['health'] = {
   secs: [
     { h: L('What it is'), b: L(`<p>A health check is a small request a proxy or orchestrator sends on a schedule to an upstream, and a rule for what to do with the answer. Two questions are usually separated. Liveness: is the process alive at all, or should it be restarted? Readiness: should it receive traffic right now, or is it starting, draining or overloaded? Mixing the two restarts servers that were only busy.</p>`) },
     { h: L('How it works'), b: L(`<p>The checker calls a path such as <code>/api/v1/ready</code> every few seconds with a short timeout. After a number of failures it marks the upstream down; after a number of successes, up again. The thresholds trade detection speed against flapping. A passive variant watches real responses instead and ejects an upstream after repeated errors, which is what service meshes call outlier detection.</p>`) },
-    { h: L('In this design'), b: L(`<p>The first release has <strong>one origin</strong>. Readiness therefore chooses only between forwarding and answering <code>503</code>. Spreading work across the fleet by readiness alone was withdrawn after review 1 (P0-2), because proton and lundra hold different repositories, runtimes and executions. Suitability is a property of the request, and the ${a('balancer', 'balancer')} page explains which reads may later be spread.</p>`) },
+    { h: L('In this design'), b: L(`<p>The first release has <strong>one origin</strong>. Readiness therefore chooses only between forwarding and answering <code>503</code>. Spreading work across the fleet by readiness alone was withdrawn after review 1 (P0-2), because server and lundra hold different repositories, runtimes and executions. Suitability is a property of the request, and the ${a('balancer', 'balancer')} page explains which reads may later be spread.</p>`) },
     { h: L('Operating it'), b: L(`<ul><li>Probe from the edge, through the same tunnel requests take, so a broken path shows as not ready.</li><li>Keep the readiness path cheap and free of authorization, but free of detail too: liveness may be public, diagnostics may not.</li><li>Turn readiness off first when stopping a replica, so new work stops arriving before in-flight work ends.</li></ul>`) },
     { h: L('Pitfalls'), b: L(`<ul><li>Treating <code>/ready = 200</code> as permission to send any request to that server.</li><li>Promising "no 5xx": when the only origin is down, <code>503</code> is the correct answer.</li><li>Exposing topology or version detail on a public health route.</li></ul>`) },
     { h: L('Evidence'), b: L(`<p>The routes exist and are registered capabilities (<code>health.live</code>, <code>health.ready</code>, <code>health.report</code>). The edge's behaviour on an unready or absent origin is owed by I5174, which requires a defined answer for new reads, unsent requests, executed mutations, broken streams and an all-down fleet.</p>`) }
@@ -146,12 +146,12 @@ TERMS['hats'] = {
     L('Proxy and router: the first release, from the reverse proxy itself.'),
     L('Balancer: considered, deferred; only reads proven interchangeable could ever be spread.'),
     L('DNS: considered, deferred; today one public record outside, the tailnet and dnsmasq inside.'),
-    L('NAT: considered, deferred; proton masquerades its subnet privately, and nothing of it is reachable through the edge.')
+    L('NAT: considered, deferred; server masquerades its subnet privately, and nothing of it is reachable through the edge.')
   ],
   secs: [
-    { h: L('What it is'), b: L(`<p>ADR 0257 Decision 3: the first release is an authenticated HTTP ingress to <strong>one</strong> origin, proton. Of the five functions the owner named, proxy and router ship, and both come from the reverse proxy. Balancer, DNS and NAT are listed in the ADR under "Considered, deferred": each would be its own contract with its own proof, and none is part of the shipped design. A reverse proxy is not an authoritative DNS server and not a NAT gateway.</p>`) },
+    { h: L('What it is'), b: L(`<p>ADR 0257 Decision 3: the first release is an authenticated HTTP ingress to <strong>one</strong> origin, server. Of the five functions the owner named, proxy and router ship, and both come from the reverse proxy. Balancer, DNS and NAT are listed in the ADR under "Considered, deferred": each would be its own contract with its own proof, and none is part of the shipped design. A reverse proxy is not an authoritative DNS server and not a NAT gateway.</p>`) },
     { h: L('How it works'), b: L(`<ul><li>${a('reverse-proxy', 'Proxy')}: the edge accepts and forwards; the tunnel is the route.</li><li>${a('router', 'Router')}: host and path pick the origin service; the route table is the allow-list.</li><li>${a('balancer', 'Balancer')} (deferred): several origins for one route, only for reads proven interchangeable.</li><li>${a('split-dns', 'DNS')} (deferred): different answers inside and outside.</li><li>${a('masquerade', 'NAT')} (deferred): a gateway that rewrites addresses for chosen inside services.</li></ul>`) },
-    { h: L('In this design'), b: L(`<p>The first release is named for what it is: an authenticated HTTP ingress over an overlay, to one origin. Proxy and router ship with it. Balancing is deferred to I5174's rules on which reads are interchangeable; a mutation is never balanced. DNS and NAT already exist at home as dnsmasq and proton's masquerade, but neither is reachable through the edge, and each would need its own policy, grants and tests.</p>`) },
+    { h: L('In this design'), b: L(`<p>The first release is named for what it is: an authenticated HTTP ingress over an overlay, to one origin. Proxy and router ship with it. Balancing is deferred to I5174's rules on which reads are interchangeable; a mutation is never balanced. DNS and NAT already exist at home as dnsmasq and server's masquerade, but neither is reachable through the edge, and each would need its own policy, grants and tests.</p>`) },
     { h: L('Operating it'), b: L(`<p>Try the five functions in the interactive model below: each one names where it lives and whether it ships or is deferred. A role that is not in the first release has no route at the edge, so it cannot be reached by accident. Adding one is a change to the ${a('exposure-policy', 'exposure policy')}, reviewed like any other widening of the public surface.</p>`) },
     { h: L('Pitfalls'), b: L(`<ul><li>Advertising five functions when one ships.</li><li>Assuming a balancer is safe because every backend answers <code>/ready</code>.</li><li>Publishing internal names in public DNS while "adding DNS".</li></ul>`) },
     { h: L('Evidence'), b: L(`<p>The milestone <code>the-edge-is-declared-and-generated</code> covers proxy and routing only (I5172, I5173, I5178). The deferral of balancer, DNS and NAT is recorded in ADR 0257, "Considered, deferred".</p>`) }
@@ -168,14 +168,14 @@ TERMS['balancer'] = {
   perex: L('A balancer spreads requests for one name across several upstreams. It is safe only when any of them would give the same answer; in this design that means some reads, later, and never a mutation.'),
   key: [
     L('Balancing assumes the upstreams are interchangeable for the request in hand.'),
-    L('proton and lundra are not interchangeable: repository, runtime, session and execution differ.'),
+    L('server and lundra are not interchangeable: repository, runtime, session and execution differ.'),
     L('The first release has one origin, so it balances nothing.'),
     L('A lost answer to a mutation is reported, never retried on another upstream.')
   ],
   secs: [
     { h: L('What it is'), b: L(`<p>A load balancer keeps a pool of upstreams for one service and picks one per request or per connection. Picking can be round robin, weighted, by fewest outstanding requests, or by measured latency (see ${a('latency-routing', 'latency-aware routing')}). Health checks remove upstreams that stop answering. The balancer may work at layer 4, moving TCP connections, or at layer 7, reading HTTP.</p>`) },
     { h: L('How it works'), b: L(`<p>The hidden assumption is that every upstream in the pool can serve every request routed to it. Stateless web servers in front of one shared database meet it. Majordomus servers do not: each serves its own checkout, keeps its own executions, and holds an execution's idempotency key only while it retains that execution (<code>docs/EXECUTIONS.md</code>). A retry that lands elsewhere is new work.</p>`) },
-    { h: L('In this design'), b: L(`<p>The v2 design weighted <code>/api/*</code> across proton and lundra. Review 1 (P0-2) returned it: a lost answer retried on lundra starts a second execution. The first release therefore has one origin. A later pool may serve only reads declared interchangeable, chosen by service and repository identity, protocol compatibility and the owner of the session, following ADR 0202's rule to route to an identity, never an address.</p>`) },
+    { h: L('In this design'), b: L(`<p>The v2 design weighted <code>/api/*</code> across server and lundra. Review 1 (P0-2) returned it: a lost answer retried on lundra starts a second execution. The first release therefore has one origin. A later pool may serve only reads declared interchangeable, chosen by service and repository identity, protocol compatibility and the owner of the session, following ADR 0202's rule to route to an identity, never an address.</p>`) },
     { h: L('Operating it'), b: L(`<ul><li>Declare, per operation, whether it is interchangeable; default to "not".</li><li>Keep stateful continuations (an MCP session, an execution's events) on their owning runtime.</li><li>Give every failure a defined answer: new read, unsent request, executed mutation, broken stream, all upstreams down.</li></ul>`) },
     { h: L('Pitfalls'), b: L(`<ul><li>Balancing by <code>/ready</code> alone.</li><li>Automatic retry of a POST after a timeout (RFC 9110 §9.2.2 forbids it for non-idempotent methods unless the client knows better).</li><li>Sticky sessions as a substitute for knowing who owns the state.</li></ul>`) },
     { h: L('Evidence'), b: L(`<p>I5174 owes the tests: no second execution after a lost answer, no substitute runtime, only declared reads spread. Until then the balancer is a planned role, not a feature.</p>`) }
@@ -213,7 +213,7 @@ TERMS['router'] = {
 TERMS['split-dns'] = {
   group: 'edge', icon: 'book', tags: ['dns', 'routing', 'privacy'],
   t: L('Split-horizon DNS'), s: L('One public name, a private map'),
-  perex: L('The same question gets different answers depending on who asks. The internet resolves one record that points at the edge; inside the tailnet, MagicDNS and proton\'s dnsmasq resolve the fleet.'),
+  perex: L('The same question gets different answers depending on who asks. The internet resolves one record that points at the edge; inside the tailnet, MagicDNS and server\'s dnsmasq resolve the fleet.'),
   key: [
     L('A DNS lookup is a round trip: client to resolver, resolver to authority, and the answers back.'),
     L('Public DNS holds one record for the edge and nothing internal.'),
@@ -223,10 +223,10 @@ TERMS['split-dns'] = {
   secs: [
     { h: L('What it is'), b: L(`<p>Split-horizon DNS, or split DNS, serves different data for the same names inside and outside a network (RFC 9499 lists both terms). It keeps internal names and addresses out of public view while letting internal clients use the same names. The cost is two views of the truth, which must not leak into each other.</p>`) },
     { h: L('How it works'), b: L(`<p>A lookup is a round trip in two legs. The client sends a recursive query to its resolver and waits. The resolver, if it has no cached answer, asks the authoritative servers iteratively, gets the record with its TTL, caches it and returns it. Nothing in this is one-way: every query has an answer, and the TTL in that answer decides how long the next query is avoided.</p>`) },
-    { h: L('In this design'), b: L(`<p>Outside, a client resolves the edge's public name through its own resolver; the authoritative zone holds one record that points at the platform hostname. Inside, a laptop on the tailnet asks MagicDNS at <code>100.100.100.100</code>, which answers tailnet machine names and forwards the home domain to dnsmasq on ${a('mothership', 'proton')}. The two views never share a record.</p>`) },
+    { h: L('In this design'), b: L(`<p>Outside, a client resolves the edge's public name through its own resolver; the authoritative zone holds one record that points at the platform hostname. Inside, a laptop on the tailnet asks MagicDNS at <code>100.64.0.26</code>, which answers tailnet machine names and forwards the home domain to dnsmasq on ${a('mothership', 'server')}. The two views never share a record.</p>`) },
     { h: L('Operating it'), b: L(`<ul><li>Keep the public zone to the edge's record; review every addition as a publication.</li><li>Configure the home domain as a restricted nameserver on the tailnet, so only tailnet clients ask dnsmasq.</li><li>Choose TTLs knowingly: the public record's TTL bounds how quickly a change of edge reaches clients (see ${a('dns-failover', 'DNS failover')}).</li></ul>`) },
     { h: L('Pitfalls'), b: L(`<ul><li>An internal name or <code>100.x</code> address copied into the public zone.</li><li>Calling the edge a DNS server: it serves no DNS.</li><li>Drawing a lookup as one arrow; the answer and its TTL are half the protocol.</li></ul>`) },
-    { h: L('Evidence'), b: L(`<p>dnsmasq on proton and the tailnet's MagicDNS exist today (ADR 0257 Context). The public side is the platform's hostname. Running DNS from the edge is not planned in the milestone and would need its own issue and tests.</p>`) }
+    { h: L('Evidence'), b: L(`<p>dnsmasq on server and the tailnet's MagicDNS exist today (ADR 0257 Context). The public side is the platform's hostname. Running DNS from the edge is not planned in the milestone and would need its own issue and tests.</p>`) }
   ],
   fig: 'dnsRoundTrip',
   wire: [{ k: 'none', v: L('Not wired: dnsmasq and MagicDNS run outside Majordomus.') }],
@@ -374,9 +374,9 @@ TERMS['acl'] = {
     L('A captured edge reaches at most what its effective grants allow.')
   ],
   secs: [
-    { h: L('What it is'), b: L(`<p>Access control in a tailnet is a policy file of grants: which sources may reach which destinations and ports. Sources and destinations can be users, groups, tags or addresses. The policy starts from nothing: a node with no matching grant reaches nothing. The edge's intended grant is a single line: <code>tag:edge</code> may reach proton's proxied port.</p>`) },
-    { h: L('How it works'), b: L(`<p>Grants are additive. If another rule says "every member may reach proton on all ports", then <code>tag:edge</code> also has it, whatever its own narrow rule says. The node's real permission is the union of every rule that matches it. That is why a declaration review is not enough: the effective policy must be computed, and the edge must try forbidden destinations and be refused.</p>`) },
-    { h: L('In this design'), b: L(`<p>The grant bounds the blast radius of a captured edge. With the intended grant, an attacker who owns the edge process reaches proton's proxied port and nothing else: not SSH, not the vault, not the rest of the LAN. Through that port the origin still applies the ${a('authz-context', 'authorization context')}, so the edge's service identity alone executes nothing a user could not.</p>`) },
+    { h: L('What it is'), b: L(`<p>Access control in a tailnet is a policy file of grants: which sources may reach which destinations and ports. Sources and destinations can be users, groups, tags or addresses. The policy starts from nothing: a node with no matching grant reaches nothing. The edge's intended grant is a single line: <code>tag:edge</code> may reach server's proxied port.</p>`) },
+    { h: L('How it works'), b: L(`<p>Grants are additive. If another rule says "every member may reach server on all ports", then <code>tag:edge</code> also has it, whatever its own narrow rule says. The node's real permission is the union of every rule that matches it. That is why a declaration review is not enough: the effective policy must be computed, and the edge must try forbidden destinations and be refused.</p>`) },
+    { h: L('In this design'), b: L(`<p>The grant bounds the blast radius of a captured edge. With the intended grant, an attacker who owns the edge process reaches server's proxied port and nothing else: not SSH, not the vault, not the rest of the LAN. Through that port the origin still applies the ${a('authz-context', 'authorization context')}, so the edge's service identity alone executes nothing a user could not.</p>`) },
     { h: L('Operating it'), b: L(`<ul><li>Keep tag ownership narrow, so nobody can tag an arbitrary machine as the edge.</li><li>Run the negative probes after every policy change, not only at bring-up.</li><li>Treat a relayed path as normal; DERP sees metadata, so the grant, not the relay, bounds reach.</li></ul>`) },
     { h: L('Pitfalls'), b: L(`<ul><li>Reading one narrow rule as the node's whole permission.</li><li>Checking the declaration and never probing from the edge.</li><li>A default "allow all" rule left from the tailnet's first days.</li></ul>`) },
     { h: L('Evidence'), b: L(`<p>I5175: negative probes from the edge to services outside its grant fail against the effective policy, and <code>docs/EDGE.md</code> states the blast radius of a captured edge.</p>`) }
@@ -400,7 +400,7 @@ TERMS['exposure'] = {
   secs: [
     { h: L('What it is'), b: L(`<p>The hosted Majordomus server on Gigalixir served its whole surface on the public hostname. The surface had no accounts or tokens, and judged callers by address and by a per-capability deny-list. Anonymous internet callers read <code>/mcp</code>, <code>/api/v1/*</code>, <code>/ui</code> and <code>/cockpit</code>, and the platform's support scaled the application to zero replicas.</p>`) },
     { h: L('How it works'), b: L(`<p>A deny-list fails open: anything not on it is allowed, including whatever is added next. An audit found five paths around it. The response had three parts: the hosted hub's key was revoked, the ${a('gate', 'fail-closed gate')} was opened as I5155, and a second issue, I5156, was opened for defence in depth.</p>`) },
-    { h: L('In this design'), b: L(`<p>ADR 0257 does not move the surfaces back behind a better list. It removes them from the public machine. The ${a('edge', 'edge')} holds nothing to read, authenticates before forwarding, and the origin decides every request again. The surfaces still exist, on proton, but are reachable only through that chain.</p>`) },
+    { h: L('In this design'), b: L(`<p>ADR 0257 does not move the surfaces back behind a better list. It removes them from the public machine. The ${a('edge', 'edge')} holds nothing to read, authenticates before forwarding, and the origin decides every request again. The surfaces still exist, on server, but are reachable only through that chain.</p>`) },
     { h: L('Operating it'), b: L(`<p>The hub stays at zero replicas, and no new seed or key is set, until the acceptance set of review 1 §11 holds with evidence from the ${a('gate-lifecycle', 'gate lifecycle')}. Every later change to the public surface is judged against this incident: could an anonymous caller read or run anything?</p>`) },
     { h: L('Pitfalls'), b: L(`<ul><li>Relocating the surfaces without changing who may reach them.</li><li>Replacing one deny-list with another.</li><li>Counting a closed issue as the fix.</li></ul>`) },
     { h: L('Evidence'), b: L(`<p>ADR 0257's context records the incident and the order. The acceptance matrix, run against a verified candidate (I5181), is the evidence that it cannot recur through the edge.</p>`) }
@@ -424,7 +424,7 @@ TERMS['unknown-outcome'] = {
   secs: [
     { h: L('What it is'), b: L(`<p>Distributed systems have three outcomes for a request, not two: it succeeded, it failed, or the sender cannot know. The third arises when a connection drops or times out after the request left. For a read it hardly matters. For a mutation, guessing wrong in either direction is costly: retrying may do the work twice, and reporting failure may hide work that happened.</p>`) },
     { h: L('How it works'), b: L(`<p>Majordomus executions accept an idempotency key. Sent again with the same input, the start is answered with the execution it already began. But the key is held only as long as that server retains the execution, so the guarantee is one server's retention (<code>docs/EXECUTIONS.md</code>). The MCP bridge applies the same rule: a <code>tools/call</code> that was sent and never answered is not sent again; the client receives <code>outcome unknown</code> with the request's id.</p>`) },
-    { h: L('In this design'), b: L(`<p>If proton starts a task and the edge loses the answer, retrying the POST on lundra starts a second task: each server keeps its contract and the composition breaks. So the ${a('edge', 'edge')} never retries an uncertain request, answers <code>unknown_outcome</code> or <code>503</code>, and sends stateful continuations to their owning runtime. That is why the first release has one origin and the ${a('balancer', 'balancer')} waits.</p>`) },
+    { h: L('In this design'), b: L(`<p>If server starts a task and the edge loses the answer, retrying the POST on lundra starts a second task: each server keeps its contract and the composition breaks. So the ${a('edge', 'edge')} never retries an uncertain request, answers <code>unknown_outcome</code> or <code>503</code>, and sends stateful continuations to their owning runtime. That is why the first release has one origin and the ${a('balancer', 'balancer')} waits.</p>`) },
     { h: L('Operating it'), b: L(`<p>A client that receives <code>unknown_outcome</code> looks the execution up by id on the owning runtime, through the executions capabilities, instead of starting it again. Retries are safe only when the method is idempotent or the request provably never reached the server, which HTTP itself states for automatic retries (RFC 9110 §9.2.2).</p>`) },
     { h: L('Pitfalls'), b: L(`<ul><li>Assuming two healthy servers compose into one idempotent service.</li><li>Answering every failure with a retry.</li><li>Hiding a truthful <code>503</code> to keep a "no 5xx" promise.</li></ul>`) },
     { h: L('Evidence'), b: L(`<p>I5174: a mutation that ran and whose answer was lost produces no second execution, and the client receives <code>unknown_outcome</code>. The bridge's rule is in <code>docs/MCP.md:53</code>.</p>`) }
@@ -480,7 +480,7 @@ TERMS['clustering'] = {
     { h: L('What it is'), b: L(`<p>Clustering puts several servers behind one name or one entry. In <strong>active/passive</strong>, one member serves and a standby waits with a copy of the state, taking over when the active one fails. In <strong>active/active</strong>, every member serves at the same time, so state must be shared, replicated or partitioned so that two members never disagree about the same object.</p>`) },
     { h: L('How it works'), b: L(`<p>Members watch each other through heartbeats. When the network splits, each side may believe the other is dead. If both then act as primary, the cluster has split brain and writes diverge. A majority quorum prevents it: only the side with more than half the members may act. Consensus protocols such as Raft build on this; a three-member cluster tolerates one failure, a five-member cluster two.</p>`) },
     { h: L('When to use and trade-offs'), b: L(`<p>Clustering pays when a service must survive a machine and its state can be placed deliberately. It costs consensus latency on writes, operational complexity, and at least three machines for a quorum; a two-member cluster cannot form a majority after a split without a third witness. Active/passive is simpler to reason about; active/active uses hardware better but demands interchangeable members.</p>`) },
-    { h: L('In this design'), b: L(`<p>proton and lundra are not interchangeable: each Majordomus server serves its own checkout, executions and sessions. Review 1 (P0-2) therefore sets the first release to <strong>one origin</strong>, with the ${a('balancer', 'balancer')} later and only for reads proven interchangeable. The Majordomus ${a('mesh-hub', 'mesh')} replicates sessions, claims and handovers between machines, but it is a coordination fabric, not a cluster serving one request stream.</p>`) },
+    { h: L('In this design'), b: L(`<p>server and lundra are not interchangeable: each Majordomus server serves its own checkout, executions and sessions. Review 1 (P0-2) therefore sets the first release to <strong>one origin</strong>, with the ${a('balancer', 'balancer')} later and only for reads proven interchangeable. The Majordomus ${a('mesh-hub', 'mesh')} replicates sessions, claims and handovers between machines, but it is a coordination fabric, not a cluster serving one request stream.</p>`) },
     { h: L('Operate it responsibly'), b: L(`<ul><li>Write down where every kind of state lives before adding a second member.</li><li>Use an odd number of voters, or a witness, so a split always has a majority side.</li><li>Fence a failed primary before promoting a standby.</li><li>Test failover regularly; an untested standby is a hope.</li></ul>`) },
     { h: L('Evidence'), b: L(`<p>The single-origin rule is review 1 P0-2 and I5174. Quorum sizes follow the Raft paper and the etcd documentation's fault-tolerance table. Replication of the mesh's records is documented in <code>docs/MESH.md</code>.</p>`) }
   ],
@@ -651,7 +651,7 @@ TERMS['overlay'] = {
     { h: L('What it is'), b: L(`<p>An overlay network is built on top of an existing network, the underlay, by wrapping each overlay packet in an underlay packet. Data-centre overlays such as VXLAN (RFC 7348) carry Ethernet frames inside UDP to stretch a layer-2 segment across routers. Mesh VPNs such as WireGuard-based tailnets carry IP packets inside encrypted UDP between machines anywhere on the internet.</p>`) },
     { h: L('How it works'), b: L(`<p>Each node has an overlay address and a table mapping peers to underlay endpoints. To send, it encrypts or wraps the packet and sends it to the peer's current endpoint. WireGuard adds a 20-byte IPv4 header, an 8-byte UDP header, a 16-byte message header and a 16-byte authentication tag, 60 bytes in all. A coordination service, in the tailnet's case Tailscale's, tells nodes about each other; NAT traversal and ${a('derp', 'relays')} find a path.</p>`) },
     { h: L('When to use and trade-offs'), b: L(`<p>Overlays give stable addressing and encryption across networks you do not control, which is exactly the home-lab problem. They cost header overhead and a smaller MTU, CPU for encryption, a dependency on the coordination plane, and harder debugging: a slow request may be the overlay, the relay or the underlay. Access control moves from network position to the overlay's own policy.</p>`) },
-    { h: L('In this design'), b: L(`<p>The ${a('tailnet', 'tailnet')} is the overlay joining the ${a('slug', 'slug')} to proton. The slug runs it in ${a('userspace', 'userspace')} because it has no TUN device, and reaches it through SOCKS5. Membership in the overlay grants nothing by itself: the ${a('acl', 'grant')} limits the edge to the origin port, and the origin authorizes each request.</p>`) },
+    { h: L('In this design'), b: L(`<p>The ${a('tailnet', 'tailnet')} is the overlay joining the ${a('slug', 'slug')} to server. The slug runs it in ${a('userspace', 'userspace')} because it has no TUN device, and reaches it through SOCKS5. Membership in the overlay grants nothing by itself: the ${a('acl', 'grant')} limits the edge to the origin port, and the origin authorizes each request.</p>`) },
     { h: L('Operate it responsibly'), b: L(`<ul><li>Lower the MTU, or clamp TCP MSS, to the overlay's size, or large packets disappear.</li><li>Keep the overlay's access policy as narrow as a firewall's, and review it as one.</li><li>Monitor whether paths are direct or relayed; a relay is normal but slower.</li><li>Have a way in that does not depend on the coordination plane, for the day it is down.</li></ul>`) },
     { h: L('Evidence'), b: L(`<p>RFC 7348 (VXLAN) and RFC 7364 (overlay problem statement); the WireGuard whitepaper for its message format; Tailscale's source for the 1280-byte MTU (<code>net/tstun/mtu.go</code>). ADR 0257 Decision 1 names the tailnet as the backbone.</p>`) }
   ],
@@ -715,32 +715,32 @@ TERMS['draining'] = {
 /* ---------------------------------------------------------------- figures */
 
 FLOWS.inversionRoundTrip = {
-  alt: L('A client sends HTTPS to the platform router, which ends TLS and passes plain HTTP to the edge. The edge refuses a request without a valid credential with 401 and forwards nothing. An authenticated request goes through the local SOCKS5 port into the tailnet and over WireGuard to proton, which decides it again. Each answer returns up the same path.'),
+  alt: L('A client sends HTTPS to the platform router, which ends TLS and passes plain HTTP to the edge. The edge refuses a request without a valid credential with 401 and forwards nothing. An authenticated request goes through the local SOCKS5 port into the tailnet and over WireGuard to server, which decides it again. Each answer returns up the same path.'),
   nodes: [
     { id: 'client', kind: 'actor', icon: 'user', t: L('Client'), s: L('person or agent'), go: 'authz-context' },
     { id: 'router', kind: 'infra', icon: 'cloud', t: L('Platform router'), s: L('public TLS ends here'), go: 'slug' },
     { id: 'edge', kind: 'edge', icon: 'gate', t: L('Edge'), s: L('authenticate, then forward'), go: 'edge' },
     { id: 'refuse', kind: 'hazard', icon: 'alert', t: L('Refused'), s: L('401, nothing forwarded'), go: 'gate' },
     { id: 'tailnet', kind: 'infra', icon: 'mesh', t: L('Tailnet'), s: L('direct or relayed'), go: 'tailnet' },
-    { id: 'proton', kind: 'home', icon: 'ship', t: L('proton'), s: L('origin decides again'), go: 'origin' }
+    { id: 'server', kind: 'home', icon: 'ship', t: L('server'), s: L('origin decides again'), go: 'origin' }
   ],
   edges: [
     { s: 'client', t: 'router', kind: 'duplex', l: L('HTTPS') },
     { s: 'router', t: 'edge', kind: 'duplex', l: L('HTTP to slug') },
     { s: 'edge', t: 'refuse', kind: 'deny', l: L('no credential') },
     { s: 'edge', t: 'tailnet', kind: 'duplex', l: L('via SOCKS5') },
-    { s: 'tailnet', t: 'proton', kind: 'duplex', l: L('WireGuard') }
+    { s: 'tailnet', t: 'server', kind: 'duplex', l: L('WireGuard') }
   ] };
 
 FLOWS.dnsRoundTrip = {
-  alt: L('Outside: a client sends a query to its recursive resolver, which asks the public authoritative zone, receives the one record for the edge with its TTL, caches it and returns the answer to the client. Inside: a laptop on the tailnet asks MagicDNS, which answers tailnet names itself and forwards the home domain to dnsmasq on proton; each answer returns the same way. The two views share no record.'),
+  alt: L('Outside: a client sends a query to its recursive resolver, which asks the public authoritative zone, receives the one record for the edge with its TTL, caches it and returns the answer to the client. Inside: a laptop on the tailnet asks MagicDNS, which answers tailnet names itself and forwards the home domain to dnsmasq on server; each answer returns the same way. The two views share no record.'),
   nodes: [
     { id: 'client', kind: 'actor', icon: 'user', t: L('Client'), s: L('on the internet') },
     { id: 'laptop', kind: 'actor', icon: 'user', t: L('Laptop'), s: L('owner device on tailnet'), go: 'tailnet' },
     { id: 'resolver', kind: 'infra', icon: 'radar', t: L('Recursive resolver'), s: L('caches for the TTL'), go: 'dns-failover' },
-    { id: 'magic', kind: 'infra', icon: 'radar', t: L('MagicDNS'), s: L('100.100.100.100'), go: 'magicdns' },
+    { id: 'magic', kind: 'infra', icon: 'radar', t: L('MagicDNS'), s: L('100.64.0.26'), go: 'magicdns' },
     { id: 'zone', kind: 'infra', icon: 'book', t: L('Public zone'), s: L('one record for edge'), go: 'split-dns' },
-    { id: 'dnsmasq', kind: 'home', icon: 'ship', t: L('dnsmasq'), s: L('on proton, home domain'), go: 'mothership' }
+    { id: 'dnsmasq', kind: 'home', icon: 'ship', t: L('dnsmasq'), s: L('on server, home domain'), go: 'mothership' }
   ],
   edges: [
     { s: 'client', t: 'resolver', kind: 'duplex', l: L('query and answer') },
@@ -787,19 +787,19 @@ FLOWS.gateLifecycle = {
   ] };
 
 FLOWS.slugAnatomy = {
-  alt: L('A client speaks HTTPS to the platform router, where public TLS ends. The router passes plain HTTP to serve --edge on the slug\'s one port. The edge reaches userspace tailscaled through SOCKS5, and tailscaled carries the request over WireGuard to proton. Each answer returns the same way.'),
+  alt: L('A client speaks HTTPS to the platform router, where public TLS ends. The router passes plain HTTP to serve --edge on the slug\'s one port. The edge reaches userspace tailscaled through SOCKS5, and tailscaled carries the request over WireGuard to server. Each answer returns the same way.'),
   nodes: [
     { id: 'client', kind: 'actor', icon: 'user', t: L('Client'), s: L('on the internet') },
     { id: 'router', kind: 'infra', icon: 'cloud', t: L('Platform router'), s: L('public TLS ends here'), go: 'slug' },
     { id: 'app', kind: 'edge', icon: 'cpu', t: L('serve --edge'), s: L('the one HTTP port'), go: 'axum' },
     { id: 'ts', kind: 'edge', icon: 'chip', t: L('tailscaled'), s: L('userspace, SOCKS5'), go: 'userspace' },
-    { id: 'proton', kind: 'home', icon: 'ship', t: L('proton'), s: L('the origin'), go: 'origin' }
+    { id: 'server', kind: 'home', icon: 'ship', t: L('server'), s: L('the origin'), go: 'origin' }
   ],
   edges: [
     { s: 'client', t: 'router', kind: 'duplex', l: L('HTTPS') },
     { s: 'router', t: 'app', kind: 'duplex', l: L('plain HTTP') },
     { s: 'app', t: 'ts', kind: 'duplex', l: L('SOCKS5') },
-    { s: 'ts', t: 'proton', kind: 'duplex', l: L('WireGuard') }
+    { s: 'ts', t: 'server', kind: 'duplex', l: L('WireGuard') }
   ] };
 
 FLOWS.edgeDecision = {
@@ -865,28 +865,28 @@ FLOWS.edgeProcess = {
   ] };
 
 FLOWS.balancerReads = {
-  alt: L('A client calls the edge. Today every request goes to proton, which owns the session and the execution. Later, only reads declared interchangeable may also go to lundra. A retry of a mutation on another machine is refused outright.'),
+  alt: L('A client calls the edge. Today every request goes to server, which owns the session and the execution. Later, only reads declared interchangeable may also go to lundra. A retry of a mutation on another machine is refused outright.'),
   nodes: [
     { id: 'client', kind: 'actor', icon: 'user', t: L('Client'), s: L('read or mutation') },
     { id: 'edge', kind: 'edge', icon: 'hub', t: L('Edge'), s: L('one origin today'), go: 'edge' },
-    { id: 'proton', kind: 'home', icon: 'ship', t: L('proton'), s: L('owns the execution'), go: 'origin' },
+    { id: 'server', kind: 'home', icon: 'ship', t: L('server'), s: L('owns the execution'), go: 'origin' },
     { id: 'lundra', kind: 'home', icon: 'server', t: L('lundra'), s: L('declared reads, later'), go: 'lundra' },
     { id: 'retry', kind: 'hazard', icon: 'alert', t: L('Retry elsewhere'), s: L('refused for mutations'), go: 'unknown-outcome' }
   ],
   edges: [
     { s: 'client', t: 'edge', kind: 'duplex', l: L('request') },
-    { s: 'edge', t: 'proton', kind: 'duplex', l: L('every request') },
+    { s: 'edge', t: 'server', kind: 'duplex', l: L('every request') },
     { s: 'edge', t: 'lundra', kind: 'duplex', l: L('later: reads') },
     { s: 'edge', t: 'retry', kind: 'deny', l: L('never') }
   ] };
 
 FLOWS.routerTable = {
-  alt: L('A client request reaches the route table, which is derived from the exposure policy and matches exactly. /mcp goes to MCP on proton; /cockpit and /api go to the server on proton; each answer returns the same way. A path no route names is refused and nothing is forwarded.'),
+  alt: L('A client request reaches the route table, which is derived from the exposure policy and matches exactly. /mcp goes to MCP on server; /cockpit and /api go to the server on server; each answer returns the same way. A path no route names is refused and nothing is forwarded.'),
   nodes: [
     { id: 'client', kind: 'actor', icon: 'user', t: L('Client'), s: L('host and path') },
     { id: 'table', kind: 'edge', icon: 'route', t: L('Route table'), s: L('derived, exact match'), go: 'router' },
-    { id: 'mcp', kind: 'home', icon: 'api', t: L('/mcp'), s: L('MCP on proton'), go: 'mcp' },
-    { id: 'cockpit', kind: 'home', icon: 'ship', t: L('/cockpit, /api'), s: L('server on proton'), go: 'origin' },
+    { id: 'mcp', kind: 'home', icon: 'api', t: L('/mcp'), s: L('MCP on server'), go: 'mcp' },
+    { id: 'cockpit', kind: 'home', icon: 'ship', t: L('/cockpit, /api'), s: L('server on server'), go: 'origin' },
     { id: 'refuse', kind: 'hazard', icon: 'alert', t: L('Refused'), s: L('no route, no forward'), go: 'exposure-policy' }
   ],
   edges: [
@@ -997,16 +997,16 @@ FLOWS.exposureIncident = {
   ] };
 
 FLOWS.lostAnswer = {
-  alt: L('A client sends a mutation to the edge, which forwards it to proton. proton runs it, but the answer is lost on the way back. The edge does not retry on lundra, which would run it a second time; it answers the client with unknown_outcome, and the client looks the result up on proton.'),
+  alt: L('A client sends a mutation to the edge, which forwards it to server. server runs it, but the answer is lost on the way back. The edge does not retry on lundra, which would run it a second time; it answers the client with unknown_outcome, and the client looks the result up on server.'),
   nodes: [
     { id: 'client', kind: 'actor', icon: 'user', t: L('Client'), s: L('sent a mutation') },
     { id: 'edge', kind: 'edge', icon: 'gate', t: L('Edge'), s: L('answer lost in transit'), go: 'edge' },
-    { id: 'proton', kind: 'home', icon: 'ship', t: L('proton'), s: L('ran the mutation'), go: 'origin' },
+    { id: 'server', kind: 'home', icon: 'ship', t: L('server'), s: L('ran the mutation'), go: 'origin' },
     { id: 'lundra', kind: 'hazard', icon: 'server', t: L('lundra'), s: L('would run it twice'), go: 'lundra' }
   ],
   edges: [
     { s: 'client', t: 'edge', kind: 'duplex', l: L('unknown_outcome') },
-    { s: 'edge', t: 'proton', kind: 'duplex', l: L('POST, no reply') },
+    { s: 'edge', t: 'server', kind: 'duplex', l: L('POST, no reply') },
     { s: 'edge', t: 'lundra', kind: 'deny', l: L('no retry') }
   ] };
 
@@ -1139,20 +1139,20 @@ FLOWS.meshSidecar = {
   ] };
 
 FLOWS.overlayStack = {
-  alt: L('The edge application dials proton\'s tailnet address. tailscaled encrypts the inner packet and wraps it in an outer UDP packet, about 60 bytes larger, which crosses the internet underlay directly to proton when a path exists, or through a DERP relay when it does not. proton decrypts and delivers it; the answer returns the same way.'),
+  alt: L('The edge application dials server\'s tailnet address. tailscaled encrypts the inner packet and wraps it in an outer UDP packet, about 60 bytes larger, which crosses the internet underlay directly to server when a path exists, or through a DERP relay when it does not. server decrypts and delivers it; the answer returns the same way.'),
   nodes: [
     { id: 'app', kind: 'actor', icon: 'user', t: L('Edge app'), s: L('dials a tailnet address'), go: 'edge' },
     { id: 'ts', kind: 'edge', icon: 'chip', t: L('tailscaled'), s: L('encrypts, adds 60 bytes'), go: 'wireguard' },
     { id: 'under', kind: 'infra', icon: 'cloud', t: L('Internet underlay'), s: L('UDP between endpoints'), go: 'nat' },
     { id: 'derp', kind: 'relay', icon: 'relay', t: L('DERP relay'), s: L('if no direct path'), go: 'derp' },
-    { id: 'proton', kind: 'home', icon: 'ship', t: L('proton'), s: L('decrypts and delivers'), go: 'origin' }
+    { id: 'server', kind: 'home', icon: 'ship', t: L('server'), s: L('decrypts and delivers'), go: 'origin' }
   ],
   edges: [
     { s: 'app', t: 'ts', kind: 'duplex', l: L('inner packet') },
     { s: 'ts', t: 'under', kind: 'duplex', l: L('outer UDP') },
     { s: 'ts', t: 'derp', kind: 'fallback', l: L('relayed') },
-    { s: 'under', t: 'proton', kind: 'duplex', l: L('direct path') },
-    { s: 'derp', t: 'proton', kind: 'fallback' }
+    { s: 'under', t: 'server', kind: 'duplex', l: L('direct path') },
+    { s: 'derp', t: 'server', kind: 'fallback' }
   ] };
 
 FLOWS.p2cChoice = {
@@ -1201,9 +1201,9 @@ CHAPTERS.push(
     rel: ['edge', 'origin', 'reverse-proxy', 'hats', 'split-dns', 'slug'],
     blocks: [
       { h: L('Who holds what') },
-      { p: L(`<p>Before the inversion, the ${a('slug', 'slug')} was the application: it held every surface and answered every request. ${a('mothership', 'proton')} had the compute, the disk and the fleet, but no public address. ADR 0257 swaps their roles. The slug becomes the ${a('edge', 'edge')}, a machine that holds no capability of its own, and proton becomes the ${a('origin', 'origin')}, the only place where work is done.</p><p>The two are joined by a ${a('wireguard', 'WireGuard')} path inside the ${a('tailnet', 'tailnet')}. Both ends dial out to the coordination and relay plane, so neither the platform nor the home ${a('nat', 'NAT')} is asked to accept an inbound connection.</p>`) },
+      { p: L(`<p>Before the inversion, the ${a('slug', 'slug')} was the application: it held every surface and answered every request. ${a('mothership', 'server')} had the compute, the disk and the fleet, but no public address. ADR 0257 swaps their roles. The slug becomes the ${a('edge', 'edge')}, a machine that holds no capability of its own, and server becomes the ${a('origin', 'origin')}, the only place where work is done.</p><p>The two are joined by a ${a('wireguard', 'WireGuard')} path inside the ${a('tailnet', 'tailnet')}. Both ends dial out to the coordination and relay plane, so neither the platform nor the home ${a('nat', 'NAT')} is asked to accept an inbound connection.</p>`) },
       { h: L('One request, there and back') },
-      { p: L(`<p>A client opens HTTPS to the platform router, which ends TLS and passes plain HTTP to the edge. The edge checks the credential at the ${a('gate', 'gate')}; without one the answer is <code>401</code> and nothing goes further. With one, the edge strips what the client may not assert, matches the path against routes derived from the ${a('exposure-policy', 'exposure policy')}, and sends the request through the local ${a('socks5', 'SOCKS5')} port of ${a('userspace', 'userspace tailscaled')}, over the tailnet, to proton.</p><p>proton does not trust the edge's verdict. It receives a verified ${a('authz-context', 'authorization context')} and decides the request again, so an entry that bypassed the edge would meet the same rule. The answer then travels back up the same chain.</p>`) },
+      { p: L(`<p>A client opens HTTPS to the platform router, which ends TLS and passes plain HTTP to the edge. The edge checks the credential at the ${a('gate', 'gate')}; without one the answer is <code>401</code> and nothing goes further. With one, the edge strips what the client may not assert, matches the path against routes derived from the ${a('exposure-policy', 'exposure policy')}, and sends the request through the local ${a('socks5', 'SOCKS5')} port of ${a('userspace', 'userspace tailscaled')}, over the tailnet, to server.</p><p>server does not trust the edge's verdict. It receives a verified ${a('authz-context', 'authorization context')} and decides the request again, so an entry that bypassed the edge would meet the same rule. The answer then travels back up the same chain.</p>`) },
       { flow: 'inversionRoundTrip', cap: L('The whole request and response path: every link is a round trip, and the only refusal on the way in is the edge\'s 401; the origin decides again.') },
       { h: L('What ships, and what was considered and deferred') },
       { p: L(`<p>The owner asked for "something between a balancer, proxy, router, DNS and NAT". ADR 0257 Decision 3 ships two of them: the first release is an authenticated HTTP ingress to one origin, and its proxy and router are the ${a('reverse-proxy', 'reverse proxy')} itself. The other three are listed under "Considered, deferred", each a separate contract with its own proof. The cards say which is which.</p>`) },
@@ -1212,13 +1212,13 @@ CHAPTERS.push(
         { t: L('Router: the route table'), d: L('Host and path pick the service on the origin; the table is also the allow-list. First release.'), go: 'router' },
         { t: L('Balancer: considered, deferred'), d: L('Not in the first release. Only reads proven interchangeable could ever be spread; mutations stay on their owning runtime (I5174).'), go: 'balancer' },
         { t: L('DNS: considered, deferred'), d: L('Today one public record points at the edge and the tailnet and dnsmasq resolve names inside. An authoritative DNS service would be its own contract.'), go: 'split-dns' },
-        { t: L('NAT: considered, deferred'), d: L('proton masquerades its subnet privately; a public gateway to chosen inside services would be its own contract.'), go: 'masquerade' }
+        { t: L('NAT: considered, deferred'), d: L('server masquerades its subnet privately; a public gateway to chosen inside services would be its own contract.'), go: 'masquerade' }
       ] },
       { model: 'hats' },
       { callout: L('<strong>Staged on purpose.</strong> DNS and NAT are separate contracts with their own semantics, grants and evidence (review 1, §9). The first release is named for what it is: an authenticated HTTP ingress over an overlay, to one origin.') },
       { h: L('The DNS role, drawn as a round trip') },
-      { p: L(`<p>A DNS lookup is not one arrow. The client asks its recursive resolver and waits; the resolver asks the authoritative servers, receives the record and its TTL, caches it and answers. Every query has a reply, and the TTL in the reply decides when the next query is needed.</p><p>In this design the two views of the name space never meet. Outside, the public zone holds one record that leads to the edge. Inside, a laptop on the tailnet asks ${a('magicdns', 'MagicDNS')}, which answers tailnet machine names itself and forwards the home domain to dnsmasq on proton. See ${a('split-dns', 'split-horizon DNS')}.</p>`) },
-      { flow: 'dnsRoundTrip', cap: L('Two lookups, each a round trip: the public one ends at a single record for the edge, the private one at dnsmasq on proton. No record crosses between them.') }
+      { p: L(`<p>A DNS lookup is not one arrow. The client asks its recursive resolver and waits; the resolver asks the authoritative servers, receives the record and its TTL, caches it and answers. Every query has a reply, and the TTL in the reply decides when the next query is needed.</p><p>In this design the two views of the name space never meet. Outside, the public zone holds one record that leads to the edge. Inside, a laptop on the tailnet asks ${a('magicdns', 'MagicDNS')}, which answers tailnet machine names itself and forwards the home domain to dnsmasq on server. See ${a('split-dns', 'split-horizon DNS')}.</p>`) },
+      { flow: 'dnsRoundTrip', cap: L('Two lookups, each a round trip: the public one ends at a single record for the edge, the private one at dnsmasq on server. No record crosses between them.') }
     ] },
 
   { slug: 'threat', ord: 6, part: 'edge', e: L('Security'), t: L('Threat model'),
@@ -1233,7 +1233,7 @@ CHAPTERS.push(
     rel: ['gate', 'acl', 'authkey', 'authz-context', 'edge', 'exposure'],
     blocks: [
       { h: L('What is protected') },
-      { p: L(`<p>The assets are the origin's control surfaces, <code>/mcp</code>, <code>/api</code>, <code>/ui</code> and <code>/cockpit</code>, which can read and change repositories and start work on the owner's machines; the rest of the home network behind proton; and the credentials that open both. ${a('exposure', 'The exposure of 2026-12-12')} showed what happens when the first are reachable without authentication.</p>`) },
+      { p: L(`<p>The assets are the origin's control surfaces, <code>/mcp</code>, <code>/api</code>, <code>/ui</code> and <code>/cockpit</code>, which can read and change repositories and start work on the owner's machines; the rest of the home network behind server; and the credentials that open both. ${a('exposure', 'The exposure of 2026-12-12')} showed what happens when the first are reachable without authentication.</p>`) },
       { h: L('The adversaries') },
       { p: L(`<p>The v2 model had two: the open internet and an observer on the path. Review 1 (P0-4) added four that hold some legitimate access, because a design that only stops strangers fails the day one credential leaks.</p>`) },
       { table: { head: [L('Adversary'), L('What it has'), L('What stops it')], rows: [
@@ -1253,8 +1253,8 @@ CHAPTERS.push(
         { t: L('Signed mesh is authentication'), d: L('A signature contract, signer permissions and replay protection; liveness may be public, diagnostics may not.'), go: 'gate' }
       ] },
       { h: L('The blast radius of a captured edge') },
-      { p: L(`<p>Assume an attacker controls the edge process and its node key. With the intended ${a('acl', 'grant')}, the effective policy lets that node reach proton's proxied port and nothing else: not SSH, not the vault, not the LAN. Through that port the origin applies the ${a('authz-context', 'authorization context')}, and the edge's own service identity carries no user's authority, so it cannot act as a local caller.</p><p>What remains is real: the platform router ends TLS before the slug, so a captured edge sees the credentials of callers passing through it and can act as them, within their rights, until those credentials expire or are revoked. Short lifetimes, audience-bound tokens and fast revocation bound this. I5175 owes the authoritative statement of this limit in <code>docs/EDGE.md</code>.</p>`) },
-      { callout: L(`<strong>Every entry, one rule.</strong> A second public entry, such as Tailscale Funnel on proton, is not a fallback: it bypasses the edge. It stays off unless it meets the same authorization at the origin (review 1, P0-4; <a href="#ch-resilience">chapter 9</a> applies the same rule to onion services and every other ingress).`) }
+      { p: L(`<p>Assume an attacker controls the edge process and its node key. With the intended ${a('acl', 'grant')}, the effective policy lets that node reach server's proxied port and nothing else: not SSH, not the vault, not the LAN. Through that port the origin applies the ${a('authz-context', 'authorization context')}, and the edge's own service identity carries no user's authority, so it cannot act as a local caller.</p><p>What remains is real: the platform router ends TLS before the slug, so a captured edge sees the credentials of callers passing through it and can act as them, within their rights, until those credentials expire or are revoked. Short lifetimes, audience-bound tokens and fast revocation bound this. I5175 owes the authoritative statement of this limit in <code>docs/EDGE.md</code>.</p>`) },
+      { callout: L(`<strong>Every entry, one rule.</strong> A second public entry, such as Tailscale Funnel on server, is not a fallback: it bypasses the edge. It stays off unless it meets the same authorization at the origin (review 1, P0-4; <a href="#ch-resilience">chapter 9</a> applies the same rule to onion services and every other ingress).`) }
     ] },
 
   { slug: 'resilience', ord: 9, part: 'resilience', e: L('Resilience'), t: L('Resilient ingress: onion services, clustering and DNS'),
@@ -1272,7 +1272,7 @@ CHAPTERS.push(
       { h: L('Three questions') },
       { p: L(`<p>Resilient ingress is three separate problems that are easy to blur. First: how does traffic reach a machine that has no public address? Second: when there are several machines, which one gets a given request, and what happens when it fails? Third: how quickly do clients learn that something changed? Each technique below answers one of these, and its limits come from the others.</p>`) },
       { h: L('Reaching a home machine at all') },
-      { p: L(`<p>A home server behind ${a('nat', 'NAT')} can be reached without a port forward only if it dials out first. This design uses an ${a('overlay', 'overlay')}: the tailnet joins the edge and proton, with ${a('derp', 'DERP')} as the fallback. An ${a('onion-service', 'onion service')} achieves the same through the Tor network, at a large cost in latency, and is a fit for a private administration path. Whatever the path, review 1 (P0-4) applies: each public entry must meet the same authorization at the origin.</p>`) },
+      { p: L(`<p>A home server behind ${a('nat', 'NAT')} can be reached without a port forward only if it dials out first. This design uses an ${a('overlay', 'overlay')}: the tailnet joins the edge and server, with ${a('derp', 'DERP')} as the fallback. An ${a('onion-service', 'onion service')} achieves the same through the Tor network, at a large cost in latency, and is a fit for a private administration path. Whatever the path, review 1 (P0-4) applies: each public entry must meet the same authorization at the origin.</p>`) },
       { h: L('Several origins') },
       { p: L(`<p>${a('clustering', 'Clustering')} keeps a service alive when a machine dies, but only if the state is placed so that another member can serve. ${a('latency-routing', 'Load- and latency-aware routing')} picks the best member for each request, and ${a('draining', 'draining')} takes one out without breaking its requests. All three assume interchangeable members. Majordomus servers are not, which is why the first release has one origin and why the ${a('service-mesh', 'Majordomus mesh')} coordinates machines rather than balancing them.</p>`) },
       { h: L('Telling clients where to go') },

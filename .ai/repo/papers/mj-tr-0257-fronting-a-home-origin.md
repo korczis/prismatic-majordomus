@@ -8,7 +8,7 @@ languages: [en, cs]
 artifact: https://claude.ai/artifact/QFMZamMjpRhMiCj6wsfooY
 artifact_v2: https://claude.ai/artifact/XovcF5DQEB9Wz2FahWzjTK
 related:
-  - adr:0257-the-gigalixir-edge-fronts-the-proton-origin
+  - adr:0257-the-gigalixir-edge-fronts-the-server-origin
   - intent:the-public-edge-fronts-the-home-origin
   - milestone:the-edge-is-declared-and-generated
   - doc:docs/EDGE.md
@@ -57,23 +57,23 @@ data, never the derived text: `npm run check` in `mj-tr-0257/` refuses a stale c
 *One box has the public name, the other has the power, and neither can be dialed from the internet.*
 
 - On 2026-12-12 the platform scaled the hosted application to zero because anonymous callers read its control surfaces.
-- proton, reinstalled the same week as the home mothership, has the compute and the fleet but no public address.
+- server, reinstalled the same week as the home mothership, has the compute and the fleet but no public address.
 - The thesis: invert the roles, so the public box holds nothing and only decides who may pass.
 
 ### Two machines, a lopsided pair
 
 The hosted slug on Gigalixir has what a public service needs: a stable hostname and TLS terminated by the platform's router. On 2026-12-12 the platform scaled it to zero replicas, because anonymous callers were reading its control surfaces, `/mcp`, `/api`, `/ui` and `/cockpit`; the only guard was a deny-list that an audit defeated five ways. That is the exposure.
 
-The same week proton, a Fujitsu RX1330 M3 in the owner's home, was reinstalled headless with Ubuntu 24.04 as the mothership. It has RAID10 storage, a secrets vault, monitoring, package mirrors and the fleet behind it, but it sits behind the home router's NAT and has no public address.
+The same week server, a Fujitsu RX1330 M3 in the owner's home, was reinstalled headless with Ubuntu 24.04 as the mothership. It has RAID10 storage, a secrets vault, monitoring, package mirrors and the fleet behind it, but it sits behind the home router's NAT and has no public address.
 
 - **The slug**: Public name and platform TLS. Burned for being an open surface. About 256 MB, no tunnel device, no raw ports.
 - **The mothership**: Compute, disk and the fleet. No public address; reachable only over the tailnet.
 
 ### Before and after
 
-*Figure (problem).* The same anonymous call has two outcomes: before, it read everything; after, it is refused at the edge and never reaches proton.
+*Figure (problem).* The same anonymous call has two outcomes: before, it read everything; after, it is refused at the edge and never reaches server.
 
-> Before: an anonymous caller reached the slug and read its control surfaces. After: the same anonymous caller is refused at the edge with 401, and only an authenticated request is forwarded to the surfaces, which now live on proton.
+> Before: an anonymous caller reached the slug and read its control surfaces. After: the same anonymous caller is refused at the edge with 401, and only an authenticated request is forwarded to the surfaces, which now live on server.
 
 ### The question
 
@@ -83,7 +83,7 @@ The owner asked what layer the two boxes can form between them, the layer a comm
 
 ### The obvious answers, and why they were set aside
 
-**Open a port at home.** A port forward on the home router would give proton an inbound path in one line of configuration. ADR 0204 rejected it for this lab: it puts a listener on the household's public address, and every scanner on the internet finds it within hours. Whatever stands behind such a port must then be perfect on its own.
+**Open a port at home.** A port forward on the home router would give server an inbound path in one line of configuration. ADR 0204 rejected it for this lab: it puts a listener on the household's public address, and every scanner on the internet finds it within hours. Whatever stands behind such a port must then be perfect on its own.
 
 **Rent a tunnel.** Commercial reverse tunnels solve the reachability problem well, and one already serves a research tool from rpi4. They do not solve the part that failed on 2026-12-12: who may call which capability, decided in one place. A tunnel forwards; it does not authorize.
 
@@ -97,7 +97,7 @@ The owner asked what layer the two boxes can form between them, the layer a comm
 4. What is measured and what is still a model (chapter 8), and the resilient-ingress patterns a later stage could add (chapter 9).
 5. A system that needs no origin at all (chapter 10), two independent reviews (chapters 11 and 12), and the limits (chapter 13).
 
-Sources: `ADR 0257 Context`, `I5155`, `memory: proton-mothership-server`.
+Sources: `ADR 0257 Context`, `I5155`, `memory: server-mothership-server`.
 
 ## 2. Why neither box is reachable
 
@@ -118,7 +118,7 @@ Sources: `ADR 0257 Context`, `I5155`, `memory: proton-mothership-server`.
 
 *Figure (traversal).* Candidates travel through the coordination plane, probes cross the two NATs, and the relay carries the tunnel when they do not.
 
-> The edge and proton each ask a STUN server for their public mapping, exchange the candidates through the coordination plane, then send probes to each other at the same moment. If the probes cross the two NATs a direct WireGuard path forms and carries traffic both ways; if not, both fall back to the DERP relay.
+> The edge and server each ask a STUN server for their public mapping, exchange the candidates through the coordination plane, then send probes to each other at the same moment. If the probes cross the two NATs a direct WireGuard path forms and carries traffic both ways; if not, both fall back to the DERP relay.
 
 ### Try it
 
@@ -150,124 +150,124 @@ Sources: `RFC 3022`, `RFC 4787`, `RFC 8489`, `RFC 8445`, `RFC 8656`, `data/measu
 
 ## 3. The tailnet mesh behind the NAT
 
-*What runs at home, how the pieces fit, and how a packet from the internet gets to proton: today only over the tailnet, later through the edge. Names and internal addresses are real; every number was measured or read from a declaration.*
+*What runs at home, how the pieces fit, and how a packet from the internet gets to server: today only over the tailnet, later through the edge. Names and internal addresses are real; every number was measured or read from a declaration.*
 
-- One home router translates the LAN 192.168.100.0/24 to one public address and accepts nothing inbound; measured on 2026-12-13, it maps per destination.
-- proton, the mothership, carries the services and is the only way to the NAS on its private 10.19.10.0/24 subnet.
+- One home router translates the LAN 192.168.0.0/24 to one public address and accepts nothing inbound; measured on 2026-12-13, it maps per destination.
+- server, the mothership, carries the services and is the only way to the NAS on its private 10.19.10.0/24 subnet.
 - A tailnet overlays all of it: every machine has a stable 100.x address, and the home nodes talk directly on the LAN.
-- From the LAN, proton answers in a median of 8 ms; lundra was offline during the run, and its relay could not reach it.
+- From the LAN, server answers in a median of 8 ms; lundra was offline during the run, and its relay could not reach it.
 - From the internet, nothing reaches the house today except through the tailnet; the edge of ADR 0257 is the proposed second way in.
 
 ### What runs at home
 
-The lab is a handful of machines in one house. At its centre is proton, a rack server reinstalled on 2026-12-12 as the always-on anchor. Around it are three small Linux machines that serve as Majordomus mesh hubs, lundra, jetson-tx2 and rpi4, the owner's Macs, and a Synology NAS that only proton can reach directly.
+The lab is a handful of machines in one house. At its centre is server, a rack server reinstalled on 2026-12-12 as the always-on anchor. Around it are three small Linux machines that serve as Majordomus mesh hubs, lundra, jetson-tx2 and rpi4, the owner's Macs, and a Synology NAS that only server can reach directly.
 
 The table lists each node as `tailscale status` showed it on the morning of 2026-12-13.
 
 | Name | Role | Tailnet IP | LAN IP | Path |
 | --- | --- | --- | --- | --- |
-| proton | Mothership; Vault, Beszel hub, caches; proposed origin | 100.111.146.102 | 192.168.100.117 (DHCP); gateway to 10.19.10.0/24 | direct |
-| lundra | Mesh hub (LAN and tailnet); derive offload; two CI runners | 100.65.22.118 | 192.168.100.10 | relay "fra" and offline during the run; direct minutes later |
-| jetson-tx2 | Mesh hub (LAN and tailnet); NFSv3 client | 100.92.246.32 | 192.168.100.30 | direct |
-| rpi4 | Mesh hub (tailnet); cloudflared tunnel host | 100.122.140.61 | 192.168.100.103 (DHCP) | direct |
-| MacBook Pro, first | Owner laptop; mesh hub; ran the measurements | 100.120.245.51 | 192.168.100.116 (DHCP) | this machine |
-| MacBook Pro, second | Owner laptop; mesh hub | 100.108.237.68 | 192.168.100.110 | direct |
-| imac-4 | Mac on the LAN | 100.122.86.48 | 192.168.100.50 | direct |
-| Synology NAS | Bulk storage over NFS, 8.2T | none | 10.19.10.24, behind proton's eno2 | via proton only |
-| Home router | NAT gateway for the LAN | none | 192.168.100.1 | not applicable |
+| server | Mothership; Vault, Beszel hub, caches; proposed origin | 100.64.0.12 | 192.168.0.117 (DHCP); gateway to 10.19.10.0/24 | direct |
+| lundra | Mesh hub (LAN and tailnet); derive offload; two CI runners | 100.64.0.20 | 192.168.0.10 | relay "fra" and offline during the run; direct minutes later |
+| jetson-tx2 | Mesh hub (LAN and tailnet); NFSv3 client | 100.64.0.21 | 192.168.0.30 | direct |
+| rpi4 | Mesh hub (tailnet); cloudflared tunnel host | 100.64.0.22 | 192.168.0.103 (DHCP) | direct |
+| MacBook Pro, first | Owner laptop; mesh hub; ran the measurements | 100.64.0.23 | 192.168.0.116 (DHCP) | this machine |
+| MacBook Pro, second | Owner laptop; mesh hub | 100.64.0.24 | 192.168.0.110 | direct |
+| imac-4 | Mac on the LAN | 100.64.0.25 | 192.168.0.50 | direct |
+| Synology NAS | Bulk storage over NFS, 8.2T | none | 10.19.10.24, behind server's eno2 | via server only |
+| Home router | NAT gateway for the LAN | none | 192.168.0.1 | not applicable |
 
 > **Security note.** Hostnames, LAN addresses and tailnet addresses of the lab are shown on purpose: they are reachable only from inside the house or the tailnet. No credential, key, token, seed or secret-store path appears anywhere in this paper, and the home router's public address is not reproduced.
 
 ### The shape of the network
 
-There are three networks, nested. The **LAN**, 192.168.100.0/24, is the house: the home router at 192.168.100.1 is its gateway and its NAT, and every machine but the NAS has an address here. The **NAS subnet**, 10.19.10.0/24, is a single cable from proton's second port, eno2, to the NAS. The **tailnet** is an overlay that spans the LAN and the internet, giving every machine an address in 100.64.0.0/10.
+There are three networks, nested. The **LAN**, 192.168.0.0/24, is the house: the home router at 192.168.0.1 is its gateway and its NAT, and every machine but the NAS has an address here. The **NAS subnet**, 10.19.10.0/24, is a single cable from server's second port, eno2, to the NAS. The **tailnet** is an overlay that spans the LAN and the internet, giving every machine an address in 100.64.0.0/10.
 
 The figure draws the first two. Requests come from the top, the machines that answer are below.
 
-*Figure (home-topology).* The home topology: one NAT in front of the LAN, proton as the only door to the NAS, and lundra briefly reachable only through a relay that could not deliver.
+*Figure (home-topology).* The home topology: one NAT in front of the LAN, server as the only door to the NAS, and lundra briefly reachable only through a relay that could not deliver.
 
-> The internet reaches the house only through the home router, which translates the LAN 192.168.100.0/24 to one public address. The Macs, proton, jetson-tx2, rpi4 and lundra sit on that LAN. The Synology NAS hangs off proton's second port on 10.19.10.0/24. During the measurement lundra's last known path was the Frankfurt DERP relay, which could not deliver to it.
+> The internet reaches the house only through the home router, which translates the LAN 192.168.0.0/24 to one public address. The Macs, server, jetson-tx2, rpi4 and lundra sit on that LAN. The Synology NAS hangs off server's second port on 10.19.10.0/24. During the measurement lundra's last known path was the Frankfurt DERP relay, which could not deliver to it.
 
 The home router is the reason nothing at home can be dialed. It translates every outbound flow and keeps a mapping; an inbound packet without a mapping is dropped. No port is forwarded, by decision: ADR 0204 rejected router port forwarding. Inside the LAN the router plays no part in the tailnet's paths, because peers find each other's LAN addresses and talk directly.
 
-### proton at the centre
+### server at the centre
 
-proton is a Fujitsu RX1330 M3 with its root on software RAID10 and LVM, running Ubuntu 24.04 without a monitor. It carries the lab's shared services, each on its own port, and all of them reachable only from the LAN or the tailnet. The figure shows which service sits behind which.
+server is a Fujitsu RX1330 M3 with its root on software RAID10 and LVM, running Ubuntu 24.04 without a monitor. It carries the lab's shared services, each on its own port, and all of them reachable only from the LAN or the tailnet. The figure shows which service sits behind which.
 
-*Figure (home-services).* The services on proton: Cockpit stands alone, Caddy is the only door to the Beszel hub, Vault and the package caches answer on their own ports, and the hub keeps its backups on the NAS.
+*Figure (home-services).* The services on server: Cockpit stands alone, Caddy is the only door to the Beszel hub, Vault and the package caches answer on their own ports, and the hub keeps its backups on the NAS.
 
-> A client on the tailnet or LAN reaches proton. proton runs Cockpit on 9090, Caddy as the TLS front for the Beszel hub, and Vault on 8200; the Beszel hub keeps its backups on the NAS. The same client can use the package caches on proton directly.
+> A client on the tailnet or LAN reaches server. server runs Cockpit on 9090, Caddy as the TLS front for the Beszel hub, and Vault on 8200; the Beszel hub keeps its backups on the NAS. The same client can use the package caches on server directly.
 
 - **Vault**: Secrets on port 8200, Raft storage; sealed after every reboot until an operator unseals it from off the box.
-- **Cockpit and Beszel**: Cockpit on 9090 for proton itself; the Beszel hub collects metrics and SMART data from every machine.
+- **Cockpit and Beszel**: Cockpit on 9090 for server itself; the Beszel hub collects metrics and SMART data from every machine.
 - **Package mirrors**: A Docker Hub pull-through mirror on 5443 and apt-cacher-ng on 3142.
-- **The NAS gateway**: proton-nat.service masquerades the LAN and the tailnet out of eno2, so the NAS answers them.
+- **The NAS gateway**: server-nat.service masquerades the LAN and the tailnet out of eno2, so the NAS answers them.
 
 ### The storage leg
 
-The NAS is the one machine in the house that is not on the LAN, and the path to it shows how the pieces cooperate. It ignores any packet whose source is not on its own subnet, so a straightforward route through proton is not enough.
+The NAS is the one machine in the house that is not on the LAN, and the path to it shows how the pieces cooperate. It ignores any packet whose source is not on its own subnet, so a straightforward route through server is not enough.
 
-1. dnsmasq on proton gives the NAS 10.19.10.24 on eno2.
-2. A LAN client looks up its route for 10.19.10.24: a NetworkManager route sends the subnet via 192.168.100.117, proton.
-3. proton forwards the packet toward eno2, and proton-nat.service rewrites its source to proton's own eno2 address.
-4. The NAS sees a local source and answers; proton's connection tracking returns the reply to the client.
-5. proton, lundra (NFSv4) and jetson (NFSv3) automount the export at /mnt/nas; every user is squashed to uid 1024, so nothing on it is private yet.
+1. dnsmasq on server gives the NAS 10.19.10.24 on eno2.
+2. A LAN client looks up its route for 10.19.10.24: a NetworkManager route sends the subnet via 192.168.0.117, server.
+3. server forwards the packet toward eno2, and server-nat.service rewrites its source to server's own eno2 address.
+4. The NAS sees a local source and answers; server's connection tracking returns the reply to the client.
+5. server, lundra (NFSv4) and jetson (NFSv3) automount the export at /mnt/nas; every user is squashed to uid 1024, so nothing on it is private yet.
 
 ### One overlay over all of it
 
-The tailnet ties the machines together whether they are at home or not. Each has a stable address from 100.64.0.0/10, the shared address space RFC 6598 set aside for carrier-grade NAT, and a name through MagicDNS: `ssh proton` reaches 100.111.146.102 from anywhere. Between home nodes the tunnels run directly on the LAN, which is why every home peer shows a 192.168.100.x:41641 endpoint.
+The tailnet ties the machines together whether they are at home or not. Each has a stable address from 100.64.0.0/10, the shared address space RFC 6598 set aside for carrier-grade NAT, and a name through MagicDNS: `ssh server` reaches 100.64.0.12 from anywhere. Between home nodes the tunnels run directly on the LAN, which is why every home peer shows a 192.168.0.x:41641 endpoint.
 
 Majordomus reads the same tailnet to find peers: its discovery reads `tailscale status --json` every 60 seconds and asks each online peer on ports 8791 and 8741. Multicast cannot cross the tailnet, and the macOS firewall drops it inbound, which is why the hubs on lundra, jetson and rpi4 exist.
 
-proton also advertises the NAS subnet and itself as an exit node to the tailnet. Neither is active: on 2026-12-13 proton's peer entry carried no primary routes and no exit-node option, because an advertised route waits for approval in the admin console. Until then the NAS is reachable from the LAN only.
+server also advertises the NAS subnet and itself as an exit node to the tailnet. Neither is active: on 2026-12-13 server's peer entry carried no primary routes and no exit-node option, because an advertised route waits for approval in the admin console. Until then the NAS is reachable from the LAN only.
 
-### From the road to proton
+### From the road to server
 
-Today the only way into the house from the internet is the tailnet. A laptop in a hotel reaches proton like this:
+Today the only way into the house from the internet is the tailnet. A laptop in a hotel reaches server like this:
 
 *Figure (home-road).* A packet from the road: the coordination server only introduces the peers; the data goes direct through the home router when hole punching succeeds, and through DERP when it does not.
 
-> A laptop away from home learns proton's endpoints and key from the coordination server. It first tries a direct WireGuard path through the home router; if no direct path forms, the same packets go through the DERP relay in Frankfurt. Either way proton answers over the path that worked.
+> A laptop away from home learns server's endpoints and key from the coordination server. It first tries a direct WireGuard path through the home router; if no direct path forms, the same packets go through the DERP relay in Frankfurt. Either way server answers over the path that worked.
 
-1. The laptop's tailscaled already holds a netmap from the coordination server: proton's key, its 100.x address and the endpoints proton reported, including the public mapping the home router gave it.
-2. ssh proton resolves through MagicDNS to 100.111.146.102, and the kernel routes it into the WireGuard interface.
+1. The laptop's tailscaled already holds a netmap from the coordination server: server's key, its 100.x address and the endpoints server reported, including the public mapping the home router gave it.
+2. ssh server resolves through MagicDNS to 100.64.0.12, and the kernel routes it into the WireGuard interface.
 3. Both sides send probes at once. If the hotel's NAT maps independently of destination, the home router's per-destination mapping is learned from the first packet that arrives, and a direct path forms on UDP 41641.
-4. If both NATs map per destination, or UDP is blocked, the packets go over HTTPS to proton's home DERP region, Frankfurt, which hands them down proton's own connection.
-5. proton decrypts, checks the sender's key against its allowed IPs, and answers along the same path.
+4. If both NATs map per destination, or UDP is blocked, the packets go over HTTPS to server's home DERP region, Frankfurt, which hands them down server's own connection.
+5. server decrypts, checks the sender's key against its allowed IPs, and answers along the same path.
 
 ### What the measurements say
 
 On 2026-12-13 at 04:58 UTC the first MacBook Pro, on the home LAN, ran `tailscale ping --c 40` against each home node, and at 05:04 UTC `tailscale netcheck`. The chart and the table show the round trips. All of them are LAN round trips through the tunnel: they describe the home, not the internet.
 
-*Model: Measured round trips on the home tailnet.* **proton answers in a median of 8 ms**, directly over the LAN; lundra answered none of 40 pings through the relay that day. Each dot is one ping.
+*Model: Measured round trips on the home tailnet.* **server answers in a median of 8 ms**, directly over the LAN; lundra answered none of 40 pings through the relay that day. Each dot is one ping.
 
 | Host | Path | Answered | Min | Median | 95th pct. | Max |
 | --- | --- | --- | --- | --- | --- | --- |
-| proton | direct, 192.168.100.117 | 40 of 40 | 4 ms | 8 ms | 18 ms | 26 ms |
-| jetson-tx2 | direct, 192.168.100.30 | 40 of 40 | 7 ms | 15 ms | 37 ms | 102 ms |
-| rpi4 | direct, 192.168.100.103 | 40 of 40 | 6 ms | 13.5 ms | 29 ms | 85 ms |
+| server | direct, 192.168.0.117 | 40 of 40 | 4 ms | 8 ms | 18 ms | 26 ms |
+| jetson-tx2 | direct, 192.168.0.30 | 40 of 40 | 7 ms | 15 ms | 37 ms | 102 ms |
+| rpi4 | direct, 192.168.0.103 | 40 of 40 | 6 ms | 13.5 ms | 29 ms | 85 ms |
 | lundra | relay "fra", node offline | 0 of 40 | - | - | - | - |
 
 Three findings. First, the LAN path is fast but not tight: the 95th percentile is two to three times the median, and single pings reach 85 and 102 ms on the boards. A p95 cannot be read off a median. Second, `netcheck` reported UDP open, no port-mapping protocol on the router, and `MappingVariesByDestIP: true`: the home NAT maps per destination, the "hard" kind in RFC 4787 terms, so a direct path from the road depends on the far side being easier. The nearest DERP region was Frankfurt at 27.2 ms; 24 of 27 regions answered.
 
-Third, lundra answered none of 40 pings. Its status line said relay "fra", but the node was offline, last seen five minutes before; a relay cannot deliver to a node that is not connected to it. A few minutes after the run ended lundra was back, direct on 192.168.100.10, answering in 8 ms. A path label is not evidence of a path.
+Third, lundra answered none of 40 pings. Its status line said relay "fra", but the node was offline, last seen five minutes before; a relay cannot deliver to a node that is not connected to it. A few minutes after the run ended lundra was back, direct on 192.168.0.10, answering in 8 ms. A path label is not evidence of a path.
 
 ### Watching the lab
 
-Every machine runs a Beszel agent, under systemd on the Linux nodes and as a launch agent on the Macs, and the hub on proton keeps their history and alert thresholds. SMART data reaches the agents through a narrow capability rather than the `disk` group. RAID events from mdadm go to proton's journal through a small notifier; an outside channel for them is not yet chosen. The hub backs itself up for 7 days locally and 14 days on the NAS. Details are on the monitoring page.
+Every machine runs a Beszel agent, under systemd on the Linux nodes and as a launch agent on the Macs, and the hub on server keeps their history and alert thresholds. SMART data reaches the agents through a narrow capability rather than the `disk` group. RAID events from mdadm go to server's journal through a small notifier; an outside channel for them is not yet chosen. The hub backs itself up for 7 days locally and 14 days on the NAS. Details are on the monitoring page.
 
 ### Where the edge plugs in
 
-Today an owner device on the tailnet reaches proton directly, and nobody else reaches it at all. ADR 0257 proposes a second way in for authorized callers on the public internet: the PaaS edge joins the same tailnet from userspace, authenticates each request, and forwards it to the origin port on proton. Both ends dial out, so this is a reverse tunnel in the sense of the owner's "back shell", and the home router still accepts nothing inbound.
+Today an owner device on the tailnet reaches server directly, and nobody else reaches it at all. ADR 0257 proposes a second way in for authorized callers on the public internet: the PaaS edge joins the same tailnet from userspace, authenticates each request, and forwards it to the origin port on server. Both ends dial out, so this is a reverse tunnel in the sense of the owner's "back shell", and the home router still accepts nothing inbound.
 
 The edge adds legs an owner device does not pay: client to the PaaS region, then the region back to the house. The latency page stacks those legs; until I5182 measures them from the real slug, they are illustrative.
 
-- **The origin**: proton in the role the edge would front; authorization stays here for every entry.
+- **The origin**: server in the role the edge would front; authorization stays here for every entry.
 - **Reverse tunnel**: Dial out, be reached: ssh -R, cloudflared on rpi4, and the tailnet itself.
 - **DERP**: The relay a path falls back to; a normal mode, measured separately.
 - **Latency path**: Five legs, one measured at home; the rest illustrative until I5182.
 
-Sources: `tailscale status and tailscale status --json, 2026-12-13`, `tailscale netcheck, 2026-12-13`, `data/measurements-2026-12-13.json`, `.ai/repo/mesh/majordomus.yaml:21-34,65-106`, `session memory proton-mothership-server.md`, `ADR 0204`, `ADR 0257`, `docs/MESH.md:146-157`, `RFC 4787`, `RFC 6598`.
+Sources: `tailscale status and tailscale status --json, 2026-12-13`, `tailscale netcheck, 2026-12-13`, `data/measurements-2026-12-13.json`, `.ai/repo/mesh/majordomus.yaml:21-34,65-106`, `session memory server-mothership-server.md`, `ADR 0204`, `ADR 0257`, `docs/MESH.md:146-157`, `RFC 4787`, `RFC 6598`.
 
 ## 4. The mesh: Majordomus, MCP and discovery
 
@@ -281,7 +281,7 @@ Sources: `tailscale status and tailscale status --json, 2026-12-13`, `tailscale 
 
 ### Why the paper needs the mesh
 
-The edge in this paper fronts a home server, proton, that runs Majordomus. That server is not alone. The owner works with several AI coding sessions at once, in several terminals, worktrees and machines: two MacBook Pros, an iMac, lundra, jetson and rpi4. They already find each other, divide work and hand it over, through the Majordomus mesh, and none of that needs a public address.
+The edge in this paper fronts a home server, server, that runs Majordomus. That server is not alone. The owner works with several AI coding sessions at once, in several terminals, worktrees and machines: two MacBook Pros, an iMac, lundra, jetson and rpi4. They already find each other, divide work and hand it over, through the Majordomus mesh, and none of that needs a public address.
 
 A public edge changes the reachability of one server. It must not change who the mesh trusts. To see where that line runs, the reader needs the mesh's own model: how a server is formed, how it is found, how it is trusted and what it replicates.
 
@@ -374,19 +374,19 @@ Sources: `docs/MESH.md:1-66`, `docs/MCP.md:10-58`, `README.md:438-455`, `ADR 005
 
 ### Who holds what
 
-Before the inversion, the slug was the application: it held every surface and answered every request. proton had the compute, the disk and the fleet, but no public address. ADR 0257 swaps their roles. The slug becomes the edge, a machine that holds no capability of its own, and proton becomes the origin, the only place where work is done.
+Before the inversion, the slug was the application: it held every surface and answered every request. server had the compute, the disk and the fleet, but no public address. ADR 0257 swaps their roles. The slug becomes the edge, a machine that holds no capability of its own, and server becomes the origin, the only place where work is done.
 
 The two are joined by a WireGuard path inside the tailnet. Both ends dial out to the coordination and relay plane, so neither the platform nor the home NAT is asked to accept an inbound connection.
 
 ### One request, there and back
 
-A client opens HTTPS to the platform router, which ends TLS and passes plain HTTP to the edge. The edge checks the credential at the gate; without one the answer is `401` and nothing goes further. With one, the edge strips what the client may not assert, matches the path against routes derived from the exposure policy, and sends the request through the local SOCKS5 port of userspace tailscaled, over the tailnet, to proton.
+A client opens HTTPS to the platform router, which ends TLS and passes plain HTTP to the edge. The edge checks the credential at the gate; without one the answer is `401` and nothing goes further. With one, the edge strips what the client may not assert, matches the path against routes derived from the exposure policy, and sends the request through the local SOCKS5 port of userspace tailscaled, over the tailnet, to server.
 
-proton does not trust the edge's verdict. It receives a verified authorization context and decides the request again, so an entry that bypassed the edge would meet the same rule. The answer then travels back up the same chain.
+server does not trust the edge's verdict. It receives a verified authorization context and decides the request again, so an entry that bypassed the edge would meet the same rule. The answer then travels back up the same chain.
 
 *Figure (inversionRoundTrip).* The whole request and response path: every link is a round trip, and the only refusal on the way in is the edge's 401; the origin decides again.
 
-> A client sends HTTPS to the platform router, which ends TLS and passes plain HTTP to the edge. The edge refuses a request without a valid credential with 401 and forwards nothing. An authenticated request goes through the local SOCKS5 port into the tailnet and over WireGuard to proton, which decides it again. Each answer returns up the same path.
+> A client sends HTTPS to the platform router, which ends TLS and passes plain HTTP to the edge. The edge refuses a request without a valid credential with 401 and forwards nothing. An authenticated request goes through the local SOCKS5 port into the tailnet and over WireGuard to server, which decides it again. Each answer returns up the same path.
 
 ### What ships, and what was considered and deferred
 
@@ -396,7 +396,7 @@ The owner asked for "something between a balancer, proxy, router, DNS and NAT". 
 - **Router: the route table**: Host and path pick the service on the origin; the table is also the allow-list. First release.
 - **Balancer: considered, deferred**: Not in the first release. Only reads proven interchangeable could ever be spread; mutations stay on their owning runtime (I5174).
 - **DNS: considered, deferred**: Today one public record points at the edge and the tailnet and dnsmasq resolve names inside. An authoritative DNS service would be its own contract.
-- **NAT: considered, deferred**: proton masquerades its subnet privately; a public gateway to chosen inside services would be its own contract.
+- **NAT: considered, deferred**: server masquerades its subnet privately; a public gateway to chosen inside services would be its own contract.
 
 *Model: Five functions: two ship, three are deferred.* Each role is the same reverse proxy configured differently, or a separate contract; choose one to read what it really is and when it ships.
 
@@ -406,11 +406,11 @@ The owner asked for "something between a balancer, proxy, router, DNS and NAT". 
 
 A DNS lookup is not one arrow. The client asks its recursive resolver and waits; the resolver asks the authoritative servers, receives the record and its TTL, caches it and answers. Every query has a reply, and the TTL in the reply decides when the next query is needed.
 
-In this design the two views of the name space never meet. Outside, the public zone holds one record that leads to the edge. Inside, a laptop on the tailnet asks MagicDNS, which answers tailnet machine names itself and forwards the home domain to dnsmasq on proton. See split-horizon DNS.
+In this design the two views of the name space never meet. Outside, the public zone holds one record that leads to the edge. Inside, a laptop on the tailnet asks MagicDNS, which answers tailnet machine names itself and forwards the home domain to dnsmasq on server. See split-horizon DNS.
 
-*Figure (dnsRoundTrip).* Two lookups, each a round trip: the public one ends at a single record for the edge, the private one at dnsmasq on proton. No record crosses between them.
+*Figure (dnsRoundTrip).* Two lookups, each a round trip: the public one ends at a single record for the edge, the private one at dnsmasq on server. No record crosses between them.
 
-> Outside: a client sends a query to its recursive resolver, which asks the public authoritative zone, receives the one record for the edge with its TTL, caches it and returns the answer to the client. Inside: a laptop on the tailnet asks MagicDNS, which answers tailnet names itself and forwards the home domain to dnsmasq on proton; each answer returns the same way. The two views share no record.
+> Outside: a client sends a query to its recursive resolver, which asks the public authoritative zone, receives the one record for the edge with its TTL, caches it and returns the answer to the client. Inside: a laptop on the tailnet asks MagicDNS, which answers tailnet names itself and forwards the home domain to dnsmasq on server; each answer returns the same way. The two views share no record.
 
 Sources: `ADR 0257 Decision 1-3, "Considered, deferred"`, `docs/EDGE.md "The shape"`, `review 1 P0-1, P0-2, §9`, `tailscale.com/kb/1081/magicdns`, `RFC 1034 §4.3.1`.
 
@@ -425,7 +425,7 @@ Sources: `ADR 0257 Decision 1-3, "Considered, deferred"`, `docs/EDGE.md "The sha
 
 ### What is protected
 
-The assets are the origin's control surfaces, `/mcp`, `/api`, `/ui` and `/cockpit`, which can read and change repositories and start work on the owner's machines; the rest of the home network behind proton; and the credentials that open both. The exposure of 2026-12-12 showed what happens when the first are reachable without authentication.
+The assets are the origin's control surfaces, `/mcp`, `/api`, `/ui` and `/cockpit`, which can read and change repositories and start work on the owner's machines; the rest of the home network behind server; and the credentials that open both. The exposure of 2026-12-12 showed what happens when the first are reachable without authentication.
 
 ### The adversaries
 
@@ -453,11 +453,11 @@ The v2 model had two: the open internet and an observer on the path. Review 1 (P
 
 ### The blast radius of a captured edge
 
-Assume an attacker controls the edge process and its node key. With the intended grant, the effective policy lets that node reach proton's proxied port and nothing else: not SSH, not the vault, not the LAN. Through that port the origin applies the authorization context, and the edge's own service identity carries no user's authority, so it cannot act as a local caller.
+Assume an attacker controls the edge process and its node key. With the intended grant, the effective policy lets that node reach server's proxied port and nothing else: not SSH, not the vault, not the LAN. Through that port the origin applies the authorization context, and the edge's own service identity carries no user's authority, so it cannot act as a local caller.
 
 What remains is real: the platform router ends TLS before the slug, so a captured edge sees the credentials of callers passing through it and can act as them, within their rights, until those credentials expire or are revoked. Short lifetimes, audience-bound tokens and fast revocation bound this. I5175 owes the authoritative statement of this limit in `docs/EDGE.md`.
 
-> **Every entry, one rule.** A second public entry, such as Tailscale Funnel on proton, is not a fallback: it bypasses the edge. It stays off unless it meets the same authorization at the origin (review 1, P0-4; chapter 9 applies the same rule to onion services and every other ingress).
+> **Every entry, one rule.** A second public entry, such as Tailscale Funnel on server, is not a fallback: it bypasses the edge. It stays off unless it meets the same authorization at the origin (review 1, P0-4; chapter 9 applies the same rule to onion services and every other ingress).
 
 Sources: `review 1 P0-1, P0-4`, `docs/EDGE.md "Hardening"`, `ADR 0257 Consequences`, `docs/MCP.md:437-451`, `ADR 0126`, `tailscale.com/kb/1018/acls`, `I5175`, `I5177`.
 
@@ -484,10 +484,10 @@ edge:
   backbone: tailscale            # userspace tailscaled, SOCKS5
   auth: { mode: token }          # the I5155 gate
   origin:
-    - { host: proton, health: /api/v1/ready }
+    - { host: server, health: /api/v1/ready }
   routes:
-    - { match: "/mcp",    to: proton }
-    - { match: "/api/v1", to: proton }
+    - { match: "/mcp",    to: server }
+    - { match: "/api/v1", to: server }
   gate: I5155                    # dark until the lifecycle says otherwise
 ```
 
@@ -524,7 +524,7 @@ Sources: `ADR 0257 Decision 4`, `I5172`, `I5173`, `docs/EDGE.md`.
 
 *Real round trips across the home tailnet, six end-to-end cases against a stub origin, and a latency model clearly marked as one.*
 
-- On 2026-12-13, 40 tailnet pings each: proton answered directly with a median of 8 ms, jetson-tx2 15 ms, rpi4 14 ms.
+- On 2026-12-13, 40 tailnet pings each: server answered directly with a median of 8 ms, jetson-tx2 15 ms, rpi4 14 ms.
 - lundra answered none of 40 pings through the Frankfurt relay: an honest finding, not a smoothed one.
 - The edge-to-origin latency on the public path is not measured yet; the simulator is illustrative until I5182 records distributions.
 
@@ -532,7 +532,7 @@ Sources: `ADR 0257 Decision 4`, `I5172`, `I5173`, `docs/EDGE.md`.
 
 The chart reads the recorded file `data/measurements-2026-12-13.json`: 40 runs of `tailscale ping` from the owner's laptop on the home LAN to each fleet node. It measures the tailnet layer, WireGuard included, and reports the path each answer took.
 
-*Model: Measured round trips on the home tailnet.* **proton answers in a median of 8 ms**, directly over the LAN; lundra answered none of 40 pings through the relay that day. Each dot is one ping.
+*Model: Measured round trips on the home tailnet.* **server answers in a median of 8 ms**, directly over the LAN; lundra answered none of 40 pings through the relay that day. Each dot is one ping.
 
 ### Reading the numbers
 
@@ -542,7 +542,7 @@ lundra answered none of its 40 pings while its path showed the Frankfurt relay. 
 
 ### How to reproduce it
 
-1. On a machine of the tailnet, run `tailscale ping --c 40 --until-direct=false proton` and the same for each node.
+1. On a machine of the tailnet, run `tailscale ping --c 40 --until-direct=false server` and the same for each node.
 2. Run `tailscale netcheck` for UDP, the mapping behaviour and the latency to every relay region.
 3. Record the output with the time and the command in a file like `data/measurements-2026-12-13.json`, leaving out the public address.
 4. Rebuild the paper; the chart and the table read the file.
@@ -594,7 +594,7 @@ Resilient ingress is three separate problems that are easy to blur. First: how d
 
 ### Reaching a home machine at all
 
-A home server behind NAT can be reached without a port forward only if it dials out first. This design uses an overlay: the tailnet joins the edge and proton, with DERP as the fallback. An onion service achieves the same through the Tor network, at a large cost in latency, and is a fit for a private administration path. Whatever the path, review 1 (P0-4) applies: each public entry must meet the same authorization at the origin.
+A home server behind NAT can be reached without a port forward only if it dials out first. This design uses an overlay: the tailnet joins the edge and server, with DERP as the fallback. An onion service achieves the same through the Tor network, at a large cost in latency, and is a fit for a private administration path. Whatever the path, review 1 (P0-4) applies: each public entry must meet the same authorization at the origin.
 
 ### Several origins
 
@@ -854,7 +854,7 @@ Sources: `owner's review of ADR 0256 (2026-12-13, against 3332d7b)`, `review 1, 
 
 *Figure (limits).* The edge is a single point for the public path only; owner devices never need it.
 
-> A public client depends on the edge, which is a single point for the public path only; the owner's devices reach proton directly over the tailnet and never need the edge.
+> A public client depends on the edge, which is a single point for the public path only; the owner's devices reach server directly over the tailnet and never need the edge.
 
 ### What is not solved
 
@@ -874,7 +874,7 @@ Sources: `owner's review of ADR 0256 (2026-12-13, against 3332d7b)`, `review 1, 
 
 ### What would change the design
 
-If the platform allowed a TUN device, the userspace SOCKS5 hop would go. If the home NAT became endpoint-independent, most roaming clients would reach proton directly and the relay would become rare. If measured distributions showed the edge-to-origin leg dominating, a direct client-to-origin path (ADR 0251) would move from deferred to next. Each of these is a measurement away, and the paper will say so when it is taken.
+If the platform allowed a TUN device, the userspace SOCKS5 hop would go. If the home NAT became endpoint-independent, most roaming clients would reach server directly and the relay would become rare. If measured distributions showed the edge-to-origin leg dominating, a direct client-to-origin path (ADR 0251) would move from deferred to next. Each of these is a measurement away, and the paper will say so when it is taken.
 
 Measured distributions for every leg (I5182), cold and warm, direct and relayed; the restartable identity (I5179); the authorization context (I5177); and the resilient-ingress options of chapter 9, each only when its own evidence exists.
 
@@ -893,7 +893,7 @@ Sources: `ADR 0257 Consequences`, `review 1 §9, §11`, `ADR 0251`.
 - The home router measured on 2026-12-13 maps by destination: tailscale netcheck reports MappingVariesByDestIP true, the "hard" kind.
 - Majordomus implements no NAT traversal of its own; it rides on transports that already solve it (ADR 0202).
 
-**What it is.** Network address translation, in the form almost every home router runs, is what RFC 3022 calls NAPT: network address and port translation. The machines on the LAN hold private addresses (here 192.168.100.0/24), and the router holds one public address from the provider. When a LAN machine opens a flow, the router replaces the private source address and port with its own public address and a port it chooses, and records the pair in a table.
+**What it is.** Network address translation, in the form almost every home router runs, is what RFC 3022 calls NAPT: network address and port translation. The machines on the LAN hold private addresses (here 192.168.0.0/24), and the router holds one public address from the provider. When a LAN machine opens a flow, the router replaces the private source address and port with its own public address and a port it chooses, and records the pair in a table.
 
 The reply comes back to that public port, the router finds the entry, rewrites the destination back to the private host, and delivers it. Nothing else about the packet changes.
 
@@ -901,7 +901,7 @@ The reply comes back to that public port, the router finds the entry, rewrites t
 
 The RFC requires endpoint-independent mapping (REQ-1) and an idle UDP timeout of at least two minutes, five recommended (REQ-5). Many consumer routers meet neither.
 
-**In this design.** NAT appears three times. The home router translates the LAN to its one public address, so proton has no inbound path. The PaaS platform puts the slug behind its own router, which passes HTTP in and lets the slug dial out. And proton itself runs a small NAT of its own, proton-nat.service, for the NAS subnet behind its second port.
+**In this design.** NAT appears three times. The home router translates the LAN to its one public address, so server has no inbound path. The PaaS platform puts the slug behind its own router, which passes HTTP in and lets the slug dial out. And server itself runs a small NAT of its own, server-nat.service, for the NAS subnet behind its second port.
 
 The first two are why both ends of the edge must dial out to meet. The third is a deliberate translation that makes the NAS answer machines it would otherwise ignore.
 
@@ -971,7 +971,7 @@ ADR 0202 states Majordomus's position: select among proven transports, start rel
 - A pair that worked can stop working when a NAT mapping expires or a laptop changes networks; ICE restarts and consent checks exist for this.
 - Writing one's own ICE is how projects lose months; ADR 0202 rejects it explicitly.
 
-**Evidence.** For the tailnet's equivalent, `tailscale ping proton` prints whether each answer came "via DERP" or via a direct address, and `tailscale status` shows the path each peer settled on. For WebRTC, a browser's `chrome://webrtc-internals` page lists the candidate pairs and the nominated one.
+**Evidence.** For the tailnet's equivalent, `tailscale ping server` prints whether each answer came "via DERP" or via a direct address, and `tailscale status` shows the path each peer settled on. For WebRTC, a browser's `chrome://webrtc-internals` page lists the candidate pairs and the nominated one.
 
 Sources: `RFC 8445`, `RFC 8489`, `RFC 8656`, `ADR 0202:51,56`, `ADR 0251:53-63`, `Tailscale, How NAT traversal works`.
 
@@ -1024,7 +1024,7 @@ The "hole" is just a NAT table entry. Nothing is broken or bypassed, and the ent
 
 With a destination-dependent NAT on one side, the port the other side learned from STUN is wrong for this destination. The direct path can still form, because the easy side learns the hard side's real port from its first arriving packet.
 
-**In this design.** The tailnet punches holes for every pair of machines, with Tailscale's coordination server as the coordinator and DERP as both the side channel and the fallback. Inside the home LAN no punching is needed at all: peers find each other's LAN addresses, and `tailscale status` shows every home node "direct" on 192.168.100.x:41641.
+**In this design.** The tailnet punches holes for every pair of machines, with Tailscale's coordination server as the coordinator and DERP as both the side channel and the fallback. Inside the home LAN no punching is needed at all: peers find each other's LAN addresses, and `tailscale status` shows every home node "direct" on 192.168.0.x:41641.
 
 Punching matters for traffic that crosses the home router: a laptop on the road, and later the PaaS edge. Because the home NAT maps per destination, success depends on the remote side being easier.
 
@@ -1033,13 +1033,13 @@ Punching matters for traffic that crosses the home router: a laptop on the road,
 - A punched path dies with its mapping; keepalives hold it open, at a small cost in traffic.
 - Two destination-dependent NATs need port guessing (Tailscale's article describes a birthday-paradox search), which may not finish in useful time.
 
-**Evidence.** `tailscale ping --c 10 proton` prints each pong with the path it took: "via DERP(fra)" while only the relay works, then "via 192.168.100.117:41641" or a public address once a direct path forms. Run it from outside the home network to see punching through the home router; from inside, the LAN path wins.
+**Evidence.** `tailscale ping --c 10 server` prints each pong with the path it took: "via DERP(fra)" while only the relay works, then "via 192.168.0.117:41641" or a public address once a direct path forms. Run it from outside the home network to see punching through the home router; from inside, the LAN path wins.
 
 Sources: `RFC 5128, section 3`, `RFC 4787`, `Tailscale, How NAT traversal works`, `tailscale status, 2026-12-13`, `ADR 0257, Review 1`.
 
 #### WireGuard
 
-*WireGuard is a small layer-3 tunnel that carries IP packets inside authenticated, encrypted UDP datagrams between peers identified by public keys. Every byte between the machines of this lab, and later between the edge and proton, travels inside it.*
+*WireGuard is a small layer-3 tunnel that carries IP packets inside authenticated, encrypted UDP datagrams between peers identified by public keys. Every byte between the machines of this lab, and later between the edge and server, travels inside it.*
 
 - A peer is its Curve25519 public key; the tunnel accepts a packet only if it decrypts under a known key.
 - Cryptokey routing binds each key to the inner addresses it may use, so the source address of a decrypted packet is authenticated.
@@ -1062,7 +1062,7 @@ For the edge, ADR 0257 runs the same WireGuard in userspace on the PaaS slug, be
 - Overlapping allowed IPs between peers make routing ambiguous; Tailscale avoids this by giving every node its own /32.
 - Without traffic, NAT mappings expire and the path must be re-established.
 
-**Evidence.** `tailscale status` lists each peer with its path and byte counters; on 2026-12-13 it showed proton, jetson-tx2, rpi4 and lundra direct on the LAN at 192.168.100.x:41641. The peer keys behind those lines are not reproduced in this paper.
+**Evidence.** `tailscale status` lists each peer with its path and byte counters; on 2026-12-13 it showed server, jetson-tx2, rpi4 and lundra direct on the LAN at 192.168.0.x:41641. The peer keys behind those lines are not reproduced in this paper.
 
 Sources: `WireGuard: Next Generation Kernel Network Tunnel, NDSS 2017`, `tailscale status, 2026-12-13`, `ADR 0257, Decision 1`, `docs/EDGE.md:60`.
 
@@ -1070,7 +1070,7 @@ Sources: `WireGuard: Next Generation Kernel Network Tunnel, NDSS 2017`, `tailsca
 
 *A tailnet is one Tailscale network: the set of machines that share a coordination server, an address space and an access policy, joined pairwise by WireGuard. In this lab it is the only way into the home network from outside, and the backbone the edge will use.*
 
-- Every node gets a stable address from 100.64.0.0/10, the shared address space of RFC 6598, plus an IPv6 address; proton is 100.111.146.102 wherever it is.
+- Every node gets a stable address from 100.64.0.0/10, the shared address space of RFC 6598, plus an IPv6 address; server is 100.64.0.12 wherever it is.
 - The coordination server distributes keys, endpoints and policy; packets never pass through it.
 - Membership is not permission: the access policy decides what each node may reach, and its grants add up.
 - Majordomus reads the tailnet as a discovery source, every 60 seconds, and still trusts only its own signed trust list.
@@ -1079,16 +1079,16 @@ Sources: `WireGuard: Next Generation Kernel Network Tunnel, NDSS 2017`, `tailsca
 
 The result behaves like one flat private network spread across homes, offices, phones and clouds.
 
-**Addresses and names.** Tailnet IPv4 addresses come from 100.64.0.0/10, which RFC 6598 reserves for carrier-grade NAT and which is therefore unlikely to collide with a LAN; IPv6 addresses come from a unique-local prefix. An address belongs to the node, not to its network, so `ssh proton` works the same from the sofa and from a train.
+**Addresses and names.** Tailnet IPv4 addresses come from 100.64.0.0/10, which RFC 6598 reserves for carrier-grade NAT and which is therefore unlikely to collide with a LAN; IPv6 addresses come from a unique-local prefix. An address belongs to the node, not to its network, so `ssh server` works the same from the sofa and from a train.
 
 MagicDNS adds names: each node's hostname resolves to its tailnet address on every other node.
 
-**In this design.** The whole home fleet is on one tailnet: proton, lundra, jetson-tx2, rpi4 and the Macs. It is how a laptop away from home reaches proton today, and the backbone ADR 0257 chooses for the edge, which would join as a tagged node granted only proton's proxied port.
+**In this design.** The whole home fleet is on one tailnet: server, lundra, jetson-tx2, rpi4 and the Macs. It is how a laptop away from home reaches server today, and the backbone ADR 0257 chooses for the edge, which would join as a tagged node granted only server's proxied port.
 
 Majordomus uses the tailnet for discovery: when `tailscale.enabled` is on, the server reads `tailscale status --json` every 60 seconds and asks each online peer for a signed registration on ports 8791 and 8741. The trust list still decides what links.
 
 **Operating it.** - `tailscale status`: every peer, online or not, with the path in use.
-- `tailscale ping proton`: a round trip over the tunnel, naming the path.
+- `tailscale ping server`: a round trip over the tunnel, naming the path.
 - `tailscale netcheck`: UDP, NAT behaviour and DERP latencies from this machine.
 - Routes and exit nodes a node advertises take effect only after approval in the admin console.
 
@@ -1121,7 +1121,7 @@ The cost is the detour. Both legs, node to relay and relay to node, add to every
 
 Review 1 withdrew the claim that UDP makes a direct path certain. The edge design therefore treats a relayed path as normal, measures it (I5182), and bounds what the edge may reach by its grant, not by trust in the relay.
 
-**A finding from 2026-12-13.** During the 40-ping measurement run, lundra's last known path was relay "fra" and all 40 pings timed out; `tailscale status` showed it offline, last seen five minutes earlier. A relay cannot deliver to a node that is not connected to it. A few minutes after the run ended lundra was back, direct on 192.168.100.10, answering in 8 ms.
+**A finding from 2026-12-13.** During the 40-ping measurement run, lundra's last known path was relay "fra" and all 40 pings timed out; `tailscale status` showed it offline, last seen five minutes earlier. A relay cannot deliver to a node that is not connected to it. A few minutes after the run ended lundra was back, direct on 192.168.0.10, answering in 8 ms.
 
 The lesson is that "relay" in a status line can name a path that is not carrying anything. Read the ping, not the label.
 
@@ -1150,7 +1150,7 @@ To the NAT it is one long outbound flow, which is the one thing a NAT always all
 - **cloudflared.** Cloudflare Tunnel's daemon dials out to Cloudflare's edge and holds several connections; Cloudflare routes requests for a hostname down them. ADR 0204 notes it is outbound only, so a host behind NAT needs no forwarding.
 - **The tailnet.** Each node dials out to the coordination server and to DERP and keeps those channels; any other node can then reach it, directly or relayed.
 
-**In this design.** ADR 0257's "back shell plus mothership" is this pattern. proton dials out to the tailnet; the PaaS edge also dials out to the tailnet; the edge then forwards authenticated public requests to proton over the channel both ends hold. Neither box ever accepts an inbound connection from the internet.
+**In this design.** ADR 0257's "back shell plus mothership" is this pattern. server dials out to the tailnet; the PaaS edge also dials out to the tailnet; the edge then forwards authenticated public requests to server over the channel both ends hold. Neither box ever accepts an inbound connection from the internet.
 
 ADR 0204, accepted on 2026-12-05, already chose a reverse tunnel for public ingress: cloudflared with Cloudflare Access in front. The first service published that way is the owner's private research tool on rpi4. ADR 0257 proposes the Gigalixir edge as an alternative and does not supersede 0204 until its first milestone is verified.
 
@@ -1178,16 +1178,16 @@ In userspace mode `tailscaled` embeds a TCP/IP stack (gVisor's netstack) and han
 
 A program that dials through the proxy reaches any tailnet address, and the WireGuard UDP leaves the container as ordinary outbound traffic.
 
-**In this design.** ADR 0257 runs userspace `tailscaled` beside the Majordomus server on the slug, joining with an ephemeral, tagged auth key. The edge's reverse proxy opens each upstream connection to proton through the local SOCKS5 port. docs/EDGE.md records that the generator will emit the bootstrap into the Procfile and buildpack hooks, so nobody edits them by hand.
+**In this design.** ADR 0257 runs userspace `tailscaled` beside the Majordomus server on the slug, joining with an ephemeral, tagged auth key. The edge's reverse proxy opens each upstream connection to server through the local SOCKS5 port. docs/EDGE.md records that the generator will emit the bootstrap into the Procfile and buildpack hooks, so nobody edits them by hand.
 
-Nothing at home runs in this mode: proton and the fleet use ordinary kernel interfaces.
+Nothing at home runs in this mode: server and the fleet use ordinary kernel interfaces.
 
 **Pitfalls.** - A program that ignores the proxy settings silently fails to reach the tailnet.
 - The in-process stack costs memory and CPU in a container that has about 256 MB; I5182 measures the whole runtime before that is trusted.
 - The proxy port must listen on localhost only, or any process that can reach it rides the tailnet identity.
 - An ephemeral node disappears when the container restarts; re-joining is its own contract (I5179).
 
-**Evidence.** In a container without `/dev/net/tun`: start `tailscaled --tun=userspace-networking --socks5-server=localhost:1055`, join, then `curl --socks5-hostname localhost:1055 http://proton:8741/api/v1/health`. A direct `curl http://100.111.146.102:8741` without the proxy must fail.
+**Evidence.** In a container without `/dev/net/tun`: start `tailscaled --tun=userspace-networking --socks5-server=localhost:1055`, join, then `curl --socks5-hostname localhost:1055 http://server:8741/api/v1/health`. A direct `curl http://100.64.0.12:8741` without the proxy must fail.
 
 Sources: `Tailscale, Userspace networking mode`, `ADR 0257, Decision 1`, `docs/EDGE.md:60,103-106`, `ADR 0257, Review 1 (I5179, I5182)`.
 
@@ -1196,7 +1196,7 @@ Sources: `Tailscale, Userspace networking mode`, `ADR 0257, Decision 1`, `docs/E
 *SOCKS5 is a small protocol with which a program asks a proxy to open a TCP connection, or relay UDP, on its behalf. In the edge design it is the doorway between the edge process and the userspace tailnet.*
 
 - A client greets the proxy, agrees on an authentication method, then sends CONNECT with a host and port; after the reply, the socket is a plain byte pipe.
-- With a host name in the request, the proxy resolves the name, which is how a tailnet name like proton works through it.
+- With a host name in the request, the proxy resolves the name, which is how a tailnet name like server works through it.
 - It works at the connection level and knows nothing of HTTP, so it adds no headers and changes no bytes.
 
 **What it is.** SOCKS version 5 is specified in RFC 1928. A proxy that speaks it sits between a client and the networks the client cannot reach directly. Unlike an HTTP proxy, it is protocol-agnostic: once it has opened the connection it copies bytes in both directions and does nothing else.
@@ -1210,49 +1210,49 @@ That makes it the natural interface for a network stack that lives in another pr
 
 UDP ASSOCIATE and BIND exist for UDP and inbound connections; the edge needs neither.
 
-**In this design.** The edge's reverse proxy opens every upstream connection through the SOCKS5 port of userspace tailscaled on the slug. The request names `proton` and the Majordomus port; tailscaled resolves the name through MagicDNS and dials over WireGuard. Nothing but the slug's one HTTP port listens publicly.
+**In this design.** The edge's reverse proxy opens every upstream connection through the SOCKS5 port of userspace tailscaled on the slug. The request names `server` and the Majordomus port; tailscaled resolves the name through MagicDNS and dials over WireGuard. Nothing but the slug's one HTTP port listens publicly.
 
 **Pitfalls.** - A SOCKS5 port reachable by other processes or hosts is an open door into the tailnet with the edge's identity; bind it to localhost.
 - If the client resolves the name itself and sends an IP, it needs MagicDNS locally, which a userspace node does not provide to the kernel; send the host name instead (`socks5h` in curl).
 - Errors from the far side arrive as a generic connection failure; log the reply code.
 
-**Evidence.** `curl -v --socks5-hostname localhost:1055 http://proton:8741/api/v1/health` shows the SOCKS5 negotiation and then the HTTP exchange. On the slug, `ss -ltn` must list the SOCKS5 port bound to 127.0.0.1 only.
+**Evidence.** `curl -v --socks5-hostname localhost:1055 http://server:8741/api/v1/health` shows the SOCKS5 negotiation and then the HTTP exchange. On the slug, `ss -ltn` must list the SOCKS5 port bound to 127.0.0.1 only.
 
 Sources: `RFC 1928`, `Tailscale, Userspace networking mode`, `docs/EDGE.md:60,103-104`, `ADR 0257, Decision 1`.
 
 #### MagicDNS
 
-*MagicDNS gives every tailnet node a name that resolves to its tailnet address on every other node, with no DNS server to run. It is why ssh proton works from anywhere and why a route can name proton instead of an address.*
+*MagicDNS gives every tailnet node a name that resolves to its tailnet address on every other node, with no DNS server to run. It is why ssh server works from anywhere and why a route can name server instead of an address.*
 
-- Each client runs a local resolver at 100.100.100.100 that answers tailnet names from the netmap and forwards the rest.
-- Names follow hostnames: proton, lundra, jetson-tx2 and rpi4 resolve without any record being written by hand.
+- Each client runs a local resolver at 100.64.0.26 that answers tailnet names from the netmap and forwards the rest.
+- Names follow hostnames: server, lundra, jetson-tx2 and rpi4 resolve without any record being written by hand.
 - It is private naming only; nothing in it is published in public DNS.
 
 **What it is.** Tailscale's MagicDNS is a DNS resolver built into each client. When it is enabled for the tailnet, every node's short name and a fully qualified name under the tailnet's own suffix resolve to that node's 100.x and IPv6 addresses. There is no zone file and no server to maintain; the data comes from the same netmap that carries the peers' keys.
 
-**How it works.** The client points the operating system's resolver at 100.100.100.100, an address answered inside `tailscaled`. A query for a tailnet name is answered from the netmap. Other queries go to the DNS servers the tailnet admin configured, or to the system's original resolvers, so ordinary browsing is unaffected.
+**How it works.** The client points the operating system's resolver at 100.64.0.26, an address answered inside `tailscaled`. A query for a tailnet name is answered from the netmap. Other queries go to the DNS servers the tailnet admin configured, or to the system's original resolvers, so ordinary browsing is unaffected.
 
 A name changes only when the machine's hostname changes, and the address never changes, so a name is safe to write into configuration.
 
-**In this design.** The lab uses it daily: `ssh proton` reaches 100.111.146.102 through MagicDNS, while `ssh proton-lan` is a separate alias for the LAN address 192.168.100.117. Cockpit on proton serves a certificate issued for its tailnet name, renewed by `proton-ts-cert.timer`.
+**In this design.** The lab uses it daily: `ssh server` reaches 100.64.0.12 through MagicDNS, while `ssh server-lan` is a separate alias for the LAN address 192.168.0.117. Cockpit on server serves a certificate issued for its tailnet name, renewed by `server-ts-cert.timer`.
 
 The edge's routes name origins by tailnet name too (docs/EDGE.md). This is private naming; the public side of DNS is a separate contract, described under split-horizon DNS.
 
-**Pitfalls.** - A userspace node does not install 100.100.100.100 as the kernel's resolver; send names through the proxy instead.
-- Two machines with the same hostname get suffixed names (proton-1); rename the old one rather than guess.
+**Pitfalls.** - A userspace node does not install 100.64.0.26 as the kernel's resolver; send names through the proxy instead.
+- Two machines with the same hostname get suffixed names (server-1); rename the old one rather than guess.
 - VPN clients and corporate DNS settings can override the resolver and break name lookups while addresses still work.
 
-**Evidence.** `dig @100.100.100.100 proton +short` prints 100.111.146.102. `tailscale status` prints the same name and address in its first two columns.
+**Evidence.** `dig @100.64.0.26 server +short` prints 100.64.0.12. `tailscale status` prints the same name and address in its first two columns.
 
-Sources: `Tailscale, MagicDNS`, `session memory proton-mothership-server.md:12,15`, `docs/EDGE.md:64-65`, `tailscale status, 2026-12-13`.
+Sources: `Tailscale, MagicDNS`, `session memory server-mothership-server.md:12,15`, `docs/EDGE.md:64-65`, `tailscale status, 2026-12-13`.
 
 #### Subnet router and exit node
 
-*A subnet router is a tailnet node that advertises a whole LAN prefix, so other nodes can reach devices on it that run no Tailscale client. An exit node advertises the default route, carrying a client's internet traffic. proton advertises both; neither is in effect until approved.*
+*A subnet router is a tailnet node that advertises a whole LAN prefix, so other nodes can reach devices on it that run no Tailscale client. An exit node advertises the default route, carrying a client's internet traffic. server advertises both; neither is in effect until approved.*
 
 - A node advertises with tailscale set --advertise-routes=10.19.10.0/24 and --advertise-exit-node; an admin must approve each in the console.
 - On Linux the router source-NATs forwarded traffic by default, so the LAN device sees the router's address.
-- On 2026-12-13 tailscale status --json showed no approved route and no exit-node option for proton; LAN clients reached the NAS through a static route instead.
+- On 2026-12-13 tailscale status --json showed no approved route and no exit-node option for server; LAN clients reached the NAS through a static route instead.
 
 **What it is.** Not every device can run a VPN client. A NAS, a printer or a camera has its own firmware. Tailscale's answer is to let one node act as a router for a prefix: it advertises the prefix to the tailnet, other nodes add a route for it through the advertiser, and the advertiser forwards packets between the tunnel and the LAN.
 
@@ -1263,18 +1263,18 @@ An exit node is the same idea with the default route, 0.0.0.0/0: clients that ch
 - After approval the prefix appears in the router's allowed IPs on every peer, and peers route to it through the router.
 - By default on Linux the router masquerades forwarded traffic, so LAN devices need no route back to 100.64.0.0/10. `--snat-subnet-routes=false` turns this off.
 
-**In this design.** proton advertises the NAS subnet 10.19.10.0/24 behind its eno2 port, and offers itself as an exit node. Both await approval: on 2026-12-13 proton's peer entry showed no primary routes, no subnet in its allowed IPs and no exit-node option.
+**In this design.** server advertises the NAS subnet 10.19.10.0/24 behind its eno2 port, and offers itself as an exit node. Both await approval: on 2026-12-13 server's peer entry showed no primary routes, no subnet in its allowed IPs and no exit-node option.
 
-The NAS is reachable from the LAN anyway, by a different mechanism: LAN clients carry a NetworkManager route to 10.19.10.0/24 via 192.168.100.117, and proton-nat.service translates their traffic. Once the subnet route is approved, a laptop on the road would reach the NAS the same way.
+The NAS is reachable from the LAN anyway, by a different mechanism: LAN clients carry a NetworkManager route to 10.19.10.0/24 via 192.168.0.117, and server-nat.service translates their traffic. Once the subnet route is approved, a laptop on the road would reach the NAS the same way.
 
 **Pitfalls.** - An advertised route is not an active route; check approval before debugging packets.
 - Advertising a whole LAN gives every node with a grant to it reach into every device on it; the edge must never be granted the subnet (review 1, rule 2).
 - With SNAT on, the LAN device loses the original client address in its logs.
 - Two routers advertising one prefix fail over, they do not balance.
 
-**Evidence.** `tailscale status --json` on any peer: proton's `PrimaryRoutes`, `AllowedIPs` and `ExitNodeOption`. Before approval the first is empty, the second holds only proton's own addresses and the third is false, which is what 2026-12-13 showed.
+**Evidence.** `tailscale status --json` on any peer: server's `PrimaryRoutes`, `AllowedIPs` and `ExitNodeOption`. Before approval the first is empty, the second holds only server's own addresses and the third is false, which is what 2026-12-13 showed.
 
-Sources: `Tailscale, Subnet routers`, `Tailscale, Exit nodes`, `session memory proton-mothership-server.md:14,25`, `tailscale status --json, 2026-12-13`, `ADR 0257, Context 2`.
+Sources: `Tailscale, Subnet routers`, `Tailscale, Exit nodes`, `session memory server-mothership-server.md:14,25`, `tailscale status --json, 2026-12-13`, `ADR 0257, Context 2`.
 
 #### Latency path
 
@@ -1282,22 +1282,22 @@ Sources: `Tailscale, Subnet routers`, `Tailscale, Exit nodes`, `session memory p
 
 - Leg 1, client to platform router, is ordinary internet latency to the PaaS region; TLS ends there.
 - Leg 3, edge to origin, is the tailnet round trip: direct if punched, two relay legs if not.
-- Measured on 2026-12-13 from a laptop on the home LAN: proton median 8 ms over 40 pings, jetson-tx2 15 ms, rpi4 13.5 ms, all direct.
+- Measured on 2026-12-13 from a laptop on the home LAN: server median 8 ms over 40 pings, jetson-tx2 15 ms, rpi4 13.5 ms, all direct.
 - One RTT does not determine an HTTP p95; the simulator on this page is illustrative until I5182 records distributions from the edge.
 
 **The five legs.** - **Client to platform router.** DNS, TCP and TLS to the PaaS region. The router terminates TLS.
 - **Edge work.** Authentication and route matching in the edge process; small, but it includes the SOCKS5 hop into userspace tailscaled.
-- **Edge to origin.** WireGuard from the PaaS region to proton's home: a direct path or a detour through DERP.
+- **Edge to origin.** WireGuard from the PaaS region to server's home: a direct path or a detour through DERP.
 - **Origin service.** Majordomus doing the work: from a millisecond for a read to seconds for an execution.
 - **Return.** The response retraces legs 3 and 1.
 
-**What was measured.** On 2026-12-13 at 04:58 UTC, `tailscale ping --c 40` ran from a laptop on the home LAN to each home node. proton answered all 40, direct on 192.168.100.117, between 4 and 26 ms with a median of 8 ms. jetson-tx2 had a median of 15 ms with one outlier at 102 ms; rpi4 a median of 13.5 ms, maximum 85 ms. lundra timed out 40 times; its last known path was the Frankfurt relay.
+**What was measured.** On 2026-12-13 at 04:58 UTC, `tailscale ping --c 40` ran from a laptop on the home LAN to each home node. server answered all 40, direct on 192.168.0.117, between 4 and 26 ms with a median of 8 ms. jetson-tx2 had a median of 15 ms with one outlier at 102 ms; rpi4 a median of 13.5 ms, maximum 85 ms. lundra timed out 40 times; its last known path was the Frankfurt relay.
 
 These are LAN round trips through the tunnel. They bound leg 3 from below; an edge in a PaaS region adds the internet distance to the home.
 
-**In this design.** The edge adds legs that a tailnet client does not pay: a laptop on the tailnet goes straight to proton, while a public client goes to the PaaS region first and then back to the home. ADR 0257 therefore keeps owner clients on the tailnet and names a direct client-to-origin path as the main deferred optimisation.
+**In this design.** The edge adds legs that a tailnet client does not pay: a laptop on the tailnet goes straight to server, while a public client goes to the PaaS region first and then back to the home. ADR 0257 therefore keeps owner clients on the tailnet and names a direct client-to-origin path as the main deferred optimisation.
 
-A relayed leg 3 costs roughly the client's distance to the relay plus the relay's distance to proton; from the home, Frankfurt measured 27.2 ms.
+A relayed leg 3 costs roughly the client's distance to the relay plus the relay's distance to server; from the home, Frankfurt measured 27.2 ms.
 
 **The simulator.** The model below stacks the five legs. You set the edge-to-origin round trip, the origin's service time, direct or relayed, and the edge's region. The measured LAN figure is drawn apart from the assumed ones. Every bar is illustrative: it shows how the legs add up, not what production will see.
 
@@ -1306,7 +1306,7 @@ A relayed leg 3 costs roughly the client's distance to the relay plus the relay'
 - Expecting a direct overlay path to remove the PaaS legs; it shortens leg 3 only.
 - Reading a timeout as latency; lundra's 40 timeouts were an absent node, not a slow one.
 
-**Evidence.** Repeat with `tailscale ping --c 40 proton` and compare with `data/measurements-2026-12-13.json`. For the edge, I5182 records direct and relayed distributions, RSS and CPU from the real slug; until then no number on this page describes the public path.
+**Evidence.** Repeat with `tailscale ping --c 40 server` and compare with `data/measurements-2026-12-13.json`. For the edge, I5182 records direct and relayed distributions, RSS and CPU from the real slug; until then no number on this page describes the public path.
 
 Sources: `data/measurements-2026-12-13.json`, `tailscale ping --c 40, 2026-12-13 04:58Z`, `tailscale netcheck, 2026-12-13`, `ADR 0257, Consequences and Review 1 (I5182)`.
 
@@ -1314,10 +1314,10 @@ Sources: `data/measurements-2026-12-13.json`, `tailscale ping --c 40, 2026-12-13
 
 #### The mothership
 
-*proton is the owner's on-premises rack server, reinstalled headless on 2026-12-12 as the lab's always-on anchor: mirrored disks, a secrets store, monitoring, package caches and the gateway to the NAS. It has the compute and the disk, and no public address.*
+*server is the owner's on-premises rack server, reinstalled headless on 2026-12-12 as the lab's always-on anchor: mirrored disks, a secrets store, monitoring, package caches and the gateway to the NAS. It has the compute and the disk, and no public address.*
 
 - A Fujitsu RX1330 M3 running Ubuntu 24.04, its root on RAID10 (md0 over four partitions) with LVM on top.
-- Reached as proton on the tailnet (100.111.146.102) and as proton-lan on the LAN (192.168.100.117, a DHCP lease).
+- Reached as server on the tailnet (100.64.0.12) and as server-lan on the LAN (192.168.0.117, a DHCP lease).
 - Runs Cockpit, Beszel, Caddy, Vault, a Docker Hub mirror and apt-cacher-ng, and routes the NAS subnet behind its eno2 port.
 - Its out-of-band controller is not cabled, so a hung reboot needs a hand on the reset button.
 
@@ -1329,7 +1329,7 @@ The sources record neither its CPU nor its memory, so this paper does not state 
 
 sdd also keeps two small partitions from the install (an 8 GB ISO and a cloud-init seed), because the installer could not wipe the disk it was booting from.
 
-**Roles.** - **Gateway to storage.** The NAS hangs off eno2; proton-nat.service lets the LAN reach it.
+**Roles.** - **Gateway to storage.** The NAS hangs off eno2; server-nat.service lets the LAN reach it.
 - **Secrets.** Vault on port 8200.
 - **Watchtower.** Cockpit and the Beszel hub watch every machine.
 - **Caches.** A Docker Hub mirror and apt-cacher-ng.
@@ -1341,15 +1341,15 @@ sdd also keeps two small partitions from the install (an 8 GB ISO and a cloud-in
 **Pitfalls.** - No out-of-band console: the iRMC has an address but its port is not cabled.
 - The LAN address is a DHCP lease; use the tailnet name, whose address does not move.
 - After a reboot Vault starts sealed, and anything that needs a secret waits until it is unsealed.
-- proton is not yet a trusted mesh node: its key is proposed in PR #3628, and a hub install needs a release that carries it.
+- server is not yet a trusted mesh node: its key is proposed in PR #3628, and a hub install needs a release that carries it.
 
-**Evidence.** On proton: `cat /proc/mdstat` shows md0 as raid10 with four members; `sudo lvs` shows vg0/root; `ss -ltn` lists the ports named on this page. From any tailnet machine, `tailscale ping proton` answers; on 2026-12-13 the median over 40 pings from the LAN was 8 ms.
+**Evidence.** On server: `cat /proc/mdstat` shows md0 as raid10 with four members; `sudo lvs` shows vg0/root; `ss -ltn` lists the ports named on this page. From any tailnet machine, `tailscale ping server` answers; on 2026-12-13 the median over 40 pings from the LAN was 8 ms.
 
-Sources: `session memory proton-mothership-server.md:11-23`, `Fujitsu PRIMERGY RX1330 M3 data sheet`, `ADR 0257, Context 2`, `tailscale status, 2026-12-13`, `data/measurements-2026-12-13.json`, `~/dev/proton-server (legacy CentOS Ansible, 2021-22)`.
+Sources: `session memory server-mothership-server.md:11-23`, `Fujitsu PRIMERGY RX1330 M3 data sheet`, `ADR 0257, Context 2`, `tailscale status, 2026-12-13`, `data/measurements-2026-12-13.json`, `~/dev/server-server (legacy CentOS Ansible, 2021-22)`.
 
-#### The origin (proton)
+#### The origin (server)
 
-*In ADR 0257 proton takes the role of origin: the server behind the edge that holds every real surface and does the work, reached only through the tailnet. The role is proposed; today proton is reached by owner devices on the tailnet and by nothing from the internet.*
+*In ADR 0257 server takes the role of origin: the server behind the edge that holds every real surface and does the work, reached only through the tailnet. The role is proposed; today server is reached by owner devices on the tailnet and by nothing from the internet.*
 
 - The origin would hold Majordomus's control surfaces, /mcp, /api, /ui and /cockpit, which no longer live on the public box.
 - Authorization belongs to the origin, for every entry: the edge, a tailnet client and any other public path reach the same decision (I5177).
@@ -1357,29 +1357,29 @@ Sources: `session memory proton-mothership-server.md:11-23`, `Fujitsu PRIMERGY R
 
 **What it is.** In a content-delivery or reverse-proxy design, the origin is the server that owns the content, and the edge is what the public talks to. Here the split is sharper: the edge holds nothing worth stealing, and every surface that was anonymously readable on 2026-12-12 moves to the origin, behind authentication and an encrypted tailnet hop.
 
-proton is the natural origin. It is always on, it has the disk and the fleet behind it, and it can be reached by the tailnet without opening the home router.
+server is the natural origin. It is always on, it has the disk and the fleet behind it, and it can be reached by the tailnet without opening the home router.
 
-**How a request reaches it.** **Today** only over the tailnet: an owner device resolves `proton` through MagicDNS, sends WireGuard to 100.111.146.102, directly or via DERP, and talks to the service's port. Nothing from the public internet reaches proton.
+**How a request reaches it.** **Today** only over the tailnet: an owner device resolves `server` through MagicDNS, sends WireGuard to 100.64.0.12, directly or via DERP, and talks to the service's port. Nothing from the public internet reaches server.
 
 **Later**, through the edge: a public client calls the PaaS hostname, the edge authenticates and matches a route, then opens a connection through SOCKS5 into userspace tailscaled, and from there over WireGuard to the origin's proxied port. An ACL grant would give the edge that port and nothing else.
 
-**In this design.** Review 1 moved the weight of security onto the origin. A token checked at the edge has no meaning at proton by itself, so the origin's shared executor must receive a verified authorization context and decide each capability the same way over REST, MCP and executions. A captured edge then gains no more than an authenticated caller.
+**In this design.** Review 1 moved the weight of security onto the origin. A token checked at the edge has no meaning at server by itself, so the origin's shared executor must receive a verified authorization context and decide each capability the same way over REST, MCP and executions. A captured edge then gains no more than an authenticated caller.
 
 A mutation whose answer is lost is never retried on another runtime; the honest answer is `503` or unknown outcome.
 
 **Pitfalls.** - One origin is one point of failure for the public path; its acceptable outage window is still to be declared (I5179).
 - A tunnel delivers from loopback; the origin must not trust a loopback or forwarded source (ADR 0204, review rule 1).
-- proton's mesh trust and hub install are pending, so the origin role cannot be exercised end to end yet.
+- server's mesh trust and hub install are pending, so the origin role cannot be exercised end to end yet.
 
-**Evidence.** `majordomus_deployments` lists the declared deployments and `majordomus_served` what each was last seen serving; proton appears as an origin only once the `edge:` block of I5172 lands. Until then, `tailscale ping proton` and `ssh proton` are the evidence that the tailnet path exists.
+**Evidence.** `majordomus_deployments` lists the declared deployments and `majordomus_served` what each was last seen serving; server appears as an origin only once the `edge:` block of I5172 lands. Until then, `tailscale ping server` and `ssh server` are the evidence that the tailnet path exists.
 
-Sources: `ADR 0257, Decision 1-2 and Review 1`, `ADR 0204:66`, `docs/EDGE.md:64-65`, `tailscale status, 2026-12-13`, `session memory proton-mothership-server.md:17`.
+Sources: `ADR 0257, Decision 1-2 and Review 1`, `ADR 0204:66`, `docs/EDGE.md:64-65`, `tailscale status, 2026-12-13`, `session memory server-mothership-server.md:17`.
 
 #### lundra
 
 *lundra is a Linux machine on the home LAN that has served as the mesh's persistent hub and the workhorse for offloaded builds and CI jobs. It is the node whose absence on 2026-12-13 made the clearest measurement finding.*
 
-- LAN 192.168.100.10, tailnet 100.65.22.118; a declared rendezvous hub on port 8791 at both addresses.
+- LAN 192.168.0.10, tailnet 100.64.0.20; a declared rendezvous hub on port 8791 at both addresses.
 - ADR 0204 named it the persistent hub; it also hosts the derive offload and two self-hosted GitHub runners.
 - 8 cores and 15 GiB: enough for one heavy job, not a shard matrix.
 - Mounts the NAS over NFSv4 at /mnt/nas and runs a Beszel agent.
@@ -1388,9 +1388,9 @@ Sources: `ADR 0257, Decision 1-2 and Review 1`, `ADR 0204:66`, `docs/EDGE.md:64-
 
 It is also the declared host for offloaded derives and runs self-hosted GitHub Actions runners.
 
-**Network.** The mesh declaration lists lundra's hub at both `http://192.168.100.10:8791` and `http://100.65.22.118:8791`, so it is found on the LAN and over the tailnet. Its GitHub runners dial out to GitHub and wait for jobs, a reverse-tunnel pattern of their own: nothing has to reach lundra from the internet for CI to use it.
+**Network.** The mesh declaration lists lundra's hub at both `http://192.168.0.10:8791` and `http://100.64.0.20:8791`, so it is found on the LAN and over the tailnet. Its GitHub runners dial out to GitHub and wait for jobs, a reverse-tunnel pattern of their own: nothing has to reach lundra from the internet for CI to use it.
 
-**The 2026-12-13 finding.** In the measurement run that began at 04:58 UTC, all 40 `tailscale ping` probes to lundra timed out. `tailscale status` showed it offline, last seen five minutes earlier, its last path relay "fra". A few minutes after the run ended it was online again, direct on 192.168.100.10, answering in 8 ms.
+**The 2026-12-13 finding.** In the measurement run that began at 04:58 UTC, all 40 `tailscale ping` probes to lundra timed out. `tailscale status` showed it offline, last seen five minutes earlier, its last path relay "fra". A few minutes after the run ended it was online again, direct on 192.168.0.10, answering in 8 ms.
 
 So the relay label described where lundra had last been reachable, not a working path, and that morning the hub was briefly absent. Rendezvous tolerates this by design: a hub that does not answer is asked less often, and nothing else stops.
 
@@ -1400,13 +1400,13 @@ So the relay label described where lundra had last been reachable, not a working
 
 **Evidence.** `majordomus_mesh_peers` shows lundra's runtime when it is linked; `majordomus mesh doctor` reports its hub among the rendezvous endpoints. `tailscale ping --c 40 lundra` repeats the measurement.
 
-Sources: `.ai/repo/knowledge/curated/lundra-is-the-always-on-hub.md:36`, `ADR 0204:38,42`, `.ai/repo/mesh/majordomus.yaml:21-34,78-80`, `session memory mj-shard-runner-on-lundra-starves-it.md:3,11-17`, `session memory proton-mothership-server.md:25`, `data/measurements-2026-12-13.json`, `tailscale status, 2026-12-13`, `GitHub Docs, About self-hosted runners`.
+Sources: `.ai/repo/knowledge/curated/lundra-is-the-always-on-hub.md:36`, `ADR 0204:38,42`, `.ai/repo/mesh/majordomus.yaml:21-34,78-80`, `session memory mj-shard-runner-on-lundra-starves-it.md:3,11-17`, `session memory server-mothership-server.md:25`, `data/measurements-2026-12-13.json`, `tailscale status, 2026-12-13`, `GitHub Docs, About self-hosted runners`.
 
 #### jetson-tx2
 
 *jetson-tx2 is an NVIDIA Jetson TX2 board on the home LAN. Its old userland makes it a poor build host, but it is always on, so it serves as a mesh rendezvous hub and an NFS client of the NAS.*
 
-- LAN 192.168.100.30, tailnet 100.92.246.32; a declared hub on port 8791 at both.
+- LAN 192.168.0.30, tailnet 100.64.0.21; a declared hub on port 8791 at both.
 - Ubuntu 18.04 with glibc 2.27 and git 2.17: it runs the static musl build of Majordomus and cannot run an offloaded derive.
 - Mounts the NAS over NFSv3, because its Tegra 4.9 kernel has no NFSv4.
 - Median tailnet RTT from the LAN on 2026-12-13: 15 ms, with a single outlier at 102 ms.
@@ -1417,7 +1417,7 @@ Sources: `.ai/repo/knowledge/curated/lundra-is-the-always-on-hub.md:36`, `ADR 02
 
 On 2026-10-25 its hub had sat on an old release speaking mesh protocol 1 while every Mac spoke protocol 2, so it linked to nobody until it was upgraded.
 
-**Storage.** jetson mounts `/mnt/nas` by automount over NFSv3, since the Tegra 4.9 kernel has no NFSv4 client. Its packets for 10.19.10.0/24 take the LAN route through proton, which masquerades them onto the NAS subnet.
+**Storage.** jetson mounts `/mnt/nas` by automount over NFSv3, since the Tegra 4.9 kernel has no NFSv4 client. Its packets for 10.19.10.0/24 take the LAN route through server, which masquerades them onto the NAS subnet.
 
 **Pitfalls.** - The installer picks the GNU archive on any glibc; on jetson the musl archive must be chosen.
 - Not a derive host: offloading there fails at once with exit 12.
@@ -1425,18 +1425,18 @@ On 2026-10-25 its hub had sat on an old release speaking mesh protocol 1 while e
 
 **Evidence.** `tailscale ping --c 40 jetson-tx2` and `majordomus_mesh_hub`, which reports the declared hubs and their answers. On the board, `findmnt /mnt/nas` shows the NFS version.
 
-Sources: `.ai/repo/mesh/majordomus.yaml:21-28,75-77,99`, `session memory jetson-is-not-a-derive-host.md:11-40`, `session memory proton-mothership-server.md:25`, `data/measurements-2026-12-13.json`.
+Sources: `.ai/repo/mesh/majordomus.yaml:21-28,75-77,99`, `session memory jetson-is-not-a-derive-host.md:11-40`, `session memory server-mothership-server.md:25`, `data/measurements-2026-12-13.json`.
 
 #### rpi4
 
 *rpi4 is the owner's Raspberry Pi 4: a small, always-on aarch64 machine that serves as a mesh hub reached over the tailnet and hosts the one service in the lab already published through a reverse tunnel.*
 
-- Tailnet 100.122.140.61; LAN 192.168.100.103, a DHCP lease, which is why the hub is declared by tailnet address only.
+- Tailnet 100.64.0.22; LAN 192.168.0.103, a DHCP lease, which is why the hub is declared by tailnet address only.
 - Made a trusted hub by the owner's order of 2026-12-04.
 - Serves the owner's private research tool through a Cloudflare Tunnel with Access in front, the first service published that way (ADR 0204).
 - Median tailnet RTT from the LAN on 2026-12-13: 13.5 ms.
 
-**Role.** rpi4 is one of the hubs the Macs reach when jetson and lundra are off. The declaration lists it by tailnet address alone, `http://100.122.140.61:8791`, because its LAN address is a DHCP lease that can move while its tailnet address does not. It is in the trust list as a Linux aarch64 hub.
+**Role.** rpi4 is one of the hubs the Macs reach when jetson and lundra are off. The declaration lists it by tailnet address alone, `http://100.64.0.22:8791`, because its LAN address is a DHCP lease that can move while its tailnet address does not. It is in the trust list as a Linux aarch64 hub.
 
 **A reverse tunnel already in use.** ADR 0204's acceptance records that the first service published through its chosen ingress is the owner's private research tool, served from rpi4. `cloudflared` on rpi4 dials out to Cloudflare; Cloudflare Access asks a visitor for a one-time code by e-mail; the tool then applies its own sign-in. Nothing listens on the home router.
 
@@ -1446,22 +1446,22 @@ It is the working example of the reverse tunnel pattern the edge design generali
 - A Pi that boots from an SD card wears it out; logs and caches belong on the NAS or in memory.
 - Its RTT tail is long: a maximum of 85 ms against a 13.5 ms median.
 
-**Operating it.** rpi4 runs a Beszel agent under systemd like proton, lundra and jetson, so its load, temperature and disk appear in the hub on proton. A Majordomus hub installed with `majordomus mesh hub install` runs as a user service and checks the stable release channel for updates (docs/MESH.md).
+**Operating it.** rpi4 runs a Beszel agent under systemd like server, lundra and jetson, so its load, temperature and disk appear in the hub on server. A Majordomus hub installed with `majordomus mesh hub install` runs as a user service and checks the stable release channel for updates (docs/MESH.md).
 
 **Evidence.** `tailscale ping --c 40 rpi4`; `majordomus_mesh_hub` for its hub; on the Pi, `systemctl status cloudflared` shows the tunnel connected outbound.
 
-Sources: `.ai/repo/mesh/majordomus.yaml:21-28,85-86,103`, `ADR 0204:64-66`, `session memory proton-mothership-server.md:23`, `docs/MESH.md:1032-1071`, `data/measurements-2026-12-13.json`.
+Sources: `.ai/repo/mesh/majordomus.yaml:21-28,85-86,103`, `ADR 0204:64-66`, `session memory server-mothership-server.md:23`, `docs/MESH.md:1032-1071`, `data/measurements-2026-12-13.json`.
 
 #### The NAS
 
-*The lab's bulk storage is a Synology NAS cabled directly to proton's eno2 port, on its own subnet. Its NFS export is mounted at /mnt/nas on proton, lundra and jetson, and it holds shared data, derived output, host backups and an archive.*
+*The lab's bulk storage is a Synology NAS cabled directly to server's eno2 port, on its own subnet. Its NFS export is mounted at /mnt/nas on server, lundra and jetson, and it holds shared data, derived output, host backups and an archive.*
 
-- Address 10.19.10.24, handed out by dnsmasq on proton's eno2; subnet 10.19.10.0/24.
-- Export /volume1/nfs, 8.2T, mounted by automount at /mnt/nas: NFSv4 on proton and lundra, NFSv3 on jetson.
-- The NAS ignores sources that are not on its own subnet, so proton masquerades the LAN and the tailnet out of eno2.
+- Address 10.19.10.24, handed out by dnsmasq on server's eno2; subnet 10.19.10.0/24.
+- Export /volume1/nfs, 8.2T, mounted by automount at /mnt/nas: NFSv4 on server and lundra, NFSv3 on jetson.
+- The NAS ignores sources that are not on its own subnet, so server masquerades the LAN and the tailnet out of eno2.
 - The export squashes every user to uid 1024 with mode 0777, so nothing on it is private yet.
 
-**What it is.** A network-attached storage appliance, here a Synology running its DSM system, exporting one volume over NFS. It is not on the home LAN. It hangs off proton's second Ethernet port, eno2, where dnsmasq on proton gives it the address 10.19.10.24. To every other machine it is reachable only through proton.
+**What it is.** A network-attached storage appliance, here a Synology running its DSM system, exporting one volume over NFS. It is not on the home LAN. It hangs off server's second Ethernet port, eno2, where dnsmasq on server gives it the address 10.19.10.24. To every other machine it is reachable only through server.
 
 **Layout.** - `shared/`: data meant for every host.
 - `derived/`: output that can be regenerated.
@@ -1471,34 +1471,34 @@ Sources: `.ai/repo/mesh/majordomus.yaml:21-28,85-86,103`, `ADR 0204:64-66`, `ses
 
 `/mnt/nas/README.md` is the canonical description of this layout.
 
-**How it is reached.** proton mounts it directly over eno2. Every LAN client carries a NetworkManager route that sends 10.19.10.0/24 via proton's LAN address, 192.168.100.117; proton forwards the packets and masquerades them so they arrive with a source on the NAS's own subnet, the only kind it answers. lundra mounts over NFSv4; jetson over NFSv3, because its kernel lacks v4.
+**How it is reached.** server mounts it directly over eno2. Every LAN client carries a NetworkManager route that sends 10.19.10.0/24 via server's LAN address, 192.168.0.117; server forwards the packets and masquerades them so they arrive with a source on the NAS's own subnet, the only kind it answers. lundra mounts over NFSv4; jetson over NFSv3, because its kernel lacks v4.
 
-A tailnet path would use proton's subnet route, which is advertised but not yet approved.
+A tailnet path would use server's subnet route, which is advertised but not yet approved.
 
 **Pitfalls.** - **The squash.** The export maps every client user to uid 1024 and creates files 0777. Any host that mounts it can read and change everything, including `personal/`, until the export settings in DSM change.
 - Backups that write to an unmounted `/mnt/nas` fill the local disk; Beszel's backup timer writes there only when a real NFS mount is present.
-- Without proton the NAS is unreachable; proton is a single point of failure for storage.
+- Without server the NAS is unreachable; server is a single point of failure for storage.
 
-**Evidence.** `findmnt /mnt/nas` on proton, lundra or jetson shows the source `10.19.10.24:/volume1/nfs` and the NFS version; `df -h /mnt/nas` shows 8.2T; `route get 10.19.10.24` on a Mac shows the hop via 192.168.100.117.
+**Evidence.** `findmnt /mnt/nas` on server, lundra or jetson shows the source `10.19.10.24:/volume1/nfs` and the NFS version; `df -h /mnt/nas` shows 8.2T; `route get 10.19.10.24` on a Mac shows the hop via 192.168.0.117.
 
-Sources: `session memory proton-mothership-server.md:14,23,25`, `ADR 0257, Context 2`.
+Sources: `session memory server-mothership-server.md:14,23,25`, `ADR 0257, Context 2`.
 
 #### Vault
 
-*HashiCorp Vault on proton is where the lab's secrets live, so that no service keeps one in a file. It starts sealed after every reboot and serves nothing until an operator unseals it from outside the box.*
+*HashiCorp Vault on server is where the lab's secrets live, so that no service keeps one in a file. It starts sealed after every reboot and serves nothing until an operator unseals it from outside the box.*
 
-- Listens on port 8200 with integrated Raft storage, in proton's mothership compose stack beside Caddy and the Docker mirror.
+- Listens on port 8200 with integrated Raft storage, in server's mothership compose stack beside Caddy and the Docker mirror.
 - Sealed means the data on disk is encrypted and the key to read it is not in memory; unsealing needs a threshold of key shares.
-- The shares are kept off proton; after a reboot an operator workstation unseals Vault over the network.
+- The shares are kept off server; after a reboot an operator workstation unseals Vault over the network.
 - The edge is never granted Vault: its ACL reaches the origin's proxied port only.
 
 **What it is.** Vault is a server that stores secrets, issues short-lived credentials and keeps an audit trail of who read what. Clients authenticate to Vault, receive a token with policies attached, and read only the paths those policies allow. Secrets therefore stay in one place, and a leaked client credential can be revoked without rotating every secret it could reach.
 
 **Seal and unseal.** Vault encrypts everything it writes to storage. The encryption keyring is itself encrypted by a root key, and the root key is split with Shamir's secret sharing into key shares; Vault's default is five shares with a threshold of three. When Vault starts it is *sealed*: it knows where its data is but cannot decrypt it. Operators submit shares one by one until the threshold is reached, Vault reconstructs the root key in memory, and it is *unsealed*.
 
-A restart forgets the key, so every reboot of proton needs the unseal step again.
+A restart forgets the key, so every reboot of server needs the unseal step again.
 
-**In this design.** Vault on proton uses integrated Raft storage on the RAID10 volume. The unseal shares are not stored on proton, so a stolen disk or a compromised service on proton does not hand over the secrets. After a reboot the owner's workstation unseals it over the network. This paper deliberately names neither where the shares are kept nor how they are submitted.
+**In this design.** Vault on server uses integrated Raft storage on the RAID10 volume. The unseal shares are not stored on server, so a stolen disk or a compromised service on server does not hand over the secrets. After a reboot the owner's workstation unseals it over the network. This paper deliberately names neither where the shares are kept nor how they are submitted.
 
 In the threat model of ADR 0257, Vault is one of the services the edge is never granted. A captured edge reaches the origin's proxied port and nothing else.
 
@@ -1507,44 +1507,44 @@ In the threat model of ADR 0257, Vault is one of the services the edge is never 
 - Keeping the unseal shares on the same machine as the data defeats the seal.
 - The initial administrative token should be revoked after setup; day-to-day access goes through scoped policies.
 
-**Evidence.** `vault status` against proton's port 8200 prints `Sealed` (true or false), the share count and threshold, and `Storage Type raft`. It reveals no secret and needs no token.
+**Evidence.** `vault status` against server's port 8200 prints `Sealed` (true or false), the share count and threshold, and `Storage Type raft`. It reveals no secret and needs no token.
 
-Sources: `session memory proton-mothership-server.md:15-16`, `ADR 0257, Context 2`, `HashiCorp Vault documentation, Seal/Unseal`, `HashiCorp Vault documentation, Integrated storage (Raft)`.
+Sources: `session memory server-mothership-server.md:15-16`, `ADR 0257, Context 2`, `HashiCorp Vault documentation, Seal/Unseal`, `HashiCorp Vault documentation, Integrated storage (Raft)`.
 
 #### Monitoring
 
-*Two web consoles watch the lab from proton: Cockpit, for administering proton itself, and Beszel, a small hub that collects metrics from agents on every machine. Disk health and RAID events feed the same picture.*
+*Two web consoles watch the lab from server: Cockpit, for administering server itself, and Beszel, a small hub that collects metrics from agents on every machine. Disk health and RAID events feed the same picture.*
 
-- Cockpit on port 9090 serves a tailnet certificate, renewed by proton-ts-cert.timer.
+- Cockpit on port 9090 serves a tailnet certificate, renewed by server-ts-cert.timer.
 - The Beszel hub (0.21.2) listens only on 127.0.0.1:8090; Caddy is its one door. Agents listen on 45876.
-- Agents run on proton, lundra, jetson-tx2 and rpi4 under systemd and on the Macs as launch agents.
+- Agents run on server, lundra, jetson-tx2 and rpi4 under systemd and on the Macs as launch agents.
 - Backups: 7 days local and 14 days on the NAS; RAID events go to the journal through an mdadm hook.
 
 **What it is.** **Cockpit** is a web console for one Linux server: services, logs, storage, networking and a terminal, using the system's own accounts. **Beszel** is a lightweight monitoring hub with an agent per machine; the hub stores history and alert rules, and each agent reports CPU, memory, disk, network, temperatures and, where allowed, SMART data.
 
-**How it is wired.** The Beszel hub lives in `/opt/beszel`, pinned to image 0.21.2, with host networking and `serve --http=127.0.0.1:8090`, so only Caddy on proton can reach it and Caddy terminates TLS. Cockpit stands on its own on port 9090 with a certificate for its tailnet name. Both are reached from owner devices over the tailnet; nothing is exposed to the internet.
+**How it is wired.** The Beszel hub lives in `/opt/beszel`, pinned to image 0.21.2, with host networking and `serve --http=127.0.0.1:8090`, so only Caddy on server can reach it and Caddy terminates TLS. Cockpit stands on its own on port 9090 with a certificate for its tailnet name. Both are reached from owner devices over the tailnet; nothing is exposed to the internet.
 
 SMART data needs raw disk access. The agent gets `CAP_SYS_RAWIO` and a udev rule grants it read access to the disks, rather than membership of the `disk` group, which would allow writes.
 
-**Backups and alerts.** - `beszel-backup.timer` keeps 7 days of hub backups on proton and 14 days on the NAS, and writes to the NAS only when a real NFS mount is present.
+**Backups and alerts.** - `beszel-backup.timer` keeps 7 days of hub backups on server and 14 days on the NAS, and writes to the NAS only when a real NFS mount is present.
 - Alert rules allow one threshold per metric per system: the hub's database enforces a unique user, system and name.
-- mdadm calls a small notifier, `proton-notify`, on every RAID event; it writes to the journal. An outside notification channel is not chosen yet.
+- mdadm calls a small notifier, `server-notify`, on every RAID event; it writes to the journal. An outside notification channel is not chosen yet.
 
-**Pitfalls.** - In Docker bridge mode the hub's "localhost" was the container, so proton's own agent showed as down; host networking fixed it.
+**Pitfalls.** - In Docker bridge mode the hub's "localhost" was the container, so server's own agent showed as down; host networking fixed it.
 - RAID alerts that only reach the journal are read by nobody until a channel is configured.
 - Granting the `disk` group for SMART would give write access to raw disks.
 
-**Evidence.** On proton: `systemctl list-timers beszel-backup.timer proton-ts-cert.timer`; `ss -ltn` lists port 8090 bound to 127.0.0.1 only, and ports 9090 and 45876; `journalctl -t proton-notify` lists RAID events. On a fleet node, `systemctl status beszel-agent`.
+**Evidence.** On server: `systemctl list-timers beszel-backup.timer server-ts-cert.timer`; `ss -ltn` lists port 8090 bound to 127.0.0.1 only, and ports 9090 and 45876; `journalctl -t server-notify` lists RAID events. On a fleet node, `systemctl status beszel-agent`.
 
-Sources: `session memory proton-mothership-server.md:15,23`, `Beszel documentation`, `Cockpit project documentation`, `mdadm(8), PROGRAM in mdadm.conf(5)`.
+Sources: `session memory server-mothership-server.md:15,23`, `Beszel documentation`, `Cockpit project documentation`, `mdadm(8), PROGRAM in mdadm.conf(5)`.
 
 #### Package mirrors
 
-*proton caches what the fleet downloads: a pull-through mirror of Docker Hub on port 5443 and apt-cacher-ng for Debian and Ubuntu packages on port 3142. A second pull of the same image or package is served from the LAN instead of the internet.*
+*server caches what the fleet downloads: a pull-through mirror of Docker Hub on port 5443 and apt-cacher-ng for Debian and Ubuntu packages on port 3142. A second pull of the same image or package is served from the LAN instead of the internet.*
 
 - A pull-through registry fetches an image from Docker Hub on the first request and serves its layers from disk afterwards.
 - apt-cacher-ng is an HTTP proxy for package repositories that keeps every .deb it has passed on.
-- Both run on proton's RAID10 volume; the registry mirror is part of the mothership compose stack.
+- Both run on server's RAID10 volume; the registry mirror is part of the mothership compose stack.
 
 **What it is.** A **pull-through cache** is a container registry configured as a proxy for another registry. Docker's own registry supports this mode: on a request it serves a layer it already has, and otherwise fetches it from upstream, stores it and serves it. Docker clients use it through the `registry-mirrors` setting, which applies to Docker Hub images.
 
@@ -1554,46 +1554,46 @@ Sources: `session memory proton-mothership-server.md:15,23`, `Beszel documentati
 
 apt-cacher-ng works at the file level: the client's request for a package URL goes to the proxy, which serves the stored `.deb` or fetches it once, and refreshes index files on every update.
 
-**Why it is here.** The fleet pulls the same images and packages many times: builds on lundra, upgrades on jetson and rpi4, containers on proton itself. A cache on the LAN turns repeated internet downloads into local reads, reduces anonymous pull counts against Docker Hub's rate limit, and keeps installs working briefly when the upstream is slow. The sources do not record which clients are configured to use the caches, so this paper does not claim any.
+**Why it is here.** The fleet pulls the same images and packages many times: builds on lundra, upgrades on jetson and rpi4, containers on server itself. A cache on the LAN turns repeated internet downloads into local reads, reduces anonymous pull counts against Docker Hub's rate limit, and keeps installs working briefly when the upstream is slow. The sources do not record which clients are configured to use the caches, so this paper does not claim any.
 
 **Pitfalls.** - The Docker daemon falls back to Docker Hub silently when the mirror is down, so a broken mirror looks like a slow network.
 - A registry on 5443 serves TLS; clients must trust its certificate or the pull fails.
 - apt over HTTPS passes through apt-cacher-ng without caching unless the repository is remapped.
 - A cache grows without bound unless it is pruned; it shares the disk with Vault and the hub.
 
-**Evidence.** `docker info` on a client lists its `Registry Mirrors`; `curl https://proton:5443/v2/_catalog` lists cached repositories; `http://proton:3142/acng-report.html` shows apt-cacher-ng's hit statistics.
+**Evidence.** `docker info` on a client lists its `Registry Mirrors`; `curl https://server:5443/v2/_catalog` lists cached repositories; `http://server:3142/acng-report.html` shows apt-cacher-ng's hit statistics.
 
-Sources: `session memory proton-mothership-server.md:15`, `Docker documentation, Registry as a pull through cache`, `apt-cacher-ng user manual`.
+Sources: `session memory server-mothership-server.md:15`, `Docker documentation, Registry as a pull through cache`, `apt-cacher-ng user manual`.
 
-#### Masquerade NAT (proton-nat.service)
+#### Masquerade NAT (server-nat.service)
 
-*proton-nat.service is a small NAT on proton: traffic from the LAN and the tailnet that leaves through eno2 toward the NAS subnet is rewritten to carry proton's own address on that subnet. Without it the NAS would ignore every machine but proton.*
+*server-nat.service is a small NAT on server: traffic from the LAN and the tailnet that leaves through eno2 toward the NAS subnet is rewritten to carry server's own address on that subnet. Without it the NAS would ignore every machine but server.*
 
 - Masquerade is source NAT that takes the outgoing interface's current address, so no address is hard-coded.
 - The NAS answers only sources on its own subnet; masquerading makes every client look local to it.
-- LAN clients send 10.19.10.0/24 to proton by a NetworkManager route via 192.168.100.117.
-- It is proton's own NAT, separate from the home router's, and separate from the NAT "hat" ADR 0257 stages for later.
+- LAN clients send 10.19.10.0/24 to server by a NetworkManager route via 192.168.0.117.
+- It is server's own NAT, separate from the home router's, and separate from the NAT "hat" ADR 0257 stages for later.
 
-**What it is.** Linux's netfilter offers source NAT in two forms: SNAT to a fixed address, and MASQUERADE, which uses whatever address the outgoing interface has at that moment and forgets its mappings when the interface goes down. It is the same translation a home router does, applied here between proton's two networks rather than between a LAN and the internet. Forwarding must be enabled in the kernel for proton to pass packets between interfaces at all.
+**What it is.** Linux's netfilter offers source NAT in two forms: SNAT to a fixed address, and MASQUERADE, which uses whatever address the outgoing interface has at that moment and forgets its mappings when the interface goes down. It is the same translation a home router does, applied here between server's two networks rather than between a LAN and the internet. Forwarding must be enabled in the kernel for server to pass packets between interfaces at all.
 
-**Why it exists.** The NAS sits alone on 10.19.10.0/24 behind eno2 and ignores packets whose source is not on that subnet. A Mac at 192.168.100.110 that sends straight to 10.19.10.24 through proton would be ignored. Masquerading rewrites the source to proton's eno2 address, so the NAS answers proton, and proton's connection tracking sends the reply back to the Mac.
+**Why it exists.** The NAS sits alone on 10.19.10.0/24 behind eno2 and ignores packets whose source is not on that subnet. A Mac at 192.168.0.110 that sends straight to 10.19.10.24 through server would be ignored. Masquerading rewrites the source to server's eno2 address, so the NAS answers server, and server's connection tracking sends the reply back to the Mac.
 
 The same holds for tailnet sources, which is why the service masquerades both the LAN and the tailnet.
 
-**The routes around it.** - dnsmasq on proton hands the NAS its address on eno2.
-- LAN clients carry a NetworkManager route: 10.19.10.0/24 via 192.168.100.117.
-- For the tailnet, proton advertises 10.19.10.0/24 as a subnet route, pending approval.
+**The routes around it.** - dnsmasq on server hands the NAS its address on eno2.
+- LAN clients carry a NetworkManager route: 10.19.10.0/24 via 192.168.0.117.
+- For the tailnet, server advertises 10.19.10.0/24 as a subnet route, pending approval.
 - The home router knows nothing of 10.19.10.0/24; nothing outside the house can reach the NAS.
 
-**In this design.** ADR 0257 lists a NAT gateway under "Considered, deferred": the edge could one day become a public gateway into selected inside services through proton, never the whole LAN. It is not part of the first release, which is an authenticated HTTP ingress to one origin; it would be a separate contract with its own proof. proton-nat.service is the existing, private piece of that picture: it gives LAN and tailnet machines, never the internet, a way to the NAS.
+**In this design.** ADR 0257 lists a NAT gateway under "Considered, deferred": the edge could one day become a public gateway into selected inside services through server, never the whole LAN. It is not part of the first release, which is an authenticated HTTP ingress to one origin; it would be a separate contract with its own proof. server-nat.service is the existing, private piece of that picture: it gives LAN and tailnet machines, never the internet, a way to the NAS.
 
-**Pitfalls.** - The NAS sees only proton's address, so its logs cannot tell clients apart.
+**Pitfalls.** - The NAS sees only server's address, so its logs cannot tell clients apart.
 - Masquerading everything that leaves eno2 includes the tailnet; once the subnet route is approved, any node granted it reaches the NAS.
 - A client without the route sends 10.19.10.x to the home router, which drops it.
 
-**Evidence.** On proton: `systemctl status proton-nat.service`; `sysctl net.ipv4.ip_forward` prints 1; `sudo nft list ruleset` or `sudo iptables -t nat -S` shows the masquerade on eno2. On a Mac, `route get 10.19.10.24` names 192.168.100.117 as the gateway.
+**Evidence.** On server: `systemctl status server-nat.service`; `sysctl net.ipv4.ip_forward` prints 1; `sudo nft list ruleset` or `sudo iptables -t nat -S` shows the masquerade on eno2. On a Mac, `route get 10.19.10.24` names 192.168.0.117 as the gateway.
 
-Sources: `session memory proton-mothership-server.md:14,25`, `ADR 0257, Context 2 and Decision 3`, `ADR 0257, Review 1 (claims withdrawn)`, `iptables-extensions(8), MASQUERADE`, `RFC 3022`.
+Sources: `session memory server-mothership-server.md:14,25`, `ADR 0257, Context 2 and Decision 3`, `ADR 0257, Review 1 (claims withdrawn)`, `iptables-extensions(8), MASQUERADE`, `RFC 3022`.
 
 ### Majordomus and the mesh
 
@@ -1837,8 +1837,8 @@ A hub is a meeting point, not an authority. It hands out signed envelopes; each 
 
 A hub that does not answer is asked less and less often: the 30-second interval doubles per failure, up to eight times. A server whose every hub is unreachable still starts, discovers and links over multicast exactly as one with none.
 
-**The declared hubs.** - jetson: LAN 192.168.100.30 and its tailnet address.
-- lundra: LAN 192.168.100.10 and its tailnet address.
+**The declared hubs.** - jetson: LAN 192.168.0.30 and its tailnet address.
+- lundra: LAN 192.168.0.10 and its tailnet address.
 - rpi4 and the owner's two MacBook Pros: tailnet address only, because their LAN addresses are DHCP leases that move.
 - The hosted hub on Gigalixir, over HTTPS, now scaled to zero.
 
@@ -1848,7 +1848,7 @@ All private hubs listen on port 8791 and are asked every 30 seconds.
 
 Every hour an update agent runs `mesh hub update --apply`: it installs a newer release with provenance verified, restarts the hub onto it, and puts the previous release back if the hub does not answer with the new version within 90 seconds.
 
-**In this design.** The mothership, proton, is meant to be such a meeting point, one that needs no interactive session. It has a node identity, but its key is not yet on the trunk's list: the pull request that adds it (#3628) is open. The public edge is a different thing: it forwards authenticated HTTP to one origin and is not listed as a hub. Signed mesh routes may pass the gate because the signature is their authentication, not because the edge trusts them.
+**In this design.** The mothership, server, is meant to be such a meeting point, one that needs no interactive session. It has a node identity, but its key is not yet on the trunk's list: the pull request that adds it (#3628) is open. The public edge is a different thing: it forwards authenticated HTTP to one origin and is not listed as a hub. Signed mesh routes may pass the gate because the signature is their authentication, not because the edge trusts them.
 
 **Pitfalls.** - Hand-written units. Before 2026-11-28 they drifted: one pointed at a deleted checkout and the hub was dead for eleven days.
 - A host firewall that drops port 8791, which makes a hub nobody can register with.
@@ -2199,7 +2199,7 @@ Sources: `RFC 9110 §3.7`, `RFC 7239 §8`, `docs/EDGE.md "Hardening" rule 1`, `r
 
 **How it works.** The checker calls a path such as `/api/v1/ready` every few seconds with a short timeout. After a number of failures it marks the upstream down; after a number of successes, up again. The thresholds trade detection speed against flapping. A passive variant watches real responses instead and ejects an upstream after repeated errors, which is what service meshes call outlier detection.
 
-**In this design.** The first release has **one origin**. Readiness therefore chooses only between forwarding and answering `503`. Spreading work across the fleet by readiness alone was withdrawn after review 1 (P0-2), because proton and lundra hold different repositories, runtimes and executions. Suitability is a property of the request, and the balancer page explains which reads may later be spread.
+**In this design.** The first release has **one origin**. Readiness therefore chooses only between forwarding and answering `503`. Spreading work across the fleet by readiness alone was withdrawn after review 1 (P0-2), because server and lundra hold different repositories, runtimes and executions. Suitability is a property of the request, and the balancer page explains which reads may later be spread.
 
 **Operating it.** - Probe from the edge, through the same tunnel requests take, so a broken path shows as not ready.
 - Keep the readiness path cheap and free of authorization, but free of detail too: liveness may be public, diagnostics may not.
@@ -2245,9 +2245,9 @@ Sources: `ADR 0257 Consequences (independent review)`, `docs/EDGE.md "Hardening"
 - Proxy and router: the first release, from the reverse proxy itself.
 - Balancer: considered, deferred; only reads proven interchangeable could ever be spread.
 - DNS: considered, deferred; today one public record outside, the tailnet and dnsmasq inside.
-- NAT: considered, deferred; proton masquerades its subnet privately, and nothing of it is reachable through the edge.
+- NAT: considered, deferred; server masquerades its subnet privately, and nothing of it is reachable through the edge.
 
-**What it is.** ADR 0257 Decision 3: the first release is an authenticated HTTP ingress to **one** origin, proton. Of the five functions the owner named, proxy and router ship, and both come from the reverse proxy. Balancer, DNS and NAT are listed in the ADR under "Considered, deferred": each would be its own contract with its own proof, and none is part of the shipped design. A reverse proxy is not an authoritative DNS server and not a NAT gateway.
+**What it is.** ADR 0257 Decision 3: the first release is an authenticated HTTP ingress to **one** origin, server. Of the five functions the owner named, proxy and router ship, and both come from the reverse proxy. Balancer, DNS and NAT are listed in the ADR under "Considered, deferred": each would be its own contract with its own proof, and none is part of the shipped design. A reverse proxy is not an authoritative DNS server and not a NAT gateway.
 
 **How it works.** - Proxy: the edge accepts and forwards; the tunnel is the route.
 - Router: host and path pick the origin service; the route table is the allow-list.
@@ -2255,7 +2255,7 @@ Sources: `ADR 0257 Consequences (independent review)`, `docs/EDGE.md "Hardening"
 - DNS (deferred): different answers inside and outside.
 - NAT (deferred): a gateway that rewrites addresses for chosen inside services.
 
-**In this design.** The first release is named for what it is: an authenticated HTTP ingress over an overlay, to one origin. Proxy and router ship with it. Balancing is deferred to I5174's rules on which reads are interchangeable; a mutation is never balanced. DNS and NAT already exist at home as dnsmasq and proton's masquerade, but neither is reachable through the edge, and each would need its own policy, grants and tests.
+**In this design.** The first release is named for what it is: an authenticated HTTP ingress over an overlay, to one origin. Proxy and router ship with it. Balancing is deferred to I5174's rules on which reads are interchangeable; a mutation is never balanced. DNS and NAT already exist at home as dnsmasq and server's masquerade, but neither is reachable through the edge, and each would need its own policy, grants and tests.
 
 **Operating it.** Try the five functions in the interactive model below: each one names where it lives and whether it ships or is deferred. A role that is not in the first release has no route at the edge, so it cannot be reached by accident. Adding one is a change to the exposure policy, reviewed like any other widening of the public surface.
 
@@ -2272,7 +2272,7 @@ Sources: `ADR 0257 Decision 3, "Considered, deferred"`, `review 1 §9`, `docs/ED
 *A balancer spreads requests for one name across several upstreams. It is safe only when any of them would give the same answer; in this design that means some reads, later, and never a mutation.*
 
 - Balancing assumes the upstreams are interchangeable for the request in hand.
-- proton and lundra are not interchangeable: repository, runtime, session and execution differ.
+- server and lundra are not interchangeable: repository, runtime, session and execution differ.
 - The first release has one origin, so it balances nothing.
 - A lost answer to a mutation is reported, never retried on another upstream.
 
@@ -2280,7 +2280,7 @@ Sources: `ADR 0257 Decision 3, "Considered, deferred"`, `review 1 §9`, `docs/ED
 
 **How it works.** The hidden assumption is that every upstream in the pool can serve every request routed to it. Stateless web servers in front of one shared database meet it. Majordomus servers do not: each serves its own checkout, keeps its own executions, and holds an execution's idempotency key only while it retains that execution (`docs/EXECUTIONS.md`). A retry that lands elsewhere is new work.
 
-**In this design.** The v2 design weighted `/api/*` across proton and lundra. Review 1 (P0-2) returned it: a lost answer retried on lundra starts a second execution. The first release therefore has one origin. A later pool may serve only reads declared interchangeable, chosen by service and repository identity, protocol compatibility and the owner of the session, following ADR 0202's rule to route to an identity, never an address.
+**In this design.** The v2 design weighted `/api/*` across server and lundra. Review 1 (P0-2) returned it: a lost answer retried on lundra starts a second execution. The first release therefore has one origin. A later pool may serve only reads declared interchangeable, chosen by service and repository identity, protocol compatibility and the owner of the session, following ADR 0202's rule to route to an identity, never an address.
 
 **Operating it.** - Declare, per operation, whether it is interchangeable; default to "not".
 - Keep stateful continuations (an MCP session, an execution's events) on their owning runtime.
@@ -2323,7 +2323,7 @@ Sources: `review 1 P0-3`, `RFC 3986 §5.2.4`, `I5173`, `I5178`, `docs/EDGE.md "H
 
 #### Split-horizon DNS
 
-*The same question gets different answers depending on who asks. The internet resolves one record that points at the edge; inside the tailnet, MagicDNS and proton's dnsmasq resolve the fleet.*
+*The same question gets different answers depending on who asks. The internet resolves one record that points at the edge; inside the tailnet, MagicDNS and server's dnsmasq resolve the fleet.*
 
 - A DNS lookup is a round trip: client to resolver, resolver to authority, and the answers back.
 - Public DNS holds one record for the edge and nothing internal.
@@ -2334,7 +2334,7 @@ Sources: `review 1 P0-3`, `RFC 3986 §5.2.4`, `I5173`, `I5178`, `docs/EDGE.md "H
 
 **How it works.** A lookup is a round trip in two legs. The client sends a recursive query to its resolver and waits. The resolver, if it has no cached answer, asks the authoritative servers iteratively, gets the record with its TTL, caches it and returns it. Nothing in this is one-way: every query has an answer, and the TTL in that answer decides how long the next query is avoided.
 
-**In this design.** Outside, a client resolves the edge's public name through its own resolver; the authoritative zone holds one record that points at the platform hostname. Inside, a laptop on the tailnet asks MagicDNS at `100.100.100.100`, which answers tailnet machine names and forwards the home domain to dnsmasq on proton. The two views never share a record.
+**In this design.** Outside, a client resolves the edge's public name through its own resolver; the authoritative zone holds one record that points at the platform hostname. Inside, a laptop on the tailnet asks MagicDNS at `100.64.0.26`, which answers tailnet machine names and forwards the home domain to dnsmasq on server. The two views never share a record.
 
 **Operating it.** - Keep the public zone to the edge's record; review every addition as a publication.
 - Configure the home domain as a restricted nameserver on the tailnet, so only tailnet clients ask dnsmasq.
@@ -2344,7 +2344,7 @@ Sources: `review 1 P0-3`, `RFC 3986 §5.2.4`, `I5173`, `I5178`, `docs/EDGE.md "H
 - Calling the edge a DNS server: it serves no DNS.
 - Drawing a lookup as one arrow; the answer and its TTL are half the protocol.
 
-**Evidence.** dnsmasq on proton and the tailnet's MagicDNS exist today (ADR 0257 Context). The public side is the platform's hostname. Running DNS from the edge is not planned in the milestone and would need its own issue and tests.
+**Evidence.** dnsmasq on server and the tailnet's MagicDNS exist today (ADR 0257 Context). The public side is the platform's hostname. Running DNS from the edge is not planned in the milestone and would need its own issue and tests.
 
 Sources: `RFC 9499 (split DNS, split-horizon)`, `RFC 1034 §2.4, §4.3.1`, `tailscale.com/kb/1081/magicdns`, `tailscale.com/kb/1054/dns`, `ADR 0257 Context, Decision 3`.
 
@@ -2493,11 +2493,11 @@ Sources: `tailscale.com/kb/1085/auth-keys`, `tailscale.com/kb/1111/ephemeral-nod
 - The check reads the effective policy and probes forbidden services from the edge.
 - A captured edge reaches at most what its effective grants allow.
 
-**What it is.** Access control in a tailnet is a policy file of grants: which sources may reach which destinations and ports. Sources and destinations can be users, groups, tags or addresses. The policy starts from nothing: a node with no matching grant reaches nothing. The edge's intended grant is a single line: `tag:edge` may reach proton's proxied port.
+**What it is.** Access control in a tailnet is a policy file of grants: which sources may reach which destinations and ports. Sources and destinations can be users, groups, tags or addresses. The policy starts from nothing: a node with no matching grant reaches nothing. The edge's intended grant is a single line: `tag:edge` may reach server's proxied port.
 
-**How it works.** Grants are additive. If another rule says "every member may reach proton on all ports", then `tag:edge` also has it, whatever its own narrow rule says. The node's real permission is the union of every rule that matches it. That is why a declaration review is not enough: the effective policy must be computed, and the edge must try forbidden destinations and be refused.
+**How it works.** Grants are additive. If another rule says "every member may reach server on all ports", then `tag:edge` also has it, whatever its own narrow rule says. The node's real permission is the union of every rule that matches it. That is why a declaration review is not enough: the effective policy must be computed, and the edge must try forbidden destinations and be refused.
 
-**In this design.** The grant bounds the blast radius of a captured edge. With the intended grant, an attacker who owns the edge process reaches proton's proxied port and nothing else: not SSH, not the vault, not the rest of the LAN. Through that port the origin still applies the authorization context, so the edge's service identity alone executes nothing a user could not.
+**In this design.** The grant bounds the blast radius of a captured edge. With the intended grant, an attacker who owns the edge process reaches server's proxied port and nothing else: not SSH, not the vault, not the rest of the LAN. Through that port the origin still applies the authorization context, so the edge's service identity alone executes nothing a user could not.
 
 **Operating it.** - Keep tag ownership narrow, so nobody can tag an arbitrary machine as the edge.
 - Run the negative probes after every policy change, not only at bring-up.
@@ -2524,7 +2524,7 @@ Sources: `tailscale.com/kb/1018/acls`, `tailscale.com/kb/1324/grants`, `review 1
 
 **How it works.** A deny-list fails open: anything not on it is allowed, including whatever is added next. An audit found five paths around it. The response had three parts: the hosted hub's key was revoked, the fail-closed gate was opened as I5155, and a second issue, I5156, was opened for defence in depth.
 
-**In this design.** ADR 0257 does not move the surfaces back behind a better list. It removes them from the public machine. The edge holds nothing to read, authenticates before forwarding, and the origin decides every request again. The surfaces still exist, on proton, but are reachable only through that chain.
+**In this design.** ADR 0257 does not move the surfaces back behind a better list. It removes them from the public machine. The edge holds nothing to read, authenticates before forwarding, and the origin decides every request again. The surfaces still exist, on server, but are reachable only through that chain.
 
 **Operating it.** The hub stays at zero replicas, and no new seed or key is set, until the acceptance set of review 1 §11 holds with evidence from the gate lifecycle. Every later change to the public surface is judged against this incident: could an anonymous caller read or run anything?
 
@@ -2549,7 +2549,7 @@ Sources: `ADR 0257 Context`, `I5155`, `I5156`, `review 1 §11`, `docs/MCP.md:437
 
 **How it works.** Majordomus executions accept an idempotency key. Sent again with the same input, the start is answered with the execution it already began. But the key is held only as long as that server retains the execution, so the guarantee is one server's retention (`docs/EXECUTIONS.md`). The MCP bridge applies the same rule: a `tools/call` that was sent and never answered is not sent again; the client receives `outcome unknown` with the request's id.
 
-**In this design.** If proton starts a task and the edge loses the answer, retrying the POST on lundra starts a second task: each server keeps its contract and the composition breaks. So the edge never retries an uncertain request, answers `unknown_outcome` or `503`, and sends stateful continuations to their owning runtime. That is why the first release has one origin and the balancer waits.
+**In this design.** If server starts a task and the edge loses the answer, retrying the POST on lundra starts a second task: each server keeps its contract and the composition breaks. So the edge never retries an uncertain request, answers `unknown_outcome` or `503`, and sends stateful continuations to their owning runtime. That is why the first release has one origin and the balancer waits.
 
 **Operating it.** A client that receives `unknown_outcome` looks the execution up by id on the owning runtime, through the executions capabilities, instead of starting it again. Retries are safe only when the method is idempotent or the request provably never reached the server, which HTTP itself states for automatic retries (RFC 9110 §9.2.2).
 
@@ -2606,7 +2606,7 @@ Sources: `spec.torproject.org/rend-spec (rend-spec-v3)`, `community.torproject.o
 
 **When to use and trade-offs.** Clustering pays when a service must survive a machine and its state can be placed deliberately. It costs consensus latency on writes, operational complexity, and at least three machines for a quorum; a two-member cluster cannot form a majority after a split without a third witness. Active/passive is simpler to reason about; active/active uses hardware better but demands interchangeable members.
 
-**In this design.** proton and lundra are not interchangeable: each Majordomus server serves its own checkout, executions and sessions. Review 1 (P0-2) therefore sets the first release to **one origin**, with the balancer later and only for reads proven interchangeable. The Majordomus mesh replicates sessions, claims and handovers between machines, but it is a coordination fabric, not a cluster serving one request stream.
+**In this design.** server and lundra are not interchangeable: each Majordomus server serves its own checkout, executions and sessions. Review 1 (P0-2) therefore sets the first release to **one origin**, with the balancer later and only for reads proven interchangeable. The Majordomus mesh replicates sessions, claims and handovers between machines, but it is a coordination fabric, not a cluster serving one request stream.
 
 **Operate it responsibly.** - Write down where every kind of state lives before adding a second member.
 - Use an odd number of voters, or a witness, so a split always has a majority side.
@@ -2786,7 +2786,7 @@ Sources: `istio.io/latest/docs/concepts/security`, `linkerd.io/2/features/automa
 
 **When to use and trade-offs.** Overlays give stable addressing and encryption across networks you do not control, which is exactly the home-lab problem. They cost header overhead and a smaller MTU, CPU for encryption, a dependency on the coordination plane, and harder debugging: a slow request may be the overlay, the relay or the underlay. Access control moves from network position to the overlay's own policy.
 
-**In this design.** The tailnet is the overlay joining the slug to proton. The slug runs it in userspace because it has no TUN device, and reaches it through SOCKS5. Membership in the overlay grants nothing by itself: the grant limits the edge to the origin port, and the origin authorizes each request.
+**In this design.** The tailnet is the overlay joining the slug to server. The slug runs it in userspace because it has no TUN device, and reaches it through SOCKS5. Membership in the overlay grants nothing by itself: the grant limits the edge to the origin port, and the origin authorizes each request.
 
 **Operate it responsibly.** - Lower the MTU, or clamp TCP MSS, to the overlay's size, or large packets disappear.
 - Keep the overlay's access policy as narrow as a firewall's, and review it as one.

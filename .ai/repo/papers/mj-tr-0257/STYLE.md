@@ -33,7 +33,7 @@ that needs more is two figures, or the map page.
 |----------|--------|--------------------------------------------------------|
 | `actor`  | sky    | a person, client or agent that starts something        |
 | `edge`   | lime   | the public edge and what runs on it                    |
-| `home`   | cyan   | proton, the fleet, anything behind the home NAT        |
+| `home`   | cyan   | server, the fleet, anything behind the home NAT        |
 | `infra`  | violet | a third party: DNS, the platform, the coordination plane, a relay we do not run |
 | `store`  | slate  | a file, a record, a declaration                        |
 | `relay`  | amber  | a fallback path (DERP, TURN)                            |

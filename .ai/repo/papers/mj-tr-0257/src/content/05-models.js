@@ -3,7 +3,7 @@ var MUI = {
   nat: {
     title: L('NAT traversal simulator'),
     cap: L('Choose how each NAT maps and filters, then run: STUN, the candidate exchange and the simultaneous probes either open a direct path or leave the tunnel on the relay.'),
-    alt: L('An interactive model. The edge on the left and proton on the right each sit behind a NAT. Running it shows STUN queries, the exchange of candidates through the coordination plane, and probes crossing both NATs; the log below the drawing states each step and the outcome, direct or relayed.'),
+    alt: L('An interactive model. The edge on the left and server on the right each sit behind a NAT. Running it shows STUN queries, the exchange of candidates through the coordination plane, and probes crossing both NATs; the log below the drawing states each step and the outcome, direct or relayed.'),
     edgeNat: L('Edge-side NAT'), homeNat: L('Home NAT'), udp: L('UDP'), udpOn: L('allowed'), udpOff: L('blocked'),
     probes: L('Port probes'), run: L('Run'), stepLog: L('What happened'),
     types: { open: L('No NAT (public address)'), full: L('Easy: endpoint-independent, open filter'), prc: L('Easy: endpoint-independent, port-restricted'), sym: L('Hard: mapping varies by destination') },
@@ -24,7 +24,7 @@ var MUI = {
   },
   rtt: {
     title: L('Measured round trips on the home tailnet'),
-    cap: L('<b>proton answers in a median of 8 ms</b>, directly over the LAN; lundra answered none of 40 pings through the relay that day. Each dot is one ping.'),
+    cap: L('<b>server answers in a median of 8 ms</b>, directly over the LAN; lundra answered none of 40 pings through the relay that day. Each dot is one ping.'),
     alt: L('A strip chart of 40 tailscale pings to each of four nodes, recorded on 2026-12-13 from the owner\'s laptop on the home LAN. The table under the chart lists the minimum, median, 95th percentile and maximum for each node and the path the answers took.'),
     fleet: L('Fleet round trips'), regions: L('Relay regions'), host: L('Node'), path: L('Path'), min: L('min'), median: L('median'), p95: L('p95'), max: L('max'),
     none: L('no answer'), of: L('of'), answered: L('answered'), ms: L('ms'), regionsCap: L('Latency from the laptop to each DERP relay region (tailscale netcheck); the nearest is Frankfurt.')
