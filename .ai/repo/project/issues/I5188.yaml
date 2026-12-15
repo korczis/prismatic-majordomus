@@ -48,5 +48,6 @@ validation:
   - "cd <worktree> && scripts/site-check --articles site/content-src site/data/nav.toml site/config.toml"
   - "MJ_TEST_JOBS=1 bash test/run.sh 5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links"
 evidence_required: []
-serves: []
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
 created_at: 2026-12-13

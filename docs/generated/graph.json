@@ -93284,7 +93284,9 @@
             "test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh",
             ".ai/repo/project/issues/I5188.yaml"
           ],
-          "serves": [],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+          ],
           "slug": "the-academy-is-a-first-class-bilingual-section",
           "validation": [
             "cd <worktree> && scripts/site-check --academy site/content-src",
