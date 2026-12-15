@@ -8,7 +8,23 @@
 # move — the schemas grew a vendor and a kind directory (`share/schemas/majordomus/adr/`)
 # and every document naming the old flat file kept naming it.
 #
-# Three checks, each derived rather than enumerated:
+# Four checks, each derived rather than enumerated:
+#
+#   links        every link a hand-written Markdown document carries resolves: a relative
+#                `[text](target)`, `![alt](target)`, `[label]: target` or `<a href>` names
+#                a tracked file or directory against the document's own directory, and a
+#                fragment names an anchor of the page it lands on: Zola's slug on a page the
+#                site routes, GitHub's on a file the forge shows (scripts/lib/markdown-links.awk
+#                says exactly what it decides, over scripts/lib/markdown-scan.awk, which the
+#                site projection reads links with too).
+#                The `references` check below reads path-shaped tokens written from the
+#                root, so `../x.md`, `x.md` and `#anchor` were never decided by it, and the
+#                site projection turned a link to a missing file into plain text, so
+#                scripts/ci/link-check never saw one either (project.hand-written-links-resolve).
+#                Whole generated documents are exempt with the records: site/content (the
+#                projection; site/content-src is site pages whose links are routes, which
+#                link-check decides in the build), the documents generate-site-data writes
+#                into docs/, and the suite's fixtures.
 #
 #   references   a repository path named in the prose of an authored Markdown document
 #                exists. Fenced code blocks are exempt, and that is the whole distinction:
@@ -24,9 +40,10 @@
 #                That field is a promise that a file is there to read; it was published
 #                pointing at the old flat schema paths for as long as they were wrong.
 #
-# Records are exempt from the first two: a session record, an ADR, an issue and a milestone
+# Records are exempt from the first three: a session record, an ADR, an issue and a milestone
 # say what was true when they were written, and rewriting one to keep a path current would
-# falsify the record. Their derived projections are exempt with them.
+# falsify the record. Their derived projections are exempt with them. A curated knowledge
+# note is a record of the same kind for the links check.
 #
 # `campaigns/` is the same class and exempt for the same reason. A campaign brief is what an
 # operator asked for on its date, kept verbatim as provenance; several of them describe a
@@ -38,7 +55,8 @@
 #
 #   scripts/ci/reference-check [ROOT]     ROOT defaults to this checkout
 set -eu
-ROOT="${1:-$(cd "$(dirname "$0")/../.." && pwd)}"
+SELF="$(cd "$(dirname "$0")/../.." && pwd)"   # the checkout this gate's own library is in
+ROOT="${1:-$SELF}"
 cd "$ROOT"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/mj-refcheck.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
@@ -61,6 +79,64 @@ is_exempt() {
   esac
   return 1
 }
+
+# ---------------------------------------------------------------- links, every one
+# The links check exempts the records above and, further, every document that is generated
+# whole or is not a repository document at all: the site's projection (site/content, written
+# by scripts/generate-site-data) and its hand-written pages (site/content-src, whose relative
+# links are routes of the site and are decided in the build by scripts/ci/link-check), the
+# documents generate-site-data writes into docs/, a curated knowledge note (true of its day,
+# like a session), and the suite's fixtures, which carry the broken links the suite refuses.
+is_link_exempt() {
+  is_exempt "$1" && return 0
+  case "$1" in
+    site/content/*|site/content-src/*) return 0 ;;
+    docs/PLAN_STATUS.md|docs/PAGES_STATUS.md|docs/SITE_CLAIMS.md|docs/plan-status/*) return 0 ;;
+    .ai/repo/knowledge/curated/*) return 0 ;;
+    test/*) return 0 ;;
+  esac
+  return 1
+}
+: > "$TMP/linkdocs"
+while IFS= read -r f; do
+  is_link_exempt "$f" || [ ! -f "$f" ] || printf '%s\n' "$f" >> "$TMP/linkdocs"
+done < <(git ls-files '*.md' '*.markdown')
+# The documents the site gives a page, whose fragments are judged by the site's anchors rather
+# than GitHub's: the docs index's routes as the generator published them (scripts/generate-site-data
+# --check, in core-check, holds that file current). Without jq there is no reading them, and a
+# links check that judged every fragment by the wrong rule would not be this check.
+: > "$TMP/routes"
+if [ -f site/data/generated/docs.json ]; then
+  if command -v jq >/dev/null 2>&1; then
+    jq -r '.docs[] | select(.route) | "docs/\(.path)\t\(.route)"' site/data/generated/docs.json > "$TMP/routes"
+  else
+    echo "reference-check: jq is absent, so the documents the site routes cannot be read and the links check cannot run" >&2
+    rc=1
+  fi
+fi
+: > "$TMP/links"
+if [ -s "$TMP/linkdocs" ]; then
+  tr '\n' '\0' < "$TMP/linkdocs" \
+    | xargs -0 awk -v have="$TMP/files" -v routes="$TMP/routes" \
+        -f "$SELF/scripts/lib/markdown-scan.awk" -f "$SELF/scripts/lib/markdown-links.awk" \
+      > "$TMP/links" 2> "$TMP/links.err" || true
+fi
+# awk exits 10 on a finding, and xargs folds every non-zero status into one, so what tells a
+# finding from a checker that could not run is what it wrote to stderr: a pass that decided
+# nothing is not a pass.
+if [ -s "$TMP/links.err" ]; then
+  echo "reference-check: the links check could not run:" >&2
+  sed 's/^/  /' "$TMP/links.err" >&2
+  rc=1
+fi
+if [ -s "$TMP/links" ]; then
+  echo "a link in a hand-written document does not resolve; correct the path against the" >&2
+  echo "document's own directory, or the fragment against the headings of the page it lands on" >&2
+  echo "(a page the site routes: Zola's slug, every run of other characters one hyphen; any other" >&2
+  echo "file: GitHub's, an apostrophe dropped and an underscore kept):" >&2
+  sed 's/^/  /' "$TMP/links" >&2
+  rc=1
+fi
 
 # ---------------------------------------------------------------- references in prose
 TOP='(\.ai|\.github|\.githooks|\.claude|apps|assets|bin|docs|examples|lib|scripts|share|site|test)'

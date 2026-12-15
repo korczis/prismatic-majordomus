@@ -1,0 +1,40 @@
+id: I5097
+milestone: mesh-connectivity
+title: "A browser on majordomus.dev reaches a node behind NAT over a WebRTC data channel signalled through a trusted hub"
+slug: a-browser-joins-the-mesh-over-webrtc
+priority: p2
+profile: deep-work
+parallel_safe: false
+objective: "Serve a static browser client from Pages that reads the signed bootstrap manifest, signals through a trusted hub's https WebSocket (the Gigalixir hub first), and opens a WebRTC data channel to an authenticated node behind NAT, with STUN and short-lived TURN credentials from Cloudflare Realtime; the link names its path (direct or relayed through TURN), and web sign-in decides what the browser may read or do."
+why: "Owner 2026-12-05 (session 4e9a5457-0663-4212-a3b2-02c0b1187ea2): 'nejak pohackovat wasm na github majordomus.dev pages pro stun / discovery', recorded as a proposed decision on the owner's answer 'Zapsat jako navrzene ADR + issue (Recommended)' (knowledge record owner-accepts-the-connectivity-decisions-2026-12-05). Pages cannot signal (ADR 0203, accepted 2026-12-05); the Gigalixir hub has no UDP, so STUN/TURN cannot run there; the browser's own WebRTC ICE is a proven transport under ADR 0202 (accepted 2026-12-05). Proposed in ADR 0251 (A browser joins the mesh over WebRTC, signalled through a trusted hub; Pages only serves the page) (proposed; it carries no authority until the owner accepts it)."
+current_state: "Verified on master 23c5d317683 (2026-12-05): no WebRTC, STUN or TURN anywhere in apps/; hubs register and answer lookups over HTTP only; no bootstrap manifest on Pages (I3188); no browser client of the mesh."
+desired_state: "A visitor who signs in on majordomus.dev sees the owner's nodes and opens a Cockpit view of one behind NAT, the page saying whether the channel is direct or relayed."
+scope:
+  - "site"
+  - "scripts/pages"
+  - "apps/majordomus-cli/src/mesh"
+  - "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+  - "docs/MESH.md"
+  - "e2e"
+non_scope:
+  - "Signalling over Pages, GitHub issues or the GitHub API (ADR 0203)"
+  - "STUN or TURN on the Gigalixir hub (no UDP)"
+  - "Tunnelling ordinary web applications over the data channel (that is the Cloudflare Tunnel, ADR 0204, I5098)"
+  - "An ICE implementation of Majordomus's own (ADR 0202)"
+depends_on:
+  - "I3188"
+  - "I3187"
+acceptance_criteria:
+  - "ADR 0251 is accepted by the owner before code lands"
+  - "The hub forwards only offer, answer and candidates between two parties both authenticated to it, under a byte and rate bound, and refuses everything else"
+  - "No Cloudflare account token reaches the page; TURN credentials are minted short-lived per caller and bounded per hour"
+  - "A Playwright test in a real browser opens the data channel to a node in the test harness, once direct and once forced through TURN, and the page names the path"
+  - "A browser that has not signed in reads only what ADR 0126 allows a caller beyond loopback"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "test_a_browser_joins_the_mesh_over_webrtc"
+serves:
+  - "an-authorised-node-connects-from-anywhere#path-is-explained"
+created_at: 2026-12-05
+updated_at: 2026-12-05

@@ -1,0 +1,40 @@
+id: I4840
+title: "The version manifest is read from the policy, so an installed repository allocates and gates with the same engine"
+milestone: a-second-adopter-is-served
+slug: the-version-manifest-is-the-policys
+priority: p2
+profile: implementation
+parallel_safe: false
+objective: "Add release.manifest {path, format: cargo} (default apps/majordomus-cli/Cargo.toml) to ReleasePolicy; every reader and writer of version::MANIFEST and LOCK takes the path from the policy, the executor's from master's committed policy. Whether an adopter without a committed registry is judged by the floor alone (release.contract: none) is the owner's decision under ADR 0134:79, asked before it is built."
+why: "ADR 0134 (.ai/repo/adrs/0134-the-version-is-allocated-at-landing.md), planned 2026-11-29 from a read-only design at origin/master 54fcf798031 on the owner's order 'pokracuj s dotahovanim milestones, dotahni ten versioning, rychle obratky release, vse je popsano v .ai/'; the landing seat (prismatic-majordomus-84) took slice C into this lane and keeps the flip. Slice E (adr:128-129). MANIFEST is a constant (release/version.rs:43, 58) read at release/landing.rs:448-458, integration/allocate.rs, relation.rs, classify.rs:655 and commands/release.rs; an adopter without a committed docs/generated/registry.json gets next_for refused (release/surface.rs:61, 230)."
+current_state: "Measured at origin/master 54fcf798031: As cited above, at origin/master 54fcf798031."
+desired_state: "An adopter with a root Cargo.toml and allocation landing gets release next, the gate and the executor's refresh working; a policy that names nothing behaves exactly as today."
+scope:
+  - "apps/majordomus-cli/src/release/version.rs"
+  - "apps/majordomus-cli/src/release/landing.rs"
+  - "apps/majordomus-cli/src/release/compat.rs"
+  - "apps/majordomus-cli/src/integration/allocate.rs"
+  - "apps/majordomus-cli/src/integration/relation.rs"
+  - "apps/majordomus-cli/src/integration/classify.rs"
+  - "apps/majordomus-cli/src/commands/release.rs"
+  - "apps/majordomus-cli/src/policy.rs"
+  - "share/schemas/majordomus/policy/policy.v1.schema.json"
+  - "share/skeleton/policy.yaml"
+  - "share/allow/policy.txt"
+  - "docs/RELEASE.md"
+  - ".ai/repo/project/issues/I4840.yaml"
+non_scope:
+  - "Non-Cargo manifest formats"
+  - "This repository's share/version.txt projection"
+acceptance_criteria:
+  - "A new case: an adopter fixture with a root Cargo.toml and release.manifest set allocates through release next and the executor's refresh"
+  - "Cases 112, 1060 and 1061 pass unchanged"
+  - "Before the change, the new case fails"
+validation:
+  - "bash test/run.sh 112_version_matches_surface 1060_the_version_is_allocated_at_landing 1061_the_executor_allocates_the_version_at_landing"
+  - "majordomus plan validate"
+evidence_required:
+  - "suite"
+depends_on:
+  - I4838
+created_at: 2026-11-29

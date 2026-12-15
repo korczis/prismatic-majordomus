@@ -1,0 +1,37 @@
+id: I5022
+milestone: a-second-adopter-is-served
+title: "worktree create refuses a branch name the repository's declared branch pattern refuses, at create time and not at the first commit"
+slug: worktree-create-checks-the-branch-pattern
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "A repository can declare the shape of its branch names in its policy, and `majordomus worktree create` (command and the worktree.create capability) checks a new branch against that declaration before it creates anything, refusing with the pattern and the part that failed; so a name the repository's own commit-msg or pre-push hook will refuse is refused where it is chosen, not after work has been done in the worktree."
+why: "Met by a client adopter (anonymised), 2026-12-04. `majordomus worktree create feature/I0001-I0002-two-ids` (synthetic) created the branch and its worktree. The adopter's commit-msg hook requires `<type>/<one id>-<slug>`, so the refusal arrived only at the first commit, after the work was written; the remedy was a branch rename, which then sent the session into `worktree migrate` (I5021). Related but different: I4684, 'worktree create bases a new branch on the trunk of the remote the trunk branch tracks, not on the first remote in alphabetical order', is about where a new branch starts; this record is about whether its name is admissible. I4679 (the allocator honours an adopter's declared id pattern) is the neighbouring declaration of id shape."
+current_state: "Read at origin/master 1bec8ef9f83: apps/majordomus-cli/src/worktree/service.rs:1213 checks a new name only with git's own ref-format rule (git::branch_name_is_valid); the topology refuses InvalidBranchName for that reason alone. The policy has no key for a branch-name shape (share/allow/policy.txt has no branch entry), so an adopter's naming rule lives only in its own hook, which Majordomus never reads."
+desired_state: "The policy admits an optional branch-name declaration (a pattern, with the id pattern of I4679 usable inside it). worktree create, given a branch that does not exist yet, refuses a name the declaration refuses, exits EXIT_REFUSED, names the pattern and suggests a conforming name when the input carries a type, ids and a slug; an existing branch, a remote branch being taken up, and a repository with no declaration behave as today. doctor reports a declaration that this repository's trunk or open branches already break."
+scope:
+  - ".ai/repo/project/issues/I5022.yaml"
+  - "apps/majordomus-cli/src/worktree/service.rs"
+  - "share/schemas/majordomus/policy/policy.v1.schema.json"
+  - "share/allow/policy.txt"
+  - "docs/WORKTREES.md"
+  - "test/cases/5022_worktree_create_checks_the_branch_pattern.sh"
+non_scope:
+  - "The base a new branch starts from, which is I4684"
+  - "Reading or parsing an adopter's own hook scripts: the declaration is the contract"
+  - "Renaming existing branches"
+acceptance_criteria:
+  - "With a declared pattern `<type>/<one id>-<slug>`, `worktree create feature/I0001-I0002-two-ids` is refused before any branch or directory exists, naming the pattern"
+  - "`worktree create feature/I0001-two-ids` under the same declaration succeeds"
+  - "An existing branch and a branch taken up from the remote are not judged by the declaration"
+  - "With no declaration, worktree create behaves exactly as before"
+  - "The MCP worktree.create capability gives the same refusal as the command, through the shared service and no second check"
+validation:
+  - "bash test/run.sh 5022_worktree_create_checks_the_branch_pattern"
+  - "majordomus plan validate"
+evidence_required:
+  - "case_worktree_create_checks_the_branch_pattern"
+depends_on: []
+serves: []
+created_at: 2026-12-04
+updated_at: 2026-12-04

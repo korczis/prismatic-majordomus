@@ -1,0 +1,28 @@
+id: I5193
+milestone: development-runtime
+title: "An offload derive returns the executable it built, keyed to the tree's generation"
+slug: an-offload-returns-its-executable
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A derive offloaded to a declared host leaves the executable it built where the requesting machine can take it, named by the generation of the tree it was built from, so that a crate change can be committed and pushed below the local build floor without building it twice."
+why: "On 2026-12-13 a security fix to the crate (I5177, #3658) was built on this Mac's peers because the Mac had 7-10 GiB free, below the 35 GiB floor. The commit and push hooks refuse any executable not of the tree's generation, and the offload removes its private target directory on exit whatever --keep says (offload/run.rs, ended()). Three commits went through only because a remote loop copied debug/majordomus out of the private directory while the run was alive, once its mtime stood still for 20 s. Each copy was a second, hand-made channel the tool does not know about."
+current_state: "offload/run.rs builds into $shared-$tag and its ended() trap runs rm -rf on it at exit; nothing of the build leaves the host, and --keep keeps only the worktree."
+desired_state: "A finished derive copies its executable to a declared place on the host (beside the run record), named by the tree's generation, and offload derive prints that path; a `majordomus offload fetch-executable <tag>` (or the derive itself, on request) copies it to the requesting machine when the two share an OS and architecture, and says why not otherwise. The private target directory is still removed."
+scope:
+  - ".ai/repo/project/issues/I5193.yaml"
+  - "apps/majordomus-cli/src/offload/run.rs"
+  - "docs/OFFLOAD.md"
+non_scope:
+  - "Accepting an executable of another generation in any hook"
+  - "Keeping the private target directory"
+depends_on: []
+acceptance_criteria:
+  - "After a successful offload derive the host holds one executable named by the tree's generation, and offload derive prints its path"
+  - "A second derive of the same generation reuses or replaces it, never leaves two"
+  - "The executable is fetched to the requesting machine only when its OS and architecture match, and the refusal names both otherwise"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload::run"
+evidence_required:
+  - ci
+created_at: 2026-12-14

@@ -1,0 +1,38 @@
+id: I4888
+milestone: the-ui-implements-through-the-mesh
+title: "Browser JavaScript coverage is gated from the first line, and one real-browser walk of Implement grows a step with each issue of the milestone"
+slug: it-is-proved-in-a-real-browser
+priority: p1
+profile: implementation
+parallel_safe: true
+serves:
+  - "any-work-is-implemented-from-the-ui-through-the-mesh#it-is-proved-in-a-real-browser"
+objective: "Land first, so no line of the milestone is written ungated. Collect V8 coverage of share/ui and share/cockpit from the Playwright runs (driven by scripts/lib/browser.mjs, like test/cases/3220), join it with the Rust coverage per file and line, and add a gate that refuses any changed line no test ran, with exemptions written with their reason and listed in every run (the owner's standing order; template sonic-playground's coverage script). Wire it as a CI job and an entry in .ai/repo/ci/gates.yaml. Write the walk case on a fixture issue: today it opens the issue's /ui page and reads its details; I4880 to I4885 each add their step (click Implement twice, run with the fixture worker and fixture forge, stream, cancel, two viewers through a relay, socket drop, server restart, Implement again), and it ends on the run's evidence. This lifts I3122's non-scope on browser coverage."
+why: "The owner's refinement asks that it be covered with tests, and the owner's standing order asks real end-to-end browser tests and coverage of every new line, refused by a gate. Browser JavaScript coverage is not measured today (no NODE_V8_COVERAGE or startJSCoverage in scripts/ or test/; I3122 non-scope)."
+current_state: "Verified on ce920ad21fc: Playwright is pinned in package.json and driven from bash cases in the ui jobs; Rust coverage has scripts/rust-coverage and its threshold; browser coverage has nothing; mesh-lab is a separate Docker job with no browser."
+desired_state: "Every pull request of the milestone is refused when a changed line of browser JavaScript or Rust is run by no test, and the walk case passes with every step the landed issues added."
+scope:
+  - "scripts/js-coverage"
+  - "scripts/lib/browser.mjs"
+  - "test/fixtures/ui-implement"
+  - ".ai/repo/ci/gates.yaml"
+  - ".github/workflows/validate.yml"
+  - ".ai/repo/project/issues/I4888.yaml"
+non_scope:
+  - "Rewriting the existing browser cases"
+  - "Node loss in the mesh lab, asserted over HTTP by I4891"
+depends_on: []
+acceptance_criteria:
+  - "Browser JavaScript coverage is collected from the Playwright suite and merged with Rust coverage per file and line"
+  - "The gate refuses a planted change whose line no test runs, passes the clean tree, and lists each written exemption on every run"
+  - "The walk case opens a fixture issue's /ui page and reads its details, and its structure lets each later issue add one step"
+  - "The case and gate numbers are allocated with plan.allocate, announced before they are written, and added to this record's scope"
+validation:
+  - "scripts/js-coverage"
+  - "scripts/ui test"
+  - "majordomus plan validate"
+evidence_required:
+  - "a coverage gate run refusing a planted uncovered browser line"
+  - "the walk case under test/cases passing on the milestone's tree"
+created_at: 2026-11-30
+updated_at: 2026-11-30

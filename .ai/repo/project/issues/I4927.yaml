@@ -1,0 +1,54 @@
+id: I4927
+milestone: an-authorised-node-connects-from-anywhere
+title: "A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions"
+slug: a-hub-signs-nothing-a-stranger-wrote
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A session that a caller on another host opens at /mcp is marked as a stranger's on the peer board and is never projected into the journal this node signs; the remote sessions one server holds are bounded, and clientInfo is clipped to a board row at intake. ADR 0126 keeps remote reads; ADR 0220 makes the hub's key trusted by every node."
+why: "Audit of 2026-12-01 before the Gigalixir hub's key enters trust.allow (I3827): any internet caller could send initialize, get a board row, and have project_board open a journal session named with its clientInfo, signed by the hub's trusted key and replicated to every node; and it could open unbounded sessions with unbounded clientInfo held for 90 s."
+current_state: "McpEndpoint::open attaches every initialize as a board peer, remote or not; Cooperation::project_board projects every attached peer; ClientInfo::from_initialize keeps the strings whole; no bound on sessions."
+desired_state: "A remote initialize attaches a peer PeerBoard::is_remote reports; project_board projects only PeerBoard::is_local peers (fail-closed: a row gone mid-pass is not local); the board summary in local agents' instructions names no stranger; a remote caller's instructions carry no board and its claimed address is not recorded; ClientInfo is cut to 64/64/128 bytes without control or invisible formatting characters; the 65th concurrent remote session, counted under the session lock, is answered 503 too_many_sessions while loopback still opens. Residual, tracked here rather than fixed: one source can hold all 64 remote slots (no per-source cap), each remote initialize measures the checkout (a git subprocess) with no rate limit, and a session opened from loopback keeps its local mark if later driven remotely (that needs its 128-bit session id)."
+scope:
+  - "apps/majordomus-cli/src/peers.rs"
+  - "apps/majordomus-cli/src/http/mcp.rs"
+  - "apps/majordomus-cli/src/mesh/cooperation.rs"
+  - "apps/majordomus-cli/src/mcp/protocol.rs"
+  - "apps/majordomus-cli/tests/remote_callers.rs"
+  - "docs/MCP.md"
+  - ".ai/repo/knowledge/curated/owner-disk-answers-of-the-mothership-session.md"
+  - ".ai/repo/project/issues/I4927.yaml"
+acceptance_criteria:
+  - "A session opened from another host is marked as one and never reaches the signed journal"
+  - "The sessions other hosts hold are bounded, and loopback is never refused for them"
+  - "What a caller says about itself is clipped to a board row"
+  - "A stranger is told nothing of the board and is named to no local agent"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers sessions_from_other_hosts_are_bounded_marked_and_clipped"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --doc -- peers mesh::cooperation::Cooperation::project_board"
+evidence_required:
+  - "stranger_not_projected"
+  - "remote_sessions_bounded"
+depends_on:
+  - "I3826"
+serves:
+  - "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+created_at: 2026-12-01
+updated_at: 2026-12-03T17:43:33Z
+started_at: 2026-12-03T17:39:12Z
+started_event: sha256:fccc0fa0003c0bce043ae7c445b51c73b719c14e350fbe355b522fc3638730e3
+completed_at: 2026-12-03T17:43:33Z
+completed_event: sha256:2ef8ff208d32d162c4b370a749edf3277c31929a2df2af1748e4a3de9c877822
+evidence:
+  - covers: "stranger_not_projected"
+    type: ci
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --doc -- peers mesh::cooperation::Cooperation::project_board"
+    result: "ok in green master validate 46947448155 at 97d6d97a26c (2026-12-02): job rust (1), doctest mesh::cooperation::Cooperation::project_board ok; job rust (3), remote_callers a_strangers_client_info_keeps_only_what_a_row_can_show ok"
+    commit: 97d6d97a26c185e312a0fc13cd2e4b5c8d93ee53
+    recorded_at: 2026-12-03T17:41:36Z
+  - covers: "remote_sessions_bounded"
+    type: ci
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers sessions_from_other_hosts_are_bounded_marked_and_clipped"
+    result: "ok in green master validate 46947448155 at 97d6d97a26c (2026-12-02): job rust (3), sessions_from_other_hosts_are_bounded_marked_and_clipped ok"
+    commit: 97d6d97a26c185e312a0fc13cd2e4b5c8d93ee53
+    recorded_at: 2026-12-03T17:42:08Z
