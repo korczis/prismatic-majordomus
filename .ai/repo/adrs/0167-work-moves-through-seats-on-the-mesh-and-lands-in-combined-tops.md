@@ -56,9 +56,9 @@ an English reading beside each:
 - "rozdelte si to, spolupracujte a at to odsejpa" (split the work between you, cooperate,
   and make it move).
 - Asked whether to land combined tops or one pull request at a time: combined tops; and a
-  standing approval for pinned admin merges, `gh pr merge <n> --admin --merge
-  --match-head-commit <sha>`, only when that exact head's `ci` concluded success and the head
-  contains the current `origin/master`.
+  standing approval for pinned admin merges, each pinned to its head, only when that exact
+  head's `ci` concluded success and the head contains the current `origin/master` (no longer a
+  way to land since the amendment of 2026-10-22: `majordomus prs drain` fast-forwards).
 - "moje rozhodnuti je vzdy vse updatovat, rebasovat, force-forward, whatever helps, document
   it, describe it (gh pages / official pages / ui) a pokracuj s puvodnim planem" (my decision
   is always to update everything, rebase, force forward, whatever helps; document it,
@@ -85,7 +85,8 @@ never from a list of names.
    required check: master plus the heads of pull requests that conflict with nothing in
    authored paths (decided by a chain of `git merge-tree`), derived files regenerated once
    after the merge commit, one validation run judging every member, a red member dropped and
-   fixed on its own branch, and one pinned merge landing the top, after which the forge marks
+   fixed on its own branch, and one pinned landing of the top (since the amendment of
+   2026-10-22, a non-forced fast-forward by `majordomus prs drain`), after which the forge marks
    every contained pull request merged. While the trunk allocates nothing at landing, a
    release's bump may ride inside a top; under `release.allocation: landing` (ADR 0134) a top
    carries its landing's allocation instead, never a hand bump (amendment of 2026-11-30).
@@ -112,8 +113,9 @@ landing may carry a whole top.
 - Every decision is taken against the current `origin/master` and the head SHAs it names,
   and is acted on only while they still hold; `--match-head-commit` refuses a head that
   moved.
-- `--admin` is passed only pinned to a head whose `ci` concluded success and which contains
-  the current master: the protection is spent on a judged tree, never to skip a check.
+- No landing passes `--admin`: since the amendment of 2026-10-22 the lander is
+  `majordomus prs drain` and its act is a non-forced fast-forward of master to a head whose
+  `ci` concluded success and which contains the current master.
 - No check, hook or gate is disabled, skipped or edited to land; `--no-verify` is never used.
 - A release is never expedited: a tag is pushed only on a commit whose `ci` succeeded
   (`scripts/ci/release-verdict`).
@@ -134,7 +136,7 @@ member.
 Combined tops are still assembled by the landing seat's own procedure, not by a capability of
 the executor; the typed `prs compose` that would record a top's members as a manifest never
 landed. Until it does, the record of a top is its pull request: its body names the members
-and their heads, and its merge commit's parents are master and the top.
+and their heads, and since the amendment of 2026-10-22 master becomes the top's head itself.
 
 Three enforcement points are carried by other workers and are named by the rule as they land:
 a new worktree starts from the remote trunk rather than a stale local master; `start` makes
@@ -196,3 +198,26 @@ nothing at landing and a release's bump may still ride inside a top. Decision 4'
 under landing tags, records and verifies the version the landings allocated. What may reach
 master is unchanged, and the lander gains one refusal: a head that does not carry its
 allocation stays queued.
+
+## Amendment, 2026-10-22: `prs drain` lands, by a fast-forward
+
+Recorded on 2026-12-05 (I3910). On 2026-10-22 the guarded lander was a 60-second loop inside
+one session, reading a queue file beside the checkouts; a machine restart ended it, #1838 sat
+green and unlanded for hours, and the owner fast-forwarded master by hand. Asked that day how
+the autonomous lander moves master, the owner decided that landing is a fast-forward, because
+only a fast-forward is a compare-and-swap the forge enforces with protection `strict: false`
+(intent `landing-survives-any-session`). A pinned merge pins the head and not master, so two
+landers could each land one, the second with a tree nobody judged.
+
+So `majordomus prs drain` is the one lander, and its act is a non-forced fast-forward of master
+to the head whose `ci` succeeded and which contains the current master
+(`docs/INTEGRATION.md`, *One merge at a time*). A master that moved since the decision refuses
+the update, and the drain observes again and decides from the new master. A combined top lands
+like any pull request; a member a train carries is held by the label `hold` until the train
+lands and is then `redundant`, and the drain closes nothing. While a pull request is labelled
+`red-carrier` and a required check of master's own commit is red, the drain lands only that
+carrier (I2709). Decision 2's pinned merge, the context's standing approval for pinned admin
+merges and the queue file are no longer ways to land. Rule
+`project.the-cooperation-model-is-the-owners-word` version 5 carries the same amendment. The
+expedited landing past the required check stays the owner's own exception, under rule
+`project.an-expedited-landing-is-the-owners-word` and ADR 0155, and is not the lander's act.
