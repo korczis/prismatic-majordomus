@@ -178,7 +178,13 @@ A number is taken on the board first. An issue id, a case number or an ADR numbe
 announced with `majordomus_announce`, naming the number and the record, before the file is
 written; `majordomus adr next` and `scripts/case-numbers next` survey refs and one board's
 words, not every machine's claims, so their answer is a candidate to announce and never a
-number to take on its own.
+number to take on its own. `majordomus mesh allocate <kind> --session <session>` reserves one
+against every source and the mesh's reservations; the task's mesh session is
+`task-<task id>`. Under load it can answer an error and still have reserved: on 2026-12-13
+two calls answered "Resource temporarily unavailable (os error 35)" (I4675) and each held a
+number.
+Before retrying, read the reservations (`majordomus mesh state --full --matching
+id:issue/`) and take what is already held for the session.
 
 A lesson whose remedy is a step a person must remember on every machine — export a
 variable, start a server by hand, build before a read — is not delivered by writing the step

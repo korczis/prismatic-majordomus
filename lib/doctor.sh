@@ -239,7 +239,7 @@ mj_wiring_own_hooks() {
 }
 
 mj_validate_wiring() {
-  local i=0 name path wired kind target hookdir hookfile arg0 prog
+  local i=0 name path wired kind target hookdir hookfile arg0 prog inv pat
   mj_wiring_own_hooks
   while [ -n "$(mj_pol "enforcement.$i.name")" ]; do
     name="$(mj_pol "enforcement.$i.name")"; path="$(mj_pol "enforcement.$i.path")"; wired="$(mj_pol "enforcement.$i.wired_by")"
@@ -249,6 +249,9 @@ mj_validate_wiring() {
     # is that doctor proves it is wired; a verifier that only recognises `majordomus` would
     # report every one of them as unwired and teach people to stop declaring them.
     prog="$(basename "$path")"
+    # What a hook line has to say: the program and its first declared argument, or, for an
+    # entry that declares none, the program alone (I4783). `inv` is how the reports name it.
+    inv="$prog${arg0:+ $arg0}"; pat="$(mj_invocation_pattern "$prog" "$arg0")"
     # path may be repo-relative, absolute, or a command name; the hook line may also carry its own path
     local resolved=""
     case "$path" in
@@ -276,20 +279,20 @@ mj_validate_wiring() {
           local wirefile="" cand rel
           if [ -f "$hookfile" ]; then
             for cand in $(mj_hook_candidates "$hookfile"); do
-              if grep -qE "${prog}[[:space:]]+$arg0([[:space:]]|$)" "$cand"; then wirefile="$cand"; break; fi
+              if mj_hook_invokes "$cand" "$pat"; then wirefile="$cand"; break; fi
             done
           fi
           rel="${wirefile#"$MJ_ROOT"/}"
           if [ ! -f "$hookfile" ]; then mj_doctrine_fail wiring "$name" "hook $hookdir/$target does not exist" "ls -l $hookdir/$target"
           elif [ ! -x "$hookfile" ]; then mj_doctrine_fail wiring "$name" "hook $hookdir/$target is not executable" "chmod +x $hookdir/$target"
           elif [ -z "$wirefile" ]; then
-            mj_doctrine_fail wiring "$name" "$prog $arg0 is not invoked by $hookdir/$target or anything in $hookdir/$target.d/" "grep -rn '$prog $arg0' $hookdir/$target $hookdir/$target.d 2>/dev/null"
+            mj_doctrine_fail wiring "$name" "$inv is not invoked by $hookdir/$target or anything in $hookdir/$target.d/" "grep -rn '$inv' $hookdir/$target $hookdir/$target.d 2>/dev/null"
           elif [ ! -x "$wirefile" ]; then
             mj_doctrine_fail wiring "$name" "$rel invokes it but is not executable, so the dispatcher skips it" "chmod +x $rel"
-          elif [ -z "$resolved" ] && ! mj_hook_binary_ok "$wirefile" "$arg0" "$prog"; then
-            mj_doctrine_fail wiring "$name" "'$path' is not on PATH and $rel does not name an executable $prog" "grep -n '$prog $arg0' $rel"
-          elif grep -E "${prog}[[:space:]]+$arg0" "$wirefile" | grep -qE '\|\|[[:space:]]*(true|exit[[:space:]]+0)'; then
-            mj_doctrine_fail wiring "$name" "$rel invokes it but swallows the exit code (|| true)" "grep -n '$prog $arg0' $rel"
+          elif [ -z "$resolved" ] && ! mj_hook_binary_ok "$wirefile" "$pat" "$prog"; then
+            mj_doctrine_fail wiring "$name" "'$path' is not on PATH and $rel does not name an executable $prog" "grep -n '$inv' $rel"
+          elif mj_hook_invocations "$wirefile" "$pat" | grep -qE '\|\|[[:space:]]*(true|exit[[:space:]]+0)'; then
+            mj_doctrine_fail wiring "$name" "$rel invokes it but swallows the exit code (|| true)" "grep -n '$inv' $rel"
           else mj_doctrine_ok wiring "$name" "wired via $rel"; fi ;;
         git-config)
           # A gate that lives in the clone's own configuration rather than in a tracked file.
@@ -309,7 +312,7 @@ mj_validate_wiring() {
         ci)
           if [ ! -f "$MJ_ROOT/$target" ]; then mj_doctrine_fail wiring "$name" "ci file $target does not exist" \
             "grep -n 'wired_by' $(mj_rel "$MJ_POLICY_FILE")"
-          elif ! grep -qE "${prog}[[:space:]]+$arg0" "$MJ_ROOT/$target"; then mj_doctrine_fail wiring "$name" "$target does not invoke $prog $arg0" "grep -n $prog $target"
+          elif ! mj_hook_invokes "$MJ_ROOT/$target" "$pat"; then mj_doctrine_fail wiring "$name" "$target does not invoke $inv" "grep -n $prog $target"
           else mj_doctrine_ok wiring "$name" "invoked from $target"; fi ;;
         provider-hook)
           # A hook that exists is not a hook that captures. The state comes from driving a
@@ -1053,10 +1056,29 @@ mj_hook_candidates() {
   if [ -d "$1.d" ]; then find "$1.d" -type f 2>/dev/null | LC_ALL=C sort; fi
   return 0
 }
-# does the hook line that invokes "<prog> <arg0>" name an executable binary?
+# The extended regular expression a line invoking an enforcement entry matches (I4783): the
+# program followed by whitespace and its first declared argument, or, for an entry that
+# declares none (`args: []`), the program followed by the end of the line, whitespace or a
+# shell separator (`;`, `&`, `|`, `)`). The program must start a word, so `scripts/gate`
+# matches `./scripts/gate` and `/x/scripts/gate` but not `scripts/gatekeeper` or `mygate`.
+# Both words are matched literally: a `.` in a script's name is not a wildcard.
+mj_invocation_pattern() { # prog, first argument or ""
+  local prog arg
+  prog="$(printf '%s' "$1" | sed 's/[][\.^$*+?(){}|]/\\&/g')"
+  arg="$(printf '%s' "$2" | sed 's/[][\.^$*+?(){}|]/\\&/g')"
+  if [ -n "$2" ]; then printf '(^|[^[:alnum:]_.-])%s["'"'"']?[[:space:]]+%s([[:space:]]|[;&|)]|$)' "$prog" "$arg"
+  else printf '(^|[^[:alnum:]_.-])%s["'"'"']?([[:space:]]|[;&|)]|$)' "$prog"; fi
+}
+# The lines of a hook that invoke the pattern: a comment line names a program without
+# running it, so it is never an invocation.
+mj_hook_invocations() { # file, pattern
+  grep -vE '^[[:space:]]*#' "$1" 2>/dev/null | grep -E "$2"
+}
+mj_hook_invokes() { mj_hook_invocations "$1" "$2" >/dev/null; }
+# does the hook line that invokes the pattern name an executable binary?
 mj_hook_binary_ok() {
-  local hookfile="$1" arg0="$2" prog="${3:-majordomus}" tok
-  for tok in $(grep -E "${prog}[[:space:]]+$arg0" "$hookfile" | grep -oE "[^[:space:]\"']*$prog"); do
+  local hookfile="$1" pat="$2" prog="${3:-majordomus}" tok
+  for tok in $(mj_hook_invocations "$hookfile" "$pat" | grep -oE "[^[:space:]\"']*$prog"); do
     case "$tok" in
       /*) [ -x "$tok" ] && return 0 ;;
       */*) [ -x "$MJ_ROOT/$tok" ] && return 0 ;;

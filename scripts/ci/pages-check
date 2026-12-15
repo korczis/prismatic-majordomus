@@ -76,10 +76,13 @@ OWED_AFTER="${PAGES_CHECK_OWED_AFTER:-1800}"
 # validate's `pages` job reaches this gate minutes after the push that started both it and the
 # deploy of the same commit, and on 2026-10-14 (run 38600347235) it judged the site while that
 # deploy was still in flight — GitHub's errored build of the previous gh-pages head, which the
-# deploy in flight was about to replace — and went red; a rerun of the job passed. Twenty
-# minutes is a pages run's own observed span (queue, rustdoc, UI snapshot, deploy and GitHub's
-# build) with room; the job's bound in validate.yml is this plus the checks after it.
-DEPLOY_WAIT="${PAGES_CHECK_DEPLOY_WAIT:-1200}"
+# deploy in flight was about to replace — and went red; a rerun of the job passed. The bound is
+# what .ai/repo/ci/pages.yaml lets a deploy spend, `budget.warm.controlled` (1398 s), plus the
+# queue it allows a waiter, `budget.queue_allowance` (1800 s): 3198 s. Twenty minutes was set
+# before the Czech copy doubled the pages and stood below the controlled budget alone (I3799).
+# Case 3028 refuses a bound below that sum; the job's bound in validate.yml is this plus the
+# checks after it.
+DEPLOY_WAIT="${PAGES_CHECK_DEPLOY_WAIT:-3198}"
 # how often section 0 asks, one line per question
 POLL="${PAGES_CHECK_POLL:-30}"
 FOR=""

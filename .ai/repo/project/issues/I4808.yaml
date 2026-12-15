@@ -24,6 +24,7 @@ acceptance_criteria:
   - "A record named with a prefixed id reserved for another session is refused by plan validate and the commit hook"
   - "An undeclared prefix is refused, naming the declared ones"
   - "Negative control: with the prefix survey removed, the case finds U120 handed out again"
+  - "A repository that declares no prefix still receives I<nnnn> exactly as today (folded from I4679, cancelled 2026-12-13 as this record's duplicate)"
 validation:
   - "bin/majordomus plan validate"
   - "MJ_TEST_JOBS=2 bash test/run.sh 4808_the_allocator_reserves_prefixed_ids"

@@ -23,4 +23,16 @@ validation:
 evidence_required:
   - "compat_properties"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-13T00:50:46Z
+started_at: 2026-12-13T00:42:26Z
+started_event: sha256:e1f43ba5a83cd3dcba16744d44b70d04041a682f0ef54b67048423d545d21b03
+completed_at: 2026-12-13T00:50:46Z
+completed_event: sha256:42f228532da76bb382416fac007e9e04fb861b63f6f58cc6ac237505ccc17875
+evidence:
+  - covers: "compat_properties"
+    type: ci
+    command: "cargo test (validate run 48927093976, job rust (2) 150480247935, PR #3614 head 84f3d183a009)"
+    result: "release::compat::tests::properties: a_surface_diffed_with_itself_is_empty, reordering_a_surface_is_no_change, adding_a_distinct_atom_is_at_least_minor, removing_an_atom_is_at_least_major_from_1_0, normalisation_is_idempotent all ok at proptest's default case count"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/48927093976/job/150480247935"
+    commit: 84f3d183a009c0d2d744b192ee7195536b4e075b
+    recorded_at: 2026-12-13T00:48:36Z

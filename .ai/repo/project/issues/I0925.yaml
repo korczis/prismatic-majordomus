@@ -7,10 +7,13 @@ profile: deep-work
 parallel_safe: true
 objective: "State the durable deployment constraints as project rules in the repository's rule system, and give each one an executable check that CI runs."
 why: "The repository's own rule says a rule is a doctrine with enforcement. Deployment constraints written only as prose would be advice, and advice does not survive the first hurried change to a resource envelope."
-current_state: "Project rules exist for benchmarkable commands, derived files, hot paths, scope declaration, shared-server resilience and more, each with a check. None concerns deployment."
+current_state: "Slice one (fix/I0925-a-deployment-is-checked, on master 3332d7b19e3): the rule project.a-deployment-is-checked names each deployment constraint and the check that refuses it, and case 5293 (run by the shell suite in CI) proves five of them: a hand edit of a generated provider file is drift (generate deployment --check), generated files match the object, a credential-shaped key is refused by the schema under --strict and reaches no generated file, the image runs non-root (generated USER, and image-smoke refuses root), and deploy.check refuses a health route no capability registers while passing the repository's own object. Still owed: a check that the runtime image holds only runtime dependencies (it copies docs/ and test/ as its distribution), a credential scan of build arguments, layers, documentation and UI, a check that deployment documentation and UI derive from the object, and a check that names a change to the cost envelope (resources, machines, budgets) in review."
 desired_state: "Each deployment rule exists as a rule object with a check that executes, and a violation is refused rather than reported in a document nobody reads."
 scope:
   - .ai/repo/rules/project
+  - .ai/repo/rules/project/a-deployment-is-checked.v1.md
+  - test/cases/5293_a_deployment_is_checked_before_it_runs.sh
+  - .ai/repo/project/issues/I0925.yaml
 non_scope:
   - A rule with no executable check
   - Restating an existing rule that already covers the constraint
@@ -33,4 +36,25 @@ evidence_required:
   - ci_runs_them
 risk: "Seven new rules is a lot of doctrine for one subsystem. Any constraint an existing rule already covers should be referenced rather than restated."
 created_at: 2026-09-06
-updated_at: 2026-11-28
+updated_at: 2026-12-13T02:18:13Z
+started_at: 2026-12-13T01:53:18Z
+started_event: sha256:a6379626d03f6c7217df751650ea9d5eaa43889de76bdaf10b3812491d0c8522
+evidence:
+  - covers: "rules_authored"
+    type: test
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 5293_a_deployment_is_checked_before_it_runs"
+    result: "slice one: rule project.a-deployment-is-checked, proved by case 5293 (passes; rules proves names it), which the shell-suite gate runs in CI: drift, credential key, non-root image, unserved health route refused, the repository's object passes deploy.check; four criteria remain open (current_state)"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T02:07:10Z
+  - covers: "checks_execute"
+    type: test
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 5293_a_deployment_is_checked_before_it_runs"
+    result: "slice one: rule project.a-deployment-is-checked, proved by case 5293 (passes; rules proves names it), which the shell-suite gate runs in CI: drift, credential key, non-root image, unserved health route refused, the repository's object passes deploy.check; four criteria remain open (current_state)"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T02:12:13Z
+  - covers: "ci_runs_them"
+    type: test
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 5293_a_deployment_is_checked_before_it_runs"
+    result: "slice one: rule project.a-deployment-is-checked, proved by case 5293 (passes; rules proves names it), which the shell-suite gate runs in CI: drift, credential key, non-root image, unserved health route refused, the repository's object passes deploy.check; four criteria remain open (current_state)"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T02:18:13Z

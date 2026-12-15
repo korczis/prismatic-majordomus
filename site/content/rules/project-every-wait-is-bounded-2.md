@@ -1,7 +1,7 @@
 +++
 title = "Every wait is bounded"
 description = "Every wait is bounded"
-weight = 113
+weight = 114
 [extra]
 kind = "rule"
 slug = "project-every-wait-is-bounded-2"
@@ -52,6 +52,16 @@ output and log files, at the state artifacts. It establishes whether the work is
 finished, or dead, and it acts on what it found. In particular it checks whether the result it
 is waiting for has already arrived and is simply unconsumed, because that is the cheapest of
 the three to fix and the easiest to miss.
+
+**A bound reached is not the predicate met.** A wait that gives up at its timeout exits
+non-zero and prints the state it last read, so that whoever reads its status can tell the
+two apart; the success exit belongs to the predicate alone. On 2026-12-13 an orchestrator's
+watcher of the form `for i in $(seq 60); do <read>; <match> && exit 0; sleep 30; done` ran
+out its sixty tries and still ended with status 0, because the loop's last command
+succeeded, and the orchestrator reported a deploy that production had not served. The
+repository's own waits already keep the two apart: `majordomus monitor --timeout` exits 10,
+and the `poll` helper of `test/cases/491_the_mesh_is_on_here.sh` returns 1 and names what it
+gave up on.
 
 **No indefinite foreground wait.** A command that can block is given a timeout or run under
 something that supervises it. Output is captured rather than left to a terminal, so that the

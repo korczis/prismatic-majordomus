@@ -1,3 +1,8 @@
+# 2026-12-13 backlog triage: the dependency on I2974 is dropped. I2974 was cancelled on 2026-11-02
+# (proceed take retired, ADR 0177 decision 3 amended), and the owner's decision on I4596 (option b,
+# 2026-11-15) is that such a dependency is dropped from depends_on. The skill itself looks
+# delivered on master: 7602a4b3ec3f and e740f960faad (I4005) generate /proceed from proceed.rs for
+# .claude and .agents, and case 3369 judges it; this record still owes its evidence and stamps.
 id: I2975
 milestone: "a-session-proceeds"
 serves:
@@ -14,8 +19,7 @@ desired_state: "The skill is generated, named in the skill catalogue, and a case
 scope:
   - ".ai/repo/skills/proceed"
   - "test/cases/3369_the_proceed_skill_names_only_the_command.sh"
-depends_on:
-  - "I2974"
+depends_on: []
 acceptance_criteria:
   - "/proceed is generated for every provider from one declaration"
   - "The skill restates no rule, workflow step or issue, and a case refuses one that does"
@@ -24,4 +28,4 @@ validation:
 evidence_required:
   - "case_the_proceed_skill_names_only_the_command"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-13

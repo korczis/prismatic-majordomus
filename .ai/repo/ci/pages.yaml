@@ -179,6 +179,14 @@ deploy:
 # path costs now, so that a breach means a change; why the build costs this is the first
 # entry under "Remaining bottlenecks" in docs/GITHUB_PAGES_PERFORMANCE.md.
 #
+# THE SAME ROWS, READ AGAIN (2026-12-13, I3799). The `pages-slo` line `scripts/pages report`
+# printed in the deploy job of each of the six master publications 48091400008, 48144681584,
+# 48271314106, 48473445603, 48555260865 and 49031016319 (2026-12-08 .. 12-12): verdict PASS,
+# controlled 1040, 859, 869, 1209, 839 and 1128 s against 1398 (median 954, max 1209, all
+# under the budget). Over a row: checkout-setup twice (33 s and 50 s of 32); NEAR its step
+# bound: build 360-361 s of 660 and check 633-640 s of 1080 in two runs. The rows are not
+# changed: no row is over in most runs, and nothing is raised to fit a single run.
+#
 # THE MEASUREMENT BEFORE IT (2026-09-12). Twenty-five runs that reached the publish step,
 # 2026-09-10T22:56Z .. 2026-09-12T06:38Z, over the English site: checkout-setup 15, build 6,
 # check 47, publish 24 at their maximum, budgeted 18, 8, 60 and 28. Those replaced the set
@@ -230,6 +238,21 @@ budget:
   # push -> publicly observable. Reported against every deployment, and not enforced: the
   # queue and GitHub's own Pages build are the larger half of it and neither is ours.
   end_to_end: 60
+  # What a job that waits for a publication allows the Actions queue on top of `controlled`.
+  # Not a budget (the queue is not this repository's seconds) but the other half of a wait
+  # bound: validate's `pages` job waits for the deploy of its own commit at most
+  # `controlled` + this (PAGES_CHECK_DEPLOY_WAIT in scripts/ci/pages-check), and case 3028
+  # refuses a wait shorter than that sum, so raising a row here raises the wait or fails (I3799).
+  # 1800 s is the window scripts/ci/pages-check already judges an owed deploy by (OWED_AFTER)
+  # and `deploy.release_window` above, a queue of 25 minutes measured on 2026-09-10 with room.
+  # Re-read on 2026-12-13 from the deploy job's own queue (created to started) of the six
+  # master publications 48091400008, 48144681584, 48271314106, 48473445603, 48555260865 and
+  # 49031016319: 222, 411, 517, 1375, 2950 and 1151 s, median 834. One of six waited longer
+  # (2950 s, 2026-12-10, a day the account ran one or two hosted jobs at once), and the
+  # allowance is not raised to fit a single run. The wait does not cover the unbudgeted
+  # ui-snapshot job (2284-2691 s in the same runs); the pages job starts behind `evidence`
+  # (I3936), which has already given the deploy that time.
+  queue_allowance: 1800
 
 # ---------------------------------------------------------------- what is cached, and by what
 # Each domain is invalidated by its own inputs and nothing else, so a documentation change

@@ -28,4 +28,15 @@ evidence_required:
   - ci
 risk: "Medium. The gate's job is to refuse stale data; deriving its reference from a scratch commit must not let a tree that differs from the staged merge pass. The case must include a stale staged file and prove it is still refused."
 created_at: 2026-10-30
-updated_at: 2026-10-30
+updated_at: 2026-12-13T03:06:34Z
+started_at: 2026-12-13T02:00:31Z
+started_event: sha256:96dab0c34247749d9dd64f041da865e7857df6d7b7f3951d1745677e0181d292
+verified_at: 2026-12-13T02:12:54Z
+verified_event: sha256:e37f48861199a52a3d51983b5ed385efbf892a1ff3ec2e3c2920e9a84ce9b782
+evidence:
+  - covers: "ci"
+    type: test
+    command: "bash test/run.sh 4513_a_derived_merge_commits_in_one_go 3963_a_merge_of_master_derives_in_one_go 3837_a_derive_does_not_run_mid_merge 3948_a_local_gate_reports_and_ci_decides"
+    result: "all 4 pass on 3332d7b19e36 plus this change; case 56 left to CI (it clones the repository non-locally); case 4627 is killed (SIGKILL on its stub executable) on this machine with master's scripts/derive as well"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T03:06:34Z

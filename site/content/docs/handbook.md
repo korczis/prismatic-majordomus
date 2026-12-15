@@ -1,7 +1,7 @@
 +++
 title = "The handbook"
 description = "the handbook: one interactive page per language, built from this tree; what is written and what is derived, and the gate that refuses a change which removes what a chapter rests on"
-weight = 36
+weight = 37
 [extra]
 source = "docs/HANDBOOK.md"
 +++
@@ -48,6 +48,14 @@ An edition chooses no colour either. Its stylesheet names the roles `share/desig
 declares, the build inlines the projection that gives those roles their values in both
 themes, and the charts read the categorical series from the page at run time; `design-check`
 holds an edition to that like every other surface.
+
+Nor does it highlight code with an engine of its own. The reading room renders a code block
+as plain, escaped text in `<pre class="md-pre"><code data-lang="...">`; it fetched
+highlight.js 11.9 from a CDN until I2747. Code on every surface is highlighted by one engine,
+syntect, the one Zola runs over the site (ADR 0166, decision 7), and the gate
+`highlighter-check` (`scripts/ci/highlighter-check`, on every change) refuses a tracked file
+of any surface — the handbook, `/ui`, the Cockpit, the site's templates and static files —
+that loads or names highlight.js, Prism or Shiki.
 
 ## What keeps it in step with the repository
 

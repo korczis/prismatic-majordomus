@@ -9,14 +9,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-derive-does-only-the-work-its-inputs-changed](https://majordomus.dev/plan/a-derive-does-only-the-work-its-inputs-changed/) | ACTIVE | 1/12 | 2 | 9 | 0 | 0 | 0 | The derivation is a typed graph the executable owns: every producer is a node with declared inputs and outputs, every node has a key computed from the bytes it reads, a read-only plan says for each node whether it would be reused or regenerated and why, and an incremental run regenerates only the nodes whose keys moved. The full derivation stays as the oracle, and a test holds the incremental result byte-identical to it. |
+| [a-derive-does-only-the-work-its-inputs-changed](https://majordomus.dev/plan/a-derive-does-only-the-work-its-inputs-changed/) | ACTIVE | 2/12 | 3 | 6 | 1 | 0 | 0 | The derivation is a typed graph the executable owns: every producer is a node with declared inputs and outputs, every node has a key computed from the bytes it reads, a read-only plan says for each node whether it would be reused or regenerated and why, and an incremental run regenerates only the nodes whose keys moved. The full derivation stays as the oracle, and a test holds the incremental result byte-identical to it. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I2521](https://majordomus.dev/plan/i2521/) | READY | 0 | — | What a derive costs is measured per stage and per kind of change, and every file a stage reads is listed |
-| [I2522](https://majordomus.dev/plan/i2522/) | BLOCKED | 1 | I2521 | The derivation is a typed graph in the crate: every producer is a node with declared inputs and outputs, answered by one capability |
+| [I2521](https://majordomus.dev/plan/i2521/) | DONE | 0 | — | What a derive costs is measured per stage and per kind of change, and every file a stage reads is listed |
+| [I2522](https://majordomus.dev/plan/i2522/) | READY | 1 | I2521 | The derivation is a typed graph in the crate: every producer is a node with declared inputs and outputs, answered by one capability |
 | [I2523](https://majordomus.dev/plan/i2523/) | BLOCKED | 2 | I2522 | A node's key is computed from the bytes its producer reads, the index membership it enumerates and the generation of the executable |
 | [I2524](https://majordomus.dev/plan/i2524/) | BLOCKED | 3 | I2523 | majordomus derive plan and derive explain say, without writing, which nodes would run and which input moved each one |
 | [I2525](https://majordomus.dev/plan/i2525/) | BLOCKED | 4 | I2524 | An incremental derive runs only the nodes its plan marks, a no-op derive runs no generator, and the full derive stays as it is |
@@ -24,46 +24,34 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2527](https://majordomus.dev/plan/i2527/) | BLOCKED | 5 | I2525 | An incremental derive equals a full derive byte for byte, and an omitted dependency turns a gate red |
 | [I2528](https://majordomus.dev/plan/i2528/) | BLOCKED | 4 | I2524 | The UI shows the derivation graph and its last plan, and one documentation page explains the model |
 | [I2847](https://majordomus.dev/plan/i2847/) | DONE | 0 | — | every file the site generator reads by a literal path is one of its declared inputs |
-| [I2865](https://majordomus.dev/plan/i2865/) | BLOCKED | 1 | I2521 | The eight kinds of derive are measured cold on a host of their own, each with its sample count |
-| [I2866](https://majordomus.dev/plan/i2866/) | BLOCKED | 1 | I2521 | Each node of a measured derive reports its fingerprint, cache status and times, and each run its critical path and peak memory |
-| [I2867](https://majordomus.dev/plan/i2867/) | READY | 0 | — | A passing scenario's evidence is reused by every checkout of the repository whose tool is the same |
+| [I2865](https://majordomus.dev/plan/i2865/) | READY | 1 | I2521 | The eight kinds of derive are measured cold on a host of their own, each with its sample count |
+| [I2866](https://majordomus.dev/plan/i2866/) | READY | 1 | I2521 | Each node of a measured derive reports its fingerprint, cache status and times, and each run its critical path and peak memory |
+| [I2867](https://majordomus.dev/plan/i2867/) | ACTIVE | 0 | — | A passing scenario's evidence is reused by every checkout of the repository whose tool is the same |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I2901; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I2902; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I2903; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I2904; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I2908; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I2909; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I2910; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I2911; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I2912; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I2913; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I2914; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I2918; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I2919; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I3003; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I3004; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I3005; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares .ai/repo/benchmarks with I3232; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares .ai/repo/project/issues/I2521.yaml with I3246; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares .ai/repo/benchmarks with I3298; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares .ai/repo/benchmarks with I3299; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares .ai/repo/benchmarks with I3304; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares .ai/repo/benchmarks with I3307; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares .ai/repo/project/issues/I2521.yaml with I3373; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I3442; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares .ai/repo/benchmarks with I3861; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I4306; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I4500; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares scripts/derive with I4513; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares scripts/derive with I4586; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares scripts/derive with I4588; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares docs/PERFORMANCE.md with I4793; they may not run concurrently |
-| WARN | `scope_conflict` | `I2521` | shares .ai/repo/benchmarks with I4987; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I2672; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I2674; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I2700; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I2709; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I2722; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I3016; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I3072; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I3141; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/generate.rs with I3233; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I3288; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I3303; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I3396; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares docs/CAPABILITIES.md with I3935; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I4332; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I4790; they may not run concurrently |
+| WARN | `scope_conflict` | `I2522` | shares apps/majordomus-cli/src/capability/builtin with I4880; they may not run concurrently |
+| WARN | `scope_conflict` | `I2865` | shares .ai/repo/benchmarks with I3352; they may not run concurrently |
+| WARN | `scope_conflict` | `I2865` | shares .ai/repo/benchmarks with I3353; they may not run concurrently |
+| WARN | `scope_conflict` | `I2865` | shares .ai/repo/benchmarks with I3367; they may not run concurrently |
+| WARN | `scope_conflict` | `I2866` | shares scripts/derive with I3233; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I2901; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I2902; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I2903; they may not run concurrently |
@@ -79,11 +67,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I2919; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3003; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3004; they may not run concurrently |
-| WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3005; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I3120; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I3241; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3246; they may not run concurrently |
+| WARN | `scope_conflict` | `I2867` | shares test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh with I3318; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .ai/repo/project/issues/I2867.yaml with I3373; they may not run concurrently |
+| WARN | `scope_conflict` | `I2867` | shares test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh with I3448; they may not run concurrently |
+| WARN | `scope_conflict` | `I2867` | shares test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I3930; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I3973; they may not run concurrently |
 | WARN | `scope_conflict` | `I2867` | shares .github/workflows/validate.yml with I4349; they may not run concurrently |

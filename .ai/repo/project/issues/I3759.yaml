@@ -35,3 +35,18 @@ validation:
 evidence_required:
   - "every_languages_homepage_is_held_to_its_budget"
 depends_on: []
+started_at: 2026-12-13T06:22:11Z
+started_event: sha256:319a3eb5a7d87513a7f150c45109fa2f2749b8249c0a1397972bd23dc30f7fee
+updated_at: 2026-12-13T06:27:33Z
+verified_at: 2026-12-13T06:26:11Z
+verified_event: sha256:8fb42b92af778d30ba6d78ce3dd6c5e12a0f9e54217c984a7d0d95c03d9e50f2
+completed_at: 2026-12-13T06:27:33Z
+completed_event: sha256:f7127aec9cf6a2672841210c19e75be3b8dc8d6d68df37bc3e04e96b4945d6e8
+evidence:
+  - covers: "every_languages_homepage_is_held_to_its_budget"
+    type: ci
+    command: "bash test/run.sh 3732_every_languages_homepage_is_held_to_its_budget; scripts/ci/homepage-check"
+    result: "validate run 48555260845: suite-shard (2) job 149706627073 ok 3732_every_languages_homepage_is_held_to_its_budget; site job 149706629707 homepage weight OK for en and cs under html_bytes, the picker ships one capability option and draws every capability from the published slice"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/48555260845"
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-13T06:25:31Z

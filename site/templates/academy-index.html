@@ -1,0 +1,50 @@
+{#- A section index of the academy: the English original of every article the section holds,
+    drawn as a card grid from section.pages, with the section's own prose below it. The grid is
+    derived — a new article in the section appears here with no edit to this template — which is
+    how the rest of the site lists what it holds. Each card shows the article's title, its
+    description, its tags and, where the article declares a counterpart, a link to it in the
+    other language. The section's body (section.content) follows, for the index's own prose and
+    for terms that are named but not yet written. -#}
+{% extends "page.html" %}
+{% block title %}{{ section.title }} — {{ project.name }}{% endblock title %}
+{% block ogtitle %}{{ section.title }} — {{ project.name }}{% endblock ogtitle %}
+{% block description %}{{ section.description }}{% endblock description %}
+{% block ogdescription %}{{ section.description }}{% endblock ogdescription %}
+{% block content %}
+{%- set crumb_title = section.title -%}{%- set crumb_parent = false -%}
+{%- if section.ancestors | length > 0 -%}{%- set crumb_parent = get_section(path=section.ancestors[-1]) -%}{%- endif -%}
+<div class="border-b border-default bg-neutral-primary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
+    {% include "partials/breadcrumb.html" %}
+    <h1 class="mt-4 break-words text-3xl font-bold tracking-tight text-heading sm:text-4xl">{{ section.title }}</h1>
+    {% if section.description %}<p class="mt-3 max-w-3xl break-words text-lg text-body">{{ section.description }}</p>{% endif %}
+  </div>
+</div>
+<div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
+  {%- set originals = [p for p in section.pages if p.extra.lang is defined and p.extra.lang == "en"] -%}
+  {%- if originals | length > 0 %}
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {%- for p in originals %}
+    {%- set p_lang = p.extra.lang | default(value="en") %}
+    <li class="min-w-0">
+      <a href="{{ p.permalink }}" hreflang="{{ p_lang }}" class="flex h-full flex-col gap-2 rounded-base border border-default bg-neutral-primary-soft p-5 hover:bg-neutral-secondary-medium">
+        <span class="break-words text-base font-semibold text-heading">{{ p.title }}</span>
+        {%- if p.description %}<span class="break-words text-sm text-body">{{ p.description }}</span>{% endif %}
+        {%- if p.extra.tags is defined and p.extra.tags | length > 0 %}
+        <span class="mt-1 flex flex-wrap gap-1.5">
+          {%- for t in p.extra.tags %}<span class="rounded-full border border-default bg-neutral-secondary-soft px-2 py-0.5 font-mono text-xs text-body-subtle" translate="no">{{ t }}</span>{% endfor %}
+        </span>
+        {%- endif %}
+      </a>
+      {%- if p.extra.translations is defined and p.extra.translations.cs is defined %}
+      <p class="mt-1.5 px-1 text-xs text-body-subtle">Česky: <a href="{{ get_url(path=p.extra.translations.cs, trailing_slash=true) }}" hreflang="cs" lang="cs" class="font-medium underline">{{ p.title }} (CS)</a></p>
+      {%- endif %}
+    </li>
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+  {%- if section.content %}
+  <div class="format mt-10 max-w-3xl break-words dark:format-invert lg:format-lg [&_table]:block [&_table]:overflow-x-auto [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline">{{ section.content | safe }}</div>
+  {%- endif %}
+</div>
+{% endblock content %}

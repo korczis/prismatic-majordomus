@@ -1062,10 +1062,16 @@ MJ_KNOWLEDGE_STATUSES="candidate verified superseded"
 MJ_KNOWLEDGE_EPISTEMICS="observed inferred decided"
 MJ_KNOWLEDGE_ORIGINS="authored extracted"
 MJ_KNOWLEDGE_RELATIONS="relates_to depends_on documents supports contradicts supersedes derived_from"
-# The line shape that marks a conversation, shared with the working-context store
-# (lib/session_context.sh): a record whose title, description or body opens a line this
-# way is a transcript wearing a record's front matter.
-MJ_KNOWLEDGE_TRANSCRIPT='^(transcript|messages|assistant|completion|response)[: ]'
+# The line shape that marks a turn of a conversation: a record whose title, description or
+# body carries a line this way is a transcript wearing a record's front matter. A turn is a
+# speaker label (one of the trigger words, optionally after list, quote or emphasis markup,
+# immediately followed by a colon: `assistant:`, `- **messages:**`) or a transcript structure
+# (a role/content pair, `"role": "assistant"`). A trigger word followed by a space is prose:
+# a wrapped paragraph that put `messages arrive in order` first on a line was refused, with
+# no line named, until I5019. One definition for `knowledge check` (title, description and
+# body), `promote` evidence, `observe` and the derive's transcript skip; extended regular
+# expression with no backslash, so grep -E reads it and awk takes it as a -v value unchanged.
+MJ_KNOWLEDGE_TRANSCRIPT="^[[:space:]]*([-*+>][[:space:]]+)?([*_][*_]?)?(transcript|messages|assistant|completion|response)([*_][*_]?)?:|[\"']?role[\"']?[[:space:]]*:[[:space:]]*[\"']?(system|user|assistant|tool|developer|human|model)([\"',}[:space:]]|\$)"
 
 # The episode to derive from: the one named, else the one open for this process. Empty
 # means none, and the caller says so rather than guessing at the pointer.
@@ -1622,8 +1628,9 @@ mj_knowledge_promote_cmd() {
   if [ ! -t 0 ]; then cat > "$ev"; fi
   grep -q '[^[:space:]]' "$ev" 2>/dev/null \
     || { rm -f "$ev"; mj_die "$MJ_EX_CONTRACT" "knowledge promote: the evidence is required on stdin; an act without evidence is an assertion"; }
-  grep -Eq "$MJ_KNOWLEDGE_TRANSCRIPT" "$ev" \
-    && { rm -f "$ev"; mj_die "$MJ_EX_CONTRACT" "knowledge promote: the evidence carries a conversation (a line opening with transcript, messages, assistant, completion or response); a record is an assertion, never a transcript"; }
+  local turn; turn="$(grep -m 1 -nE "$MJ_KNOWLEDGE_TRANSCRIPT" "$ev" | cut -d: -f1)" || turn=""
+  [ -z "$turn" ] \
+    || { rm -f "$ev"; mj_die "$MJ_EX_CONTRACT" "knowledge promote: the evidence on stdin carries a conversation at line $turn (a speaker label such as \`assistant:\`, or a role/content pair); a record is an assertion, never a transcript"; }
 
   local sid today rec; sid="$(mj_open_session_id)"; today="$(mj_now)"; today="${today%%T*}"
   rec="$(mktemp "${TMPDIR:-/tmp}/mj.kpr.XXXXXX")"
@@ -1712,10 +1719,10 @@ mj_knowledge_check_files() {
   mj_yaml_flatten_many "$tmp/flat" --numbered --front "$@"
   [ -f "$tmp/flat/.errors" ] || : > "$tmp/flat/.errors"
   # the bodies, one process: a conversation, and the section a rejection records
-  awk 'FNR == 1 { n++; fences = 0 }
+  awk -v turn="$MJ_KNOWLEDGE_TRANSCRIPT" 'FNR == 1 { n++; fences = 0 }
        /^---[ \t]*$/ && fences < 2 { fences++; next }
        fences < 2 { next }
-       /^(transcript|messages|assistant|completion|response)[: ]/ { if (!t[n]++) print n "\tTRANSCRIPT" }
+       $0 ~ turn { if (!t[n]++) print n "\tTRANSCRIPT\t" FNR }
        /^# Rejected[ \t]*$/ { if (!r[n]++) print n "\tREJECTED" }' "$@" > "$tmp/body"
   mj_phase_end knowledge:check-flatten "$t0"
   local cand; cand="$(mj_rel "$(mj_knowledge_candidates_dir)")/"
@@ -1726,7 +1733,7 @@ mj_knowledge_check_files() {
   # A validator that does not run has not passed anything. Its stderr is kept and, if it
   # fails, every record is reported as unvalidated with the reason, so neither `knowledge
   # check` nor doctor can read an empty finding list as a clean store.
-  if ! awk -F'\t' -v cand="$cand" -v classes=" $MJ_KNOWLEDGE_CLASSES " -v statuses=" $MJ_KNOWLEDGE_STATUSES " \
+  if ! awk -F'\t' -v cand="$cand" -v turn="$MJ_KNOWLEDGE_TRANSCRIPT" -v classes=" $MJ_KNOWLEDGE_CLASSES " -v statuses=" $MJ_KNOWLEDGE_STATUSES " \
       -v epis=" $MJ_KNOWLEDGE_EPISTEMICS " -v origins=" $MJ_KNOWLEDGE_ORIGINS " -v rels=" $MJ_KNOWLEDGE_RELATIONS " '
     function fail(code, msg) { printf "F\t%s\t%s\t%s\n", path[cur], code, msg }
     function has(k) { return (k in v) && v[k] != "" }
@@ -1776,14 +1783,14 @@ mj_knowledge_check_files() {
         if (t !~ /^[a-z]+:.+$/) fail("reference", "relations." i ".target `" t "` is not a typed reference (<kind>:<identity>)")
         else printf "R\t%s\t%s\trelations.%d.target\n", path[cur], t, i
       }
-      if (v["title"] ~ /^(transcript|messages|assistant|completion|response)[: ]/) fail("transcript", "the title opens like a turn of a conversation; a record is an assertion, never a transcript")
-      if (v["description"] ~ /^(transcript|messages|assistant|completion|response)[: ]/) fail("transcript", "the description opens like a turn of a conversation; a record is an assertion, never a transcript")
-      if ((cur "\tTRANSCRIPT") in body) fail("transcript", "the body carries a conversation (a line opening with transcript, messages, assistant, completion or response)")
+      if (v["title"] ~ turn) fail("transcript", "the title opens like a turn of a conversation; a record is an assertion, never a transcript")
+      if (v["description"] ~ turn) fail("transcript", "the description opens like a turn of a conversation; a record is an assertion, never a transcript")
+      if ((cur "\tTRANSCRIPT") in body) fail("transcript", "the body carries a conversation at line " body[cur "\tTRANSCRIPT"] " (a speaker label such as `assistant:`, or a role/content pair)")
       delete v; cur = ""
     }
     FILENAME == mapf { path[$1] = $2; next }
     FILENAME == errf { bad[$1] = $2; next }
-    FILENAME == bodyf { body[$1 "\t" $2] = 1; next }
+    FILENAME == bodyf { body[$1 "\t" $2] = ($3 == "" ? 1 : $3); next }
     FILENAME == allowf { if ($0 !~ /^#/ && $0 != "") allow[++nallow] = $0; next }
     FNR == 1 { flush(); cur = FILENAME; sub(/.*\//, "", cur) }
     { eq = index($0, "="); v[substr($0, 1, eq - 1)] = substr($0, eq + 1) }

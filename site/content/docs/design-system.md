@@ -1,7 +1,7 @@
 +++
 title = "The design system"
 description = "the design system: the one declaration every surface is rendered from, the pipeline from `share/design/tokens.yaml` to the site, the Cockpit and the executable's own pages, how to add a role, a status word or a type step without touching a consumer, how drift is caught, and how to read a page that looks wrong"
-weight = 73
+weight = 74
 [extra]
 source = "docs/DESIGN_SYSTEM.md"
 +++
@@ -277,6 +277,21 @@ every width `viewports` declares, closed and with a menu open. The executable de
 what it alone knows: the version, and that the product entry leads to the UI itself rather
 than to its published snapshot. The UI's manual says the rest
 ([`MAJORDOMUS_UI.md`](@/docs/majordomus-ui.md#the-navbar-comes-from-the-site)).
+
+## A surface links to another, never embeds it
+
+The site, `/ui` and the Cockpit reach one another by a link and never by an `iframe`, an
+`embed` or an `object`. The site's way to the published `/ui` and `/cockpit` snapshots is a
+link (`.ai/repo/ci/pages.yaml` publishes them as pages of their own). An embedded surface would
+bring its own navigation, theme and language into the page around it, and neither surface's
+audit would measure it: the page around it does not read into the frame, and the frame is
+not a page of the plan. A diagram is not an embed: Mermaid renders inline into the page
+(`site/diagrams.js`), under the page's theme and audit.
+
+The browser audit refuses the three elements on every page it visits as `embed.forbidden`,
+naming the page, the width, the element and what it embeds
+([UI.md](@/docs/ui.md#what-the-audit-checks)); `scripts/lib/ui.test.mjs` proves the refusal on a
+fixture page.
 
 ## Validation
 

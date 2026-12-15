@@ -29,9 +29,15 @@
 #                it (project.the-published-ui-is-the-trunks), so the root is decided by that
 #                declaration. A link deeper into the mount is refused unless the snapshot is in
 #                the tree: which pages a snapshot holds is its producer's bound, not this site's
+#   external     a URL to another origin whose text begins with a prefix in
+#                scripts/ci/external-allow.txt — a companion product of the same owner whose
+#                deployment is a fact of the fleet (the academy links the diagrams' algorithms to
+#                algoglyph). The allowlist is the only way an off-origin link passes; everything
+#                else off-origin stays `refused`
 #   refused      javascript:, an empty href, and a host none of the above resolves. A link that
 #                cannot be decided without the network is not published: the finding says so,
-#                and the way to add one is to teach this check how to decide it
+#                and the way to add one is to teach this check how to decide it (or, for a
+#                companion origin, to add its prefix to scripts/ci/external-allow.txt)
 #
 # The internal and fragment classes read site/public alone. The repository class reads git, and it
 # can only conclude what the clone was given: a shallow clone cannot say whether a commit is in the
@@ -100,6 +106,17 @@ if os.path.isfile(proj):
     rm = re.search(r'"repository_url"\s*:\s*"([^"]+)"', open(proj).read())
     if rm: REPO = urllib.parse.urlsplit(rm.group(1).rstrip('/'))
 if REPO is None: print('link-check: site/data/generated/project.json names no repository_url', file=sys.stderr); sys.exit(12)
+
+# The external allowlist (scripts/ci/external-allow.txt): the only other origins the site may
+# link to. A link to another origin cannot be decided offline, so it is refused by default; a
+# URL whose text begins with one of these prefixes (case-insensitive) is `external` and passes.
+# Companion products of the same owner, whose deployment is a fact of the fleet, live here.
+EXTERNAL_ALLOW = []
+allow_f = os.path.join(ROOT, 'scripts', 'ci', 'external-allow.txt')
+if os.path.isfile(allow_f):
+    for ln in open(allow_f, encoding='utf-8'):
+        ln = ln.strip()
+        if ln and not ln.startswith('#'): EXTERNAL_ALLOW.append(ln.lower())
 
 # The CI run the publication's own evidence names (scripts/pages evidence). That run produced the
 # evidence, so a link to it is decided by provenance: the one Actions link this check accepts.
@@ -350,7 +367,9 @@ def decide(page, raw):
             return ('refused', f'{raw}: a {kind} link cannot be decided offline')
         return ('refused', f'{raw}: a forge path this check does not know how to decide')
     if u.scheme in ('http', 'https') and u.netloc != BASE.netloc:
-        return ('refused', f'{raw}: {u.netloc} cannot be decided offline')
+        low_raw = raw.lower()
+        if any(low_raw.startswith(p) for p in EXTERNAL_ALLOW): return ('external', None)
+        return ('refused', f'{raw}: {u.netloc} cannot be decided offline (not in scripts/ci/external-allow.txt)')
     if u.scheme not in ('', 'http', 'https'):
         return ('refused', f'{raw}: the scheme {u.scheme} cannot be decided')
     # same origin: absolute, root-relative, or relative to the page
@@ -487,7 +506,7 @@ if not SOURCES:
         print(f'  UNRESOLVED {n:>5}  {reason}  (e.g. {ex["page"]} {ex["reference"]})')
     if len(by_reason) > 20:
         print(f'  UNRESOLVED        and {len(by_reason) - 20} more reason(s); every one is in /unresolved-links.json')
-summary = ', '.join(f'{counts[c]} {c}' for c in ('internal', 'fragment', 'repository', 'snapshot', 'refused') if counts[c])
+summary = ', '.join(f'{counts[c]} {c}' for c in ('internal', 'fragment', 'repository', 'snapshot', 'external', 'refused') if counts[c])
 if undecided:
     missing = ' and '.join(x for x, ok in (('history', knows_history), ('tags', knows_tags)) if not ok) or 'refs'
     print(f'link-check: {len(undecided)} link(s) to a commit, compare, tag or ref cannot be decided '
