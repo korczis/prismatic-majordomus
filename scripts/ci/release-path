@@ -19,8 +19,9 @@
 #       completed after the wait is force-cancelled; clear, and nothing is touched
 #   scripts/ci/release-path resume  [--self ID] [--decision FILE]
 #       clear, and the newest validate run of each labelled pull request's head runs again
-#       when it is the cancelled one, and the label goes; busy, or the janitor's decision
-#       FILE says the trunk's verdict is starved, and nothing is touched
+#       when it is the cancelled one, and the label goes; a newest run still in progress (a
+#       cancel still ending among them) keeps the label for a later resume (I5251); busy, or
+#       the janitor's decision FILE says the trunk's verdict is starved, and nothing is touched
 #   scripts/ci/release-path janitor [--self ID] [--bin PATH] [--decision FILE]
 #       the queue janitor (I5010): the unfinished runs and the open pull requests, with the
 #       model's janitor policy, are written to one snapshot; `majordomus prs janitor` (the
@@ -446,6 +447,12 @@ resume)
         warn "#$pr: validate run $rid could not be re-requested ($(printf '%s' "$out" | head -n 1)); it keeps $LABEL"
         continue
       fi
+    elif [ "$rst" != completed ]; then
+      # A run still in progress may be a cancel still ending: GitHub calls a cancelled run
+      # in_progress until its last job stops. Its label stays, so a later resume re-requests
+      # it once it has ended cancelled; dropping it now left nothing to (I5251, #3142).
+      say "wait   #$pr: its newest validate run $rid is still $rst; it keeps $LABEL until that run ends"
+      continue
     else
       say "drop   #$pr: its newest validate run $rid is ${rst}${rcon:+ ($rcon)}; nothing to re-request"
     fi

@@ -498,6 +498,8 @@ release's token dispatched. While any of them is queued or running:
   telling each the same way, and force-cancels any of them that still runs after the wait;
 - once the path is clear, `scripts/ci/release-path resume` re-runs the newest validate run of
   each labelled pull request's head when that run is the cancelled one, and removes the label.
+  A newest run still in progress keeps the label, a cancel still ending among them (GitHub
+  calls a run in progress until its last job stops), so the next resume re-requests it (I5251).
   It is asked at the end of every validate run that is not a pull request's (the record's
   verdict is one) and every fifteen minutes by `release-path.yml`'s schedule.
 

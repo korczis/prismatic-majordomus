@@ -1,0 +1,40 @@
+id: I5251
+milestone: ci-critical-path
+title: "Resume keeps ci:yielded while the newest validate run is still in progress, so a run still cancelling is re-requested once it ends"
+slug: release-path-resume-keeps-a-running-wait
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "scripts/ci/release-path resume removes a pull request's ci:yielded label only when it has re-requested the newest validate run of its head, or when that run has ended with a verdict and there is nothing to re-request. A newest run that is still in progress keeps the label. GitHub reports a cancel that is still ending as in_progress, so this covers that case too. A later resume (a run's end, the Pages deploy's resume job, the schedule) then finds the run completed and cancelled, re-requests it and only then removes the label."
+why: "Observed on 2026-12-15 by the sig session. Validate run 49589042549 of #3142 yielded at 18:05Z. scripts/ci/release-path resume ran at 18:20Z while that run was still cancelling: its summary job went on until 18:24Z, so GitHub still listed it as in_progress. Resume took its 'its newest validate run ... is in_progress; nothing to re-request' branch, then fell through to the unconditional label DELETE, so the label went with the run never re-requested. Nothing keys on a pull request without the label, so #3142 was stranded with a cancelled validate. The yield and re-request contract is I2710's ('A yielded validate is re-requested once the release path is done, without a person'). I5167 (#3633) changes which Pages run holds the path, not resume, and neither I4353 nor I5052 removes the drop."
+current_state: "Measured at origin/master 8ded34f7e908: in the resume loop of scripts/ci/release-path (lines 449-453), the final `else` branch, reached when the newest run is not completed, says 'nothing to re-request', and the `api -X DELETE .../labels/ci%3Ayielded` that follows the if-chain runs for it. Case 3027 asserted the defect: its #8, whose newest run 206 is in_progress, was required to lose its label."
+desired_state: "A newest run that is not completed keeps ci:yielded, and resume says it waits for that run ('wait   #<pr>: its newest validate run <id> is still <status>; it keeps ci:yielded until that run ends'). The label is removed only after a re-request, or for a run that ended with a verdict other than cancelled, or for a head that another live run still judges (I5010's rule, unchanged)."
+scope:
+  - ".ai/repo/project/issues/I5251.yaml"
+  - "scripts/ci/release-path"
+  - "test/cases/3027_the_release_path_goes_first.sh"
+  - "docs/CI.md"
+  - ".ai/repo/ci/release-path.yaml"
+non_scope:
+  - "Which runs hold the release path (I5167)"
+  - "A run cancelled while its pull request carried no label (I5146)"
+  - "I5010's drop of a cancelled duplicate beside an older run that still judges the head"
+  - "Re-requesting #3142's run 49589042549 by hand: CI runs are not cancelled or rerun by this change"
+depends_on:
+  - "I2710"
+serves: []
+traces:
+  - "https://github.com/korczis/prismatic-majordomus/pull/3142"
+  - "https://github.com/korczis/prismatic-majordomus/actions/runs/49589042549"
+  - "https://github.com/korczis/prismatic-majordomus/pull/3633"
+acceptance_criteria:
+  - "Case 3027: a labelled pull request whose newest validate run is in_progress keeps ci:yielded, is not re-requested, and resume prints the wait line naming the run"
+  - "Case 3027: the next resume, after that run has completed cancelled, re-requests it and only then removes the label"
+  - "Case 3027: a newest run that completed with failure is not re-requested, and only its label is removed"
+  - "Case 3027 fails against the script at origin/master 8ded34f7e908 (#8 lost its label while its newest run was still in progress) and passes with the fix; case 5010 stays green"
+validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3027_the_release_path_goes_first 5010_the_queue_janitor_cancels_what_decides_nothing"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "resume_keeps_a_running_wait_case"
+created_at: 2026-12-15

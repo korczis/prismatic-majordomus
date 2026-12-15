@@ -21,7 +21,8 @@ version: 1
 #      its deploy find the slots those runs held.
 #   3. A run that yielded is re-requested once the release path is clear, without a person:
 #      `resume` reruns the newest validate run of each labelled pull request's head when that
-#      run is the cancelled one, and removes the label. It is asked at the end of every
+#      run is the cancelled one, and removes the label; a newest run still in progress (a
+#      cancel still ending) keeps it for the next resume (I5251). It is asked at the end of every
 #      validate run that is not a pull request's (the record's dispatched reading is one), by the
 #      Pages deploy's own `resume` job when its run ends (I5052: the deploy is part of the path
 #      and held the runs that yielded to it), and by the schedule below, so the longest a

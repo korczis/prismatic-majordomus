@@ -93370,6 +93370,57 @@
         }
       },
       {
+        "id": "majordomus://issue/I5251",
+        "kind": "issue",
+        "label": "I5251",
+        "summary": "Resume keeps ci:yielded while the newest validate run is still in progress, so a run still cancelling is re-requested once it ends",
+        "route": "/cockpit/objects/issue/i5251",
+        "source": ".ai/repo/project/issues/I5251.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 3027: a labelled pull request whose newest validate run is in_progress keeps ci:yielded, is not re-requested, and resume prints the wait line naming the run",
+            "Case 3027: the next resume, after that run has completed cancelled, re-requests it and only then removes the label",
+            "Case 3027: a newest run that completed with failure is not re-requested, and only its label is removed",
+            "Case 3027 fails against the script at origin/master 8ded34f7e908 (#8 lost its label while its newest run was still in progress) and passes with the fix; case 5010 stays green"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [
+            "I2710"
+          ],
+          "evidence_required": [
+            "resume_keeps_a_running_wait_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Which runs hold the release path (I5167)",
+            "A run cancelled while its pull request carried no label (I5146)",
+            "I5010's drop of a cancelled duplicate beside an older run that still judges the head",
+            "Re-requesting #3142's run 49589042549 by hand: CI runs are not cancelled or rerun by this change"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5251.yaml",
+            "scripts/ci/release-path",
+            "test/cases/3027_the_release_path_goes_first.sh",
+            "docs/CI.md",
+            ".ai/repo/ci/release-path.yaml"
+          ],
+          "serves": [],
+          "slug": "release-path-resume-keeps-a-running-wait",
+          "traces": [
+            "https://github.com/korczis/prismatic-majordomus/pull/3142",
+            "https://github.com/korczis/prismatic-majordomus/actions/runs/49589042549",
+            "https://github.com/korczis/prismatic-majordomus/pull/3633"
+          ],
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3027_the_release_path_goes_first 5010_the_queue_janitor_cancels_what_decides_nothing",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -168756,6 +168807,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5251",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5251",
+        "target": "majordomus://issue/I2710",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5251",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182292,8 +182358,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4888,
+      "edges": 11037,
       "acyclic": false,
       "truncated": false
     }

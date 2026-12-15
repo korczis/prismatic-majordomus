@@ -19,7 +19,9 @@
 #      not; a cancelled run still running after the wait is force-cancelled, a completed one
 #      and one that cannot be read are not; clear, and nothing is touched
 #   5  resume: busy, nothing; clear, the cancelled newest run of a labelled head runs again,
-#      a head whose newest run is not the cancelled one is only unlabelled
+#      a head whose newest run ended with a verdict is only unlabelled, and a head whose newest
+#      run is still in progress (a cancel still ending, #3142 on 2026-12-15) keeps its label,
+#      so the resume after that run ends cancelled re-requests it (I5251)
 #   6  a forge that cannot be read decides nothing: status says 12, yield lets the run proceed
 #   7  the wiring: validate.yml asks first thing in its plan job on a pull request alone and
 #      resumes at the end of every other run; release-path.yml preempts on the tag push and
@@ -200,11 +202,30 @@ printf '{"workflow_runs":[{"id":205,"status":"completed","conclusion":"cancelled
 expect_exit 0 rp resume --self 900 || exit 1
 [ "$(wrote '/rerun$')" = 1 ] && [ "$(wrote '^api -X POST repos/o/r/actions/runs/201/rerun$')" = 1 ] \
   || { echo "    resume did not re-request exactly the cancelled newest run 201:"; cat "$LOG"; exit 1; }
-for pr in 7 8; do
-  [ "$(wrote "^api -X DELETE repos/o/r/issues/$pr/labels/ci%3Ayielded$")" = 1 ] || { echo "    #$pr kept its label"; cat "$LOG"; exit 1; }
-done
+[ "$(wrote "^api -X DELETE repos/o/r/issues/7/labels/ci%3Ayielded$")" = 1 ] || { echo "    #7 kept its label after its run was re-requested"; cat "$LOG"; exit 1; }
 grep -q 'issues/3/' "$LOG" && { echo "    an issue that is not a pull request was touched"; exit 1; }
-expect_grep '^drop   #8: its newest validate run 206 is in_progress' || { echo "    #8 was not said to need nothing"; exit 1; }
+# I5251: #8's newest run 206 is still in progress, which is what a cancel looks like until its
+# last job stops (#3142, run 49589042549, 2026-12-15); dropping its label then left nothing to
+# re-request it once the cancel ended
+[ "$(wrote 'issues/8/labels')" = 0 ] || { echo "    #8 lost its label while its newest run was still in progress (I5251):"; cat "$LOG"; exit 1; }
+expect_grep '^wait   #8: its newest validate run 206 is still in_progress; it keeps ci:yielded until that run ends$' \
+  || { echo "    #8 was not said to wait for its run in progress"; exit 1; }
+# the next resume, once the cancel has ended: the run is re-requested and only then unlabelled
+printf '[{"number":8,"pull_request":{}}]' > "$FX/issues.json"
+printf '{"workflow_runs":[{"id":205,"status":"completed","conclusion":"cancelled","created_at":"2026-10-14T11:00:00Z"},{"id":206,"status":"completed","conclusion":"cancelled","created_at":"2026-10-14T12:00:00Z"}]}' > "$FX/vruns-bbb222.json"
+expect_exit 0 rp resume --self 900 || exit 1
+[ "$(wrote '^api -X POST repos/o/r/actions/runs/206/rerun$')" = 1 ] \
+  && [ "$(wrote '^api -X DELETE repos/o/r/issues/8/labels/ci%3Ayielded$')" = 1 ] \
+  || { echo "    the resume after the cancel ended did not re-request run 206 and unlabel #8:"; cat "$LOG"; exit 1; }
+# a newest run that ended with a verdict needs nothing: only the label goes
+printf '[{"number":9,"pull_request":{}}]' > "$FX/issues.json"
+printf '{"head":{"sha":"ccc333"}}' > "$FX/pull-9.json"
+printf '{"workflow_runs":[{"id":207,"status":"completed","conclusion":"failure","created_at":"2026-10-14T12:00:00Z"}]}' > "$FX/vruns-ccc333.json"
+expect_exit 0 rp resume --self 900 || exit 1
+[ "$(wrote '/rerun$')" = 0 ] && [ "$(wrote '^api -X DELETE repos/o/r/issues/9/labels/ci%3Ayielded$')" = 1 ] \
+  || { echo "    #9, whose newest run ended failed, was not only unlabelled:"; cat "$LOG"; exit 1; }
+expect_grep '^drop   #9: its newest validate run 207 is completed \(failure\); nothing to re-request$' \
+  || { echo "    #9 was not said to need nothing"; exit 1; }
 
 # ---------------------------------------------------------------- 6. an unreadable forge decides nothing
 reset; runs in_progress "$(run 101 release.yml push v9.9.9 in_progress)"; : > "$FX/down"
