@@ -25,7 +25,7 @@ related:
   - file:.ai/repo/adrs/0202-the-mesh-routes-work-to-an-identity-never-an-address-and-selects.md
   - file:.ai/repo/adrs/0204-the-hub-is-reached-privately-over-the-tailnet-first-a-public-ing.md
   - file:.ai/repo/adrs/0251-a-browser-joins-the-mesh-over-webrtc-signalled-through-a-trusted-hub.md
-  - file:.ai/repo/papers/mj-tr-0257-review-1.md
+  - file:.ai/repo/project/issues/I5176.yaml
 provenance:
   origin: authored
 ---
@@ -160,7 +160,7 @@ each to its own contract and proof:
 ## Review 1 (2026-12-13) and what it changed
 
 An independent review (ChatGPT, pasted by the owner on 2026-12-13, read against `3332d7b`;
-recorded in `.ai/repo/papers/mj-tr-0257-review-1.md`) accepted the network base and returned the
+recorded with the paper on its branch, #3652) accepted the network base and returned the
 public-entry design for rework. This ADR stays **proposed**, and its first milestone narrows to:
 
 > An authorized person or agent on the internet safely calls a named capability on a named

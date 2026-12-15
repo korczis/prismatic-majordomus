@@ -15,7 +15,7 @@ to accept an inbound connection: Tailscale/WireGuard traverses them where the ne
 (STUN + hole-punching) and relays through DERP otherwise; a relayed path is a normal mode, not a
 failure.
 
-**Scope after review 1** (`.ai/repo/papers/mj-tr-0257-review-1.md`, 2026-12-13): the first
+**Scope after review 1** (recorded with the paper, #3652, 2026-12-13): the first
 release is an authenticated HTTP ingress over the overlay to **one origin**. The origin authorizes
 every request from a verified context (I5177); an explicit exposure policy, default deny, decides
 what is reachable (I5178); work goes to its owning runtime and an uncertain mutation is never

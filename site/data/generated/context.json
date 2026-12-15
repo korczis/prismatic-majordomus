@@ -359,28 +359,6 @@
       ]
     },
     {
-      "id": "ai.repo.papers",
-      "path": ".ai/repo/papers/README.md",
-      "dir": ".ai/repo/papers",
-      "depth": 2,
-      "scope": "subtree",
-      "composition": "extend",
-      "order": 100,
-      "status": "active",
-      "title": "Papers",
-      "description": "Long-form technical reports the owner maintains, each a source of record for a published artifact.",
-      "children_require_contract": null,
-      "providers": [
-        "*"
-      ],
-      "audience": [
-        "human",
-        "agent"
-      ],
-      "supersedes": [],
-      "tracks": []
-    },
-    {
       "id": "ai.repo.profiles",
       "path": ".ai/repo/profiles/README.md",
       "dir": ".ai/repo/profiles",
@@ -1169,7 +1147,7 @@
       "depth": 3,
       "name": "economics",
       "contract": {
-        "index": 28,
+        "index": 27,
         "id": "ai.repo.benchmarks.economics",
         "path": ".ai/repo/benchmarks/economics/README.md",
         "dir": ".ai/repo/benchmarks/economics",
@@ -1304,7 +1282,7 @@
       "depth": 3,
       "name": "observatory",
       "contract": {
-        "index": 29,
+        "index": 28,
         "id": "ai.repo.benchmarks.observatory",
         "path": ".ai/repo/benchmarks/observatory/README.md",
         "dir": ".ai/repo/benchmarks/observatory",
@@ -1355,7 +1333,7 @@
       "depth": 3,
       "name": "pages",
       "contract": {
-        "index": 30,
+        "index": 29,
         "id": "ai.repo.benchmarks.pages",
         "path": ".ai/repo/benchmarks/pages/README.md",
         "dir": ".ai/repo/benchmarks/pages",
@@ -1390,7 +1368,7 @@
       "depth": 3,
       "name": "rust",
       "contract": {
-        "index": 31,
+        "index": 30,
         "id": "ai.repo.benchmarks.rust",
         "path": ".ai/repo/benchmarks/rust/README.md",
         "dir": ".ai/repo/benchmarks/rust",
@@ -1571,7 +1549,7 @@
       "depth": 3,
       "name": "domains",
       "contract": {
-        "index": 40,
+        "index": 39,
         "id": "ai.repo.features.domains",
         "path": ".ai/repo/features/domains/README.md",
         "dir": ".ai/repo/features/domains",
@@ -1647,7 +1625,7 @@
       "depth": 3,
       "name": "candidates",
       "contract": {
-        "index": 32,
+        "index": 31,
         "id": "ai.repo.knowledge.candidates",
         "path": ".ai/repo/knowledge/candidates/README.md",
         "dir": ".ai/repo/knowledge/candidates",
@@ -1680,7 +1658,7 @@
       "depth": 3,
       "name": "curated",
       "contract": {
-        "index": 33,
+        "index": 32,
         "id": "ai.repo.knowledge.curated",
         "path": ".ai/repo/knowledge/curated/README.md",
         "dir": ".ai/repo/knowledge/curated",
@@ -1813,39 +1791,6 @@
       }
     },
     {
-      "dir": ".ai/repo/papers",
-      "document": "ai.repo.papers",
-      "requires_contract": true,
-      "governed_by": null,
-      "depth": 2,
-      "name": "papers",
-      "contract": {
-        "index": 16,
-        "id": "ai.repo.papers",
-        "path": ".ai/repo/papers/README.md",
-        "dir": ".ai/repo/papers",
-        "depth": 2,
-        "scope": "subtree",
-        "composition": "extend",
-        "order": 100,
-        "status": "active",
-        "title": "Papers",
-        "description": "Long-form technical reports the owner maintains, each a source of record for a published artifact.",
-        "children_require_contract": null,
-        "providers": [
-          "*"
-        ],
-        "audience": [
-          "human",
-          "agent"
-        ],
-        "supersedes": [],
-        "tracks": [],
-        "paths": [],
-        "sha256": "19f4d4d4e7dcc03957d4e11c43245e627944574aed8364204c4a9c1eff307bfd"
-      }
-    },
-    {
       "dir": ".ai/repo/profiles",
       "document": "ai.repo.profiles",
       "requires_contract": true,
@@ -1853,7 +1798,7 @@
       "depth": 2,
       "name": "profiles",
       "contract": {
-        "index": 17,
+        "index": 16,
         "id": "ai.repo.profiles",
         "path": ".ai/repo/profiles/README.md",
         "dir": ".ai/repo/profiles",
@@ -1889,7 +1834,7 @@
       "depth": 2,
       "name": "project",
       "contract": {
-        "index": 18,
+        "index": 17,
         "id": "ai.repo.project",
         "path": ".ai/repo/project/README.md",
         "dir": ".ai/repo/project",
@@ -1926,7 +1871,7 @@
       "depth": 3,
       "name": "critiques",
       "contract": {
-        "index": 34,
+        "index": 33,
         "id": "ai.repo.project.critiques",
         "path": ".ai/repo/project/critiques/README.md",
         "dir": ".ai/repo/project/critiques",
@@ -1959,7 +1904,7 @@
       "depth": 3,
       "name": "gaps",
       "contract": {
-        "index": 35,
+        "index": 34,
         "id": "ai.repo.project.gaps",
         "path": ".ai/repo/project/gaps/README.md",
         "dir": ".ai/repo/project/gaps",
@@ -1992,7 +1937,7 @@
       "depth": 3,
       "name": "intents",
       "contract": {
-        "index": 36,
+        "index": 35,
         "id": "ai.repo.project.intents",
         "path": ".ai/repo/project/intents/README.md",
         "dir": ".ai/repo/project/intents",
@@ -2028,7 +1973,7 @@
       "depth": 3,
       "name": "issues",
       "contract": {
-        "index": 37,
+        "index": 36,
         "id": "ai.repo.project.issues",
         "path": ".ai/repo/project/issues/README.md",
         "dir": ".ai/repo/project/issues",
@@ -2063,7 +2008,7 @@
       "depth": 3,
       "name": "milestones",
       "contract": {
-        "index": 38,
+        "index": 37,
         "id": "ai.repo.project.milestones",
         "path": ".ai/repo/project/milestones/README.md",
         "dir": ".ai/repo/project/milestones",
@@ -2098,7 +2043,7 @@
       "depth": 2,
       "name": "prompts",
       "contract": {
-        "index": 19,
+        "index": 18,
         "id": "ai.repo.prompts",
         "path": ".ai/repo/prompts/README.md",
         "dir": ".ai/repo/prompts",
@@ -2134,7 +2079,7 @@
       "depth": 2,
       "name": "providers",
       "contract": {
-        "index": 20,
+        "index": 19,
         "id": "ai.repo.providers",
         "path": ".ai/repo/providers/README.md",
         "dir": ".ai/repo/providers",
@@ -2203,7 +2148,7 @@
       "depth": 2,
       "name": "rules",
       "contract": {
-        "index": 21,
+        "index": 20,
         "id": "ai.repo.rules",
         "path": ".ai/repo/rules/README.md",
         "dir": ".ai/repo/rules",
@@ -2241,7 +2186,7 @@
       "depth": 3,
       "name": "project",
       "contract": {
-        "index": 39,
+        "index": 38,
         "id": "ai.repo.rules.project",
         "path": ".ai/repo/rules/project/README.md",
         "dir": ".ai/repo/rules/project",
@@ -2274,7 +2219,7 @@
       "depth": 2,
       "name": "sessions",
       "contract": {
-        "index": 22,
+        "index": 21,
         "id": "ai.repo.sessions",
         "path": ".ai/repo/sessions/README.md",
         "dir": ".ai/repo/sessions",
@@ -2310,7 +2255,7 @@
       "depth": 2,
       "name": "skills",
       "contract": {
-        "index": 23,
+        "index": 22,
         "id": "ai.repo.skills",
         "path": ".ai/repo/skills/README.md",
         "dir": ".ai/repo/skills",
@@ -2541,7 +2486,7 @@
       "depth": 2,
       "name": "use-cases",
       "contract": {
-        "index": 24,
+        "index": 23,
         "id": "ai.repo.use-cases",
         "path": ".ai/repo/use-cases/README.md",
         "dir": ".ai/repo/use-cases",
@@ -2574,7 +2519,7 @@
       "depth": 2,
       "name": "why",
       "contract": {
-        "index": 25,
+        "index": 24,
         "id": "ai.repo.why",
         "path": ".ai/repo/why/README.md",
         "dir": ".ai/repo/why",
@@ -2637,7 +2582,7 @@
       "depth": 2,
       "name": "workflows",
       "contract": {
-        "index": 26,
+        "index": 25,
         "id": "ai.repo.workflows",
         "path": ".ai/repo/workflows/README.md",
         "dir": ".ai/repo/workflows",
@@ -2676,7 +2621,7 @@
       "depth": 2,
       "name": "workspaces",
       "contract": {
-        "index": 27,
+        "index": 26,
         "id": "ai.repo.workspaces",
         "path": ".ai/repo/workspaces/README.md",
         "dir": ".ai/repo/workspaces",
@@ -2706,8 +2651,8 @@
     }
   ],
   "counts": {
-    "directories": 78,
-    "documented": 40,
+    "directories": 77,
+    "documented": 39,
     "exempt": 38
   }
 }

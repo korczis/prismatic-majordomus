@@ -26,7 +26,7 @@ relations:
 # Owner answer 2026-12-13: the edge review's P0 is implemented, not only mapped
 
 Given to session d62449c3-8959-480e-b3f8-0fb38e64a9ac through AskUserQuestion on 2026-12-13,
-shortly before 19:13Z. The owner had pasted review 1 of MJ-TR-0257 (`.ai/repo/papers/mj-tr-0257-review-1.md`)
+shortly before 19:13Z. The owner had pasted review 1 of MJ-TR-0257 (recorded with the paper, #3652)
 ten times, unchanged.
 
 - **Question, verbatim:** "Oponenturu MJ_TR_0256 jsi poslal podesáté beze změny. V návrhu je

@@ -88,7 +88,7 @@
       "route": "/context/",
       "title": null,
       "reason": null,
-      "count": 40
+      "count": 39
     },
     {
       "kind": "critique",
@@ -15992,13 +15992,6 @@
       "references": [
         {
           "edge": "put_in_force",
-          "label": ".ai/repo/papers/mj-tr-0257-review-1.md",
-          "kind": "file",
-          "route": null,
-          "external": true
-        },
-        {
-          "edge": "put_in_force",
           "label": "apps/majordomus-cli/src/deploy/render.rs",
           "kind": "file",
           "route": null,
@@ -16072,6 +16065,13 @@
           "label": "the-public-edge-fronts-the-home-origin",
           "kind": "intent",
           "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I5176",
+          "kind": "issue",
+          "route": "/plan/",
           "external": false
         },
         {

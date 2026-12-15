@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "62c0cec81fb2d12542c3850b762270dc0149d6ddf9e278a1b9768786b4ed6229",
+    "fingerprint": "3b293349e3a5bfb989ba43cb5cb721b7ace0ebf1ec023a15382acf27b28098f4",
     "summary": {
-      "total": 4430,
+      "total": 4429,
       "builtin": 241,
-      "declarative": 4189,
+      "declarative": 4188,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4189
+        "resource": 4188
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4199
+        "implemented": 4198
       },
       "mcp_tools": 220,
-      "mcp_resources": 4247,
+      "mcp_resources": 4246,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -101759,7 +101759,7 @@
         "title": "context",
         "description": "Declarative objects of kind 'context' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 40,
+        "capabilities": 39,
         "capability_ids": []
       },
       {
@@ -102994,7 +102994,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4b13ab5cf94a36a8e378411fb85de032aafc8e137c21dd7b248c54885f6edd14",
+    "fingerprint": "b3d96658f7172fd022203f854a3abd7992ba962c3e88c93c14dacdd4dd34afbb",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103023,7 +103023,7 @@
       "audience": 8,
       "claim": 258,
       "command": 32,
-      "context": 40,
+      "context": 39,
       "critique": 46,
       "deployment": 1,
       "derive-offload": 1,
@@ -105939,7 +105939,7 @@
         "path": ".ai/repo/adrs/0257-the-gigalixir-edge-fronts-the-proton-origin.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 14450,
+        "bytes": 14438,
         "tags": [
           "deployment",
           "mesh",
@@ -109375,16 +109375,6 @@
         "bytes": 1486
       },
       {
-        "uri": "majordomus://context/ai.repo.papers",
-        "kind": "context",
-        "identity": "ai.repo.papers",
-        "title": "Papers",
-        "description": "Long-form technical reports the owner maintains, each a source of record for a published artifact.",
-        "path": ".ai/repo/papers/README.md",
-        "source_class": "context",
-        "bytes": 1548
-      },
-      {
         "uri": "majordomus://context/ai.repo.profiles",
         "kind": "context",
         "identity": "ai.repo.profiles",
@@ -110705,7 +110695,7 @@
         "title": "The public edge and the home origin",
         "path": "docs/EDGE.md",
         "source_class": "document",
-        "bytes": 11565
+        "bytes": 11555
       },
       {
         "uri": "majordomus://document/docs/EDITORS.md",
@@ -131451,7 +131441,7 @@
         "path": ".ai/repo/project/issues/I5177.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3079
+        "bytes": 3071
       },
       {
         "uri": "majordomus://issue/I5178",
@@ -132264,7 +132254,7 @@
         "path": ".ai/repo/knowledge/curated/owner-orders-the-edge-p0-implemented-2026-12-13.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2507,
+        "bytes": 2497,
         "tags": [
           "decision",
           "edge",
@@ -149312,7 +149302,7 @@
       "identity": [
         "id"
       ],
-      "objects": 40
+      "objects": 39
     },
     {
       "name": "critique",
