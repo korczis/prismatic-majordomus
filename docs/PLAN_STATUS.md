@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `0fa2fc2fae8f`.
+Generated from canonical inputs `016483621eae`.
 
 ## Milestones
 
@@ -612,7 +612,7 @@ Generated from canonical inputs `0fa2fc2fae8f`.
 
 ## Findings
 
-13478 finding(s), each on the page of the milestone its subject is or belongs to:
+13480 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -626,7 +626,7 @@ Generated from canonical inputs `0fa2fc2fae8f`.
 | [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 48 |
 | [`a-finding-is-tracked-to-its-issue`](plan-status/a-finding-is-tracked-to-its-issue.md) | 5 |
 | [`a-newcomer-reaches-a-first-verified-intent`](plan-status/a-newcomer-reaches-a-first-verified-intent.md) | 3 |
-| [`a-paste-is-decomposed-by-a-skill`](plan-status/a-paste-is-decomposed-by-a-skill.md) | 20 |
+| [`a-paste-is-decomposed-by-a-skill`](plan-status/a-paste-is-decomposed-by-a-skill.md) | 21 |
 | [`a-profile-is-resolved-once-and-enforced`](plan-status/a-profile-is-resolved-once-and-enforced.md) | 4 |
 | [`a-promoted-record-opens-its-message`](plan-status/a-promoted-record-opens-its-message.md) | 23 |
 | [`a-provider-carries-the-contract-natively`](plan-status/a-provider-carries-the-contract-natively.md) | 95 |
@@ -664,7 +664,7 @@ Generated from canonical inputs `0fa2fc2fae8f`.
 | [`intent-bound-work`](plan-status/intent-bound-work.md) | 4 |
 | [`intent-lifecycle`](plan-status/intent-lifecycle.md) | 27 |
 | [`intent-planning`](plan-status/intent-planning.md) | 16 |
-| [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 143 |
+| [`knowledge-acts-on-what-it-learns`](plan-status/knowledge-acts-on-what-it-learns.md) | 144 |
 | [`landing-survives-any-session`](plan-status/landing-survives-any-session.md) | 18 |
 | [`mcp-transports-are-reliable`](plan-status/mcp-transports-are-reliable.md) | 262 |
 | [`measurements-are-tracked-over-time`](plan-status/measurements-are-tracked-over-time.md) | 24 |

@@ -178,7 +178,7 @@ mj_gate_stage_ids() {
 # a stage that is neither pre-commit nor pre-push, a stage written as a word instead of a
 # list, a stage gate with no command, and a stage gate whose budget is absent or not a
 # positive number of seconds. The executable's reader refuses the first two as well
-# (src/gates/model.rs, `GateStage`).
+# (src/gates/model.rs, `HookStage`).
 mj_gate_stage_problems() {
   local i id word budget
   sed -n 's/^gates\.\([0-9]*\)\.id=.*/\1/p' "$MJ_GATE_FLAT" | while IFS= read -r i; do

@@ -215,7 +215,10 @@ examples runnable, and project them rather than copying them.
 
 Run the suite that covers the scope, the generation and drift checks, the site build
 where the site reads the change, and the CI-equivalent gates the repository names. A
-result you did not observe is not evidence.
+gate the CI model marks `stage: [pre-commit, pre-push]` is already run by that hook over
+what the change touches and recorded as gate evidence; `majordomus evidence --run-gates
+--stage <hook>` runs it by hand before the hook does. A result you did not observe is not
+evidence.
 
 ### 16. Review the diff
 

@@ -131,6 +131,8 @@ when its own pre-push judgement passed, not when it is committed:
 - **Judge before the slot.** `git push --dry-run -u origin <train-branch>` runs the pre-push
   hook and moves nothing; a push carrying an `integration/train-*` ref refuses run-plan's
   exit 1 (`.githooks/pre-push`). Report the head and run-plan's own last line, never "ok".
+  The hook's `finish --check` also runs every gate the CI model marks `stage: [pre-push]`
+  whose inputs the pushed commits touch, and a failing one refuses the push (I5241).
   `run-plan --before-push` runs only the structure and structure-b gates; the rust job's
   gates, `intent-check` among them, are first met in CI. Until
   `project.a-push-runs-what-ci-would-find-first` reaches them, a ready report also carries

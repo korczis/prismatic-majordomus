@@ -94804,7 +94804,9 @@
         "docs/CI.md",
         "docs/CLI.md",
         "docs/ADOPTION.md",
-        "test/cases/5351_a_gate_runs_at_its_stage.sh"
+        "test/cases/5351_a_gate_runs_at_its_stage.sh",
+        ".ai/repo/skills/implement/SKILL.md",
+        ".ai/repo/skills/integrator/SKILL.md"
       ],
       "non_scope": [
         "Stopping a gate that runs over its budget: the verdict is its exit status, and the budget is reported",
@@ -162015,6 +162017,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I3400",
+      "message": "shares .ai/repo/skills with I5241; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I3440",
       "message": "shares apps/majordomus-cli/src/ui/view.rs with I3447; they may not run concurrently"
     },
@@ -172857,6 +172865,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4337",
+      "message": "shares .ai/repo/skills/implement with I5241; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4342",
       "message": "shares apps/majordomus-cli/src/integration/drain.rs with I4523; they may not run concurrently"
     },
@@ -182021,7 +182035,7 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "count": 13440,
+      "count": 13442,
       "examples": [
         {
           "level": "WARN",
