@@ -1,0 +1,40 @@
+id: I5142
+milestone: mesh-journal-converges
+title: "What the mesh transfers is measured as unique events per peer and machine, each duplicate is attributed to its cause, and the owner's transfer goal is a declared bound"
+slug: mesh-transfer-is-measured-and-its-duplicates-attributed
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Derive one reading of what the mesh actually carries: unique events this runtime received from another machine, in total and per peer link, beside the events it pushed and served and the duplicates it absorbed, each duplicate attributed to its cause (an own event relayed back, a tombstoned stream, or a sequence already held). Show it wherever cooperation is read (mesh status, mesh peers, the cooperation HTTP route and its MCP tool, the Cockpit and the Observatory), and declare the owner's goal of 10 000 unique cross-machine events once, in policy, so that progress against it is computed and never typed. Then cut the redundant share against a bound declared beside it."
+why: "The owner, 2026-12-10, session 32b7c1e9-be52-44e9-b391-9e1ec2f0c040, about 01:30Z: \"cil je dostat se na 10k events transferred via mesh\". Measured the same hour on the primary checkout's server (1.5.0, GET /api/v1/mesh/cooperation): counters.events_sent 20131, events_served 27692, syncs_out 57644, syncs_failed 32, syncs_in 19503; journal.events 7726, received 3844, duplicates 62898, compacted 13060, streams 27, lamport 143692. Read by events_sent the goal is already met, but only 3844 events were new to this runtime, while 62898 deliveries were absorbed as duplicates: about 16 copies per useful event. No reading separates traffic between this machine's own runtimes from traffic between machines, no reading is per link, and journal.rs counts three different causes into one `duplicates` tally (an own event relayed back, a tombstoned stream, a sequence at or below the high-water mark; apps/majordomus-cli/src/mesh/journal.rs, the three `tallies.duplicates += 1` sites in the ingest path). So the goal cannot be judged and the redundancy cannot be targeted. I3772 (READY, same milestone) counts failed sync rounds per link; this issue counts what the rounds deliver, and the two share the PeerView fields they add. I5057 journals dashboard telemetry; this reading is one of the facts it folds."
+current_state: "Verified on origin/master df45c5240d2. apps/majordomus-cli/src/mesh/cooperation.rs keeps runtime-wide counters only (events_sent counted as a request leaves, events_served as an answer forms); journal tallies count received and duplicates for the whole journal since start, with no peer, no machine and no cause; the Cockpit (cockpit/pages.rs) prints both lines verbatim; no policy key states a transfer goal; nothing reads a duplicate ratio."
+desired_state: "(a) The journal attributes each absorbed delivery to one of its causes and counts unique events received per origin machine and per delivering link; the cooperation status carries them with the time the counting started. (b) A derived reading `mesh.transfer` (one capability, projected to CLI, HTTP, OpenAPI and MCP by `majordomus generate`) states unique cross-machine events, unique same-machine events, duplicates by cause, the duplicate ratio, and progress against the goal. (c) The goal (10 000 unique cross-machine events) and the highest tolerated duplicate ratio are declared once in the cooperation section of the policy; mesh status, the Cockpit and the Observatory read them from there. (d) With the causes measured over a day, the dominant one is reduced (for example: a peer stops offering a stream the dialer's marks show it holds) until the declared ratio holds on the live mesh, and docs/MESH.md states every counter and both bounds."
+scope:
+  - ".ai/repo/project/issues/I5142.yaml"
+  - "apps/majordomus-cli/src/mesh/journal.rs"
+  - "apps/majordomus-cli/src/mesh/cooperation.rs"
+  - "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+  - "apps/majordomus-cli/src/cockpit/pages.rs"
+  - "apps/majordomus-cli/tests/mesh_cooperation.rs"
+  - ".ai/repo/policy.yaml"
+  - "docs/MESH.md"
+non_scope:
+  - "Failed sync rounds per link (I3772)"
+  - "Journaling dashboard telemetry for every surface (I5057)"
+  - "Changing the link protocol's version or the event format"
+acceptance_criteria:
+  - "Three fixture runtimes on two simulated machines, a relaying one between: the reading counts each event once as unique on each receiving runtime, attributes every further copy to its cause, and the per-link counts sum to the totals"
+  - "Negative: with the relay removed, the fixture shows no relayed-own duplicates, so the cause is not counted by default"
+  - "The goal and the ratio bound are read from the policy: changing them in a fixture policy changes the progress and the verdict, and a test fails when the reading carries a typed goal instead"
+  - "mesh.transfer appears in docs/generated CLI, OpenAPI and MCP after `majordomus generate`, with a GET example that a benchmark case runs"
+  - "On the live mesh, after the reduction lands, the duplicate ratio over one day stays under the declared bound, with the reading and its window recorded as evidence"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test mesh_cooperation"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::journal"
+  - "majordomus plan validate"
+evidence_required:
+  - "test_mesh_transfer_counts_unique_events_per_link_and_cause"
+  - "live_mesh_duplicate_ratio_under_the_declared_bound"
+depends_on: []
+created_at: 2026-12-10
+updated_at: 2026-12-10
