@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "bb6a79a07e019e51f5aae8ca440af5697b54247b277a1de1c667563e1a5467a4",
+    "fingerprint": "e0194b1ddffe477021f089253eeafe43bf6d8bdcad882af1674758c21b719fec",
     "summary": {
-      "total": 4406,
+      "total": 4407,
       "builtin": 241,
-      "declarative": 4165,
+      "declarative": 4166,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4165
+        "resource": 4166
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4175
+        "implemented": 4176
       },
       "mcp_tools": 220,
-      "mcp_resources": 4223,
+      "mcp_resources": 4224,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 270,
+        "capabilities": 271,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "8d4a948bfc81057a5d04a815a3d26559d843d49643903c375da13c24f798e2cf",
+    "fingerprint": "508cd485e1870c9823898788ef10010721efe7f33f5ca7008a614c4d6b330224",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1479,
-      "knowledge": 270,
+      "knowledge": 271,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -135131,6 +135131,21 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261215104223-4d59-2bb6f546bbae",
+        "kind": "knowledge",
+        "identity": "s-20261215104223-4d59-2bb6f546bbae",
+        "title": "On 2026-12-15 the landing seat moved twice in about fifteen minutes by cross-session message and board announcement alone, never by its exclusive mesh claim: a closing session handed it over, the receiver armed a pinned lander on #3633, then the giver's loop was restarted and it took the seat back by message; for those minutes two sessions each held a lander for the same pull request, and only a message, not a refusal, stopped the second",
+        "description": "Observed as drift about project.the-cooperation-model-is-the-owners-word in episode s-20261215104223-4d59.",
+        "path": ".ai/repo/knowledge/curated/s-20261215104223-4d59-2bb6f546bbae.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2344,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/s-20261215151852-e526-52190a1327d9",
         "kind": "knowledge",
         "identity": "s-20261215151852-e526-52190a1327d9",
@@ -149136,7 +149151,7 @@
       "identity": [
         "id"
       ],
-      "objects": 270
+      "objects": 271
     },
     {
       "name": "mesh-declaration",
