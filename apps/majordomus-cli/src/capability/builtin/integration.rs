@@ -152,6 +152,23 @@ pub struct IntegrationExplanation {
     pub assessment: Option<PullRequestAssessment>,
 }
 
+/// The input of `integration.ci_janitor`: the snapshot its adapter wrote.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct CiJanitorInput {
+    /// The snapshot file (a [`crate::integration::janitor::JanitorSnapshot`] as JSON), read
+    /// against the working directory: what `scripts/ci/release-path janitor` observed.
+    pub snapshot: String,
+}
+
+impl BenchmarkCases for CiJanitorInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        // nothing: the capability is waived because its input is a snapshot of the forge that
+        // a benchmark host does not have; the decision is proved by integration::janitor's tests
+        Vec::new()
+    }
+}
+
 /// The audit trail.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct IntegrationEvents {
@@ -269,6 +286,26 @@ fn integration_timings(ctx: &Context, _: Empty) -> Result<IntegrationTimings, Ca
     })
 }
 
+fn integration_ci_janitor(
+    _: &Context,
+    input: CiJanitorInput,
+) -> Result<crate::integration::janitor::JanitorDecision, CapabilityError> {
+    let text = std::fs::read_to_string(&input.snapshot).map_err(|e| {
+        CapabilityError::InvalidInput(format!(
+            "the snapshot {} cannot be read: {e}",
+            input.snapshot
+        ))
+    })?;
+    let snapshot: crate::integration::janitor::JanitorSnapshot = serde_json::from_str(&text)
+        .map_err(|e| {
+            CapabilityError::InvalidInput(format!(
+                "the snapshot {} is not one: {e}",
+                input.snapshot
+            ))
+        })?;
+    Ok(crate::integration::janitor::decide(&snapshot))
+}
+
 fn integration_trains(
     ctx: &Context,
     _: Empty,
@@ -372,6 +409,23 @@ pub fn module() -> ModuleDescriptor {
                 handler: integration_timings,
             },
             capability! {
+                id: "integration.ci_janitor",
+                title: "Which queued CI runs are dead weight",
+                description: "Over one snapshot of the forge's unfinished workflow runs and open pull requests, written by `scripts/ci/release-path janitor` on the release path's schedule with the policy of .ai/repo/ci/release-path.yaml: every pull-request run of a governed workflow (validate, pr-meta) whose commit is no longer its pull request's head is cancelled as superseded; of two runs of one workflow on one commit the one furthest along is kept and the other cancelled as a duplicate; and when the trunk's validate has waited for a runner longer than the policy's minutes, every pull-request validate that holds no runner yields (cancelled, labelled ci:yielded, re-run by `release-path resume` once the trunk is no longer starved). Never acted on: a run whose event is not a pull request's (the trunk, the schedule, a dispatch), the release workflow, a record branch, the caller, and every run of a train top's current head. Each unfinished run of a governed workflow is answered as an act or as kept, with why. A pure decision: it reads the one file and reaches no network; the adapter carries the acts out.",
+                input: CiJanitorInput,
+                output: crate::integration::janitor::JanitorDecision,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: None,
+                    http: None,
+                    cli: Some(CliExposure { path: vec!["prs".into(), "janitor".into()] }),
+                },
+                tags: ["integration", "ci", "runners", "queue"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::ExternalDependency },
+                handler: integration_ci_janitor,
+            },
+            capability! {
                 id: "integration.trains",
                 title: "The trains of stacked pull requests",
                 description: "Every train of open pull requests — a group joined by confirmed dependencies: a base branch that is another open pull request's head, or a `Stacked on #N` / `Depends on #N` line in the body — in landing order. Per link: number, title, author, head and base branch, head commit, the forge's page and checks, disposition, lane, reasons, next action, required-check state and every check on the head, relation to master with how far behind it is and whether it carries master, the prepared head under refs/prep/<n> with whether it is the head the forge serves (pushed) or not yet (pending), its position and depth, whether its turn has come, what it stands on and what it carries, its queue rank and whether a cycle catches it. Per train: roots, tops, the next link the order allows, the edges (STACKED_ON or DEPENDS_ON, satisfied when the link below landed), and the pull requests beneath it that are no longer open. Beside them the prepared heads no train holds, the tallies and the queue's diagnostics. Read from the recorded observation, the queue `majordomus prs status` prints and the local refs: it fetches, pushes and moves nothing. `observed: false` with the reason when this checkout has recorded no observation.",
@@ -428,6 +482,7 @@ mod tests {
                 "integration.events",
                 "integration.cleanup",
                 "integration.timings",
+                "integration.ci_janitor",
                 "integration.trains",
                 "integration.prove_dry_run"
             ]
@@ -444,6 +499,46 @@ mod tests {
                 e.capability.id
             );
         }
+    }
+
+    /// The janitor's handler reads its snapshot file and answers the decision; a file it
+    /// cannot read or parse is invalid input, never an empty decision.
+    #[test]
+    fn the_janitor_decides_over_its_snapshot_or_refuses_it() {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = repo.context().expect("a context");
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("snapshot.json");
+        std::fs::write(
+            &file,
+            r#"{"observed_at": "2026-12-03T19:30:00Z",
+                "policy": {"trunk": "master", "verdict": "v", "release": "r",
+                           "record_branch_prefix": "release/record-", "exempt_label": "train",
+                           "workflows": ["v"], "master_wait_minutes": 30},
+                "runs": [{"id": 1, "path": "v", "event": "pull_request", "head_branch": "a",
+                          "head_sha": "old", "status": "queued", "created_at": "2026-12-03T18:00:00Z", "pr": 7}],
+                "pulls": [{"number": 7, "head_sha": "new"}]}"#,
+        )
+        .unwrap();
+        let input = |p: &std::path::Path| CiJanitorInput {
+            snapshot: p.display().to_string(),
+        };
+        let d = integration_ci_janitor(&ctx, input(&file)).unwrap();
+        assert_eq!(d.acts.len(), 1);
+        assert!(CiJanitorInput::benchmark_cases(&CaseContext::of(&ctx)).is_empty());
+
+        let missing = dir.path().join("none.json");
+        let e = integration_ci_janitor(&ctx, input(&missing)).unwrap_err();
+        assert!(
+            matches!(e, CapabilityError::InvalidInput(ref m) if m.contains("cannot be read")),
+            "{e:?}"
+        );
+        std::fs::write(&file, "{}").unwrap();
+        let e = integration_ci_janitor(&ctx, input(&file)).unwrap_err();
+        assert!(
+            matches!(e, CapabilityError::InvalidInput(ref m) if m.contains("is not one")),
+            "{e:?}"
+        );
     }
 
     /// The timings are measured from the recorded observation when there is one, and an

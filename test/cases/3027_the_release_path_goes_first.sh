@@ -253,8 +253,9 @@ printf '%s\n' "$pg_resume" | grep -q 'timeout-minutes:' \
   || { echo "    pages.yml's resume job carries no timeout"; exit 1; }
 printf '%s\n' "$pg_resume" | grep -qF 'run: scripts/ci/release-path resume --self "$GITHUB_RUN_ID"' \
   || { echo "    pages.yml's resume job does not run release-path resume"; exit 1; }
-# the enforcer cancels by one call only, and the workflow names no run of its own to cancel
-[ "$(grep -c '/cancel"' "$RP")" = 2 ] || { echo "    release-path cancels from more places than yield and preempt"; exit 1; }
+# the enforcer cancels from three places only — yield, preempt, and the janitor's acts (I5010,
+# held by case 5010) — and the workflow names no run of its own to cancel
+[ "$(grep -c '/cancel"' "$RP")" = 3 ] || { echo "    release-path cancels from more places than yield, preempt and the janitor"; exit 1; }
 [ "$(grep -c '/force-cancel"' "$RP")" = 1 ] || { echo "    release-path force-cancels from more places than preempt"; exit 1; }
 
 # ---------------------------------------------------------------- 8. a train never yields
