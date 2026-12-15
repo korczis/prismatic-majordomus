@@ -141,18 +141,13 @@ person commits `enabled: true` and lists the keys to trust.
 
 ## The hosted hub
 
-One hub is public: `https://prismatic-majordomus.gigalixirapp.com`, a server of this
-repository on one free Gigalixir instance (ADR 0220). Its node key comes from a platform
-secret, so it is the same key across restarts and deploys, and the mesh declaration lists
-that key and that URL. A node that can reach nothing else on another network registers
-with it and links to it over TLS. Linked runtimes relay the signed journal, so two machines
-with no path between them see each other's sessions and claims through the hub. The hub
-cannot forge or alter those events, because each one is signed by the machine that wrote it.
-
-It is optional and never a dependency. It is one instance on a free tier that can restart
-it, so a node that cannot reach it backs off as from any hub and keeps every other path. A
-caller the mesh does not trust reads the hub's liveness and its repository, never the mesh.
-An MCP session such a caller opens is never signed into the journal. Its remaining limits
-(connection caps, a hub-only role, no dials to private or metadata addresses, a journal
-byte budget) are tracked work, not guarantees.
+The hosted hub is revoked. `https://prismatic-majordomus.gigalixirapp.com` was a server of
+this repository on one free Gigalixir instance (ADR 0220), reached over TLS, with its node key
+held there as a platform secret. On 2026-12-12 the provider reported that it answered
+unauthenticated internet requests to `/mcp`, `/api/v1/*`, `/ui` and `/cockpit` with data and
+scaled it to zero. Its key is no longer trusted and its URL is no longer a rendezvous, and case
+491 refuses both coming back. The mesh does not depend on it: every other hub is on the
+owner's private network or tailnet. A hosted hub returns only with a new key and a surface
+that refuses every caller it cannot authenticate
+(`.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md`).
 {% endraw %}
