@@ -265,7 +265,7 @@ fn trunk_remote(primary: &Path, trunk: &str) -> Result<Option<String>> {
         _ => None,
     };
     if let Some(remote) = &configured {
-        if tracked_trunk(primary, remote, trunk)?.is_some() {
+        if tracked_trunk(primary, remote, trunk).is_some() {
             return Ok(configured);
         }
     }
@@ -280,7 +280,7 @@ fn trunk_remote(primary: &Path, trunk: &str) -> Result<Option<String>> {
         .filter(|head| head.status == Some(0));
         if let Some(head) = head {
             if head.text()? == format!("refs/remotes/{remote}/{trunk}") {
-                naming.push((remote.clone(), tracked_trunk(primary, remote, trunk)?));
+                naming.push((remote.clone(), tracked_trunk(primary, remote, trunk)));
             }
         }
     }
@@ -303,8 +303,14 @@ fn trunk_remote(primary: &Path, trunk: &str) -> Result<Option<String>> {
 }
 
 /// The commit `<remote>/<trunk>` stands at as last fetched; `None` when it never was.
-fn tracked_trunk(primary: &Path, remote: &str, trunk: &str) -> Result<Option<String>> {
-    let out = git::try_run(
+///
+/// Total on purpose, like the HEAD read beside it: `trunk_remote` has already run git in
+/// this checkout with this trunk and these remote names, so a git that cannot be run here,
+/// or an object name that is not text, cannot happen between the two reads; and if it did,
+/// a trunk whose commit cannot be read is one that cannot be shown to agree, which is what
+/// `None` already says.
+fn tracked_trunk(primary: &Path, remote: &str, trunk: &str) -> Option<String> {
+    git::try_run(
         primary,
         &[
             "rev-parse",
@@ -313,11 +319,10 @@ fn tracked_trunk(primary: &Path, remote: &str, trunk: &str) -> Result<Option<Str
             "--end-of-options",
             &format!("refs/remotes/{remote}/{trunk}^{{commit}}"),
         ],
-    )?;
-    match out.status {
-        Some(0) => Ok(Some(out.text()?)),
-        _ => Ok(None),
-    }
+    )
+    .ok()
+    .filter(|out| out.status == Some(0))
+    .and_then(|out| out.text().ok())
 }
 
 fn default_local() -> LocalOverrides {
