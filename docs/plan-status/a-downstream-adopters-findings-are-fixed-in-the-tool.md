@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-downstream-adopters-findings-are-fixed-in-the-tool](https://majordomus.dev/plan/a-downstream-adopters-findings-are-fixed-in-the-tool/) | PLANNED | 0/15 | 11 | 4 | 0 | 0 | 0 | An adopter on the next release gets each of those readings right without a local workaround: what answers is reported as answering, its proofs count, its hooks and ratchet come from the skeleton, its plan says what a change re-opens and which requirement is untraced, its owner's commits are the owner's, its tracker hears about progress once, every mention is a link both ways, optional fields are explicit, and doctor stays inside its budget. |
+| [a-downstream-adopters-findings-are-fixed-in-the-tool](https://majordomus.dev/plan/a-downstream-adopters-findings-are-fixed-in-the-tool/) | PLANNED | 0/16 | 12 | 4 | 0 | 0 | 0 | An adopter on the next release gets each of those readings right without a local workaround: what answers is reported as answering, its proofs count, its hooks and ratchet come from the skeleton, its plan says what a change re-opens and which requirement is untraced, its owner's commits are the owner's, its tracker hears about progress once, every mention is a link both ways, optional fields are explicit, and doctor stays inside its budget. |
 
 ## Issues
 
@@ -30,6 +30,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4791](https://majordomus.dev/plan/i4791/) | READY | 0 | — | A derived mention index answers, for every rule, ADR, knowledge record, issue, milestone and requirement, which records name it and which it names, and doctor's prose-link finding names each dangling mention |
 | [I4792](https://majordomus.dev/plan/i4792/) | READY | 0 | — | Optional plan fields are a stated contract: every machine-readable plan answer carries an absent `due_on` (and every other optional milestone field) as an explicit null, and every shipped consumer renders both |
 | [I4793](https://majordomus.dev/plan/i4793/) | READY | 0 | — | doctor keeps its 20 s budget in a small adopter on a busy workstation: it reports time per section, and a section whose cost grows with the machine rather than the repository is bounded |
+| [I5243](https://majordomus.dev/plan/i5243/) | READY | 0 | — | The fleet pack ships a runnable tool pinned by version and sha256, installed executable under rules/vendor/fleet/bin/, and doctor fails a copy that changed |
 
 ## Findings
 
@@ -44,6 +45,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4781` | shares lib/doctor.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares share/skeleton/ai/repo/rules/README.md with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares lib/doctor.sh with I5050; they may not run concurrently |
+| WARN | `scope_conflict` | `I4781` | shares docs/DOCTRINE.md with I5243; they may not run concurrently |
 | WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I4850; they may not run concurrently |

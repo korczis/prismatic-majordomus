@@ -106,3 +106,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4584` | shares lib/doctor.sh with I5050; they may not run concurrently |
+| WARN | `scope_conflict` | `I4584` | shares docs/DOCTRINE.md with I5243; they may not run concurrently |

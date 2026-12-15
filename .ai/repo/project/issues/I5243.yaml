@@ -1,0 +1,36 @@
+id: I5243
+milestone: a-downstream-adopters-findings-are-fixed-in-the-tool
+title: "The fleet pack ships a runnable tool pinned by version and sha256, installed executable under rules/vendor/fleet/bin/, and doctor fails a copy that changed"
+slug: the-fleet-pack-ships-pinned-tools
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A fleet pack entry may be `{ path: bin/<tool>, kind: bin, version: <v>, sha256: <64 hex> }`. `majordomus rules vendor update` (and init, migrate, update) installs it only when its bytes are the pinned sha256, executable, at .ai/repo/rules/vendor/fleet/bin/<tool>, with its version in the stamp row; a mismatch refuses the whole pack. doctor names the installed tools and versions and fails a tool that differs from its stamp or cannot be executed. So the site audit and the Markdown gate that fleet.public-surfaces-stay-modern requires reach every adopter as the same bytes, run by a gate of its CI model."
+why: "Owner order of 2026-12-15, verbatim: \"vzdy modernizuj veskere pages / markdowns / gh pages / landing - toto musi byt enforced rule/policy for all majordomus repos and done automagically with each commit/push as hook\". The fleet rule fleet.public-surfaces-stay-modern (pack v8, clause 1) has every adopter vendor `site-audit.cjs` by hand under scripts/vendor/site-audit/ with its version and checksum in a comment, and refresh it by an /evolve run, because the pack cannot carry it. Reported by a downstream session the same day. Verified on master 8ded34f7e908: the manifest reader's closed key set (lib/fleet.sh:141) allows only path, kind and visibility on an entry, the kinds are rule, skill and kit (lib/fleet.sh:158), and nothing pins an entry's bytes before install; the stamp's hashes (mj_fleet_integrity, lib/fleet.sh:342) only detect an edit after install. Related and not duplicated: I4336 (the pack delivers its kit, rules and skills), I5149 (the pack's source is a reviewed git repository and the stamp names its commit), I5148 (a fleet rule bound to a design-kit gate)."
+current_state: "A fleet pack carries rules, skills and kits. A tool a fleet rule needs is copied into each adopter by hand, at whatever version the copier had."
+desired_state: "lib/fleet.sh reads `version` and `sha256` on an entry, requires both on `kind: bin` and refuses them on every other kind, accepts a tool only under bin/, verifies the staged bytes against the pin before anything is written, installs it 0755, and stamps `<sha>\\t<path>\\tbin\\t<src>\\t<version>`. mj_fleet_integrity fails a tool that is not executable; doctor's OK line names the tools and their versions. The entries table writes `-` for an absent field, because a tab is whitespace to `read` and an empty visibility column used to shift the fields after it. docs/DOCTRINE.md documents the pack and its tools."
+scope:
+  - ".ai/repo/project/issues/I5243.yaml"
+  - "lib/fleet.sh"
+  - "docs/DOCTRINE.md"
+  - "test/cases/5353_the_fleet_pack_ships_pinned_tools.sh"
+non_scope:
+  - "The pack itself and its rule text, which live on the owner's machine (~/.config/majordomus/fleet) and change there"
+  - "Fetching a tool from the network: the pack is a directory on the machine, and the pin is checked against its bytes"
+  - "Which gate runs the tool, and when: the adopter's CI model declares it (I5241 runs a gate at a stage)"
+  - "The pack's source as a reviewed git repository (I5149)"
+depends_on: []
+acceptance_criteria:
+  - "In a fixture with a pack holding a rule and `bin/site-audit` pinned by version and sha256, init installs the tool executable, it runs, the stamp row ends with the version, and doctor's OK names `site-audit 1.4.0`"
+  - "A pack whose tool bytes differ from the pin is refused with exit 15, naming both checksums and the version, and the installed copy and stamp stay as they were; a new version with its new checksum replaces it"
+  - "A tool edited after install, and one made non-executable, are each a counted doctor FAIL; `rules vendor update --force` restores it executable"
+  - "A tool without version, without sha256, a pin on a rule, and a tool outside bin/ each make the pack malformed (exit 10) with the reason"
+  - "The case fails on master, where the manifest's `version` key is unknown"
+validation:
+  - "bash test/run.sh 5353_the_fleet_pack_ships_pinned_tools 4225_the_fleet_pack_installs_only_what_it_lists 4227_a_fleet_skill_is_proved_by_its_pack"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "the_fleet_pack_ships_pinned_tools_case"
+serves:
+  - "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
+created_at: 2026-12-15

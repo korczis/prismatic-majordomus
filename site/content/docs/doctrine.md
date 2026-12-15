@@ -178,6 +178,31 @@ hash, so a hand edit under `vendor/` is detected by `rules vendor status` and re
 `rules vendor update` until `--force`. The update is atomic and never touches
 `rules/project/`.
 
+### The owner's fleet pack, and the tools it pins
+
+Beside the baseline, `rules vendor update` (and `init`, `migrate`, `update`) installs the
+owner's fleet pack under `vendor/fleet/` when one sits on the machine and its `applies_to`
+names the repository (I4336; the manifest's format and the install's refusals are written at
+the top of `lib/fleet.sh`). The pack carries rules, skills, kits and, since I5243, tools: a
+file a gate runs, such as the site audit and the Markdown gate a fleet rule asks every
+adopter for. A tool is pinned by version and checksum in the pack's manifest:
+
+```yaml
+entries:
+  - { path: rules/public-surfaces-stay-modern.v1.md, kind: rule }
+  - { path: bin/site-audit.cjs, kind: bin, version: 1.4.0, sha256: <64 hex digits> }
+```
+
+The install refuses the whole pack when a tool's bytes are not the sha256 its version pins,
+so nothing of a pack an adopter cannot verify is written. A tool lands executable at
+`.ai/repo/rules/vendor/fleet/bin/<tool>`, and the stamp's row carries its version after its
+hash; doctor names the installed tools and their versions, and fails a tool that differs from
+its stamp or is not executable. A gate of the adopter's CI model runs it from there
+(`runs: node .ai/repo/rules/vendor/fleet/bin/site-audit.cjs ...`), so every adopter runs the
+bytes the owner pinned. A version or checksum on a rule, skill or kit, a tool without either,
+and a tool outside `bin/` make the pack malformed. The case is
+`test/cases/5353_the_fleet_pack_ships_pinned_tools.sh`.
+
 ### Composition: additive, no override
 
 The effective set is every active vendored rule plus every active project rule. A project

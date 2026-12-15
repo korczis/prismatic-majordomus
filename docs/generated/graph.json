@@ -93370,6 +93370,46 @@
         }
       },
       {
+        "id": "majordomus://issue/I5243",
+        "kind": "issue",
+        "label": "I5243",
+        "summary": "The fleet pack ships a runnable tool pinned by version and sha256, installed executable under rules/vendor/fleet/bin/, and doctor fails a copy that changed",
+        "route": "/cockpit/objects/issue/i5243",
+        "source": ".ai/repo/project/issues/I5243.yaml",
+        "facts": {
+          "created_at": "2026-12-15",
+          "current_state": "A fleet pack carries rules, skills and kits. A tool a fleet rule needs is copied into each adopter by hand, at whatever version the copier had.",
+          "depends_on": [],
+          "evidence_required": [
+            "the_fleet_pack_ships_pinned_tools_case"
+          ],
+          "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+          "non_scope": [
+            "The pack itself and its rule text, which live on the owner's machine (~/.config/majordomus/fleet) and change there",
+            "Fetching a tool from the network: the pack is a directory on the machine, and the pin is checked against its bytes",
+            "Which gate runs the tool, and when: the adopter's CI model declares it (I5241 runs a gate at a stage)",
+            "The pack's source as a reviewed git repository (I5149)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5243.yaml",
+            "lib/fleet.sh",
+            "docs/DOCTRINE.md",
+            "test/cases/5353_the_fleet_pack_ships_pinned_tools.sh"
+          ],
+          "serves": [
+            "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
+          ],
+          "slug": "the-fleet-pack-ships-pinned-tools",
+          "validation": [
+            "bash test/run.sh 5353_the_fleet_pack_ships_pinned_tools 4225_the_fleet_pack_installs_only_what_it_lists 4227_a_fleet_skill_is_proved_by_its_pack",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123252,6 +123292,13 @@
         "label": "test/cases/534_the_overview_answers_four_questions.sh",
         "route": "/cockpit/objects/test/test-cases-534-the-overview-answers-four-questions-sh",
         "source": "test/cases/534_the_overview_answers_four_questions.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5353_the_fleet_pack_ships_pinned_tools.sh",
+        "kind": "test",
+        "label": "test/cases/5353_the_fleet_pack_ships_pinned_tools.sh",
+        "route": "/cockpit/objects/test/test-cases-5353-the-fleet-pack-ships-pinned-tools-sh",
+        "source": "test/cases/5353_the_fleet_pack_ships_pinned_tools.sh"
       },
       {
         "id": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
@@ -168756,6 +168803,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5243",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5243",
+        "target": "majordomus://milestone/a-downstream-adopters-findings-are-fixed-in-the-tool",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177241,6 +177298,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5353_the_fleet_pack_ships_pinned_tools.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182292,8 +182354,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4889,
+      "edges": 11037,
       "acyclic": false,
       "truncated": false
     }
