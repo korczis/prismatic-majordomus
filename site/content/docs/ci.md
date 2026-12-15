@@ -165,6 +165,9 @@ gate that could not reach its subject — no network, no published branch — is
 unverified by name, with its exit, and refuses `completed` as well: a session that could not
 measure the site is not evidence that it is stale, but it is no evidence that it is current
 either, which is what `completed` claims. `partial` and `blocked` are never refused over it.
+The refusal quotes the gate's reason: on exit 10 its first line that starts with `FAIL` or
+`fail`, else its last non-empty line (a done gate that prints `not yet: <reason>`); on exit 0
+and on any other exit its last line (I5223).
 
 To force full validation of a pull request, add the label `ci:full`; the `labeled` event
 re-plans it. To see why a gate ran or did not, read the `plan` job's summary or the

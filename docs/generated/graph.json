@@ -93370,6 +93370,140 @@
         }
       },
       {
+        "id": "majordomus://issue/I5223",
+        "kind": "issue",
+        "label": "I5223",
+        "summary": "An at-finish refusal names the reason its gate gave, whether or not the gate prints a FAIL line",
+        "route": "/cockpit/objects/issue/i5223",
+        "source": ".ai/repo/project/issues/I5223.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "In a fixture repository whose at-finish gate prints `not yet: abc123 is not on origin/main` and exits 10, finish --outcome completed exits 10 and its refusal line ends with that text",
+            "A gate that prints a FAIL line followed by an ok line and exits 10 is refused with the FAIL line, never the ok line",
+            "Case 5348 fails against master's lib/gates.sh and passes after the change; case 275 still passes",
+            "docs/CI.md names the line an exit-10 refusal carries"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "at_finish_refusal_names_its_reason_case"
+          ],
+          "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+          "non_scope": [
+            "The fleet pack's done gate itself: it lives with the owner's pack, not in this repository",
+            "The exit codes and their meaning (0 passes, 10 refuses, anything else is unverified)",
+            "Doctor's check of a vendored rule's prerequisites (I5224) and patch-equivalent landing in the done gate (I5225)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "debugging",
+          "scope": [
+            "lib/gates.sh",
+            "test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+            "docs/CI.md",
+            ".ai/repo/project/issues/I5223.yaml"
+          ],
+          "serves": [
+            "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
+          ],
+          "slug": "an-at-finish-refusal-names-its-reason",
+          "validation": [
+            "MJ_TEST_JOBS=2 bash test/run.sh 5348_an_at_finish_refusal_names_its_reason 275_publication_is_current",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5224",
+        "kind": "issue",
+        "label": "I5224",
+        "summary": "A vendored rule declares the policy keys and gate kinds it needs, and doctor fails when the repository lacks them",
+        "route": "/cockpit/objects/issue/i5224",
+        "source": ".ai/repo/project/issues/I5224.yaml",
+        "facts": {
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "vendored_rule_requirements_case"
+          ],
+          "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+          "non_scope": [
+            "Editing the fleet pack, which lives on the owner's machine and is delivered by `majordomus rules vendor update`",
+            "Running the at-finish gate from doctor: doctor checks that the gate is declared, finish runs it",
+            "Turning on a requirement for the repository: doctor names what is missing, it never edits the policy"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "lib/rules.sh",
+            "lib/fleet.sh",
+            "lib/doctor.sh",
+            "lib/doctrine.sh",
+            "share/schemas/majordomus/rule",
+            "docs/DOCTRINE.md",
+            "test/cases",
+            ".ai/repo/project/issues/I5224.yaml"
+          ],
+          "serves": [
+            "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
+          ],
+          "slug": "a-vendored-rule-names-what-it-needs",
+          "validation": [
+            "MJ_TEST_JOBS=2 bash test/run.sh <the case this issue adds>",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5225",
+        "kind": "issue",
+        "label": "I5225",
+        "summary": "A done gate reads a head as landed when the trunk holds it by patch, not only by ancestry, and a task outlives the worktree it ran in",
+        "route": "/cockpit/objects/issue/i5225",
+        "source": ".ai/repo/project/issues/I5225.yaml",
+        "facts": {
+          "created_at": "2026-12-15",
+          "depends_on": [
+            "I4333"
+          ],
+          "evidence_required": [
+            "landed_by_patch_case",
+            "task_outlives_its_worktree_case"
+          ],
+          "milestone": "finished-work-reaches-a-verified-release",
+          "non_scope": [
+            "The fleet pack's done gate script, which lives in the owner's pack and the adopters",
+            "The readers I4333 changes (cleanup, topology, convergence, release lookup): this issue reuses its predicate and adds the rebase rule and the command",
+            "Fetching from the forge inside the command: the forge rule reads an observation already made, else answers 12"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/integration/relation.rs",
+            "apps/majordomus-cli/src/capability/builtin",
+            "apps/majordomus-cli/src/commands",
+            "lib/common.sh",
+            "lib/doctor.sh",
+            "lib/finish.sh",
+            "docs/CI.md",
+            "docs/WORKTREES.md",
+            "test/cases",
+            ".ai/repo/project/issues/I5225.yaml"
+          ],
+          "serves": [
+            "finished-work-reaches-a-verified-release#finished-work-names-its-landing"
+          ],
+          "slug": "a-rewritten-landing-is-still-landed",
+          "validation": [
+            "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::relation::",
+            "MJ_TEST_JOBS=2 bash test/run.sh <the cases this issue adds>",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123245,6 +123379,13 @@
         "label": "test/cases/5343_proton_is_an_offload_host.sh",
         "route": "/cockpit/objects/test/test-cases-5343-proton-is-an-offload-host-sh",
         "source": "test/cases/5343_proton_is_an_offload_host.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "kind": "test",
+        "label": "test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "route": "/cockpit/objects/test/test-cases-5348-an-at-finish-refusal-names-its-reason-sh",
+        "source": "test/cases/5348_an_at_finish_refusal_names_its_reason.sh"
       },
       {
         "id": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
@@ -168756,6 +168897,41 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5223",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5223",
+        "target": "majordomus://milestone/a-downstream-adopters-findings-are-fixed-in-the-tool",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5224",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5224",
+        "target": "majordomus://milestone/a-downstream-adopters-findings-are-fixed-in-the-tool",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5225",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5225",
+        "target": "majordomus://issue/I4333",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5225",
+        "target": "majordomus://milestone/finished-work-reaches-a-verified-release",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177236,6 +177412,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182292,8 +182473,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4891,
+      "edges": 11042,
       "acyclic": false,
       "truncated": false
     }

@@ -1,0 +1,39 @@
+id: I5224
+milestone: a-downstream-adopters-findings-are-fixed-in-the-tool
+title: "A vendored rule declares the policy keys and gate kinds it needs, and doctor fails when the repository lacks them"
+slug: a-vendored-rule-names-what-it-needs
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A rule of a vendored package (the majordomus baseline or the fleet pack) can declare what the repository must carry for the rule to be in force: policy keys with the value they must hold or contain (for example `verification.finish_requires` containing `publication_current`) and gate kinds the CI model must declare (for example at least one gate with `at-finish: true` and a `runs` command). doctor reads every active vendored rule's declaration and fails, naming the rule, the missing key or gate and the file to edit, when the repository does not carry it; check and watch report the same finding. A rule that declares nothing is judged as today."
+why: "Reported on 2026-12-15 by a session in a downstream adopter. Eight adopters carry the fleet rule fleet.done-means-deployed-and-verified (fleet pack v5), whose statement requires `publication_current` in `verification.finish_requires` and an at-finish gate in .ai/repo/ci/gates.yaml. One of them had neither, and `majordomus doctor` reported 0 failures, so finish never asked the done gate and completed was accepted with nothing published. Verified on master 8ded34f7e908: the fleet rule carries no x-majordomus block, so the doctrine registry (lib/doctrine.sh:43, lib/rules.sh:88-97) treats it as prose; mj_fleet_report (lib/fleet.sh:517-541) checks only the installed files' hashes against the stamp and the pack version; mj_finish_selected (lib/finish.sh:231-237) skips a doctrine whose policy_key the policy does not select, printing 'not in verification.finish_requires' as a skip, never a failure; and lib/finish.sh:119 checks only the opposite direction, a key the policy selects that no doctrine defines. Nothing asks whether a rule the repository adopted is switched on. The reporter checked I1986, I3072, I3130, I3132, I4465, I4685, I4810, I4520, I4521 and I4606/I4612; a search of every issue record for vendored-rule prerequisites found none either."
+current_state: "A vendored rule's x-majordomus block can name a validator, a policy_key, enforcing commands and tests (share/standard/majordomus/rules/publication-currency.v1.md:15-21), and the rule scanner (lib/rules.sh) validates those fields. No field says what policy or CI model the rule needs, so a rule whose policy_key is unselected, or which needs a gate the model does not declare, is silently inert. The fleet pack's rules have no x-majordomus block at all."
+desired_state: "The rule frontmatter gains an optional `x-majordomus.requires` list (schema under share/schemas, documented in docs/DOCTRINE.md): entries `{policy: <dotted key>, contains: <value>}`, `{policy: <dotted key>, equals: <value>}` and `{gate: at-finish}` (a gate with that marker and a non-empty runs). doctor fails on an unmet entry of an active rule in any vendored namespace, naming the rule id, the entry and the remediation; a project rule may use the same field. The majordomus baseline's publication-currency rule declares `{policy: verification.finish_requires, contains: publication_current}` only as documentation of its key, never as a failure in a repository that does not adopt it, because its policy_key already makes it opt-in; a fleet rule adopted by vendoring is the case that must fail. The fleet pack's done rule gains the block in the owner's pack (outside this repository) once the field exists."
+scope:
+  - "lib/rules.sh"
+  - "lib/fleet.sh"
+  - "lib/doctor.sh"
+  - "lib/doctrine.sh"
+  - "share/schemas/majordomus/rule"
+  - "docs/DOCTRINE.md"
+  - "test/cases"
+  - ".ai/repo/project/issues/I5224.yaml"
+non_scope:
+  - "Editing the fleet pack, which lives on the owner's machine and is delivered by `majordomus rules vendor update`"
+  - "Running the at-finish gate from doctor: doctor checks that the gate is declared, finish runs it"
+  - "Turning on a requirement for the repository: doctor names what is missing, it never edits the policy"
+depends_on: []
+acceptance_criteria:
+  - "In a fixture adopter with a vendored fleet rule declaring `requires: [{policy: verification.finish_requires, contains: publication_current}, {gate: at-finish}]` and a policy and CI model carrying neither, `majordomus doctor` exits non-zero and names the rule, both missing entries and the files to edit"
+  - "Adding publication_current to finish_requires and an at-finish gate with a runs command makes the same doctor pass with an OK line naming the rule"
+  - "An entry of an unknown kind is refused by the rule scanner naming the rule file, never ignored"
+  - "A vendored rule without `requires` gives byte-identical doctor output before and after the change"
+  - "The case fails on master, where doctor reports 0 failures for the fixture"
+validation:
+  - "MJ_TEST_JOBS=2 bash test/run.sh <the case this issue adds>"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "vendored_rule_requirements_case"
+serves:
+  - "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
+created_at: 2026-12-15

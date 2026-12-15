@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "3a04789732bfcdc5978c6fc74916da0610412dd8c760bb1fdbcec4004ad9c34e",
+    "fingerprint": "89c9fa399b6367653f2dcbf64e15f74e734e426effb8f5366ff5e2e6160b66e7",
     "summary": {
-      "total": 4402,
+      "total": 4406,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4165,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4165
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4175
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4223,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1482,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 739,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "29d4fdabaca240b3588d9a4014ade1325c70f213f12d15261e2d540812491d82",
+    "fingerprint": "f9d570c3117143805f692e99216a6b58fb91458f3411594aab1828789751e2cf",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1482,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 739,
       "use-case": 50,
       "workspace": 1
     },
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 56989
+        "bytes": 57219
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162264
+        "bytes": 162649
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114230,7 +114230,7 @@
         "identity": "lib/gates.sh",
         "path": "lib/gates.sh",
         "source_class": "library",
-        "bytes": 24077
+        "bytes": 24568
       },
       {
         "uri": "majordomus://implementation/lib/handover.sh",
@@ -131300,6 +131300,39 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5223",
+        "kind": "issue",
+        "identity": "I5223",
+        "title": "An at-finish refusal names the reason its gate gave, whether or not the gate prints a FAIL line",
+        "description": "When an at-finish gate exits 10, finish's refusal carries the gate's own reason: the first line that starts with FAIL or fail when the gate prints one, otherwise the last non-empty line it printed, the same line exits 0 and 12 already carry.",
+        "path": ".ai/repo/project/issues/I5223.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3359
+      },
+      {
+        "uri": "majordomus://issue/I5224",
+        "kind": "issue",
+        "identity": "I5224",
+        "title": "A vendored rule declares the policy keys and gate kinds it needs, and doctor fails when the repository lacks them",
+        "description": "A rule of a vendored package (the majordomus baseline or the fleet pack) can declare what the repository must carry for the rule to be in force: policy keys with the value they must hold or contain (for example `verification.finish_requires` containing `publication_current`) and gate kinds the CI model must declare (for example at least one gate with `at-finish: true` and a `runs` command). doctor reads every active vendored rule's declaration and fails, naming the rule, the missing key or gate and the file to edit, when the repository does not carry it; check and watch report the same finding. A rule that declares nothing is judged as today.",
+        "path": ".ai/repo/project/issues/I5224.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5251
+      },
+      {
+        "uri": "majordomus://issue/I5225",
+        "kind": "issue",
+        "identity": "I5225",
+        "title": "A done gate reads a head as landed when the trunk holds it by patch, not only by ancestry, and a task outlives the worktree it ran in",
+        "description": "Majordomus answers one question an at-finish done gate can ask instead of `git merge-base --is-ancestor HEAD <trunk>`: has this head landed on the trunk, and how was that decided. Exit 0 with the proof when the head is an ancestor of the trunk, when every commit of the branch is patch-equivalent to a trunk commit (`git cherry <trunk> HEAD` shows only `-`, which a rebase landing gives), or when the patch-id of the branch's combined diff from its merge base equals one trunk commit's (a squash landing, the rule I4333 adds); exit 10 when none holds; exit 12 when it cannot tell. The fleet's done gate and this repository's at-finish gates call it. Separately, an active task whose worktree is deleted is not lost: its record is found from outside that worktree and can be finished or handed over.",
+        "path": ".ai/repo/project/issues/I5225.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5573
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146785,6 +146818,14 @@
         "bytes": 3112
       },
       {
+        "uri": "majordomus://test/test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "kind": "test",
+        "identity": "test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "path": "test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "source_class": "case",
+        "bytes": 3772
+      },
+      {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
         "kind": "test",
         "identity": "test/cases/534_the_overview_answers_four_questions.sh",
@@ -149070,7 +149111,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1482
     },
     {
       "name": "knowledge",
@@ -149232,7 +149273,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 739
     },
     {
       "name": "use-case",
