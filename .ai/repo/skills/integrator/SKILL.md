@@ -1,7 +1,7 @@
 ---
 schema: skill/v1
 id: integrator
-version: 8
+version: 9
 title: Take finished work to a verified master
 description: Carry a finished change from an open pull request to master and beyond through the one integration engine and the one landing seat, answering at each stage why it is not there yet and stopping only at a landing verified on master, a release, or a named blocker with its next act.
 status: active
@@ -173,12 +173,35 @@ when its own pre-push judgement passed, not when it is committed:
   (`git diff --name-only origin/master...<member> -- test/cases`) with
   `bash test/run.sh <cases>` on the merged top, not only on the member's head.
 
+- **A top carries no wip commit, and stays small.** commit-policy refuses a `wip(...)`
+  commit, and a pushed commit is never rewritten, so a top that carries one can only be
+  replaced. On 2026-12-14 top #3639 carried `wip(top-3639): Rust fixes, unbuilt`, and it was
+  rebuilt as a new branch and pull request (#3676). Its name was `integration/top-*`, not
+  `integration/train-*`, so the pre-push gave it no top judgement (I5230). The pre-push now
+  refuses a wip commit on any ref under `integration/` (case 3948). Name a top
+  `integration/train-*` until I5230 lands. Commit a member's fix as a
+  conventional commit before the top is pushed. The same top had 17 members, and its first
+  run failed about 15 cases on defects that only the combination had: a fixture without a
+  responsibility path, the reference check on rescued records, case 12's slug pattern, and
+  the coverage differential. Each of those cost the whole top a run. Compose a few members
+  whose own heads are green, and land them, before you add more.
+
 ## 4. Do not starve the queue
 
 - A pull request passed over three times is `starving` (`prs status`): put it in the next
   train or give it the seat's next refresh, do not refresh it again on its own.
 - A run that yielded (`ci:yielded`) is re-requested by `scripts/ci/release-path resume`;
   do not re-run it by hand while the release path holds — the re-run yields again.
+  While I5167 is open (its fix is #3633), master's evidence job dispatches a Pages run that
+  `release-path yield` takes for the release deploy, so pull-request validates yield while
+  no release is under way. Read the label and the bot comment that names the run, and wait
+  for that run to end.
+- Where a job runs is a repository variable (`docs/CI.md`, "Where the jobs run"), and the
+  owner decides it. Do not change a `MJ_*_RUNNER` variable without the owner's recorded
+  answer. Before pushing a top, count the runners that carry each label the variables name.
+  On 2026-12-13, 109 jobs queued on the two runners carrying `lundra`. A job queued for a
+  self-hosted label keeps that runner after the variable changes, and `gh run cancel` does
+  not free it. Force-cancel the run and run it again.
 - A label other than `ci:full` or `hold` starts no second verdict (I4347,
   `scripts/ci/carried-verdict`); `ci:full` deliberately does.
 - A github-projection failure that says a record is `behind` and "this head did not change

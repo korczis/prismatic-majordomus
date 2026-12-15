@@ -5,7 +5,7 @@ weight = 3
 [extra]
 id = "evolve"
 status = "active"
-version = 8
+version = 9
 source = ".ai/repo/skills/evolve/SKILL.md"
 +++
 {% raw %}
@@ -123,6 +123,9 @@ Promotion requires the evidence on standard input: the command, test, commit or 
 that makes the statement true, not a restatement of it. A candidate that duplicates a
 curated note or a rule is rejected with the identity of what already says it. A candidate
 you cannot judge stays a candidate; say so in the report instead of guessing.
+`promote` writes standard input under a `# Evidence` heading of its own, so the input starts
+with its first line of evidence and not with a heading. On 2026-12-15 input that began with
+`# Evidence` gave ten records a third such heading, one more than every promoted record has.
 
 The ledger cannot be edited, so an observation that says more than its evidence shows is
 not corrected in place. Observe the corrected statement, derive, and promote the corrected
@@ -176,7 +179,10 @@ A number is taken on the board first. An issue id, a case number or an ADR numbe
 announced with `majordomus_announce`, naming the number and the record, before the file is
 written; `majordomus adr next` and `scripts/case-numbers next` survey refs and one board's
 words, not every machine's claims, so their answer is a candidate to announce and never a
-number to take on its own.
+number to take on its own. When `plan.allocate` refuses with `not_active` (no mesh session
+on the server that holds the lease), survey the issue ids every ref holds (`git ls-tree
+--name-only <ref> .ai/repo/project/issues/` over `git for-each-ref`) and the ids reserved on
+the board, then announce a number above both. That took seconds on 2026-12-15.
 
 A lesson whose remedy is a step a person must remember on every machine — export a
 variable, start a server by hand, build before a read — is not delivered by writing the step

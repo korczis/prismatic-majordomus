@@ -1,0 +1,29 @@
+id: I5230
+milestone: ci-critical-path
+title: "Every ref under integration/ that receives a commit is judged as a top at pre-push, whatever its name"
+slug: every-integration-ref-is-judged-as-a-top
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: ".githooks/pre-push collects a ref as a top when it is under refs/heads/integration/ (not only integration/train-*), so run-plan's exit 1 refuses it as it refuses a train top; rule project.a-push-runs-what-ci-would-find-first states the wider name, and docs/INTEGRATION.md names the prefix every top carries."
+why: "On 2026-12-13 and 12-14 the combined tops were pushed as integration/top-20261213-orch and integration/top-20261214-orch. The pre-push matched only integration/train-*, so a failed gate or case on those tops was reported and not refused, and top #3639 went to CI with a wip commit that commit-policy refused; its replacement #3676 carries the same name. The evolve of 2026-12-15 widened only the wip check to integration/*; the run-plan verdict still sees no top."
+current_state: "Measured at origin/master 8ded34f7e908: .githooks/pre-push sets tops only for refs/heads/integration/train-*; rule a-push-runs-what-ci-would-find-first v3's statement and table name integration/train-*; case 3948 pushes integration/train-13-20261031 as its top."
+desired_state: "A failed run-plan on a push that carries any ref under refs/heads/integration/ is refused, naming the ref; the rule, docs/INTEGRATION.md and case 3948 say the same prefix."
+scope:
+  - ".ai/repo/project/issues/I5230.yaml"
+  - ".githooks/pre-push"
+  - ".ai/repo/rules/project/a-push-runs-what-ci-would-find-first.v3.md"
+  - "docs/INTEGRATION.md"
+  - "test/cases/3948_a_local_gate_reports_and_ci_decides.sh"
+non_scope:
+  - "Changing which gates run-plan selects or its bound"
+depends_on: []
+serves: []
+acceptance_criteria:
+  - "Case 3948: run-plan exits 1 on a push of integration/top-<x> and the hook refuses with 1, naming the ref"
+  - "Negative control: with the prefix narrowed back to integration/train-*, the same push exits 0 and the case fails"
+validation:
+  - "bash test/run.sh 3948_a_local_gate_reports_and_ci_decides"
+evidence_required:
+  - "every_integration_ref_is_judged_as_a_top"
+created_at: 2026-12-15

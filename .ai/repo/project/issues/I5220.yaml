@@ -1,0 +1,33 @@
+id: I5220
+milestone: architecture-is-enforced
+title: "The redactor knows GitLab's tokens, the routable ones with their dotted suffix included"
+slug: the-redactor-knows-gitlab-tokens
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Add a GitLab credential shape to `MJ_CAPTURE_SECRETS` in lib/capture.sh and, in the same order, to `SHAPES` in apps/majordomus-cli/src/redaction.rs: a GitLab token prefix (`glpat-`, `glrt-`, `gldt-`, `glptt-`, `glsoat-`, `glcbt-`, `glimt-`, `glffct-`, `glagent-`, `gloas-`, `glft-`) followed by a run of `[A-Za-z0-9_.-]`, so a routable token's segments after each `.` are replaced with the rest of it."
+why: "On 2026-12-14 a session registering GitLab runners redacted its own output with a hand-written pattern whose class lacked `.`. GitLab's routable runner tokens (`glrt-`) carry dot-separated segments, so the pattern stopped at the first `.` and the routable suffix was printed. Neither of the repository's redactors would have done better: the shell table and its Rust port name GitHub, Slack, Stripe, AWS, Google, OpenAI and Anthropic shapes and no GitLab one, although the owner's fleet runs GitLab runners beside the GitHub ones."
+current_state: "Measured at origin/master 8ded34f7e908: `git grep -n glrt` and `git grep -n glpat` find nothing outside site/; MJ_CAPTURE_SECRETS (lib/capture.sh) holds ten shapes and redaction.rs SHAPES ports the same ten, held equal by apps/majordomus-cli/tests/redaction.rs and case 504."
+desired_state: "A GitLab token of any of the listed prefixes, a routable one included, is replaced whole by `[redacted:gitlab-token]` in a capture, in public text and in every surface that goes through redaction::public_text; the shell table and the Rust shapes stay one list in one order."
+scope:
+  - ".ai/repo/project/issues/I5220.yaml"
+  - "lib/capture.sh"
+  - "apps/majordomus-cli/src/redaction.rs"
+  - "apps/majordomus-cli/tests/redaction.rs"
+  - "test/cases/504_public_text_is_redacted_once.sh"
+non_scope:
+  - "Redacting tokens of forges the fleet does not use"
+  - "A heuristic for secret-looking text (lib/capture.sh says why there is none)"
+depends_on: []
+serves: []
+acceptance_criteria:
+  - "A routable runner token of the form glrt-<base64url>.<two digits>.<base36> is replaced with nothing of it left, in the shell capture and in redaction::public_text"
+  - "A personal access token glpat-<20 or more characters> is replaced the same way"
+  - "Negative control: with `.` removed from the shape's class, the case finds the suffix after the first `.` in the output and fails"
+  - "The parity test still holds: the shell table and the Rust shapes name the same shapes in the same order"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test redaction"
+  - "bash test/run.sh 504_public_text_is_redacted_once"
+evidence_required:
+  - "gitlab_tokens_are_redacted_whole"
+created_at: 2026-12-15

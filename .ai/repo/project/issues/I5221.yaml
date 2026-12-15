@@ -1,0 +1,31 @@
+id: I5221
+milestone: ordinary-commands-never-build
+title: "A checkout's own executable is credited with its HEAD only when the version it carries is the crate's"
+slug: a-borrowed-executable-carries-the-crates-version
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "mj_rust_built_commit (lib/rust_bin.sh) credits a checkout's own build output with that checkout's HEAD only when the version the executable carries equals `[package] version` of the checkout's apps/majordomus-cli/Cargo.toml; otherwise it names neither commit and says which version it found, so a borrowed executable of another generation is never trusted for this tree."
+why: "On 2026-12-13 at about 03:59Z the debug executables of roughly nine worktrees whose HEAD was 3332d7b (Cargo.toml 1.5.0) were rewritten by builds of a 1.6.0 tree that shares the cargo build directory (ADR 0139). Each still passed the checkout branch of mj_rust_built_commit: the executable was newer than its sources and the crate held nothing uncommitted, so the function answered the checkout's HEAD. A borrowed 1.6.0 executable was trusted for a 1.5.0 tree until scripts/derive refused it (exit 15, 'this executable is 1.6.0 and apps/majordomus-cli/Cargo.toml declares 1.5.0'), and records-only commits were refused until a session named an executable by hand with MAJORDOMUS_BIN and MAJORDOMUS_BIN_COMMIT."
+current_state: "Measured at origin/master 8ded34f7e908: the checkout branch of mj_rust_built_commit (lib/rust_bin.sh, I5076) checks that the path is a checkout's target, that it is no launcher, that mj_rust_stale does not call it older than its sources, and that the crate inputs are clean, then prints `git rev-parse HEAD`. It never reads the executable itself."
+desired_state: "The checkout branch also reads the version the executable carries (without loading an index) and compares it with the checkout's Cargo.toml; a mismatch answers nothing, and the caller's refusal names both versions."
+scope:
+  - ".ai/repo/project/issues/I5221.yaml"
+  - "lib/rust_bin.sh"
+  - "test/lib/rust_bin.functions.sh"
+  - "test/cases/5059_a_checkouts_own_build_names_its_commit.sh"
+non_scope:
+  - "Separating build.rs output per worktree in the shared build directory (ADR 0139)"
+  - "Telling apart two executables of the same version and different commits"
+depends_on: []
+serves:
+  - "every-capability-has-one-owner-and-the-cli-never-builds#fallback-is-generation-verified"
+acceptance_criteria:
+  - "A fixture checkout whose clean, newer-than-sources executable carries a version other than its Cargo.toml's is not credited with its HEAD, and the refusal names both versions"
+  - "The same fixture with matching versions is credited with its HEAD, as today"
+  - "Negative control: with the version comparison removed, the first fixture is credited with HEAD and the case fails"
+validation:
+  - "bash test/run.sh 5059_a_checkouts_own_build_names_its_commit"
+evidence_required:
+  - "a_borrowed_executable_of_another_version_is_not_credited"
+created_at: 2026-12-15
