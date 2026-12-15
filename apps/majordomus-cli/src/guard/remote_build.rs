@@ -553,7 +553,10 @@ mod tests {
             refused("ssh ssh://korczis@LUNDRA:22 cargo b").host,
             "lundra"
         );
-        assert_eq!(refused("ssh lundra.tail1.ts.example cargo b").host, "lundra");
+        assert_eq!(
+            refused("ssh lundra.tail1.ts.example cargo b").host,
+            "lundra"
+        );
         assert_eq!(
             refused("ssh gateway ssh lundra cargo b").host,
             "lundra",

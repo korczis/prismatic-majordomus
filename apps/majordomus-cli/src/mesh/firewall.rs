@@ -1837,10 +1837,7 @@ mod tests {
     #[test]
     fn every_private_range_encloses_its_addresses_and_a_public_address_has_none() {
         let range = |a, b, c, d| enclosing(Ipv4Addr::new(a, b, c, d));
-        assert_eq!(
-            range(192, 168, 0, 10).as_deref(),
-            Some("192.168.0.0/24")
-        );
+        assert_eq!(range(192, 168, 0, 10).as_deref(), Some("192.168.0.0/24"));
         assert_eq!(range(100, 64, 0, 32).as_deref(), Some("100.64.0.0/10"));
         assert_eq!(range(10, 3, 2, 1).as_deref(), Some("10.0.0.0/8"));
         assert_eq!(range(172, 20, 0, 1).as_deref(), Some("172.16.0.0/12"));

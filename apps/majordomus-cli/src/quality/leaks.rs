@@ -279,16 +279,25 @@ mod tests {
             assert_eq!(found[0].name, "tailnet-cgnat-host");
         }
         // the 100.64.0.0/24 documentation block, and the /10 boundary, are not fleet addresses
-        for ok in [cgnat("64", "0.1"), cgnat("64", "1.2"), cgnat("127", "255.254"), "100.64.0.0/10".to_string()] {
+        for ok in [
+            cgnat("64", "0.1"),
+            cgnat("64", "1.2"),
+            cgnat("127", "255.254"),
+            "100.64.0.0/10".to_string(),
+        ] {
             assert!(
-                leaks.scan(ok.as_bytes(), &[LeakClass::FleetAddress]).is_empty(),
+                leaks
+                    .scan(ok.as_bytes(), &[LeakClass::FleetAddress])
+                    .is_empty(),
                 "{ok} is a documentation address, not a fleet address"
             );
         }
         // a Tailscale MagicDNS name is found; a placeholder suffix is not
         let magicdns = format!("host.tailnet{}", ".ts.net");
         assert_eq!(
-            leaks.scan(magicdns.as_bytes(), &[LeakClass::FleetAddress]).len(),
+            leaks
+                .scan(magicdns.as_bytes(), &[LeakClass::FleetAddress])
+                .len(),
             1,
             "a .ts.net name is a fleet address"
         );
