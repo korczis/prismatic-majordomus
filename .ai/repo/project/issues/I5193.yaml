@@ -26,17 +26,3 @@ validation:
 evidence_required:
   - ci
 created_at: 2026-12-14
-updated_at: 2026-12-15T12:55:39Z
-started_at: 2026-12-15T12:54:39Z
-started_event: sha256:011d25b9854070ec9433496a33f5f1fb1de8204e308512c1cbcbc97299b4b829
-verified_at: 2026-12-15T12:55:09Z
-verified_event: sha256:f0fbf08594cffaf62ddf079f6ac8222329e144b9992c6c9d8b1f3f60e1372579
-completed_at: 2026-12-15T12:55:39Z
-completed_event: sha256:e38f915bf697de674be5c5a0eca3584c7471f21f3d7eb43c9e9c69c6ca341682
-evidence:
-  - covers: "ci"
-    type: test
-    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload::run"
-    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); merged by PR #3660"
-    commit: 82fe48b341dac8f0a1bd5f1c7e05e3f64c3713f6
-    recorded_at: 2026-12-15T11:59:43Z

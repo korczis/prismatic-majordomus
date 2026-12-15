@@ -34,17 +34,4 @@ evidence_required:
   - "delivery_touches_the_issue_scope"
 serves: []
 created_at: 2026-12-05
-updated_at: 2026-12-15T12:44:17Z
-started_at: 2026-12-15T12:43:13Z
-started_event: sha256:0dfc118a11d48e846e13fee49511afefa63221504aac1d5889e1fd9f73783246
-verified_at: 2026-12-15T12:43:44Z
-verified_event: sha256:95c84cdd0156784fe58d48fccd35abf01543a006ff599134c0683df890ac6344
-completed_at: 2026-12-15T12:44:17Z
-completed_event: sha256:968be17c1f2942ea5b2584d635ac5fbd4105d80c5c70752ada81baac90adfc0d
-evidence:
-  - covers: "delivery_touches_the_issue_scope"
-    type: test
-    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test plan_delivery && bash test/run.sh 3100_an_issue_delivery_is_inferred 3101_merged_work_unrecorded_is_drift && bin/majordomus plan drift --format json"
-    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #None (merged)"
-    commit: de058d076da0de7476c820afa63100631a2f18b0
-    recorded_at: 2026-12-15T12:42:59Z
+updated_at: 2026-12-05

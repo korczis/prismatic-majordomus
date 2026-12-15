@@ -50680,8 +50680,6 @@
             "A number on any ref, in any sibling worktree or reserved in the mesh journal is never handed out again",
             "Across linked runtimes two claims made before they sync are both admitted and the fold names one winner; the loser allocates again (fencing is mesh-journal-converges')"
           ],
-          "completed_at": "2026-12-15T12:01:59Z",
-          "completed_event": "sha256:82482b5f8dbb0e65d26c87887f1d7b37a11c924b4861bdd1b69f4e26dc02a7eb",
           "created_at": "2026-10-18",
           "depends_on": [],
           "evidence_required": [
@@ -50701,15 +50699,11 @@
             "a-session-proceeds#an-id-is-reserved-once"
           ],
           "slug": "an-id-is-taken-by-one-atomic-claim",
-          "started_at": "2026-12-15T12:00:49Z",
-          "started_event": "sha256:13d11aaf920e6346df48803478677f0e8c261b48d3b6fc290bf9943d496f4fe1",
-          "updated_at": "2026-12-15T12:01:59Z",
+          "updated_at": "2026-10-18",
           "validation": [
             "majordomus plan validate",
             "bash test/run.sh 3440_an_id_is_taken_by_one_atomic_claim"
-          ],
-          "verified_at": "2026-12-15T12:01:25Z",
-          "verified_event": "sha256:dc60890a5c5160222f4652af5d3f650972b3177330dc956ea8c81cf32cc354c5"
+          ]
         }
       },
       {
@@ -59488,8 +59482,6 @@
         "route": "/cockpit/objects/issue/i3288",
         "source": ".ai/repo/project/issues/I3288.yaml",
         "facts": {
-          "completed_at": "2026-12-15T12:13:52Z",
-          "completed_event": "sha256:5c5ff73aba7e550fc0dc68b03c9c6cd619340c090103024a7f1856bbd23f547e",
           "created_at": "2026-10-18",
           "current_state": "No OTLP receiver anywhere (git grep opentelemetry|otlp finds nothing); economics/usage.rs reads stream-json for benchmark runs only; I0301-I0304 are scoped to lib/ and bin/ from the shell era.",
           "depends_on": [
@@ -59521,15 +59513,11 @@
             "every-sessions-usage-is-observed#a-silent-provider-is-absent"
           ],
           "slug": "claude-code-usage-is-received",
-          "started_at": "2026-12-15T12:12:21Z",
-          "started_event": "sha256:b6fde85d99b4363f0392a9d01a977e2ff0ae8fc6d289f840be11c401f51af0ce",
-          "updated_at": "2026-12-15T12:13:52Z",
+          "updated_at": "2026-10-22",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test economics",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib economics::usage"
-          ],
-          "verified_at": "2026-12-15T12:13:11Z",
-          "verified_event": "sha256:a432c0933e0d12f0e6fe9799a81b2cdcb788b6f2969b44aee50f0333f7450784"
+          ]
         }
       },
       {
@@ -81750,8 +81738,6 @@
         "route": "/cockpit/objects/issue/i4524",
         "source": ".ai/repo/project/issues/I4524.yaml",
         "facts": {
-          "completed_at": "2026-12-15T12:27:31Z",
-          "completed_event": "sha256:aed66b639d8491d95066691d89452c8d7490be9459f01b2068ef56b1fc061eac",
           "created_at": "2026-10-30",
           "depends_on": [],
           "evidence_required": [
@@ -81779,16 +81765,12 @@
             "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
           ],
           "slug": "telemetry-does-not-run-for-a-cancelled-validate-run",
-          "started_at": "2026-12-15T12:26:24Z",
-          "started_event": "sha256:a7592ea67e2a8c1f156dedd4e6a403efc9f655005a974520cb8bdae9f69b6fe7",
-          "updated_at": "2026-12-15T12:27:31Z",
+          "updated_at": "2026-11-18",
           "validation": [
             "bash test/run.sh 4653_telemetry_does_not_run_for_a_cancelled_validate_run",
             "actionlint .github/workflows/telemetry.yml",
             "bin/majordomus plan validate"
-          ],
-          "verified_at": "2026-12-15T12:26:57Z",
-          "verified_event": "sha256:11ae839ed36e6ea2bd9690a73da46de322387118d256dc5bd1a18f417d020a74"
+          ]
         }
       },
       {
@@ -91649,8 +91631,6 @@
             "An issue without a scope beyond its own record is judged as before",
             "plan drift on the trunk no longer reports I4567, I4573, I4577, I4588 or I4628 as merged_not_recorded through their filing pull requests"
           ],
-          "completed_at": "2026-12-15T12:44:17Z",
-          "completed_event": "sha256:968be17c1f2942ea5b2584d635ac5fbd4105d80c5c70752ada81baac90adfc0d",
           "created_at": "2026-12-05",
           "evidence_required": [
             "delivery_touches_the_issue_scope"
@@ -91668,16 +91648,12 @@
           ],
           "serves": [],
           "slug": "a-delivery-touches-what-the-issue-scopes",
-          "started_at": "2026-12-15T12:43:13Z",
-          "started_event": "sha256:0dfc118a11d48e846e13fee49511afefa63221504aac1d5889e1fd9f73783246",
-          "updated_at": "2026-12-15T12:44:17Z",
+          "updated_at": "2026-12-05",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test plan_delivery",
             "bash test/run.sh 3100_an_issue_delivery_is_inferred 3101_merged_work_unrecorded_is_drift",
             "majordomus plan drift --format json"
-          ],
-          "verified_at": "2026-12-15T12:43:44Z",
-          "verified_event": "sha256:95c84cdd0156784fe58d48fccd35abf01543a006ff599134c0683df890ac6344"
+          ]
         }
       },
       {
@@ -91692,8 +91668,6 @@
             "In a checkout behind its trunk, plan drift's findings equal those of a checkout at the trunk, and the header names the revision the statuses came from",
             "When the statuses come from a work tree that is not the named revision, the output says so with the distance"
           ],
-          "completed_at": "2026-12-15T12:46:05Z",
-          "completed_event": "sha256:b0139da4c30801f1d6f9f80af7ccb4a274b33212b1a6a6f1b0257879930a56ec",
           "created_at": "2026-12-05",
           "current_state": "plan drift resolves the trunk's history and the forge at origin/master, but loads the project model (statuses and stamps) from the checkout's work tree.",
           "evidence_required": [
@@ -91715,15 +91689,11 @@
           ],
           "serves": [],
           "slug": "drift-reads-status-at-its-revision",
-          "started_at": "2026-12-15T12:45:03Z",
-          "started_event": "sha256:af5e302c300dc1e9ba258f2a98bbd779d403e7678a98f5c6f6dce5cae1d158b4",
-          "updated_at": "2026-12-15T12:46:05Z",
+          "updated_at": "2026-12-05",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test plan_delivery",
             "bash test/run.sh 3101_merged_work_unrecorded_is_drift"
-          ],
-          "verified_at": "2026-12-15T12:45:34Z",
-          "verified_event": "sha256:c31bf9d6633feec5802eae22fb48df6ac9f05417e85cd129fb8b1e128348bf97"
+          ]
         }
       },
       {
@@ -93403,8 +93373,6 @@
             "A second derive of the same generation reuses or replaces it, never leaves two",
             "The executable is fetched to the requesting machine only when its OS and architecture match, and the refusal names both otherwise"
           ],
-          "completed_at": "2026-12-15T12:55:39Z",
-          "completed_event": "sha256:e38f915bf697de674be5c5a0eca3584c7471f21f3d7eb43c9e9c69c6ca341682",
           "created_at": "2026-12-14",
           "current_state": "offload/run.rs builds into $shared-$tag and its ended() trap runs rm -rf on it at exit; nothing of the build leaves the host, and --keep keeps only the worktree.",
           "depends_on": [],
@@ -93425,14 +93393,9 @@
             "docs/OFFLOAD.md"
           ],
           "slug": "an-offload-returns-its-executable",
-          "started_at": "2026-12-15T12:54:39Z",
-          "started_event": "sha256:011d25b9854070ec9433496a33f5f1fb1de8204e308512c1cbcbc97299b4b829",
-          "updated_at": "2026-12-15T12:55:39Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload::run"
-          ],
-          "verified_at": "2026-12-15T12:55:09Z",
-          "verified_event": "sha256:f0fbf08594cffaf62ddf079f6ac8222329e144b9992c6c9d8b1f3f60e1372579"
+          ]
         }
       },
       {
@@ -93447,8 +93410,6 @@
             "Killing the requesting side's SSH session mid-derive leaves the remote derive running, and a second invocation reports or reattaches to it",
             "offload stop <tag> ends a detached derive and removes its record"
           ],
-          "completed_at": "2026-12-15T12:57:24Z",
-          "completed_event": "sha256:c2498867399e5d90ea9a4b4e827882fe73d4aa2225b57dc03a11fb0a883789c5",
           "created_at": "2026-12-14",
           "current_state": "The remote derive runs as a child of the SSH session the requesting offload opens; when that session ends, the remote side is taken down with it.",
           "depends_on": [],
@@ -93469,14 +93430,9 @@
             "docs/OFFLOAD.md"
           ],
           "slug": "an-offload-outlives-its-ssh-session",
-          "started_at": "2026-12-15T12:56:22Z",
-          "started_event": "sha256:acee86a07ec680c8549eb9af00aa9fc819fd7b6d357560e4168b1a23e2d5be83",
-          "updated_at": "2026-12-15T12:57:24Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload::run"
-          ],
-          "verified_at": "2026-12-15T12:56:52Z",
-          "verified_event": "sha256:e81bc074cd7f61f410085fa5affcec4da1121f402b5053a3aaeef44bd287d106"
+          ]
         }
       },
       {

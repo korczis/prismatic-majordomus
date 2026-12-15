@@ -27,17 +27,4 @@ evidence_required:
   - "drift_reads_status_at_its_revision"
 serves: []
 created_at: 2026-12-05
-updated_at: 2026-12-15T12:46:05Z
-started_at: 2026-12-15T12:45:03Z
-started_event: sha256:af5e302c300dc1e9ba258f2a98bbd779d403e7678a98f5c6f6dce5cae1d158b4
-verified_at: 2026-12-15T12:45:34Z
-verified_event: sha256:c31bf9d6633feec5802eae22fb48df6ac9f05417e85cd129fb8b1e128348bf97
-completed_at: 2026-12-15T12:46:05Z
-completed_event: sha256:b0139da4c30801f1d6f9f80af7ccb4a274b33212b1a6a6f1b0257879930a56ec
-evidence:
-  - covers: "drift_reads_status_at_its_revision"
-    type: test
-    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test plan_delivery && bash test/run.sh 3101_merged_work_unrecorded_is_drift"
-    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #None (merged)"
-    commit: de058d076da0de7476c820afa63100631a2f18b0
-    recorded_at: 2026-12-15T12:44:49Z
+updated_at: 2026-12-05
