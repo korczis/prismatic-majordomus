@@ -25,4 +25,16 @@ evidence_required:
   - ci
 risk: "A host whose fetch fails for another reason (network, credentials) now fails after the tries and their backoff, about 30 s at the defaults, instead of at once."
 created_at: 2026-10-29
-updated_at: 2026-10-29
+updated_at: 2026-11-28T14:27:36Z
+started_at: 2026-11-28T14:26:27Z
+started_event: sha256:3a9ab5d1ad66557e3f8e086a16c62911aec3c9a3c8943659c16fc03fd7b66a33
+completed_at: 2026-11-28T14:27:36Z
+completed_event: sha256:d29e5f63c3e75135a04e6bacb358eebb1c0018abbbe0f596e7815f3a3c9cb4b8
+evidence:
+  - covers: "ci"
+    type: ci
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload::run"
+    result: "delivered by e9b931fd9b4 (fix(offload): a fetch into the host's checkout waits its turn instead of failing the derive, Refs I4375) and 37b80aee61a on master: PREPARE asks a refused fetch again up to MJ_OFFLOAD_FETCH_TRIES (default 5) with a backoff; offload::run::tests::a_fetch_that_loses_a_ref_lock_race_is_asked_again_and_bounded runs the real PREPARE against a git refusing fetch twice (prepares, asked exactly 3 times) and always (fails after exactly its tries with git's refusal on stderr). At origin/master 649e41282d4, validate run https://github.com/korczis/prismatic-majordomus/actions/runs/46027019147: that test ok in rust (2) job 140601122685"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46027019147"
+    commit: a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0
+    recorded_at: 2026-11-28T14:27:09Z

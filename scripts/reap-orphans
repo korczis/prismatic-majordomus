@@ -316,9 +316,9 @@ EOF
 # it records nothing either.
 record_runtime() {
   [ -f "$ROOT/.ai/manifest.yaml" ] || return 0
-  rr_bin="$(mj_rust_bin "$HERE")"
+  rr_bin="$(mj_rust_resolve "$HERE" 'reap-orphans: ' 2>/dev/null)" || rr_bin=""
   if [ ! -x "$rr_bin" ]; then
-    echo "reap-orphans: runtime not recorded — no majordomus executable at $rr_bin"
+    echo "reap-orphans: runtime not recorded — no majordomus executable of this tree's generation answers (ADR 0224)"
     return 0
   fi
   if MAJORDOMUS_RUNTIME_WRITER=reap_orphans "$rr_bin" serve status --repo "$ROOT" --format json >/dev/null 2>&1; then

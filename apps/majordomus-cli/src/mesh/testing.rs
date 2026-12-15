@@ -62,12 +62,21 @@ impl LinkTransport for Net {
 /// A runtime at `endpoint` on `net` whose links expire three seconds after their last
 /// exchange: the shortest expiry the declaration admits (three heartbeats).
 pub(crate) fn runtime(net: &Arc<Net>, endpoint: &str) -> Arc<Cooperation> {
+    runtime_at_version(net, endpoint, "test")
+}
+
+/// [`runtime`], whose card says it runs `version`: a peer a release ahead or behind.
+pub(crate) fn runtime_at_version(
+    net: &Arc<Net>,
+    endpoint: &str,
+    version: &str,
+) -> Arc<Cooperation> {
     let c = Cooperation::new(CooperationSetup {
         identity: Arc::new(NodeIdentity::ephemeral().unwrap()),
         runtime: runtime_id(endpoint),
         repository: of_root_commits(&["root".into()]),
         endpoints: vec![endpoint.into()],
-        version: "test".into(),
+        version: version.into(),
         config: CooperationConfig {
             heartbeat_seconds: 1,
             expiry_seconds: 3,

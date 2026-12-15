@@ -96,7 +96,10 @@
 #   indexing    a page below a section nav.toml lists under [indexing] unlisted carries
 #               <meta name="robots" content="noindex"> and is absent from sitemap.xml; every
 #               other page has no noindex it did not ask for in its own front matter and is
-#               present in sitemap.xml; nothing marked noindex is in the sitemap
+#               present in sitemap.xml, unless its canonical names another page: such a page
+#               is a duplicate (a copy of an article written in another language), and it is
+#               out of the sitemap (rule project.every-page-carries-its-share-contract, I4869);
+#               nothing marked noindex is in the sitemap
 #
 # Output: one `OK`/`FAIL` line per check in site-check's format. Exit 0 clean, 10 findings,
 # 12 when site/public or a declaration it reads is missing.
@@ -1432,6 +1435,7 @@ for loc in re.findall(r"<loc>([^<]+)</loc>", sitemap):
     path = re.sub(r"^https?://[^/]+", "", html.unescape(loc)) or "/"
     locs.add(path)
 noindex_re = re.compile(r'<meta name="robots" content="noindex">')
+canonical_re = re.compile(r'<link rel="canonical" href="([^"]*)">')
 problems = []
 pages = 0
 for dirpath, _, files in site_walk():
@@ -1448,13 +1452,19 @@ for dirpath, _, files in site_walk():
     # the whole head, not a prefix of it: a long description must not hide the robots meta
     has_noindex = bool(noindex_re.search(text.split("</head>", 1)[0]))
     in_sitemap = path in locs
+    # a page that names another page canonical is that page's duplicate: never in the sitemap
+    canon = canonical_re.search(text.split("</head>", 1)[0])
+    canon_path = (re.sub(r"^https?://[^/]+", "", html.unescape(canon.group(1))) or "/") if canon else path
+    duplicate = canon_path != path
+    if duplicate and in_sitemap:
+        problems.append(f"{path} names {canon_path} canonical and is in sitemap.xml")
     if by_policy and not has_noindex:
         problems.append(f"{path} is below an unlisted section and carries no noindex")
     if by_policy and in_sitemap:
         problems.append(f"{path} is below an unlisted section and is in sitemap.xml")
     if has_noindex and in_sitemap:
         problems.append(f"{path} carries noindex and is in sitemap.xml")
-    if not has_noindex and not in_sitemap:
+    if not has_noindex and not in_sitemap and not duplicate:
         problems.append(f"{path} is indexable and absent from sitemap.xml")
 if problems:
     for p in problems[:12]:
@@ -1462,7 +1472,7 @@ if problems:
     if len(problems) > 12:
         bad("indexing", f"... and {len(problems) - 12} more")
 else:
-    ok("indexing", f"{pages} page(s): everything below {', '.join('/' + u + '/' for u in unlisted) or 'no section'} is noindex and out of the sitemap, and every other page is indexable and in it")
+    ok("indexing", f"{pages} page(s): everything below {', '.join('/' + u + '/' for u in unlisted) or 'no section'} is noindex and out of the sitemap, and every other page is indexable and in it, but for the duplicates that name another page canonical")
 
 sys.exit(10 if fails else 0)
 PY

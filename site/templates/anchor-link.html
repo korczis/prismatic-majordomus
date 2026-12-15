@@ -1,0 +1,8 @@
+{#-
+  The anchor insert_anchor_links = "heading" wraps around every Markdown heading's text (I4966).
+  Zola keeps only this template's opening tag (regex `(<\s*a[^>]*>).*?<\s*/\s*a>`, one line) and
+  puts the heading's own text inside it. No aria-label: a label would replace that text as the
+  link's, and so the heading's, accessible name. The tag and </a> stay on one line, or the regex
+  misses and Zola drops the anchor. Case 4942 holds both.
+-#}
+<a class="zola-anchor" href="#{{ id }}"></a>
