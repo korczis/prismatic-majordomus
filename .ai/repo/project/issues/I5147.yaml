@@ -1,0 +1,35 @@
+id: I5147
+milestone: a-claim-stands-only-on-its-evidence
+title: "The progress report is drawn from live answers by the progress-report skill, so no line of it is typed from memory and nothing unverified reads as done"
+slug: the-progress-report-is-drawn-from-live-answers
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Add the active skill progress-report under .ai/repo/skills, generated into every provider's skills directory. It draws the owner's progress report at the terminal's width from capability answers read at the moment of drawing (served, deploy.observed, integration.queue, integration.trains, integration.timings, release.currency, mesh.peers, blackboard.snapshot, intent_realization) and from the session's production checks, under rules that keep an unverified step from reading as done. The task lifecycle invokes it for every progress report to the owner."
+why: "Owner order, 2026-12-10, verbatim: \"zobraz progress report zde - maximalne a presne vyuzij rozliseni terminalu - udelej z toho .ai/ doctrine rule knowledge adr ci co, pridej .claude tooling (vyber co je nejlepsi - skill / plugin / mod / .... )\". Through the night of 2026-12-09/10 the report was drawn by hand roughly every five minutes, and it drifted when lines were remembered rather than read. It gave an ETA for a Pages build whose run had never started (the Pages API said building while pages-build-deployment was queued), read a pull request as SUCCESS from a check-run rollup while its validate was pending, and carried an algoglyph line about contract slices that had in fact landed. A skill is the provider-neutral form the layer projects for every client; the Rust form is I5144's delivery screen of mesh top."
+current_state: "No skill or workflow names the progress report. The report was drawn in session bc51a175 by a scratchpad collector and renderer that read gh, curl, git and the mesh-monitor machines panel; it is not in the repository, because new automation is a typed capability (ADR 0069), not a script."
+desired_state: "`majordomus skills explain progress-report` serves the procedure and its rules; .claude/skills/progress-report and .agents/skills/progress-report are generated from it; the task lifecycle invokes majordomus://skill/progress-report; the two skill tests name it. When I5144's `mesh top --screen delivery --once --width N` exists, the skill runs it and keeps only its rules."
+scope:
+  - ".ai/repo/project/issues/I5147.yaml"
+  - ".ai/repo/skills/progress-report/"
+  - ".ai/repo/workflows/task-lifecycle.md"
+  - "apps/majordomus-cli/tests/skills.rs"
+  - "test/cases/391_skills_are_proven_capabilities.sh"
+  - ".claude/skills/progress-report/"
+  - ".agents/skills/progress-report/"
+non_scope:
+  - "The delivery screen of mesh top itself (I5144), which replaces this skill's procedure"
+depends_on: []
+acceptance_criteria:
+  - "`majordomus skills verify` accepts progress-report as an active, invoked skill that the skill tests name"
+  - "Case 391 and apps/majordomus-cli/tests/skills.rs pass with progress-report on their marker lines"
+  - "The generated .claude and .agents projections of the skill exist and `majordomus generate --check` reports them current"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus skills verify"
+evidence_required:
+  - "case 391 and tests/skills.rs passing with the skill named"
+serves:
+  - "a-claim-stands-only-on-its-evidence#unproven-never-reads-pass"
+created_at: 2026-12-10
+updated_at: 2026-12-10
