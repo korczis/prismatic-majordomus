@@ -811,8 +811,14 @@ fn authored_paths(
             String::from_utf8_lossy(&out.stderr).trim()
         ));
     }
-    // a line that is a commit asked opens that commit's paths; every other line is a path
-    let stdout = String::from_utf8_lossy(&out.stdout);
+    read_diff_tree(&String::from_utf8_lossy(&out.stdout), &mut changed);
+    Ok(changed)
+}
+
+/// Fold `git diff-tree --stdin` output into `changed`: a line that is a commit asked opens
+/// that commit's paths, and every other line is a path of the commit opened last. A path
+/// before any commit belongs to none and is dropped.
+fn read_diff_tree(stdout: &str, changed: &mut BTreeMap<String, Vec<String>>) {
     let mut current: Option<&str> = None;
     for line in stdout.lines() {
         if changed.contains_key(line) {
@@ -821,7 +827,6 @@ fn authored_paths(
             paths.push(line.to_string());
         }
     }
-    Ok(changed)
 }
 
 /// Whether a commit that changed `paths` (authored ones) only planned: every one of them is
@@ -2041,6 +2046,25 @@ mod tests {
     /// The authored paths of each naming commit, read in one `git diff-tree`: projections
     /// are not authored, a commit that changes only them is silent, and a commit that
     /// changes only plan records plans.
+    #[test]
+    fn a_path_before_any_commit_in_diff_tree_output_belongs_to_none() {
+        let mut changed: BTreeMap<String, Vec<String>> = [
+            ("aaa".to_string(), Vec::new()),
+            ("bbb".to_string(), Vec::new()),
+        ]
+        .into_iter()
+        .collect();
+        read_diff_tree(
+            "stray.txt\naaa\nsrc/a.rs\nbbb\ndocs/b.md\nsrc/b.rs\n",
+            &mut changed,
+        );
+        assert_eq!(changed["aaa"], vec!["src/a.rs".to_string()]);
+        assert_eq!(
+            changed["bbb"],
+            vec!["docs/b.md".to_string(), "src/b.rs".to_string()]
+        );
+    }
+
     #[test]
     fn each_commit_is_read_for_the_authored_paths_it_changes() {
         let dir = tempfile::tempdir().unwrap();
