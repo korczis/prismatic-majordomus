@@ -11,7 +11,8 @@
 # first. The queue's paths are the ones ~/dev/.derive-offload-v2.sh used, so waiters of both
 # kinds see each other while sessions move over.
 #
-# The addresses are tailnet addresses (docs/MESH.md lists the machines). Nothing secret
+# Each address is a tailnet host name, resolved by MagicDNS, never an IP address: this
+# repository is public and names no address of the owner's fleet (I5213). Nothing secret
 # belongs here: an identity file is named, never carried.
 schema: derive-offload/v1
 kind: derive-offload
@@ -34,18 +35,18 @@ hosts:
   # lundra (25c9758f): x86_64 Linux, 8 cores, 15 GB; derives on the platform CI judges on.
   # Measured 2026-10-10 on PR #855: 699 s, build included.
   - id: lundra
-    address: korczis@100.64.0.12
+    address: korczis@lundra
     description: x86_64 Linux, 8 cores, 15 GB
   # the second MacBook Pro (5d81b5c9): M4 Pro, 12 cores, 24 GB; its key is the cluster's own.
   - id: macbook-2
-    address: korczis@100.64.0.13
+    address: korczis@tomass-macbook-pro
     identity_file: ~/.ssh/cluster_ed25519
     description: M4 Pro, 12 cores, 24 GB
   # the iMac (aaba18ea): Intel i5-7600, 4 cores, 32 GB; listed after the faster machines, so a
   # tie goes to one of them. Its disk was full until 2026-10-13: `min_free_gib` is what keeps it
   # out when it fills.
   - id: imac
-    address: korczis@100.64.0.17
+    address: korczis@imac-4
     identity_file: ~/.ssh/cluster_ed25519
     description: Intel i5-7600, 4 cores, 32 GB
   # proton (320fa1cb): x86_64 Ubuntu 24.04, Xeon E3-1220 v6, 4 cores, 46 GB, about 700 GB free on
@@ -58,6 +59,6 @@ hosts:
   # its 4 cores on 2026-12-14, where its sshd stopped answering. Last, it takes a derive only
   # when every other host already has one. I5208 adds the load ceiling that lets it come first.
   - id: proton
-    address: korczis@100.111.146.102
+    address: korczis@proton
     min_free_gib: 35
     description: Xeon E3-1220 v6, 4 cores, 46 GB, 700 GB free, korytnacka NAS on /mnt/nas

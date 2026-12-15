@@ -3070,6 +3070,28 @@ pub struct Renamed;
     }
 
     #[test]
+    fn a_fleet_address_in_any_file_is_a_finding_that_never_repeats_it() {
+        let dir = fixture();
+        let tree = clean_tree(&expected_of(dir.path()));
+        // assembled at run time, so neither this source nor the gate's own scan sees an address
+        let address = ["100", "66", "7", "9"].join(".");
+        put(
+            tree.path(),
+            "search.index/data.js",
+            &format!("x\nendpoint = \"http://{address}:8791\"\n"),
+        );
+        let report = judged(dir.path(), tree.path());
+        assert_eq!(
+            kinds(&report),
+            vec![(RustdocFindingKind::MachinePath, "tailnet-cgnat-host".into())]
+        );
+        let message = &report.findings[0].message;
+        assert!(message.contains("private fleet"), "{message}");
+        assert!(message.contains("line 2"), "{message}");
+        assert!(!message.contains(&address), "the value is never repeated");
+    }
+
+    #[test]
     fn a_page_naming_the_repositorys_own_root_is_a_machine_path() {
         let dir = fixture();
         let tree = clean_tree(&expected_of(dir.path()));

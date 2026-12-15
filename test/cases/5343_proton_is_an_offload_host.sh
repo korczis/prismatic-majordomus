@@ -9,8 +9,8 @@
 # queue sees. This case refuses:
 #   1. a committed declaration without proton;
 #   2. proton with a free-space minimum under the 35 GiB builder floor (it also runs the CI
-#      runners, and lundra filled at 10), or at an address other than the tailnet address the
-#      mesh declaration dials it at;
+#      runners, and lundra filled at 10), or at anything but a tailnet host name (the public
+#      repository names no fleet address, I5213);
 #   3. a hosts sentence in docs/OFFLOAD.md that does not list the declaration's ids in order.
 # It reads the declaration as the executable's index reads it, and contacts no host.
 . "$ROOT/test/lib.sh"
@@ -41,13 +41,10 @@ pmin="$(jq -r '.output.metadata
 
 addr="$(jq -r '.output.metadata.hosts[] | select(.id == "proton") | .address' "$T/offload.json")"
 host="${addr#*@}"
+# a tailnet host name, never an address: the public repository names no fleet address (I5213)
 case "$host" in
-  100.*) ;;
-  *) echo "    proton's offload address '$addr' is not a tailnet address"; exit 1 ;;
+  ''|*[!a-z0-9-]*) echo "    proton's offload address '$addr' is not a tailnet host name"; exit 1 ;;
 esac
-jq -e --arg h "$host" '[.output.metadata.rendezvous.endpoints // [] | .[]
-    | select(test("^https?://" + $h + ":"))] | length >= 1' "$T/mesh.json" >/dev/null \
-  || { echo "    proton's offload address $host is no hub address of the mesh"; exit 1; }
 
 # ---------------------------------------------------------------- 3. the page agrees
 said="$(grep -m1 '^The declared hosts, in the order that breaks a tie:' "$ROOT/docs/OFFLOAD.md" \
