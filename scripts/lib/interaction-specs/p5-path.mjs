@@ -13,18 +13,18 @@ export default {
   async exercise({ controls, page, fail }) {
     const figures = await page.evaluate(() => [...document.querySelectorAll('figure[data-p5-figure]')].map((f, i) => {
       for (let d = f.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
-      f.setAttribute('data-mj-figure', String(i)); return i;
+      f.setAttribute('data-mj-p5-figure', String(i)); return i;
     }));
     for (const f of figures) {
-      await page.locator(`[data-mj-figure="${f}"]`).scrollIntoViewIfNeeded();
-      try { await page.waitForFunction((i) => !!document.querySelector(`[data-mj-figure="${i}"]`).mjP5, f, { timeout: 15000 }); }
+      await page.locator(`[data-mj-p5-figure="${f}"]`).scrollIntoViewIfNeeded();
+      try { await page.waitForFunction((i) => !!document.querySelector(`[data-mj-p5-figure="${i}"]`).mjP5, f, { timeout: 15000 }); }
       catch { fail(`p5 figure ${f + 1} never came up (no sketch handle on its figure after 15s)`); }
     }
-    const stateOf = (i) => page.evaluate((j) => { const s = document.querySelector(`[data-mj-figure="${j}"]`).mjP5.state; return { playing: s.playing, relay: s.relay }; }, i);
+    const stateOf = (i) => page.evaluate((j) => { const s = document.querySelector(`[data-mj-p5-figure="${j}"]`).mjP5.state; return { playing: s.playing, relay: s.relay }; }, i);
     let n = 0;
     for (const c of controls) {
-      const fig = await c.locator.evaluate((el) => el.closest('figure[data-p5-figure]').getAttribute('data-mj-figure'));
-      const ready = await page.evaluate((i) => !!document.querySelector(`[data-mj-figure="${i}"]`).mjP5, fig);
+      const fig = await c.locator.evaluate((el) => el.closest('figure[data-p5-figure]').getAttribute('data-mj-p5-figure'));
+      const ready = await page.evaluate((i) => !!document.querySelector(`[data-mj-p5-figure="${i}"]`).mjP5, fig);
       if (!ready) { n++; continue; }
       if ('data-p5-play' in c.attrs) {
         const before = (await stateOf(fig)).playing;

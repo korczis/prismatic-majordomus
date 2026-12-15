@@ -18,21 +18,21 @@ export default {
     // a control can be traced back to the figure it belongs to.
     const figures = await page.evaluate(() => [...document.querySelectorAll('figure[data-academy-graph]')].map((f, i) => {
       for (let d = f.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
-      f.setAttribute('data-mj-figure', String(i)); return i;
+      f.setAttribute('data-mj-academy-figure', String(i)); return i;
     }));
     for (const f of figures) {
-      await page.locator(`[data-mj-figure="${f}"]`).scrollIntoViewIfNeeded();
-      try { await page.waitForFunction((i) => !!document.querySelector(`[data-mj-figure="${i}"]`).mjAcademyGraph, f, { timeout: 15000 }); }
+      await page.locator(`[data-mj-academy-figure="${f}"]`).scrollIntoViewIfNeeded();
+      try { await page.waitForFunction((i) => !!document.querySelector(`[data-mj-academy-figure="${i}"]`).mjAcademyGraph, f, { timeout: 15000 }); }
       catch { fail(`academy graph ${f + 1} never drew (no Cytoscape instance on its figure after 15s)`); }
     }
     // Once laid out, no edge label may cover a node (a figure that never drew is reported above).
     for (const f of figures) {
-      const drawn = await page.evaluate((i) => !!document.querySelector(`[data-mj-figure="${i}"]`).mjAcademyGraph, f);
+      const drawn = await page.evaluate((i) => !!document.querySelector(`[data-mj-academy-figure="${i}"]`).mjAcademyGraph, f);
       if (!drawn) continue;
-      const laid = await page.waitForFunction((i) => document.querySelector(`[data-mj-figure="${i}"]`).hasAttribute('data-academy-graph-laid-out'), f, { timeout: 15000 }).then(() => true, () => false);
+      const laid = await page.waitForFunction((i) => document.querySelector(`[data-mj-academy-figure="${i}"]`).hasAttribute('data-academy-graph-laid-out'), f, { timeout: 15000 }).then(() => true, () => false);
       if (!laid) { fail(`academy graph ${f + 1} never finished its layout (no data-academy-graph-laid-out after 15s)`); continue; }
       const covered = await page.evaluate((i) => {
-        const cy = document.querySelector(`[data-mj-figure="${i}"]`).mjAcademyGraph;
+        const cy = document.querySelector(`[data-mj-academy-figure="${i}"]`).mjAcademyGraph;
         const hit = (a, b) => a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
         const boxes = cy.nodes().filter((n) => n.isChildless()).map((n) => ({ name: n.data('label'), b: n.boundingBox({ includeLabels: false, includeOverlays: false }) }));
         const out = [];
@@ -45,12 +45,12 @@ export default {
       }, f);
       if (covered.length) fail(`academy graph ${f + 1}: ${covered.length} edge label(s) cover a node: ${covered.join('; ')}`);
     }
-    const still = (i) => page.waitForFunction((j) => { const cy = document.querySelector(`[data-mj-figure="${j}"]`).mjAcademyGraph; return cy && !cy.animated(); }, i, { timeout: 5000 }).catch(() => {});
-    const view = (i) => page.evaluate((j) => { const cy = document.querySelector(`[data-mj-figure="${j}"]`).mjAcademyGraph; return { z: cy.zoom(), min: cy.minZoom(), max: cy.maxZoom() }; }, i);
+    const still = (i) => page.waitForFunction((j) => { const cy = document.querySelector(`[data-mj-academy-figure="${j}"]`).mjAcademyGraph; return cy && !cy.animated(); }, i, { timeout: 5000 }).catch(() => {});
+    const view = (i) => page.evaluate((j) => { const cy = document.querySelector(`[data-mj-academy-figure="${j}"]`).mjAcademyGraph; return { z: cy.zoom(), min: cy.minZoom(), max: cy.maxZoom() }; }, i);
     let n = 0;
     for (const c of controls) {
-      const fig = await c.locator.evaluate((el) => el.closest('figure[data-academy-graph]').getAttribute('data-mj-figure'));
-      const ready = await page.evaluate((i) => !!document.querySelector(`[data-mj-figure="${i}"]`).mjAcademyGraph, fig);
+      const fig = await c.locator.evaluate((el) => el.closest('figure[data-academy-graph]').getAttribute('data-mj-academy-figure'));
+      const ready = await page.evaluate((i) => !!document.querySelector(`[data-mj-academy-figure="${i}"]`).mjAcademyGraph, fig);
       if (!ready) { n++; continue; }                      // already reported once for the figure
       if ('data-academy-graph-zoom' in c.attrs) {
         const dir = c.attrs['data-academy-graph-zoom'];
@@ -65,14 +65,14 @@ export default {
       } else if ('data-academy-graph-fit' in c.attrs) {
         // zoom past the fitted view, then Fit: the zoom comes back down and every node is in view
         const zoomed = await page.evaluate((i) => {
-          const cy = document.querySelector(`[data-mj-figure="${i}"]`).mjAcademyGraph;
+          const cy = document.querySelector(`[data-mj-academy-figure="${i}"]`).mjAcademyGraph;
           cy.zoom({ level: Math.min(cy.maxZoom(), cy.zoom() * 2), renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
           return cy.zoom();
         }, fig);
         await c.locator.scrollIntoViewIfNeeded(); await c.locator.click();
         await still(fig);
         const fitted = await page.evaluate((i) => {
-          const cy = document.querySelector(`[data-mj-figure="${i}"]`).mjAcademyGraph;
+          const cy = document.querySelector(`[data-mj-academy-figure="${i}"]`).mjAcademyGraph;
           const e = cy.extent(), tol = 1;
           const out = cy.nodes(':visible').filter((node) => { const b = node.boundingBox(); return b.x1 < e.x1 - tol || b.x2 > e.x2 + tol || b.y1 < e.y1 - tol || b.y2 > e.y2 + tol; }).length;
           return { z: cy.zoom(), out };
