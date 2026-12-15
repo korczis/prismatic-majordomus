@@ -1,0 +1,28 @@
+id: I5252
+milestone: development-runtime
+title: "A sweep reads lsof's warnings as warnings, so a host that runs containers still reclaims idle build state"
+slug: lsof-warnings-are-not-holes
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Ask lsof for what is open under a directory with its warnings off (-w), so that a file system it cannot stat, such as a container's overlay mount, does not read as a hole in the answer and stop every sweep of the build directory."
+why: "On 2026-12-15 on proton, a host that runs docker, every lsof call printed 'WARNING: can't stat() overlay file system ...' followed by the continuation line 'Output information may be incomplete.'; mj_rust_open_under kept the WARNING lines but read the continuation line as an error, so mj_rust_prune_deps_of and the idle-session eviction removed nothing, said 'what is open ... could not be read (lsof)', and cases 1097, 3080 and 3196 were red on master and on every train judged there. The pre-push judgement of the IDD train #3592 was refused by them."
+current_state: "mj_rust_open_under runs lsof -n -P -F n +D and treats any stderr line without the word WARNING as a hole; the continuation line of a warning has no such word."
+desired_state: "lsof runs with -w, so warnings and their continuation lines are not printed at all, and anything it still says on stderr is a real hole; a case proves that a warning does not stop a sweep."
+serves:
+  - "a-change-is-judged-in-minutes#no-required-check-is-dropped"
+scope:
+  - "lib/rust_bin.sh"
+  - "test/cases"
+  - ".ai/repo/project"
+depends_on:
+  - "I2787"
+acceptance_criteria:
+  - "With an lsof that warns about a file system it cannot stat, mj_rust_open_under answers what is open and exits 0"
+  - "Cases 1097, 3080 and 3196 pass on a host whose lsof warns"
+validation:
+  - "majordomus plan validate"
+  - "bash test/run.sh 5252_lsof_warnings_are_not_holes 3196_stale_crate_artifacts_are_pruned_under_cargos_lock"
+evidence_required: []
+created_at: 2026-12-15
+updated_at: 2026-12-15
