@@ -76,4 +76,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2639` | shares scripts/ci/shell-lint with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares test/cases/26_ci_wiring.sh with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I4888; they may not run concurrently |
+| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I5010; they may not run concurrently |
+| WARN | `scope_conflict` | `I2639` | shares docs/CI.md with I5011; they may not run concurrently |
 | WARN | `scope_conflict` | `I2639` | shares .github/workflows/validate.yml with I5059; they may not run concurrently |
