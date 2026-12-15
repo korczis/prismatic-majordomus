@@ -1604,14 +1604,14 @@ artifacts:
     format: json
     source: the composed graph under site/data/publication.toml
     bytes: 763764
-    sha256: e350a0d096cc58ead5eeaf86ccfcfc00e29da079dc98a8c7a022c9a629db8f80
+    sha256: ca81c0ba21cf4d931bc20bbf1b9f5ed709142be4ae6fb141fbf2b38bafc19f9d
   - path: docs/generated/graph.json
     document: graph
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 7367699
-    sha256: 27b84fc1b5c8a32e65906d74cca8174e79fd60af4005a67196a20582b434056e
+    bytes: 7385187
+    sha256: 98343e9c3ba8621a85a75ee1577c98f77335cd8c0bd683bf3659bdeb5e571a2e
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2405,21 +2405,21 @@ artifacts:
     format: json
     source: "the features, what they are made of, and the interfaces that follow, as the derived `product` graph"
     bytes: 113274
-    sha256: 208bb1ea6a3a0eee6e271487b73f45956192d0d78a622f4c0568e27e58411d25
+    sha256: 3f14d14d7eb7b70232f35a397631e4b3a7b6757049b1343b3ed07fc607011c64
   - path: site/data/registry/product.json
     document: site-product
     format: json
     schema: majordomus-site-product/v1
     source: "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology"
     bytes: 796185
-    sha256: a05236d6b3ae0bfbc646f01a45f50fd3a84a16710752ce6765e33d795da9969c
+    sha256: 1840ce72064a31701d2e2437a8ccbee42b054aac1986dff9e1d85b28921b7b8e
   - path: site/data/registry/registry.json
     document: site-registry
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9696223
-    sha256: 47b9a7f8268e755123d6cd2b54871421510eb9c10e88a4225759d5f7c9cb4186
+    bytes: 9708082
+    sha256: 4170e61a790159a4c1718cc500813468ed7120263a021af38418c73457618d80
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json
