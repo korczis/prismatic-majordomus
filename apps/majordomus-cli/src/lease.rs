@@ -1986,10 +1986,7 @@ mod tests {
 
     /// A loopback HTTP server that answers `connections` requests, each by the status and
     /// body `route` gives its path, and then stops listening, so a later request is refused.
-    fn serve(
-        connections: usize,
-        route: impl Fn(&str) -> (u16, String) + Send + 'static,
-    ) -> String {
+    fn serve(connections: usize, route: impl Fn(&str) -> (u16, String) + Send + 'static) -> String {
         use std::io::Read;
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
