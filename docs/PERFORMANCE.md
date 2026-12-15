@@ -123,7 +123,11 @@ render to a wall-time budget failed at random on a 4-core host at load 25 to 40.
 on-CPU time (field 1 of `/proc/<pid>/schedstat`, which counts that process alone and not its
 children), the same budgets held under that load and a planted regression was still refused.
 Where `/proc` is missing that gate falls back to wall time; user plus system time from
-`getrusage`, with `RUSAGE_CHILDREN` for work that forks, is the portable measure. Wall time stays the measure of
+`getrusage`, with `RUSAGE_CHILDREN` for work that forks, is the portable measure. A gate that proves
+a deadline fires, a timeout or hang test, stays in wall time because the deadline is wall time;
+on a loaded host it scales its slack by the 1-minute load per CPU when that ratio is above 1,
+so a real hang still exceeds the bound while a merely slow run passes (a fixed 1 s slack failed
+such a push at load about 40 on 4 cores, and the identical push passed right after). Wall time stays the measure of
 what a person waits for, such as the entry latency case 190 holds, and a case that measures
 it runs alone (`majordomus-exclusive`).
 
