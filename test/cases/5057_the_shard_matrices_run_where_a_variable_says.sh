@@ -26,6 +26,9 @@
 #      vars.MJ_PAGES_RUNNER, otherwise ubuntu-latest, with no fork guard because the
 #      workflow has no pull_request trigger (owner decision 2026-12-09, "Deploys and PR
 #      shards"); one of them back on a plain runner, or a pull_request trigger added, is refused
+#   6  no shard matrix runs sudo unless the tool it installs is missing (`command -v <tool>
+#      >/dev/null || sudo ...`), so a runner whose user has no sudo and already has the tool
+#      (proton-ci, 2026-12-14) runs every shard; an unguarded sudo is refused on a copy
 . "$ROOT/test/lib.sh"
 
 SHARDS="suite-shard rust site-probe-shard interaction-probe-shard ui-shard"
@@ -104,6 +107,26 @@ refused "the macos job reading the shard variable" "$T/macos.yml"
 awk '/^  ci:$/{f=1} f && /^    runs-on: /{sub(/MJ_AGGREGATE_RUNNER/, "MJ_SHARD_RUNNER"); f=0} {print}' "$V" > "$T/ci.yml"
 cmp -s "$V" "$T/ci.yml" && { echo "    the ci mutation changed nothing"; exit 1; }
 refused "the ci job on the shard variable" "$T/ci.yml"
+# 6. a shard runs sudo only for a tool that is missing: the self-hosted runner's user may have
+# no sudo at all (proton-ci), and a sudo it never reaches cannot fail it
+sudo_holds() {
+  local v="${MJ_5057_VALIDATE_YML:-$ROOT/.github/workflows/validate.yml}" job bad
+  for job in $SHARDS; do
+    bad="$(awk -v j="  $job:" '
+      $0 == j { f = 1; next }
+      f && /^  [a-zA-Z0-9_-]+:$/ { f = 0 }
+      f && !/^[[:space:]]*#/ && /(^|[^a-zA-Z0-9_-])sudo / { print }
+    ' "$v" | grep -vE 'command -v [a-zA-Z0-9_.-]+ >/dev/null \|\| sudo ' || true)"
+    [ -z "$bad" ] || { echo "    $job runs sudo where the tool may already be present: $bad"; return 1; }
+  done
+  return 0
+}
+sudo_holds || exit 1
+sed 's/command -v zsh >\/dev\/null || sudo apt-get install -y zsh/sudo apt-get install -y zsh/' "$V" > "$T/sudo.yml"
+cmp -s "$V" "$T/sudo.yml" && { echo "    the sudo mutation changed nothing"; exit 1; }
+if MJ_5057_VALIDATE_YML="$T/sudo.yml" sudo_holds >/dev/null; then
+  echo "    a copy whose suite shards run sudo unguarded was accepted"; exit 1
+fi
 # 5. the publication jobs of pages.yml run where vars.MJ_PAGES_RUNNER says. pages.yml runs on
 # a push to master, the schedule and a dispatch, never on a pull request, so it runs no
 # pull request's code and needs no fork guard; a pull_request trigger would end that.

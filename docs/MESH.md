@@ -1360,6 +1360,63 @@ verdict on demand; `mesh build-cache provision --apply` installs and enables the
 Rendering disk-guard's own homes and the runner units' drop-ins from the policy, and refusing a
 CI job on a host whose latest observation is stale, are separate (I4352, I4359).
 
+## The self-hosted CI workers
+
+Every job runs on a hosted runner unless a repository variable names a runner label:
+`MJ_SHARD_RUNNER` (validate.yml's five Linux shard matrices), `MJ_AGGREGATE_RUNNER` (the `ci`
+verdict) and `MJ_PAGES_RUNNER` (pages.yml's `owed`, `rustdoc`, `ui-snapshot` and `deploy`).
+A fork's pull request is always hosted. Setting or unsetting a variable is the owner's call,
+and unsetting it is the remedy for an offline or overloaded pool. On 2026-12-14 at 15:36Z the
+owner deleted all of them: 109 jobs queued behind lundra's two runners had starved a pull
+request for more than four hours.
+
+**proton** has been a worker since the owner's order of 2026-12-14 ("zaroven by mel byt
+proton gh/gl worker"). It runs one GitHub runner and one GitLab runner, and both are capped so
+that its own services always go first: Vault, Beszel, the observability stack and the v6
+service.
+
+- **GitHub:** the runner `proton-ci` has the labels `self-hosted`, `Linux`, `X64`, `lundra` (the pool)
+  and `proton` (this machine). It runs as the systemd unit
+  `actions.runner.korczis-prismatic-majordomus.proton-ci` under the user `ghrunner`, from
+  `/home/ghrunner/runner-1`. `ghrunner` has no sudo: a grant of `apt-get` was refused, and
+  none is needed. zsh, google-chrome, git, jq, gh, node, python3, zstd and shellcheck are
+  installed on the host. The suite shards install zsh only where it is missing, and case
+  5057 refuses an unguarded `sudo` in any shard matrix. The drop-in
+  `50-capacity.conf` caps the unit at `CPUQuota=200%`, `CPUWeight=50`, `MemoryHigh=10G`,
+  `MemoryMax=12G`, `IOWeight=50` and `Nice=10`. It runs one job at a time and gets no second
+  runner, because of the measurement below.
+- **GitLab:** the container `gitlab-runner-homenet` (`gitlab/gitlab-runner:v19.3.1`, systemd
+  unit `homenet-gitlab-runner`, managed by the homenet repository) has one runner, `homenet`,
+  with the docker executor. It runs with `concurrent = 1` and `limit = 1`, and its job containers get
+  half a CPU, cpu-shares 128 and 2 GiB. It serves only `korczis/homenet` (project 90260414).
+  `gitlab-runner verify` reads it as valid. Its token is rendered from a root-only file at
+  every start, and it is not written down anywhere else.
+
+**The measurement (2026-12-14, 17:32Z, no GitHub job running).** Load was 12.8 to 14.5 on 4
+cores. CPU pressure (`/proc/pressure/cpu`, some) averaged 33 to 43 %. I/O pressure (full)
+averaged 25 % over 300 s. 12 of 15 GiB of swap was in use, 7.8 GiB of it by the v6 `beam.smp`,
+and meilisearch held 13 GiB resident. 30 GiB of memory was available and 709 GiB of disk was
+free. A host that is already saturated with no CI job running can take one capped job; a
+second waits until the swap pressure is gone. The earlier reading of "load about 10 with one
+job" agrees with this.
+
+**What proton has run.** On 2026-12-13, under the `lundra` label, it passed `site-probe`,
+`interactions` and `rustdoc`. In run 49036905405 its `suite` and `ci` verdicts were red because
+the hosted shards they read were red. It ran no suite shard: their unguarded
+`sudo apt-get install -y zsh` would have failed under `ghrunner`, and the guarded step now
+skips it. One `deploy` failed in `setup-site`, where `npm ci` died with npm's own
+"Exit handler never called!" (run 49110903429). That failure does not depend on the runner's
+privileges.
+
+**Its routing** is a proposal to the owner, not a setting. A label routes a job only to
+runners that carry it: a job never falls back to a hosted runner. So a variable is pointed only at
+a pool that can drain what it names. The five shard matrices were about 70 % of the job-minutes
+queued on 2026-12-14. One capped slot on proton cannot take them, and neither could
+lundra's two runners, whose disk was at 98 % that day. The `ci` verdict is small enough
+(no build, about a minute) to move off a hosted slot. To use this machine alone, point a variable at `proton`, not at
+`lundra`. Before setting one, check that `proton-ci` is online in
+`gh api repos/korczis/prismatic-majordomus/actions/runners`.
+
 ## Operating it
 
 ```sh
