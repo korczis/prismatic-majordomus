@@ -1,0 +1,34 @@
+id: I5074
+milestone: ci-critical-path
+title: "The shard matrices run where a repository variable says"
+slug: the-shard-matrices-run-where-a-variable-says
+priority: p1
+profile: implementation
+parallel_safe: true
+serves: []
+objective: "Let the heavy Linux matrix jobs of .github/workflows/validate.yml run where the repository variable MJ_SHARD_RUNNER points, as the ci aggregate already runs where MJ_AGGREGATE_RUNNER points: a fork's pull request always on ubuntu-latest, otherwise vars.MJ_SHARD_RUNNER, otherwise ubuntu-latest, so that with the variable unset nothing moves."
+why: "Master's validate 47286602327 (2026-12-05, all jobs green, GitHub's job timings) spent 912 job-minutes, 741 of them (81 %) in five Linux matrices: suite-shard 334 (68-100 per shard), interaction-probe-shard 133 (19-25 x 6), ui-shard 117 (23-35 x 4), rust 114 (24-47 x 3) and site-probe-shard 43 (6-8 x 6). The single jobs are the rest: site 44, coverage 40, structure 32, cockpit 16, structure-b 14 and smaller. The account's twenty hosted slots are shared with OSCILLA (I4532), and every one of those matrix jobs holds a hosted slot. The owner moves minutes to the repository's own runner (lundra) only by a variable, as I4532's era did for the ci verdict, and only when that runner has headroom; until then the switch has to exist and be proved to change nothing."
+current_state: "Done in this change. validate.yml's suite-shard, rust, site-probe-shard, interaction-probe-shard and ui-shard jobs run on the expression: the fork guard (the ci job's own) and 'ubuntu-latest', or else vars.MJ_SHARD_RUNNER, or else 'ubuntu-latest'; the ci job keeps vars.MJ_AGGREGATE_RUNNER. Excluded, with their reasons: install (its matrix.runner is ubuntu-latest and macos-latest; it proves the published installer on clean hosted runners of each kind, and is on demand); bench and macos (macos-latest; a self-hosted Linux label cannot stand in for them); every single job (none is a matrix; together under a fifth of the minutes). No job of validate.yml declares services: or container:, so none had to be excluded for that. A runner the variable names must carry what the hosted image gives these jobs: passwordless sudo apt-get (the suite shards install zsh) and google-chrome (CHROME_BIN of the probes; the ui audit drives a browser); the workflow's comment at suite-shard says so. The CI model (.ai/repo/ci/*.yaml) declares no runner, so there is nothing to keep in sync; the list of shard matrices lives once, in case 5057, and the case derives the rest from the workflow (every matrix job not on its own matrix's runner must carry the expression). The variable is not set: that is the owner's decision, taken when lundra has headroom. Owed, not written here because docs/CI.md is under another session's claim on 2026-12-05 and no doc names MJ_AGGREGATE_RUNNER yet: a sentence in docs/CI.md, beside the ci job's verdict (no doc names MJ_AGGREGATE_RUNNER yet, so both belong there): 'The ci verdict runs where vars.MJ_AGGREGATE_RUNNER points and the five shard matrices (suite-shard, rust, site-probe-shard, interaction-probe-shard, ui-shard) where vars.MJ_SHARD_RUNNER points, each a runner label; unset, they run on ubuntu-latest, and a fork's pull request always does. A runner named for the shards must carry passwordless sudo apt-get and google-chrome, as the hosted image does.'"
+desired_state: "Setting vars.MJ_SHARD_RUNNER to a runner label moves the five shard matrices of every non-fork validate run there, unsetting it brings them back to ubuntu-latest, and a new Linux matrix job cannot be added without the same expression."
+scope:
+  - ".ai/repo/project/issues/I5074.yaml"
+  - ".github/workflows/validate.yml"
+  - "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh"
+  - "site/content/plan/I5074.md"
+non_scope:
+  - "Setting vars.MJ_SHARD_RUNNER or vars.MJ_AGGREGATE_RUNNER: the owner's decision, made when lundra has headroom"
+  - "Provisioning the self-hosted runner with zsh, sudo or google-chrome"
+  - "The install, bench and macos jobs, and the single (non-matrix) jobs"
+  - "docs/CI.md, under another session's claim on 2026-12-05: the sentence it owes is written in current_state"
+acceptance_criteria:
+  - "suite-shard, rust, site-probe-shard, interaction-probe-shard and ui-shard run on the fork guard, then vars.MJ_SHARD_RUNNER, then 'ubuntu-latest'; with the variable unset every one resolves to ubuntu-latest as before"
+  - "The ci aggregate still runs on vars.MJ_AGGREGATE_RUNNER behind the fork guard"
+  - "Case 5057 refuses a shard without the fork guard, a shard falling back to anything but ubuntu-latest, a new matrix job on a plain runner, a macOS job reading the variable and the ci job moved to the shard variable, each on a mutated copy named by MJ_5057_VALIDATE_YML"
+validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5057_the_shard_matrices_run_where_a_variable_says 26_ci_wiring 3027_the_release_path_goes_first"
+  - "majordomus plan validate"
+evidence_required:
+  - "shard_runner_is_a_variable_case"
+depends_on: []
+created_at: 2026-12-05
+updated_at: 2026-12-05

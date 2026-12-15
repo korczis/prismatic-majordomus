@@ -1,7 +1,7 @@
 +++
 title = "Never author identity fields"
 description = "Never author identity fields"
-weight = 130
+weight = 131
 [extra]
 kind = "rule"
 slug = "project-never-author-identity-1"

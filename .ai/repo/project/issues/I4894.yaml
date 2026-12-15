@@ -1,0 +1,37 @@
+id: I4894
+milestone: truthful-plan-surfaces
+title: "plan drift reads what is published, not a stale local observation"
+slug: plan-drift-reads-what-is-published
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "plan drift and plan delivery's live answer judge the published release and the forge's merged pull requests from an observation they know to be current, or they say how old it is and what is not read. The published version is read from the newest successful Pages deployment's commit only when the observation is younger than a declared bound; an older observation is reported as stale in the answer's sources (with its observed_at and age), the published stage and the merged_titles matching are marked not read rather than answered from it, and the remedy (`majordomus served forge`) is named. A drift run in a checkout whose observation is stale never reports a published version from it."
+why: "On 2026-11-30 plan drift in the primary checkout reported 'releases/latest.json names 0.30.2' while 1.4.0 was published, because it read the deployment observation recorded on 2026-10-28 (a Pages deployment of gh-pages 661e09a85e7). The same observation holds the forge's merged pull requests, so every November merge was matched only by subject and branch, and drift under-counted merged_not_recorded. Neither the version nor the counts said they came from a 33-day-old reading."
+current_state: "Measured at origin/master ce920ad21fc. apps/majordomus-cli/src/plan/delivery.rs:813-848 published_live loads the local deployment observation (crate::deploy::observed::load, written by `majordomus served forge`), takes its newest successful github-pages deployment and git-shows that commit's releases/latest.json, with no bound on observed_at. merged_titles (:851-866) returns the same observation's merged_pull_requests and its observed_at, and plan/drift.rs:305 only asks whether the source was read (is_read(&delivery.sources, \"merged_titles\")), not how old it is. Nothing refreshes the observation, and nothing refuses or flags an old one."
+desired_state: "A drift or delivery answer either reads the published version and merged pull requests from an observation within the bound, or names the observation's age and leaves those readings out, saying so in its sources and its human output; it never presents a stale reading as the published state."
+scope:
+  - ".ai/repo/project/issues/I4894.yaml"
+  - "apps/majordomus-cli/src/plan/delivery.rs"
+  - "apps/majordomus-cli/src/plan/drift.rs"
+  - "apps/majordomus-cli/src/deploy"
+  - "apps/majordomus-cli/src/capability/builtin/plan.rs"
+  - "docs/PLANNING.md"
+  - "docs/generated"
+  - "test/cases/4894_plan_drift_reads_what_is_published.sh"
+non_scope:
+  - "Fetching the forge on every drift run: refreshing stays `majordomus served forge`, and drift says when it is due"
+  - "The merge-subject reading of I4366"
+  - "plan delivery --at <rev>, which reads committed history only"
+depends_on: []
+acceptance_criteria:
+  - "A library test: an observation older than the bound gives a delivery answer whose sources mark published and merged_titles stale with observed_at and age, no issue at stage released or deployed from it, and drift's output naming `majordomus served forge`"
+  - "A library test: an observation within the bound is read exactly as today"
+  - "The bound is declared once (policy or a typed constant documented in docs/PLANNING.md), not repeated per caller"
+  - "`majordomus generate --check` is clean after the plan.delivery and plan.drift descriptions name the stale source"
+validation:
+  - "bin/majordomus plan validate"
+  - "cargo test --lib plan::delivery plan::drift"
+evidence_required:
+  - "plan_drift_reads_what_is_published"
+serves: []
+created_at: 2026-11-30

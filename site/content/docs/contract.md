@@ -12,6 +12,18 @@ This file is a bootstrap, not the rulebook. Read `README.md` for what this
 repository is. The provider-neutral AI context and governance layer lives under
 [`.ai/`](https://github.com/korczis/prismatic-majordomus/tree/@source-ref@/.ai), and everything normative is there.
 
+The tool keeps itself current, and a worker never upgrades it by hand. `majordomus self
+update --check` names the running and the stable release; `--apply` re-runs the published
+installer, which verifies the archive, and is never a second implementation of it. A server
+of an enrolled node checks the stable pointer every five minutes (`self_update` in the mesh
+declaration) and applies a newer stable release only to an installed executable — never to a
+build in a checkout, and never over a checkout with uncommitted changes without the consent
+the declaration or the machine gives. The new version takes the lease from the old server in
+order and the old one hands its sessions on, so the journal's sessions, claims and handovers
+survive the change. `majordomus mesh peers` prints the version every runtime runs; read it
+before assuming a peer runs the tool you do. The decisions are ADR 0161 and ADR 0235, and the
+manual is `docs/DISTRIBUTION.md`, "Self-update".
+
 Before substantive planning, implementation, review or repository mutation:
 
 1. read [`.ai/README.md`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/.ai/README.md) and follow its discovery protocol,
@@ -23,6 +35,16 @@ This repository is supervised by Majordomus. Run `majordomus context` before wor
 take the task lifecycle from `.ai/repo/workflows/task-lifecycle.md`, and expect `check`
 and `finish` to refuse work outside the task's scope. The default profile is
 `implementation`; the checkpoint interval it sets is `15m`.
+
+The mesh works out of the box. This repository commits an enabled mesh declaration
+(`.ai/repo/mesh/majordomus.yaml`); on a machine whose key it lists, the server your session
+gets — in the primary checkout or a linked worktree — binds every interface by itself, so the
+machine is found by multicast, by every hub and over the tailnet and can be dialed, with no
+`serve --host` typed and no variable set (ADR 0234). Do not start a hub or export
+`MAJORDOMUS_HTTP_HOST` to make the mesh work; `MAJORDOMUS_HTTP_HOST=127.0.0.1` is the opt-out.
+A read of the mesh (`majordomus mesh status`, `mesh peers`, `mesh doctor`) never waits on a
+build: with no executable of this tree, the installed release answers it and says so. If
+`mesh peers` shows a machine missing, `majordomus mesh doctor` there says why.
 
 Before working under a path, run `majordomus context resolve <path>` (or read the
 `README.md` chain from `.ai/` down to that directory): each document adds to its
@@ -70,8 +92,8 @@ re-established, because an announcement belongs to a connection and a worker tha
 keeps its work while losing its place on the board. A peer id (`p1`, `p2`) is a position on
 one board, reassigned on reconnect and reused by every other board: never correlate a worker
 across time by it — the checkout a peer carries is the durable half of its identity. Read
-the board before you open a mandate and before you fan work out: two workers built the same
-subsystem in one afternoon because neither looked first. A scope announced there is a claim,
+the blackboard (`majordomus_blackboard`) before a mandate or a fan-out: no board shows the
+mesh's id reservations and path claims (I5089). A scope announced on the board is a claim,
 not a lock, and `check --overlap` only reports; what refuses a change is the task's own scope,
 at `check`, at `finish` and in the pre-push hook.
 
@@ -99,6 +121,12 @@ green head through the guarded lander's queue; at most five builders run on one 
 and none below 35 GiB free. A stale checkout or branch is preserved in a
 `refs/rescue/` ref and then brought current without asking. Who holds each seat is drawn on
 `/ui/mesh`; the rule is `project.the-cooperation-model-is-the-owners-word` (ADR 0167).
+
+The mesh decides, not the owner: an owner's order is recorded verbatim and carried out without
+asking again; a blocker goes to the board for the coordinator; peers decide by one mesh review
+to all, silence for 10 minutes being consent; a seat silent for 15 minutes on a direct ask is
+superseded for that work by the coordinator's nomination. The owner is asked only for what no
+rule allows. The rule is `project.the-mesh-decides-by-consensus`.
 
 Push what you have, early. A branch whose commits reach no remote is invisible to every
 other worker, cannot be integrated by anyone but you, and is one disk away from being lost;
