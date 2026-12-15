@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "eff735a583b9195153aca7f0476c25e2bc7d4925c079e58033333b4194cc16cf",
+    "fingerprint": "3c1d0e43320e367134de1917d60f60674eab780e59ef2cf73b78386c77915e41",
     "summary": {
-      "total": 4417,
+      "total": 4420,
       "builtin": 241,
-      "declarative": 4176,
+      "declarative": 4179,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4176
+        "resource": 4179
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4186
+        "implemented": 4189
       },
       "mcp_tools": 220,
-      "mcp_resources": 4234,
+      "mcp_resources": 4237,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1483,
+        "capabilities": 1484,
         "capability_ids": []
       },
       {
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 278,
+        "capabilities": 279,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 739,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "af2a352678eccbc3345f39f9b786e5eb192d0b012a3fd58590170c0a15604cf4",
+    "fingerprint": "b5912f21783db75d32a4e6162e853b7ed0c5b3665a1ef4d50d9860468ce30e71",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,8 +103031,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1483,
-      "knowledge": 278,
+      "issue": 1484,
+      "knowledge": 279,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 739,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162898
+        "bytes": 163090
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131344,6 +131344,17 @@
         "bytes": 2255
       },
       {
+        "uri": "majordomus://issue/I5231",
+        "kind": "issue",
+        "identity": "I5231",
+        "title": "A completed finish note shows the owner the live URL, the served commit read from production and a real-browser capture",
+        "description": "`majordomus finish --outcome completed` reads the completion note (or the newest handover it falls back to) for three things, as `project.land-and-publish` clause 10 requires of a done report: a live URL (an https URL of a declared web surface), the served commit (40 hex, with where it was read from production), and a real-browser capture (a path or artifact URL of a screenshot, GIF or Playwright trace). Where the policy says the task publishes, a note missing any of them is refused with exit 10 naming what is missing; where it publishes nothing, the note names the merged pull request and the trunk's green run instead.",
+        "path": ".ai/repo/project/issues/I5231.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3218
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -135244,6 +135255,21 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 1956,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261215145541-0077-7542a1e3c864",
+        "kind": "knowledge",
+        "identity": "s-20261215145541-0077-7542a1e3c864",
+        "title": "the owner's standing policy of 2026-12-15, relayed verbatim by the coordinating session: 'dokud to neni pushed, deployed, nasazane, overene v browseru live, pokryto testy, tak neni hotovo, chci videt na vlastni oci, toto je policy from now on'; done already meant on the trunk, deployed and verified, and what is new is that the owner sees the evidence: a done report and its finish note carry the live URL, the served commit read from production and a real-browser capture against production; now land-and-publish clause 10 and the reporting steps of the integrator and evolve skills (case 5350), with the finish-note check owed as I5231",
+        "description": "Observed as drift about .ai/repo/rules/project/land-and-publish.v1.md in episode s-20261215145541-0077.",
+        "path": ".ai/repo/knowledge/curated/s-20261215145541-0077-7542a1e3c864.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2731,
         "tags": [
           "derived",
           "observation"
@@ -140121,7 +140147,7 @@
         "path": ".ai/repo/rules/project/land-and-publish.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 12343,
+        "bytes": 13836,
         "tags": [
           "process",
           "integration",
@@ -142368,7 +142394,7 @@
         "path": ".ai/repo/skills/evolve/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 19127,
+        "bytes": 19670,
         "tags": [
           "knowledge",
           "review",
@@ -142402,7 +142428,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 18823,
+        "bytes": 19359,
         "tags": [
           "integration",
           "landing",
@@ -147002,6 +147028,14 @@
         "bytes": 6860
       },
       {
+        "uri": "majordomus://test/test/cases/5350_the_owner_sees_what_was_done.sh",
+        "kind": "test",
+        "identity": "test/cases/5350_the_owner_sees_what_was_done.sh",
+        "path": "test/cases/5350_the_owner_sees_what_was_done.sh",
+        "source_class": "case",
+        "bytes": 2615
+      },
+      {
         "uri": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/535_content_links_name_the_built_commit.sh",
@@ -149279,7 +149313,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1483
+      "objects": 1484
     },
     {
       "name": "knowledge",
@@ -149289,7 +149323,7 @@
       "identity": [
         "id"
       ],
-      "objects": 278
+      "objects": 279
     },
     {
       "name": "mesh-declaration",
@@ -149441,7 +149475,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 739
     },
     {
       "name": "use-case",

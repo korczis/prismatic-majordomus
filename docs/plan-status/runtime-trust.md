@@ -106,3 +106,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/tests with I5147; they may not run concurrently |
 | WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/tests with I5208; they may not run concurrently |
 | WARN | `scope_conflict` | `I4481` | shares apps/majordomus-cli/tests with I5220; they may not run concurrently |
+| WARN | `scope_conflict` | `I4481` | shares .ai/repo/policy.yaml with I5231; they may not run concurrently |

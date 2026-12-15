@@ -167,6 +167,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4006` | shares docs/OFFLOAD.md with I5194; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares apps/majordomus-cli/src/commands with I5208; they may not run concurrently |
 | WARN | `scope_conflict` | `I4006` | shares lib/rust_bin.sh with I5221; they may not run concurrently |
+| WARN | `scope_conflict` | `I4006` | shares .ai/repo/policy.yaml with I5231; they may not run concurrently |
 | WARN | `scope_conflict` | `I4007` | shares docs/MCP.md with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I4007` | shares docs/MCP.md with I4323; they may not run concurrently |
 | WARN | `scope_conflict` | `I4007` | shares apps/majordomus-cli/src/commands/serve.rs with I4418; they may not run concurrently |
@@ -258,6 +259,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4741` | shares lib/common.sh with I4914; they may not run concurrently |
 | WARN | `scope_conflict` | `I4741` | shares lib/common.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4741` | shares .ai/repo/policy.yaml with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I4741` | shares lib/handover.sh with I5231; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares lib/plan.sh with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares lib/common.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares lib/plan.sh with I4792; they may not run concurrently |
@@ -275,6 +277,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4753` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4753` | shares docs/MESH.md with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I4753` | shares lib/handover.sh with I5231; they may not run concurrently |
 | WARN | `scope_conflict` | `I4754` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I4754` | shares docs/INTEGRATION.md with I5230; they may not run concurrently |
 | WARN | `scope_conflict` | `I4864` | shares apps/majordomus-cli/src/offload/run.rs with I5193; they may not run concurrently |

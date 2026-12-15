@@ -279,6 +279,13 @@ and, over the shared server, the `peers.announce` and `mesh.handover.publish` ca
 `majordomus://skill/report-verification-state`: what was promoted, what was rejected and
 why, what changed, what was proven and what was not.
 
+The report shows the owner what it claims, never only tells them (`project.land-and-publish`
+clause 10, the owner's policy of 2026-12-15). Once the change has landed, the report carries
+three things: the **live URL** of the page that shows it (the skill page, the rule page,
+the document); the **served commit**, read from production (`/build.json`); and a
+**real-browser capture** of that page, taken against production: a screenshot or GIF, or a
+Playwright trace run from another host. Until then it reports "not done: <which is missing>".
+
 ### 7. Evolve this procedure
 
 A run of this skill that met friction is evidence about the skill. A step that was refused,

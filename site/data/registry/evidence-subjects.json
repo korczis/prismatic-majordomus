@@ -27721,6 +27721,16 @@
         },
         {
           "via": "rule",
+          "test": "suite:5350_the_owner_sees_what_was_done",
+          "path": "test/cases/5350_the_owner_sees_what_was_done.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5350_the_owner_sees_what_was_done.sh",
+            ".ai/repo/rules/project/land-and-publish.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
           "test": "suite:57_derived_merge_driver",
           "path": "test/cases/57_derived_merge_driver.sh",
           "category": "e2e",

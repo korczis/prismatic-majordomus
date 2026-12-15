@@ -93533,6 +93533,49 @@
         }
       },
       {
+        "id": "majordomus://issue/I5231",
+        "kind": "issue",
+        "label": "I5231",
+        "summary": "A completed finish note shows the owner the live URL, the served commit read from production and a real-browser capture",
+        "route": "/cockpit/objects/issue/i5231",
+        "source": ".ai/repo/project/issues/I5231.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture task that publishes finishes completed with a note naming an https URL, a 40-hex served commit read from production and a capture path",
+            "The same note without the capture is refused with exit 10 naming 'real-browser capture'; likewise for the URL and the commit",
+            "A task that publishes nothing finishes with the merged pull request and the trunk's run named instead",
+            "Negative control: with the check removed, the note without a capture finishes completed and the case fails"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "a_finish_note_shows_the_owner_what_was_done"
+          ],
+          "milestone": "finished-work-reaches-a-verified-release",
+          "non_scope": [
+            "Taking the capture itself: the release probe and the Verify production job already do",
+            "Changing the publication-currency gate's measurement"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5231.yaml",
+            "lib/finish.sh",
+            "lib/handover.sh",
+            ".ai/repo/policy.yaml",
+            "test/cases/5350_the_owner_sees_what_was_done.sh"
+          ],
+          "serves": [
+            "finished-work-reaches-a-verified-release#finished-work-names-its-landing"
+          ],
+          "slug": "a-finish-note-shows-the-owner-what-was-done",
+          "validation": [
+            "bash test/run.sh 5350_the_owner_sees_what_was_done"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -98597,6 +98640,26 @@
         "status": "verified",
         "facts": {
           "about": "lib/rust_bin.sh",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215145541-0077-7542a1e3c864",
+        "kind": "knowledge",
+        "label": "s-20261215145541-0077-7542a1e3c864",
+        "summary": "the owner's standing policy of 2026-12-15, relayed verbatim by the coordinating session: 'dokud to neni pushed, deployed, nasazane, overene v browseru live, pokryto testy, tak neni hotovo, chci videt na vlastni oci, toto je policy from now on'; done already meant on the trunk, deployed and verified, and what is new is that the owner sees the evidence: a done report and its finish note carry the live URL, the served commit read from production and a real-browser capture against production; now land-and-publish clause 10 and the reporting steps of the integrator and evolve skills (case 5350), with the finish-note check owed as I5231",
+        "route": "/cockpit/objects/knowledge/s-20261215145541-0077-7542a1e3c864",
+        "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-7542a1e3c864.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/rules/project/land-and-publish.v1.md",
           "class": "lesson",
           "date": "2026-12-15",
           "epistemics": "observed",
@@ -123635,6 +123698,13 @@
         "label": "test/cases/534_the_overview_answers_four_questions.sh",
         "route": "/cockpit/objects/test/test-cases-534-the-overview-answers-four-questions-sh",
         "source": "test/cases/534_the_overview_answers_four_questions.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5350_the_owner_sees_what_was_done.sh",
+        "kind": "test",
+        "label": "test/cases/5350_the_owner_sees_what_was_done.sh",
+        "route": "/cockpit/objects/test/test-cases-5350-the-owner-sees-what-was-done-sh",
+        "source": "test/cases/5350_the_owner_sees_what_was_done.sh"
       },
       {
         "id": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
@@ -169179,6 +169249,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5231",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5231",
+        "target": "majordomus://milestone/finished-work-reaches-a-verified-release",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -170470,6 +170550,11 @@
       },
       {
         "source": "majordomus://knowledge/s-20261215145541-0077-685c5d3bdab9",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215145541-0077-7542a1e3c864",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -177719,6 +177804,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5350_the_owner_sees_what_was_done.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182770,8 +182860,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4902,
-      "edges": 11053,
+      "nodes": 4905,
+      "edges": 11057,
       "acyclic": false,
       "truncated": false
     }

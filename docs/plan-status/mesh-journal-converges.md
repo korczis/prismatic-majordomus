@@ -305,3 +305,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3810` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares apps/majordomus-cli/src/mesh/journal.rs with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares lib/capture.sh with I5220; they may not run concurrently |
+| WARN | `scope_conflict` | `I5142` | shares .ai/repo/policy.yaml with I5231; they may not run concurrently |

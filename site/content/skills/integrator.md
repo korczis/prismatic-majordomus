@@ -263,6 +263,13 @@ taught to `evolve`: a repeated stale decision, a train that failed for one membe
 that yielded twice. Report the attempt's own numbers from `prs status` and `prs events`
 (wait, passes over, retries), never an estimate.
 
+Show the owner, never only tell them (`project.land-and-publish` clause 10, the owner's policy
+of 2026-12-15). A landing reported as done carries three things the owner can open: the
+**live URL** that shows the change; the **served commit**, read from production
+(`/build.json`), never from the tree; and a **real-browser capture** of that page against
+production: the release probe's `home.png`, a screenshot or GIF, or a Playwright trace run
+from another host. Without all three the report says "not done" and names what is missing.
+
 ## Output
 
 <div class="overflow-x-auto" tabindex="0">

@@ -94,6 +94,18 @@ rather than argued:
    one answer. Current is the trunk released. Owed is work the release seat still has to
    release. Overdue is work that has waited longer than six hours. A tag counts as soon as it
    is pushed, before its record lands, so releasing is never reported as owed.
+10. **The owner sees it with their own eyes.** The owner's standing policy of 2026-12-15, in
+   their words: "dokud to neni pushed, deployed, nasazane, overene v browseru live, pokryto
+   testy, tak neni hotovo, chci videt na vlastni oci, toto je policy from now on". In
+   English: until it is pushed, deployed, verified live in a browser and covered by tests,
+   it is not done, and the owner wants to see it for themselves. So a report that calls work
+   done, and the finish note of its task, carry three things the owner can open: the **live
+   URL** of the surface that shows the change; the **served commit**, read from production
+   (`/build.json` or the deployment's own commit stamp), never from the tree; and a
+   **real-browser capture** of that page, taken against production: a screenshot or GIF, or
+   a Playwright trace run from a host other than the server. A report without these says
+   "not done" and names which of the three is missing. A change that publishes nothing names
+   the surface that shows it instead: the merged pull request and the trunk's green run.
 
 ## Failure behaviour
 
@@ -138,6 +150,11 @@ refusal from the gate and watching it fail.
 The live half is not simulated: a case standing up an HTTP server would be testing its own
 fixture, and one reaching the real site would fail whenever the network did. `--offline` is
 the seam, and the case asserts the seam announces itself rather than skipping silently.
+
+`test/cases/5350_the_owner_sees_what_was_done.sh` holds clause 10 where it is carried out: the
+reporting steps of the integrator and evolve skills and this clause each name the live URL,
+the served commit read from production and the real-browser capture, and a copy with any one
+of them removed is refused. Holding a finish note to the same three is I5231.
 
 `test/cases/3470_the_release_follows_the_work.sh` holds clause 9. It builds a clone of a bare
 origin with a recorded release and a fix landed after it, and expects:
