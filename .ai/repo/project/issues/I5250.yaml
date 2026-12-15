@@ -1,28 +1,26 @@
 id: I5250
 milestone: ci-critical-path
-title: "The heavy single jobs of validate run where the shard variable says"
-slug: the-heavy-single-jobs-run-where-the-shard-variable-says
+title: "A job that may run on the pool never deletes the host's files"
+slug: a-job-on-the-pool-never-deletes-the-hosts-files
 priority: p1
 profile: implementation
 parallel_safe: true
 serves: []
-objective: "Let validate.yml's heavy single jobs build, site, coverage and structure run where vars.MJ_SHARD_RUNNER points, behind the shards' fork guard and hosted fallback, and make their host-touching steps safe on the repository's own runner."
-why: "On 2026-12-15 the account's hosted pool ran two jobs at a time with 35 validate runs queued, while the mesh's own runners (lundra-1, lundra-3, imac-1) sat idle: the shard matrices already followed vars.MJ_SHARD_RUNNER, but every run still waited on hosted slots for its single jobs. Asked whether the heavy single jobs should follow a mesh runner variable, the owner answered 'Route heavy jobs' (AskUserQuestion, 2026-12-15 ~18:15Z, session a7c9a8, recorded with majordomus decision)."
-current_state: "Done in this change. build, site, coverage and structure run on the shard expression (the fork guard and 'ubuntu-latest', else vars.MJ_SHARD_RUNNER, else 'ubuntu-latest'). structure and structure-b install shellcheck with sudo only where it is missing and unpack actionlint into $RUNNER_TEMP instead of /usr/local/bin, so an unprivileged runner runs them. coverage's step that deletes hosted-image paths runs only when runner.environment is github-hosted, because on the repository's own runner those paths are the host's. Case 5057 holds the four jobs to the expression and the disk step to hosted runners, each refused on a mutated copy, and refuses master's unrouted workflow. docs/CI.md gains 'Where the jobs run'."
-desired_state: "Setting vars.MJ_SHARD_RUNNER moves the shard matrices and the heavy single jobs of every non-fork validate run to that runner, unsetting it brings them back to ubuntu-latest, and no step deletes a path of the repository's own runner."
+objective: "Guard validate's coverage step that frees a hosted image's disk, so that it runs only on a GitHub-hosted runner and never on the repository's own runner, where the first-wave routing of I4242 can send the coverage job."
+why: "On 2026-12-15 the owner answered 'Route heavy jobs' (AskUserQuestion ~18:15Z, session a7c9a8, recorded with majordomus decision) when asked whether validate's hard-wired hosted jobs should follow a mesh runner variable. The first version of this issue routed build, site, coverage and structure through vars.MJ_SHARD_RUNNER; a peer review against #3676 (I4242) showed that design already routes the first wave, coverage included, through the plan's runner (vars.MJ_RUNNER), keeps build, site and the structure jobs hosted, and measured structure at 3214 s on lundra-3 against 36-48 minutes hosted, past its 55-minute bound (run 40613243708). The routing therefore belongs to I4242 and the variable the owner sets; what I4242 left open is that coverage's 'free the runner disk' step runs `sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL` and `sudo docker image prune --all --force` on whatever runner the job lands on, which on lundra would delete the host's toolchains and every docker image."
+current_state: "Done in this change, on top of #3676's head 7570f1b5aa02. The step carries `if: runner.environment == 'github-hosted'`. Case 5057 holds the guard and refuses a copy of the workflow without it; docs/CI.md's 'Where the jobs run' says why."
+desired_state: "However vars.MJ_RUNNER is set, no validate step deletes a path or a docker image of the repository's own runner."
 scope:
   - ".ai/repo/project/issues/I5250.yaml"
   - ".github/workflows/validate.yml"
   - "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh"
   - "docs/CI.md"
 non_scope:
-  - "Setting or changing any MJ_*_RUNNER variable: the owner's decision"
-  - "Provisioning a self-hosted runner with google-chrome, zsh or shellcheck"
-  - "The remaining single jobs (plan, structure-b, suite, evidence, site-probe, interactions, ui-checks, ui, cockpit, mesh-lab, pages, rustdoc-surface) and the macOS and install jobs"
+  - "Routing any job: I4242 (#3676) and the owner's runner variables decide that"
+  - "Setting or changing any MJ_*_RUNNER or MJ_RUNNER variable: the owner's decision"
 acceptance_criteria:
-  - "build, site, coverage and structure run on the fork guard, then vars.MJ_SHARD_RUNNER, then 'ubuntu-latest'; with the variable unset each resolves to ubuntu-latest as before"
-  - "coverage's disk-freeing step runs only on a hosted runner"
-  - "Case 5057 refuses a heavy job back on a plain runner and the disk step without its hosted guard, each on a mutated copy, and refuses master's workflow before this change"
+  - "coverage's disk-freeing step runs only when runner.environment is github-hosted"
+  - "Case 5057 refuses a copy of validate.yml whose disk step lacks the guard, and refuses #3676's workflow as it was"
 validation:
   - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5057_the_shard_matrices_run_where_a_variable_says 26_ci_wiring"
   - "actionlint .github/workflows/validate.yml"

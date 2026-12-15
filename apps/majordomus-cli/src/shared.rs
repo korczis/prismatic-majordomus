@@ -568,8 +568,12 @@ mod tests {
             let url = bound.url();
             let address: std::net::SocketAddr = bound.address().parse().unwrap();
             let result = start_published(bound, router.clone(), || {
-                let reply =
-                    crate::lease::probe_reply(&url, app.repository.root(), Duration::from_secs(2));
+                let reply = crate::lease::probe_reply(
+                    &url,
+                    app.repository.root(),
+                    None,
+                    Duration::from_secs(2),
+                );
                 assert!(reply.is_some(), "publication preceded request handling");
                 if refused {
                     Err(Error::Lease {
@@ -744,7 +748,10 @@ mod tests {
         let stopper = std::thread::spawn(move || shared.stop());
         std::thread::sleep(REAP_INTERVAL * 4);
         assert!(!stopper.is_finished(), "the second stop does not return");
-        assert!(crate::lease::probe(&url, &root), "the server still answers");
+        assert!(
+            crate::lease::probe(&url, &root, None),
+            "the server still answers"
+        );
         assert_eq!(
             LeaseFile::read(&lease).document().map(|d| d.token.clone()),
             Some(token),

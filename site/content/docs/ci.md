@@ -216,6 +216,16 @@ SITE_PROBE_JOBS=4 scripts/site-probe   # every route at three widths, four route
 
 `just ci-plan`, `just ci-structure`, `just ci-fast` and `just ci-full` are the recipes.
 
+`scripts/ci/shell-lint` declares the shellcheck it is written against (`SHELLCHECK_PIN`)
+and prints the installed version beside it before the first finding, because two versions
+judge one file differently. The structure jobs install exactly that version from shellcheck's
+own release, reading the number from shell-lint, never the runner image's package; in CI
+any other version is refused before linting (exit 13), and a local run with another version
+warns by both names. To match CI locally, install the declared release (`brew install
+shellcheck` while its formula is that version). Case 26 holds the pin and refuses an unpinned
+install (I2639). The name ends in `PIN` because a name ending in `VERSION` states the
+product's own version to the `version-surface` gate, which authors it only in `Cargo.toml`.
+
 The references step of `core-check` is `scripts/ci/reference-check`: every repository path a
 hand-written document names, and every relative link and fragment it carries, resolves
 (`scripts/lib/markdown-links.awk` over `scripts/lib/markdown-scan.awk`, rule
@@ -396,24 +406,76 @@ browser. Reproduce one CI shard with `MJ_PROBE_SHARD=2/6 MJ_PROBE_JOBS=4 scripts
 
 ## Where the jobs run
 
-Most jobs run on GitHub's hosted `ubuntu-latest`, but the heavy ones run where a repository variable
-names a runner label, so the owner can move their minutes to the repository's own runners in the
-mesh by setting one variable, and unset it to bring them back:
+The plan job decides, once, the runner of the first wave, and each first-wave job reads it
+as `fromJSON(needs.plan.outputs.runner || '"ubuntu-latest"')` (I4242). The first wave is
+the jobs that run once per run, and the cheap unions of the sharded ones: suite, coverage,
+evidence, site-probe, interactions, ui, cockpit, mesh-lab, pages and ci (which an owner may
+instead point at `MJ_AGGREGATE_RUNNER`). The rust, suite, site-probe, interaction-probe and ui
+shards, and ui-checks with them, run where `MJ_SHARD_RUNNER` points, and the plan job where
+`MJ_PLAN_RUNNER` points (owner order 2026-12-10), each behind the fork guard and each
+GitHub-hosted while its variable is unset: three runners of one machine serialise a full run's
+thirty jobs into hours (run 40407809503) while GitHub-hosted runners take the shards twenty at
+once, so the owner sets them when the hosted pool starves and the lundra pressure guard
+deletes them when the machine is past its limits. Build, rustdoc-surface and site stay on
+`ubuntu-latest`, and so do
+structure and structure-b, whose gates took 3214 s on lundra-3 against 36-48 minutes hosted,
+past the job's 55-minute bound (run 40613243708). The pool is the
+repository's own machines: the repository variable `MJ_RUNNER` names them, as a
+runner label (`lundra`, meaning `[self-hosted, lundra]`) or a JSON list of labels. They cost
+nothing per minute and do not share the account's hosted concurrency, which sixteen
+validate runs exhausted on 2026-10-26.
 
-- the `ci` verdict reads `vars.MJ_AGGREGATE_RUNNER`;
-- the five shard matrices (`suite-shard`, `rust`, `site-probe-shard`, `interaction-probe-shard`,
-  `ui-shard`) and the four heavy single jobs (`build`, `site`, `coverage`, `structure`, I5250)
-  read `vars.MJ_SHARD_RUNNER`;
-- `pages.yml`'s publication jobs read `vars.MJ_PAGES_RUNNER`.
+<div class="overflow-x-auto" tabindex="0">
 
-Unset, each runs on `ubuntu-latest`, and a fork's pull request always does, because a fork never
-runs on the repository's own machines. A runner named for these jobs must carry what the hosted
-image gives them: `google-chrome` for the probes and the site's language probe, and `zsh` and
-`shellcheck` (installed with `sudo apt-get` only where they are missing). Coverage frees the
-hosted image's disk only on a hosted runner, because on the repository's own runner those paths
-are the host's. Which variables are set is the owner's decision; case 5057 holds the jobs to
-these expressions. A job is routed when it is queued, so a run queued before a variable changed
-keeps the runner it was given until it is rerun.
+| event | runner |
+|---|---|
+| push, schedule, a pull request from a branch of this repository | `MJ_RUNNER`, else `ubuntu-latest` |
+| a dispatch | its `runner` input, else `MJ_RUNNER`, else `ubuntu-latest` |
+| a pull request from a fork | `ubuntu-latest`, whatever `MJ_RUNNER` says: the repository is public and the pool is machines of the fleet |
+| the plan job itself | `MJ_PLAN_RUNNER`, else `ubuntu-latest`; a fork's pull request is hosted. It cannot read its own output; unset the variable and a verdict is planned while the pool is offline |
+| macOS and the install matrix | as written |
+
+</div>
+
+
+The plan's fork rule is routing, not the security control. A fork's `pull_request` run
+executes the workflow file of the pull request, so its author could name
+`[self-hosted, lundra]` directly. What keeps a stranger's code off the fleet is the
+repository's fork setting, `approval_policy: all_external_contributors` (read it with
+`gh api repos/{owner}/{repo}/actions/permissions/fork-pr-contributor-approval`): no outside
+contributor's run starts until the owner approves it, and a fork run that changes
+`.github/workflows/` is never approved. A user-owned repository has no runner groups; if
+that changes, restrict the pool's group to this repository's push and same-repository
+events.
+
+An offline pool queues jobs rather than failing them, so the remedy is
+`gh variable delete MJ_RUNNER`: the next run is hosted, with no other change. A pool is
+proved on a branch first with `gh workflow run validate.yml --ref <branch> -f runner=lundra`.
+`pages.yml` and `release.yml` hold deploy and release credentials and stay hosted.
+A first-wave job may run on the pool, so a step written for a throwaway hosted image is
+guarded: coverage deletes the image's preinstalled toolchains and prunes its docker images
+only when `runner.environment` is `github-hosted`, because on the pool they are the host's
+(I5250, case 5057). A
+GitHub-hosted image carries Node and the pool need not, so every first-wave job sets Node up
+on a self-hosted runner: `setup-site`, or `actions/setup-node` guarded by
+`runner.environment == 'self-hosted'` (structure, then of the first wave, failed on lundra
+without it, run 40416931397). Case 4242 holds every job to the planned runner and to that
+Node, and drives the plan's runner step with a fork's event. The first wave checks out one
+commit, or a blobless history where a gate needs one (I3241): the first trial's full clones
+(`fetch-depth: 0` of a 2.8 GB repository, three runners at once) timed out in
+`actions/checkout`.
+
+A machine of the fleet is shared, and a run must not fill its disk. The workflow declares the
+floor once, at its top: `MJ_FLEET_FLOOR_GIB` (35, the cooperation rule's "none starts below 35
+GiB free") and `MJ_FLEET_TEST_FLOOR_GIB` (45, for a test or coverage build). The first step of
+every first-wave job is "the fleet's disk floor", guarded by `runner.environment ==
+'self-hosted'`: under its floor the job exits 75 and names the runner, its free space and the
+floor. Coverage builds there in a directory of its own, `$RUNNER_TEMP/coverage-build-<run id>`,
+never the persistent `build-shared` (a self-hosted job has no cache, so nothing bounds it, and
+its reaper pulls files from under a running build), and an `always()` step removes it and the
+`llvm-cov-target` before the last step. Without them, the first trial of the pool (run
+41976073596) wrote 72 GB of instrumented build into `build-shared` and took lundra from 76 GiB
+free to none. Case 3345 holds both.
 
 ## Caches and artifacts
 
@@ -431,7 +493,7 @@ filesystem.
 </div>
 
 
-Nothing else is cached: Zola is one download, shellcheck one package, Chrome is on the
+Nothing else is cached: Zola is one download, shellcheck one download, Chrome is on the
 runner image. What a cache holds is never a source of truth: every gate reads the checkout.
 
 <div class="overflow-x-auto" tabindex="0">
@@ -529,7 +591,13 @@ of them by hand. The release path is three kinds of run, read from what GitHub l
 than from the release workflow: a run of `release.yml`, the validate run on a
 `release/record-<tag>` branch (the early reading the release dispatches, and the record pull
 request's own run once a person starts it), and a `pages.yml` run of master that the
-release's token dispatched. While any of them is queued or running:
+release's token dispatched under the name `pages (the release deploy)`. The release asks for that
+run with `-f cause=release`, and `pages.yml`'s `run-name` turns the cause into the name, because
+the list GitHub answers carries a run's name and never its inputs (I5167). The same token
+dispatches `pages.yml` for validate's evidence refresh on master, and until that name existed
+the refresh was read as the release deploy: on 2026-12-12 every pull request's validate that
+planned while it waited for a runner cancelled itself (#3616, #3625, #3627, #3442, #3628). The
+name is the model's `pages_release_title`. While any of them is queued or running:
 
 - a pull request's validate yields at the first step of its plan job, before any job of its
   own asks for a runner: it labels its pull request `ci:yielded`, comments which run it yielded
@@ -735,6 +803,25 @@ this repository waits hours for and a gate queued behind one reports nothing at 
 change that is likely to be platform-dependent — the shell tool, the distribution, the
 crate's process and file handling — should carry the `ci:full` label rather than wait for
 the night, and that is a judgement a reviewer makes, not one the model can.
+
+### Where the Linux jobs run
+
+Two repository variables, each a runner label, move work off the account's hosted queue;
+unset, every job is hosted, and a fork's pull request always is.
+
+- `MJ_SHARD_RUNNER`: the five shard matrices (`suite-shard`, `rust`, `site-probe-shard`,
+  `interaction-probe-shard`, `ui-shard`; case 5057). A runner named here must carry what the
+  hosted image gives them: passwordless `sudo apt-get` and `google-chrome`. Pointing every
+  shard at lundra (8 cores, 15 GB) once drove it to load 67 and dropped both its runners.
+- `MJ_AGGREGATE_RUNNER`: the fan-ins, which build nothing and join what the shards wrote
+  (`suite`, `site-probe`, `interactions`, `ui`), record the run (`evidence`) and give the
+  verdict (`ci`); case 5206 derives them as every non-matrix job that needs a shard matrix.
+  Each is 0.3-1.3 minutes of work. Hosted, over the 112 validate runs of 2026-12-10..12 they
+  waited a median 9-51 minutes for a runner after every shard had passed, and a green run's
+  verdict arrived a median 18 and at most 246 minutes after its last real job (I5163). On the
+  repository's own runner the tail is minutes. The `ui` fan-in sets Node up there, since a
+  runner's service need not carry it; the others need bash, jq, gh and python3. The remedy for
+  an offline pool is to unset the variable.
 
 ## Telemetry and budgets
 

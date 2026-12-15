@@ -137,6 +137,20 @@ grep -q 'test/cases/\*\.sh > "\$lint_dir/files"' "$LINT" \
   || { echo "    shell-lint does not list test/cases for shellcheck"; exit 1; }
 grep -q 'xargs -0 shellcheck' "$LINT" \
   || { echo "    shell-lint does not shellcheck the files it listed"; exit 1; }
+# A local run and CI judge with the same shellcheck (I2639): shell-lint declares the version
+# once, CI installs that version and no runner package, and every install reads the declaration.
+grep -qE '^SHELLCHECK_PIN=[0-9]+\.[0-9]+\.[0-9]+$' "$LINT" \
+  || { echo "    shell-lint declares no SHELLCHECK_PIN: a local run and CI may lint with different versions"; exit 1; }
+grep -q '"\$found_version" != "\$SHELLCHECK_PIN"' "$LINT" \
+  || { echo "    shell-lint does not compare the installed shellcheck with the one it declares"; exit 1; }
+if grep -rqE 'apt-get install[^#]*shellcheck|brew install[^#]*shellcheck' "$ROOT/.github/workflows"; then
+  echo "    a workflow installs an unpinned shellcheck:"
+  grep -rnE 'apt-get install[^#]*shellcheck|brew install[^#]*shellcheck' "$ROOT/.github/workflows" | sed 's/^/    | /'
+  exit 1
+fi
+pinned="$(grep -c "sed -n 's/^SHELLCHECK_PIN=//p' scripts/ci/shell-lint" "$W" || true)"
+[ "$pinned" -ge 1 ] \
+  || { echo "    validate.yml installs no shellcheck from shell-lint's declaration"; exit 1; }
 
 # 8. the enforcement the policy declares is the enforcement the hooks run. doctor proves this
 #    for the repository; here we prove doctor itself is invoked by both hooks and by CI.
@@ -226,11 +240,12 @@ ci_blk="$(awk '$0 == "  ci:" {f=1; next} /^  [a-z][a-z-]*:$/ {f=0} f' "$W")"
 printf '%s\n' "$ci_blk" | grep -q 'pattern: ci-receipts-\*' || { echo "    the ci job does not download the receipts"; exit 1; }
 printf '%s\n' "$ci_blk" | grep -q 'scripts/ci/verdict .*--receipts receipts' || { echo "    the ci verdict is not asked for the receipts"; exit 1; }
 # the verdict builds nothing, so it runs where the owner points it and never waits for a hosted
-# slot behind other trains' builds; unset it is hosted, and a fork's pull request always is
+# slot behind other trains' builds; unset it falls back to the runner the plan chose (I4242),
+# which is hosted when the plan chose nothing, and a fork's pull request always is hosted
 ci_runs_on="$(printf '%s\n' "$ci_blk" | sed -n 's/^    runs-on: //p')"
 case "$ci_runs_on" in
-  *"vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest'"*) ;;
-  *) echo "    the ci job runs on '$ci_runs_on', not on vars.MJ_AGGREGATE_RUNNER with a hosted default"; exit 1 ;;
+  *"vars.MJ_AGGREGATE_RUNNER || fromJSON(needs.plan.outputs.runner || '\"ubuntu-latest\"')"*) ;;
+  *) echo "    the ci job runs on '$ci_runs_on', not on vars.MJ_AGGREGATE_RUNNER falling back to the planned runner, hosted by default"; exit 1 ;;
 esac
 case "$ci_runs_on" in
   *"github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest'"*) ;;

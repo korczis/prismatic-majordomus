@@ -121,6 +121,9 @@ done
 F="$T/hooks"
 mkdir -p "$F/bin" "$F/lib" "$F/scripts/ci" "$F/apps/majordomus-cli/src" "$F/.githooks"
 cp "$ROOT/bin/majordomus-cli" "$F/bin/"; cp "$ROOT/lib/rust_bin.sh" "$F/lib/"
+# the pre-commit refuses a share of another worktree first, by lib/common.sh's one definition
+# (I4965), so the fixture carries that library and the one it sources, as the tree does
+cp "$ROOT/lib/common.sh" "$ROOT/lib/sha256.sh" "$F/lib/"
 cp "$ROOT"/.githooks/pre-commit "$ROOT"/.githooks/commit-msg "$ROOT"/.githooks/pre-push "$F/.githooks/"
 printf '[package]\nname = "fixture"\n' > "$F/apps/majordomus-cli/Cargo.toml"
 : > "$F/apps/majordomus-cli/src/main.rs"

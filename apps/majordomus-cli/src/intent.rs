@@ -63,7 +63,7 @@ use crate::index::Index;
 use crate::intent_plan::{coverage, IntentCoverage, IntentOutline};
 use crate::intent_review::{
     observed_satisfied, review, CritiqueFinding, CritiqueRecord, GapCondition, GapRecord,
-    ResolutionState,
+    InvalidRecord, ResolutionState, CRITIQUE_INVALID,
 };
 use crate::plan::{overlap, Plan};
 
@@ -1357,11 +1357,12 @@ impl Intents {
         let records = IntentRecord::all(index);
         let gaps = GapRecord::all(index);
         let critiques = CritiqueRecord::all(index);
+        let invalid = InvalidRecord::all(index);
         let outlines = outlines(&records, &gaps);
         let mut out = Intents::derive(records, plan, ev);
         out.findings.extend(coverage(&outlines, plan).findings);
         out.findings
-            .extend(review(&outlines, plan, &gaps, &critiques));
+            .extend(review(&outlines, plan, &gaps, &critiques, &invalid));
         out
     }
 
@@ -2163,15 +2164,35 @@ impl Intents {
                     criteria,
                 });
                 match critiques.iter().find(|c| c.intent == iid) {
-                    None => mine.push(IntentPreflightRefusal::new(
-                        Some(&i.id),
-                        IntentPreflightCause::IntentNotCritiqued,
-                        format!(
-                            "{} serves intent {iid}, whose plan was never critiqued; record \
-                             .ai/repo/project/critiques/{iid}.yaml before its work starts",
-                            i.id
-                        ),
-                    )),
+                    None => {
+                        // a critique file the index refused is named, never called missing
+                        let invalid: Vec<&str> = self
+                            .findings
+                            .iter()
+                            .filter(|f| f.code == CRITIQUE_INVALID && f.subject == iid)
+                            .map(|f| f.message.as_str())
+                            .collect();
+                        let why = if invalid.is_empty() {
+                            format!(
+                                "{} serves intent {iid}, whose plan was never critiqued; record \
+                                 .ai/repo/project/critiques/{iid}.yaml before its work starts",
+                                i.id
+                            )
+                        } else {
+                            format!(
+                                "{} serves intent {iid}, whose only critique is invalid \
+                                 ({CRITIQUE_INVALID}: {}); make it conform to \
+                                 majordomus.critique/v1 before its work starts",
+                                i.id,
+                                invalid.join("; ")
+                            )
+                        };
+                        mine.push(IntentPreflightRefusal::new(
+                            Some(&i.id),
+                            IntentPreflightCause::IntentNotCritiqued,
+                            why,
+                        ))
+                    }
                     Some(c) => {
                         let open: Vec<&str> = open_blocking(c).map(|f| f.id.as_str()).collect();
                         if !open.is_empty() {

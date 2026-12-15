@@ -1,0 +1,39 @@
+id: I2302
+milestone: test-evidence
+title: "The release record is staged without naming a path the repository ignores"
+slug: the-release-record-is-staged-without-an-ignored-path
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "Make the publish job of .github/workflows/release.yml stage the release record with a command git accepts in a repository that ignores dist/, so that a published release always gets its record."
+why: "When #855 ignored /dist/, the publish job's `git add -A -- . ':(exclude)dist'` named an ignored path; git refused it with exit 1 under bash -e before scripts/derive-check ran, and v0.20.0 was published on 2026-10-10 with no record. I2303's non_scope names this fix as I2302, but no record of I2302 was ever written: I4850 found the id only by that reference."
+current_state: "Delivered on master by ca488f87a99 (2026-10-10, fix(release): the record is staged without naming an ignored path): the publish step runs `git add -A -- .`, and test/cases/87_release_pipeline.sh runs that line exactly as the workflow states it beside a downloaded dist/. The record is written 2026-12-11 by I4850 so that the id I2303 cites resolves."
+desired_state: "The publish job stages the record without naming an ignored path, and case 87 fails when the staging line would be refused by git or would stage dist/."
+scope:
+  - ".github/workflows/release.yml"
+  - "test/cases/87_release_pipeline.sh"
+  - ".ai/repo/project/issues/I2302.yaml"
+non_scope:
+  - "Publishing release metadata ahead of the record: I2303."
+depends_on: []
+acceptance_criteria:
+  - "The publish step's staging command exits 0 in a repository carrying this one's .gitignore beside a downloaded dist/, stages the record and stages nothing under dist/"
+  - "test/cases/87_release_pipeline.sh runs the staging line as the workflow states it"
+validation:
+  - "MJ_TEST_JOBS=2 bash test/run.sh 87_release_pipeline"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "release_record_staged_without_an_ignored_path"
+created_at: 2026-12-11
+updated_at: 2026-12-11T20:09:36Z
+started_at: 2026-12-11T20:08:45Z
+started_event: sha256:cc67d6e49c43ad64e0854d903021ceb2e043b802b74d40520c019993f156dd36
+completed_at: 2026-12-11T20:09:36Z
+completed_event: sha256:4339f7483a65ec00ac521534f6ab4f1276008b960733965135071d26bc6e3875
+evidence:
+  - covers: "release_record_staged_without_an_ignored_path"
+    type: test
+    command: "MJ_TEST_JOBS=2 bash test/run.sh 87_release_pipeline"
+    result: "ca488f87a99 (on origin/master) stages the record with git add -A -- . ; test/cases/87_release_pipeline.sh runs that line as release.yml states it beside a downloaded dist/ and requires exit 0, the record staged and nothing under dist/ staged"
+    commit: ca488f87a9999381b2481f8622e3469a9253abf4
+    recorded_at: 2026-12-11T20:09:19Z

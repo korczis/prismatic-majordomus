@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -1659,6 +1659,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:executable-record-attribution",
+      "path": "/evidence/claims/executable-record-attribution/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:executable-reference-derived",
       "path": "/evidence/claims/executable-reference-derived/"
     },
@@ -2056,6 +2061,11 @@
       "kind": "claim",
       "subject": "claim:overlap-report",
       "path": "/evidence/claims/overlap-report/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:owner-answer-record",
+      "path": "/evidence/claims/owner-answer-record/"
     },
     {
       "kind": "claim",
@@ -9026,6 +9036,29 @@
       "mechanisms": [],
       "findings": []
     },
+    "claim:executable-record-attribution": {
+      "kind": "claim",
+      "id": "executable-record-attribution",
+      "status": "guaranteed",
+      "page": "/evidence/claims/executable-record-attribution/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:3049_a_second_workers_record_lands_on_the_first_workers_task",
+          "path": "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/CLI.md",
+            "apps/majordomus-cli/src/session/attribution.rs",
+            "test/cases/3049_a_second_workers_record_lands_on_the_first_workers_task.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "claim:executable-reference-derived": {
       "kind": "claim",
       "id": "executable-reference-derived",
@@ -10850,6 +10883,29 @@
             "docs/DESIGN.md",
             "lib/check.sh",
             "test/cases/04_start_check.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:owner-answer-record": {
+      "kind": "claim",
+      "id": "owner-answer-record",
+      "status": "guaranteed",
+      "page": "/evidence/claims/owner-answer-record/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/SCHEMAS.md",
+            "lib/question.sh",
+            "test/cases/4669_an_owner_answer_carries_its_provenance.sh"
           ]
         }
       ],
@@ -13699,6 +13755,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:5207_check_claims_the_scope_through_any_executable",
+          "path": "test/cases/5207_check_claims_the_scope_through_any_executable.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:578_an_unknown_gate_refuses_completed",
           "path": "test/cases/578_an_unknown_gate_refuses_completed.sh",
           "category": "e2e"
@@ -15032,6 +15094,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:707_knowledge_check_refuses_malformed_records",
           "path": "test/cases/707_knowledge_check_refuses_malformed_records.sh",
           "category": "e2e"
@@ -15226,6 +15294,12 @@
           "via": "negative",
           "test": "suite:4400_a_profile_axis_names_the_limit_it_derives",
           "path": "test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
           "category": "e2e"
         },
         {
@@ -18628,6 +18702,12 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:21_decision_question",
           "path": "test/cases/21_decision_question.sh",
@@ -18643,6 +18723,12 @@
           "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
           "category": "e2e"
         }
       ],
@@ -19833,6 +19919,12 @@
           "via": "behaviour",
           "test": "suite:4652_start_refusal_names_the_active_task_owner",
           "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:5207_check_claims_the_scope_through_any_executable",
+          "path": "test/cases/5207_check_claims_the_scope_through_any_executable.sh",
           "category": "e2e"
         },
         {
@@ -25024,6 +25116,27 @@
       "programs": [],
       "members": [],
       "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "rule:majordomus.owner-answers-are-recorded": {
+      "kind": "rule",
+      "id": "majordomus.owner-answers-are-recorded",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:4669_an_owner_answer_carries_its_provenance",
+          "path": "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4669_an_owner_answer_carries_its_provenance.sh",
+            ".ai/repo/rules/vendor/majordomus/rules/owner-answers-are-recorded.v1.md"
+          ]
+        }
+      ],
       "mechanisms": [],
       "findings": []
     },
@@ -31140,6 +31253,7 @@
     "crate:environment",
     "crate:external_extension",
     "crate:generate_check",
+    "crate:generate_foreign_share",
     "crate:generated_documents",
     "crate:guard_hook",
     "crate:health_server",
@@ -31338,6 +31452,7 @@
     "suite:331_knowledge_nodes_is_gated",
     "suite:3342_a_dry_run_initialises_nothing",
     "suite:3343_an_unobserved_mesh_is_never_zero",
+    "suite:3345_a_fleet_job_checks_the_floor_first",
     "suite:3362_every_snapshot_read_can_ask_the_forge",
     "suite:3363_what_mutates_is_said_as_it_is",
     "suite:3364_a_page_names_the_layout_in_force",
@@ -31425,6 +31540,7 @@
     "suite:4223_a_failed_cases_reason_reaches_the_artifact",
     "suite:4224_a_licensed_source_never_reaches_a_public_tree",
     "suite:4232_a_core_build_keeps_its_own_rlib",
+    "suite:4242_the_runner_is_planned",
     "suite:4318_the_homepage_rule_figure_agrees_with_its_link",
     "suite:4324_a_worktree_whose_work_is_in_trunk_is_finished",
     "suite:4334_the_ui_kit_is_checked_by_one_capability",
@@ -31451,6 +31567,7 @@
     "suite:47_mutation",
     "suite:48_roadmap_graph",
     "suite:491_the_mesh_is_on_here",
+    "suite:4941_a_foreign_share_is_refused_at_commit",
     "suite:4942_a_heading_is_named_by_its_text",
     "suite:5010_the_queue_janitor_cancels_what_decides_nothing",
     "suite:5011_a_slow_runner_is_not_a_failing_case",
@@ -31461,6 +31578,7 @@
     "suite:5059_a_checkouts_own_build_names_its_commit",
     "suite:5060_a_visitor_checks_another_machine",
     "suite:5067_every_forge_reference_is_pinned_and_proven",
+    "suite:5206_the_fan_ins_run_where_the_verdict_runs",
     "suite:529_the_preflight_reads_the_one_verdict",
     "suite:531_an_entity_names_its_public_page",
     "suite:532_the_mcp_reference_links_its_capabilities",

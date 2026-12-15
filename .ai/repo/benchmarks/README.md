@@ -31,3 +31,8 @@ that are to settle what Majordomus is worth, each with the planned claim of
 it, before any of their records exists. It is validated by `economics::proof`, fail-closed
 (`docs/ECONOMICS.md`, "The proof plan"). A test gains its protocol only when its own
 experiment registers one, and until then no record counts toward it.
+
+The proof tests' trial records live under `trials/<test-id>/`, one `proof-trial/v1` file per
+trial, read by `economics::proof::trials`: it refuses a record that carries a number its
+protocol does not declare or an estimated one, and, when the record's publication basis is
+`none`, anything that identifies the repository (`docs/ECONOMICS.md`, "Trial records").

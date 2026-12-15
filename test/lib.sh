@@ -456,6 +456,17 @@ fixture_repo() {
     mkdir -p "$dst/$(dirname "$p")"
     cp "$ROOT/$p" "$dst/$p"
   done
+  # and every path a responsibility names, read from docs/RESPONSIBILITIES.yaml for the same
+  # reason: in an initialised layer the generator refuses a responsibility whose file or
+  # directory the tree lacks, and .ai/repo/answers (I4669) is under no tree copied above. A path
+  # under the local half is named, never required, so it is not carried.
+  for p in $(awk '/^    (files|implementation): /{ sub(/^    (files|implementation): /, ""); gsub(/[][,]/, " "); print }' \
+               "$ROOT/docs/RESPONSIBILITIES.yaml" | tr ' ' '\n' | grep -v '^$' | LC_ALL=C sort -u); do
+    case "$p" in .ai/local/*) continue ;; esac
+    [ -e "$ROOT/$p" ] && [ ! -e "$dst/$p" ] || continue
+    mkdir -p "$dst/$(dirname "$p")"
+    cp -R "$ROOT/$p" "$dst/$p"
+  done
   # and the Rust file each builtin capability was composed in: the registry manifest names
   # them and the generator refuses a manifest that names a file the tree does not have
   if [ -f "$ROOT/docs/generated/registry.json" ] && command -v jq >/dev/null 2>&1; then

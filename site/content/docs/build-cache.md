@@ -38,6 +38,11 @@ exported.
 `MAJORDOMUS_BUILD_CACHE=off` skips all of it. A `RUSTC_WRAPPER` you set yourself, even an empty
 one, is left alone.
 
+Before each cargo run the same function also bounds the machine: a workstation build
+refuses to start beside five other builds or below 35 GiB free, and says which limit it met and
+how much space it saw. CI and an offloaded derive keep a 5 GiB floor (clause 7 of
+`project.the-cooperation-model-is-the-owners-word`, I3825); `MAJORDOMUS_MIN_FREE_MB` overrides it.
+
 ## Where the store is, and where a build goes when the disk is short
 
 The store a node uses is whichever offer `majordomus mesh build-cache env` selects; it names the

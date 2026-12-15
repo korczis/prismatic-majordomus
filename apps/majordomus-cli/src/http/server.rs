@@ -283,10 +283,13 @@ fn worker(server: &Server, router: &Router, watch: &Arc<Watch>, stopping: &Atomi
 fn hand_off(router: &Router, watch: &Arc<Watch>, request: tiny_http::Request) {
     if HANDLERS.fetch_add(1, Ordering::SeqCst) >= MAX_HANDLERS {
         HANDLERS.fetch_sub(1, Ordering::SeqCst);
+        // the lease probe's routes: the liveness route it asks (I2700), and the index an
+        // older executable's probe asks
         let probe = matches!(
             request.method(),
             tiny_http::Method::Get | tiny_http::Method::Head
-        ) && request.url() == "/";
+        ) && (request.url() == "/"
+            || request.url() == crate::capability::builtin::health::LIVE_PATH);
         if probe {
             answer(router, watch, request);
         } else {

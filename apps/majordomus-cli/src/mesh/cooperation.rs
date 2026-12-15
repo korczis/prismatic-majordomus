@@ -88,7 +88,7 @@
 //! assert_eq!(a.state().digest, b.state().digest, "one state, two runtimes");
 //! ```
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -312,6 +312,9 @@ pub enum LinkState {
 struct Outbound {
     link: String,
     endpoint: String,
+    /// The instance of the peer that welcomed this link: a runtime that runs as two
+    /// processes answers one dialed endpoint from one of them (I3606).
+    instance: String,
     counter: u64,
     remote_marks: Marks,
     /// What this runtime did with the events of the last round's answer: what
@@ -326,6 +329,11 @@ struct Inbound {
     counter: u64,
     /// The timestamp of the hello that made this link: an older hello cannot replace it.
     hello_ts: u64,
+    /// Where the instance that said the hello answers, from its card.
+    endpoints: Vec<String>,
+    /// The last exchange on this link: what tells an instance that still beats from one
+    /// that stopped while another instance of its runtime goes on (I3606).
+    last_exchange: Instant,
 }
 
 struct PeerLink {
@@ -333,7 +341,11 @@ struct PeerLink {
     trust: TrustState,
     proto: u32,
     outbound: Option<Outbound>,
-    inbound: Option<Inbound>,
+    /// One inbound link per live instance of the peer's runtime, keyed by instance. One
+    /// runtime is one checkout's server, so there is one entry — unless two processes serve
+    /// that checkout at once, and then each keeps its own link instead of evicting the
+    /// other's at every heartbeat (I3606).
+    inbound: BTreeMap<String, Inbound>,
     last_exchange: Option<Instant>,
     linked_at: String,
     rtt: Option<Duration>,
@@ -343,6 +355,47 @@ struct PeerLink {
     reconnects: u64,
     restarts: u64,
     expired: bool,
+}
+
+impl PeerLink {
+    /// The instances of this peer's runtime that exchanged with this runtime within
+    /// `expiry`, apart from `except`: every inbound link's instance, and the instance the
+    /// outbound link reaches. Empty for an expired peer, because expiring a peer drops
+    /// every link it had.
+    fn live_instances(&self, expiry: Duration, except: &str) -> BTreeSet<String> {
+        let mut live: BTreeSet<String> = self
+            .inbound
+            .iter()
+            .filter(|(_, inbound)| inbound.last_exchange.elapsed() <= expiry)
+            .map(|(instance, _)| instance.clone())
+            .collect();
+        if let Some(out) = &self.outbound {
+            if self.last_exchange.is_some_and(|t| t.elapsed() <= expiry) {
+                live.insert(out.instance.clone());
+            }
+        }
+        live.remove(except);
+        live
+    }
+
+    /// Has this runtime seen `instance` of the peer: its current card's, an inbound link's
+    /// or the outbound link's?
+    fn knows_instance(&self, instance: &str) -> bool {
+        self.card.instance == instance
+            || self.inbound.contains_key(instance)
+            || self
+                .outbound
+                .as_ref()
+                .is_some_and(|o| o.instance == instance)
+    }
+
+    /// Drop every inbound link, handing back their ids for the index.
+    fn drop_inbound(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.inbound)
+            .into_values()
+            .map(|inbound| inbound.link)
+            .collect()
+    }
 }
 
 struct Refused {
@@ -355,7 +408,8 @@ struct Refused {
 #[derive(Default)]
 struct Table {
     peers: BTreeMap<String, PeerLink>,
-    inbound_links: BTreeMap<String, String>,
+    /// Every inbound link this runtime issued: link id → (runtime key, instance).
+    inbound_links: BTreeMap<String, (String, String)>,
     nonces: BTreeMap<(String, String), u64>,
     refused: BTreeMap<String, Refused>,
     workers: BTreeMap<String, Arc<AtomicBool>>,
@@ -471,6 +525,48 @@ pub struct PeerView {
     pub restarts: u64,
     /// When the current link was established, RFC 3339.
     pub linked_at: String,
+    /// Every instance of the peer's runtime this runtime holds a link with, in order. One
+    /// runtime is one checkout's server, so this names one instance; two name two processes
+    /// serving that checkout at once, each with the endpoints it answers on (I3606).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub instances: Vec<InstanceView>,
+}
+
+/// One live instance of a peer's runtime: the process, and how this runtime is linked to it.
+///
+/// ```
+/// use majordomus_cli::mesh::cooperation::InstanceView;
+/// let one = InstanceView { instance: "i1".into(), endpoints: vec!["h:1".into()], inbound: true, outbound: false };
+/// assert_eq!(serde_json::to_value(&one).unwrap()["endpoints"][0], "h:1");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct InstanceView {
+    /// The instance: one run of the runtime's server.
+    pub instance: String,
+    /// Where that process answers, from its card.
+    pub endpoints: Vec<String>,
+    /// Whether it dials this runtime.
+    pub inbound: bool,
+    /// Whether this runtime's outbound link reaches it.
+    pub outbound: bool,
+}
+
+/// A runtime that more than one live process speaks for: the runtime, and each instance with
+/// its endpoints. One checkout should run one server (runtime-lifecycle), so `mesh doctor`
+/// fails while any is listed (I3606).
+///
+/// ```
+/// use majordomus_cli::mesh::cooperation::{DoubledRuntime, InstanceView};
+/// let d = DoubledRuntime { runtime: "n-r".into(), instances: vec![] };
+/// assert!(d.instances.is_empty());
+/// # let _ = InstanceView { instance: String::new(), endpoints: vec![], inbound: false, outbound: false };
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct DoubledRuntime {
+    /// `<node>-<runtime>`.
+    pub runtime: String,
+    /// Its live instances, in order.
+    pub instances: Vec<InstanceView>,
 }
 
 /// A candidate that was refused, with the rule that refused it. A refusal is kept and
@@ -2220,7 +2316,7 @@ impl Cooperation {
         table.inbound_links.clear();
         for peer in table.peers.values_mut() {
             peer.outbound = None;
-            peer.inbound = None;
+            peer.inbound.clear();
         }
     }
 
@@ -2391,9 +2487,7 @@ impl Cooperation {
             if verdict.is_trusted() {
                 continue;
             }
-            if let Some(inbound) = peer.inbound.take() {
-                links.push(inbound.link);
-            }
+            links.extend(peer.drop_inbound());
             peer.outbound = None;
             peer.expired = true;
             peer.trust = verdict;
@@ -2600,8 +2694,7 @@ impl Cooperation {
             let established = table
                 .peers
                 .get(&runtime_key)
-                .and_then(|peer| peer.inbound.as_ref())
-                .map(|inbound| inbound.hello_ts);
+                .and_then(|peer| peer.inbound.values().map(|inbound| inbound.hello_ts).max());
             if established.is_some_and(|ts| hello.ts < ts) {
                 drop(table);
                 return self.refuse_in(
@@ -2644,6 +2737,7 @@ impl Cooperation {
             }
             let restarts = &self.counters.restarts;
             let reconnects = &self.counters.reconnects;
+            let expiry = self.expiry();
             let peer = table
                 .peers
                 .entry(runtime_key.clone())
@@ -2652,7 +2746,7 @@ impl Cooperation {
                     trust: verdict.clone(),
                     proto,
                     outbound: None,
-                    inbound: None,
+                    inbound: BTreeMap::new(),
                     last_exchange: None,
                     linked_at: rfc3339_now(),
                     rtt: None,
@@ -2663,34 +2757,50 @@ impl Cooperation {
                     restarts: 0,
                     expired: false,
                 });
-            if peer.card.instance != hello.card.instance {
-                // A new run of the same runtime: its old links are dead on both sides.
-                peer.restarts += 1;
-                restarts.fetch_add(1, Ordering::Relaxed);
-                peer.outbound = None;
-                peer.linked_at = rfc3339_now();
-            } else if peer.expired || (peer.handshakes > 0 && peer.inbound.is_some()) {
+            let instance = hello.card.instance.clone();
+            let mut dropped = Vec::new();
+            if !peer.knows_instance(&instance) {
+                if peer.live_instances(expiry, &instance).is_empty() {
+                    // A new run of the same runtime: its old links are dead on both sides.
+                    peer.restarts += 1;
+                    restarts.fetch_add(1, Ordering::Relaxed);
+                    peer.outbound = None;
+                    dropped = peer.drop_inbound();
+                    peer.linked_at = rfc3339_now();
+                }
+                // Otherwise another instance of this runtime still exchanges with this one:
+                // two processes serve one checkout, and each keeps its own link — neither a
+                // restart nor a reconnect (I3606). The one that stops is counted then.
+            } else if peer.expired || (peer.handshakes > 0 && peer.inbound.contains_key(&instance))
+            {
                 peer.reconnects += 1;
                 reconnects.fetch_add(1, Ordering::Relaxed);
             }
-            if let Some(old) = peer.inbound.take() {
-                table.inbound_links.remove(&old.link);
+            if let Some(old) = peer.inbound.remove(&instance) {
+                dropped.push(old.link);
             }
-            let peer = table.peers.get_mut(&runtime_key).expect("inserted above");
             peer.card = hello.card.clone();
             peer.trust = verdict;
             peer.proto = proto;
-            peer.inbound = Some(Inbound {
-                link: link.clone(),
-                counter: 0,
-                hello_ts: hello.ts,
-            });
+            peer.inbound.insert(
+                instance.clone(),
+                Inbound {
+                    link: link.clone(),
+                    counter: 0,
+                    hello_ts: hello.ts,
+                    endpoints: hello.card.endpoints.clone(),
+                    last_exchange: Instant::now(),
+                },
+            );
             peer.last_exchange = Some(Instant::now());
             peer.handshakes += 1;
             peer.expired = false;
+            for old in dropped {
+                table.inbound_links.remove(&old);
+            }
             table
                 .inbound_links
-                .insert(link.clone(), runtime_key.clone());
+                .insert(link.clone(), (runtime_key.clone(), instance));
             table.refused.remove(&format!("inbound:{runtime_key}"));
         }
         self.counters.handshakes_in.fetch_add(1, Ordering::Relaxed);
@@ -2789,7 +2899,7 @@ impl Cooperation {
         };
         let runtime_key = {
             let mut table = self.table.lock().expect("cooperation table");
-            let Some(key) = table.inbound_links.get(&request.link).cloned() else {
+            let Some((key, instance)) = table.inbound_links.get(&request.link).cloned() else {
                 drop(table);
                 Self::count_refusal(&self.counters.refused_in, RefusalCode::UnknownLink);
                 return LinkReply::refused(
@@ -2801,7 +2911,7 @@ impl Cooperation {
                 .peers
                 .get_mut(&key)
                 .expect("an indexed link has a peer");
-            if peer.card.instance != request.instance {
+            if instance != request.instance || !peer.inbound.contains_key(&instance) {
                 drop(table);
                 Self::count_refusal(&self.counters.refused_in, RefusalCode::UnknownLink);
                 return LinkReply::refused(
@@ -2817,7 +2927,10 @@ impl Cooperation {
                     Some(key),
                 );
             }
-            let inbound = peer.inbound.as_mut().expect("an indexed link is inbound");
+            let inbound = peer
+                .inbound
+                .get_mut(&instance)
+                .expect("an indexed link is inbound");
             if request.counter <= inbound.counter {
                 drop(table);
                 return self.refuse_in(
@@ -2827,6 +2940,7 @@ impl Cooperation {
                 );
             }
             inbound.counter = request.counter;
+            inbound.last_exchange = Instant::now();
             peer.last_exchange = Some(Instant::now());
             peer.expired = false;
             key
@@ -3104,12 +3218,13 @@ impl Cooperation {
                     Some(key),
                 ));
             }
+            let expiry = self.expiry();
             let peer = table.peers.entry(key.clone()).or_insert_with(|| PeerLink {
                 card: welcome.card.clone(),
                 trust: verdict.clone(),
                 proto: welcome.proto,
                 outbound: None,
-                inbound: None,
+                inbound: BTreeMap::new(),
                 last_exchange: None,
                 linked_at: rfc3339_now(),
                 rtt: None,
@@ -3120,10 +3235,15 @@ impl Cooperation {
                 restarts: 0,
                 expired: false,
             });
-            if peer.card.instance != welcome.card.instance {
-                peer.restarts += 1;
-                self.counters.restarts.fetch_add(1, Ordering::Relaxed);
-                peer.linked_at = rfc3339_now();
+            let instance = welcome.card.instance.clone();
+            if !peer.knows_instance(&instance) {
+                // a new instance while another of its runtime still exchanges with this one
+                // is a second process of one checkout, not a restart (I3606)
+                if peer.live_instances(expiry, &instance).is_empty() {
+                    peer.restarts += 1;
+                    self.counters.restarts.fetch_add(1, Ordering::Relaxed);
+                    peer.linked_at = rfc3339_now();
+                }
             } else if peer.handshakes > 0 {
                 peer.reconnects += 1;
                 self.counters.reconnects.fetch_add(1, Ordering::Relaxed);
@@ -3134,6 +3254,7 @@ impl Cooperation {
             peer.outbound = Some(Outbound {
                 link: welcome.link.clone(),
                 endpoint: endpoint.clone(),
+                instance,
                 counter: 0,
                 remote_marks: welcome.marks.clone(),
                 last_round: IngestReport::default(),
@@ -3385,7 +3506,7 @@ impl Cooperation {
         let table = self.table.lock().expect("cooperation table");
         let quiet = 3 * self.heartbeat();
         !table.peers.get(key).is_some_and(|p| {
-            p.inbound.is_some() && p.last_exchange.is_some_and(|t| t.elapsed() <= quiet)
+            !p.inbound.is_empty() && p.last_exchange.is_some_and(|t| t.elapsed() <= quiet)
         })
     }
 
@@ -3480,11 +3601,39 @@ impl Cooperation {
         let mut gone = Vec::new();
         for (key, peer) in table.peers.iter_mut() {
             let age = peer.last_exchange.map(|t| t.elapsed());
+            // an instance that stopped while another of its runtime goes on: its link is
+            // dropped, and the stop is the restart its successor's hello did not count (I3606)
+            if !peer.expired && age.is_some_and(|a| a <= expiry) {
+                // only an instance nothing else hears from, beside one that is heard: a
+                // single instance whose inbound link is quiet while the outbound one carries
+                // its rounds has not stopped
+                let stopped: Vec<String> = peer
+                    .inbound
+                    .iter()
+                    .filter(|(instance, inbound)| {
+                        inbound.last_exchange.elapsed() > expiry
+                            && !peer.live_instances(expiry, instance).is_empty()
+                            && !peer
+                                .outbound
+                                .as_ref()
+                                .is_some_and(|o| &o.instance == *instance)
+                    })
+                    .map(|(instance, _)| instance.clone())
+                    .collect();
+                let removed: Vec<(String, Inbound)> = stopped
+                    .iter()
+                    .filter_map(|instance| peer.inbound.remove_entry(instance))
+                    .collect();
+                for (instance, inbound) in removed {
+                    dropped_links.push(inbound.link);
+                    peer.restarts += 1;
+                    self.counters.restarts.fetch_add(1, Ordering::Relaxed);
+                    tracing::info!(runtime_id = %self.own_key, peer = %key, instance = %instance, "mesh link of a stopped instance dropped: another instance of the runtime goes on");
+                }
+            }
             if age.is_some_and(|a| a > expiry) && !peer.expired {
                 peer.expired = true;
-                if let Some(inbound) = peer.inbound.take() {
-                    dropped_links.push(inbound.link);
-                }
+                dropped_links.extend(peer.drop_inbound());
                 peer.outbound = None;
                 self.counters.peers_expired.fetch_add(1, Ordering::Relaxed);
                 tracing::warn!(runtime_id = %self.own_key, peer = %key, "mesh link expired: no exchange within the expiry");
@@ -3579,7 +3728,7 @@ impl Cooperation {
                 endpoints: peer.card.endpoints.clone(),
                 state: self.state_of(peer),
                 outbound: peer.outbound.is_some(),
-                inbound: peer.inbound.is_some(),
+                inbound: !peer.inbound.is_empty(),
                 endpoint: peer.outbound.as_ref().map(|o| o.endpoint.clone()),
                 last_exchange_ms: peer.last_exchange.map(|t| t.elapsed().as_millis() as u64),
                 rtt_ms: peer.rtt.map(|d| d.as_millis() as u64),
@@ -3589,8 +3738,63 @@ impl Cooperation {
                 reconnects: peer.reconnects,
                 restarts: peer.restarts,
                 linked_at: peer.linked_at.clone(),
+                instances: instances_of(peer),
             })
             .collect()
+    }
+
+    /// Every runtime whose link table holds more than one live instance — two processes
+    /// serving one checkout — with each instance's endpoints; and every runtime the journal
+    /// hears beating as more than one instance, with the endpoints the link table knows of
+    /// each. What `mesh doctor`'s `instances` check reads (I3606).
+    ///
+    /// A runtime alone in the mesh is no doubled instance:
+    ///
+    /// ```
+    /// use std::sync::Arc;
+    ///
+    /// use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};
+    /// use majordomus_cli::mesh::cooperation::{CheckoutFacts, Cooperation, CooperationSetup};
+    /// use majordomus_cli::mesh::identity::NodeIdentity;
+    /// use majordomus_cli::mesh::link::HttpTransport;
+    /// use majordomus_cli::mesh::registry::MeshRegistry;
+    /// use majordomus_cli::mesh::repository::of_root_commits;
+    ///
+    /// let cooperation = Cooperation::new(CooperationSetup {
+    ///     identity: Arc::new(NodeIdentity::ephemeral().unwrap()),
+    ///     runtime: "0000000000000001".into(),
+    ///     repository: of_root_commits(&["root".into()]),
+    ///     endpoints: vec!["127.0.0.1:9".into()],
+    ///     version: "doc".into(),
+    ///     config: CooperationConfig::default(),
+    ///     trust: TrustConfig::default(),
+    ///     journal_path: None,
+    ///     registry: Arc::new(MeshRegistry::new()),
+    ///     transport: Arc::new(HttpTransport),
+    ///     board: None,
+    ///     checkout: CheckoutFacts::default(),
+    /// })
+    /// .unwrap();
+    /// assert!(cooperation.doubled_instances().is_empty());
+    /// ```
+    pub fn doubled_instances(&self) -> Vec<DoubledRuntime> {
+        let expiry = self.expiry();
+        // Keyed by runtime, then by instance: the map orders both, so no sort is needed.
+        let mut doubled: BTreeMap<String, BTreeMap<String, InstanceView>> = BTreeMap::new();
+        let table = self.table.lock().expect("cooperation table");
+        for (key, peer) in &table.peers {
+            let live = peer.live_instances(expiry, "");
+            if live.len() > 1 {
+                let instances = instances_of(peer)
+                    .into_iter()
+                    .filter(|i| live.contains(&i.instance))
+                    .map(|i| (i.instance.clone(), i))
+                    .collect();
+                doubled.insert(key.clone(), instances);
+            }
+        }
+        drop(table);
+        merge_doubled(doubled, doubled_runtimes(&self.streams()))
     }
 
     /// Everything a person or an agent can ask about this runtime, in one reading: what it
@@ -4952,6 +5156,66 @@ fn refused_round(round: &IngestReport) -> Option<(Rejection, u64)> {
         })
 }
 
+/// The instances of a peer's runtime this runtime holds a link with, in order: each inbound
+/// link's, and the outbound link's.
+fn instances_of(peer: &PeerLink) -> Vec<InstanceView> {
+    let mut by_instance: BTreeMap<String, InstanceView> = BTreeMap::new();
+    for (instance, inbound) in &peer.inbound {
+        by_instance.insert(
+            instance.clone(),
+            InstanceView {
+                instance: instance.clone(),
+                endpoints: inbound.endpoints.clone(),
+                inbound: true,
+                outbound: false,
+            },
+        );
+    }
+    if let Some(out) = &peer.outbound {
+        let view = by_instance
+            .entry(out.instance.clone())
+            .or_insert_with(|| InstanceView {
+                instance: out.instance.clone(),
+                endpoints: if peer.card.instance == out.instance {
+                    peer.card.endpoints.clone()
+                } else {
+                    vec![out.endpoint.clone()]
+                },
+                inbound: false,
+                outbound: true,
+            });
+        view.outbound = true;
+    }
+    by_instance.into_values().collect()
+}
+
+/// The runtimes the link table holds as doubled, with each instance's endpoints, joined with
+/// the runtimes the journal hears beating as more than one instance: an instance only the
+/// journal hears is named with no endpoint, because no link of this runtime reaches it.
+fn merge_doubled(
+    mut doubled: BTreeMap<String, BTreeMap<String, InstanceView>>,
+    journal: Vec<(String, Vec<String>)>,
+) -> Vec<DoubledRuntime> {
+    for (runtime, instances) in journal {
+        let known = doubled.entry(runtime).or_default();
+        for instance in instances {
+            known.entry(instance.clone()).or_insert(InstanceView {
+                instance,
+                endpoints: vec![],
+                inbound: false,
+                outbound: false,
+            });
+        }
+    }
+    doubled
+        .into_iter()
+        .map(|(runtime, instances)| DoubledRuntime {
+            runtime,
+            instances: instances.into_values().collect(),
+        })
+        .collect()
+}
+
 /// The runtimes that beat as more than one instance at once, each with its live instances in
 /// order. A runtime is a checkout's server; a restart is a new instance and the old one falls
 /// silent, so two that beat together are two processes speaking for one checkout. On
@@ -5453,6 +5717,325 @@ mod tests {
 
     fn session(name: &str) -> SessionInfo {
         SessionInfo::named(name, "test")
+    }
+
+    /// One process of the runtime slot `r:1` of one node, listening on `endpoint`: every call
+    /// is another instance of the same runtime, as a second server of one checkout is.
+    fn slot_instance(net: &Arc<InProcess>, endpoint: &str) -> Arc<Cooperation> {
+        let identity = Arc::new(NodeIdentity::from_seed_hex(&"17".repeat(32), "test").unwrap());
+        let c = Cooperation::new(CooperationSetup {
+            identity,
+            runtime: crate::mesh::repository::runtime_id("r:1"),
+            repository: of_root_commits(&["root".into()]),
+            endpoints: vec![endpoint.into()],
+            version: "test".into(),
+            config: CooperationConfig {
+                heartbeat_seconds: 1,
+                expiry_seconds: 3,
+                ..CooperationConfig::default()
+            },
+            trust: TrustConfig {
+                policy: TrustPolicy::Tofu,
+                allow: vec![],
+            },
+            journal_path: None,
+            registry: Arc::new(MeshRegistry::new()),
+            transport: Arc::clone(net) as Arc<dyn LinkTransport>,
+            board: None,
+            checkout: CheckoutFacts::default(),
+        })
+        .unwrap();
+        net.runtimes
+            .lock()
+            .unwrap()
+            .insert(endpoint.into(), Arc::downgrade(&c));
+        c
+    }
+
+    /// The same two processes seen from the side that dials one of them: the peer dials x,
+    /// then y says hello. y is a second instance beside a live outbound link, so neither
+    /// side counts a restart, and the peer names x by the endpoint it dialed and y by its
+    /// card. When y goes quiet while the dialed x carries its rounds, y's link is dropped as
+    /// one restart. When everything goes quiet the peer expires with its links dropped, and a
+    /// third instance dialed after that is a restart, because nothing of the runtime is live
+    /// any more (I3606).
+    #[test]
+    fn a_dialed_instance_and_a_calling_one_keep_their_links_test() {
+        let net = Arc::new(InProcess::default());
+        let p = runtime(&net, "p:1", "root", TrustPolicy::Tofu);
+        let (x, y) = (slot_instance(&net, "r:1"), slot_instance(&net, "r:2"));
+        let kx = p.dial(&["r:1".into()]).unwrap();
+        p.sync_with(&kx).expect("the dialed link holds");
+        let ky = y.dial(&["p:1".into()]).unwrap();
+        y.sync_with(&ky).expect("the calling link holds");
+        p.sync_with(&kx).expect("the dialed link still holds");
+        assert_eq!(
+            p.counters.restarts.load(Ordering::Relaxed),
+            0,
+            "y beside x is no restart"
+        );
+        assert_eq!(p.counters.reconnects.load(Ordering::Relaxed), 0);
+
+        let peer = &p.peers()[0];
+        let named: Vec<(String, Vec<String>, bool, bool)> = peer
+            .instances
+            .iter()
+            .map(|i| {
+                (
+                    i.instance.clone(),
+                    i.endpoints.clone(),
+                    i.inbound,
+                    i.outbound,
+                )
+            })
+            .collect();
+        let mut expected = vec![
+            (
+                x.card.instance.clone(),
+                vec!["r:1".to_string()],
+                false,
+                true,
+            ),
+            (
+                y.card.instance.clone(),
+                vec!["r:2".to_string()],
+                true,
+                false,
+            ),
+        ];
+        expected.sort();
+        assert_eq!(named, expected, "x by the endpoint dialed, y by its card");
+        let doubled = p.doubled_instances();
+        assert_eq!(doubled.len(), 1, "{doubled:?}");
+        assert!(!crate::mesh::doctor::instances_check(&doubled).ok);
+
+        // the side with the larger key does not dial a peer that calls it and is heard
+        let (high, low) = if p.runtime_key() > x.runtime_key() {
+            (&p, x.runtime_key().to_string())
+        } else {
+            (&x, p.runtime_key().to_string())
+        };
+        let _ = high.should_dial(&low);
+
+        // y goes quiet while the dialed x carries its rounds
+        let quiet_at = Instant::now();
+        while quiet_at.elapsed() < p.expiry() + Duration::from_millis(1500) {
+            p.sync_with(&kx).expect("x's link holds while y is silent");
+            std::thread::sleep(Duration::from_millis(400));
+        }
+        p.expire_links();
+        assert_eq!(
+            p.counters.restarts.load(Ordering::Relaxed),
+            1,
+            "the quiet calling instance is one restart"
+        );
+        assert_eq!(
+            p.peers()[0].instances.len(),
+            1,
+            "only the dialed x is linked"
+        );
+
+        // y calls again, then everything goes quiet: the peer expires with its links dropped
+        let ky = y.dial(&["p:1".into()]).unwrap();
+        y.sync_with(&ky).expect("the calling link holds again");
+        std::thread::sleep(p.expiry() + Duration::from_millis(500));
+        // before any expiry pass, the quiet dialed link is already no live instance
+        assert!(
+            p.doubled_instances().is_empty(),
+            "a dialed link past the expiry is not live"
+        );
+        p.expire_links();
+        assert_eq!(p.counters.peers_expired.load(Ordering::Relaxed), 1);
+        assert!(
+            p.peers()[0].instances.is_empty(),
+            "no link outlives the expiry"
+        );
+        assert!(p.doubled_instances().is_empty());
+
+        // a third process of the runtime, dialed once nothing of it is live, is a restart
+        let z = slot_instance(&net, "r:3");
+        p.dial(&["r:3".into()]).unwrap();
+        assert_eq!(
+            p.counters.restarts.load(Ordering::Relaxed),
+            2,
+            "z after silence"
+        );
+        assert_eq!(p.peers()[0].instances[0].instance, z.card.instance);
+    }
+
+    /// The dialer's side in the other order: y calls first, then the peer dials x, another
+    /// instance of the same runtime, while y still exchanges with it. The dialed x is a
+    /// second process beside a live one, not a restart, and the peer holds the runtime as
+    /// doubled (I3606).
+    #[test]
+    fn an_instance_dialed_while_another_calls_in_is_no_restart_test() {
+        let net = Arc::new(InProcess::default());
+        let p = runtime(&net, "p:1", "root", TrustPolicy::Tofu);
+        let (x, y) = (slot_instance(&net, "r:1"), slot_instance(&net, "r:2"));
+        let ky = y.dial(&["p:1".into()]).unwrap();
+        y.sync_with(&ky).expect("the calling link holds");
+        let kx = p.dial(&["r:1".into()]).unwrap();
+        p.sync_with(&kx).expect("the dialed link holds");
+        assert_eq!(
+            p.counters.restarts.load(Ordering::Relaxed),
+            0,
+            "x dialed beside a calling y is no restart"
+        );
+        assert_eq!(p.counters.reconnects.load(Ordering::Relaxed), 0);
+        let doubled = p.doubled_instances();
+        assert_eq!(doubled.len(), 1, "{doubled:?}");
+        let mut named: Vec<String> = doubled[0]
+            .instances
+            .iter()
+            .map(|i| i.instance.clone())
+            .collect();
+        named.sort();
+        let mut expected = vec![x.card.instance.clone(), y.card.instance.clone()];
+        expected.sort();
+        assert_eq!(named, expected);
+    }
+
+    /// An instance the journal hears beating but no link of this runtime reaches is named
+    /// beside the linked ones with no endpoint, and a runtime only the journal hears as
+    /// doubled is named too; the check says which endpoints are not linked here (I3606).
+    #[test]
+    fn the_journal_names_what_no_link_reaches_test() {
+        let view = |instance: &str, endpoint: &str| InstanceView {
+            instance: instance.into(),
+            endpoints: vec![endpoint.into()],
+            inbound: true,
+            outbound: false,
+        };
+        let links = BTreeMap::from([(
+            "rt-a".to_string(),
+            BTreeMap::from([
+                ("i1".to_string(), view("i1", "a:1")),
+                ("i2".to_string(), view("i2", "a:2")),
+            ]),
+        )]);
+        let journal = vec![
+            ("rt-a".to_string(), vec!["i2".to_string(), "i3".to_string()]),
+            ("rt-b".to_string(), vec!["j1".to_string(), "j2".to_string()]),
+        ];
+        let doubled = merge_doubled(links, journal);
+        let named: Vec<(&str, Vec<&str>)> = doubled
+            .iter()
+            .map(|d| {
+                (
+                    d.runtime.as_str(),
+                    d.instances.iter().map(|i| i.instance.as_str()).collect(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            named,
+            vec![("rt-a", vec!["i1", "i2", "i3"]), ("rt-b", vec!["j1", "j2"])]
+        );
+        assert_eq!(
+            doubled[0].instances[1].endpoints,
+            vec!["a:2"],
+            "the link's endpoint stays"
+        );
+        assert!(doubled[0].instances[2].endpoints.is_empty());
+        let check = crate::mesh::doctor::instances_check(&doubled);
+        assert!(!check.ok);
+        assert!(
+            check.detail.contains("i3 (endpoints not linked here)"),
+            "{}",
+            check.detail
+        );
+        assert!(check.detail.contains("i1 at a:1"), "{}", check.detail);
+    }
+
+    /// Two live processes of one runtime slot — one node key, one runtime id, two instances
+    /// on two endpoints — both dial one peer. Each keeps its own link for ten rounds with no
+    /// `unknown_link`, reconnect or restart on any side; `mesh peers` lists the runtime once
+    /// with both instances and their endpoints, and `mesh doctor`'s `instances` check fails
+    /// naming both. Once one stops, its link is dropped at the expiry as one restart, the
+    /// other goes on, and the check passes (I3606).
+    #[test]
+    fn two_instances_keep_their_links_test() {
+        let net = Arc::new(InProcess::default());
+        let p = runtime(&net, "p:1", "root", TrustPolicy::Tofu);
+        let (x, y) = (slot_instance(&net, "r:1"), slot_instance(&net, "r:2"));
+        assert_eq!(x.runtime_key(), y.runtime_key(), "one runtime slot");
+        assert_ne!(x.card.instance, y.card.instance, "two processes");
+        let kx = x.dial(&["p:1".into()]).unwrap();
+        let ky = y.dial(&["p:1".into()]).unwrap();
+        for _ in 0..10 {
+            x.sync_with(&kx).expect("x's link holds");
+            y.sync_with(&ky).expect("y's link holds");
+        }
+        let unknown = |c: &Cooperation| {
+            c.counters
+                .refused_in
+                .lock()
+                .unwrap()
+                .get(&RefusalCode::UnknownLink)
+                .copied()
+                .unwrap_or(0)
+        };
+        for (side, c) in [("p", &p), ("x", &x), ("y", &y)] {
+            assert_eq!(unknown(c), 0, "{side}: an unknown_link refusal");
+            assert_eq!(
+                c.counters.reconnects.load(Ordering::Relaxed),
+                0,
+                "{side}: a reconnect"
+            );
+            assert_eq!(
+                c.counters.restarts.load(Ordering::Relaxed),
+                0,
+                "{side}: a restart"
+            );
+        }
+        let peers = p.peers();
+        assert_eq!(peers.len(), 1, "the runtime is listed once: {peers:?}");
+        let named: Vec<(String, Vec<String>)> = peers[0]
+            .instances
+            .iter()
+            .map(|i| (i.instance.clone(), i.endpoints.clone()))
+            .collect();
+        let mut expected = vec![
+            (x.card.instance.clone(), vec!["r:1".to_string()]),
+            (y.card.instance.clone(), vec!["r:2".to_string()]),
+        ];
+        expected.sort();
+        assert_eq!(named, expected, "both instances, each with its endpoints");
+        let check = crate::mesh::doctor::instances_check(&p.doubled_instances());
+        assert!(!check.ok, "{}", check.detail);
+        for word in [
+            x.runtime_key(),
+            x.card.instance.as_str(),
+            y.card.instance.as_str(),
+            "r:1",
+            "r:2",
+        ] {
+            assert!(
+                check.detail.contains(word),
+                "{word} unnamed: {}",
+                check.detail
+            );
+        }
+
+        // x stops; y goes on beating past the expiry
+        let stopped_at = Instant::now();
+        while stopped_at.elapsed() < p.expiry() + Duration::from_millis(1500) {
+            y.sync_with(&ky).expect("y's link holds while x is silent");
+            std::thread::sleep(Duration::from_millis(400));
+        }
+        p.expire_links();
+        assert_eq!(
+            p.counters.restarts.load(Ordering::Relaxed),
+            1,
+            "the instance that stopped is one restart"
+        );
+        assert_eq!(p.peers()[0].instances.len(), 1, "only y is linked");
+        assert_eq!(p.peers()[0].state, LinkState::Connected);
+        y.sync_with(&ky).expect("y's link survived x's stop");
+        assert!(
+            crate::mesh::doctor::instances_check(&p.doubled_instances()).ok,
+            "one process serves the runtime again"
+        );
     }
 
     #[test]

@@ -92,18 +92,27 @@ mj_task_is_foreign() {
 }
 
 # The repair of a task that started off the mesh (I2288): `start` could not claim — no
-# server came up, the runtime was switched off, the executable was stale — and a server that
-# answers now is all the task was missing, so `check` claims what `start` would have, with no
-# finish --outcome partial and second start. Only this checkout's active task, only on an
-# enabled mesh, only when the record carries no claim; silent when no server answers, because
-# the mesh doctrine reports exactly that. `finish --check` stays a question and claims nothing.
+# server came up, the runtime was switched off, the executable was stale — so `check` does
+# what `start` would have, with no finish --outcome partial and second start: it brings this
+# checkout's server up under start's own switches and claims (I5165; until then it only
+# claimed when a server already answered, and named a two-step repair whose first step a
+# checkout with no build refused). Only this checkout's active task, only on an enabled mesh,
+# only when the record carries no claim. What the attempt met stays in MJ_MESH_WHY and the
+# act that cures it in MJ_MESH_FIX, which the mesh doctrine reports in place of a guess.
+# `finish --check` stays a question and claims nothing.
 mj_mesh_task_repair_claim() {
   [ "$(mj_cur outcome)" = active ] || return 0
   grep -q '^mesh_claim: ' "$MJ_CUR" 2>/dev/null && return 0
   mj_task_is_foreign && return 0
   mj_mesh_declared_enabled || return 0
+  local why="" fix=""
+  mj_mesh_task_ensure_server check || { why="$MJ_MESH_WHY"; fix="$MJ_MESH_FIX"; }
   mj_mesh_task_claim "$(mj_cur id)" "$(mj_ylist "$MJ_CUR_FLAT" scope | tr '\n' ' ')" "$(mj_cur task)" "$(mj_cur issue)"
-  [ "$MJ_MESH_CLAIMED" = 1 ] && { mj_load_current || true; }
+  if [ "$MJ_MESH_CLAIMED" = 1 ]; then
+    mj_load_current || true
+  elif [ -n "$why" ]; then
+    MJ_MESH_WHY="$why"; MJ_MESH_FIX="$fix"
+  fi
   return 0
 }
 

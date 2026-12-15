@@ -99,7 +99,15 @@ expect_grep 'Install Majordomus' "$P/index.html"
 # every homepage tile is a link to a page that exists
 for href in $(grep -oE 'href="[^"]*/(features|profiles|guarantees|commands|why|doctrines)/[a-z0-9_-]+/"' "$P/index.html" | sed -E 's#^href="##; s#^https?://[^/]+##; s#^/##; s#"$##' | LC_ALL=C sort -u); do [ -f "$P/$href/index.html" ] || { echo "    homepage tile links to missing $href"; exit 1; }; done
 expect_grep 'href="[^"]*/features/"' "$P/index.html"
-[ "$(grep -oE 'href="[^"]*/supervises/[a-z]+/"' "$P/supervises/index.html" | LC_ALL=C sort -u | wc -l | tr -d ' ')" = "$(jq '.does | length' "$ROOT/site/data/generated/readme.json")" ]
+# Every responsibility the README derives has its card on /supervises/. A slug may carry a
+# hyphen (owner-answers, I4669): the pattern was a bare word, so that card went uncounted and
+# the bare comparison failed under `set -e` with no message. The pattern is now the slug's,
+# and a mismatch says what it counted.
+n_does="$(jq '.does | length' "$ROOT/site/data/generated/readme.json")"
+[ "$n_does" -gt 0 ] || { echo "    the README derives no responsibility; /supervises/ would link none"; exit 1; }
+n_cards="$(grep -oE 'href="[^"]*/supervises/[a-z][a-z-]*/"' "$P/supervises/index.html" | LC_ALL=C sort -u | wc -l | tr -d ' ')"
+[ "$n_cards" = "$n_does" ] \
+  || { echo "    /supervises/ links $n_cards responsibility page(s); the README derives $n_does"; exit 1; }
 # The recognition grid is the moments that declare themselves featured, counted from the
 # catalogue the executable derives. It used to be counted from site/content-src/why/*.md,
 # which stopped existing when a moment became an object of the layer (ADR 0018): the glob

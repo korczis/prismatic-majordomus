@@ -766,6 +766,28 @@ mistyping one.
 
 ---
 
+## `.ai/repo/answers/<id>.yaml`
+
+An answer the owner gave, tracked and shared, one record per answer, kind `owner-answer`,
+schema `share/schemas/majordomus/owner-answer/owner-answer.v1.schema.json`. Written by
+`question record`, never edited: a correction is a new record that names this one in
+`supersedes`. The id is `A-<yyyymmdd of the answer>-<slug>` and is also the file name.
+
+Required: `schema` (`owner-answer/v1`), `id`, `channel` (how the question reached the owner),
+`provider`, `asked` (the asking session and when), `answered_at`, `text_source`, `digest` and
+`recorded` (who wrote the record, when). The text is `question`, `options`, `selected` and
+`free_text`, each byte for byte as the owner saw and gave it; `digest` holds the sha256 of
+those stored bytes and the validator recomputes it, so a later edit or a paraphrase is
+refused. `text_source` is `transcript-checked` when the writer found the question in the
+provider transcript's tool input and every selected label and the free text in its result,
+with `source` naming the transcript's file (never its path), the locator and the sha256 of
+the raw lines; it is `typed` when a recorder typed the text. `settles` names what the answer
+decides (`issue:`, `pr:`, `adr:`, `decision:`, `task:`, `rule:`, `intent:` or `other:`). A
+record that cites the answer writes `owner-answer:<id>`, which rule
+`majordomus.owner-answers-are-recorded` resolves.
+
+---
+
 ## `.ai/local/state/handovers/<file>.md`
 
 Filename: `<utc-compact>--<branch-key>--<short-head>--<16 hex>.md`, e.g.

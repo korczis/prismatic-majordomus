@@ -33,16 +33,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3775` | shares scripts/ci/derived-attributes-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares scripts/ci/derived-attributes-check with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4521` | shares lib/fleet.sh with I4606; they may not run concurrently |
-| WARN | `scope_conflict` | `I4521` | shares lib/fleet.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares scripts/derive with I4588; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares apps/majordomus-cli/src/graph.rs with I4791; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares .githooks/pre-commit with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4838; they may not run concurrently |
-| WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares .githooks/pre-commit with I4965; they may not run concurrently |
-| WARN | `scope_conflict` | `I4630` | shares lib/project.awk with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4682; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4702; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4753; they may not run concurrently |
@@ -50,6 +47,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4838; they may not run concurrently |
-| WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I5047; they may not run concurrently |
-| WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I5050; they may not run concurrently |

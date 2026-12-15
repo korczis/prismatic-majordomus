@@ -1,7 +1,7 @@
 +++
 title = "A gap that leaves a criterion unanswered is refused, and an issue serving an intent that started without a critique or while a blocking finding is open fails intent validation"
 description = "Planning starts from two records a worker writes: a gap, which answers every criterion of the intent with what was observed at a commit, and a critique, the adversarial pass over the plan with each finding resolved. A gap that skips a criterion is refused. Work under an intent that is ACTIVE, VERIFY or DONE while the intent has no critique is executing_without_critique, and while a blocking finding is open, executing_with_open_blocker."
-weight = 122
+weight = 124
 [extra]
 claim_id = "intent-plan-reviewed"
 status = "guaranteed"
@@ -15,7 +15,7 @@ Planning starts from two records a worker writes: a gap, which answers every cri
 
 ## How it works
 
-`apps/majordomus-cli/src/intent_review.rs` validates both records against the intent and the plan, and the findings join `majordomus intent validate`, which the `intent-check` gate runs. The judgment is made after the start: an issue that `plan start` has already moved is what fails.
+`apps/majordomus-cli/src/intent_review.rs` validates both records against the intent and the plan, and the findings join `majordomus intent validate`, which the `intent-check` gate runs. A gap or critique file that fails its schema never becomes a record; the review names it as `gap_invalid` or `critique_invalid` against the intent it declares, so an invalid critique is never read as a missing one. The judgment is made after the start: an issue that `plan start` has already moved is what fails.
 
 ## How to see it
 

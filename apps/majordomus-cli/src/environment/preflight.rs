@@ -2728,10 +2728,10 @@ fn observe_server(root: &Path, local: &str, probe: bool) -> ServerObservation {
     if !probe {
         return observation;
     }
-    let reply = doc
-        .as_ref()
-        .and_then(|d| d.url.as_deref())
-        .and_then(|url| lease::probe_reply(url, root, ANSWER_BUDGET));
+    let reply = doc.as_ref().and_then(|d| d.url.as_deref()).and_then(|url| {
+        let token = doc.as_ref().map(|d| d.token.as_str());
+        lease::probe_reply(url, root, token, ANSWER_BUDGET)
+    });
     let (standing, reason) = standing_of(
         &file,
         lease::file_age(&path),

@@ -39,6 +39,8 @@ mj_rust_outside() { :; }
 mj_rust_clean() { :; }
 mj_rust_bin_missing() { :; }
 MJ_MIN_FREE_MB_DEFAULT=
+MJ_MACHINE_MIN_FREE_MB_DEFAULT=
+mj_rust_min_free_default() { :; }
 MJ_RECLAIM_BELOW_MB_DEFAULT=
 MJ_RECLAIM_EVERY_S=
 mj_rust_reclaim() { :; }

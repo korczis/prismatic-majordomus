@@ -495,6 +495,17 @@ mj_uc_cmd_validate() {
 # `session context` (#220) prints the fixture's commit as `- head: <7 hex>`, followed by
 # `(opened at <7 hex>)` when the head moved. A fixture commit's hash differs on every run, so
 # the catalogue that recorded it was never reproducible; both forms become `<head>`.
+# A recorded step keeps at most MAX bytes of its output. Over the bound it keeps the first and
+# the last half and says how many bytes it left out between them: a command closes with its
+# findings and its verdict, and a cut that kept only the head dropped exactly those. Case 777
+# met it when one more shared rule pushed `knowledge nodes`' closing INFO line past 12000
+# bytes and the recording no longer said what it was recorded to say.
+mj_uc_clip() { # text max
+  local LC_ALL=C s="$1" max="$2" h
+  if [ "${#s}" -le "$max" ]; then printf '%s' "$s"; return 0; fi
+  h=$((max / 2))
+  printf '%s\n[... %s bytes elided ...]\n%s' "${s:0:h}" "$(( ${#s} - 2 * h ))" "${s:${#s}-h}"
+}
 mj_uc_normalise() { # repo-path
   local real; real="$(cd "$1" 2>/dev/null && pwd -P)"
   sed -E \
@@ -676,7 +687,7 @@ mj_uc_run_one() { # index, evidence-file, keep(0|1)
       n=$((n+1))
     done
     [ "$first" = 1 ] || steps_json="$steps_json,"; first=0
-    steps_json="$steps_json{\"id\":\"$(mj_json_esc "$sid")\",\"actor\":\"$actor\",\"command\":\"$(mj_json_esc "$shown")\",\"argv\":$(printf '%s\n' "$@" | mj_uc_jarr),\"stdin\":$( [ -n "$stdin_f" ] && printf '"%s"' "$(mj_json_esc "$stdin_f")" || printf null ),\"exit\":$rc,\"expected_exit\":$want,\"output\":\"$(mj_uc_jesc "$(printf '%s' "$norm" | head -c 12000)")\",\"assertions\":[${asserts%,}],\"result\":\"$([ "$ok" = 1 ] && printf pass || printf fail)\",\"reason\":$( [ -n "$fail_reason" ] && printf '"%s"' "$(mj_json_esc "$fail_reason")" || printf null ),\"timing\":{\"duration_ms\":$dur}}"
+    steps_json="$steps_json{\"id\":\"$(mj_json_esc "$sid")\",\"actor\":\"$actor\",\"command\":\"$(mj_json_esc "$shown")\",\"argv\":$(printf '%s\n' "$@" | mj_uc_jarr),\"stdin\":$( [ -n "$stdin_f" ] && printf '"%s"' "$(mj_json_esc "$stdin_f")" || printf null ),\"exit\":$rc,\"expected_exit\":$want,\"output\":\"$(mj_uc_jesc "$(mj_uc_clip "$norm" 12000)")\",\"assertions\":[${asserts%,}],\"result\":\"$([ "$ok" = 1 ] && printf pass || printf fail)\",\"reason\":$( [ -n "$fail_reason" ] && printf '"%s"' "$(mj_json_esc "$fail_reason")" || printf null ),\"timing\":{\"duration_ms\":$dur}}"
     [ "$ok" = 1 ] || { all_ok=0; break; }
     k=$((k+1))
   done
@@ -757,7 +768,7 @@ mj_uc_run_live() { # index, evidence-file
       n=$((n+1))
     done
     [ "$first" = 1 ] || steps_json="$steps_json,"; first=0
-    steps_json="$steps_json{\"id\":\"$(mj_json_esc "$sid")\",\"command\":\"$(mj_json_esc "majordomus $*")\",\"argv\":$(printf '%s\n' "$@" | mj_uc_jarr),\"exit\":$rc,\"expected_exit\":$want,\"output\":\"$(mj_uc_jesc "$(printf '%s' "$norm" | head -c 12000)")\",\"assertions\":[${asserts%,}],\"result\":\"$([ "$ok" = 1 ] && printf pass || printf unmet)\",\"reason\":$( [ -n "$fail_reason" ] && printf '"%s"' "$(mj_json_esc "$fail_reason")" || printf null ),\"timing\":{\"duration_ms\":$dur}}"
+    steps_json="$steps_json{\"id\":\"$(mj_json_esc "$sid")\",\"command\":\"$(mj_json_esc "majordomus $*")\",\"argv\":$(printf '%s\n' "$@" | mj_uc_jarr),\"exit\":$rc,\"expected_exit\":$want,\"output\":\"$(mj_uc_jesc "$(mj_uc_clip "$norm" 12000)")\",\"assertions\":[${asserts%,}],\"result\":\"$([ "$ok" = 1 ] && printf pass || printf unmet)\",\"reason\":$( [ -n "$fail_reason" ] && printf '"%s"' "$(mj_json_esc "$fail_reason")" || printf null ),\"timing\":{\"duration_ms\":$dur}}"
     [ "$ok" = 1 ] || all_ok=0
     k=$((k+1))
   done

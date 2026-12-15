@@ -3058,7 +3058,7 @@ mod tests {
 
     /// I3992: in a checkout whose lease names a ready server the beat is posted to that
     /// server — after one probe that it answers for the checkout — and the hook still
-    /// answers 0.
+    /// answers 0. The probe asks the liveness route and compares the lease token (I2700).
     #[test]
     fn a_hook_beat_is_posted_to_the_server_the_checkouts_lease_names() {
         use std::io::{BufRead, Read, Write};
@@ -3066,15 +3066,16 @@ mod tests {
         let root = std::fs::canonicalize(dir.path()).unwrap();
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
-        let index = json!({
-            "name": "majordomus",
+        let live = json!({
+            "alive": true,
             "repository_id": crate::repository::identity(&root),
+            "lease_digest": crate::lease::token_digest("t"),
         });
-        // answers the probe with the index, then the beat; hands back each request line
-        // and body it was asked
+        // answers the probe on the liveness route as the leaseholder of the lease written
+        // below, then the beat; hands back each request line and body it was asked
         let server = std::thread::spawn(move || {
             let mut asked = Vec::new();
-            for answer in [index.to_string(), "{}".to_string()] {
+            for answer in [live.to_string(), "{}".to_string()] {
                 let (stream, _) = listener.accept().unwrap();
                 let mut reader = std::io::BufReader::new(stream);
                 let mut head = Vec::new();
@@ -3120,7 +3121,8 @@ mod tests {
         let here = query(Some(root.clone()), OutputFormat::Text);
         assert_eq!(hook_beat("claude-code", &here, &mut stop.as_bytes()), 0);
         let asked = server.join().unwrap();
-        assert!(asked[0].0.starts_with("GET / "), "{asked:?}");
+        let probe = format!("GET {} ", crate::capability::builtin::health::LIVE_PATH);
+        assert!(asked[0].0.starts_with(&probe), "{asked:?}");
         assert!(
             asked[1].0.starts_with("POST /api/v1/mesh/beats "),
             "{asked:?}"
