@@ -565,6 +565,17 @@ source says how many commits were set aside. A pull request found only by its he
 and any commit whose parent is unknown, is never called planning, so a failed read can only
 leave the answer as it was before the rule.
 
+Filing is not delivery (I5231). A merge named by its pull request's title or branch (or the
+forge's title, or a slug) also names every issue it only filed: an evolve run titled
+`..., I4577-I4588, ...` adds those records beside knowledge notes, so it is not planning-only.
+Such a merge is an issue's `merged` proof only when one of the authored paths it changes (not
+a `merge=derived` projection, not the issue's own record) is in, or under, an entry of the
+issue's `scope` (a glob entry matched as a `:(glob)` pathspec). The newest one that reaches
+none is reported as `unscoped`, its `via` suffixed `_unscoped` (`title_or_branch_unscoped`),
+and `plan drift` does not call it `merged_not_recorded`. An issue whose scope names only its
+own record, a merge whose change was not read, and a commit named by its subject are judged
+as before.
+
 The live answer reads the trunk this clone knows (the remote-tracking trunk unless the local
 one is ahead), every branch, the forge observation `majordomus prs refresh` recorded, the
 release records, and the `latest.json` of the commit the last successful Pages deployment

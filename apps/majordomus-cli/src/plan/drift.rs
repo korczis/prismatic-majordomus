@@ -465,6 +465,7 @@ mod tests {
             pr_open: None,
             merged: None,
             planned: None,
+            unscoped: None,
             released: None,
             deployed: None,
         }
@@ -714,6 +715,27 @@ mod tests {
         );
         assert_eq!(report_only.findings[0].verdict, None);
     }
+
+    /// I5231: a merge that only filed the issue is reported by delivery as `unscoped`, never
+    /// as `merged`, so it is no `merged_not_recorded` however long ago it landed.
+    #[test]
+    fn a_merge_that_only_filed_the_issue_is_not_merged_work_unrecorded() {
+        let filed = merged(issue("I1", "READY"), "2026-10-01T00:00:00Z");
+        let mut only_filed = issue("I1", "READY");
+        only_filed.unscoped = filed.merged.map(|mut m| {
+            m.via = "title_or_branch_unscoped".into();
+            m
+        });
+        let r = run(
+            vec![only_filed],
+            window(60, "blocking"),
+            Some(DriftGate::Trunk),
+        );
+        assert!(r.findings.is_empty(), "{:?}", r.findings);
+        assert_eq!(r.tallies["merged_not_recorded"], 0);
+        assert_eq!((r.verdict.as_str(), r.exit_code), ("clean", 0));
+    }
+
     #[test]
     fn a_model_that_does_not_parse_or_declares_no_drift_is_unread_and_says_why() {
         assert_eq!(

@@ -93370,6 +93370,42 @@
         }
       },
       {
+        "id": "majordomus://issue/I5231",
+        "kind": "issue",
+        "label": "I5231",
+        "summary": "A pull request that only files or records an issue is not that issue's delivery",
+        "route": "/cockpit/objects/issue/i5231",
+        "source": ".ai/repo/project/issues/I5231.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "plan drift no longer lists an issue as merged_not_recorded on the strength of a merge that only filed it",
+            "A merge that changes a file the issue scopes is still its delivery"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "ci"
+          ],
+          "milestone": "truthful-plan-surfaces",
+          "non_scope": [
+            "The commit-subject path, which I5048 already decides"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5231.yaml",
+            "apps/majordomus-cli/src/plan/delivery.rs",
+            "apps/majordomus-cli/src/plan/drift.rs"
+          ],
+          "serves": [],
+          "slug": "filing-an-issue-is-not-delivering-it",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib plan::delivery plan::drift"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -168756,6 +168792,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5231",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5231",
+        "target": "majordomus://milestone/truthful-plan-surfaces",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182292,8 +182338,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4888,
+      "edges": 11036,
       "acyclic": false,
       "truncated": false
     }

@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "3a04789732bfcdc5978c6fc74916da0610412dd8c760bb1fdbcec4004ad9c34e",
+    "fingerprint": "17e4ce8ad7d570345984bd7a1f2f9d06b9efd4db3a1d5d806860d544fe9c53af",
     "summary": {
-      "total": 4402,
+      "total": 4403,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4162,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4162
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4172
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4220,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -71082,6 +71082,17 @@
                     ],
                     "description": "The newest commit that names it while changing only plan records and their\nprojections: passed over as a merge proof, and said so."
                   },
+                  "unscoped": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/DeliveryMerge"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The newest merge that names it by title or branch while changing no authored path\nits scope names: it filed or described the issue and is passed over as a merge proof,\nand said so, its `via` suffixed `_unscoped` (I5231)."
+                  },
                   "released": {
                     "anyOf": [
                       {
@@ -102260,7 +102271,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102991,7 +103002,7 @@
     ]
   },
   "index": {
-    "fingerprint": "29d4fdabaca240b3588d9a4014ade1325c70f213f12d15261e2d540812491d82",
+    "fingerprint": "f86951a7b7ebb1d0a7ce7549976a716e6022e0e4f5593265ea68957202ed7cb6",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103042,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110891,7 +110902,7 @@
         "title": "Planning — milestones, issues, and the graph between them",
         "path": "docs/PLANNING.md",
         "source_class": "document",
-        "bytes": 51907
+        "bytes": 52746
       },
       {
         "uri": "majordomus://document/docs/PLAN_STATUS.md",
@@ -110900,7 +110911,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162264
+        "bytes": 162398
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131300,6 +131311,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5231",
+        "kind": "issue",
+        "identity": "I5231",
+        "title": "A pull request that only files or records an issue is not that issue's delivery",
+        "description": "plan delivery and plan drift count a merged pull request named by title or branch as an issue's delivery only when its merge changes something the issue scopes, other than the issue's own record, as I5048 already requires of a commit naming an issue.",
+        "path": ".ai/repo/project/issues/I5231.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2219
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -149070,7 +149092,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",

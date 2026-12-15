@@ -49,6 +49,18 @@
 //! commit whose parent is unknown, or a read that fails, is never called planning: the
 //! answer can only be less wrong than it was, never newly wrong.
 //!
+//! # Filing is not delivery
+//!
+//! A merge named by its pull request's title or branch (or the forge's title, or a slug)
+//! often names issues it only filed: an evolve run titled `..., I4577-I4588, ...` adds
+//! those records beside knowledge notes, so it is not planning-only, yet it delivers none
+//! of them (I5231). Such a merge is an issue's delivery only when one of the authored paths
+//! it changes (not a `merge=derived` projection, not the issue's own record) is in, or
+//! under, an entry of the issue's scope. One that reaches none is passed over and reported
+//! as `unscoped`, its `via` suffixed `_unscoped`. An issue whose scope names nothing but its
+//! own record, a merge whose change was not read, and a commit named by its subject keep the
+//! rule above.
+//!
 //! # Two ways to observe
 //!
 //! - **Live** (no `at`): the trunk as this clone knows it, every branch, the forge
@@ -286,6 +298,11 @@ pub(crate) struct IssueDelivery {
     /// projections: passed over as a merge proof, and said so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub planned: Option<DeliveryMerge>,
+    /// The newest merge that names it by title or branch while changing no authored path
+    /// its scope names: it filed or described the issue and is passed over as a merge proof,
+    /// and said so, its `via` suffixed `_unscoped` (I5231).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unscoped: Option<DeliveryMerge>,
     /// The first release containing that merge.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub released: Option<DeliveryRelease>,
@@ -538,6 +555,10 @@ pub(crate) struct Evidence {
     pub merges: BTreeMap<String, Vec<(MergeCommit, &'static str)>>,
     /// The commits among those that change only plan records and their projections.
     pub planning: BTreeSet<String>,
+    /// The authored paths (no `merge=derived` projection) each naming commit changes against
+    /// its first parent, by commit; a commit absent here was not read, and is judged as if
+    /// it reached every scope.
+    pub changed: BTreeMap<String, Vec<String>>,
     /// The first release containing a commit, by commit.
     pub first_release: BTreeMap<String, (String, String)>,
     /// The published version and where it was read; `None` when the publication was not read.
@@ -548,13 +569,26 @@ pub(crate) struct Evidence {
 pub(crate) fn assess(issue: &PlanIssue, e: &Evidence) -> IssueDelivery {
     let branch = e.branches.get(&issue.id).cloned();
     let pr_open = e.open.as_ref().and_then(|o| o.get(&issue.id).cloned());
-    let (delivered, planning): (Vec<_>, Vec<_>) = e
+    let (mut delivered, mut planning, mut unscoped) = (Vec::new(), Vec::new(), Vec::new());
+    for named in e
         .merges
         .get(&issue.id)
         .map(Vec::as_slice)
         .unwrap_or_default()
-        .iter()
-        .partition(|(m, _)| !e.planning.contains(&m.commit));
+    {
+        let (m, via) = named;
+        if e.planning.contains(&m.commit) {
+            planning.push(named);
+        } else if *via != "subject"
+            && e.changed
+                .get(&m.commit)
+                .is_some_and(|paths| !touches_scope(issue, paths))
+        {
+            unscoped.push(named);
+        } else {
+            delivered.push(named);
+        }
+    }
     let proof = |named: &[&(MergeCommit, &'static str)]| {
         named.first().map(|(m, via)| DeliveryMerge {
             commit: m.commit.clone(),
@@ -569,6 +603,10 @@ pub(crate) fn assess(issue: &PlanIssue, e: &Evidence) -> IssueDelivery {
     };
     let merged = proof(&delivered);
     let planned = proof(&planning);
+    let unscoped = proof(&unscoped).map(|mut m| {
+        m.via = format!("{}_unscoped", m.via);
+        m
+    });
     let released = merged.as_ref().and_then(|m| {
         e.first_release
             .get(&m.commit)
@@ -625,9 +663,34 @@ pub(crate) fn assess(issue: &PlanIssue, e: &Evidence) -> IssueDelivery {
         pr_open,
         merged,
         planned,
+        unscoped,
         released,
         deployed,
     }
+}
+
+/// Whether a change to `paths` reaches `issue`'s scope: one authored path, other than the
+/// issue's own record, in or under a scope entry (a glob entry matched as a `:(glob)`
+/// pathspec). An issue whose scope names nothing but its own record is reached by any
+/// change, as before I5231: it says nowhere else to look.
+fn touches_scope(issue: &PlanIssue, paths: &[String]) -> bool {
+    let record = format!(".ai/repo/project/issues/{}.yaml", issue.id);
+    let entries: Vec<&str> = issue
+        .scope
+        .iter()
+        .map(|s| s.trim().trim_start_matches("./"))
+        .filter(|s| *s != record)
+        .collect();
+    entries.is_empty()
+        || paths.iter().filter(|p| **p != record).any(|p| {
+            entries.iter().any(|s| {
+                if s.contains(['*', '?', '[']) {
+                    crate::discovery::glob::Glob::new(s).matches(p)
+                } else {
+                    crate::plan::overlap(s, p)
+                }
+            })
+        })
 }
 
 // ---------------------------------------------------------------- reading git and the records
@@ -693,28 +756,41 @@ fn history_of(root: &Path, rev: &str) -> Option<History> {
     .and_then(|text| parse_history(&text))
 }
 
-/// What a commit may change and still only plan: the plan's records, and every projection
-/// `.gitattributes` marks `merge=derived` — the repository's one list of derived paths.
-const PLANNING_PATHS: [&str; 2] = [
-    ":(exclude).ai/repo/project",
-    ":(exclude,attr:merge=derived)",
-];
+/// The plan's own records: a commit whose authored paths all lie here only planned.
+const PLAN_RECORDS: &str = ".ai/repo/project";
 
-/// Which of `commits` (each with its first parent) change nothing outside
-/// [`PLANNING_PATHS`]. One `git diff-tree --stdin` reads every pair, and prints a commit's id
-/// only when its change reaches some other path; a commit with no known parent is never
-/// planning.
-fn planning_only(root: &Path, commits: &[(&str, &str)]) -> Result<BTreeSet<String>, String> {
+/// The authored paths each of `commits` (each with its first parent) changes: every path
+/// but a projection `.gitattributes` marks `merge=derived`, the repository's one list of
+/// derived paths. One `git diff-tree --stdin` reads every pair and prints a commit's id,
+/// then its paths, only when its change reaches some authored path; every commit asked is in
+/// the answer, a silent one with no path. A commit with no known parent is not asked.
+fn authored_paths(
+    root: &Path,
+    commits: &[(&str, &str)],
+) -> Result<BTreeMap<String, Vec<String>>, String> {
     use std::io::Write;
     use std::process::Stdio;
+    let mut changed: BTreeMap<String, Vec<String>> = commits
+        .iter()
+        .map(|(c, _)| ((*c).to_string(), Vec::new()))
+        .collect();
     if commits.is_empty() {
-        return Ok(BTreeSet::new());
+        return Ok(changed);
     }
     let input: String = commits.iter().map(|(c, p)| format!("{c} {p}\n")).collect();
-    let mut args = vec!["diff-tree", "--stdin", "-r", "--name-only", "--", "."];
-    args.extend(PLANNING_PATHS);
+    let args = [
+        "-c",
+        "core.quotePath=false",
+        "diff-tree",
+        "--stdin",
+        "-r",
+        "--name-only",
+        "--",
+        ".",
+        ":(exclude,attr:merge=derived)",
+    ];
     let out = crate::git::read_only(root)
-        .args(&args)
+        .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -735,15 +811,23 @@ fn planning_only(root: &Path, commits: &[(&str, &str)]) -> Result<BTreeSet<Strin
             String::from_utf8_lossy(&out.stderr).trim()
         ));
     }
-    // diff-tree prints commit ids, which are hex: a lossy reading loses nothing
+    // a line that is a commit asked opens that commit's paths; every other line is a path
     let stdout = String::from_utf8_lossy(&out.stdout);
-    let printed: BTreeSet<&str> = stdout.lines().collect();
-    Ok(commits
-        .iter()
-        .map(|(c, _)| *c)
-        .filter(|c| !printed.contains(c))
-        .map(str::to_string)
-        .collect())
+    let mut current: Option<&str> = None;
+    for line in stdout.lines() {
+        if changed.contains_key(line) {
+            current = Some(line);
+        } else if let Some(paths) = current.and_then(|c| changed.get_mut(c)) {
+            paths.push(line.to_string());
+        }
+    }
+    Ok(changed)
+}
+
+/// Whether a commit that changed `paths` (authored ones) only planned: every one of them is
+/// a plan record (I2749), and a change to projections alone plans too.
+fn plans_only(paths: &[String]) -> bool {
+    paths.iter().all(|p| crate::plan::overlap(PLAN_RECORDS, p))
 }
 
 /// For each commit reachable from the releases, the first release (in version order) that
@@ -1185,13 +1269,23 @@ pub(crate) fn infer(
     for named in merges.values_mut() {
         canonical(named);
     }
-    // which of the naming commits only planned: a read that fails calls none of them that
+    // what each naming commit changed, and which of them only planned: a read that fails
+    // calls none of them planning, and none of them outside any scope
     let naming: BTreeSet<(&str, &str)> = merges
         .values()
         .flatten()
         .filter_map(|(m, _)| m.parent.as_deref().map(|p| (m.commit.as_str(), p)))
         .collect();
-    let planning = planning_only(root, &naming.into_iter().collect::<Vec<_>>());
+    let changed = authored_paths(root, &naming.into_iter().collect::<Vec<_>>());
+    let planning = changed
+        .as_ref()
+        .map(|c| {
+            c.iter()
+                .filter(|(_, paths)| plans_only(paths))
+                .map(|(commit, _)| commit.clone())
+                .collect::<BTreeSet<String>>()
+        })
+        .map_err(Clone::clone);
 
     let mut sources = vec![
         source(
@@ -1338,6 +1432,7 @@ pub(crate) fn infer(
         branches_read,
         merges,
         planning,
+        changed: changed.unwrap_or_default(),
         first_release,
         published: published.ok(),
     };
@@ -1384,17 +1479,17 @@ mod tests {
             "0123456789abcdef0123456789abcdef01234567",
             "fedcba9876543210fedcba9876543210fedcba98",
         )];
-        let refused = planning_only(dir.path(), &pairs).unwrap_err();
+        let refused = authored_paths(dir.path(), &pairs).unwrap_err();
         assert!(refused.starts_with("git diff-tree:"), "{refused}");
         #[cfg(unix)]
         {
             use std::os::unix::ffi::OsStrExt;
             let unstartable = Path::new(std::ffi::OsStr::from_bytes(b"no\0root"));
-            let failed = planning_only(unstartable, &pairs).unwrap_err();
+            let failed = authored_paths(unstartable, &pairs).unwrap_err();
             assert!(failed.starts_with("cannot run git diff-tree:"), "{failed}");
         }
         assert!(
-            planning_only(dir.path(), &[]).unwrap().is_empty(),
+            authored_paths(dir.path(), &[]).unwrap().is_empty(),
             "no commits asks nothing"
         );
     }
@@ -1744,9 +1839,268 @@ mod tests {
             branches_read: false,
             merges: BTreeMap::new(),
             planning: BTreeSet::new(),
+            changed: BTreeMap::new(),
             first_release: BTreeMap::new(),
             published: None,
         }
+    }
+
+    /// An issue whose scope names `scope`, beside its own record.
+    fn scoped(id: &str, scope: &[&str]) -> PlanIssue {
+        let mut i = issue(id, "");
+        i.scope = scope.iter().map(|s| (*s).to_string()).collect();
+        i.scope.push(format!(".ai/repo/project/issues/{id}.yaml"));
+        i
+    }
+
+    /// The paths each commit changed, as `authored_paths` answers.
+    fn changed(commits: &[(&str, &[&str])]) -> BTreeMap<String, Vec<String>> {
+        commits
+            .iter()
+            .map(|(c, paths)| {
+                (
+                    (*c).to_string(),
+                    paths.iter().map(|p| (*p).to_string()).collect(),
+                )
+            })
+            .collect()
+    }
+
+    /// The merges `history` names, attributed to each declared issue as `infer` does.
+    fn attributed(
+        history: &[MergeCommit],
+        declared: &[&str],
+    ) -> BTreeMap<String, Vec<(MergeCommit, &'static str)>> {
+        let declared: BTreeSet<String> = declared.iter().map(|d| (*d).to_string()).collect();
+        let mut merges: BTreeMap<String, Vec<(MergeCommit, &'static str)>> = BTreeMap::new();
+        for m in history {
+            let named = named_by(
+                m.title.as_deref(),
+                m.branch.as_deref(),
+                &declared,
+                &BTreeMap::new(),
+            );
+            for (id, via) in named {
+                merges.entry(id).or_default().push((m.clone(), via));
+            }
+        }
+        merges
+    }
+
+    fn pull(commit: &str, time: u64, number: u64, title: &str, branch: &str) -> MergeCommit {
+        MergeCommit {
+            commit: commit.into(),
+            time,
+            pull_request: Some(number),
+            branch: Some(branch.into()),
+            title: Some(title.into()),
+            parent: Some(format!("{commit}^")),
+        }
+    }
+
+    /// I5231: an evolve run whose title names a range of issues filed their records beside a
+    /// knowledge note; it is not planning-only, and it delivers none of them.
+    #[test]
+    fn a_merge_that_files_a_range_of_issues_delivers_none_of_them() {
+        let filing = pull(
+            "filed",
+            1_788_000_000,
+            3012,
+            "docs(knowledge): evolve the session, I0001-I0003, I0002 and a lesson",
+            "evolve/session",
+        );
+        let mut e = evidence();
+        e.merges = attributed(std::slice::from_ref(&filing), &["I0001", "I0002", "I0003"]);
+        assert_eq!(
+            e.merges.len(),
+            3,
+            "the range names its two ends, and the title names the third"
+        );
+        e.changed = changed(&[(
+            "filed",
+            &[
+                ".ai/repo/project/issues/I0001.yaml",
+                ".ai/repo/project/issues/I0002.yaml",
+                ".ai/repo/project/issues/I0003.yaml",
+                ".ai/repo/knowledge/curated/a-lesson.md",
+            ],
+        )]);
+        for (id, scope) in [
+            ("I0001", "apps/cli/src/plan/delivery.rs"),
+            ("I0002", "lib"),
+            ("I0003", "test/cases/*_drift.sh"),
+        ] {
+            let d = assess(&scoped(id, &[scope]), &e);
+            assert_eq!((d.stage, &d.merged), (DeliveryStage::None, &None), "{id}");
+            assert_eq!(d.planned, None, "{id}: it changed more than plan records");
+            let passed = d.unscoped.expect("the filing merge is said");
+            assert_eq!(
+                (
+                    passed.commit.as_str(),
+                    passed.via.as_str(),
+                    passed.pull_request
+                ),
+                ("filed", "title_or_branch_unscoped", Some(3012)),
+                "{id}"
+            );
+        }
+    }
+
+    /// I5231: a merge that changes what one issue scopes delivers that one, and still not
+    /// the others its title names.
+    #[test]
+    fn a_merge_touching_one_issues_scope_delivers_that_one() {
+        let filing = pull(
+            "filed",
+            1_788_000_000,
+            1,
+            "docs: file I0001-I0002",
+            "docs/file",
+        );
+        let fix = pull(
+            "fixed",
+            1_788_000_100,
+            2,
+            "fix(plan): I0001 and I0002 together",
+            "fix/I0001-the-fix",
+        );
+        let mut e = evidence();
+        e.merges = attributed(&[fix, filing], &["I0001", "I0002"]);
+        e.changed = changed(&[
+            ("filed", &["docs/PLANNING.md"]),
+            (
+                "fixed",
+                &[
+                    ".ai/repo/project/issues/I0002.yaml",
+                    "apps/cli/src/plan/delivery.rs",
+                ],
+            ),
+        ]);
+        let d = assess(&scoped("I0001", &["./apps/cli/src/plan/"]), &e);
+        assert_eq!(d.stage, DeliveryStage::Merged);
+        let merged = d.merged.unwrap();
+        assert_eq!(
+            (merged.commit.as_str(), merged.via.as_str(), merged.merges),
+            ("fixed", "title_or_branch", 1)
+        );
+        assert_eq!(d.unscoped.unwrap().commit, "filed");
+
+        // its own record is no part of its scope, even under a directory entry
+        let d = assess(&scoped("I0002", &["lib", ".ai/repo/project/issues"]), &e);
+        assert_eq!((d.stage, d.merged), (DeliveryStage::None, None));
+        let passed = d.unscoped.unwrap();
+        assert_eq!((passed.commit.as_str(), passed.merges), ("fixed", 2));
+
+        // a glob entry matches as a pathspec does
+        let d = assess(&scoped("I0002", &["apps/*/src/**/*.rs"]), &e);
+        assert_eq!(d.merged.unwrap().commit, "fixed");
+    }
+
+    /// I5231 keeps the rule it found wherever the scope cannot say: an issue scoped to its
+    /// own record only, a merge whose change was not read, and a commit named by its subject
+    /// (I5048's half).
+    #[test]
+    fn a_scope_that_cannot_say_keeps_the_merge_a_delivery() {
+        let mut e = evidence();
+        let merge = pull("m", 1_788_000_000, 7, "fix: it (I0001)", "fix/it");
+        let commit = MergeCommit {
+            commit: "c".into(),
+            pull_request: None,
+            branch: None,
+            title: Some("fix: it (I0001)".into()),
+            ..merge.clone()
+        };
+        e.merges.insert(
+            "I0001".into(),
+            vec![(merge.clone(), "title_or_branch"), (commit, "subject")],
+        );
+        e.changed = changed(&[("m", &["docs/elsewhere.md"]), ("c", &["docs/elsewhere.md"])]);
+        let d = assess(&scoped("I0001", &[]), &e);
+        assert_eq!(
+            d.merged.unwrap().commit,
+            "m",
+            "a scope of its own record only"
+        );
+        let d = assess(&scoped("I0001", &["lib"]), &e);
+        let merged = d.merged.unwrap();
+        assert_eq!(
+            (merged.commit.as_str(), merged.via.as_str()),
+            ("c", "subject"),
+            "a subject is I5048's to judge"
+        );
+        assert_eq!(d.unscoped.unwrap().commit, "m");
+        e.changed.remove("m");
+        let d = assess(&scoped("I0001", &["lib"]), &e);
+        assert_eq!(
+            (d.merged.unwrap().commit.as_str(), d.unscoped),
+            ("m", None),
+            "an unread change is never called outside the scope"
+        );
+    }
+
+    /// The authored paths of each naming commit, read in one `git diff-tree`: projections
+    /// are not authored, a commit that changes only them is silent, and a commit that
+    /// changes only plan records plans.
+    #[test]
+    fn each_commit_is_read_for_the_authored_paths_it_changes() {
+        let dir = tempfile::tempdir().unwrap();
+        let repo = dir.path();
+        let write = |path: &str, text: &str| {
+            let full = repo.join(path);
+            std::fs::create_dir_all(full.parent().unwrap()).unwrap();
+            std::fs::write(full, text).unwrap();
+        };
+        sh_git(repo, &["init", "-q", "-b", "master"]);
+        write(".gitattributes", "docs/generated/** merge=derived\n");
+        write("README.md", "r\n");
+        sh_git(repo, &["add", "-A"]);
+        sh_git(repo, &["commit", "-q", "-m", "root"]);
+        let step = |paths: &[&str], message: &str| -> (String, String) {
+            for p in paths {
+                write(p, message);
+            }
+            sh_git(repo, &["add", "-A"]);
+            sh_git(repo, &["commit", "-q", "-m", message]);
+            (
+                sh_git(repo, &["rev-parse", "HEAD"]),
+                sh_git(repo, &["rev-parse", "HEAD^"]),
+            )
+        };
+        let filed = step(
+            &[
+                ".ai/repo/project/issues/I0001.yaml",
+                ".ai/repo/knowledge/curated/a lesson.md",
+                "docs/generated/plan.md",
+            ],
+            "filed",
+        );
+        let planned = step(
+            &[
+                ".ai/repo/project/issues/I0001.yaml",
+                "docs/generated/plan.md",
+            ],
+            "planned",
+        );
+        let derived = step(&["docs/generated/plan.md"], "derived");
+        let pairs: Vec<(&str, &str)> = [&filed, &planned, &derived]
+            .iter()
+            .map(|(c, p)| (c.as_str(), p.as_str()))
+            .collect();
+        let read = authored_paths(repo, &pairs).unwrap();
+        assert_eq!(
+            read[&filed.0],
+            [
+                ".ai/repo/knowledge/curated/a lesson.md",
+                ".ai/repo/project/issues/I0001.yaml"
+            ]
+        );
+        assert_eq!(read[&planned.0], [".ai/repo/project/issues/I0001.yaml"]);
+        assert!(read[&derived.0].is_empty(), "{read:?}");
+        let plans: Vec<bool> = [&filed, &planned, &derived]
+            .iter()
+            .map(|(c, _)| plans_only(&read[c]))
+            .collect();
+        assert_eq!(plans, [false, true, true]);
     }
 
     #[test]

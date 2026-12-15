@@ -33455,6 +33455,15 @@
           "type": "DeliveryMerge | null"
         },
         {
+          "description": "The newest merge that names it by title or branch while changing no authored path\nits scope names: it filed or described the issue and is passed over as a merge proof,\nand said so, its `via` suffixed `_unscoped` (I5231).",
+          "name": "unscoped",
+          "refs": [
+            "DeliveryMerge"
+          ],
+          "required": false,
+          "type": "DeliveryMerge | null"
+        },
+        {
           "description": "The first release containing that merge.",
           "name": "released",
           "refs": [

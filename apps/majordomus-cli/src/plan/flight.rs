@@ -650,6 +650,7 @@ mod tests {
             pr_open: None,
             merged: None,
             planned: None,
+            unscoped: None,
             released: None,
             deployed: None,
         }

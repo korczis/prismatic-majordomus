@@ -46954,6 +46954,17 @@
             ],
             "description": "The newest commit that names it while changing only plan records and their\nprojections: passed over as a merge proof, and said so."
           },
+          "unscoped": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryMerge"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest merge that names it by title or branch while changing no authored path\nits scope names: it filed or described the issue and is passed over as a merge proof,\nand said so, its `via` suffixed `_unscoped` (I5231)."
+          },
           "released": {
             "anyOf": [
               {
