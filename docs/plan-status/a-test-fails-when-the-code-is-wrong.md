@@ -58,11 +58,17 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4911; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4958; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares docs/COVERAGE.md with I4960; they may not run concurrently |
+| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5010; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5074; they may not run concurrently |
+| WARN | `scope_conflict` | `I3121` | shares docs/RELEASE.md with I3448; they may not run concurrently |
+| WARN | `scope_conflict` | `I3121` | shares site/content/docs/release.md with I3841; they may not run concurrently |
+| WARN | `scope_conflict` | `I3121` | shares docs/RELEASE.md with I4522; they may not run concurrently |
 | WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4892; they may not run concurrently |
+| WARN | `scope_conflict` | `I3121` | shares site/content/docs/release.md with I4962; they may not run concurrently |
+| WARN | `scope_conflict` | `I3121` | shares site/content/docs/release.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3318; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3448; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3607; they may not run concurrently |

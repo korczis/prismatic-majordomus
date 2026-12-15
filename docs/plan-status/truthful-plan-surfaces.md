@@ -451,6 +451,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4862` | shares docs/CI.md with I4911; they may not run concurrently |
 | WARN | `scope_conflict` | `I4862` | shares docs/CI.md with I4958; they may not run concurrently |
 | WARN | `scope_conflict` | `I4862` | shares scripts/generate-site-data with I4962; they may not run concurrently |
+| WARN | `scope_conflict` | `I4862` | shares docs/CI.md with I5010; they may not run concurrently |
+| WARN | `scope_conflict` | `I4862` | shares docs/CI.md with I5011; they may not run concurrently |
 | WARN | `scope_conflict` | `I4894` | shares docs/generated with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4894` | shares docs/PLANNING.md with I4911; they may not run concurrently |
 | WARN | `scope_conflict` | `I4894` | shares docs/PLANNING.md with I5047; they may not run concurrently |
@@ -459,6 +461,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4894` | shares docs/generated with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4894` | shares docs/generated with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4911` | shares docs/CI.md with I4958; they may not run concurrently |
+| WARN | `scope_conflict` | `I4911` | shares docs/CI.md with I5010; they may not run concurrently |
+| WARN | `scope_conflict` | `I4911` | shares docs/CI.md with I5011; they may not run concurrently |
 | WARN | `scope_conflict` | `I4911` | shares docs/PLANNING.md with I5047; they may not run concurrently |
 | WARN | `scope_conflict` | `I4911` | shares docs/PLANNING.md with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I4911` | shares docs/PLANNING.md with I5049; they may not run concurrently |

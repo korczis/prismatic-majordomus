@@ -70,6 +70,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4789` | shares share/skeleton/policy.yaml with I4963; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares lib/check.sh with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares lib/common.sh with I5050; they may not run concurrently |
+| WARN | `scope_conflict` | `I4789` | shares .ai/repo/workflows/task-lifecycle.md with I5147; they may not run concurrently |
 | WARN | `scope_conflict` | `I4791` | shares lib/knowledge.sh with I4987; they may not run concurrently |
 | WARN | `scope_conflict` | `I4791` | shares lib/knowledge.sh with I5019; they may not run concurrently |
 | WARN | `scope_conflict` | `I4791` | shares lib/knowledge.sh with I5050; they may not run concurrently |
