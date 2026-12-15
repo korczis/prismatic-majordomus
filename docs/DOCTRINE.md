@@ -186,8 +186,10 @@ hash; doctor names the installed tools and their versions, and fails a tool that
 its stamp or is not executable. A gate of the adopter's CI model runs it from there
 (`runs: node .ai/repo/rules/vendor/fleet/bin/site-audit.cjs ...`), so every adopter runs the
 bytes the owner pinned. A version or checksum on a rule, skill or kit, a tool without either,
-and a tool outside `bin/` make the pack malformed. The case is
-`test/cases/5353_the_fleet_pack_ships_pinned_tools.sh`.
+and a tool outside `bin/` make the pack malformed. A release older than this one reads
+`kind: bin`, `version` and `sha256` as keys of another reader and refuses the whole pack, so
+a pack gains its first tool only after its adopters run a release that carries I5243. The
+case is `test/cases/5353_the_fleet_pack_ships_pinned_tools.sh`.
 
 ### Composition: additive, no override
 

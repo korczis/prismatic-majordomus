@@ -113,4 +113,18 @@ expect_grep "entry 'rules/other\\.v1\\.md' is a rule and pins a version or sha25
 pack 4 "  - { path: tools/site-audit, kind: bin, version: 1.5.0, sha256: $s }"
 expect_exit 10 "$MJ" rules vendor update || exit 1
 expect_grep "entry 'tools/site-audit' is not where a bin lives" || exit 1
+
+# ---------------------------------------------------------------- 6. beside a kit, and a kind no reader knows
+# a kit reaches a private tree without licence evidence; a public one would ask for it first
+sed -i.bak 's/^  visibility: public$/  visibility: private/' .ai/repo/policy.yaml && rm -f .ai/repo/policy.yaml.bak
+expect_grep '^  visibility: private$' .ai/repo/policy.yaml || exit 1
+mkdir -p "$P/kits" && printf 'id: examplekit\ntitle: examplekit\n' > "$P/kits/examplekit.yaml"
+pack 5 "  - { path: bin/site-audit, kind: bin, version: 1.5.0, sha256: $s }" "  - { path: kits/examplekit.yaml, kind: kit }"
+expect_exit 0 "$MJ" rules vendor update || exit 1
+[ -f "$F/kits/examplekit.yaml" ] || { echo "    the kit beside the tool was not installed"; exit 1; }
+doctor || exit 1
+expect_grep 'OK +rules +\.ai/repo/rules/vendor/fleet — every file matches its stamp \(fleet pack v5\); tools: site-audit 1\.5\.0' doctor.out || exit 1
+pack 6 "  - { path: bin/site-audit, kind: tool, version: 1.5.0, sha256: $s }"
+expect_exit 10 "$MJ" rules vendor update || exit 1
+expect_grep "entry 'bin/site-audit' has kind 'tool' \\(rule \\| skill \\| kit \\| bin\\)" || exit 1
 echo "ok: the fleet pack ships a tool pinned by version and checksum, installed executable and held by doctor"
