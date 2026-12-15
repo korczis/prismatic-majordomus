@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "82fe48b341dac8f0a1bd5f1c7e05e3f64c3713f6",
+  "commit": "8ded34f7e908a681d0fa43d19e4069003ff4cc35",
   "source_version": "1.5.0",
-  "registry_fingerprint": "adf4d2f85229e92563d712085c8733fc2b5f8984cecd8cf38d8e59d4ea2b8e1f"
+  "registry_fingerprint": "3a04789732bfcdc5978c6fc74916da0610412dd8c760bb1fdbcec4004ad9c34e"
  },
  "counts": {
-  "pages": 7080,
-  "capabilities": 4400,
+  "pages": 7082,
+  "capabilities": 4402,
   "cli_commands": 136,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4217,
+  "mcp_resources": 4219,
   "modules": 97
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1478
+   "count": 1479
   },
   {
    "kind": "knowledge",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 737
+   "count": 738
   },
   {
    "kind": "use-case",
@@ -17610,6 +17610,12 @@
    "route": "/cs/plan/i5194/",
    "title": "I5194 — An offload derive outlives a lost SSH session",
    "description": "A derive offloaded to a declared host keeps running on the host when the requesting machine's SSH session to it drops, and the requesting side reattaches to it (or reports it) instead of losing it.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5208/",
+   "title": "I5208 — An offload host is chosen only under its load ceiling: the probe reads each host's load per core and skips one above the declared ceiling, naming the measured load",
+   "description": "The derive-offload declaration carries max_load_per_core (a default for every host, which a host may override; 0 asks nothing). The host observation script also reports the one-minute load average and the online core count, as loadavg <value> and cores <n> lines. offload probe and offload derive judge them after the disk. A host over its ceiling is over_load. A host that cannot report while a ceiling is asked is unknown_load. Each carries its reason, with the measured load and the ceiling, and neither is chosen. A waiter already in a host's queue checks the ceiling again before it takes the lock, and moves to another eligible host rather than wait behind work it does not own.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -36657,6 +36663,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5208/",
+   "title": "I5208 — An offload host is chosen only under its load ceiling: the probe reads each host's load per core and skips one above the declared ceiling, naming the measured load",
+   "description": "The derive-offload declaration carries max_load_per_core (a default for every host, which a host may override; 0 asks nothing). The host observation script also reports the one-minute load average and the online core count, as loadavg <value> and cores <n> lines. offload probe and offload derive judge them after the disk. A host over its ceiling is over_load. A host that cannot report while a ceiling is asked is unknown_load. Each carries its reason, with the measured load and the ceiling, and neither is chosen. A waiter already in a host's queue checks the ceiling again before it takes the lock, and moves to another eligible host rather than wait behind work it does not own.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -40730,7 +40742,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 82fe48b341dac8f0a1bd5f1c7e05e3f64c3713f6: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.0, built from commit 8ded34f7e908a681d0fa43d19e4069003ff4cc35: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.0 — Rust API reference"
   },
   {
