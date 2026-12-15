@@ -76,7 +76,7 @@ use crate::discovery::glob::Glob;
 pub use done::{DoneQuestion, ObligationStanding};
 pub use judge::{Gate, GateRun, GateStatus};
 pub(crate) use model::GateModel;
-pub use model::{GateClass, GateClassMatch, GateDecl, GatePlan, GatePlanMode, Lane};
+pub use model::{GateClass, GateClassMatch, GateDecl, GatePlan, GatePlanMode, HookStage, Lane};
 pub use policy::{CompletionPolicy, QuestionDecl, QuestionSource, StageDecl, POLICY_FILE};
 pub use stage::{derive_stage, LifecycleStage, StageReport, StageState};
 pub use state::{GateState, GateStateReport};

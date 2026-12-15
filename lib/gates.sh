@@ -143,6 +143,158 @@ mj_gate_run() {
   [ "$failed" = 0 ] || return "$MJ_EX_CONTRACT"
 }
 
+# ---------------------------------------------------------------- gates that run at a stage
+# A gate the CI model marks `stage: [pre-commit, pre-push]` is run by the hook of that stage
+# whenever the change touches its inputs (I5241). Without this a gate was something only CI
+# ran: `finish --check` read recorded runs, and a gate nobody ran stayed "never reported" on
+# every push. The two hook lines every adopter already carries are where it runs, so no
+# adopter edits a hook to get it: the commit hook's `doctor` (MAJORDOMUS_DOCTOR_CONTEXT=commit)
+# runs the pre-commit gates over the staged paths, and the push hook's `finish --check` runs
+# the pre-push gates over the commits the push publishes.
+#
+# Which gates a change selects is the model's own rule and no table of this one: a gate's
+# inputs are `mj_gate_inputs` (the pathspecs of its classes, or everything for an `always`
+# gate), matched by git itself against the staged paths or the pushed commits, the same
+# pathspecs the evidence hash is taken over. Each verdict is recorded as `evidence --gate`
+# records it when this checkout has an active task of its own, so `finish --check` reads a
+# real run; without one the gate still runs and still refuses, and says it recorded nothing.
+#
+# A stage gate declares `budget_seconds`, the time a hook may spend on it. A run over it is
+# reported with its elapsed time and is never killed: the verdict is the exit status, and a
+# budget is a measurement for the person who owns the gate, not a second verdict.
+
+MJ_GATE_STAGES="pre-commit pre-push"
+
+# the gates that declare <stage>, one per line, in the model's order
+mj_gate_stage_ids() {
+  awk -F= -v want="$1" '
+    /^gates\.[0-9]+\.id=/ { split($1, k, "."); id[k[2]] = substr($0, index($0, "=") + 1); n = (k[2] + 1 > n) ? k[2] + 1 : n }
+    /^gates\.[0-9]+\.stage\.[0-9]+=/ { split($1, k, "."); if ($2 == want) on[k[2]] = 1 }
+    END { for (i = 0; i < n; i++) if (i in on) print id[i] }
+  ' "$MJ_GATE_FLAT"
+}
+
+# mj_gate_stage_problems — what is wrong with the model's stage declarations, one line each:
+# a stage that is neither pre-commit nor pre-push, a stage written as a word instead of a
+# list, a stage gate with no command, and a stage gate whose budget is absent or not a
+# positive number of seconds. The executable's reader refuses the first two as well
+# (src/gates/model.rs, `GateStage`).
+mj_gate_stage_problems() {
+  local i id word budget
+  sed -n 's/^gates\.\([0-9]*\)\.id=.*/\1/p' "$MJ_GATE_FLAT" | while IFS= read -r i; do
+    id="$(mj_yget "$MJ_GATE_FLAT" "gates.$i.id")"
+    word="$(mj_yget "$MJ_GATE_FLAT" "gates.$i.stage")"
+    [ -z "$word" ] || [ "$word" = '[]' ] || { printf 'gate %s: stage is a list of hooks ([pre-commit, pre-push]), not the word %s\n' "$id" "$word"; continue; }
+    mj_ylist "$MJ_GATE_FLAT" "gates.$i.stage" | while IFS= read -r word; do
+      case " $MJ_GATE_STAGES " in *" $word "*) ;;
+        *) printf 'gate %s: stage %s is not a hook that runs gates (%s)\n' "$id" "$word" "$MJ_GATE_STAGES" ;; esac
+    done
+    [ -n "$(mj_ylist "$MJ_GATE_FLAT" "gates.$i.stage")" ] || continue
+    [ -n "$(mj_yget "$MJ_GATE_FLAT" "gates.$i.runs")" ] \
+      || printf 'gate %s runs at a stage and declares no command (runs)\n' "$id"
+    budget="$(mj_yget "$MJ_GATE_FLAT" "gates.$i.budget_seconds")"
+    case "$budget" in
+      '') printf 'gate %s runs at a stage and declares no budget_seconds, the time a hook may spend on it\n' "$id" ;;
+      0|*[!0-9]*) printf 'gate %s: budget_seconds is a positive number of seconds, not %s\n' "$id" "$budget" ;;
+    esac
+  done
+}
+
+# mj_gate_stage_touched <stage> <commits> <gate> — does the change touch the gate's inputs?
+# pre-commit reads the index; pre-push reads each pushed commit against its first parent
+# (the root commit against the empty tree). git matches the pathspecs, with globbing off in
+# this shell for the reason mj_gate_inputs_hash gives.
+mj_gate_stage_touched() {
+  local stage="$1" commits="$2" specs
+  specs="$(mj_gate_inputs "$3" | tr '\n' ' ')"
+  [ -n "$specs" ] || return 1
+  if [ "$stage" = pre-commit ]; then
+    # shellcheck disable=SC2086
+    [ -n "$(set -f; cd "$MJ_ROOT" && git diff --cached --name-only -- $specs 2>/dev/null | head -n 1)" ]
+  else
+    [ -n "$commits" ] || return 1
+    # shellcheck disable=SC2086
+    [ -n "$(set -f; cd "$MJ_ROOT" && printf '%s\n' $commits \
+            | git diff-tree --stdin -r --root --name-only --no-commit-id -- $specs 2>/dev/null | head -n 1)" ]
+  fi
+}
+
+# mj_gate_stage_commits <given> <pushed> — the commits a push publishes: the ones the hook
+# named (MAJORDOMUS_PUSHED or --pushed, "" for none), else every commit of HEAD no remote
+# branch holds yet.
+mj_gate_stage_commits() {
+  if [ "$1" = 1 ]; then printf '%s' "$2"; return 0; fi
+  ( cd "$MJ_ROOT" && git rev-list HEAD --not --remotes 2>/dev/null | tr '\n' ' ' )
+}
+
+# mj_gate_stage_run <stage> [<commits>] — run every gate of <stage> the change touches and
+# report each as a finding (OK, FAIL, and WARN for a budget overrun), so the caller's exit
+# carries the verdict. Silent when the repository declares no model or no gate at <stage>.
+mj_gate_stage_run() {
+  local stage="$1" commits="${2:-}" ids id cmd budget code t0 secs log recorded rec_note
+  [ -f "$MJ_ROOT/.ai/repo/ci/gates.yaml" ] || return 0
+  mj_gate_model_load || {
+    mj_warn stage-gate "$stage" "the CI model at .ai/repo/ci/gates.yaml is not readable, so no gate of this stage can be run" ".ai/repo/ci/gates.yaml"
+    return 0; }
+  ids="$(mj_gate_stage_ids "$stage")"
+  [ -n "$ids" ] || return 0
+  # recorded only under this checkout's own active task, as `evidence --gate` would be
+  recorded=0
+  if mj_load_current 2>/dev/null && [ "$(mj_cur outcome)" = active ] && ! mj_task_is_foreign; then recorded=1; fi
+  for id in $ids; do
+    if ! mj_gate_stage_touched "$stage" "$commits" "$id"; then
+      mj_info stage-gate "$id" "$stage: the change touches none of its inputs" "majordomus evidence --run-gates --stage $stage"
+      continue
+    fi
+    cmd="$(mj_gate_field "$id" runs)"
+    if [ -z "$cmd" ]; then
+      mj_fail stage-gate "$id" "$stage: the CI model runs it at this stage and declares no command" ".ai/repo/ci/gates.yaml"
+      continue
+    fi
+    budget="$(mj_gate_field "$id" budget_seconds)"
+    log="$(mktemp "${TMPDIR:-/tmp}/mj.stage.XXXXXX")"
+    t0="$(mj_ms)"; code=0
+    ( cd "$MJ_ROOT" && bash -c "$cmd" ) >"$log" 2>&1 </dev/null || code=$?
+    secs=$(( ($(mj_ms) - t0 + 999) / 1000 ))
+    rec_note="not recorded: no active task of this checkout"
+    if [ "$recorded" = 1 ]; then
+      if ( mj_gate_record "$id" "$code" "$cmd" "" 0 ) >/dev/null 2>&1; then rec_note="recorded as gate evidence"
+      else rec_note="not recorded: evidence --gate refused it"; fi
+    fi
+    if [ "$code" = 0 ]; then
+      mj_ok stage-gate "$id" "$stage: passed in ${secs}s; $rec_note"
+    else
+      mj_fail stage-gate "$id" "$stage: exit $code after ${secs}s; $rec_note" "$cmd"
+      [ "$MJ_JSON" = 1 ] || tail -n 20 "$log" | sed 's/^/    | /' >&2
+    fi
+    case "$budget" in ''|0|*[!0-9]*) ;;
+      *) [ "$secs" -le "$budget" ] || mj_warn stage-gate "$id" \
+           "$stage: took ${secs}s, over its budget of ${budget}s (budget_seconds); the verdict stands, the budget is the gate owner's to meet or raise" ".ai/repo/ci/gates.yaml" ;;
+    esac
+    rm -f "$log"
+  done
+}
+
+# mj_gate_stage_doctor — doctor's reading of the stage declarations: each problem is a
+# failure, and a model whose stages are sound says how many gates run at each hook.
+mj_gate_stage_doctor() {
+  [ -f "$MJ_ROOT/.ai/repo/ci/gates.yaml" ] && mj_gate_model_load || return 0
+  local problems s n summary=""
+  problems="$(mj_gate_stage_problems)"
+  if [ -n "$problems" ]; then
+    # read in this shell, not a pipe's: a failure counted in a subshell is never counted
+    while IFS= read -r s; do
+      mj_fail stage-gate ".ai/repo/ci/gates.yaml" "$s" "docs/CI.md#gates-that-run-at-a-stage"
+    done <<< "$problems"
+    return 0
+  fi
+  for s in $MJ_GATE_STAGES; do
+    n="$(mj_gate_stage_ids "$s" | sed '/^$/d' | wc -l | tr -d ' ')"
+    [ "$n" = 0 ] || summary="$summary $s=$n"
+  done
+  [ -z "$summary" ] || mj_ok stage-gate ".ai/repo/ci/gates.yaml" "gates run by the hooks:$summary"
+}
+
 # ---------------------------------------------------------------- recording a run
 # Called from `evidence --gate`. The option shape is `evidence`'s because a gate run is
 # evidence: the verb a worker reaches for is the same, and adding a second command for the

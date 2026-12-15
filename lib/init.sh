@@ -217,6 +217,7 @@ mj_init_hook_advice() {
 hooks are not installed by init; add these two lines yourself, doctor verifies them:
   pre-commit: MAJORDOMUS_DOCTOR_CONTEXT=commit $rel doctor || exit \$?
   pre-push:   $rel finish --check || exit \$?
+they also run every gate .ai/repo/ci/gates.yaml marks stage: [pre-commit, pre-push]
 OUT
     return 0
   fi

@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "3a04789732bfcdc5978c6fc74916da0610412dd8c760bb1fdbcec4004ad9c34e",
+    "fingerprint": "fe73df633073e68ad4352e01c79af606aded94a965f9be79c5bcab4649a04061",
     "summary": {
-      "total": 4402,
+      "total": 4404,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4163,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4163
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4173
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4221,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -37533,6 +37533,22 @@
                     "description": "The lane the gate's verdict belongs to (ADR 0186). Optional in a model that declares\nno `tiers`, which is read exactly as before; required of every gate once it does. A\nplan asked at a tier leaves out every gate whose lane the tier does not run (I3947).\n\n```\nuse majordomus_cli::gates::{GateDecl, Lane};\n\nlet decl: GateDecl = serde_json::from_value(serde_json::json!({\n    \"id\": \"shell-suite\",\n    \"job\": \"suite\",\n    \"runs\": \"bash test/run.sh\",\n    \"lane\": \"proof\"\n}))\n.unwrap();\nassert_eq!(decl.lane, Some(Lane::Proof));\n```",
                     "default": null
                   },
+                  "stage": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/HookStage"
+                    },
+                    "description": "The git hooks that run the gate whenever the change touches its inputs (I5241):\n`pre-commit` over the staged paths, `pre-push` over the pushed commits. Empty for a\ngate only CI runs, which is every gate that does not say otherwise.\n\n```\nuse majordomus_cli::gates::{GateDecl, HookStage};\n\nlet decl: GateDecl = serde_json::from_value(serde_json::json!({\n    \"id\": \"site-audit\",\n    \"job\": \"site\",\n    \"runs\": \"node scripts/site-audit.cjs\",\n    \"stage\": [\"pre-push\"],\n    \"budget_seconds\": 120\n}))\n.unwrap();\nassert_eq!(decl.stage, [HookStage::PrePush]);\nassert_eq!(decl.budget_seconds, Some(120));\n```"
+                  },
+                  "budget_seconds": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "The seconds a hook may spend on the gate. A hook reports a run over it and keeps the\nverdict; `doctor` refuses a stage gate without one."
+                  },
                   "inputs": {
                     "type": "array",
                     "items": {
@@ -37568,6 +37584,21 @@
                   }
                 ],
                 "description": "```\nuse majordomus_cli::gates::Lane;\n\n// the three lanes of ADR 0186, spelled as the model spells them\nlet lane: Lane = serde_json::from_value(serde_json::json!(\"feedback\")).unwrap();\nassert_eq!(lane, Lane::Feedback);\nassert_eq!(Lane::Proof.as_str(), \"proof\");\n// a word that is none of the three is no lane\nassert!(serde_json::from_value::<Lane>(serde_json::json!(\"fast\")).is_err());\n```\nThe time horizon a gate's verdict belongs to (ADR 0186). The model's `tiers` name, for\neach moment a plan is asked at, the lanes it runs."
+              },
+              "HookStage": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "pre-commit",
+                    "description": "The commit hook, over the staged paths."
+                  },
+                  {
+                    "type": "string",
+                    "const": "pre-push",
+                    "description": "The push hook, over the commits the push publishes."
+                  }
+                ],
+                "description": "A git hook that runs a gate (I5241): the gate's `stage` lists them, and the commit hook's\n`doctor` and the push hook's `finish --check` run the gates of their stage whose inputs the\nchange touches. Any other word is refused when the model is read, as `doctor` refuses it.\n\n```\nuse majordomus_cli::gates::HookStage;\n\n// the two hooks a gate can run at, in the words the model spells them with\nlet stages: Vec<HookStage> = serde_json::from_value(serde_json::json!([\"pre-commit\", \"pre-push\"])).unwrap();\nassert_eq!(stages, [HookStage::PreCommit, HookStage::PrePush]);\nassert_eq!(HookStage::PrePush.as_str(), \"pre-push\");\n// a stage no hook runs is not a stage\nassert!(serde_json::from_value::<HookStage>(serde_json::json!(\"pre-merge\")).is_err());\n```"
               },
               "GateClass": {
                 "type": "object",
@@ -102260,7 +102291,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102897,7 +102928,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 739,
         "capability_ids": []
       },
       {
@@ -102991,7 +103022,7 @@
     ]
   },
   "index": {
-    "fingerprint": "29d4fdabaca240b3588d9a4014ade1325c70f213f12d15261e2d540812491d82",
+    "fingerprint": "3c12cc1f3d072af47221aaf52788d61924a2e391ec4494563deccd2b7ddb8f7b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103062,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103076,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 739,
       "use-case": 50,
       "workspace": 1
     },
@@ -110387,7 +110418,7 @@
         "title": "Adoption",
         "path": "docs/ADOPTION.md",
         "source_class": "document",
-        "bytes": 9210
+        "bytes": 9511
       },
       {
         "uri": "majordomus://document/docs/ADOPTION_FIRST_RUN.md",
@@ -110468,7 +110499,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 56989
+        "bytes": 59194
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110477,7 +110508,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 151862
+        "bytes": 152732
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -110900,7 +110931,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162264
+        "bytes": 162509
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114190,7 +114221,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121811
+        "bytes": 122446
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -114206,7 +114237,7 @@
         "identity": "lib/evidence.sh",
         "path": "lib/evidence.sh",
         "source_class": "library",
-        "bytes": 33836
+        "bytes": 35114
       },
       {
         "uri": "majordomus://implementation/lib/finish.sh",
@@ -114214,7 +114245,7 @@
         "identity": "lib/finish.sh",
         "path": "lib/finish.sh",
         "source_class": "library",
-        "bytes": 26817
+        "bytes": 27678
       },
       {
         "uri": "majordomus://implementation/lib/fleet.sh",
@@ -114230,7 +114261,7 @@
         "identity": "lib/gates.sh",
         "path": "lib/gates.sh",
         "source_class": "library",
-        "bytes": 24077
+        "bytes": 32279
       },
       {
         "uri": "majordomus://implementation/lib/handover.sh",
@@ -114254,7 +114285,7 @@
         "identity": "lib/init.sh",
         "path": "lib/init.sh",
         "source_class": "library",
-        "bytes": 25854
+        "bytes": 25938
       },
       {
         "uri": "majordomus://implementation/lib/intent_binding.sh",
@@ -131300,6 +131331,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5241",
+        "kind": "issue",
+        "identity": "I5241",
+        "title": "A gate the CI model marks `stage: [pre-commit, pre-push]` runs in that hook whenever the change touches its inputs, and its verdict is recorded as gate evidence",
+        "description": "A gate of .ai/repo/ci/gates.yaml can declare `stage: [pre-commit, pre-push]` and `budget_seconds`. The two hook lines every adopter already carries run it with no hook edited: the commit hook's `doctor` (MAJORDOMUS_DOCTOR_CONTEXT=commit) runs the pre-commit gates whose inputs the staged paths touch, and the push hook's `finish --check` runs the pre-push gates whose inputs the pushed commits touch, both refusing on a failing gate, both recording each verdict as `evidence --gate` does under the checkout's active task, and both reporting a run over its budget. `evidence --run-gates --stage <hook>` runs one hook's gates by hand.",
+        "path": ".ai/repo/project/issues/I5241.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5395
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146793,6 +146835,14 @@
         "bytes": 6860
       },
       {
+        "uri": "majordomus://test/test/cases/5351_a_gate_runs_at_its_stage.sh",
+        "kind": "test",
+        "identity": "test/cases/5351_a_gate_runs_at_its_stage.sh",
+        "path": "test/cases/5351_a_gate_runs_at_its_stage.sh",
+        "source_class": "case",
+        "bytes": 9112
+      },
+      {
         "uri": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/535_content_links_name_the_built_commit.sh",
@@ -149070,7 +149120,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",
@@ -149232,7 +149282,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 739
     },
     {
       "name": "use-case",

@@ -181,7 +181,7 @@ mj_obligation_evidence() {
 # state of one checkout and the ledger is what already survives it.
 mj_evidence() {
   local covers="" etype="manual" ecmd="" eart="" eres="" json=0 task ih
-  local gate="" gexit="" rungates=0 gall=0
+  local gate="" gexit="" rungates=0 gall=0 gstage=""
   # a bare `evidence` is a question, not a mistake: it prints what it needs, as every
   # other command here does, and exits 2
   [ $# -gt 0 ] || { mj_evidence_usage >&2; return "$MJ_EX_USAGE"; }
@@ -204,6 +204,8 @@ mj_evidence() {
       --json) json=1; shift ;;
       --run-gates) rungates=1; shift ;;
       --all) gall=1; shift ;;
+      --stage) [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--stage needs a hook: pre-commit or pre-push"; gstage="$2"; shift 2 ;;
+      --stage=*) gstage="${1#--stage=}"; shift ;;
       -h|--help) mj_evidence_usage; return 0 ;;
       *) mj_die "$MJ_EX_USAGE" "evidence: unknown option $1" ;;
     esac
@@ -220,10 +222,22 @@ mj_evidence() {
     [ -z "$gate$covers$gexit" ] || mj_die "$MJ_EX_USAGE" "evidence --run-gates runs the gates itself; it takes no --gate, --exit or --covers"
     # shellcheck source=gates.sh
     . "$MJ_LIB_DIR/gates.sh"
+    # --stage runs what that hook runs, as the hook runs it (I5241): the gates the CI model
+    # marks with the stage, over the staged paths (pre-commit) or the commits of HEAD no
+    # remote holds yet (pre-push)
+    if [ -n "$gstage" ]; then
+      [ "$gall" = 0 ] || mj_die "$MJ_EX_USAGE" "--stage selects the gates of one hook; it takes no --all"
+      case " $MJ_GATE_STAGES " in *" $gstage "*) ;;
+        *) mj_die "$MJ_EX_USAGE" "--stage is one of: $MJ_GATE_STAGES; not '$gstage'" ;; esac
+      mj_gate_stage_run "$gstage" "$(mj_gate_stage_commits 0 "")"
+      [ "$MJ_FAILS" = 0 ] || return "$MJ_EX_CONTRACT"
+      return 0
+    fi
     mj_gate_run "$gall"
     return $?
   fi
   [ "$gall" = 0 ] || mj_die "$MJ_EX_USAGE" "--all belongs to --run-gates"
+  [ -z "$gstage" ] || mj_die "$MJ_EX_USAGE" "--stage belongs to --run-gates"
   if [ -n "$gate" ]; then
     [ -z "$covers" ] || mj_die "$MJ_EX_USAGE" "evidence records a gate or an obligation, not both; drop --covers or --gate"
     [ -n "$gexit" ] || mj_die "$MJ_EX_USAGE" "evidence --gate needs --exit <status>; a gate that reported nothing is not evidence"
@@ -274,11 +288,15 @@ mj_evidence_usage() {
   cat <<USAGE
 usage: majordomus evidence --covers <token> [--type <kind>] (--command <cmd> | --artifact <ref>) [--result <r>] [--json]
        majordomus evidence --gate <id> --exit <status> [--command <cmd>] [--result <r>] [--json]
-       majordomus evidence --run-gates [--all]
+       majordomus evidence --run-gates [--all | --stage <pre-commit|pre-push>]
 
   --run-gates runs the gates of .ai/repo/ci/gates.yaml that the active task's change set
   requires (every gate with --all), each by its \`runs\` command from the repository root, and
   records each as --gate would; it exits 10 when any gate fails.
+  --stage runs what that git hook runs: the gates the model marks \`stage: [<hook>]\` whose
+  inputs the staged paths (pre-commit) or the unpushed commits (pre-push) touch, each timed
+  against its budget_seconds. The hooks run it themselves through \`doctor\` and
+  \`finish --check\`; with no active task the gates run and nothing is recorded.
 
   Record that one obligation the active task declared has been discharged. The evidence is
   a ledger line carrying the hash of the files the obligation names, so that changing any

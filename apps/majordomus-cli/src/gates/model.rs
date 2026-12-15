@@ -85,6 +85,45 @@ impl Lane {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "kebab-case")]
+/// A git hook that runs a gate (I5241): the gate's `stage` lists them, and the commit hook's
+/// `doctor` and the push hook's `finish --check` run the gates of their stage whose inputs the
+/// change touches. Any other word is refused when the model is read, as `doctor` refuses it.
+///
+/// ```
+/// use majordomus_cli::gates::HookStage;
+///
+/// // the two hooks a gate can run at, in the words the model spells them with
+/// let stages: Vec<HookStage> = serde_json::from_value(serde_json::json!(["pre-commit", "pre-push"])).unwrap();
+/// assert_eq!(stages, [HookStage::PreCommit, HookStage::PrePush]);
+/// assert_eq!(HookStage::PrePush.as_str(), "pre-push");
+/// // a stage no hook runs is not a stage
+/// assert!(serde_json::from_value::<HookStage>(serde_json::json!("pre-merge")).is_err());
+/// ```
+pub enum HookStage {
+    /// The commit hook, over the staged paths.
+    PreCommit,
+    /// The push hook, over the commits the push publishes.
+    PrePush,
+}
+
+impl HookStage {
+    /// The word the model spells the hook with.
+    ///
+    /// ```
+    /// use majordomus_cli::gates::HookStage;
+    ///
+    /// assert_eq!(HookStage::PreCommit.as_str(), "pre-commit");
+    /// ```
+    pub fn as_str(self) -> &'static str {
+        match self {
+            HookStage::PreCommit => "pre-commit",
+            HookStage::PrePush => "pre-push",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(untagged)]
 /// What a class selects: the word `full`, or the gates it names.
@@ -184,6 +223,30 @@ pub struct GateDecl {
     /// assert_eq!(decl.lane, Some(Lane::Proof));
     /// ```
     pub lane: Option<Lane>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    /// The git hooks that run the gate whenever the change touches its inputs (I5241):
+    /// `pre-commit` over the staged paths, `pre-push` over the pushed commits. Empty for a
+    /// gate only CI runs, which is every gate that does not say otherwise.
+    ///
+    /// ```
+    /// use majordomus_cli::gates::{GateDecl, HookStage};
+    ///
+    /// let decl: GateDecl = serde_json::from_value(serde_json::json!({
+    ///     "id": "site-audit",
+    ///     "job": "site",
+    ///     "runs": "node scripts/site-audit.cjs",
+    ///     "stage": ["pre-push"],
+    ///     "budget_seconds": 120
+    /// }))
+    /// .unwrap();
+    /// assert_eq!(decl.stage, [HookStage::PrePush]);
+    /// assert_eq!(decl.budget_seconds, Some(120));
+    /// ```
+    pub stage: Vec<HookStage>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// The seconds a hook may spend on the gate. A hook reports a run over it and keeps the
+    /// verdict; `doctor` refuses a stage gate without one.
+    pub budget_seconds: Option<u64>,
 }
 
 /// ```
@@ -1313,6 +1376,39 @@ classes:
         std::fs::write(ci.join("gates.yaml"), worded).unwrap();
         let err = GateModel::load(dir.path()).unwrap_err();
         assert!(err.starts_with(&does_not_parse), "{err}");
+    }
+
+    #[test]
+    fn a_gate_names_the_hooks_that_run_it_and_any_other_word_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let ci = dir.path().join(".ai/repo/ci");
+        std::fs::create_dir_all(&ci).unwrap();
+        let staged =
+            "version: 1\ngates:\n  - id: site-audit\n    job: site\n    runs: \"true\"\n    \
+                      stage: [pre-commit, pre-push]\n    budget_seconds: 30\n  - id: ci-only\n    \
+                      job: ci\n    runs: \"true\"\nclasses: []\n";
+        std::fs::write(ci.join("gates.yaml"), staged).unwrap();
+        let model = GateModel::load(dir.path()).unwrap();
+        let audit = model.gate("site-audit").unwrap();
+        assert_eq!(audit.stage, [HookStage::PreCommit, HookStage::PrePush]);
+        assert_eq!(
+            audit.stage.iter().map(|s| s.as_str()).collect::<Vec<_>>(),
+            ["pre-commit", "pre-push"]
+        );
+        assert_eq!(audit.budget_seconds, Some(30));
+        // a gate that names no hook is CI's alone, and says nothing about either field
+        let ci_only = model.gate("ci-only").unwrap();
+        assert!(ci_only.stage.is_empty() && ci_only.budget_seconds.is_none());
+        let shown = serde_json::to_value(ci_only).unwrap();
+        assert!(shown.get("stage").is_none() && shown.get("budget_seconds").is_none());
+        // a hook that runs no gate is refused when the model is read, never ignored
+        std::fs::write(
+            ci.join("gates.yaml"),
+            staged.replace("pre-push]", "pre-merge]"),
+        )
+        .unwrap();
+        let err = GateModel::load(dir.path()).unwrap_err();
+        assert!(err.contains("pre-merge"), "{err}");
     }
 
     #[test]

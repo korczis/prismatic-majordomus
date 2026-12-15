@@ -853,6 +853,7 @@ validation gate of the CI model that has reported.
 ```
 majordomus evidence --covers <token> [--type <kind>] (--command <cmd> | --artifact <ref>) [--result <r>] [--json]
 majordomus evidence --gate <id> --exit <status> [--command <cmd>] [--result <r>] [--json]
+majordomus evidence --run-gates [--all | --stage <pre-commit|pre-push>]
 majordomus evidence <show|claim|proves|record|stamp> [options]
 ```
 
@@ -910,6 +911,21 @@ record here.
 `majordomus.obligation-closure`, so a stale evidence is visible before someone builds on
 it; only an outcome of `completed` is refused. A worker reporting `blocked` is being honest,
 and refusing that would teach them to claim `completed` instead.
+
+### Running the gates
+
+`--run-gates` runs the gates the active task's change set requires (every gate with `--all`),
+each by its `runs` command from the repository root, records each as `--gate` would, and exits
+`10` when one fails (I4268). `--stage <hook>` runs what that git hook runs (I5241): the gates
+the model marks `stage: [<hook>]` whose inputs the staged paths (`pre-commit`) or the commits
+of `HEAD` no remote holds yet (`pre-push`) touch, each timed against its `budget_seconds`. The
+hooks need no line for it: the commit hook's `doctor` and the push hook's `finish --check` run
+their stage themselves ([CI.md](@/docs/ci.md#gates-that-run-at-a-stage)). With no active task the
+gates run, refuse as they would, and nothing is recorded.
+
+```
+majordomus evidence --run-gates --stage pre-push
+```
 
 ### Recording a gate
 

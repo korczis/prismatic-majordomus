@@ -57,7 +57,9 @@ mj_cmd_doctor() {
   for a in "$@"; do case "$a" in
     --help|-h) echo "usage: majordomus doctor [--json]   (read-only; exit 0 healthy, 10 failures, 12 missing)"
                echo "  MAJORDOMUS_DOCTOR_CONTEXT=commit   the pre-commit hook's run: leaves out the per-worktree uncommitted-work reading, and the"
-               echo "                                     context builder when nothing staged can change it, and says so"
+               echo "                                     context builder when nothing staged can change it, and says so; runs the"
+               echo "                                     gates the CI model marks stage: [pre-commit] whose inputs are staged, and"
+               echo "                                     records each verdict as gate evidence of the active task"
                return 0 ;;
     *) mj_die "$MJ_EX_USAGE" "doctor: unknown option $a" ;;
   esac; done
@@ -79,6 +81,12 @@ mj_cmd_doctor() {
   fi
 
   mj_doctrine_dispatch doctor
+  # The CI model's stage declarations are read on every run; the gates of the pre-commit
+  # stage run only in the commit hook, over what is staged (I5241, lib/gates.sh).
+  # shellcheck source=gates.sh
+  declare -F mj_gate_stage_run >/dev/null || . "$MJ_LIB_DIR/gates.sh"
+  mj_gate_stage_doctor
+  [ "${MAJORDOMUS_DOCTOR_CONTEXT:-}" != commit ] || mj_gate_stage_run pre-commit
   mj_report_environment
   mj_report_reasoning
   mj_report_layout

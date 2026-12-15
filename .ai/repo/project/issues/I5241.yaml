@@ -1,0 +1,47 @@
+id: I5241
+milestone: a-downstream-adopters-findings-are-fixed-in-the-tool
+title: "A gate the CI model marks `stage: [pre-commit, pre-push]` runs in that hook whenever the change touches its inputs, and its verdict is recorded as gate evidence"
+slug: a-gate-runs-at-its-stage
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A gate of .ai/repo/ci/gates.yaml can declare `stage: [pre-commit, pre-push]` and `budget_seconds`. The two hook lines every adopter already carries run it with no hook edited: the commit hook's `doctor` (MAJORDOMUS_DOCTOR_CONTEXT=commit) runs the pre-commit gates whose inputs the staged paths touch, and the push hook's `finish --check` runs the pre-push gates whose inputs the pushed commits touch, both refusing on a failing gate, both recording each verdict as `evidence --gate` does under the checkout's active task, and both reporting a run over its budget. `evidence --run-gates --stage <hook>` runs one hook's gates by hand."
+why: "Owner order of 2026-12-15, verbatim: \"vzdy modernizuj veskere pages / markdowns / gh pages / landing - toto musi byt enforced rule/policy for all majordomus repos and done automagically with each commit/push as hook\". The fleet rule fleet.public-surfaces-stay-modern (pack v8, clause 6) asks for a site-audit and Markdown gate on every commit and push, declared once in the CI model with `stage: [pre-commit, pre-push]`, and admits that until Majordomus runs staged gates each adopter's hook must call them by id. Reported by a downstream session the same day. Verified on master 8ded34f7e908: GateDecl (apps/majordomus-cli/src/gates/model.rs:117-186) has no stage field; mj_gate_run (lib/gates.sh:114) runs gates only when a person calls `evidence --run-gates`; the pre-push `finish --check` (lib/finish.sh:59, :79) only reads recorded runs, so a gate nobody ran stays 'never reported' (lib/gates.sh:194, :311) and refuses nothing; doctor in the commit hook (lib/doctor.sh:81) runs no gate; and init advises exactly two hook lines (lib/init.sh:219), so nothing in an adopter ever runs a gate before CI. Related and not duplicated: I4268 (run every gate by hand), I4671 (hook phases for enforcement entries), I4784 (versioned hooks with a <hook>.d slot)."
+current_state: "A gate is run by CI, or by a person who types `evidence --run-gates`. The hooks judge recorded runs and never produce one."
+desired_state: "GateDecl carries `stage: Vec<HookStage>` (pre-commit, pre-push; any other word refuses the model) and `budget_seconds`. lib/gates.sh selects a hook's gates by matching each gate's inputs (mj_gate_inputs, the pathspecs its evidence hash uses) against the staged paths or the pushed commits through git, runs each, records it when this checkout has an active task of its own, and reports OK, FAIL and an overrun WARN as findings. doctor in the commit context and finish --check call it before anything reads a run; doctor on every run refuses a stage that is not a hook, a stage written as a word, and a stage gate without a command or a positive budget. docs/CI.md (Gates that run at a stage), docs/CLI.md and docs/ADOPTION.md say so, and init's hook advice names it."
+scope:
+  - ".ai/repo/project/issues/I5241.yaml"
+  - "lib/gates.sh"
+  - "lib/doctor.sh"
+  - "lib/finish.sh"
+  - "lib/evidence.sh"
+  - "lib/init.sh"
+  - "apps/majordomus-cli/src/gates/model.rs"
+  - "apps/majordomus-cli/src/gates/mod.rs"
+  - "docs/CI.md"
+  - "docs/CLI.md"
+  - "docs/ADOPTION.md"
+  - "test/cases/5351_a_gate_runs_at_its_stage.sh"
+non_scope:
+  - "Stopping a gate that runs over its budget: the verdict is its exit status, and the budget is reported"
+  - "Hook phases and the cheap-before-heavy order of enforcement entries (I4671)"
+  - "Versioned hooks and the <hook>.d slot (I4784)"
+  - "This repository's own CI model, which declares no stage gate"
+  - "The fleet pack's rule text, which lives on the owner's machine and is delivered by `majordomus rules vendor update`"
+depends_on: []
+acceptance_criteria:
+  - "In a fixture adopter with only the two advised hook lines, `git commit` of a staged page that a `stage: [pre-commit, pre-push]` gate fails is refused, and the finding names the gate, its exit and that nothing was recorded (no task)"
+  - "Under an active task the same refusal is a task.gate ledger line with the gate's exit; a passing pre-push run through `git push` is recorded and `finish --check` reads it"
+  - "A gate the change does not touch, and a gate with no stage, is never run by a hook; doctor outside the commit context runs no gate"
+  - "A run over budget_seconds is a WARN with the elapsed seconds and the verdict stands"
+  - "doctor refuses `stage: pre-push` (a word), `stage: [pre-merge]`, a stage gate without runs, and one without a positive budget_seconds; the executable's reader refuses `pre-merge` when it loads the model"
+  - "The case fails on master, where the commit with the failing page goes through (expected exit 1, got 0)"
+validation:
+  - "bash test/run.sh 5351_a_gate_runs_at_its_stage 4268_an_adopter_runs_and_records_its_gates 131_completion_gates"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib gates::model"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "a_gate_runs_at_its_stage_case"
+serves:
+  - "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#the-skeleton-ships-versioned-hooks-and-a-ratchet"
+created_at: 2026-12-15

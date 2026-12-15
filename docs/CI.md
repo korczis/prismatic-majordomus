@@ -156,6 +156,43 @@ unverified by name, with its exit, and refuses `completed` as well: a session th
 measure the site is not evidence that it is stale, but it is no evidence that it is current
 either, which is what `completed` claims. `partial` and `blocked` are never refused over it.
 
+### Gates that run at a stage
+
+A fifth brings a gate out of CI and into the git hooks (I5241). A gate the model marks
+`stage: [pre-commit, pre-push]` (either hook, or both) is run by that hook whenever the change
+touches its inputs, and it declares `budget_seconds`, the time a hook may spend on it:
+
+```yaml
+  - id: site-audit
+    job: site
+    runs: "node scripts/vendor/site-audit/site-audit.cjs --dir public"
+    stage: [pre-push]
+    budget_seconds: 120
+```
+
+Nothing in a hook changes. The two lines `majordomus init` advises, and `doctor` proves
+wired, are where the gates run: the commit hook's `doctor` (with
+`MAJORDOMUS_DOCTOR_CONTEXT=commit`) runs the `pre-commit` gates over the staged paths, and the
+push hook's `finish --check` runs the `pre-push` gates over the commits the push publishes
+(`MAJORDOMUS_PUSHED` when the hook names them, else every commit of `HEAD` no remote holds).
+Which gates a change touches is the model's own rule: a gate's inputs are the paths of the
+classes that name it (everything, for an `always` gate), matched by git against the staged
+paths or the pushed commits, the same pathspecs its evidence hash is taken over. A gate with
+no `stage` is never run by a hook.
+
+Each run is recorded as `majordomus evidence --gate` records it when the checkout has an
+active task of its own, so the `finish --check` that follows reads a run and not a "never
+reported". With no task the gate still runs and still refuses the commit or the push, and the
+line says it recorded nothing. A run over its budget is a WARN with its elapsed time; it is
+never stopped, because the verdict is the exit status. `doctor` refuses a stage that is not
+one of the two hooks, a stage written as a word instead of a list, and a stage gate without a
+command or a positive `budget_seconds`; the executable's reader refuses an unknown stage too.
+`majordomus evidence --run-gates --stage <hook>` runs one hook's gates by hand. The case is
+`test/cases/5351_a_gate_runs_at_its_stage.sh`, which commits and pushes through real hooks.
+
+This is how the fleet rule `fleet.public-surfaces-stay-modern` runs its site and Markdown
+gates on every commit and push without an adopter writing a hook of its own.
+
 To force full validation of a pull request, add the label `ci:full`; the `labeled` event
 re-plans it. To see why a gate ran or did not, read the `plan` job's summary or the
 `ci-plan` artifact, or run the planner on the same diff locally.

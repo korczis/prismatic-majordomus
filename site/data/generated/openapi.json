@@ -682,6 +682,7 @@
     "schema-HistoryReport": "docs/api/commit/",
     "schema-Holding": "docs/api/convergence/",
     "schema-HoldingKind": "docs/api/convergence/",
+    "schema-HookStage": "docs/api/gates/",
     "schema-HooksPath": "docs/api/worktree/",
     "schema-HostIndexView": "docs/api/server/",
     "schema-HostProcessView": "docs/api/server/",
@@ -1454,7 +1455,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 224,
-    "schemas": 1164,
+    "schemas": 1165,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2237,6 +2238,7 @@
     "HistoryReport": "commit",
     "Holding": "convergence",
     "HoldingKind": "convergence",
+    "HookStage": "gates",
     "HooksPath": "worktree",
     "HostIndexView": "server",
     "HostProcessView": "server",
@@ -27109,6 +27111,22 @@
           "type": "Lane | null"
         },
         {
+          "description": "The git hooks that run the gate whenever the change touches its inputs (I5241):\n`pre-commit` over the staged paths, `pre-push` over the pushed commits. Empty for a\ngate only CI runs, which is every gate that does not say otherwise.\n\n```\nuse majordomus_cli::gates::{GateDecl, HookStage};\n\nlet decl: GateDecl = serde_json::from_value(serde_json::json!({\n    \"id\": \"site-audit\",\n    \"job\": \"site\",\n    \"runs\": \"node scripts/site-audit.cjs\",\n    \"stage\": [\"pre-push\"],\n    \"budget_seconds\": 120\n}))\n.unwrap();\nassert_eq!(decl.stage, [HookStage::PrePush]);\nassert_eq!(decl.budget_seconds, Some(120));\n```",
+          "name": "stage",
+          "refs": [
+            "HookStage"
+          ],
+          "required": false,
+          "type": "array of HookStage"
+        },
+        {
+          "description": "The seconds a hook may spend on the gate. A hook reports a run over it and keeps the\nverdict; `doctor` refuses a stage gate without one.",
+          "name": "budget_seconds",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        },
+        {
           "description": "The pathspecs a run of this gate is evidence over, derived from the classes that\nselect it. A change to any of them makes a recorded run stale.",
           "name": "inputs",
           "refs": [],
@@ -28800,6 +28818,29 @@
         {
           "description": "An entry of `git stash`.",
           "value": "stash"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "A git hook that runs a gate (I5241): the gate's `stage` lists them, and the commit hook's\n`doctor` and the push hook's `finish --check` run the gates of their stage whose inputs the\nchange touches. Any other word is refused when the model is read, as `doctor` refuses it.\n\n```\nuse majordomus_cli::gates::HookStage;\n\n// the two hooks a gate can run at, in the words the model spells them with\nlet stages: Vec<HookStage> = serde_json::from_value(serde_json::json!([\"pre-commit\", \"pre-push\"])).unwrap();\nassert_eq!(stages, [HookStage::PreCommit, HookStage::PrePush]);\nassert_eq!(HookStage::PrePush.as_str(), \"pre-push\");\n// a stage no hook runs is not a stage\nassert!(serde_json::from_value::<HookStage>(serde_json::json!(\"pre-merge\")).is_err());\n```",
+      "home": "gates",
+      "is_enum": true,
+      "name": "HookStage",
+      "properties": [],
+      "type": "\"pre-commit\" | \"pre-push\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "GateModelEntry"
+      ],
+      "values": [
+        {
+          "description": "The commit hook, over the staged paths.",
+          "value": "pre-commit"
+        },
+        {
+          "description": "The push hook, over the commits the push publishes.",
+          "value": "pre-push"
         }
       ],
       "variants": []

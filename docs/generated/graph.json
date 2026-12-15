@@ -93370,6 +93370,56 @@
         }
       },
       {
+        "id": "majordomus://issue/I5241",
+        "kind": "issue",
+        "label": "I5241",
+        "summary": "A gate the CI model marks `stage: [pre-commit, pre-push]` runs in that hook whenever the change touches its inputs, and its verdict is recorded as gate evidence",
+        "route": "/cockpit/objects/issue/i5241",
+        "source": ".ai/repo/project/issues/I5241.yaml",
+        "facts": {
+          "created_at": "2026-12-15",
+          "current_state": "A gate is run by CI, or by a person who types `evidence --run-gates`. The hooks judge recorded runs and never produce one.",
+          "depends_on": [],
+          "evidence_required": [
+            "a_gate_runs_at_its_stage_case"
+          ],
+          "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+          "non_scope": [
+            "Stopping a gate that runs over its budget: the verdict is its exit status, and the budget is reported",
+            "Hook phases and the cheap-before-heavy order of enforcement entries (I4671)",
+            "Versioned hooks and the <hook>.d slot (I4784)",
+            "This repository's own CI model, which declares no stage gate",
+            "The fleet pack's rule text, which lives on the owner's machine and is delivered by `majordomus rules vendor update`"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5241.yaml",
+            "lib/gates.sh",
+            "lib/doctor.sh",
+            "lib/finish.sh",
+            "lib/evidence.sh",
+            "lib/init.sh",
+            "apps/majordomus-cli/src/gates/model.rs",
+            "apps/majordomus-cli/src/gates/mod.rs",
+            "docs/CI.md",
+            "docs/CLI.md",
+            "docs/ADOPTION.md",
+            "test/cases/5351_a_gate_runs_at_its_stage.sh"
+          ],
+          "serves": [
+            "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#the-skeleton-ships-versioned-hooks-and-a-ratchet"
+          ],
+          "slug": "a-gate-runs-at-its-stage",
+          "validation": [
+            "bash test/run.sh 5351_a_gate_runs_at_its_stage 4268_an_adopter_runs_and_records_its_gates 131_completion_gates",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib gates::model",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123252,6 +123302,13 @@
         "label": "test/cases/534_the_overview_answers_four_questions.sh",
         "route": "/cockpit/objects/test/test-cases-534-the-overview-answers-four-questions-sh",
         "source": "test/cases/534_the_overview_answers_four_questions.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5351_a_gate_runs_at_its_stage.sh",
+        "kind": "test",
+        "label": "test/cases/5351_a_gate_runs_at_its_stage.sh",
+        "route": "/cockpit/objects/test/test-cases-5351-a-gate-runs-at-its-stage-sh",
+        "source": "test/cases/5351_a_gate_runs_at_its_stage.sh"
       },
       {
         "id": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
@@ -168756,6 +168813,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5241",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5241",
+        "target": "majordomus://milestone/a-downstream-adopters-findings-are-fixed-in-the-tool",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177241,6 +177308,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5351_a_gate_runs_at_its_stage.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182292,8 +182364,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4889,
+      "edges": 11037,
       "acyclic": false,
       "truncated": false
     }

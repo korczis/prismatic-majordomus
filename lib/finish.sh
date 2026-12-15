@@ -55,23 +55,28 @@ H
   fi
   mj_require_installed
   mj_load_policy || mj_die "$MJ_EX_CONTRACT" "policy does not parse (run: majordomus doctor)"
+  # The push hook runs the gates the CI model marks stage: [pre-push] whose inputs the pushed
+  # commits touch, before anything reads a recorded run, so the task's gate evidence below is
+  # a run and not a "never reported" (I5241, lib/gates.sh). With no task of this checkout the
+  # gates still run and still refuse; only the record is skipped, and that is said.
+  [ "$check" = 0 ] || mj_gate_stage_run pre-push "$(mj_gate_stage_commits "$pushed_given" "$pushed")"
   if ! mj_load_current; then
     [ "$check" = 1 ] && { mj_info finish "-" "no active task; nothing to enforce"
-      mj_finish_pushed_tree "$pushed_given" "$pushed"; return 0; }
+      mj_finish_pushed_tree "$pushed_given" "$pushed"; mj_finish_check_done; return 0; }
     mj_die "$MJ_EX_MISSING" "no active task ($(mj_rel "$MJ_STATE_DIR")/current.yaml); run: majordomus start"
   fi
   local id profile; id="$(mj_cur id)"; profile="$(mj_cur profile)"
   # another checkout's record: report it, enforce nothing, and never write to it
   if mj_task_is_foreign; then
     mj_info finish "$id" "belongs to $(mj_cur worktree), not this checkout; nothing enforced here" "cat $(mj_rel "$MJ_STATE_DIR")/current.yaml"
-    [ "$check" = 1 ] && return 0
+    [ "$check" = 1 ] && { mj_finish_check_done; return 0; }
     mj_die "$MJ_EX_REFUSED" "task $id belongs to $(mj_cur worktree); finish it there"
   fi
   mj_load_profile "$profile" || mj_die "$MJ_EX_MISSING" "task references profile '$profile' which has no file"
   case "$(mj_cur outcome)" in
     active) ;;
     *) [ "$check" = 1 ] && { mj_info finish "$id" "already $(mj_cur outcome)"
-         mj_finish_pushed_tree "$pushed_given" "$pushed"; return 0; }
+         mj_finish_pushed_tree "$pushed_given" "$pushed"; mj_finish_check_done; return 0; }
        mj_die "$MJ_EX_REFUSED" "task $id is already $(mj_cur outcome); run majordomus start for new work" ;;
   esac
 
@@ -216,6 +221,12 @@ mj_finish_pushed_tree() {
       "git diff --stat $vtree $tree"
   done
   [ "$MJ_FAILS" = 0 ] || exit "$MJ_EX_CONTRACT"
+}
+
+# A `finish --check` that enforced no task still answers for what it ran: a stage gate that
+# failed (or a pushed-tree finding at error) refuses the push with exit 10.
+mj_finish_check_done() {
+  [ "$MJ_FAILS" = 0 ] || { [ "$MJ_JSON" = 1 ] || printf 'finish --check: %s failing\n' "$MJ_FAILS"; exit "$MJ_EX_CONTRACT"; }
 }
 
 # the doctrine index whose policy_key is <key>, or failure

@@ -149,6 +149,11 @@ correct and worktrees are overhead. The README says so; believe it.
 The pre-push hook runs `finish --check`, which passes when no task is active. Nothing
 about the repository's past is judged. Start supervising from the first `start`.
 
+A gate of the CI model marked `stage: [pre-commit, pre-push]` runs in those two hook lines
+whether or not a task is active, over what the commit stages or the push publishes, and
+refuses on failure; give it a `budget_seconds`. No hook line is added for it
+([CI.md](CI.md#gates-that-run-at-a-stage)).
+
 ## Upgrading from the pre-`.ai` layout
 
 Repositories set up before the `.ai/` layer kept everything under `.majordomus/`. Every
