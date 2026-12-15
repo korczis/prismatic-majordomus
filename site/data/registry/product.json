@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.6.0"
   },
-  "fingerprint": "49053081630e5fa3f6f778d3831a3bfaeeb3f6f9566d161755675c41875c3bd7",
+  "fingerprint": "a361c1bff4a6e817a915f4efa951cc691d5b65a18f9378e8c72ef618fa7d6ff0",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 100,
+        "capabilities": 101,
         "moments": 17
       },
       "evidence": {
@@ -3240,7 +3240,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 163,
+        "capabilities": 164,
         "moments": 38
       },
       "evidence": {
@@ -3520,7 +3520,7 @@
         },
         {
           "name": "claim",
-          "objects": 252
+          "objects": 258
         }
       ],
       "rule_refs": [
@@ -3793,11 +3793,11 @@
       "counts": {
         "capabilities": 12,
         "mcp_tools": 12,
-        "mcp_resources": 326,
+        "mcp_resources": 332,
         "http_routes": 12,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 319,
+        "objects": 325,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -4893,6 +4893,13 @@
           "source_path": "apps/majordomus-cli/src/capability/builtin/integration.rs",
           "capabilities": [
             {
+              "id": "integration.ci_janitor",
+              "title": "Which queued CI runs are dead weight",
+              "kind": "query",
+              "stability": "experimental",
+              "cli": "majordomus prs janitor"
+            },
+            {
               "id": "integration.cleanup",
               "title": "What cleanup would do",
               "kind": "query",
@@ -5248,11 +5255,11 @@
         "worktrees"
       ],
       "counts": {
-        "capabilities": 21,
+        "capabilities": 22,
         "mcp_tools": 21,
         "mcp_resources": 3,
         "http_routes": 21,
-        "cli_paths": 15,
+        "cli_paths": 16,
         "commands": 3,
         "objects": 0,
         "rules": 5,
@@ -7657,11 +7664,11 @@
         },
         {
           "name": "knowledge",
-          "objects": 256
+          "objects": 267
         },
         {
           "name": "document",
-          "objects": 365
+          "objects": 371
         }
       ],
       "rule_refs": [
@@ -7934,11 +7941,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 801,
+        "mcp_resources": 818,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 798,
+        "objects": 815,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -11452,6 +11459,13 @@
           "source_path": "apps/majordomus-cli/src/capability/builtin/integration.rs",
           "capabilities": [
             {
+              "id": "integration.ci_janitor",
+              "title": "Which queued CI runs are dead weight",
+              "kind": "query",
+              "stability": "experimental",
+              "cli": "majordomus prs janitor"
+            },
+            {
               "id": "integration.cleanup",
               "title": "What cleanup would do",
               "kind": "query",
@@ -12232,11 +12246,11 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 122,
+        "capabilities": 123,
         "mcp_tools": 106,
         "mcp_resources": 18,
         "http_routes": 113,
-        "cli_paths": 54,
+        "cli_paths": 55,
         "commands": 0,
         "objects": 0,
         "rules": 3,
@@ -13874,7 +13888,7 @@
         },
         {
           "name": "issue",
-          "objects": 1473
+          "objects": 1479
         },
         {
           "name": "intent",
@@ -14084,11 +14098,11 @@
       "counts": {
         "capabilities": 32,
         "mcp_tools": 30,
-        "mcp_resources": 1702,
+        "mcp_resources": 1708,
         "http_routes": 30,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1699,
+        "objects": 1705,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -14971,7 +14985,7 @@
       "kind_refs": [
         {
           "name": "skill",
-          "objects": 12
+          "objects": 13
         }
       ],
       "rule_refs": [
@@ -15032,11 +15046,11 @@
       "counts": {
         "capabilities": 3,
         "mcp_tools": 3,
-        "mcp_resources": 13,
+        "mcp_resources": 14,
         "http_routes": 3,
         "cli_paths": 3,
         "commands": 1,
-        "objects": 12,
+        "objects": 13,
         "rules": 1,
         "enforced_rules": 1,
         "docs": 1,
@@ -17974,7 +17988,7 @@
       },
       {
         "id": "claim",
-        "title": "claim (252)",
+        "title": "claim (258)",
         "features": [
           "declare-once"
         ]
@@ -18051,14 +18065,14 @@
       },
       {
         "id": "issue",
-        "title": "issue (1473)",
+        "title": "issue (1479)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (256)",
+        "title": "knowledge (267)",
         "features": [
           "knowledge"
         ]
@@ -18136,7 +18150,7 @@
       },
       {
         "id": "skill",
-        "title": "skill (12)",
+        "title": "skill (13)",
         "features": [
           "skills"
         ]
@@ -19111,37 +19125,37 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4383,
-    "builtin": 248,
-    "declarative": 4135,
+    "capabilities": 4416,
+    "builtin": 249,
+    "declarative": 4167,
     "modules": 64,
     "mcp_tools": 226,
-    "mcp_resources": 4193,
+    "mcp_resources": 4225,
     "http_routes": 231,
-    "cli_commands": 240,
+    "cli_commands": 241,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4135,
+    "objects": 4167,
     "by_kind": {
       "adr": 177,
       "application": 5,
       "area": 9,
       "audience": 8,
-      "claim": 252,
+      "claim": 258,
       "command": 32,
       "context": 39,
       "critique": 46,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 365,
+      "document": 371,
       "domain": 6,
       "feature": 29,
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1473,
-      "knowledge": 256,
+      "issue": 1479,
+      "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -19152,9 +19166,9 @@
       "rule": 195,
       "scope": 1,
       "session": 96,
-      "skill": 12,
+      "skill": 13,
       "taxonomy": 10,
-      "test": 739,
+      "test": 741,
       "use-case": 50,
       "workspace": 1
     },
@@ -20259,6 +20273,42 @@
         "status": "guaranteed",
         "state": "not-run",
         "label": "not run",
+        "supported": false
+      },
+      "proof-t1-external-onboarding": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t2-ab-workflow": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t3-delivery-economics": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t4-mesh-value": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t5-resilience": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
+        "supported": false
+      },
+      "proof-t6-first-intent": {
+        "status": "planned",
+        "state": "no-test",
+        "label": "no test",
         "supported": false
       },
       "provider-capability-evidence": {

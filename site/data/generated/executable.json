@@ -1632,6 +1632,23 @@
       "tool": "majordomus_health"
     },
     {
+      "api_anchor": null,
+      "claims": [],
+      "cli": "majordomus prs janitor",
+      "id": "integration.ci_janitor",
+      "kind": "query",
+      "module": "integration",
+      "module_route": "/registry/modules/integration/",
+      "resource": null,
+      "route": "/registry/capabilities/integration-ci-janitor/",
+      "slug": "integration-ci-janitor",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/integration.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/integration.rs",
+      "tests": [],
+      "title": "Which queued CI runs are dead weight",
+      "tool": null
+    },
+    {
       "api_anchor": "/docs/api/integration/#op-integration-cleanup",
       "claims": [],
       "cli": null,
@@ -5023,7 +5040,7 @@
     ]
   },
   "counts": {
-    "capabilities": 248,
+    "capabilities": 249,
     "claims": 93,
     "modules": 64
   },
@@ -5812,6 +5829,11 @@
     },
     {
       "capabilities": [
+        {
+          "id": "integration.ci_janitor",
+          "route": "/registry/capabilities/integration-ci-janitor/",
+          "slug": "integration-ci-janitor"
+        },
         {
           "id": "integration.cleanup",
           "route": "/registry/capabilities/integration-cleanup/",

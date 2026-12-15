@@ -5,10 +5,10 @@
   "coverage": [
     {
       "scope": "direct",
-      "required": 248,
+      "required": 249,
       "covered": 190,
       "missing": 0,
-      "waived": 58,
+      "waived": 59,
       "inapplicable": 0
     },
     {
@@ -37,10 +37,10 @@
     },
     {
       "scope": "total",
-      "required": 719,
+      "required": 720,
       "covered": 576,
       "missing": 0,
-      "waived": 143,
+      "waived": 144,
       "inapplicable": 0
     }
   ],
@@ -1155,6 +1155,16 @@
       "cases": [
         "default"
       ]
+    },
+    {
+      "id": "integration.ci_janitor",
+      "module": "integration",
+      "kind": "query",
+      "cache": "—",
+      "direct": "waived",
+      "mcp": "none",
+      "http": "none",
+      "cases": []
     },
     {
       "id": "integration.cleanup",

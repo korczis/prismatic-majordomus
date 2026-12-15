@@ -85,11 +85,14 @@ public_hubs="$(jq -r '.output.metadata.rendezvous.endpoints // [] | .[]
   | select(test("^https://[A-Za-z0-9.-]+(:[0-9]+)?/?$") | not)
   | select(test("^http://(10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.|100\\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\\.)[0-9.]+:[0-9]+$") | not)' "$T/object.json")"
 [ -z "$public_hubs" ] || { echo "    a rendezvous hub is neither https nor on a private network or an overlay: $public_hubs"; exit 1; }
-# the hosted hub is declared over TLS and its key is trusted by the owner's decision (I3827)
-jq -e '.output.metadata.rendezvous.endpoints | index("https://prismatic-majordomus.gigalixirapp.com")' "$T/object.json" >/dev/null \
-  || { echo "    the hosted hub is not a declared rendezvous"; exit 1; }
-jq -e '.output.metadata.trust.allow | index("99ccc36201fe4e1d039faabe5b8674a88af639ceeaa78bc4198d830a5a78ff3e")' "$T/object.json" >/dev/null \
-  || { echo "    the hosted hub's key is not in trust.allow"; exit 1; }
+# a revoked key never returns: the hosted hub's key was exposed with its unauthenticated public
+# surface on 2026-12-12 (the-hosted-hub-was-exposed-and-its-key-revoked), and neither the key
+# nor the URL it served may come back; a hosted hub returns with a new key only
+revoked=99ccc36201fe4e1d039faabe5b8674a88af639ceeaa78bc4198d830a5a78ff3e
+! jq -e --arg k "$revoked" '.output.metadata.trust.allow // [] | index($k)' "$T/object.json" >/dev/null \
+  || { echo "    the revoked key $revoked is back in trust.allow"; exit 1; }
+! jq -e '.output.metadata.rendezvous.endpoints // [] | index("https://prismatic-majordomus.gigalixirapp.com")' "$T/object.json" >/dev/null \
+  || { echo "    the revoked hosted hub is back in rendezvous.endpoints"; exit 1; }
 # and the filter refuses what it must: a public cleartext hub, and an https URL with a path
 for bad in http://203.0.113.5:8791 'https://hub.example/x' 'https://user@hub.example'; do
   printf '{"e":["%s"]}' "$bad" | jq -e '.e[] | select(test("^https://[A-Za-z0-9.-]+(:[0-9]+)?/?$") | not)

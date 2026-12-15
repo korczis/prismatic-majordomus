@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 248 | 190 | 0 | 58 |
+| direct | 249 | 190 | 0 | 59 |
 | http | 231 | 188 | 0 | 43 |
 | mcp | 226 | 184 | 0 | 42 |
 | system | 14 | 14 | 0 | 0 |
-| total | 719 | 576 | 0 | 143 |
+| total | 720 | 576 | 0 | 144 |
 
 ## Capabilities
 
@@ -112,6 +112,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `health.live` | health | query | — | covered | — | covered | `default` |
 | `health.ready` | health | query | — | covered | — | covered | `default` |
 | `health.report` | health | query | process, 4 entries, 5s | covered | covered | covered | `default` |
+| `integration.ci_janitor` | integration | query | — | waived | — | — | — |
 | `integration.cleanup` | integration | query | — | covered | covered | covered | `default` |
 | `integration.events` | integration | query | — | covered | covered | covered | `default` |
 | `integration.explain` | integration | query | — | covered | covered | covered | `a-number` |

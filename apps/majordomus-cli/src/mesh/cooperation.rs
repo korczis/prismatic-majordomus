@@ -5086,7 +5086,7 @@ fn rejections_check(storms: &[(String, Rejection, u64, u64)]) -> MeshVerifyCheck
         }),
         remediation: (!storms.is_empty()).then(|| {
             if capacity {
-                "capacity: a node fills its event quota, usually with dead streams of its own machine; count the journal's events per node (jq -r '.stream|split(\"-\")[0]' .ai/local/state/mesh/journal.jsonl | sort | uniq -c), and run an executable that compacts a node at three quarters of its quota (I2825)".into()
+                "capacity: a node fills its event quota, usually with dead streams of its own machine; count the journal's events per node (jq -r '.stream|split(\"-\")[0]' .ai/local/state/mesh/journal.jsonl | sort | uniq -c), and run an executable that compacts a node at three quarters of its quota (I2825); when that node holds few events, the refused runtime may be an older server of the same node (one started by hand on another port, serving a stale checkout): read the version every runtime runs in `majordomus mesh peers` and stop the one that is not the installed release".into()
             } else {
                 "read the reason: untrusted or identity means a key this runtime does not trust, version an older or newer executable, clock_ahead a runtime whose clock ran away".into()
             }
@@ -5263,7 +5263,11 @@ mod tests {
             "b: 0 accepted, 42 refused, 40 of them capacity"
         );
         assert!(capacity.impact.is_some());
-        assert!(capacity.remediation.unwrap().starts_with("capacity:"));
+        let remedy = capacity.remediation.unwrap();
+        assert!(remedy.starts_with("capacity:"));
+        // An older server of the refused node is the other cause: on 2026-11-29 a stale
+        // runtime of one node held 6 events, so counting the journal did not find it.
+        assert!(remedy.contains("older server of the same node") && remedy.contains("mesh peers"));
         let untrusted = rejections_check(&[("c".into(), Rejection::Untrusted, 5, 5)]);
         assert!(untrusted
             .remediation
