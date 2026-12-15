@@ -2,7 +2,7 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: share/install/INSTALL.md.in (the prose) and share/distribution.yaml (every platform, name and URL);
      regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.4.0 -->
+     Generator: majordomus-cli 1.5.0 -->
 
 ## Quick install
 
@@ -115,6 +115,16 @@ declared. The installer resolves your machine to a row of it from `uname -s`, `u
 on Linux, the C library it finds; the release build matrix is generated from the same rows,
 so a platform listed here is a platform a release actually built.
 
+**On Linux the build is chosen by what runs here, not only by the C library found.** A glibc
+build needs the glibc it was linked against or newer, and a machine with an older one (Ubuntu
+18.04 has 2.27) cannot load it. So once the archive is verified and unpacked, the installer
+runs its native executable, `libexec/majordomus-cli --version`, before installing anything.
+When the glibc build does not start, the installer says so, names what the loader reported
+(for example ``version `GLIBC_2.32' not found``), and installs the statically linked musl
+build of the same release instead, downloaded and verified the same way. When neither starts,
+nothing is installed and an existing installation is left as it was. `--dry-run` on a glibc
+machine prints the same decision as a `probe` line.
+
 **Windows x86_64** (`x86_64-pc-windows-msvc`) — The command a person runs is bash: bin/majordomus and lib/*.sh are POSIX shell, and the archive carries them beside the executable. Until that half has a Windows answer, publishing a Windows archive would ship an executable nothing can drive.
 
 
@@ -135,10 +145,10 @@ MAJORDOMUS_INSTALL_DIR="$HOME/bin" curl -fsSL https://majordomus.dev/install.sh 
 ## Pinning a version
 
 ```bash
-curl -fsSL https://majordomus.dev/install.sh | sh -s -- --version v1.4.0
+curl -fsSL https://majordomus.dev/install.sh | sh -s -- --version v1.5.0
 ```
 
-A pinned installation resolves `https://majordomus.dev/releases/v1.4.0.json`, which names the exact artifact and its
+A pinned installation resolves `https://majordomus.dev/releases/v1.5.0.json`, which names the exact artifact and its
 sha256 digest, and therefore installs the same bytes every time. An unpinned
 installation resolves `https://majordomus.dev/releases/latest.json`, which is the latest stable release and moves
 forward as releases are published. Use the pinned form in CI.
@@ -146,7 +156,7 @@ forward as releases are published. Use the pinned form in CI.
 ## Using it in CI
 
 ```bash
-curl -fsSL https://majordomus.dev/install.sh | sh -s -- --version v1.4.0
+curl -fsSL https://majordomus.dev/install.sh | sh -s -- --version v1.5.0
 export PATH="$HOME/.local/bin:$PATH"
 majordomus --version
 ```
@@ -180,7 +190,8 @@ the tool's, and no command of this project deletes them.
 
 | Release | Published | Channel | Artifacts | Metadata |
 |---|---|---|---|---|
-| `v1.4.0` (latest) | 2026-11-28 | stable | 6 | [`v1.4.0.json`](https://majordomus.dev/releases/v1.4.0.json) |
+| `v1.5.0` (latest) | 2026-12-04 | stable | 6 | [`v1.5.0.json`](https://majordomus.dev/releases/v1.5.0.json) |
+| `v1.4.0` | 2026-11-28 | stable | 6 | [`v1.4.0.json`](https://majordomus.dev/releases/v1.4.0.json) |
 | `v1.3.0` | 2026-11-27 | stable | 6 | [`v1.3.0.json`](https://majordomus.dev/releases/v1.3.0.json) |
 | `v1.2.0` | 2026-11-22 | stable | 6 | [`v1.2.0.json`](https://majordomus.dev/releases/v1.2.0.json) |
 | `v1.1.0` | 2026-11-18 | stable | 6 | [`v1.1.0.json`](https://majordomus.dev/releases/v1.1.0.json) |
@@ -252,7 +263,8 @@ What is protected, and how:
   name and nothing is unpacked.
 - **The installation is atomic.** The new tree is unpacked beside the old one and its
   executable is run once, from a temporary location, to prove it reports the version that was
-  resolved. Only then is the launcher replaced, by a rename. Any failure before that leaves
+  resolved. On Linux its native executable is run too, so a build this machine's C library
+  cannot load is never installed. Only then is the launcher replaced, by a rename. Any failure before that leaves
   the previous installation exactly as it was.
 - **Nothing is elevated.** `sudo` appears nowhere in the installer.
 
@@ -291,6 +303,11 @@ its bottom half is behaviour; both are reviewed in this repository and linted by
 The message names what was detected and lists what is supported. There is no automatic
 fallback to building from source: that would need the toolchain this installer promises not
 to require.
+
+**"the release's executable does not start on this machine".** The verified archive was
+unpacked and its native executable run, and it did not start; on a glibc machine the musl
+build was tried as well. The `probe:` line is what the executable or the loader said. Nothing
+was installed and an existing installation is untouched.
 
 **"the downloaded archive does not match its digest".** Stop. Nothing was installed. Run it
 again; if it happens twice, the artifact or the metadata is wrong and forcing it would be

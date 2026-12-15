@@ -1,0 +1,31 @@
+id: I4873
+milestone: a-visitor-understands-and-checks-majordomus
+title: "The README and the homepage lead with the problem, the refusal and the first check, and say what Majordomus does not guarantee"
+slug: readme-and-homepage-lead-with-the-problem
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "The README opens on one sentence and two paths (try it, see a refusal), one reproduced refusal from a recorded run, the three problems (an unverified done, a session without a handover, parallel work in one space) each with its mechanism and its limit, the path from install to the first task, who it suits and who it does not, and what it does not do (finish is a contract, not a sandbox; scope overlap is reported, not locked; records are not memory of every conversation). The homepage's declared sections say the same from the same sources, with one primary and one secondary call. Every claim is audited against docs/CLAIMS.yaml and its evidence before it is strengthened."
+why: "The owner's product brief of 2026-11-29 (Part I): present the problem, the mechanism, the evidence and the first step, and never turn the business hypothesis (less human supervision per accepted change) into a claimed saving."
+current_state: "The homepage already declares eight sections, links a recorded challenge and the refusals of the use-case catalogue, and reads the product sentence once (I3134)."
+desired_state: "A first-time reader of either surface can say what problem it solves, how, what it does not promise, and run the first check."
+scope:
+  - "README.md"
+  - "site/data/marketing.toml"
+  - "site/data/homepage.toml"
+  - "site/templates/index.html"
+non_scope:
+  - "A new demo engine, a second product catalogue, or figures no measurement supports"
+depends_on: []
+acceptance_criteria:
+  - "homepage-check passes with the declared order and budget"
+  - "Every command shown is run by a case"
+validation:
+  - "scripts/ci/homepage-check"
+  - "bash test/run.sh 333_homepage_narrative"
+evidence_required:
+  - "readme_and_homepage_lead_with_the_problem"
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+created_at: 2026-11-29
+updated_at: 2026-11-29

@@ -160,7 +160,7 @@ fi
 # that is no longer there.
 if grep -q 'mj_rust_stale' bin/majordomus-env 2>/dev/null; then ok "bin/majordomus-env names a stale executable rather than rebuilding it"
 else fail "bin/majordomus-env does not consult mj_rust_stale; a stale executable would go unnamed"; fi
-if grep -Eq 'MAJORDOMUS_RUNTIME=off' bin/majordomus-env 2>/dev/null; then
+if grep -Eq '^[[:space:]]*export MAJORDOMUS_RUNTIME=off' bin/majordomus-env 2>/dev/null; then
   ok "bin/majordomus-env ensures no runtime from a stale executable"
 else
   fail "bin/majordomus-env does not turn the runtime off for a stale executable; entry would start a server from code that is no longer in the tree"

@@ -4,9 +4,10 @@
 #   1. site/templates/source-links.html is the one place a source link is made, and a converted
 #      template goes through it: rendered by zola in a fixture site, the real line of a converted
 #      template (entity.html's canonical-file link) carries the commit data/build.json records,
-#      and falls back to master when the build is dirty or there is no build.json at all;
-#   2. the ratchet refuses one added blob/master under site/templates (exit 10) and passes the
-#      tree as it is;
+#      and names no branch when the build is dirty or there is no build.json at all: it answers
+#      the build's own record, /build.json, which says why (I4298);
+#   2. the ratchet refuses one added blob/master under site/templates (exit 10), and one added
+#      inline commit/ or pull/ URL copy (I4298), naming the file, and passes the tree as it is;
 #   3. the pin is load-bearing: the same rendering over a copy of source-links.html with the
 #      pin reverted to master is refused by the check of step 1, and the real file is left
 #      byte-identical.
@@ -23,7 +24,7 @@ BASE="$ROOT/.ai/repo/source-pin-baseline.txt"
 [ -f "$BASE" ] || { echo "    $BASE is missing"; exit 1; }
 
 # ---------------------------------------------------------------- 1. the one place, used
-for c in source_ref source_blob source_tree; do
+for c in source_ref source_unpinned source_blob source_tree source_commit source_built source_pull source_file source_line release_pointer; do
   grep -q "{% component $c(" "$SRC" || { echo "    source-links.html does not define the component $c"; exit 1; }
 done
 LINE="$(grep -E 'canonical file.*<source_blob path=\{e\.source\} />' "$ROOT/site/templates/entity.html" || true)"
@@ -42,7 +43,7 @@ render() {
   [ -z "$2" ] || printf '%s\n' "$2" > "$site/data/build.json"
   { printf '{%%- set e = {"source": "docs/ARCHITECTURE.md"} -%%}\n'; printf '%s\n' "$LINE"; } > "$site/templates/index.html"
   ( cd "$site" && zola build >/dev/null 2>&1 ) || { echo "zola-failed"; return 0; }
-  grep -oE 'href="[^"]*docs/ARCHITECTURE\.md"' "$site/public/index.html" | head -1 | sed 's/^href="//; s/"$//'
+  grep -oE 'href="[^"]*(docs/ARCHITECTURE\.md|/build\.json)"' "$site/public/index.html" | head -1 | sed 's/^href="//; s/"$//'
 }
 
 # pinned <components-file>: 0 when the three builds name what they must
@@ -51,9 +52,9 @@ pinned() {
   got="$(render "$1" "{\"commit\": \"$COMMIT\", \"dirty\": false}")"
   [ "$got" = "$REPO_URL/blob/$COMMIT/docs/ARCHITECTURE.md" ] || { echo "    clean build: got '$got', want the commit $COMMIT"; return 1; }
   got="$(render "$1" "{\"commit\": \"$COMMIT\", \"dirty\": true}")"
-  [ "$got" = "$REPO_URL/blob/master/docs/ARCHITECTURE.md" ] || { echo "    dirty build: got '$got', want master"; return 1; }
+  [ "$got" = "https://fixture.test/build.json" ] || { echo "    dirty build: got '$got', want the build record, no forge link"; return 1; }
   got="$(render "$1" "")"
-  [ "$got" = "$REPO_URL/blob/master/docs/ARCHITECTURE.md" ] || { echo "    no build.json: got '$got', want master"; return 1; }
+  [ "$got" = "https://fixture.test/build.json" ] || { echo "    no build.json: got '$got', want the build record, no forge link"; return 1; }
   return 0
 }
 
@@ -86,7 +87,7 @@ rc=0; out="$("$CHECK" 2>&1)" || rc=$?
 # baseline allows none, and the gate says so and exits 0.
 occ="$(grep -rhoE '(blob|tree|\}\})/master/' "$ROOT/site/templates" | wc -l | tr -d ' ')"
 [ "$occ" = 0 ] || { echo "    $occ source link(s) under site/templates name master again"; exit 1; }
-allowed="$({ grep -v -e '^#' -e '^$' "$BASE" || true; } | wc -l | tr -d ' ')"
+allowed="$({ grep -v -e '^#' -e '^$' "$BASE" || true; } | awk 'NF == 2' | wc -l | tr -d ' ')"
 [ "$allowed" = 0 ] || { echo "    the baseline allows $allowed template(s) to name master; it was paid to zero"; exit 1; }
 printf '%s\n' "$out" | grep -q '0 occurrence(s) under site/templates' \
   || { echo "    at zero the gate did not say what it measured: $out"; exit 1; }
@@ -120,4 +121,27 @@ if [ -n "$f" ]; then
   rc=0; MJ_ROOT="$R" "$CHECK" >/dev/null 2>&1 || rc=$?
   [ "$rc" = 10 ] || { echo "    source-pin-check accepted one more tree/master in $f (exit $rc)"; exit 1; }
 fi
+# an inline commit or pull request copy is the second kind (I4298): one added to a template
+# the baseline allows none in is refused and named, and one more in a baselined file too
+cp "$ROOT/site/templates/entity.html" "$R/site/templates/entity.html"
+printf '<a href="{{ project.repository_url }}/commit/{{ x.sha }}">x</a>\n' >> "$R/site/templates/entity.html"
+rc=0; out="$(MJ_ROOT="$R" "$CHECK" 2>&1)" || rc=$?
+[ "$rc" = 10 ] || { echo "    source-pin-check accepted an inline commit/ copy (exit $rc)"; exit 1; }
+printf '%s\n' "$out" | grep -q 'NEW  site/templates/entity.html copies a commit or pull request URL inline' \
+  || { echo "    source-pin-check did not name the template with the inline commit copy: $out"; exit 1; }
+cp "$ROOT/site/templates/entity.html" "$R/site/templates/entity.html"
+printf '<a href="{{ repo }}/pull/{{ n }}">x</a>\n' >> "$R/site/templates/roadmap.html"
+rc=0; MJ_ROOT="$R" "$CHECK" >/dev/null 2>&1 || rc=$?
+[ "$rc" = 10 ] || { echo "    source-pin-check accepted an inline pull/ copy (exit $rc)"; exit 1; }
+cp "$ROOT/site/templates/roadmap.html" "$R/site/templates/roadmap.html"
+fc="$(awk '!/^#/ && NF == 3 && $3 == "commit" { print $1; exit }' "$BASE")"
+[ -n "$fc" ] || { echo "    the baseline records no inline commit copy; the remaining ones are baselined (I4298)"; exit 1; }
+printf '<a href="{{ r }}/commit/{{ c }}">x</a>\n' >> "$R/$fc"
+rc=0; MJ_ROOT="$R" "$CHECK" >/dev/null 2>&1 || rc=$?
+[ "$rc" = 10 ] || { echo "    source-pin-check accepted one more inline commit copy in $fc (exit $rc)"; exit 1; }
+# the component itself is the one place those URLs are made, and is never counted
+cp "$BASE" "$R/.ai/repo/source-pin-baseline.txt"; cp "$ROOT/$fc" "$R/$fc"
+printf '<a href="{{ r }}/commit/{{ c }}">x</a>\n' >> "$R/site/templates/source-links.html"
+rc=0; MJ_ROOT="$R" "$CHECK" >/dev/null 2>&1 || rc=$?
+[ "$rc" = 0 ] || { echo "    source-pin-check counted the component's own commit URL (exit $rc)"; exit 1; }
 exit 0

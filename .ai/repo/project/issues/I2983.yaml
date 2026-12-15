@@ -39,4 +39,16 @@ validation:
 evidence_required:
   - "case_peers_screen_follows"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-05T05:25:21Z
+started_at: 2026-12-05T05:23:07Z
+started_event: sha256:e161bc853232b2f02dfd4c76d1f396cb40c7e3008cefb7d69b241de5b9fd8132
+completed_at: 2026-12-05T05:25:21Z
+completed_event: sha256:9ac001b5876f2abe88291d9ced1b368e2e107bdc82ec67543da52c275cc4c61b
+evidence:
+  - covers: "case_peers_screen_follows"
+    type: test
+    command: "bash test/run.sh 3383_the_peers_screen_follows_the_blackboard"
+    result: "delivered by 35f852d9ed7 (train 4) on master, which added apps/majordomus-cli/src/ui/peers.rs, share/ui/live.js and this case; ok at origin/master d4aeafdd2ec on 2026-12-05 with the 1.5.0 release executable: /ui/peers lists the announced worker with its intent and claim and names its channel, live.js reads the screen again on every snapshot one reading at a time, the screen read after a change shows it; the UI snapshot withholds /ui/peers (web/report/snapshot.rs Subject::withheld, case 1092)"
+    artifact: "test/cases/3383_the_peers_screen_follows_the_blackboard.sh"
+    commit: d4aeafdd2ec4545d9b074b28cda3f807197dbd75
+    recorded_at: 2026-12-05T05:24:29Z

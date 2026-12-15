@@ -24,4 +24,16 @@ validation:
 evidence_required:
   - "monitor_documented"
 created_at: 2026-10-10
-updated_at: 2026-10-10
+updated_at: 2026-11-28T14:39:41Z
+started_at: 2026-11-28T14:37:18Z
+started_event: sha256:7625f16e57b860b4cb29b1ccc29049618fcd44a5ddedd2122fcace82c24e9c88
+completed_at: 2026-11-28T14:39:41Z
+completed_event: sha256:8d6533513ee07b4a98ce4e171fe01f1f0b9a550f07689c48e99260708f2a2f66
+evidence:
+  - covers: "monitor_documented"
+    type: ci
+    command: "scripts/site-check --no-sync"
+    result: "delivered by bf08180a4d1 on master: docs/MONITOR.md documents every monitor option (--follow --for --sources --since --limit --after --cursor-file --match --count --until --timeout --interval --format) and every signal kind by source; site/content/docs/monitor.md and the article site/content/everything-followed.md; at origin/master 649e41282d4, validate run https://github.com/korczis/prismatic-majordomus/actions/runs/46027019147 site job 140602357689: 'site-check: 0 failure(s)'; live on 2026-11-28 https://majordomus.dev/docs/monitor/ and https://majordomus.dev/everything-followed/ answer 200"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46027019147"
+    commit: a6ec54678deeaa4b448802e56e29b2c3dc4bb6b0
+    recorded_at: 2026-11-28T14:38:53Z
