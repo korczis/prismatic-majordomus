@@ -31,4 +31,16 @@ depends_on: []
 serves:
   - "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
 created_at: 2026-12-05
-updated_at: 2026-12-05
+updated_at: 2026-12-15T10:51:18Z
+started_at: 2026-12-15T09:52:42Z
+started_event: sha256:f9d307fc0e9a5ce7f7da07374fa4442223bf182a07709f3c7a3b652bddca49b6
+completed_at: 2026-12-15T10:51:18Z
+completed_event: sha256:fa8045489c6332fae2cd26511e5550f0f6216367a69f33ffd19d9be77001fb29
+evidence:
+  - covers: "homepage_mesh_section_rendered"
+    type: ci
+    command: "validate run 49187015730 site job: scripts/site-check --no-sync"
+    result: "delivered by #3467 (merged 2026-12-05, 5b0d1e180e3): site/data/homepage.toml order places mesh after blackboard, site/templates/index.html section id=mesh, Czech copy imported via scripts/site-translate. On master 653ef6d6637, validate run 49187015730 (success), site job: site-check: 0 failure(s)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/49187015730"
+    commit: 653ef6d6637d2ba08e1ea06312f93aef7a8d27fa
+    recorded_at: 2026-12-15T10:16:59Z

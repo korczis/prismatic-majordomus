@@ -35,6 +35,16 @@ validation:
 evidence_required:
   - "test_tracked_proof_plan_has_six_tests"
 created_at: 2026-10-19
-updated_at: 2026-11-28T06:16:33Z
+updated_at: 2026-12-15T10:47:42Z
 started_at: 2026-11-28T06:16:33Z
 started_event: sha256:f96e7387f7623d34752b7d3646c1cee834162bc332c1cfb2a9ba33f6449df8de
+completed_at: 2026-12-15T10:47:42Z
+completed_event: sha256:529499ac9d3031ad99c51d236da172a4ea5e44ea0509ee3580551153ee04545b
+evidence:
+  - covers: "test_tracked_proof_plan_has_six_tests"
+    type: ci
+    command: "validate run 49187015730 rust (3): cargo test --test economics"
+    result: "delivered by #3207 in combined top #3620 (merged 2026-12-12, 3332d7b19e3): .ai/repo/benchmarks/proof-plan.yaml registers T1-T6. On master 653ef6d6637, validate run 49187015730 (success), rust (3): proof_plan::test_tracked_proof_plan_has_six_tests ok, proof_plan::test_proof_plan_validated ok"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/49187015730"
+    commit: 653ef6d6637d2ba08e1ea06312f93aef7a8d27fa
+    recorded_at: 2026-12-15T10:16:01Z

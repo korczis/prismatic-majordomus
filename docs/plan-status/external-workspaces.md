@@ -52,7 +52,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1302` | shares docs with I3177; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I3229; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares share/schemas with I3292; they may not run concurrently |
-| WARN | `scope_conflict` | `I1302` | shares docs with I3352; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I3353; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I3367; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I3377; they may not run concurrently |

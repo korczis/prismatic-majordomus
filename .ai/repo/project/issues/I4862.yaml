@@ -44,3 +44,16 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-11-29
+started_at: 2026-12-15T09:37:15Z
+started_event: sha256:945a74608f77c7790f4aa8b26041ac96677d0f5ec072516f6289e254a7a3c51a
+updated_at: 2026-12-15T10:28:17Z
+completed_at: 2026-12-15T10:28:17Z
+completed_event: sha256:881e4bbf8395311ff96fe5f3de197876a3776c02895ebcd00b861ad275a0587b
+evidence:
+  - covers: "hand_written_links_resolve"
+    type: ci
+    command: "validate run 49187015730 suite-shard (4)/(2): test/run.sh 4832_hand_written_links_resolve 59_reference_integrity 335_every_link_resolves"
+    result: "delivered by #3240 (merged 2026-12-01, f5c1c3290783). On master 653ef6d6637, validate run 49187015730 (success): 4832_hand_written_links_resolve ok (114 s), 59_reference_integrity ok, 335_every_link_resolves ok"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/49187015730"
+    commit: 653ef6d6637d2ba08e1ea06312f93aef7a8d27fa
+    recorded_at: 2026-12-15T10:07:06Z

@@ -37,4 +37,16 @@ evidence_required:
 serves:
   - "landing-survives-any-session#vacant-seat-is-taken"
 created_at: 2026-12-05
-updated_at: 2026-12-05
+updated_at: 2026-12-15T10:32:29Z
+started_at: 2026-12-15T09:40:44Z
+started_event: sha256:9917457effba576f65deebc56cc7c5a299d1c11abd2f076eb0e98cbfb5e6d327
+completed_at: 2026-12-15T10:32:29Z
+completed_event: sha256:df8f961c36d58f7537f707da5ccaf2fb75cbda1ff6bdf51600fa9236c1a23644
+evidence:
+  - covers: "5055_the_mesh_decides_by_consensus"
+    type: ci
+    command: "validate run 49187015730 suite-shard (3)/(1): test/run.sh 5055_the_mesh_decides_by_consensus 3824_the_bootstrap_says_what_the_cooperation_rule_says 3150_the_cooperation_model_is_one_record"
+    result: "delivered by #3463 (merged 2026-12-05, 02544fd79de; rule project.the-mesh-decides-by-consensus, ADR 0246). On master 653ef6d6637, validate run 49187015730 (success): 5055 ok, 3824 ok, 3150 ok"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/49187015730"
+    commit: 653ef6d6637d2ba08e1ea06312f93aef7a8d27fa
+    recorded_at: 2026-12-15T10:08:45Z

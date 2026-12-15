@@ -38,4 +38,16 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-12-04
-updated_at: 2026-12-04
+updated_at: 2026-12-15T10:34:35Z
+started_at: 2026-12-15T09:44:54Z
+started_event: sha256:e19bd742ac82dd56cd0465c9611437414198f0044b132329f1ee4076b9dd7240
+completed_at: 2026-12-15T10:34:35Z
+completed_event: sha256:14a0b158cf1604f9f0b80b82214adc3522ace753fb2367d2260fce24e9933120
+evidence:
+  - covers: "queue_janitor_case"
+    type: ci
+    command: "validate run 49187015730: test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing 3027_the_release_path_goes_first; cargo test --lib integration::janitor"
+    result: "delivered in combined top #3620 (merged 2026-12-12, 3332d7b19e3). On master 653ef6d6637, validate run 49187015730 (success): 5010_the_queue_janitor_cancels_what_decides_nothing ok (suite-shard 4), 3027_the_release_path_goes_first ok (suite-shard 2), integration::janitor unit tests ok in the rust jobs"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/49187015730"
+    commit: 653ef6d6637d2ba08e1ea06312f93aef7a8d27fa
+    recorded_at: 2026-12-15T10:10:12Z

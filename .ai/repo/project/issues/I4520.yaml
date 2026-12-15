@@ -29,4 +29,16 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-10-30
-updated_at: 2026-10-30
+updated_at: 2026-12-15T10:19:38Z
+started_at: 2026-12-15T09:31:35Z
+started_event: sha256:ad91567fbf809b43aca35d50ff9192208cddd4f21b297216798865cbd86cd500
+completed_at: 2026-12-15T10:19:38Z
+completed_event: sha256:1405481d86a103e8509a994e84f03e01184ca62d2ed5f0d8ebcde9d17d2f970c
+evidence:
+  - covers: "test"
+    type: ci
+    command: "validate run 49187015730 suite-shard (4) and (2): test/run.sh 4520_a_verify_command_runs_in_the_callers_environment 572_verification_records_the_tree_it_proved 06_finish"
+    result: "delivered by #2758 (merged 2026-12-01, 584459f646a). On master 653ef6d6637, validate run 49187015730 (success) ran 4520_a_verify_command_runs_in_the_callers_environment ok (suite-shard 4), 572_verification_records_the_tree_it_proved ok (suite-shard 2) and 06_finish ok (suite-shard 3)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/49187015730"
+    commit: 653ef6d6637d2ba08e1ea06312f93aef7a8d27fa
+    recorded_at: 2026-12-15T10:03:30Z

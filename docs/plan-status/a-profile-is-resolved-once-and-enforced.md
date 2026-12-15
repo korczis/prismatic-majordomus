@@ -34,5 +34,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4500` | shares docs/PERFORMANCE.md with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I4500` | shares docs/README.md with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4500` | shares .ai/repo/adrs with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I4500` | shares .ai/repo/adrs with I5059; they may not run concurrently |

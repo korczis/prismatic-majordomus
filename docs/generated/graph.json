@@ -61169,6 +61169,8 @@
             "Each planned instrument names at least one existing issue id or a key of this program",
             "A test in economics.rs loads the tracked plan and asserts six tests and no finding"
           ],
+          "completed_at": "2026-12-15T10:47:42Z",
+          "completed_event": "sha256:529499ac9d3031ad99c51d236da172a4ea5e44ea0509ee3580551153ee04545b",
           "created_at": "2026-10-19",
           "depends_on": [
             "I3351"
@@ -61197,7 +61199,7 @@
           "slug": "the-six-proof-tests-are-registered",
           "started_at": "2026-11-28T06:16:33Z",
           "started_event": "sha256:f96e7387f7623d34752b7d3646c1cee834162bc332c1cfb2a9ba33f6449df8de",
-          "updated_at": "2026-11-28T06:16:33Z",
+          "updated_at": "2026-12-15T10:47:42Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test economics",
             "scripts/generate-site-data --check",
@@ -81519,6 +81521,8 @@
             "Case 4520: an MJ_* variable the caller exported reaches the verify command with the caller's value, and MJ_FINISH_OUTCOME does not",
             "Case 4520: under a launcher that exports MAJORDOMUS_LAUNCHER, as the installed one does, the verify command does not see it"
           ],
+          "completed_at": "2026-12-15T10:19:38Z",
+          "completed_event": "sha256:1405481d86a103e8509a994e84f03e01184ca62d2ed5f0d8ebcde9d17d2f970c",
           "created_at": "2026-10-30",
           "depends_on": [],
           "desired_state": "A verify command sees no MJ_* variable and no MAJORDOMUS_LAUNCHER that its caller did not have, and keeps every MJ_* variable its caller did have, with the caller's value. Enforced by case 4520.",
@@ -81541,7 +81545,9 @@
           ],
           "serves": [],
           "slug": "finish-verify-does-not-inherit-the-launcher-env",
-          "updated_at": "2026-10-30",
+          "started_at": "2026-12-15T09:31:35Z",
+          "started_event": "sha256:ad91567fbf809b43aca35d50ff9192208cddd4f21b297216798865cbd86cd500",
+          "updated_at": "2026-12-15T10:19:38Z",
           "validation": [
             "env -u TMPDIR bash test/run.sh 4520_a_verify_command_runs_in_the_callers_environment 572_verification_records_the_tree_it_proved 06_finish",
             "bin/majordomus plan validate"
@@ -84158,6 +84164,8 @@
         "route": "/cockpit/objects/issue/i4610",
         "source": ".ai/repo/project/issues/I4610.yaml",
         "facts": {
+          "completed_at": "2026-12-15T10:24:57Z",
+          "completed_event": "sha256:1848aebbd058855edbaa2b53d127592f86fe7af4e0f98e53df6a06e7d46d8872",
           "created_at": "2026-11-15",
           "depends_on": [],
           "evidence_required": [
@@ -84186,6 +84194,9 @@
           ],
           "serves": [],
           "slug": "a-push-names-a-tree-its-branch-did-not-verify",
+          "started_at": "2026-12-15T09:33:51Z",
+          "started_event": "sha256:81bd556b1606ef40a7e9e6b5c1f7f99bb46ceadcb17baeca0ae137445713c8a9",
+          "updated_at": "2026-12-15T10:24:57Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4610_a_push_names_a_tree_its_branch_did_not_verify 572_verification_records_the_tree_it_proved 06_finish"
           ]
@@ -88746,6 +88757,8 @@
         "route": "/cockpit/objects/issue/i4862",
         "source": ".ai/repo/project/issues/I4862.yaml",
         "facts": {
+          "completed_at": "2026-12-15T10:28:17Z",
+          "completed_event": "sha256:881e4bbf8395311ff96fe5f3de197876a3776c02895ebcd00b861ad275a0587b",
           "created_at": "2026-11-29",
           "depends_on": [],
           "evidence_required": [
@@ -88781,6 +88794,9 @@
           ],
           "serves": [],
           "slug": "hand-written-links-resolve",
+          "started_at": "2026-12-15T09:37:15Z",
+          "started_event": "sha256:945a74608f77c7790f4aa8b26041ac96677d0f5ec072516f6289e254a7a3c51a",
+          "updated_at": "2026-12-15T10:28:17Z",
           "validation": [
             "MJ_TEST_JOBS=1 bash test/run.sh 4832_hand_written_links_resolve 59_reference_integrity 335_every_link_resolves",
             "scripts/ci/reference-check"
@@ -91190,6 +91206,8 @@
         "route": "/cockpit/objects/issue/i5010",
         "source": ".ai/repo/project/issues/I5010.yaml",
         "facts": {
+          "completed_at": "2026-12-15T10:34:35Z",
+          "completed_event": "sha256:14a0b158cf1604f9f0b80b82214adc3522ace753fb2367d2260fce24e9933120",
           "created_at": "2026-12-04",
           "depends_on": [],
           "evidence_required": [
@@ -91217,7 +91235,9 @@
           ],
           "serves": [],
           "slug": "the-queue-janitor-cancels-what-decides-nothing",
-          "updated_at": "2026-12-04",
+          "started_at": "2026-12-15T09:44:54Z",
+          "started_event": "sha256:e19bd742ac82dd56cd0465c9611437414198f0044b132329f1ee4076b9dd7240",
+          "updated_at": "2026-12-15T10:34:35Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing 3027_the_release_path_goes_first",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::janitor",
@@ -91239,6 +91259,8 @@
             "The run is not green while a case is SLOW",
             "CI's suite summary counts slow-runner apart from failures and shows the measurement of every shard"
           ],
+          "completed_at": "2026-12-15T10:39:50Z",
+          "completed_event": "sha256:a9431053cb66631f1ba16e8cabb72062b5c7d8ae1f393a01db0ed6500e2cf1af",
           "created_at": "2026-12-04",
           "current_state": "test/run.sh bounds each case by its header or case_bound_seconds, unscaled; a case killed at its bound is TIMEOUT, a failure; scripts/ci/summary counts it as failed.",
           "depends_on": [],
@@ -91264,7 +91286,9 @@
           ],
           "serves": [],
           "slug": "a-slow-runner-is-not-a-failing-case",
-          "updated_at": "2026-12-04",
+          "started_at": "2026-12-15T09:46:40Z",
+          "started_event": "sha256:4dc5d6a7344d504171c4cfec6a6ee1be0ee1df98fb568d2ed4f407a393e5dae1",
+          "updated_at": "2026-12-15T10:39:50Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5011_a_slow_runner_is_not_a_failing_case 413_a_skipped_case_is_not_a_proof",
             "majordomus plan validate"
@@ -91720,6 +91744,8 @@
             "scripts/site-check passes within its budgets",
             "The Czech homepage renders the section translated"
           ],
+          "completed_at": "2026-12-15T10:51:18Z",
+          "completed_event": "sha256:fa8045489c6332fae2cd26511e5550f0f6216367a69f33ffd19d9be77001fb29",
           "created_at": "2026-12-05",
           "current_state": "site/data/homepage.toml declares nine sections; none mentions the mesh, the hub or self-update.",
           "depends_on": [],
@@ -91745,7 +91771,9 @@
             "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
           ],
           "slug": "the-homepage-tells-the-mesh",
-          "updated_at": "2026-12-05",
+          "started_at": "2026-12-15T09:52:42Z",
+          "started_event": "sha256:f9d307fc0e9a5ce7f7da07374fa4442223bf182a07709f3c7a3b652bddca49b6",
+          "updated_at": "2026-12-15T10:51:18Z",
           "validation": [
             "scripts/site-check",
             "scripts/ci/homepage-check"
@@ -91846,6 +91874,8 @@
             "docs/MESH.md has the section 'Consensus, not the owner' naming the rule and both windows",
             "Case 5055 fails when the rule or the manual section is reverted"
           ],
+          "completed_at": "2026-12-15T10:32:29Z",
+          "completed_event": "sha256:df8f961c36d58f7537f707da5ccaf2fb75cbda1ff6bdf51600fa9236c1a23644",
           "created_at": "2026-12-05",
           "depends_on": [],
           "evidence_required": [
@@ -91874,7 +91904,9 @@
             "landing-survives-any-session#vacant-seat-is-taken"
           ],
           "slug": "the-mesh-decides-by-consensus",
-          "updated_at": "2026-12-05",
+          "started_at": "2026-12-15T09:40:44Z",
+          "started_event": "sha256:9917457effba576f65deebc56cc7c5a299d1c11abd2f076eb0e98cbfb5e6d327",
+          "updated_at": "2026-12-15T10:32:29Z",
           "validation": [
             "bash test/run.sh 5055_the_mesh_decides_by_consensus 3824_the_bootstrap_says_what_the_cooperation_rule_says 3150_the_cooperation_model_is_one_record",
             "bin/majordomus plan validate",
@@ -93162,6 +93194,8 @@
             "Case 391 and apps/majordomus-cli/tests/skills.rs pass with progress-report on their marker lines",
             "The generated .claude and .agents projections of the skill exist and `majordomus generate --check` reports them current"
           ],
+          "completed_at": "2026-12-15T10:43:11Z",
+          "completed_event": "sha256:8243284c7541f3b9c8833a2e82e02aa1242cff83655289422813d8eae672f014",
           "created_at": "2026-12-10",
           "depends_on": [],
           "evidence_required": [
@@ -93187,7 +93221,9 @@
             "a-claim-stands-only-on-its-evidence#unproven-never-reads-pass"
           ],
           "slug": "the-progress-report-is-drawn-from-live-answers",
-          "updated_at": "2026-12-10",
+          "started_at": "2026-12-15T09:48:50Z",
+          "started_event": "sha256:1a7b7f20d291950b904cec27968c3f73c3bc0c992a8f6b67bb89dc29991e2dd7",
+          "updated_at": "2026-12-15T10:43:11Z",
           "validation": [
             "bin/majordomus plan validate",
             "bin/majordomus skills verify"
