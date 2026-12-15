@@ -43,7 +43,7 @@ runner-path	hosted-runner-home	/home/runner/
 private-host	internal-domain	\.internal\b
 private-host	corporate-domain	\.corp\b
 fleet-address	tailnet-cgnat-host	100\.(6[5-9]|[7-9][0-9]|1[01][0-9]|12[0-6])\.[0-9]+\.[0-9]+
-fleet-address	tailnet-cgnat-octets	100, *(6[5-9]|[7-9][0-9]|1[01][0-9]|12[0-6]), *[0-9]{1,3}, *[0-9]{1,3}
+fleet-address	tailnet-cgnat-octets	(\(|\[) *100, *(6[5-9]|[7-9][0-9]|1[01][0-9]|12[0-6]), *[0-9]{1,3}, *[0-9]{1,3} *(\)|\])
 fleet-address	tailscale-magicdns	[A-Za-z0-9_-]+\.ts\.net
 credential	assignment	(api[_-]?key|secret|token|password)[[:space:]]*[:=][[:space:]]*["']?[A-Za-z0-9_\-]{12,}
 not-credential	id-token-permission	[Ii][Dd]-[Tt][Oo][Kk][Ee][Nn]
