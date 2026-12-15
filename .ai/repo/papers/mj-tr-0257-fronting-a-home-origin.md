@@ -696,10 +696,10 @@ What it could add, later and optionally, is an authenticated route from algoglyp
 
 ### How it is proved
 
-1. `test/webmcp.test.ts` (vitest) loads the lab module in Node and checks that the registered tools are the manifest's and that the reference requests return their committed fixtures.
-2. `scripts/webmcp-check.mjs` drives Chromium with `--enable-features=WebMCP` through Playwright on the built site in CI, and requires every example of every tool to return the native server's text byte for byte.
+1. `algoglyph/test/webmcp.test.ts` (vitest) loads the lab module in Node and checks that the registered tools are the manifest's and that the reference requests return their committed fixtures.
+2. `algoglyph/scripts/webmcp-check.mjs` drives Chromium with `--enable-features=WebMCP` through Playwright on the built site in CI, and requires every example of every tool to return the native server's text byte for byte.
 3. The same script runs against production after every deploy, from the Verify production job.
-4. `scripts/mcp-proof.mjs` checks the stdio server with the official MCP SDK against an independent oracle.
+4. `algoglyph/scripts/mcp-proof.mjs` checks the stdio server with the official MCP SDK against an independent oracle.
 
 Majordomus does not yet list algoglyph's tools. Its architecture notes record the integration as blocked on Majordomus 1.5.0, which cannot register a repository's executable capability. That is a gap in Majordomus, not a dependency of algoglyph on it.
 
@@ -2100,7 +2100,7 @@ That is why the tests compare against the native server and never against the pa
 
 **In this design.** WebMCP is the clearest case of computation without an origin. The agent, the page, the worker and the module all run in the visitor's browser; GitHub Pages only delivered the files. No request reaches any server of the owner's, so the edge and the home origin have nothing to add to a call and nothing to lose if they are down.
 
-**Evidence.** `test/webmcp.test.ts` (vitest) checks the registered tools against the manifest and the reference fixtures. `scripts/webmcp-check.mjs` drives Chromium with `--enable-features=WebMCP` through Playwright, on the built site in CI and on production after every deploy, and requires every example of every tool to return the server's text byte for byte.
+**Evidence.** `algoglyph/test/webmcp.test.ts` (vitest) checks the registered tools against the manifest and the reference fixtures. `algoglyph/scripts/webmcp-check.mjs` drives Chromium with `--enable-features=WebMCP` through Playwright, on the built site in CI and on production after every deploy, and requires every example of every tool to return the server's text byte for byte.
 
 Sources: `algoglyph/src/webmcp/index.ts:1-17`, `algoglyph/src/webmcp/index.ts:33-89`, `algoglyph/src/webmcp/index.ts:129-135`, `algoglyph/src/main.ts:1468`, `algoglyph/docs/ARCHITECTURE.md:456-497`, `algoglyph/.ai/repo/adrs/0016-webmcp-the-page-is-an-mcp-server-for-browser-agents.md`, `algoglyph/config/webmcp.yaml:1-20`, `algoglyph/.github/workflows/ci.yml:222-229`, `algoglyph/.github/workflows/verify.yml:79-87`.
 

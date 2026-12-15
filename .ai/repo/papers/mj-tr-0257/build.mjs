@@ -12,6 +12,22 @@ const OUT = process.env.PAPER_OUT || ROOT + 'tmp/papers/mj-tr-0257/';
 mkdirSync(OUT, { recursive: true });
 execFileSync(D + 'node_modules/.bin/tailwindcss', ['-c', D + 'tailwind.config.cjs', '-i', D + 'src/input.css', '-o', OUT + 'dist.css', '--minify'], { stdio: ['ignore', 'ignore', 'inherit'], cwd: D });
 
+/* The design's roles, from share/design/tokens.yaml through its generated surface.css: the light
+   roles on :root as generated, the dark roles (generated for `.dark`) on a dark data-theme, on a
+   dark system that the viewer did not override, and always on what is drawn dark (DARK: a figure,
+   a code block, the scrim, what sits on lime). Print keeps the light roles. */
+const DARK = '.fig, .code, .backdrop, .btn-lime, .step-n';
+function tokens() {
+  const css = readFileSync(ROOT + 'share/design/surface.css', 'utf8');
+  const at = css.indexOf('  .dark {');
+  const end = at < 0 ? -1 : css.indexOf('\n  }', at);
+  if (end < 0) throw new Error('share/design/surface.css carries no .dark block');
+  const body = css.slice(css.indexOf('{', at) + 1, end);
+  const dark = `@layer base {\n  @media screen { .dark, :root[data-theme=dark], ${DARK} {${body}\n  } }\n`
+    + `  @media screen and (prefers-color-scheme: dark) { :root:not([data-theme=light]) {${body}\n  } }\n}\n`;
+  return css.slice(0, at) + css.slice(end + '\n  }'.length) + dark;
+}
+
 const P = loadPaper();
 const CS = JSON.parse(readFileSync(csPath(), 'utf8'));
 const missing = [...P.strings].filter((s) => !(s in CS));
@@ -31,7 +47,7 @@ if (missing.length) {
 let html = readFileSync(D + 'src/template.html', 'utf8');
 const put = (mark, s) => { if (!html.includes(mark)) throw new Error('missing ' + mark); html = html.split(mark).join(s.replace(/<\/script/gi, '<\\/script')); };
 const MEAS = readFileSync(D + 'data/measurements-2026-12-13.json', 'utf8');
-put('/*__CSS__*/', readFileSync(OUT + 'dist.css', 'utf8'));
+put('/*__CSS__*/', tokens() + readFileSync(OUT + 'dist.css', 'utf8'));
 put('/*__DATA__*/', dataSource() + `\nvar MEASURED = ${MEAS.trim()};\nvar BUILT = ${JSON.stringify({ at: process.env.PAPER_BUILT_AT || new Date().toISOString().slice(0, 10), commit: process.env.PAPER_COMMIT || '' })};`);
 put('/*__TYPESET__*/', `var EN_T = ${JSON.stringify(EN_T)};\nvar CS_T = ${JSON.stringify(CS_T)};`);
 put('/*__MODELS__*/', readFileSync(D + 'src/models.js', 'utf8'));

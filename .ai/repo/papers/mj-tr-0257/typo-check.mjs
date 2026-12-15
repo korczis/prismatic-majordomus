@@ -29,8 +29,11 @@ const probe = (args) => {
   }
   /* type, measure, contrast */
   const lum = (c) => { const [r, g, b] = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-  const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
-  const bgOf = (e) => { for (let x = e; x; x = x.parentElement) { const cs = getComputedStyle(x); const c = rgb(cs.backgroundColor); if (cs.backgroundImage !== 'none' && !(c.length === 4 && c[3] > 0.9) && !(c.length === 3)) return null; if (c.length === 3 || (c.length === 4 && c[3] > 0.9)) return c.slice(0, 3); } return [255, 255, 255]; };
+  /* a computed colour in any space (the design's roles compute to oklch), painted on one pixel and
+     read back as sRGB: [r, g, b] when opaque, [r, g, b, alpha] when not */
+  const pixel = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const channels = (s) => { pixel.clearRect(0, 0, 1, 1); pixel.fillStyle = s; pixel.fillRect(0, 0, 1, 1); const [r, g, b, a] = pixel.getImageData(0, 0, 1, 1).data; return a === 255 ? [r, g, b] : [r, g, b, a / 255]; };
+  const bgOf = (e) => { for (let x = e; x; x = x.parentElement) { const cs = getComputedStyle(x); const c = channels(cs.backgroundColor); if (cs.backgroundImage !== 'none' && !(c.length === 4 && c[3] > 0.9) && !(c.length === 3)) return null; if (c.length === 3 || (c.length === 4 && c[3] > 0.9)) return c.slice(0, 3); } return [255, 255, 255]; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   const canvas = document.createElement('canvas').getContext('2d');
   const visible = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && !e.closest('[hidden],details:not([open]) > :not(summary),.react-flow__attribution,.sr-only'); };
@@ -40,13 +43,13 @@ const probe = (args) => {
     const cs = getComputedStyle(e); const fs = parseFloat(cs.fontSize);
     if (fs < 13) out.push(`text under 13 px (${fs}px): "${e.textContent.trim().slice(0, 40)}"`);
     const bg = bgOf(e); if (!bg) continue;
-    const fg = rgb(cs.color); if (fg.length === 4 && fg[3] < 1) { out.push(`translucent text: "${e.textContent.trim().slice(0, 40)}"`); continue; }
+    const fg = channels(cs.color); if (fg.length === 4 && fg[3] < 1) { out.push(`translucent text: "${e.textContent.trim().slice(0, 40)}"`); continue; }
     const r = ratio(fg.slice(0, 3), bg); const large = fs >= 24 || (fs >= 18.66 && +cs.fontWeight >= 700);
     const body = e.closest('.prose') && (e.tagName === 'P' || e.tagName === 'LI');
     const need = body ? 7 : large ? 3 : 4.5;
     if (r < need && (!worst || r < worst[0])) worst = [r, need, e.textContent.trim().slice(0, 40), cs.color, bg.join(',')];
   }
-  if (worst) out.push(`contrast ${worst[0].toFixed(2)}:1 under ${worst[1]}:1 for "${worst[2]}" (${worst[3]} on rgb(${worst[4]}))`);
+  if (worst) out.push(`contrast ${worst[0].toFixed(2)}:1 under ${worst[1]}:1 for "${worst[2]}" (${worst[3]} on channels ${worst[4]})`);
   for (const p of v.querySelectorAll('.prose p')) {
     if (!visible(p)) continue;
     const cs = getComputedStyle(p); const fs = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) / fs;

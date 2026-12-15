@@ -6,8 +6,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-  const KIND = { actor: '#7dd3fc', edge: '#bef264', home: '#5eead4', infra: '#a78bfa', store: '#94a3b8', relay: '#fbbf24', hazard: '#fb7185', chapter: '#c4b5fd', term: '#7dd3fc' };
-  const EDGE = { duplex: '#bef264', req: '#7dd3fc', ctl: '#a78bfa', fallback: '#fbbf24', deny: '#fb7185', link: '#64748b' };
+  const KIND = { actor: TOKEN('--sky'), edge: TOKEN('--lime'), home: TOKEN('--teal'), infra: TOKEN('--violet'), store: TOKEN('--slate'), relay: TOKEN('--amber'), hazard: TOKEN('--rose'), chapter: TOKEN('--lavender'), term: TOKEN('--sky') };
+  const EDGE = { duplex: TOKEN('--lime'), req: TOKEN('--sky'), ctl: TOKEN('--violet'), fallback: TOKEN('--amber'), deny: TOKEN('--rose'), link: TOKEN('--wire') };
   const GROUP_KIND = { network: 'actor', home: 'home', system: 'infra', edge: 'edge', security: 'hazard', resilience: 'relay' };
   const ICONS = {
     user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0', gate: 'M4 20V8l8-4 8 4v12M9 20v-6h6v6',
@@ -120,10 +120,10 @@
       h(RF.BaseEdge, { id: p.id, path, markerEnd: p.markerEnd, markerStart: p.markerStart,
         style: { stroke: c, strokeWidth: k === 'link' ? 1.2 : 1.8, opacity: 0.95, strokeDasharray: dash },
         label: p.data.l, labelX: p.data.lx, labelY: p.data.ly, labelShowBg: true, labelBgPadding: [6, 3], labelBgBorderRadius: 6,
-        labelStyle: { fill: '#e8f0ff', fontSize: 12, fontFamily: 'Inter, sans-serif', fontWeight: 500 },
-        labelBgStyle: { fill: '#0b1324', stroke: c, strokeOpacity: 0.55 } }),
+        labelStyle: { fill: TOKEN('--fig-ink'), fontSize: 12, fontFamily: 'Inter, sans-serif', fontWeight: 500 },
+        labelBgStyle: { fill: TOKEN('--fig-bg'), stroke: c, strokeOpacity: 0.55 } }),
       moving ? h('circle', { r: 3.6, fill: c, className: 'packet', style: { color: c } }, h('animateMotion', { dur, repeatCount: 'indefinite', path })) : null,
-      moving && k === 'duplex' ? h('circle', { r: 3.2, fill: '#5eead4', className: 'packet', style: { color: '#5eead4' } },
+      moving && k === 'duplex' ? h('circle', { r: 3.2, fill: TOKEN('--teal'), className: 'packet', style: { color: TOKEN('--teal') } },
         h('animateMotion', { dur, begin: (parseFloat(dur) / 2) + 's', repeatCount: 'indefinite', path, keyPoints: '1;0', keyTimes: '0;1', calcMode: 'linear' })) : null);
   };
   const NODE_TYPES = { sci: SciNode };
@@ -183,7 +183,7 @@
       zoomOnScroll: false, panOnScroll: false, preventScrolling: false, zoomOnPinch: true, zoomOnDoubleClick: false,
       nodesDraggable: false, nodesConnectable: false, elementsSelectable: false, proOptions: { hideAttribution: false },
       onNodeClick: (ev, n) => { if (n.data.href) location.hash = n.data.href.slice(1); }
-    }, h(RF.Background, { variant: RF.BackgroundVariant.Dots, gap: 22, size: 1, color: '#22324f' }),
+    }, h(RF.Background, { variant: RF.BackgroundVariant.Dots, gap: 22, size: 1, color: TOKEN('--fig-line') }),
        h(RF.Controls, { showInteractive: false, position: 'bottom-right' })));
     roots.push(root);
   }

@@ -1,9 +1,34 @@
 /* MJ-TR-0257: the interactive models. Each has html(id, T, U) for its markup and
    mount(root, T, U, ctx) that wires it and returns a disposer. Strings live in content/05-models.js. */
+/* The design's colour roles, resolved for what draws on a figure. A figure carries the dark roles
+   (build.mjs, DARK), so a probe inside a hidden .fig reads the role as the browser computes it, and
+   a 1x1 canvas turns that into sRGB hex, which p5, ECharts and SVG all parse. */
+var TOKEN = (() => {
+  const seen = new Map();
+  let probe, pen;
+  return (name) => {
+    if (seen.has(name)) return seen.get(name);
+    if (!probe) {
+      const fig = document.createElement('div');
+      fig.className = 'fig'; fig.setAttribute('aria-hidden', 'true');
+      fig.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;visibility:hidden;margin:0;border:0';
+      probe = fig.appendChild(document.createElement('span'));
+      document.body.appendChild(fig);
+      pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      pen.canvas.width = pen.canvas.height = 1;
+    }
+    probe.style.color = 'var(' + name + ')';
+    pen.clearRect(0, 0, 1, 1); pen.fillStyle = getComputedStyle(probe).color; pen.fillRect(0, 0, 1, 1);
+    const [r, g, b] = pen.getImageData(0, 0, 1, 1).data;
+    const hex = '#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('');
+    seen.set(name, hex);
+    return hex;
+  };
+})();
 var MODELS = (() => {
   const $ = (s, r) => r.querySelector(s);
   const pct = (x) => Math.round(x * 100) + '%';
-  const AX = { color: '#b8c6e0' }, GRID = { lineStyle: { color: '#1c2a45' } };
+  const AX = { color: TOKEN('--fig-muted') }, GRID = { lineStyle: { color: TOKEN('--fig-line') } };
   const ui = (T, v) => String(T(v)).replace(/<[^>]+>/g, '');
   const ec = (el) => { const c = echarts.init(el, null, { renderer: 'canvas' }); const ro = new ResizeObserver(() => c.resize()); ro.observe(el); return [c, () => { ro.disconnect(); c.dispose(); }]; };
 
@@ -61,42 +86,42 @@ var MODELS = (() => {
         p.setup = () => { size(); p.createCanvas(W, H).parent(root); p.frameRate(ctx.REDUCE ? 10 : 40); p.textFont('Inter'); };
         p.windowResized = () => { size(); p.resizeCanvas(W, H); };
         const fs = () => (W < 480 ? 10.5 : 12);
-        const box_ = (x, y, w, h, t, s, col) => { p.stroke(col); p.strokeWeight(1.6); p.fill('#0e1830'); p.rect(x - w / 2, y - h / 2, w, h, 9); p.noStroke(); p.fill('#e8f0ff'); p.textAlign(p.CENTER, p.CENTER); p.textStyle(p.BOLD); p.textSize(fs() + 1); p.text(t, x, y - (s ? 7 : 0)); if (s) { p.textStyle(p.NORMAL); p.textSize(fs() - 0.5); p.fill('#b8c6e0'); p.text(s, x, y + 9); } };
+        const box_ = (x, y, w, h, t, s, col) => { p.stroke(col); p.strokeWeight(1.6); p.fill(TOKEN('--fig-panel')); p.rect(x - w / 2, y - h / 2, w, h, 9); p.noStroke(); p.fill(TOKEN('--fig-ink')); p.textAlign(p.CENTER, p.CENTER); p.textStyle(p.BOLD); p.textSize(fs() + 1); p.text(t, x, y - (s ? 7 : 0)); if (s) { p.textStyle(p.NORMAL); p.textSize(fs() - 0.5); p.fill(TOKEN('--fig-muted')); p.text(s, x, y + 9); } };
         const dot = (x, y, c) => { p.noStroke(); p.fill(c); p.drawingContext.shadowBlur = 10; p.drawingContext.shadowColor = c; p.circle(x, y, 9); p.drawingContext.shadowBlur = 0; };
         const along = (x1, y1, x2, y2, f) => [x1 + (x2 - x1) * f, y1 + (y2 - y1) * f];
         p.draw = () => {
-          p.background('#0a1222');
+          p.background(TOKEN('--fig-bg'));
           const bw = Math.min(110, W * 0.22), A = [W * 0.12, H * 0.52], B = [W * 0.88, H * 0.52];
           const nA = W * 0.3, nB = W * 0.7, S = [W * 0.36, H * 0.12], C = [W * 0.64, H * 0.12], R = [W * 0.5, H * 0.88];
           /* NAT walls */
-          [[nA, st.a], [nB, st.b]].forEach(([x, k]) => { if (k === 'open') return; p.stroke(k === 'sym' ? '#fb7185' : '#5eead4'); p.strokeWeight(2); p.drawingContext.setLineDash([6, 6]); p.line(x, H * 0.28, x, H * 0.76); p.drawingContext.setLineDash([]); p.noStroke(); p.fill(k === 'sym' ? '#fda4af' : '#99f6e4'); p.textSize(fs() - 0.5); p.textAlign(p.CENTER); p.text(k === 'sym' ? 'NAT (hard)' : 'NAT (easy)', x, H * 0.25); });
+          [[nA, st.a], [nB, st.b]].forEach(([x, k]) => { if (k === 'open') return; p.stroke(k === 'sym' ? TOKEN('--rose') : TOKEN('--teal')); p.strokeWeight(2); p.drawingContext.setLineDash([6, 6]); p.line(x, H * 0.28, x, H * 0.76); p.drawingContext.setLineDash([]); p.noStroke(); p.fill(k === 'sym' ? TOKEN('--rose') : TOKEN('--teal')); p.textSize(fs() - 0.5); p.textAlign(p.CENTER); p.text(k === 'sym' ? 'NAT (hard)' : 'NAT (easy)', x, H * 0.25); });
           const r = st.res, t = st.t;
           /* result path */
           if (r && t >= 3) {
-            if (r.path === 'direct') { p.stroke('#bef264'); p.strokeWeight(3); p.line(A[0] + bw / 2, A[1], B[0] - bw / 2, B[1]); }
-            else { p.stroke('#fbbf24'); p.strokeWeight(2.5); p.drawingContext.setLineDash([8, 6]); p.line(A[0], A[1] + 24, R[0] - 40, R[1]); p.line(R[0] + 40, R[1], B[0], B[1] + 24); p.drawingContext.setLineDash([]); }
+            if (r.path === 'direct') { p.stroke(TOKEN('--lime')); p.strokeWeight(3); p.line(A[0] + bw / 2, A[1], B[0] - bw / 2, B[1]); }
+            else { p.stroke(TOKEN('--amber')); p.strokeWeight(2.5); p.drawingContext.setLineDash([8, 6]); p.line(A[0], A[1] + 24, R[0] - 40, R[1]); p.line(R[0] + 40, R[1], B[0], B[1] + 24); p.drawingContext.setLineDash([]); }
           }
-          box_(S[0], S[1], Math.min(96, W * 0.2), 40, 'STUN', W < 480 ? '' : 'who am I?', '#a78bfa');
-          box_(C[0], C[1], Math.min(110, W * 0.22), 40, W < 480 ? 'Coord.' : 'Coordination', W < 480 ? '' : 'candidates', '#a78bfa');
-          box_(R[0], R[1], Math.min(96, W * 0.2), 38, 'DERP', W < 480 ? '' : 'relay', '#fbbf24');
-          box_(A[0], A[1], bw, 52, 'Edge', W < 480 ? '' : 'PaaS slug', '#bef264');
-          box_(B[0], B[1], bw, 52, 'proton', W < 480 ? '' : 'home origin', '#5eead4');
+          box_(S[0], S[1], Math.min(96, W * 0.2), 40, 'STUN', W < 480 ? '' : 'who am I?', TOKEN('--violet'));
+          box_(C[0], C[1], Math.min(110, W * 0.22), 40, W < 480 ? 'Coord.' : 'Coordination', W < 480 ? '' : 'candidates', TOKEN('--violet'));
+          box_(R[0], R[1], Math.min(96, W * 0.2), 38, 'DERP', W < 480 ? '' : 'relay', TOKEN('--amber'));
+          box_(A[0], A[1], bw, 52, 'Edge', W < 480 ? '' : 'PaaS slug', TOKEN('--lime'));
+          box_(B[0], B[1], bw, 52, 'proton', W < 480 ? '' : 'home origin', TOKEN('--teal'));
           if (!r) return;
           if (!ctx.REDUCE && t < 4) st.t += 0.012;
           const ph = Math.floor(t), f = t - ph;
-          if (ph === 0) { const g = f < 0.5 ? f * 2 : 2 - f * 2; dot(...along(A[0], A[1] - 20, S[0], S[1] + 18, g), '#a78bfa'); dot(...along(B[0], B[1] - 20, S[0], S[1] + 18, g), '#a78bfa'); }
-          if (ph === 1) { const g = f < 0.5 ? f * 2 : 2 - f * 2; dot(...along(A[0], A[1] - 20, C[0], C[1] + 18, g), '#c4b5fd'); dot(...along(B[0], B[1] - 20, C[0], C[1] + 18, g), '#c4b5fd'); }
+          if (ph === 0) { const g = f < 0.5 ? f * 2 : 2 - f * 2; dot(...along(A[0], A[1] - 20, S[0], S[1] + 18, g), TOKEN('--violet')); dot(...along(B[0], B[1] - 20, S[0], S[1] + 18, g), TOKEN('--violet')); }
+          if (ph === 1) { const g = f < 0.5 ? f * 2 : 2 - f * 2; dot(...along(A[0], A[1] - 20, C[0], C[1] + 18, g), TOKEN('--lavender')); dot(...along(B[0], B[1] - 20, C[0], C[1] + 18, g), TOKEN('--lavender')); }
           if (ph === 2) {
             const pass = r.path === 'direct';
             const xa = A[0] + bw / 2 + (B[0] - bw / 2 - A[0] - bw / 2) * f, xb = B[0] - bw / 2 - (B[0] - bw / 2 - A[0] - bw / 2) * f;
             const stopA = pass ? Infinity : nB, stopB = pass ? -Infinity : nA;
-            if (xa < stopA) dot(xa, A[1] - 6, '#bef264'); else { p.stroke('#fb7185'); p.strokeWeight(2.5); p.line(nB - 6, A[1] - 12, nB + 6, A[1]); p.line(nB - 6, A[1], nB + 6, A[1] - 12); }
-            if (xb > stopB) dot(xb, B[1] + 6, '#5eead4'); else { p.stroke('#fb7185'); p.strokeWeight(2.5); p.line(nA - 6, B[1], nA + 6, B[1] + 12); p.line(nA - 6, B[1] + 12, nA + 6, B[1]); }
+            if (xa < stopA) dot(xa, A[1] - 6, TOKEN('--lime')); else { p.stroke(TOKEN('--rose')); p.strokeWeight(2.5); p.line(nB - 6, A[1] - 12, nB + 6, A[1]); p.line(nB - 6, A[1], nB + 6, A[1] - 12); }
+            if (xb > stopB) dot(xb, B[1] + 6, TOKEN('--teal')); else { p.stroke(TOKEN('--rose')); p.strokeWeight(2.5); p.line(nA - 6, B[1], nA + 6, B[1] + 12); p.line(nA - 6, B[1] + 12, nA + 6, B[1]); }
           }
           if (ph >= 3) {
             const k = (p.frameCount % 90) / 90;
-            if (r.path === 'direct') { dot(A[0] + bw / 2 + (B[0] - A[0] - bw) * k, A[1] - 6, '#bef264'); dot(B[0] - bw / 2 - (B[0] - A[0] - bw) * k, B[1] + 6, '#5eead4'); }
-            else { const g = k < 0.5 ? along(A[0], A[1] + 24, R[0] - 40, R[1], k * 2) : along(R[0] + 40, R[1], B[0], B[1] + 24, k * 2 - 1); dot(g[0], g[1], '#fbbf24'); }
+            if (r.path === 'direct') { dot(A[0] + bw / 2 + (B[0] - A[0] - bw) * k, A[1] - 6, TOKEN('--lime')); dot(B[0] - bw / 2 - (B[0] - A[0] - bw) * k, B[1] + 6, TOKEN('--teal')); }
+            else { const g = k < 0.5 ? along(A[0], A[1] + 24, R[0] - 40, R[1], k * 2) : along(R[0] + 40, R[1], B[0], B[1] + 24, k * 2 - 1); dot(g[0], g[1], TOKEN('--amber')); }
           }
         };
       });
@@ -111,34 +136,34 @@ var MODELS = (() => {
     html: (id, T, U) => `
       <div class="ctrls" style="padding-top:.2rem"><span class="seg" role="group" aria-label="${ui(T, U.title)}"><button type="button" data-v="fleet" aria-pressed="true">${T(U.fleet)}</button><button type="button" data-v="regions" aria-pressed="false">${T(U.regions)}</button></span></div>
       <div id="${id}" class="echart" style="height:320px" role="img" aria-label="${ui(T, U.alt)}"></div>
-      <div class="tbl-wrap" style="margin:.8rem .3rem .3rem;border-color:#2a3d61"><table class="tbl" style="color:#e8f0ff"><thead><tr>${[U.host, U.path, U.min, U.median, U.p95, U.max].map((x, i) => `<th scope="col"${i > 1 ? ' class="num"' : ''} style="background:#0e1830;color:#e8f0ff;border-color:#2a3d61">${T(x)}</th>`).join('')}</tr></thead><tbody data-o="rows"></tbody></table></div>`,
+      <div class="tbl-wrap" style="margin:.8rem .3rem .3rem;border-color:var(--fig-edge)"><table class="tbl" style="color:var(--fig-ink)"><thead><tr>${[U.host, U.path, U.min, U.median, U.p95, U.max].map((x, i) => `<th scope="col"${i > 1 ? ' class="num"' : ''} style="background:var(--fig-panel);color:var(--fig-ink);border-color:var(--fig-edge)">${T(x)}</th>`).join('')}</tr></thead><tbody data-o="rows"></tbody></table></div>`,
     mount(root, T, U, ctx) {
       const box = root.closest('.fig-body');
       const M = ctx.MEASURED;
       const [chart, dispose] = ec(root);
       $('[data-o=rows]', box).innerHTML = M.hosts.map((x) => {
-        const a = x.rtt_ms; const cell = (v) => `<td class="num" style="color:#e8f0ff;border-color:#1c2a45">${v == null ? '–' : v + ' ' + ui(T, U.ms)}</td>`;
-        return `<tr><td style="color:#e8f0ff;border-color:#1c2a45"><a href="#t-${({ 'jetson-tx2': 'jetson', proton: 'mothership' })[x.host] || x.host}" style="color:#a5d8ff">${x.host}</a></td><td style="color:#e8f0ff;border-color:#1c2a45">${a.length ? x.path : ui(T, U.none) + ' (0 ' + ui(T, U.of) + '\u00A0' + x.sent + ')'}</td>${cell(q(a, 0))}${cell(q(a, 0.5))}${cell(q(a, 0.95))}${cell(q(a, 1))}</tr>`;
+        const a = x.rtt_ms; const cell = (v) => `<td class="num" style="color:var(--fig-ink);border-color:var(--fig-line)">${v == null ? '–' : v + ' ' + ui(T, U.ms)}</td>`;
+        return `<tr><td style="color:var(--fig-ink);border-color:var(--fig-line)"><a href="#t-${({ 'jetson-tx2': 'jetson', proton: 'mothership' })[x.host] || x.host}" style="color:var(--mj-accent)">${x.host}</a></td><td style="color:var(--fig-ink);border-color:var(--fig-line)">${a.length ? x.path : ui(T, U.none) + ' (0 ' + ui(T, U.of) + '\u00A0' + x.sent + ')'}</td>${cell(q(a, 0))}${cell(q(a, 0.5))}${cell(q(a, 0.95))}${cell(q(a, 1))}</tr>`;
       }).join('');
       const draw = (v) => {
         if (v === 'regions') {
           const ent = Object.entries(M.netcheck.derp_ms).sort((x, y) => x[1] - y[1]).slice(0, 14);
-          chart.setOption({ backgroundColor: 'transparent', animation: !ctx.REDUCE, aria: { enabled: true }, textStyle: { fontFamily: 'Inter, sans-serif', color: '#e8f0ff' },
+          chart.setOption({ backgroundColor: 'transparent', animation: !ctx.REDUCE, aria: { enabled: true }, textStyle: { fontFamily: 'Inter, sans-serif', color: TOKEN('--fig-ink') },
             grid: { left: 52, right: 56, top: 12, bottom: 50 }, tooltip: { trigger: 'item', valueFormatter: (x) => x + ' ms' },
-            xAxis: { type: 'value', name: 'ms', nameLocation: 'middle', nameGap: 28, axisLabel: AX, splitLine: GRID }, yAxis: { type: 'category', inverse: true, data: ent.map((e) => e[0]), axisLabel: { color: '#e8f0ff' } },
-            series: [{ type: 'bar', data: ent.map((e, i) => ({ value: e[1], itemStyle: { color: i ? '#a78bfa' : '#fbbf24', borderRadius: [0, 4, 4, 0] } })), barWidth: '60%', label: { show: true, position: 'right', color: '#e8f0ff', formatter: (p) => p.value + ' ms' } }] }, true);
+            xAxis: { type: 'value', name: 'ms', nameLocation: 'middle', nameGap: 28, axisLabel: AX, splitLine: GRID }, yAxis: { type: 'category', inverse: true, data: ent.map((e) => e[0]), axisLabel: { color: TOKEN('--fig-ink') } },
+            series: [{ type: 'bar', data: ent.map((e, i) => ({ value: e[1], itemStyle: { color: i ? TOKEN('--violet') : TOKEN('--amber'), borderRadius: [0, 4, 4, 0] } })), barWidth: '60%', label: { show: true, position: 'right', color: TOKEN('--fig-ink'), formatter: (p) => p.value + ' ms' } }] }, true);
           return;
         }
         const hosts = M.hosts.map((x) => x.host);
         const pts = []; M.hosts.forEach((x, i) => x.rtt_ms.forEach((r, j) => pts.push([r, i + ((j * 37) % 17 - 8) / 40])));
-        chart.setOption({ backgroundColor: 'transparent', animation: !ctx.REDUCE, aria: { enabled: true }, textStyle: { fontFamily: 'Inter, sans-serif', color: '#e8f0ff' },
+        chart.setOption({ backgroundColor: 'transparent', animation: !ctx.REDUCE, aria: { enabled: true }, textStyle: { fontFamily: 'Inter, sans-serif', color: TOKEN('--fig-ink') },
           grid: { left: 92, right: 24, top: 14, bottom: 52 }, tooltip: { trigger: 'item', formatter: (p) => p.seriesName === 'ping' ? hosts[Math.round(p.value[1])] + ': ' + p.value[0] + ' ms' : p.name },
           xAxis: { type: 'value', name: 'ms', nameLocation: 'middle', nameGap: 28, min: 0, axisLabel: AX, splitLine: GRID },
-          yAxis: { type: 'value', min: -1, max: hosts.length, inverse: true, interval: 1, axisLabel: { color: '#e8f0ff', formatter: (v) => hosts[v] || '' }, splitLine: { show: false } },
+          yAxis: { type: 'value', min: -1, max: hosts.length, inverse: true, interval: 1, axisLabel: { color: TOKEN('--fig-ink'), formatter: (v) => hosts[v] || '' }, splitLine: { show: false } },
           series: [
-            { name: 'ping', type: 'scatter', symbolSize: 7, data: pts, itemStyle: { color: '#bef264', opacity: 0.8 } },
-            { name: 'median', type: 'scatter', symbol: 'rect', symbolSize: [3, 22], data: M.hosts.map((x, i) => x.rtt_ms.length ? { value: [q(x.rtt_ms, 0.5), i], name: x.host + ' median ' + q(x.rtt_ms, 0.5) + ' ms' } : null).filter(Boolean), itemStyle: { color: '#ffffff' } },
-            { name: 'none', type: 'scatter', symbolSize: 0, data: M.hosts.map((x, i) => x.rtt_ms.length ? null : { value: [2, i], name: x.host }).filter(Boolean), label: { show: true, position: 'right', color: '#fda4af', formatter: () => '0 ' + ui(T, U.of) + '\u00A040 ' + ui(T, U.answered) + ' (DERP fra)' } }
+            { name: 'ping', type: 'scatter', symbolSize: 7, data: pts, itemStyle: { color: TOKEN('--lime'), opacity: 0.8 } },
+            { name: 'median', type: 'scatter', symbol: 'rect', symbolSize: [3, 22], data: M.hosts.map((x, i) => x.rtt_ms.length ? { value: [q(x.rtt_ms, 0.5), i], name: x.host + ' median ' + q(x.rtt_ms, 0.5) + ' ms' } : null).filter(Boolean), itemStyle: { color: TOKEN('--fig-ink') } },
+            { name: 'none', type: 'scatter', symbolSize: 0, data: M.hosts.map((x, i) => x.rtt_ms.length ? null : { value: [2, i], name: x.host }).filter(Boolean), label: { show: true, position: 'right', color: TOKEN('--rose'), formatter: () => '0 ' + ui(T, U.of) + '\u00A040 ' + ui(T, U.answered) + ' (DERP fra)' } }
           ] }, true);
       };
       box.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => { box.querySelectorAll('[data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); draw(b.dataset.v); }));
@@ -168,12 +193,12 @@ var MODELS = (() => {
         const legs = [18, 3, eo, st.svc, 18];
         const names = U.legs.map((x) => ui(T, x));
         $('[data-o=total]', box).textContent = ui(T, U.total) + ' ≈ ' + legs.reduce((x, y) => x + y, 0) + ' ms';
-        const col = ['#7dd3fc', '#bef264', st.path === 'derp' ? '#fbbf24' : '#5eead4', '#a78bfa', '#94a3b8'];
-        chart.setOption({ backgroundColor: 'transparent', animation: !ctx.REDUCE, animationDuration: 300, aria: { enabled: true }, textStyle: { fontFamily: 'Inter, sans-serif', color: '#e8f0ff' },
+        const col = [TOKEN('--sky'), TOKEN('--lime'), st.path === 'derp' ? TOKEN('--amber') : TOKEN('--teal'), TOKEN('--violet'), TOKEN('--slate')];
+        chart.setOption({ backgroundColor: 'transparent', animation: !ctx.REDUCE, animationDuration: 300, aria: { enabled: true }, textStyle: { fontFamily: 'Inter, sans-serif', color: TOKEN('--fig-ink') },
           grid: { left: 10, right: 56, top: 8, bottom: 28, containLabel: true }, tooltip: { trigger: 'item', valueFormatter: (v) => v + ' ms' },
           xAxis: { type: 'value', name: 'ms', axisLabel: AX, splitLine: GRID },
-          yAxis: { type: 'category', inverse: true, data: names, axisLabel: { color: '#e8f0ff', fontSize: 12 }, axisTick: { show: false } },
-          series: [{ type: 'bar', barWidth: '60%', data: legs.map((v, i) => ({ value: v, itemStyle: { color: col[i], borderRadius: [0, 5, 5, 0] } })), label: { show: true, position: 'right', color: '#e8f0ff', formatter: (p) => p.value + ' ms' } }] });
+          yAxis: { type: 'category', inverse: true, data: names, axisLabel: { color: TOKEN('--fig-ink'), fontSize: 12 }, axisTick: { show: false } },
+          series: [{ type: 'bar', barWidth: '60%', data: legs.map((v, i) => ({ value: v, itemStyle: { color: col[i], borderRadius: [0, 5, 5, 0] } })), label: { show: true, position: 'right', color: TOKEN('--fig-ink'), formatter: (p) => p.value + ' ms' } }] });
       };
       const sync = () => { ['rtt', 'svc'].forEach((k) => { $(`[data-o=${k}]`, box).textContent = st[k]; $(`[data-k=${k}]`, box).value = st[k]; });
         box.querySelectorAll('[data-p]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === st.path)));
@@ -239,7 +264,7 @@ var MODELS = (() => {
       const box = root.closest('.fig-body');
       const [chart, dispose] = ec(root);
       const st = { s: 'failover', ttl: 300, n: 3, sticky: 0.1 };
-      const COL = { rr: '#94a3b8', failover: '#5eead4', rotation: '#bef264', anycast: '#a78bfa' };
+      const COL = { rr: TOKEN('--slate'), failover: TOKEN('--teal'), rotation: TOKEN('--lime'), anycast: TOKEN('--violet') };
       const draw = () => {
         const o = { ttl: st.ttl, n: st.n, sticky: st.sticky };
         const series = Object.keys(U.strat).map((k) => ({ name: ui(T, U.strat[k]), type: 'line', showSymbol: false, step: false, data: dnsCurve(k, o),
@@ -247,8 +272,8 @@ var MODELS = (() => {
         const cur = dnsCurve(st.s, o); const area = cur.reduce((s, p) => s + p[1] * 5, 0);
         const ttlEff = st.s === 'rotation' ? Math.min(st.ttl, 60) : st.s === 'anycast' ? null : st.ttl;
         $('[data-o=read]', box).textContent = Math.round(area) + ' ' + ui(T, U.failed) + (ttlEff ? ' · ' + Math.round(3600 / ttlEff) + ' ' + ui(T, U.queries) : '');
-        chart.setOption({ backgroundColor: 'transparent', animation: !ctx.REDUCE, aria: { enabled: true }, textStyle: { fontFamily: 'Inter, sans-serif', color: '#e8f0ff' },
-          legend: { top: 0, textStyle: { color: '#e8f0ff' }, itemWidth: 18 }, grid: { left: 52, right: 18, top: 58, bottom: 44 },
+        chart.setOption({ backgroundColor: 'transparent', animation: !ctx.REDUCE, aria: { enabled: true }, textStyle: { fontFamily: 'Inter, sans-serif', color: TOKEN('--fig-ink') },
+          legend: { top: 0, textStyle: { color: TOKEN('--fig-ink') }, itemWidth: 18 }, grid: { left: 52, right: 18, top: 58, bottom: 44 },
           tooltip: { trigger: 'axis', valueFormatter: (v) => pct(v) },
           xAxis: { type: 'value', min: 0, max: 600, name: ui(T, U.x), nameLocation: 'middle', nameGap: 28, nameTextStyle: AX, axisLabel: AX, splitLine: GRID },
           yAxis: { type: 'value', min: 0, max: 0.5, axisLabel: Object.assign({ formatter: (v) => pct(v) }, AX), splitLine: GRID },

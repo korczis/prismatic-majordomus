@@ -742,7 +742,7 @@ TERMS.webmcp = {
     { h: L('One answer on every path'), b: L(`<p>The same lab module answers four ways in: WebMCP in the page, the service worker behind <code>POST mcp</code>, the Node host that Claude Code starts over stdio, and the native binary. Because each wraps the one Rust function, <code>algoglyph_runtime::mcp::reply</code>, names, schemas, results and refusals are the same bytes on every path.</p><p>That is why the tests compare against the native server and never against the page's own code.</p>`) },
     { h: L('Operating it'), b: L(`<p>A visitor's Chrome offers the API to the origin only when the page carries a valid trial token. The token's single home is <code>config/webmcp.yaml</code>; the build writes the <code>origin-trial</code> meta tag only when it is set. At the time of writing it is empty, so the live tools answer only a browser started with the feature flag.</p>`) },
     { h: L('In this design'), b: L(`<p>WebMCP is the clearest case of computation without an origin. The agent, the page, the worker and the module all run in the visitor's browser; GitHub Pages only delivered the files. No request reaches any server of the owner's, so the ${a('edge', 'edge')} and the home origin have nothing to add to a call and nothing to lose if they are down.</p>`) },
-    { h: L('Evidence'), b: L(`<p><code>test/webmcp.test.ts</code> (vitest) checks the registered tools against the manifest and the reference fixtures. <code>scripts/webmcp-check.mjs</code> drives Chromium with <code>--enable-features=WebMCP</code> through Playwright, on the built site in CI and on production after every deploy, and requires every example of every tool to return the server's text byte for byte.</p>`) }
+    { h: L('Evidence'), b: L(`<p><code>algoglyph/test/webmcp.test.ts</code> (vitest) checks the registered tools against the manifest and the reference fixtures. <code>algoglyph/scripts/webmcp-check.mjs</code> drives Chromium with <code>--enable-features=WebMCP</code> through Playwright, on the built site in CI and on production after every deploy, and requires every example of every tool to return the server's text byte for byte.</p>`) }
   ],
   fig: 'algoglyph-webmcp',
   wire: [
@@ -845,10 +845,10 @@ CHAPTERS.push({
     ] } },
     { h: L('How it is proved') },
     { steps: [
-      L(`<code>test/webmcp.test.ts</code> (vitest) loads the lab module in Node and checks that the registered tools are the manifest's and that the reference requests return their committed fixtures.`),
-      L(`<code>scripts/webmcp-check.mjs</code> drives Chromium with <code>--enable-features=WebMCP</code> through Playwright on the built site in CI, and requires every example of every tool to return the native server's text byte for byte.`),
+      L(`<code>algoglyph/test/webmcp.test.ts</code> (vitest) loads the lab module in Node and checks that the registered tools are the manifest's and that the reference requests return their committed fixtures.`),
+      L(`<code>algoglyph/scripts/webmcp-check.mjs</code> drives Chromium with <code>--enable-features=WebMCP</code> through Playwright on the built site in CI, and requires every example of every tool to return the native server's text byte for byte.`),
       L(`The same script runs against production after every deploy, from the Verify production job.`),
-      L(`<code>scripts/mcp-proof.mjs</code> checks the stdio server with the official MCP SDK against an independent oracle.`)
+      L(`<code>algoglyph/scripts/mcp-proof.mjs</code> checks the stdio server with the official MCP SDK against an independent oracle.`)
     ] },
     { p: L(`<p>Majordomus does not yet list algoglyph's tools. Its architecture notes record the integration as blocked on Majordomus 1.5.0, which cannot register a repository's executable capability. That is a gap in Majordomus, not a dependency of algoglyph on it.</p>`) }
   ]
