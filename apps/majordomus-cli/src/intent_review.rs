@@ -612,10 +612,20 @@ impl InvalidRecord {
     /// # }
     /// ```
     pub fn all(index: &Index) -> Vec<InvalidRecord> {
-        let root = std::path::Path::new(&index.repository.root);
+        Self::from_diagnostics(
+            std::path::Path::new(&index.repository.root),
+            &index.diagnostics,
+        )
+    }
+
+    /// [`InvalidRecord::all`] over the diagnostics of a checkout at `root`: an error that
+    /// names no file, or a file that is neither a gap nor a critique, is not one.
+    fn from_diagnostics(
+        root: &std::path::Path,
+        diagnostics: &[crate::Diagnostic],
+    ) -> Vec<InvalidRecord> {
         // keyed by file and message: path order, and one finding for a diagnostic repeated
-        let by_file: BTreeMap<(String, String), InvalidRecord> = index
-            .diagnostics
+        let by_file: BTreeMap<(String, String), InvalidRecord> = diagnostics
             .iter()
             .filter(|d| d.severity == crate::Severity::Error)
             .filter_map(|d| {
@@ -1342,6 +1352,31 @@ mod tests {
 
     fn invalid(path: &str, content: &str, message: &str) -> InvalidRecord {
         InvalidRecord::from_diagnostic(path, Some(content), message).unwrap()
+    }
+
+    #[test]
+    fn a_file_that_is_neither_gap_nor_critique_is_no_invalid_record() {
+        assert!(InvalidRecord::from_diagnostic("docs/x.md", None, "m").is_none());
+    }
+
+    #[test]
+    fn only_errors_naming_a_gap_or_critique_are_invalid_records() {
+        let dir = tempfile::tempdir().unwrap();
+        let critiques = dir.path().join(".ai/repo/project/critiques");
+        std::fs::create_dir_all(&critiques).unwrap();
+        std::fs::write(critiques.join("x.yaml"), "intent: x\n").unwrap();
+        let critique = ".ai/repo/project/critiques/x.yaml";
+        let diagnostics = [
+            crate::Diagnostic::error("schema", None, "no file"),
+            crate::Diagnostic::error("schema", Some("docs/x.md".into()), "not a record"),
+            crate::Diagnostic::warning("schema", Some(critique.into()), "only a warning"),
+            crate::Diagnostic::error("schema", Some(critique.into()), "bad"),
+            crate::Diagnostic::error("schema", Some(critique.into()), "bad"),
+        ];
+        let got = InvalidRecord::from_diagnostics(dir.path(), &diagnostics);
+        assert_eq!(got.len(), 1, "one finding per file and message: {got:?}");
+        assert_eq!(got[0].source, critique);
+        assert_eq!(got[0].message, "bad");
     }
 
     #[test]
