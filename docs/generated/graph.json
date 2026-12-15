@@ -98345,6 +98345,66 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261215151852-e526-52190a1327d9",
+        "kind": "knowledge",
+        "label": "s-20261215151852-e526-52190a1327d9",
+        "summary": "run-plan --before-push ended 'nothing CI would find here first' on the push of 67866152a479bc71bbe36fbbbe5dd3553475d564, yet it does not run scripts/site-check, which then found 8 failures on a fresh build: 5 private (a host name and a .internal header example on published pages, and the Java package names in vendored js/elk.min.js) and 2 surface (links to the served-only /ui and /cockpit); the line declares clean what it never judged",
+        "route": "/cockpit/objects/knowledge/s-20261215151852-e526-52190a1327d9",
+        "source": ".ai/repo/knowledge/curated/s-20261215151852-e526-52190a1327d9.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/ci/run-plan",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215151852-e526-570b1dfe536b",
+        "kind": "knowledge",
+        "label": "s-20261215151852-e526-570b1dfe536b",
+        "summary": "a private word inflects, so a scan that matches it between word boundaries misses most of its forms: on 2026-12-15 a count of the host's name between word boundaries over the academy reported zero while 16 Czech forms of it (genitive, instrumental, possessive) were still on public pages; a scan for a private word matches its stem as a substring, never as a whole word",
+        "route": "/cockpit/objects/knowledge/s-20261215151852-e526-570b1dfe536b",
+        "source": ".ai/repo/knowledge/curated/s-20261215151852-e526-570b1dfe536b.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/quality/leak-patterns.tsv",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215151852-e526-9bfecc93006b",
+        "kind": "knowledge",
+        "label": "s-20261215151852-e526-9bfecc93006b",
+        "summary": "a merge of master into a branch staged with git add -A commits whatever else the worktree holds: on 2026-12-15 a peer's re-merge script found the academy branch already contained master, so git merge --no-commit merged nothing and left no MERGE_HEAD, and git add -A then committed another session's in-progress edits (an NDA scrub, link fixes, a site-check exemption) under the title 'merge: master 8ded34f into academy-deepen-0257, derived'; before merging, git status must be clean and the branch unclaimed by another peer, only what the merge wrote is staged, and a merge that merged nothing commits nothing",
+        "route": "/cockpit/objects/knowledge/s-20261215151852-e526-9bfecc93006b",
+        "source": ".ai/repo/knowledge/curated/s-20261215151852-e526-9bfecc93006b.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/rebaser/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "label": "six-open-design-questions-reasoned-2026-11-28",
@@ -170026,6 +170086,21 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261215151852-e526-52190a1327d9",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215151852-e526-570b1dfe536b",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215151852-e526-9bfecc93006b",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182292,8 +182367,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4890,
+      "edges": 11037,
       "acyclic": false,
       "truncated": false
     }

@@ -1,7 +1,7 @@
 ---
 schema: skill/v1
 id: rebaser
-version: 1
+version: 2
 title: Bring a branch current by the cheapest safe strategy
 description: Decide, from the integration engine's own assessment, whether a branch needs nothing, master merged in, a repair by its owner, a fresh branch from master or to wait, and carry out only that, with every rewrite preceded by a rescue ref and every push a fast-forward.
 status: active
@@ -87,6 +87,17 @@ session claims is theirs to merge into; tell them the strategy instead. The land
 merges master only into train tops and repair lanes it holds (`project.the-cooperation-model-is-the-owners-word`).
 Work in the branch's canonical worktree (`majordomus worktree`, `docs/WORKTREES.md`), or in
 a scratch worktree as `prs repair --apply` does — never in somebody else's checkout.
+
+A merge is staged by what it wrote, never by `git add -A`. Before `git merge` in any
+worktree, `git status --porcelain` must be empty: changes in a worktree are somebody's work
+in progress, and the merge is not yours to run there. When `git merge --no-commit` finds the
+branch already contains master, it writes nothing and leaves no `MERGE_HEAD`, and step 2's
+first row already said the head is not to be touched: commit nothing. Staging the tree with
+`git add -A` after such a merge commits whatever else the worktree held, under a `merge:`
+title that hides it. On 2026-12-15 that is how a script that bypassed this skill committed and
+pushed another session's unfinished NDA scrub as `merge: master 8ded34f into
+academy-deepen-0257, derived` (curated note `s-20261215151852-e526-9bfecc93006b`). Stage, by
+path, the files the derive wrote and the conflicts you resolved.
 
 ## 4. Before any rewrite, a rescue ref you have proven
 
