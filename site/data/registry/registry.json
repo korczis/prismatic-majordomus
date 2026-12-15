@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "3f8db8918f59cf322ee1457baf9499fe0ea41f3a41b500333ef80ccfb7b22e9a",
+    "fingerprint": "bb6a79a07e019e51f5aae8ca440af5697b54247b277a1de1c667563e1a5467a4",
     "summary": {
-      "total": 4405,
+      "total": 4406,
       "builtin": 241,
-      "declarative": 4164,
+      "declarative": 4165,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4164
+        "resource": 4165
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4174
+        "implemented": 4175
       },
       "mcp_tools": 220,
-      "mcp_resources": 4222,
+      "mcp_resources": 4223,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102824,7 +102824,7 @@
         "title": "session",
         "description": "Declarative objects of kind 'session' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 96,
+        "capabilities": 97,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "be5f12aba65c7b9fe79386c67ebc910c6d7ad92fedcfa3045ea3a4b16072368c",
+    "fingerprint": "8d4a948bfc81057a5d04a815a3d26559d843d49643903c375da13c24f798e2cf",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103042,7 +103042,7 @@
       "release-record": 47,
       "rule": 195,
       "scope": 1,
-      "session": 96,
+      "session": 97,
       "skill": 12,
       "taxonomy": 10,
       "test": 738,
@@ -142163,6 +142163,17 @@
         "bytes": 2631
       },
       {
+        "uri": "majordomus://session/s-20261215151852-e526",
+        "kind": "session",
+        "identity": "s-20261215151852-e526",
+        "title": "Session s-20261215151852-e526 on chore/evolve-20261215-a7c9a8",
+        "description": "Session s-20261215151852-e526 on chore/evolve-20261215-a7c9a8",
+        "path": ".ai/repo/sessions/20261215T161407Z--s-20261215151852-e526--chore-evolve-20261215-a7c9a8--9981d45--1b455653a76d5e8b.md",
+        "section": "sessions",
+        "source_class": "session",
+        "bytes": 1986
+      },
+      {
         "uri": "majordomus://skill/assess-before-deleting",
         "kind": "skill",
         "identity": "assess-before-deleting",
@@ -149230,7 +149241,7 @@
       "identity": [
         "session_id"
       ],
-      "objects": 96
+      "objects": 97
     },
     {
       "name": "session-context",
