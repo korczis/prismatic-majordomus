@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "776ffbaf632c9bb366b61badf37d6ea1580a15e090f4265c6d48220f8abe338d",
+    "fingerprint": "c09c6c57f0b41b6beab39782b20d457b865eeb90110e79bd0958cbde8be01ace",
     "summary": {
-      "total": 4395,
+      "total": 4410,
       "builtin": 241,
-      "declarative": 4154,
+      "declarative": 4169,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4154
+        "resource": 4169
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4164
+        "implemented": 4179
       },
       "mcp_tools": 220,
-      "mcp_resources": 4212,
+      "mcp_resources": 4227,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1476,
+        "capabilities": 1479,
         "capability_ids": []
       },
       {
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 256,
+        "capabilities": 267,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 739,
+        "capabilities": 740,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3b39ae27410c5fa1727071086ada3c043b59e4aa0b35dce00beec41fbb3a2ff0",
+    "fingerprint": "322c8ec6d10d6d6a8fdbc14207cbb69b855e449aa5bc7cab7ec4ae4ffcc6e3b4",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,8 +103031,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1476,
-      "knowledge": 256,
+      "issue": 1479,
+      "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 739,
+      "test": 740,
       "use-case": 50,
       "workspace": 1
     },
@@ -110106,7 +110106,7 @@
         "description": "The cluster machines that derive a branch for a session, and the limits each must meet.",
         "path": ".ai/repo/offload/derive.yaml",
         "source_class": "derive-offload",
-        "bytes": 2269
+        "bytes": 3316
       },
       {
         "uri": "majordomus://distribution-model/share/distribution.yaml",
@@ -110491,7 +110491,7 @@
         "title": "The build cache, as a person sees it",
         "path": "docs/BUILD_CACHE.md",
         "source_class": "document",
-        "bytes": 7677
+        "bytes": 8342
       },
       {
         "uri": "majordomus://document/docs/CAPABILITIES.md",
@@ -110869,7 +110869,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118158
+        "bytes": 118594
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110896,7 +110896,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 20486
+        "bytes": 21746
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -110950,7 +110950,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161803
+        "bytes": 162264
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -113844,7 +113844,7 @@
         "path": ".ai/repo/features/mesh.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 11412,
+        "bytes": 11060,
         "tags": [
           "mesh",
           "discovery",
@@ -129286,11 +129286,11 @@
         "kind": "issue",
         "identity": "I4668",
         "title": "doctor names every heavy process group that no session, claim, run record or declared service accounts for, with the inbound SSH peer that started it, and the owner pauses one through a governed command",
-        "description": "One capability sweeps the local process table and groups heavy work by process group. A group is heavy when its summed CPU or resident memory stays above a policy threshold (machine.heavy_process: cpu_percent, rss_mib, sustained_seconds, min_members) for the declared interval. Each heavy group is attributed from facts only, in this order: a live session's process tree (the provider registry who.rs already reads), a mesh claim or board row that records the pid or group, an offload run record or the owner variables in the environment, and a declared service (machine.services of I4622 once it exists). A group none of them accounts for is unattributed. When its parent chain reaches an SSH server's per-connection process, the report names the inbound peer address and port, the remote user and the connection's start time. Otherwise it names the chain up to init. `majordomus mesh who --unattributed` lists every unattributed heavy group with its process group, leader, member count, summed CPU and memory, start time, chain and peer. doctor reports one WARN that counts them and names that command. `majordomus machine pause <pgid> --because <text>` sends SIGSTOP to the group, and `machine resume <pgid>` sends SIGCONT. Each one is refused unless an owner approval names that group and its leader's start time. Each one writes a ledger line with the attribution, the approval and the reason. Nothing is killed, and no file or permission is changed.",
+        "description": "One capability sweeps the local process table and groups heavy work by process group. A group is heavy when its summed CPU or resident memory stays above a policy threshold (machine.heavy_process: cpu_percent, rss_mib, sustained_seconds, min_members) for the declared interval. Each heavy group is attributed from facts only, in this order: a live session's process tree (the provider registry who.rs already reads), a mesh claim or board row that records the pid or group, an offload run record or the owner variables in the environment, and a declared service (machine.services of I4622 once it exists). A group none of them accounts for is unattributed. When its parent chain reaches an SSH server's per-connection process, the report names the inbound peer address and port, the remote user and the connection's start time. Otherwise it names the chain up to init. `majordomus mesh who --unattributed` lists every unattributed heavy group with its process group, leader, member count, summed CPU and memory, start time, chain and peer. doctor reports one WARN that counts them and names that command. `majordomus machine pause <pgid> --because <text> [--despite-deadline]` sends SIGSTOP to the group, and `machine resume <pgid>` sends SIGCONT. Each one is refused unless an owner approval names that group and its leader's start time. Each one writes a ledger line with the attribution, the approval and the reason. Nothing is killed, and no file or permission is changed.",
         "path": ".ai/repo/project/issues/I4668.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 7466
+        "bytes": 8128
       },
       {
         "uri": "majordomus://issue/I4669",
@@ -131317,6 +131317,39 @@
         "bytes": 3669
       },
       {
+        "uri": "majordomus://issue/I5193",
+        "kind": "issue",
+        "identity": "I5193",
+        "title": "An offload derive returns the executable it built, keyed to the tree's generation",
+        "description": "A derive offloaded to a declared host leaves the executable it built where the requesting machine can take it, named by the generation of the tree it was built from, so that a crate change can be committed and pushed below the local build floor without building it twice.",
+        "path": ".ai/repo/project/issues/I5193.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2463
+      },
+      {
+        "uri": "majordomus://issue/I5194",
+        "kind": "issue",
+        "identity": "I5194",
+        "title": "An offload derive outlives a lost SSH session",
+        "description": "A derive offloaded to a declared host keeps running on the host when the requesting machine's SSH session to it drops, and the requesting side reattaches to it (or reports it) instead of losing it.",
+        "path": ".ai/repo/project/issues/I5194.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1856
+      },
+      {
+        "uri": "majordomus://issue/I5208",
+        "kind": "issue",
+        "identity": "I5208",
+        "title": "An offload host is chosen only under its load ceiling: the probe reads each host's load per core and skips one above the declared ceiling, naming the measured load",
+        "description": "The derive-offload declaration carries `max_load_per_core` (a default for every host, which a host may override; 0 asks nothing). The host observation script also reports the one-minute load average and the online core count, as `loadavg <value>` and `cores <n>` lines. offload probe and offload derive judge them after the disk. A host over its ceiling is `over_load`. A host that cannot report while a ceiling is asked is `unknown_load`. Each carries its reason, with the measured load and the ceiling, and neither is chosen. A waiter already in a host's queue checks the ceiling again before it takes the lock, and moves to another eligible host rather than wait behind work it does not own.",
+        "path": ".ai/repo/project/issues/I5208.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4328
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -131994,6 +132027,22 @@
         "tags": [
           "product-adoption",
           "chatgpt-project"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/proton-joins-the-mesh-as-the-owners-server",
+        "kind": "knowledge",
+        "identity": "proton-joins-the-mesh-as-the-owners-server",
+        "title": "Owner decision 2026-12-12: proton is reinstalled as Ubuntu Server 24.04, joins the mesh as a trusted tailnet hub (320fa1cb), and is the on-premises half of the hosted tandem",
+        "description": "When a session asks what proton is, who decided to reinstall it and trust it, why it is listed by its tailnet address, or how it relates to the hosted hub",
+        "path": ".ai/repo/knowledge/curated/proton-joins-the-mesh-as-the-owners-server.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3064,
+        "tags": [
+          "decision",
+          "mesh",
+          "owner-answer"
         ]
       },
       {
@@ -134997,6 +135046,141 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261213074420-d9f0-7790a53c9a3b",
+        "kind": "knowledge",
+        "identity": "s-20261213074420-d9f0-7790a53c9a3b",
+        "title": "on 2026-12-13 a cargo test run under timeout(1) was paused with SIGSTOP to give the disk to a package install and was killed by its timeout at 3603 s of wall time: timeout arms a wall-clock timer that keeps running whether timeout itself is stopped or not, so a pause spends the deadline and a resume can be followed at once by the kill; the governed pause I4668 specifies (machine pause <pgid>) says nothing about a group that runs under a deadline",
+        "description": "Observed as defect about .ai/repo/project/issues/I4668.yaml in episode s-20261213074420-d9f0.",
+        "path": ".ai/repo/knowledge/curated/s-20261213074420-d9f0-7790a53c9a3b.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2248,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261213074420-d9f0-83cae7460e22",
+        "kind": "knowledge",
+        "identity": "s-20261213074420-d9f0-83cae7460e22",
+        "title": "on 2026-12-13 test/cases/391_skills_are_proven_capabilities.sh run as bash <case> from a worktree, not through test/run.sh, found ROOT and T unset: '. $ROOT/test/lib.sh' failed, the case went on without set -e, and its fixture steps committed twice (base, alpha) on the worktree's own branch, sweeping that branch's staged work into the first commit and leaving a fixture skill that the next derive published; a case does not refuse to run outside the runner",
+        "description": "Observed as defect about test/run.sh in episode s-20261213074420-d9f0.",
+        "path": ".ai/repo/knowledge/curated/s-20261213074420-d9f0-83cae7460e22.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2458,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261213074420-d9f0-84615bae13e2",
+        "kind": "knowledge",
+        "identity": "s-20261213074420-d9f0-84615bae13e2",
+        "title": "on 2026-12-13 two sessions sharing one gh token on one workstation spent GitHub's REST core quota (0 of 5000; gh run list and gh pr checks answered 403) while the GraphQL quota still held 4376 points: the two quotas are separate, so a REST 403 is answered by reading statusCheckRollup, mergeStateStatus and autoMergeRequest through gh api graphql, gh api rate_limit costs nothing, and per-minute REST polling from several sessions on one token is what spends it; pull request 3645 makes the monitor hold GitHub's runs on a spent REST quota and still read the pull requests",
+        "description": "Observed as friction about docs/MONITOR.md in episode s-20261213074420-d9f0.",
+        "path": ".ai/repo/knowledge/candidates/s-20261213074420-d9f0-84615bae13e2.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1869,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261213074420-d9f0-8b6a5438b628",
+        "kind": "knowledge",
+        "identity": "s-20261213074420-d9f0-8b6a5438b628",
+        "title": "on 2026-12-13 a cargo test run under timeout(1) was paused with SIGSTOP to give the disk to a package install and was killed by its own timeout at 3603 s: a stopped process keeps its deadline's clock running, so the governed pause I4668 specifies (machine pause <pgid>) must name a group that runs under a deadline and either refuse it, pause the deadline too, or say that resume may find it killed",
+        "description": "Observed as defect about .ai/repo/project/issues/I4668.yaml in episode s-20261213074420-d9f0.",
+        "path": ".ai/repo/knowledge/candidates/s-20261213074420-d9f0-8b6a5438b628.md",
+        "section": "knowledge",
+        "source_class": "candidates",
+        "bytes": 1605,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261213074420-d9f0-c141f42cb305",
+        "kind": "knowledge",
+        "identity": "s-20261213074420-d9f0-c141f42cb305",
+        "title": "on 2026-12-13 knowledge observe refused --evidence 'claim:pull request 3645' as not a reference and took 'claim:PR-3645': what follows an evidence prefix is one token, and step 1 of the evolve skill did not say so",
+        "description": "Observed as friction about .ai/repo/skills/evolve/SKILL.md in episode s-20261213074420-d9f0.",
+        "path": ".ai/repo/knowledge/curated/s-20261213074420-d9f0-c141f42cb305.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1421,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261213074420-d9f0-c57cc218d46a",
+        "kind": "knowledge",
+        "identity": "s-20261213074420-d9f0-c57cc218d46a",
+        "title": "on 2026-12-13 two sessions sharing one gh token on one workstation found GitHub's REST core quota spent (0 of 5000; gh run list and gh pr checks answered 403) while the GraphQL quota still held 4376 points: the two quotas are separate, so a REST 403 is answered by reading statusCheckRollup, mergeStateStatus and autoMergeRequest through gh api graphql, and gh api rate_limit costs nothing; what spent the REST quota was not measured (repeated REST polling by several sessions on one token is the hypothesis); pull request 3645, open, is the monitor's fix in flight",
+        "description": "Observed as friction about docs/MONITOR.md in episode s-20261213074420-d9f0.",
+        "path": ".ai/repo/knowledge/curated/s-20261213074420-d9f0-c57cc218d46a.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2349,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261213233804-bc8f-7e92984bddf4",
+        "kind": "knowledge",
+        "identity": "s-20261213233804-bc8f-7e92984bddf4",
+        "title": "a Rust change below the disk floor was committed and pushed three times on 2026-12-13 only by copying the offload run's debug/majordomus out of its private target dir while the run was alive (a remote loop that copies the file once its mtime is stable for 20 s and newer than a marker): the run removes that dir on exit whatever --keep says, and the commit and push hooks refuse any executable not of the tree's generation, so the offload builds the one binary the slice needs and throws it away",
+        "description": "Observed as workaround about apps/majordomus-cli/src/offload/run.rs in episode s-20261213233804-bc8f.",
+        "path": ".ai/repo/knowledge/curated/s-20261213233804-bc8f-7e92984bddf4.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2096,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261213233804-bc8f-aca2efaaed84",
+        "kind": "knowledge",
+        "identity": "s-20261213233804-bc8f-aca2efaaed84",
+        "title": "an offload derive to a 4-core host at load 68 lost its SSH session ('Read from remote host: Operation timed out'); the remote derive was taken down by SIGTERM 30 min into the build and the run record stayed behind until the next run reclaimed the lock; the derive's whole life hangs on one interactive SSH session, so an overloaded host turns a slow derive into a lost one",
+        "description": "Observed as defect about apps/majordomus-cli/src/offload/run.rs in episode s-20261213233804-bc8f.",
+        "path": ".ai/repo/knowledge/curated/s-20261213233804-bc8f-aca2efaaed84.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1822,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261213233804-bc8f-eecce598651e",
+        "kind": "knowledge",
+        "identity": "s-20261213233804-bc8f-eecce598651e",
+        "title": "an offload derive builds the executable without rustdoc, so a doc comment left above the wrong item and a pub(crate) helper used only by tests (missing_docs, dead_code under -D warnings) passed three derives and surfaced only in the pre-push's report-only rust-check --doc on the build host; a second full derive cycle (about 40 min) was spent on a two-line fix",
+        "description": "Observed as friction about apps/majordomus-cli/src/capability/handler.rs in episode s-20261213233804-bc8f.",
+        "path": ".ai/repo/knowledge/curated/s-20261213233804-bc8f-eecce598651e.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1851,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "identity": "six-open-design-questions-reasoned-2026-11-28",
@@ -135091,6 +135275,23 @@
           "mesh",
           "deployment",
           "owner-answer"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/the-hosted-hub-was-exposed-and-its-key-revoked",
+        "kind": "knowledge",
+        "identity": "the-hosted-hub-was-exposed-and-its-key-revoked",
+        "title": "2026-12-12: Gigalixir scaled the hosted hub to zero because its surface answered unauthenticated internet callers; its mesh key is revoked",
+        "description": "When a session asks why the hosted hub is gone, whether it may be scaled up or redeployed, or how a public deployment must be guarded",
+        "path": ".ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3798,
+        "tags": [
+          "security",
+          "incident",
+          "mesh",
+          "deployment"
         ]
       },
       {
@@ -135191,7 +135392,7 @@
         "identity": "majordomus",
         "path": ".ai/repo/mesh/majordomus.yaml",
         "source_class": "mesh-declaration",
-        "bytes": 6059
+        "bytes": 6195
       },
       {
         "uri": "majordomus://milestone/M000",
@@ -142026,7 +142227,7 @@
         "path": ".ai/repo/skills/evolve/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 18375,
+        "bytes": 18525,
         "tags": [
           "knowledge",
           "review",
@@ -146409,7 +146610,7 @@
         "identity": "test/cases/491_the_mesh_is_on_here.sh",
         "path": "test/cases/491_the_mesh_is_on_here.sh",
         "source_class": "case",
-        "bytes": 18707
+        "bytes": 18944
       },
       {
         "uri": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
@@ -146658,6 +146859,14 @@
         "path": "test/cases/533_source_links_name_the_built_commit.sh",
         "source_class": "case",
         "bytes": 9891
+      },
+      {
+        "uri": "majordomus://test/test/cases/5343_proton_is_an_offload_host.sh",
+        "kind": "test",
+        "identity": "test/cases/5343_proton_is_an_offload_host.sh",
+        "path": "test/cases/5343_proton_is_an_offload_host.sh",
+        "source_class": "case",
+        "bytes": 3112
       },
       {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
@@ -148945,7 +149154,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1476
+      "objects": 1479
     },
     {
       "name": "knowledge",
@@ -148955,7 +149164,7 @@
       "identity": [
         "id"
       ],
-      "objects": 256
+      "objects": 267
     },
     {
       "name": "mesh-declaration",
@@ -149107,7 +149316,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 739
+      "objects": 740
     },
     {
       "name": "use-case",
