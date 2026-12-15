@@ -93243,6 +93243,81 @@
         }
       },
       {
+        "id": "majordomus://issue/I5193",
+        "kind": "issue",
+        "label": "I5193",
+        "summary": "An offload derive returns the executable it built, keyed to the tree's generation",
+        "route": "/cockpit/objects/issue/i5193",
+        "source": ".ai/repo/project/issues/I5193.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "After a successful offload derive the host holds one executable named by the tree's generation, and offload derive prints its path",
+            "A second derive of the same generation reuses or replaces it, never leaves two",
+            "The executable is fetched to the requesting machine only when its OS and architecture match, and the refusal names both otherwise"
+          ],
+          "created_at": "2026-12-14",
+          "current_state": "offload/run.rs builds into $shared-$tag and its ended() trap runs rm -rf on it at exit; nothing of the build leaves the host, and --keep keeps only the worktree.",
+          "depends_on": [],
+          "evidence_required": [
+            "ci"
+          ],
+          "milestone": "development-runtime",
+          "non_scope": [
+            "Accepting an executable of another generation in any hook",
+            "Keeping the private target directory"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5193.yaml",
+            "apps/majordomus-cli/src/offload/run.rs",
+            "docs/OFFLOAD.md"
+          ],
+          "slug": "an-offload-returns-its-executable",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload::run"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5194",
+        "kind": "issue",
+        "label": "I5194",
+        "summary": "An offload derive outlives a lost SSH session",
+        "route": "/cockpit/objects/issue/i5194",
+        "source": ".ai/repo/project/issues/I5194.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Killing the requesting side's SSH session mid-derive leaves the remote derive running, and a second invocation reports or reattaches to it",
+            "offload stop <tag> ends a detached derive and removes its record"
+          ],
+          "created_at": "2026-12-14",
+          "current_state": "The remote derive runs as a child of the SSH session the requesting offload opens; when that session ends, the remote side is taken down with it.",
+          "depends_on": [],
+          "evidence_required": [
+            "ci"
+          ],
+          "milestone": "development-runtime",
+          "non_scope": [
+            "Retrying a derive that failed on its own"
+          ],
+          "objective": "A derive offloaded to a declared host keeps running on the host when the requesting machine's SSH session to it drops, and the requesting side reattaches to it (or reports it) instead of losing it.",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5194.yaml",
+            "apps/majordomus-cli/src/offload/run.rs",
+            "docs/OFFLOAD.md"
+          ],
+          "slug": "an-offload-outlives-its-ssh-session",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload::run"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -94051,6 +94126,25 @@
           "tags": [
             "product-adoption",
             "chatgpt-project"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/proton-joins-the-mesh-as-the-owners-server",
+        "kind": "knowledge",
+        "label": "proton-joins-the-mesh-as-the-owners-server",
+        "summary": "Owner decision 2026-12-12: proton is reinstalled as Ubuntu Server 24.04, joins the mesh as a trusted tailnet hub (320fa1cb), and is the on-premises half of the hosted tandem",
+        "route": "/cockpit/objects/knowledge/proton-joins-the-mesh-as-the-owners-server",
+        "source": ".ai/repo/knowledge/curated/proton-joins-the-mesh-as-the-owners-server.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-12",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "mesh",
+            "owner-answer"
           ]
         }
       },
@@ -98019,6 +98113,186 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261213074420-d9f0-7790a53c9a3b",
+        "kind": "knowledge",
+        "label": "s-20261213074420-d9f0-7790a53c9a3b",
+        "summary": "on 2026-12-13 a cargo test run under timeout(1) was paused with SIGSTOP to give the disk to a package install and was killed by its timeout at 3603 s of wall time: timeout arms a wall-clock timer that keeps running whether timeout itself is stopped or not, so a pause spends the deadline and a resume can be followed at once by the kill; the governed pause I4668 specifies (machine pause <pgid>) says nothing about a group that runs under a deadline",
+        "route": "/cockpit/objects/knowledge/s-20261213074420-d9f0-7790a53c9a3b",
+        "source": ".ai/repo/knowledge/curated/s-20261213074420-d9f0-7790a53c9a3b.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/project/issues/I4668.yaml",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213074420-d9f0-83cae7460e22",
+        "kind": "knowledge",
+        "label": "s-20261213074420-d9f0-83cae7460e22",
+        "summary": "on 2026-12-13 test/cases/391_skills_are_proven_capabilities.sh run as bash <case> from a worktree, not through test/run.sh, found ROOT and T unset: '. $ROOT/test/lib.sh' failed, the case went on without set -e, and its fixture steps committed twice (base, alpha) on the worktree's own branch, sweeping that branch's staged work into the first commit and leaving a fixture skill that the next derive published; a case does not refuse to run outside the runner",
+        "route": "/cockpit/objects/knowledge/s-20261213074420-d9f0-83cae7460e22",
+        "source": ".ai/repo/knowledge/curated/s-20261213074420-d9f0-83cae7460e22.md",
+        "status": "verified",
+        "facts": {
+          "about": "test/run.sh",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213074420-d9f0-84615bae13e2",
+        "kind": "knowledge",
+        "label": "s-20261213074420-d9f0-84615bae13e2",
+        "summary": "on 2026-12-13 two sessions sharing one gh token on one workstation spent GitHub's REST core quota (0 of 5000; gh run list and gh pr checks answered 403) while the GraphQL quota still held 4376 points: the two quotas are separate, so a REST 403 is answered by reading statusCheckRollup, mergeStateStatus and autoMergeRequest through gh api graphql, gh api rate_limit costs nothing, and per-minute REST polling from several sessions on one token is what spends it; pull request 3645 makes the monitor hold GitHub's runs on a spent REST quota and still read the pull requests",
+        "route": "/cockpit/objects/knowledge/s-20261213074420-d9f0-84615bae13e2",
+        "source": ".ai/repo/knowledge/candidates/s-20261213074420-d9f0-84615bae13e2.md",
+        "status": "superseded",
+        "facts": {
+          "about": "docs/MONITOR.md",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213074420-d9f0-8b6a5438b628",
+        "kind": "knowledge",
+        "label": "s-20261213074420-d9f0-8b6a5438b628",
+        "summary": "on 2026-12-13 a cargo test run under timeout(1) was paused with SIGSTOP to give the disk to a package install and was killed by its own timeout at 3603 s: a stopped process keeps its deadline's clock running, so the governed pause I4668 specifies (machine pause <pgid>) must name a group that runs under a deadline and either refuse it, pause the deadline too, or say that resume may find it killed",
+        "route": "/cockpit/objects/knowledge/s-20261213074420-d9f0-8b6a5438b628",
+        "source": ".ai/repo/knowledge/candidates/s-20261213074420-d9f0-8b6a5438b628.md",
+        "status": "superseded",
+        "facts": {
+          "about": ".ai/repo/project/issues/I4668.yaml",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213074420-d9f0-c141f42cb305",
+        "kind": "knowledge",
+        "label": "s-20261213074420-d9f0-c141f42cb305",
+        "summary": "on 2026-12-13 knowledge observe refused --evidence 'claim:pull request 3645' as not a reference and took 'claim:PR-3645': what follows an evidence prefix is one token, and step 1 of the evolve skill did not say so",
+        "route": "/cockpit/objects/knowledge/s-20261213074420-d9f0-c141f42cb305",
+        "source": ".ai/repo/knowledge/curated/s-20261213074420-d9f0-c141f42cb305.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/evolve/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213074420-d9f0-c57cc218d46a",
+        "kind": "knowledge",
+        "label": "s-20261213074420-d9f0-c57cc218d46a",
+        "summary": "on 2026-12-13 two sessions sharing one gh token on one workstation found GitHub's REST core quota spent (0 of 5000; gh run list and gh pr checks answered 403) while the GraphQL quota still held 4376 points: the two quotas are separate, so a REST 403 is answered by reading statusCheckRollup, mergeStateStatus and autoMergeRequest through gh api graphql, and gh api rate_limit costs nothing; what spent the REST quota was not measured (repeated REST polling by several sessions on one token is the hypothesis); pull request 3645, open, is the monitor's fix in flight",
+        "route": "/cockpit/objects/knowledge/s-20261213074420-d9f0-c57cc218d46a",
+        "source": ".ai/repo/knowledge/curated/s-20261213074420-d9f0-c57cc218d46a.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/MONITOR.md",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213233804-bc8f-7e92984bddf4",
+        "kind": "knowledge",
+        "label": "s-20261213233804-bc8f-7e92984bddf4",
+        "summary": "a Rust change below the disk floor was committed and pushed three times on 2026-12-13 only by copying the offload run's debug/majordomus out of its private target dir while the run was alive (a remote loop that copies the file once its mtime is stable for 20 s and newer than a marker): the run removes that dir on exit whatever --keep says, and the commit and push hooks refuse any executable not of the tree's generation, so the offload builds the one binary the slice needs and throws it away",
+        "route": "/cockpit/objects/knowledge/s-20261213233804-bc8f-7e92984bddf4",
+        "source": ".ai/repo/knowledge/curated/s-20261213233804-bc8f-7e92984bddf4.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/offload/run.rs",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213233804-bc8f-aca2efaaed84",
+        "kind": "knowledge",
+        "label": "s-20261213233804-bc8f-aca2efaaed84",
+        "summary": "an offload derive to a 4-core host at load 68 lost its SSH session ('Read from remote host: Operation timed out'); the remote derive was taken down by SIGTERM 30 min into the build and the run record stayed behind until the next run reclaimed the lock; the derive's whole life hangs on one interactive SSH session, so an overloaded host turns a slow derive into a lost one",
+        "route": "/cockpit/objects/knowledge/s-20261213233804-bc8f-aca2efaaed84",
+        "source": ".ai/repo/knowledge/curated/s-20261213233804-bc8f-aca2efaaed84.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/offload/run.rs",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213233804-bc8f-eecce598651e",
+        "kind": "knowledge",
+        "label": "s-20261213233804-bc8f-eecce598651e",
+        "summary": "an offload derive builds the executable without rustdoc, so a doc comment left above the wrong item and a pub(crate) helper used only by tests (missing_docs, dead_code under -D warnings) passed three derives and surfaced only in the pre-push's report-only rust-check --doc on the build host; a second full derive cycle (about 40 min) was spent on a two-line fix",
+        "route": "/cockpit/objects/knowledge/s-20261213233804-bc8f-eecce598651e",
+        "source": ".ai/repo/knowledge/curated/s-20261213233804-bc8f-eecce598651e.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/capability/handler.rs",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "label": "six-open-design-questions-reasoned-2026-11-28",
@@ -98130,6 +98404,26 @@
             "mesh",
             "deployment",
             "owner-answer"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/the-hosted-hub-was-exposed-and-its-key-revoked",
+        "kind": "knowledge",
+        "label": "the-hosted-hub-was-exposed-and-its-key-revoked",
+        "summary": "2026-12-12: Gigalixir scaled the hosted hub to zero because its surface answered unauthenticated internet callers; its mesh key is revoked",
+        "route": "/cockpit/objects/knowledge/the-hosted-hub-was-exposed-and-its-key-revoked",
+        "source": ".ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-12",
+          "epistemics": "observed",
+          "tags": [
+            "security",
+            "incident",
+            "mesh",
+            "deployment"
           ]
         }
       },
@@ -168373,6 +168667,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5193",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5193",
+        "target": "majordomus://milestone/development-runtime",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5194",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5194",
+        "target": "majordomus://milestone/development-runtime",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -168589,6 +168903,11 @@
       },
       {
         "source": "majordomus://knowledge/positioning-leads-with-the-outcome",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/proton-joins-the-mesh-as-the-owners-server",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -169593,6 +169912,51 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261213074420-d9f0-7790a53c9a3b",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213074420-d9f0-83cae7460e22",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213074420-d9f0-84615bae13e2",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213074420-d9f0-8b6a5438b628",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213074420-d9f0-c141f42cb305",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213074420-d9f0-c57cc218d46a",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213233804-bc8f-7e92984bddf4",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213233804-bc8f-aca2efaaed84",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213233804-bc8f-eecce598651e",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -169619,6 +169983,11 @@
       },
       {
         "source": "majordomus://knowledge/the-hosted-hub-key-is-provisioned-and-trusted",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/the-hosted-hub-was-exposed-and-its-key-revoked",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -181849,8 +182218,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4872,
-      "edges": 11016,
+      "nodes": 4885,
+      "edges": 11031,
       "acyclic": false,
       "truncated": false
     }
