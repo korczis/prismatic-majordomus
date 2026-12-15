@@ -1405,11 +1405,14 @@ fn is_spdx_id(text: &str) -> bool {
 /// Whether `text` is a `YYYY-MM-DD` date.
 fn is_date(text: &str) -> bool {
     let b = text.as_bytes();
+    // the digits of `b[r]` as a number, or none when one of them is not a digit; read as
+    // bytes, so a multi-byte character is simply not a digit
     let n = |r: std::ops::Range<usize>| {
-        let part = text.get(r)?;
-        part.bytes()
-            .all(|c| c.is_ascii_digit())
-            .then(|| part.parse::<u32>().ok())?
+        let part = &b[r];
+        part.iter().all(u8::is_ascii_digit).then(|| {
+            part.iter()
+                .fold(0u32, |acc, d| acc * 10 + u32::from(d - b'0'))
+        })
     };
     b.len() == 10
         && b[4] == b'-'
@@ -1518,10 +1521,9 @@ fn check_trial(
             );
         }
     }
-    if !count.counts() {
-        return;
-    }
-    let Some(protocol) = &test.protocol else {
+    // only a counting record is judged against its protocol, and a record counts only under
+    // one ([`counts_toward`])
+    let (true, Some(protocol)) = (count.counts(), &test.protocol) else {
         return;
     };
     // the fields the protocol declares, each with the class it must have and whether a
@@ -1584,6 +1586,29 @@ fn check_trial(
 mod tests {
     use super::*;
     use serde_json::json;
+
+    /// A date is ten bytes, `YYYY-MM-DD`, with a month and a day in range; a letter or a
+    /// multi-byte character where a digit belongs is no date.
+    #[test]
+    fn a_date_is_ten_digits_and_dashes_in_range() {
+        for good in ["2026-10-19", "0001-01-01", "2026-12-31"] {
+            assert!(is_date(good), "{good}");
+        }
+        for bad in [
+            "2026-10-1",
+            "2026/10-19",
+            "2026-10/19",
+            "20x6-10-19",
+            "2é6-10-19",
+            "2026-00-19",
+            "2026-13-01",
+            "2026-1a-01",
+            "2026-10-00",
+            "2026-10-32",
+        ] {
+            assert!(!is_date(bad), "{bad}");
+        }
+    }
 
     /// A protocol that is not a mapping has no `registered_digest` to leave out, so it
     /// digests exactly as written.

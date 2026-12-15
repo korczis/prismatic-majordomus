@@ -2444,6 +2444,19 @@ mod proof_trials {
         );
     }
 
+    /// A `*.yaml` entry that cannot be read as text is named unreadable, and the readable
+    /// records beside it are still judged.
+    #[test]
+    fn test_an_unreadable_trial_is_named() {
+        let f = fixture();
+        put(&f, "t1-trials", "a", &good());
+        let dir = format!("{}/t1-trials/b.yaml", proof::TRIALS);
+        std::fs::create_dir_all(f.root().join(&dir)).unwrap();
+        let found = judge(&f, "t1-trials").unwrap_err();
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found[0].0, "trial_unreadable");
+    }
+
     #[test]
     fn test_trial_record_refusals() {
         // a good record counts; a test with no directory has no record yet; a file that is not
