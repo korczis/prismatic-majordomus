@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "3a04789732bfcdc5978c6fc74916da0610412dd8c760bb1fdbcec4004ad9c34e",
+    "fingerprint": "09d62266844f0bb67e2492ce164ceb9c4932a95e9d43a2f930d160f9b9147689",
     "summary": {
-      "total": 4402,
+      "total": 4403,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4162,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4162
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4172
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4220,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "29d4fdabaca240b3588d9a4014ade1325c70f213f12d15261e2d540812491d82",
+    "fingerprint": "d04404318c08e425cf2809ed8bb010ed8703c188153d493901430259b1eb9101",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162264
+        "bytes": 162425
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131300,6 +131300,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5258",
+        "kind": "issue",
+        "identity": "I5258",
+        "title": "A loaded runner still reads the justfile: generate waits for just --dump by a derivation's bound, not a prompt's",
+        "description": "Let `majordomus generate` (the editor projection) wait for `just --dump` and `just --groups` by a derivation's bound, while the environment snapshot that runs on a shell prompt keeps its two-second bound, so that a CI runner under load does not have its task list read as a justfile that cannot be described.",
+        "path": ".ai/repo/project/issues/I5258.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2850
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -149070,7 +149081,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",

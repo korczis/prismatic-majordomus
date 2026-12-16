@@ -1,0 +1,29 @@
+id: I5258
+milestone: ci-critical-path
+title: "A loaded runner still reads the justfile: generate waits for just --dump by a derivation's bound, not a prompt's"
+slug: a-loaded-runner-still-reads-the-justfile
+priority: p1
+profile: implementation
+parallel_safe: true
+serves: []
+objective: "Let `majordomus generate` (the editor projection) wait for `just --dump` and `just --groups` by a derivation's bound, while the environment snapshot that runs on a shell prompt keeps its two-second bound, so that a CI runner under load does not have its task list read as a justfile that cannot be described."
+why: "Observed 2026-12-16 on validate 49586201935 (#3683, head 0f60feef): rust (3) ran on lundra-1 at a load average of 75 to 103. setup-rust installed just 1.59.0, and the justfile parses with it. Still, `generate --check` exited 12 with 'the justfile exists and `just --dump` could not describe it'. environment/workflows.rs bounds every `just` call at TIMEOUT, two seconds, and a dump that ran over that bound came back as unavailable, the same answer as a refusal. Its self-cancel then cancelled the run's 29 other jobs. Since vars.MJ_SHARD_RUNNER moved the rust lanes to lundra (owner, 2026-12-15 17:13Z), every lane that runs generate on a loaded lundra is exposed to the same false refusal."
+current_state: "Measured at origin/master 8ded34f7e908. environment/workflows.rs run() calls bounded_output with TIMEOUT (2 s) for every caller. editors/mod.rs tracked_workflows() calls workflows::resolve and workflows::groups, both under that bound, and on None pushes WORKFLOWS_UNREADABLE, which generate treats as an error."
+desired_state: "workflows::resolve keeps TIMEOUT for the prompt; workflows::resolve_within takes a budget, and the editor projection passes DERIVATION_TIMEOUT (60 s), so a runner that answers within a minute is read. A runner that hangs past it is still reported as unreadable."
+scope:
+  - ".ai/repo/project/issues/I5258.yaml"
+  - "apps/majordomus-cli/src/environment/workflows.rs"
+  - "apps/majordomus-cli/src/editors/mod.rs"
+non_scope:
+  - "Lowering lundra's load or the number of jobs it takes: the runner's capacity, I4864 and the CI routing the owner decided"
+  - "The other bounded probes of the environment snapshot, which run on a prompt and keep their bounds"
+depends_on: []
+acceptance_criteria:
+  - "A stand-in `just` that answers after a second is unavailable within half a second and resolved within DERIVATION_TIMEOUT, with its one recipe"
+  - "The editor projection reads the workflows and groups through DERIVATION_TIMEOUT; the prompt's resolve still uses TIMEOUT"
+validation:
+  - "bin/majordomus plan validate"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib environment::workflows"
+evidence_required:
+  - "a_slow_runner_is_read_by_a_derivation_and_not_by_a_prompt"
+created_at: 2026-12-16

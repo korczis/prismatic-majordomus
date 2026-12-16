@@ -93370,6 +93370,44 @@
         }
       },
       {
+        "id": "majordomus://issue/I5258",
+        "kind": "issue",
+        "label": "I5258",
+        "summary": "A loaded runner still reads the justfile: generate waits for just --dump by a derivation's bound, not a prompt's",
+        "route": "/cockpit/objects/issue/i5258",
+        "source": ".ai/repo/project/issues/I5258.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A stand-in `just` that answers after a second is unavailable within half a second and resolved within DERIVATION_TIMEOUT, with its one recipe",
+            "The editor projection reads the workflows and groups through DERIVATION_TIMEOUT; the prompt's resolve still uses TIMEOUT"
+          ],
+          "created_at": "2026-12-16",
+          "depends_on": [],
+          "evidence_required": [
+            "a_slow_runner_is_read_by_a_derivation_and_not_by_a_prompt"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Lowering lundra's load or the number of jobs it takes: the runner's capacity, I4864 and the CI routing the owner decided",
+            "The other bounded probes of the environment snapshot, which run on a prompt and keep their bounds"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5258.yaml",
+            "apps/majordomus-cli/src/environment/workflows.rs",
+            "apps/majordomus-cli/src/editors/mod.rs"
+          ],
+          "serves": [],
+          "slug": "a-loaded-runner-still-reads-the-justfile",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib environment::workflows"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -168756,6 +168794,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5258",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5258",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182292,8 +182340,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4888,
+      "edges": 11036,
       "acyclic": false,
       "truncated": false
     }

@@ -553,11 +553,13 @@ fn tracked_workflows(
             sha256: sha256_hex(text),
         });
     }
-    let catalogue = workflows::resolve(&scratch.path);
+    // a derivation, not a prompt: a loaded machine is waited for, not read as a refusal
+    let catalogue = workflows::resolve_within(&scratch.path, workflows::DERIVATION_TIMEOUT);
     if catalogue.state != crate::environment::TierState::Resolved {
         return None;
     }
-    let groups = workflows::groups(&scratch.path).unwrap_or_default();
+    let groups =
+        workflows::groups(&scratch.path, workflows::DERIVATION_TIMEOUT).unwrap_or_default();
     Some((inputs, catalogue.workflows, groups))
 }
 

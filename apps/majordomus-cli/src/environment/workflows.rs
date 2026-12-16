@@ -42,20 +42,37 @@ pub const GROUP_SOURCE: &str = "just --groups --unsorted";
 /// already pathological, and a snapshot is better without it than late.
 pub const TIMEOUT: Duration = Duration::from_secs(2);
 
+/// How long a derivation may wait for the runner. `generate` is not on a shell prompt, and a
+/// task list it cannot read is a refusal, not a blank: on a CI runner at a load average of
+/// 75 to 103 (lundra, 2026-12-16), `just --dump` took longer than [`TIMEOUT`], and
+/// `generate --check` refused a tree whose justfile parsed (I5258). The bound stays, so a
+/// runner that hangs is still reported, but at a minute rather than at a prompt's second.
+pub const DERIVATION_TIMEOUT: Duration = Duration::from_secs(60);
+
 /// Read the catalogue by asking `just` about the repository at `root`.
 ///
 /// Returns [`WorkflowCatalogue::unavailable`] when `just` is not installed, when the
 /// repository has no justfile, or when the runner refuses it — none of which is an error
 /// here: a repository is not obliged to have a workflow runner.
 pub fn resolve(root: &Path) -> WorkflowCatalogue {
-    let Some(dump) = run(root, &["--dump", "--dump-format", "json"]) else {
+    resolve_within(root, TIMEOUT)
+}
+
+/// [`resolve`], waiting up to `budget` for the runner: [`DERIVATION_TIMEOUT`] for a
+/// derivation, which must not mistake a slow machine for a justfile that does not parse.
+pub fn resolve_within(root: &Path, budget: Duration) -> WorkflowCatalogue {
+    resolve_with(Path::new("just"), root, budget)
+}
+
+fn resolve_with(program: &Path, root: &Path, budget: Duration) -> WorkflowCatalogue {
+    let Some(dump) = run(program, root, &["--dump", "--dump-format", "json"], budget) else {
         return WorkflowCatalogue::unavailable();
     };
     let Ok(document): Result<Value, _> = serde_json::from_str(&dump) else {
         return WorkflowCatalogue::unavailable();
     };
     let workflows = workflows_of(&document);
-    let groups = run(root, &["--groups", "--unsorted"])
+    let groups = run(program, root, &["--groups", "--unsorted"], budget)
         .map(|text| group_order(&text))
         .unwrap_or_default();
     let entrypoints = entrypoints(&workflows, &groups);
@@ -250,17 +267,17 @@ pub fn entrypoints(workflows: &[WorkflowDescriptor], order: &[String]) -> Vec<Wo
 
 /// The groups of the justfile at `root`, in the order it declares them, or `None` when the
 /// runner could not be asked.
-pub(crate) fn groups(root: &Path) -> Option<Vec<String>> {
-    run(root, &["--groups", "--unsorted"]).map(|text| group_order(&text))
+pub(crate) fn groups(root: &Path, budget: Duration) -> Option<Vec<String>> {
+    run(Path::new("just"), root, &["--groups", "--unsorted"], budget).map(|text| group_order(&text))
 }
 
-fn run(root: &Path, args: &[&str]) -> Option<String> {
+fn run(program: &Path, root: &Path, args: &[&str], budget: Duration) -> Option<String> {
     let out = super::probe::bounded_output(
-        Command::new("just")
+        Command::new(program)
             .arg("--justfile")
             .arg(root.join("justfile"))
             .args(args),
-        TIMEOUT,
+        budget,
     )?;
     out.status
         .success()
@@ -375,5 +392,38 @@ mod tests {
     fn the_group_listing_header_is_not_read_as_a_group() {
         assert_eq!(group_order("Recipe groups:\n    a\n    b\n"), ["a", "b"]);
         assert_eq!(group_order(""), Vec::<String>::new());
+    }
+
+    /// A runner slower than the prompt's bound is still read by a derivation (I5258): a
+    /// stand-in `just` that answers after a second is unavailable within half a second and
+    /// resolved within the derivation's bound.
+    #[cfg(unix)]
+    #[test]
+    fn a_slow_runner_is_read_by_a_derivation_and_not_by_a_prompt() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let stand_in = dir.path().join("just");
+        let dump = r#"{"modules":{},"recipes":{"test":{"name":"test","doc":"Every gate.","private":false,"attributes":[{"group":"test"}],"parameters":[],"dependencies":[]}}}"#;
+        std::fs::write(
+            &stand_in,
+            format!(
+                "#!/bin/sh\nsleep 1\ncase \"$3\" in --dump) printf '%s' '{dump}';; *) echo test;; esac\n"
+            ),
+        )
+        .unwrap();
+        std::fs::set_permissions(&stand_in, std::fs::Permissions::from_mode(0o755)).unwrap();
+        std::fs::write(dir.path().join("justfile"), "test:\n\ttrue\n").unwrap();
+
+        let prompt = resolve_with(&stand_in, dir.path(), Duration::from_millis(500));
+        assert_ne!(
+            prompt.state,
+            TierState::Resolved,
+            "a prompt does not wait for it"
+        );
+
+        let derived = resolve_with(&stand_in, dir.path(), DERIVATION_TIMEOUT);
+        assert_eq!(derived.state, TierState::Resolved);
+        assert_eq!(derived.workflows.len(), 1);
+        assert_eq!(derived.workflows[0].name, "test");
     }
 }
