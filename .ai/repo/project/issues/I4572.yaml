@@ -24,3 +24,16 @@ evidence_required:
   - test
 serves: []
 created_at: 2026-11-10
+started_at: 2026-11-30T19:07:11Z
+started_event: sha256:01f611c2921ace8de8cc29e3f0e567ecf2d93e418329522ea65aaec9a9933e0b
+updated_at: 2026-11-30T19:08:58Z
+completed_at: 2026-11-30T19:08:58Z
+completed_event: sha256:ab8cfb2a8b7f7a2e55476f3d9193e1cb043addfd98db51ef368f4a390b43727e
+evidence:
+  - covers: "test"
+    type: ci
+    command: "cargo test --lib mesh::doctor; cargo test --doc mesh::doctor::runtime_verdict"
+    result: "delivered by 8407657c904 (mesh/doctor.rs closed_runtime_check, mesh/manager.rs closed_key, docs/MESH.md) and 3b9256887bb through #2998 (fix/I4571-reopen-on-trust), on master since v1.0.2 and unchanged at ce920ad21fc. apps/majordomus-cli/src/mesh/doctor.rs:708-731: a runtime closed to a key the declaration in force trusts fails 'stale: the declaration in force now trusts this machine's key ... and this server's mesh is still closed' with the remedy 'majordomus serve stop && majordomus serve ensure'; closed to an unlisted key it holds and the trust check carries the failure once, so the two lines of one run never contradict. Master validate run https://github.com/korczis/prismatic-majordomus/actions/runs/46185464062 at 54fcf798031: rust (2) job 141104385937 ok mesh::doctor::tests::a_runtime_closed_to_a_key_the_declaration_now_lists_fails_naming_the_stale_server (a MeshRuntime activated while the declaration did not list its key, then doctor_at against the declaration that lists it: runtime check failed, report verdict failed, remedy named) and a_runtime_closed_to_a_key_the_declaration_does_not_list_is_the_trust_checks_failure; rust (1) job 141104385882 ok doctest mesh::doctor::runtime_verdict (line 671) and mesh::manager::closed_key. The criterion asked for a case; the proof is these library tests over a server runtime that decided before its key was trusted, with no shell case"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46185464062"
+    commit: ce920ad21fc3dcf86610fa14458fd53721edbeb0
+    recorded_at: 2026-11-30T19:08:24Z

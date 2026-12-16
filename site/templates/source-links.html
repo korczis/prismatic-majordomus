@@ -1,4 +1,4 @@
-{#- The one place a page's link into its own source is made (Tera 2 components; no import needed).
+{#- The one place a page's link into the forge is made (Tera 2 components; no import needed).
 
     A page generated from a file links to that file on the forge. Linked to the default
     branch, the link names whatever master holds on the day it is followed, not the text the page
@@ -8,31 +8,117 @@
     is in), that commit is HEAD at build time, so the forge has it and scripts/ci/link-check
     resolves it against git like any other ref.
 
-    They fall back to the default branch when no commit can be named: a plain `zola serve`
-    has no build.json, a checkout without git records "unknown", and a build of a dirty tree
-    was rendered from bytes no commit holds, so naming HEAD there would claim a pin the page
-    does not have. That fallback covers these template-made links only: a committed content
-    link carries the placeholder ref until scripts/site-build pins it in the built files, so a
-    plain `zola serve`, which renders in memory, serves it unresolved. scripts/site-serve
-    therefore serves the build's files rather than running `zola serve`.
+    No branch is ever named (I4298). When no commit can be named — a plain `zola serve` has no
+    build.json, a checkout without git records "unknown", and a build of a dirty tree was
+    rendered from bytes no commit holds — there is no forge link at all: the URL forms answer
+    the build's own record (/build.json), which says why, and the element forms render their
+    label as text carrying the reason (data-unresolved-link). Committed content links carry
+    the placeholder ref until scripts/site-build pins it (I2656's half); a plain `zola serve`
+    serves them unresolved, so scripts/site-serve serves the build's files instead.
 
-      {{ <source_blob path=p /> }}   the URL of a file at the built commit
-      {{ <source_tree path=p /> }}   the URL of a directory at the built commit
-      {{ <source_ref /> }}           the ref alone
+    URL forms, for an href a template writes itself:
+      {{ <source_blob path=p /> }}   a file at the built commit
+      {{ <source_tree path=p /> }}   a directory at the built commit
+      {{ <source_ref /> }}           the built commit alone; empty when there is none
+      {{ <source_unpinned /> }}      why there is none; empty when there is one
 
-    The ratchet over what is still hard-coded is scripts/ci/source-pin-check. -#}
+    Element forms, a whole <a data-forge="kind"> or, when it cannot be proved here, a
+    <span data-unresolved-link> with the reason in its title:
+      {{ <source_commit sha=s /> }}            a commit (any 7-40 hex digits)
+      {{ <source_built /> }}                   the commit this site was built from
+      {{ <source_pull number=n /> }}           a pull request, as #n
+      {{ <source_file path=p /> }}             a file or directory at the built commit
+      {{ <source_line path=p line=n /> }}      line n of a file at the built commit
+
+    A reference the build cannot prove is not published as a link: scripts/site-build runs
+    `scripts/ci/link-check --settle`, which turns every <a data-forge> that git or the build's
+    delivery data does not prove (a commit outside the history, a pull request no merged issue
+    names, a line past the end of its file) into the same text span and lists all of them in
+    /unresolved-links.json. The ratchet over hard-coded forge links is scripts/ci/source-pin-check. -#}
 
 {% component source_ref() %}
 {%- set build = load_data(path="data/build.json", required=false) -%}
-{%- if build and build.commit and build.commit != "unknown" and not build.dirty -%}{{ build.commit }}{%- else -%}master{%- endif -%}
+{%- if build and build.commit and build.commit != "unknown" and not build.dirty -%}{{ build.commit }}{%- endif -%}
 {% endcomponent source_ref %}
+
+{% component source_unpinned() %}
+{%- set build = load_data(path="data/build.json", required=false) -%}
+{%- if not build -%}no build record: this page was rendered outside scripts/site-build, which names the commit
+{%- elif not build.commit or build.commit == "unknown" -%}the commit this site was built from is unknown
+{%- elif build.dirty -%}this site was built with uncommitted changes, which no commit holds
+{%- endif -%}
+{% endcomponent source_unpinned %}
 
 {% component source_blob(path) %}
 {%- set project = load_data(path="data/generated/project.json") -%}
-{{ project.repository_url }}/blob/{{ <source_ref /> }}/{{ path }}
+{%- set ref = <source_ref /> -%}
+{%- if ref -%}{{ project.repository_url }}/blob/{{ ref }}/{{ path }}{%- else -%}{{ get_url(path="build.json") }}{%- endif -%}
 {%- endcomponent source_blob %}
 
 {% component source_tree(path) %}
 {%- set project = load_data(path="data/generated/project.json") -%}
-{{ project.repository_url }}/tree/{{ <source_ref /> }}/{{ path }}
+{%- set ref = <source_ref /> -%}
+{%- if ref -%}{{ project.repository_url }}/tree/{{ ref }}/{{ path }}{%- else -%}{{ get_url(path="build.json") }}{%- endif -%}
 {%- endcomponent source_tree %}
+
+{% component source_commit(sha, label="", class="") %}
+{%- set project = load_data(path="data/generated/project.json") -%}
+{%- set s = sha ~ "" | trim -%}
+{%- set text = label if label else s | truncate(length=11, end="") -%}
+{%- if s is matching(pat="^[0-9a-f]{7,40}$") -%}<a data-forge="commit" href="{{ project.repository_url }}/commit/{{ s }}" class="{{ class }}">{{ text }}</a>
+{%- else -%}<span data-forge="commit" data-unresolved-link="commit/{{ s }}" title="not linked: {{ s }} names no commit" class="{{ class }}">{{ text }}</span>{%- endif -%}
+{%- endcomponent source_commit %}
+
+{% component source_built(class="") %}
+{%- set build = load_data(path="data/build.json", required=false) -%}
+{%- set ref = <source_ref /> -%}
+{%- if ref -%}{{ <source_commit sha={ref} class={class} /> }}
+{%- else -%}<span data-forge="commit" data-unresolved-link="commit/{% if build and build.commit %}{{ build.commit }}{% else %}unknown{% endif %}" title="not linked: {{ <source_unpinned /> }}" class="{{ class }}">{% if build and build.commit %}{{ build.commit | truncate(length=11, end="") }}{% else %}unknown{% endif %}</span>{%- endif -%}
+{%- endcomponent source_built %}
+
+{% component source_pull(number, class="") %}
+{%- set project = load_data(path="data/generated/project.json") -%}
+{%- set n = number ~ "" | trim -%}
+{%- if n is matching(pat="^[1-9][0-9]*$") -%}<a data-forge="pull" href="{{ project.repository_url }}/pull/{{ n }}" class="{{ class }}" title="the pull request that merged it">#{{ n }}</a>
+{%- else -%}<span data-forge="pull" data-unresolved-link="pull/{{ n }}" title="not linked: {{ n }} is no pull request number" class="{{ class }}">#{{ n }}</span>{%- endif -%}
+{%- endcomponent source_pull %}
+
+{% component source_file(path, label="", class="") %}
+{%- set project = load_data(path="data/generated/project.json") -%}
+{%- set ref = <source_ref /> -%}
+{%- set text = label if label else path -%}
+{#- a last segment with no dot is read as a directory (tree/); the forge redirects a file named
+    without one (LICENSE, justfile) from tree/ to blob/, and link-check accepts both -#}
+{%- set kind = "blob" if "." in (path | split(pat="/") | last) else "tree" -%}
+{%- if ref -%}<a data-forge="file" href="{{ project.repository_url }}/{{ kind }}/{{ ref }}/{{ path }}" class="{{ class }}">{{ text }}</a>
+{%- else -%}<span data-forge="file" data-unresolved-link="{{ kind }}/{{ path }}" title="not linked: {{ <source_unpinned /> }}" class="{{ class }}">{{ text }}</span>{%- endif -%}
+{%- endcomponent source_file %}
+
+{% component source_line(path, line, label="", class="") %}
+{%- set project = load_data(path="data/generated/project.json") -%}
+{%- set ref = <source_ref /> -%}
+{%- set n = line ~ "" | trim -%}
+{%- set text = label if label else path ~ ":" ~ n -%}
+{%- if not n is matching(pat="^[1-9][0-9]*$") -%}<span data-forge="line" data-unresolved-link="blob/{{ path }}#L{{ n }}" title="not linked: {{ n }} is no line number" class="{{ class }}">{{ text }}</span>
+{%- elif ref -%}<a data-forge="line" href="{{ project.repository_url }}/blob/{{ ref }}/{{ path }}#L{{ n }}" class="{{ class }}">{{ text }}</a>
+{%- else -%}<span data-forge="line" data-unresolved-link="blob/{{ path }}#L{{ n }}" title="not linked: {{ <source_unpinned /> }}" class="{{ class }}">{{ text }}</span>{%- endif -%}
+{%- endcomponent source_line %}
+
+{#- The release pointer a page cites, with the path and the commit it was read at (I4298): the
+    published branch's releases/latest.json at the commit scripts/site-build resolved, or the
+    release record of the tree being built. The published commit is printed, never linked: it is
+    on the published branch, which is not the history link-check decides commit links against. -#}
+{% component release_pointer() %}
+{%- set build = load_data(path="data/build.json", required=false) -%}
+{%- set r = build.release if build and build.release else false -%}
+{%- if r and r.published_from and "@" in r.published_from -%}
+{%- set at = r.published_from | split(pat="@") -%}
+<span data-release-pointer="published" data-release-pointer-path="releases/latest.json" data-release-pointer-commit="{{ at | last }}">v{{ r.published }} read from <code class="font-mono">releases/latest.json</code> on <code class="font-mono">{{ at | first }}</code> at <code class="font-mono">{{ at | last | truncate(length=11, end="") }}</code></span>
+{%- elif r and r.published_from -%}
+<span data-release-pointer="file" data-release-pointer-path="{{ r.published_from }}">v{{ r.published }} read from <code class="font-mono">{{ r.published_from }}</code></span>
+{%- elif r and build.commit -%}
+<span data-release-pointer="record" data-release-pointer-path="site/data/registry/distribution.json" data-release-pointer-commit="{{ build.commit }}">v{{ r.record }} read from the release record <code class="font-mono">site/data/registry/distribution.json</code> at <code class="font-mono">{{ build.commit | truncate(length=11, end="") }}</code>{% if build.dirty %} (with uncommitted changes){% endif %}</span>
+{%- else -%}
+<span data-release-pointer="none">no release pointer was read: {% if build %}this build names no release{% else %}{{ <source_unpinned /> }}{% endif %}</span>
+{%- endif -%}
+{%- endcomponent release_pointer %}

@@ -1,11 +1,1979 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the layer's release records, the decisions dated in each release's window, and the commits in its range; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.4.0
+# Generator: majordomus-cli 1.5.0
 schema: majordomus/changelog/v1
 generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the layer's release records, the decisions dated in each release's window, and the commits in its range; regenerate with `majordomus generate`"
-generator: majordomus-cli 1.4.0
-current: "1.4.0"
+generator: majordomus-cli 1.5.0
+current: "1.5.0"
 sections:
+  - version: "1.5.0"
+    tag: v1.5.0
+    date: "2026-12-04T06:15:14Z"
+    commit: ee6581a1e02b11011d2f6f7e400c110eef6a09ae
+    unreleased: false
+    notes_url: https://github.com/korczis/prismatic-majordomus/releases/tag/v1.5.0
+    compare_url: https://github.com/korczis/prismatic-majordomus/compare/v1.4.0...v1.5.0
+    tree_url: https://github.com/korczis/prismatic-majordomus/tree/v1.5.0
+    decisions:
+      - id: adr-0235
+        title: "A node follows the release only by consent, and hands its server over in order"
+        status: proposed
+        date: "2026-11-22"
+        url: https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0235-a-node-follows-the-release-by-consent-and-hands-over-in-order.md
+        added: 30cd8576f9dd706fb629056ea57a121664b6bc63
+      - id: adr-0234
+        title: "An enrolled machine is a mesh node out of the box — its servers bind every interface, the tailnet asks the checkout port, and a mesh read never waits on a build"
+        status: proposed
+        date: "2026-11-22"
+        url: https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0234-an-enrolled-machine-is-a-mesh-node-out-of-the-box.md
+        added: 653b1b9c4a31a58faf6297ee69a61af56e4441f2
+    groups:
+      - kind: feat
+        heading: Added
+        rank: 0
+        changes:
+          - kind: feat
+            scope: mesh
+            subject: "the hosted hub is this repository's default rendezvous (I3827)"
+            breaking: false
+            commit: 4c5d8fb41
+            url: https://github.com/korczis/prismatic-majordomus/commit/4c5d8fb41
+            references:
+              - kind: issue
+                id: I3827
+                title: "The hosted hub is this repository's default rendezvous, and every node shows it as the path from anywhere"
+                route: /plan/i3827/
+          - kind: feat
+            scope: site
+            subject: a journal article on why landed is not released
+            breaking: false
+            commit: 3c2a3cb65
+            url: https://github.com/korczis/prismatic-majordomus/commit/3c2a3cb65
+            references:
+              - kind: issue
+                id: I3070
+                title: "release.currency measures the landed work past the last release, and the brief and doctor say when it waits"
+                route: /plan/i3070/
+              - kind: issue
+                id: I2054
+                title: A tag does not turn every other pull request red until its record lands
+                route: /plan/i2054/
+              - kind: issue
+                id: I4530
+                title: "The live site is probed in a real browser after every deploy and release, and the deploy is held to what it shows"
+                route: /plan/i4530/
+          - kind: feat
+            scope: site
+            subject: a journal article on how a landing is judged where it lands
+            breaking: false
+            commit: 4a18f5f9e
+            url: https://github.com/korczis/prismatic-majordomus/commit/4a18f5f9e
+            references:
+              - kind: issue
+                id: I4634
+                title: "A pull request does not land a merge whose delivery differs from the committed projection: plan.delivery reads an anticipated merge and a combined top's member merges, and the gate merge-delivery refuses the rest"
+                route: /plan/i4634/
+          - kind: feat
+            scope: site
+            subject: every published page carries a validated share contract (I4869)
+            breaking: false
+            commit: 45ee6b74c
+            url: https://github.com/korczis/prismatic-majordomus/commit/45ee6b74c
+            references:
+              - kind: issue
+                id: I4869
+                title: "Every published page carries a complete share contract in its head, and site-check refuses a page that does not"
+                route: /plan/i4869/
+              - kind: issue
+                id: I4870
+                title: "Each sharable landing page has its own share card and every other page its section's, rendered deterministically at build time"
+                route: /plan/i4870/
+              - kind: issue
+                id: I4873
+                title: "The README and the homepage lead with the problem, the refusal and the first check, and say what Majordomus does not guarantee"
+                route: /plan/i4873/
+          - kind: feat
+            scope: docs
+            subject: every hand-written link resolves; the site projection refuses one it would unlink
+            breaking: false
+            commit: d7172db99
+            url: https://github.com/korczis/prismatic-majordomus/commit/d7172db99
+            references:
+              - kind: issue
+                id: I4862
+                title: "Every relative link in a hand-written Markdown document resolves, fragments included, and the site projection refuses a link it would turn into plain text"
+                route: /plan/i4862/
+          - kind: feat
+            scope: ci
+            subject: under allocation landing the version workflow proposes nothing and refuses an owed version
+            breaking: false
+            commit: afe2de070
+            url: https://github.com/korczis/prismatic-majordomus/commit/afe2de070
+            references:
+              - kind: issue
+                id: I4841
+                title: "Under release.allocation: landing the version workflow opens no bump pull request and refuses loudly when master owes one"
+                route: /plan/i4841/
+          - kind: feat
+            scope: install
+            subject: a stopped installation leaves a usable one (I3178)
+            breaking: false
+            commit: 573cb0283
+            url: https://github.com/korczis/prismatic-majordomus/commit/573cb0283
+            references:
+              - kind: issue
+                id: I3178
+                title: A self update killed at any stage leaves a usable installation
+                route: /plan/i3178/
+          - kind: feat
+            scope: release
+            subject: "the follower requires provenance and the mesh shows the rollout (I4728, I2721, I2723)"
+            breaking: false
+            commit: adef6b032
+            url: https://github.com/korczis/prismatic-majordomus/commit/adef6b032
+            references:
+              - kind: issue
+                id: I4728
+                title: "An unattended follower installs only a release whose provenance it verified, and refuses otherwise"
+                route: /plan/i4728/
+              - kind: issue
+                id: I2721
+                title: An enrolled mesh node follows the stable pointer by itself
+                route: /plan/i2721/
+              - kind: issue
+                id: I2723
+                title: "The mesh shows each node's version and how far a release has rolled out"
+                route: /plan/i2723/
+          - kind: feat
+            scope: mesh
+            subject: the hub installs a release through self update and shares its lock (I4816)
+            breaking: false
+            commit: 7e72303b1
+            url: https://github.com/korczis/prismatic-majordomus/commit/7e72303b1
+            references:
+              - kind: issue
+                id: I4816
+                title: "The hub's launchd agent or systemd user unit and its daily update timer are written by a capability, the hub links with the mesh by itself, and status checks that it follows the release"
+                route: /plan/i4816/
+              - kind: issue
+                id: I2720
+                title: "majordomus self update re-runs the published installer, and never reimplements it"
+                route: /plan/i2720/
+              - kind: issue
+                id: I4728
+                title: "An unattended follower installs only a release whose provenance it verified, and refuses otherwise"
+                route: /plan/i4728/
+          - kind: feat
+            scope: mesh
+            subject: the hub runs as a service of its host and follows the release by itself (I4816)
+            breaking: false
+            commit: 5d87fdbfd
+            url: https://github.com/korczis/prismatic-majordomus/commit/5d87fdbfd
+            references:
+              - kind: issue
+                id: I4816
+                title: "The hub's launchd agent or systemd user unit and its daily update timer are written by a capability, the hub links with the mesh by itself, and status checks that it follows the release"
+                route: /plan/i4816/
+              - kind: issue
+                id: I2722
+                title: "A hub activates a new version under its service manager, checks its health and rolls back by itself"
+                route: /plan/i2722/
+          - kind: feat
+            scope: release
+            subject: "self update, a consented follower and versions on the mesh (I2720, I2721, I2723)"
+            breaking: false
+            commit: 30cd8576f
+            url: https://github.com/korczis/prismatic-majordomus/commit/30cd8576f
+            references:
+              - kind: issue
+                id: I2720
+                title: "majordomus self update re-runs the published installer, and never reimplements it"
+                route: /plan/i2720/
+              - kind: issue
+                id: I2721
+                title: An enrolled mesh node follows the stable pointer by itself
+                route: /plan/i2721/
+              - kind: issue
+                id: I2723
+                title: "The mesh shows each node's version and how far a release has rolled out"
+                route: /plan/i2723/
+          - kind: feat
+            scope: mesh
+            subject: "an enrolled machine is a mesh node out of the box (ADR 0234, I2411)"
+            breaking: false
+            commit: 653b1b9c4
+            url: https://github.com/korczis/prismatic-majordomus/commit/653b1b9c4
+            references:
+              - kind: issue
+                id: I2411
+                title: "A server whose mesh is enabled is reachable on the tailnet and the LAN, and only by a trusted peer"
+                route: /plan/i2411/
+          - kind: feat
+            scope: site
+            subject: link the film from the homepage hero and the README
+            breaking: false
+            commit: 695a11e8c
+            url: https://github.com/korczis/prismatic-majordomus/commit/695a11e8c
+          - kind: feat
+            scope: finish
+            subject: "a push names a tree its branch's last finished task did not verify (I4610)"
+            breaking: false
+            commit: 51421089a
+            url: https://github.com/korczis/prismatic-majordomus/commit/51421089a
+            references:
+              - kind: issue
+                id: I4610
+                title: "The pre-push finish --check names a pushed tree that its branch's last finished task did not verify, and says what to do"
+                route: /plan/i4610/
+          - kind: feat
+            scope: finish
+            subject: a verification keeps its output and names the log (I3123)
+            breaking: false
+            commit: 01ddf8b0a
+            url: https://github.com/korczis/prismatic-majordomus/commit/01ddf8b0a
+            references:
+              - kind: issue
+                id: I3123
+                title: "finish refuses a verify command the profile does not admit for the change, and keeps its output"
+                route: /plan/i3123/
+          - kind: feat
+            scope: scope
+            subject: "a task's scope is widened in place"
+            breaking: false
+            commit: acdb21fbd
+            url: https://github.com/korczis/prismatic-majordomus/commit/acdb21fbd
+            references:
+              - kind: issue
+                id: I2114
+                title: "A task's scope admits what its derive writes"
+                route: /plan/i2114/
+      - kind: fix
+        heading: Fixed
+        rank: 1
+        changes:
+          - kind: fix
+            scope: quality
+            subject: the baseline drops the example debt I4927 paid (I4927)
+            breaking: false
+            commit: "094546752"
+            url: https://github.com/korczis/prismatic-majordomus/commit/094546752
+            references:
+              - kind: issue
+                id: I4927
+                title: "A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions"
+                route: /plan/i4927/
+          - kind: fix
+            scope: mesh
+            subject: a public hub signs nothing a stranger wrote (I4927)
+            breaking: false
+            commit: c56d0819a
+            url: https://github.com/korczis/prismatic-majordomus/commit/c56d0819a
+            references:
+              - kind: issue
+                id: I4927
+                title: "A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions"
+                route: /plan/i4927/
+              - kind: issue
+                id: I3827
+                title: "The hosted hub is this repository's default rendezvous, and every node shows it as the path from anywhere"
+                route: /plan/i3827/
+          - kind: fix
+            scope: release
+            subject: "the follower's rounds are a function of their own (I2721)"
+            breaking: false
+            commit: 64c1523ba
+            url: https://github.com/korczis/prismatic-majordomus/commit/64c1523ba
+            references:
+              - kind: issue
+                id: I2721
+                title: An enrolled mesh node follows the stable pointer by itself
+                route: /plan/i2721/
+          - kind: fix
+            scope: site
+            subject: "/plan/dag/ lists milestone edges, the issue pairs move to the waiting milestone"
+            breaking: false
+            commit: 44a0aae60
+            url: https://github.com/korczis/prismatic-majordomus/commit/44a0aae60
+          - kind: fix
+            scope: board
+            subject: one-frame-one-kit-one-library-per-job has a lane in share/board.yaml
+            breaking: false
+            commit: 0a17c2bbf
+            url: https://github.com/korczis/prismatic-majordomus/commit/0a17c2bbf
+          - kind: fix
+            scope: plan
+            subject: "I4848, I4812 and I4813 claim the files they write"
+            breaking: false
+            commit: 2c493a150
+            url: https://github.com/korczis/prismatic-majordomus/commit/2c493a150
+            references:
+              - kind: issue
+                id: I4848
+                title: The four finished branches without a pull request of 2026-10-10 land or are retired with their bytes kept
+                route: /plan/i4848/
+              - kind: issue
+                id: I4812
+                title: "The Cockpit's JavaScript is measured by a coverage run, and a gate refuses a changed line no test ran"
+                route: /plan/i4812/
+              - kind: issue
+                id: I4813
+                title: "A GitHub milestone is closed only when the intents it serves are satisfied, and the drift check agrees"
+                route: /plan/i4813/
+          - kind: fix
+            scope: test
+            subject: "case 4778's bare remote names the branch the case pushes"
+            breaking: false
+            commit: a4c231288
+            url: https://github.com/korczis/prismatic-majordomus/commit/a4c231288
+            references:
+              - kind: issue
+                id: I4410
+                title: "plan evidence records the trunk commit it is given with --commit, and refuses one the trunk does not reach"
+                route: /plan/i4410/
+          - kind: fix
+            scope: plan
+            subject: I4849 I4850 I4852 I4853 I4854 I4856 I4859 I4865 I4534 claim the files they write
+            breaking: false
+            commit: 2fc98d9d1
+            url: https://github.com/korczis/prismatic-majordomus/commit/2fc98d9d1
+            references:
+              - kind: issue
+                id: I4849
+                title: The every-session-joins-the-mesh slices I2285-I2287 and I2290-I2292 land or are retired against what master already does
+                route: /plan/i4849/
+              - kind: issue
+                id: I4850
+                title: "The prevention branches of 2026-10-10 (I2293, I2294, I2295, I2302) land or are retired"
+                route: /plan/i4850/
+              - kind: issue
+                id: I4852
+                title: "The second adoption run's fixes (I2586, I2589, I2599, I2600, I2603, I2606) land or are retired"
+                route: /plan/i4852/
+              - kind: issue
+                id: I4853
+                title: "The UI branches of 2026-10-19/20 (I3600, I3601, I3604) land or are retired"
+                route: /plan/i4853/
+              - kind: issue
+                id: I4854
+                title: "The branches where a command and the brief ask their server without building the index (I2856, I2857) land or are retired"
+                route: /plan/i4854/
+              - kind: issue
+                id: I4856
+                title: The branch where a blackboard follower ends at its failed heartbeat (I4201) lands or is retired
+                route: /plan/i4856/
+              - kind: issue
+                id: I4859
+                title: "The branches of 2026-11-08 (I4250, I4559, I4561, I4562: brief facts, ledger writer, proceed in flight) land or are retired"
+                route: /plan/i4859/
+              - kind: issue
+                id: I4865
+                title: "A handover can be closed or superseded: `handover close <record> --because <commit|pr|issue>` marks it superseded without deleting it, and context, the brief and `handover --resolve` stop surfacing it"
+                route: /plan/i4865/
+              - kind: issue
+                id: I4534
+                title: "The open UI pull requests and the older one-kit records each get a recorded end, the routes are inventoried, and the kit's gates start as ratchets, before the reintegration touches their paths"
+                route: /plan/i4534/
+          - kind: fix
+            scope: plan
+            subject: eight new issues serve a criterion of their intent; derive top 20261129f
+            breaking: false
+            commit: 54d49c17a
+            url: https://github.com/korczis/prismatic-majordomus/commit/54d49c17a
+            references:
+              - kind: issue
+                id: I4838
+                title: "Under release.allocation: landing the version-surface gate refuses a pull request's hand bump instead of demanding one"
+                route: /plan/i4838/
+              - kind: issue
+                id: I4839
+                title: "The release lifecycle is one typed state machine over the existing workflow, from allocation to a verified release"
+                route: /plan/i4839/
+              - kind: issue
+                id: I4842
+                title: "Under release.allocation: landing release bump writes only the landing's allocation, so a combined top carries the number the executor would"
+                route: /plan/i4842/
+              - kind: issue
+                id: I4843
+                title: "Every landing path owes its allocation: a head that carries master owes its number, a record of a contained release owes no floor, and an allocation is no version bump"
+                route: /plan/i4843/
+              - kind: issue
+                id: I4844
+                title: "This repository allocates its version at landing: release.allocation flips to landing, landed alone by the landing seat"
+                route: /plan/i4844/
+              - kind: issue
+                id: I4848
+                title: The four finished branches without a pull request of 2026-10-10 land or are retired with their bytes kept
+                route: /plan/i4848/
+              - kind: issue
+                id: I4857
+                title: "The mesh-cache branches of 2026-10-24/25 (I3997, I3998, I4224) land or are retired"
+                route: /plan/i4857/
+              - kind: issue
+                id: I4860
+                title: "The owner-packs planning branch (I2130-I2231) lands or is retired, and an unknown command lists the executable's commands under an issue of its own"
+                route: /plan/i4860/
+              - kind: issue
+                id: I4840
+                title: "The version manifest is read from the policy, so an installed repository allocates and gates with the same engine"
+                route: /plan/i4840/
+              - kind: issue
+                id: I4841
+                title: "Under release.allocation: landing the version workflow opens no bump pull request and refuses loudly when master owes one"
+                route: /plan/i4841/
+          - kind: fix
+            scope: plan
+            subject: the link scanners compile under mawk; derive top 20261129f
+            breaking: false
+            commit: 54dfc235a
+            url: https://github.com/korczis/prismatic-majordomus/commit/54dfc235a
+            references:
+              - kind: issue
+                id: I4862
+                title: "Every relative link in a hand-written Markdown document resolves, fragments included, and the site projection refuses a link it would turn into plain text"
+                route: /plan/i4862/
+          - kind: fix
+            scope: ui
+            subject: "the UI's bar carries the site map count #3263 and #3266 raised"
+            breaking: false
+            commit: 6f0e2cc6a
+            url: https://github.com/korczis/prismatic-majordomus/commit/6f0e2cc6a
+          - kind: fix
+            scope: ci
+            subject: "plan-record-cases runs case 4778, which reads the plan"
+            breaking: false
+            commit: 45a6e1f27
+            url: https://github.com/korczis/prismatic-majordomus/commit/45a6e1f27
+            references:
+              - kind: issue
+                id: I4410
+                title: "plan evidence records the trunk commit it is given with --commit, and refuses one the trunk does not reach"
+                route: /plan/i4410/
+          - kind: fix
+            scope: plan
+            subject: I4893 and I4896 lead with no loopback address in their objective
+            breaking: false
+            commit: c05497a30
+            url: https://github.com/korczis/prismatic-majordomus/commit/c05497a30
+            references:
+              - kind: issue
+                id: I4893
+                title: A mesh page refused to a LAN-address caller names the loopback URL that shows it
+                route: /plan/i4893/
+              - kind: issue
+                id: I4896
+                title: The published mesh snapshot leads to the live view
+                route: /plan/i4896/
+          - kind: fix
+            scope: board
+            subject: the-ui-implements-through-the-mesh has a lane in share/board.yaml
+            breaking: false
+            commit: 8103d63cd
+            url: https://github.com/korczis/prismatic-majordomus/commit/8103d63cd
+          - kind: fix
+            scope: site
+            subject: "the Czech copy names the article's navigation entries in Czech"
+            breaking: false
+            commit: 7b4a1c551
+            url: https://github.com/korczis/prismatic-majordomus/commit/7b4a1c551
+          - kind: fix
+            scope: site
+            subject: "the Czech copy names the article's navigation entries in Czech"
+            breaking: false
+            commit: 0d5840c51
+            url: https://github.com/korczis/prismatic-majordomus/commit/0d5840c51
+          - kind: fix
+            scope: site
+            subject: "the share gate closes the second review's gaps (I4879)"
+            breaking: false
+            commit: ab5881347
+            url: https://github.com/korczis/prismatic-majordomus/commit/ab5881347
+            references:
+              - kind: issue
+                id: I4879
+                title: The share gate refuses what a review of I4869 found it let through
+                route: /plan/i4879/
+          - kind: fix
+            scope: ci
+            subject: "the coverage run measures the library and the tests, never the benches (I4866)"
+            breaking: false
+            commit: 388a77e86
+            url: https://github.com/korczis/prismatic-majordomus/commit/388a77e86
+            references:
+              - kind: issue
+                id: I4866
+                title: "The coverage job logs its disk, and the instrumented run measures the library and the tests, not the benches"
+                route: /plan/i4866/
+          - kind: fix
+            scope: test
+            subject: "case 2721 derives its tampered release, publishes it last, packs fewer fixtures (I2721)"
+            breaking: false
+            commit: 8adbb6c10
+            url: https://github.com/korczis/prismatic-majordomus/commit/8adbb6c10
+            references:
+              - kind: issue
+                id: I2721
+                title: An enrolled mesh node follows the stable pointer by itself
+                route: /plan/i2721/
+              - kind: issue
+                id: I4728
+                title: "An unattended follower installs only a release whose provenance it verified, and refuses otherwise"
+                route: /plan/i4728/
+          - kind: fix
+            scope: site
+            subject: "the seats article's Czech translation records its relinked source's digest"
+            breaking: false
+            commit: 8e41da437
+            url: https://github.com/korczis/prismatic-majordomus/commit/8e41da437
+          - kind: fix
+            scope: site
+            subject: the share gate refuses what a review of I4869 found (I4879)
+            breaking: false
+            commit: b7423aca3
+            url: https://github.com/korczis/prismatic-majordomus/commit/b7423aca3
+            references:
+              - kind: issue
+                id: I4869
+                title: "Every published page carries a complete share contract in its head, and site-check refuses a page that does not"
+                route: /plan/i4869/
+              - kind: issue
+                id: I4879
+                title: The share gate refuses what a review of I4869 found it let through
+                route: /plan/i4879/
+          - kind: fix
+            scope: ci
+            subject: "the coverage job's bound is 90 minutes on a train top (I4866)"
+            breaking: false
+            commit: 30b853da1
+            url: https://github.com/korczis/prismatic-majordomus/commit/30b853da1
+            references:
+              - kind: issue
+                id: I4866
+                title: "The coverage job logs its disk, and the instrumented run measures the library and the tests, not the benches"
+                route: /plan/i4866/
+          - kind: fix
+            scope: site
+            subject: a duplicate that names another page canonical stays out of the sitemap (I4869)
+            breaking: false
+            commit: 51214e13c
+            url: https://github.com/korczis/prismatic-majordomus/commit/51214e13c
+            references:
+              - kind: issue
+                id: I4869
+                title: "Every published page carries a complete share contract in its head, and site-check refuses a page that does not"
+                route: /plan/i4869/
+          - kind: fix
+            scope: site
+            subject: the share-check test names no home directory (I4869)
+            breaking: false
+            commit: 4d13793bf
+            url: https://github.com/korczis/prismatic-majordomus/commit/4d13793bf
+            references:
+              - kind: issue
+                id: I4869
+                title: "Every published page carries a complete share contract in its head, and site-check refuses a page that does not"
+                route: /plan/i4869/
+          - kind: fix
+            scope: install
+            subject: "breaker frees own lock; coverage frees disk; 2721 at 600 s (I3178, I4866, I2721)"
+            breaking: false
+            commit: e796fb927
+            url: https://github.com/korczis/prismatic-majordomus/commit/e796fb927
+            references:
+              - kind: issue
+                id: I3178
+                title: A self update killed at any stage leaves a usable installation
+                route: /plan/i3178/
+              - kind: issue
+                id: I4866
+                title: "The coverage job logs its disk, and the instrumented run measures the library and the tests, not the benches"
+                route: /plan/i4866/
+              - kind: issue
+                id: I2721
+                title: An enrolled mesh node follows the stable pointer by itself
+                route: /plan/i2721/
+          - kind: fix
+            scope: check
+            subject: the scope refusal names scope widen; I4260 is delivered by case 2114
+            breaking: false
+            commit: de5e1a4cd
+            url: https://github.com/korczis/prismatic-majordomus/commit/de5e1a4cd
+            references:
+              - kind: issue
+                id: I4260
+                title: "A task's scope can be widened, with the widening recorded"
+                route: /plan/i4260/
+              - kind: issue
+                id: I4598
+                title: A refusal for a path outside the scope names the remedies that exist
+                route: /plan/i4598/
+              - kind: issue
+                id: I2114
+                title: "A task's scope admits what its derive writes"
+                route: /plan/i2114/
+          - kind: fix
+            scope: plan
+            subject: the ADR 0134 records serve their intent criterion
+            breaking: false
+            commit: 6655053ba
+            url: https://github.com/korczis/prismatic-majordomus/commit/6655053ba
+            references:
+              - kind: issue
+                id: I4838
+                title: "Under release.allocation: landing the version-surface gate refuses a pull request's hand bump instead of demanding one"
+                route: /plan/i4838/
+              - kind: issue
+                id: I4839
+                title: "The release lifecycle is one typed state machine over the existing workflow, from allocation to a verified release"
+                route: /plan/i4839/
+              - kind: issue
+                id: I4842
+                title: "Under release.allocation: landing release bump writes only the landing's allocation, so a combined top carries the number the executor would"
+                route: /plan/i4842/
+              - kind: issue
+                id: I4843
+                title: "Every landing path owes its allocation: a head that carries master owes its number, a record of a contained release owes no floor, and an allocation is no version bump"
+                route: /plan/i4843/
+              - kind: issue
+                id: I4844
+                title: "This repository allocates its version at landing: release.allocation flips to landing, landed alone by the landing seat"
+                route: /plan/i4844/
+              - kind: issue
+                id: I4841
+                title: "Under release.allocation: landing the version workflow opens no bump pull request and refuses loudly when master owes one"
+                route: /plan/i4841/
+          - kind: fix
+            scope: install
+            subject: "a stale lock breaker is taken over by its owner's pid, never by its age (I3178)"
+            breaking: false
+            commit: ac614e3cf
+            url: https://github.com/korczis/prismatic-majordomus/commit/ac614e3cf
+            references:
+              - kind: issue
+                id: I3178
+                title: A self update killed at any stage leaves a usable installation
+                route: /plan/i3178/
+          - kind: fix
+            scope: test
+            subject: "the rust_bin stub declares mj_rust_mesh_read (#3108, I2411)"
+            breaking: false
+            commit: 3211bf507
+            url: https://github.com/korczis/prismatic-majordomus/commit/3211bf507
+            references:
+              - kind: issue
+                id: I2411
+                title: "A server whose mesh is enabled is reachable on the tailnet and the LAN, and only by a trusted peer"
+                route: /plan/i2411/
+          - kind: fix
+            scope: install
+            subject: "the probe runs where executables can run, and the dry run says it decides"
+            breaking: false
+            commit: dffb71b8a
+            url: https://github.com/korczis/prismatic-majordomus/commit/dffb71b8a
+          - kind: fix
+            scope: site
+            subject: case 535 loads the shared link library; the tracked list goes after the last projection
+            breaking: false
+            commit: 14f865881
+            url: https://github.com/korczis/prismatic-majordomus/commit/14f865881
+            references:
+              - kind: issue
+                id: I4862
+                title: "Every relative link in a hand-written Markdown document resolves, fragments included, and the site projection refuses a link it would turn into plain text"
+                route: /plan/i4862/
+          - kind: fix
+            scope: test
+            subject: "every fixture brings the workflows its cases declare they cover (#3089, I4524)"
+            breaking: false
+            commit: b1bde5edd
+            url: https://github.com/korczis/prismatic-majordomus/commit/b1bde5edd
+            references:
+              - kind: issue
+                id: I4524
+                title: Telemetry does not run for a validate run that was cancelled
+                route: /plan/i4524/
+          - kind: fix
+            scope: install
+            subject: the installer installs a Linux build the C library can load
+            breaking: false
+            commit: 6b014b567
+            url: https://github.com/korczis/prismatic-majordomus/commit/6b014b567
+          - kind: fix
+            scope: test
+            subject: "case 4783 skips, rather than passes, where it cannot run (#3213, I4816)"
+            breaking: false
+            commit: 2b6a0441a
+            url: https://github.com/korczis/prismatic-majordomus/commit/2b6a0441a
+            references:
+              - kind: issue
+                id: I4816
+                title: "The hub's launchd agent or systemd user unit and its daily update timer are written by a capability, the hub links with the mesh by itself, and status checks that it follows the release"
+                route: /plan/i4816/
+          - kind: fix
+            scope: test
+            subject: "the not-installed self.update case serves a release past any crate (#3110, I2720)"
+            breaking: false
+            commit: f8ab82384
+            url: https://github.com/korczis/prismatic-majordomus/commit/f8ab82384
+            references:
+              - kind: issue
+                id: I2720
+                title: "majordomus self update re-runs the published installer, and never reimplements it"
+                route: /plan/i2720/
+          - kind: fix
+            scope: ci
+            subject: "english-only allows I4816's verbatim owner quotes (#3213, I4816)"
+            breaking: false
+            commit: d2c4c55dd
+            url: https://github.com/korczis/prismatic-majordomus/commit/d2c4c55dd
+            references:
+              - kind: issue
+                id: I4816
+                title: "The hub's launchd agent or systemd user unit and its daily update timer are written by a capability, the hub links with the mesh by itself, and status checks that it follows the release"
+                route: /plan/i4816/
+          - kind: fix
+            scope: docs
+            subject: "the mesh guide links its own section by the anchor zola gives it (#3108, I2411)"
+            breaking: false
+            commit: 44b3d87c4
+            url: https://github.com/korczis/prismatic-majordomus/commit/44b3d87c4
+            references:
+              - kind: issue
+                id: I2411
+                title: "A server whose mesh is enabled is reachable on the tailnet and the LAN, and only by a trusted peer"
+                route: /plan/i2411/
+          - kind: fix
+            scope: test
+            subject: "case 4783 counts only commands that change the service manager (#3213, I4816)"
+            breaking: false
+            commit: f144c1e61
+            url: https://github.com/korczis/prismatic-majordomus/commit/f144c1e61
+            references:
+              - kind: issue
+                id: I4816
+                title: "The hub's launchd agent or systemd user unit and its daily update timer are written by a capability, the hub links with the mesh by itself, and status checks that it follows the release"
+                route: /plan/i4816/
+          - kind: fix
+            scope: mesh
+            subject: "an enrolled key is found with contains, as clippy asks (I2411)"
+            breaking: false
+            commit: 983df201f
+            url: https://github.com/korczis/prismatic-majordomus/commit/983df201f
+            references:
+              - kind: issue
+                id: I2411
+                title: "A server whose mesh is enabled is reachable on the tailnet and the LAN, and only by a trusted peer"
+                route: /plan/i2411/
+          - kind: fix
+            scope: ci
+            subject: "release-record-cases runs case 4520, which names the release record (I4520)"
+            breaking: false
+            commit: 7570fed5a
+            url: https://github.com/korczis/prismatic-majordomus/commit/7570fed5a
+            references:
+              - kind: issue
+                id: I4520
+                title: "finish runs its verify command in the caller's environment, not with the launcher's own MJ_* exported"
+                route: /plan/i4520/
+          - kind: fix
+            scope: mesh
+            subject: the hub service passes its gates and the release is 1.4.0 (I4816)
+            breaking: false
+            commit: 061d17af5
+            url: https://github.com/korczis/prismatic-majordomus/commit/061d17af5
+            references:
+              - kind: issue
+                id: I4816
+                title: "The hub's launchd agent or systemd user unit and its daily update timer are written by a capability, the hub links with the mesh by itself, and status checks that it follows the release"
+                route: /plan/i4816/
+          - kind: fix
+            scope: plan
+            subject: evidence records the trunk commit it is given (I4410)
+            breaking: false
+            commit: ebcb1e373
+            url: https://github.com/korczis/prismatic-majordomus/commit/ebcb1e373
+            references:
+              - kind: issue
+                id: I4410
+                title: "plan evidence records the trunk commit it is given with --commit, and refuses one the trunk does not reach"
+                route: /plan/i4410/
+          - kind: fix
+            scope: ci
+            subject: telemetry does not run for a cancelled validate run (I4524)
+            breaking: false
+            commit: b77aeb575
+            url: https://github.com/korczis/prismatic-majordomus/commit/b77aeb575
+            references:
+              - kind: issue
+                id: I4524
+                title: Telemetry does not run for a validate run that was cancelled
+                route: /plan/i4524/
+          - kind: fix
+            scope: start
+            subject: the refusal over an active task names its opener and offers a worktree (I4652)
+            breaking: false
+            commit: 62c0052ed
+            url: https://github.com/korczis/prismatic-majordomus/commit/62c0052ed
+            references:
+              - kind: issue
+                id: I4652
+                title: "start's refusal over an active task names who opened it and how long ago, and offers a worktree of its own when that task is another session's"
+                route: /plan/i4652/
+          - kind: fix
+            scope: site
+            subject: link the film from the README only; the site publishes no link it cannot decide
+            breaking: false
+            commit: c233ea6e1
+            url: https://github.com/korczis/prismatic-majordomus/commit/c233ea6e1
+          - kind: fix
+            scope: finish
+            subject: "a verify command runs in the caller's environment (I4520)"
+            breaking: false
+            commit: cfe0d8d18
+            url: https://github.com/korczis/prismatic-majordomus/commit/cfe0d8d18
+            references:
+              - kind: issue
+                id: I4520
+                title: "finish runs its verify command in the caller's environment, not with the launcher's own MJ_* exported"
+                route: /plan/i4520/
+              - kind: issue
+                id: I4521
+                title: "A use-case scenario is recorded with the fleet pack off, so its evidence is the same on every machine"
+                route: /plan/i4521/
+          - kind: fix
+            scope: scope
+            subject: "scope answers --help, and its use case belongs to a feature"
+            breaking: false
+            commit: 0a07674de
+            url: https://github.com/korczis/prismatic-majordomus/commit/0a07674de
+            references:
+              - kind: issue
+                id: I2114
+                title: "A task's scope admits what its derive writes"
+                route: /plan/i2114/
+          - kind: fix
+            scope: install
+            subject: the installer installs a Linux build the C library can load
+            breaking: false
+            commit: 63dab72e5
+            url: https://github.com/korczis/prismatic-majordomus/commit/63dab72e5
+            references:
+              - kind: issue
+                id: I2106
+                title: "The installer installs a Linux build this machine's C library can load"
+                route: /plan/i2106/
+      - kind: docs
+        heading: Documentation
+        rank: 4
+        changes:
+          - kind: docs
+            scope: plan
+            subject: "one kit on every surface — intent, milestone and slices S0-S12 (v2)"
+            breaking: false
+            commit: 2906cf50c
+            url: https://github.com/korczis/prismatic-majordomus/commit/2906cf50c
+            references:
+              - kind: issue
+                id: I4534
+                title: "The open UI pull requests and the older one-kit records each get a recorded end, the routes are inventoried, and the kit's gates start as ratchets, before the reintegration touches their paths"
+                route: /plan/i4534/
+              - kind: issue
+                id: I4546
+                title: "Every route, kit component and share/design/js module is covered by a probe or a case, the published copy is probed after the deploy, and every gate of the plan is held at zero"
+                route: /plan/i4546/
+              - kind: issue
+                id: I4828
+                title: "Every chart, graph and scene is a driven model in one maximise and deep-link wrapper, and project.viz-ergonomics and project.everything-interlinked ship as blocking rules with their gates"
+                route: /plan/i4828/
+              - kind: issue
+                id: I3793
+                title: One copy control ships to every surface
+                route: /plan/i3793/
+          - kind: docs
+            subject: "the manuals name the browser release probe and the pull requests' real states"
+            breaking: false
+            commit: 3961b5b12
+            url: https://github.com/korczis/prismatic-majordomus/commit/3961b5b12
+            references:
+              - kind: issue
+                id: I4530
+                title: "The live site is probed in a real browser after every deploy and release, and the deploy is held to what it shows"
+                route: /plan/i4530/
+              - kind: issue
+                id: I4523
+                title: The lander judges the candidate it would merge even when the forge cannot list every open pull request
+                route: /plan/i4523/
+              - kind: issue
+                id: I4524
+                title: Telemetry does not run for a validate run that was cancelled
+                route: /plan/i4524/
+          - kind: docs
+            scope: plan
+            subject: "the UI starts any issue's, milestone's or intent's implementation through the mesh"
+            breaking: false
+            commit: 5aec3fd3f
+            url: https://github.com/korczis/prismatic-majordomus/commit/5aec3fd3f
+            references:
+              - kind: issue
+                id: I4880
+                title: "The /ui issue, milestone and intent pages show their details and one Implement action, confirmed by the server on the owner's machine and started once"
+                route: /plan/i4880/
+              - kind: issue
+                id: I4889
+                title: "UI-started implementation is documented, claimed, told on the landing page, reachable from the navigation and dashboard, released and deployed"
+                route: /plan/i4889/
+              - kind: issue
+                id: I4891
+                title: "A run is placed on a remote node that consents, in that node's own checkout, reporting back under a signed process_state capability and fenced against a stale holder"
+                route: /plan/i4891/
+          - kind: docs
+            scope: rules
+            subject: under landing allocation the release seat records the version a landing allocates
+            breaking: false
+            commit: 02cdd4210
+            url: https://github.com/korczis/prismatic-majordomus/commit/02cdd4210
+          - kind: docs
+            scope: mesh
+            subject: "the jetson hub boots into the mesh at 1.4.0, and its build cache is firewalled again"
+            breaking: false
+            commit: 2c61c9607
+            url: https://github.com/korczis/prismatic-majordomus/commit/2c61c9607
+          - kind: docs
+            scope: plan
+            subject: "file I4848-I4860, the stranded work 30 handovers still owe"
+            breaking: false
+            commit: c467252c7
+            url: https://github.com/korczis/prismatic-majordomus/commit/c467252c7
+            references:
+              - kind: issue
+                id: I4848
+                title: The four finished branches without a pull request of 2026-10-10 land or are retired with their bytes kept
+                route: /plan/i4848/
+              - kind: issue
+                id: I4860
+                title: "The owner-packs planning branch (I2130-I2231) lands or is retired, and an unknown command lists the executable's commands under an issue of its own"
+                route: /plan/i4860/
+          - kind: docs
+            scope: plan
+            subject: "plan ADR 0134 slices C, D and E as I4838-I4844"
+            breaking: false
+            commit: ef64af9fe
+            url: https://github.com/korczis/prismatic-majordomus/commit/ef64af9fe
+            references:
+              - kind: issue
+                id: I4838
+                title: "Under release.allocation: landing the version-surface gate refuses a pull request's hand bump instead of demanding one"
+                route: /plan/i4838/
+              - kind: issue
+                id: I4844
+                title: "This repository allocates its version at landing: release.allocation flips to landing, landed alone by the landing seat"
+                route: /plan/i4844/
+              - kind: issue
+                id: I4841
+                title: "Under release.allocation: landing the version workflow opens no bump pull request and refuses loudly when master owes one"
+                route: /plan/i4841/
+              - kind: issue
+                id: I4842
+                title: "Under release.allocation: landing release bump writes only the landing's allocation, so a combined top carries the number the executor would"
+                route: /plan/i4842/
+              - kind: issue
+                id: I4843
+                title: "Every landing path owes its allocation: a head that carries master owes its number, a record of a contained release owes no floor, and an allocation is no version bump"
+                route: /plan/i4843/
+              - kind: issue
+                id: I4839
+                title: "The release lifecycle is one typed state machine over the existing workflow, from allocation to a verified release"
+                route: /plan/i4839/
+              - kind: issue
+                id: I4840
+                title: "The version manifest is read from the policy, so an installed repository allocates and gates with the same engine"
+                route: /plan/i4840/
+          - kind: docs
+            scope: mesh
+            subject: "the release origin in the hub help is code, not a bare URL rustdoc refuses (I4816)"
+            breaking: false
+            commit: fcc7bcbab
+            url: https://github.com/korczis/prismatic-majordomus/commit/fcc7bcbab
+            references:
+              - kind: issue
+                id: I4816
+                title: "The hub's launchd agent or systemd user unit and its daily update timer are written by a capability, the hub links with the mesh by itself, and status checks that it follows the release"
+                route: /plan/i4816/
+          - kind: docs
+            scope: knowledge
+            subject: "reason six open design questions of #3210 and #3212 before asking the owner"
+            breaking: false
+            commit: 2894a260e
+            url: https://github.com/korczis/prismatic-majordomus/commit/2894a260e
+            references:
+              - kind: issue
+                id: I2795
+                title: "The trunk's recorded run reaches the tracked evidence ledger, and the baseline is tightened to it"
+                route: /plan/i2795/
+          - kind: docs
+            scope: skills
+            subject: "the integrator skill's version rises to 8 with its two new lessons"
+            breaking: false
+            commit: 2906f2425
+            url: https://github.com/korczis/prismatic-majordomus/commit/2906f2425
+          - kind: docs
+            scope: plan
+            subject: "I4705 serves the claim-evidence intent's public-text criterion"
+            breaking: false
+            commit: 50c7d3173
+            url: https://github.com/korczis/prismatic-majordomus/commit/50c7d3173
+            references:
+              - kind: issue
+                id: I4705
+                title: "Every source reference in a tracked document resolves, checked by one capability, and a document declared live refuses a commit that leaves one of its references dangling"
+                route: /plan/i4705/
+          - kind: docs
+            scope: plan
+            subject: "the --commit example is a shape, not a command nothing runs (I4410)"
+            breaking: false
+            commit: a36c8bbae
+            url: https://github.com/korczis/prismatic-majordomus/commit/a36c8bbae
+            references:
+              - kind: issue
+                id: I4410
+                title: "plan evidence records the trunk commit it is given with --commit, and refuses one the trunk does not reach"
+                route: /plan/i4410/
+          - kind: docs
+            scope: release
+            subject: an example for every public item of the follower (I2721)
+            breaking: false
+            commit: 2d3f2b57b
+            url: https://github.com/korczis/prismatic-majordomus/commit/2d3f2b57b
+            references:
+              - kind: issue
+                id: I2721
+                title: An enrolled mesh node follows the stable pointer by itself
+                route: /plan/i2721/
+          - kind: docs
+            scope: mesh
+            subject: the macOS firewall admits a server per executable; fix a private doc link
+            breaking: false
+            commit: f9464ec24
+            url: https://github.com/korczis/prismatic-majordomus/commit/f9464ec24
+          - kind: docs
+            scope: plan
+            subject: "six generic findings of an adopter's multi-session run (I4701-I4706)"
+            breaking: false
+            commit: 0c57f3d78
+            url: https://github.com/korczis/prismatic-majordomus/commit/0c57f3d78
+            references:
+              - kind: issue
+                id: I4701
+                title: "A commit that adds an issue's record is that issue's creation, never its delivery, whatever else the commit changes"
+                route: /plan/i4701/
+              - kind: issue
+                id: I4706
+                title: "A dependency the policy declares consumed from outside changes only by a pin bump to a commit its upstream holds, and every other change to it is refused at commit and at push"
+                route: /plan/i4706/
+              - kind: issue
+                id: I4702
+                title: "An issue whose work is its records declares `delivery: record`, and drift reads it as delivered by its evidence, not as done without trace"
+                route: /plan/i4702/
+              - kind: issue
+                id: I4703
+                title: A task another session opened is closed only when the liveness predicate says its worktree is reclaimable; otherwise finish refuses and names the evidence of life
+                route: /plan/i4703/
+              - kind: issue
+                id: I4704
+                title: "plan.findings derives every open finding from the layer: what is blocked, left out of scope with no follow-up, handed to another repository, not run, partial or drifting, each with its locator"
+                route: /plan/i4704/
+              - kind: issue
+                id: I4705
+                title: "Every source reference in a tracked document resolves, checked by one capability, and a document declared live refuses a commit that leaves one of its references dangling"
+                route: /plan/i4705/
+              - kind: issue
+                id: I1997
+                title: The peer board can be read from the command line
+                route: /plan/i1997/
+          - kind: docs
+            scope: adr
+            subject: "the prompt-pack ADR's heading says 124, not 121"
+            breaking: false
+            commit: f13de31e0
+            url: https://github.com/korczis/prismatic-majordomus/commit/f13de31e0
+          - kind: docs
+            scope: mesh
+            subject: a coordination claim points at the seat rule instead of copying its scopes
+            breaking: false
+            commit: b23caaccf
+            url: https://github.com/korczis/prismatic-majordomus/commit/b23caaccf
+          - kind: docs
+            scope: knowledge
+            subject: "evolve 2026-11-07, the coordinator's and seat 7b's lessons carried"
+            breaking: false
+            commit: 3054b8449
+            url: https://github.com/korczis/prismatic-majordomus/commit/3054b8449
+          - kind: docs
+            scope: claims
+            subject: "what a record's attribution guarantees, and that it is supplied, not verified (I0704)"
+            breaking: false
+            commit: de0ad0acc
+            url: https://github.com/korczis/prismatic-majordomus/commit/de0ad0acc
+            references:
+              - kind: issue
+                id: I0704
+                title: "Publish what attribution guarantees, and what it still cannot"
+                route: /plan/i0704/
+      - kind: test
+        heading: Tests
+        rank: 5
+        changes:
+          - kind: test
+            scope: mesh
+            subject: every invisible character a stranger can send is dropped (I4927)
+            breaking: false
+            commit: 2dc4c5292
+            url: https://github.com/korczis/prismatic-majordomus/commit/2dc4c5292
+            references:
+              - kind: issue
+                id: I4927
+                title: "A public hub signs nothing a stranger wrote, and holds a bounded number of strangers' sessions"
+                route: /plan/i4927/
+          - kind: test
+            scope: install
+            subject: "the interrupted-update case stops the staging unpack, not the probe (I3178, I2106)"
+            breaking: false
+            commit: 7c7ed36a1
+            url: https://github.com/korczis/prismatic-majordomus/commit/7c7ed36a1
+            references:
+              - kind: issue
+                id: I3178
+                title: A self update killed at any stage leaves a usable installation
+                route: /plan/i3178/
+              - kind: issue
+                id: I2106
+                title: "The installer installs a Linux build this machine's C library can load"
+                route: /plan/i2106/
+          - kind: test
+            scope: release
+            subject: "the follower's thread ends before its server writes its profile (I2721)"
+            breaking: false
+            commit: 9b112e3b6
+            url: https://github.com/korczis/prismatic-majordomus/commit/9b112e3b6
+            references:
+              - kind: issue
+                id: I2721
+                title: An enrolled mesh node follows the stable pointer by itself
+                route: /plan/i2721/
+          - kind: test
+            scope: release
+            subject: "run follower_view's enabled arm, a tick without an installation and the model's base"
+            breaking: false
+            commit: 9a2974d8c
+            url: https://github.com/korczis/prismatic-majordomus/commit/9a2974d8c
+          - kind: test
+            scope: mesh
+            subject: "enrolled_here has no impossible arm, and its identity refusals run (I4816)"
+            breaking: false
+            commit: 5aa5b56a3
+            url: https://github.com/korczis/prismatic-majordomus/commit/5aa5b56a3
+            references:
+              - kind: issue
+                id: I4816
+                title: "The hub's launchd agent or systemd user unit and its daily update timer are written by a capability, the hub links with the mesh by itself, and status checks that it follows the release"
+                route: /plan/i4816/
+          - kind: test
+            scope: release
+            subject: "run every daemon-side line 28c's differential left uncovered (I2720, I2721, I2723)"
+            breaking: false
+            commit: 84c957881
+            url: https://github.com/korczis/prismatic-majordomus/commit/84c957881
+            references:
+              - kind: issue
+                id: I2720
+                title: "majordomus self update re-runs the published installer, and never reimplements it"
+                route: /plan/i2720/
+              - kind: issue
+                id: I2721
+                title: An enrolled mesh node follows the stable pointer by itself
+                route: /plan/i2721/
+              - kind: issue
+                id: I2723
+                title: "The mesh shows each node's version and how far a release has rolled out"
+                route: /plan/i2723/
+          - kind: test
+            scope: mesh
+            subject: run the hub-service and mesh branches the 28c differential found uncovered (I4816)
+            breaking: false
+            commit: 179d76894
+            url: https://github.com/korczis/prismatic-majordomus/commit/179d76894
+            references:
+              - kind: issue
+                id: I4816
+                title: "The hub's launchd agent or systemd user unit and its daily update timer are written by a capability, the hub links with the mesh by itself, and status checks that it follows the release"
+                route: /plan/i4816/
+          - kind: test
+            scope: ci
+            subject: "the version workflow's allocation read fails closed and runs the real release next"
+            breaking: false
+            commit: 58263d4ca
+            url: https://github.com/korczis/prismatic-majordomus/commit/58263d4ca
+            references:
+              - kind: issue
+                id: I4841
+                title: "Under release.allocation: landing the version workflow opens no bump pull request and refuses loudly when master owes one"
+                route: /plan/i4841/
+          - kind: test
+            subject: "case 3049 names the claim it proves, record-attribution (I0704)"
+            breaking: false
+            commit: 3ef6f7397
+            url: https://github.com/korczis/prismatic-majordomus/commit/3ef6f7397
+            references:
+              - kind: issue
+                id: I0704
+                title: "Publish what attribution guarantees, and what it still cannot"
+                route: /plan/i0704/
+          - kind: test
+            scope: mesh
+            subject: every changed hub service line runs in a test; staging updates ask nothing (I4816)
+            breaking: false
+            commit: 866acdfd4
+            url: https://github.com/korczis/prismatic-majordomus/commit/866acdfd4
+            references:
+              - kind: issue
+                id: I4816
+                title: "The hub's launchd agent or systemd user unit and its daily update timer are written by a capability, the hub links with the mesh by itself, and status checks that it follows the release"
+                route: /plan/i4816/
+          - kind: test
+            scope: mesh
+            subject: case 4654 declares its tailnet off beside its multicast (case 3847)
+            breaking: false
+            commit: 45c238f43
+            url: https://github.com/korczis/prismatic-majordomus/commit/45c238f43
+          - kind: test
+            scope: install
+            subject: "the libc case is 1017, not 1010"
+            breaking: false
+            commit: 116a38b64
+            url: https://github.com/korczis/prismatic-majordomus/commit/116a38b64
+            references:
+              - kind: issue
+                id: I2106
+                title: "The installer installs a Linux build this machine's C library can load"
+                route: /plan/i2106/
+      - kind: chore
+        heading: Housekeeping
+        rank: 7
+        changes:
+          - kind: chore
+            scope: site
+            subject: derive top 20261128c observed at its last commit
+            breaking: false
+            commit: 1a8a5e16e
+            url: https://github.com/korczis/prismatic-majordomus/commit/1a8a5e16e
+          - kind: chore
+            scope: site
+            subject: derive top 20261128c observed at its last commit
+            breaking: false
+            commit: 1954c7108
+            url: https://github.com/korczis/prismatic-majordomus/commit/1954c7108
+          - kind: chore
+            scope: site
+            subject: derive the delivery projection at the branch head
+            breaking: false
+            commit: 069744f78
+            url: https://github.com/korczis/prismatic-majordomus/commit/069744f78
+          - kind: chore
+            scope: site
+            subject: derive the delivery projection at the branch head
+            breaking: false
+            commit: "2797e2870"
+            url: https://github.com/korczis/prismatic-majordomus/commit/2797e2870
+          - kind: chore
+            scope: site
+            subject: derive the delivery projection at the branch head
+            breaking: false
+            commit: 1e73df37c
+            url: https://github.com/korczis/prismatic-majordomus/commit/1e73df37c
+          - kind: chore
+            scope: site
+            subject: derive the delivery projection at the branch head
+            breaking: false
+            commit: f77574c9d
+            url: https://github.com/korczis/prismatic-majordomus/commit/f77574c9d
+          - kind: chore
+            scope: site
+            subject: derive the delivery projection at the branch head
+            breaking: false
+            commit: 557d1ba44
+            url: https://github.com/korczis/prismatic-majordomus/commit/557d1ba44
+          - kind: chore
+            scope: site
+            subject: derive top 20261128c observed at its last commit
+            breaking: false
+            commit: 4ef636adc
+            url: https://github.com/korczis/prismatic-majordomus/commit/4ef636adc
+          - kind: chore
+            scope: site
+            subject: derive the delivery projection at the branch head
+            breaking: false
+            commit: ac60b1ee4
+            url: https://github.com/korczis/prismatic-majordomus/commit/ac60b1ee4
+          - kind: chore
+            scope: plan
+            subject: "track the hosted hub's remaining limits (I4929 I4931 I4933 I4934 I4935 I4936)"
+            breaking: false
+            commit: 3801e6c0c
+            url: https://github.com/korczis/prismatic-majordomus/commit/3801e6c0c
+            references:
+              - kind: issue
+                id: I4929
+                title: "A public hub keeps a handler for the mesh: connections are bounded and the signed routes have slots of their own"
+                route: /plan/i4929/
+              - kind: issue
+                id: I4931
+                title: "A hosted hub runs the hub's work only: no multicast, broadcast, tailnet probe, private rendezvous or board projection"
+                route: /plan/i4931/
+              - kind: issue
+                id: I4933
+                title: "A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises"
+                route: /plan/i4933/
+              - kind: issue
+                id: I4934
+                title: "The journal a hub holds in memory has a byte budget below its instance's memory"
+                route: /plan/i4934/
+              - kind: issue
+                id: I4935
+                title: "A hub's seed leaves its process environment once read, and no child process inherits it"
+                route: /plan/i4935/
+              - kind: issue
+                id: I4936
+                title: "The deployment object says where and how large the hub really is, and the free tier's no-deploy scale-down is watched"
+                route: /plan/i4936/
+          - kind: chore
+            scope: site
+            subject: derive top 20261130h observed at its master merge 7a3a8a635f3
+            breaking: false
+            commit: 85ba75350
+            url: https://github.com/korczis/prismatic-majordomus/commit/85ba75350
+          - kind: chore
+            scope: site
+            subject: derive top 20261129f2 observed at its last commit
+            breaking: false
+            commit: a8b4fb666
+            url: https://github.com/korczis/prismatic-majordomus/commit/a8b4fb666
+            references:
+              - kind: issue
+                id: I3836
+                title: "An offload derive observes the bundle's base commit, not its throwaway snapshot, so what it derives passes CI's check"
+                route: /plan/i3836/
+          - kind: chore
+            scope: derive
+            subject: "top 20261128c's delivery data observes its coverage commits"
+            breaking: false
+            commit: 10c124180
+            url: https://github.com/korczis/prismatic-majordomus/commit/10c124180
+          - kind: chore
+            scope: plan
+            subject: "file I4914 and give I4893, I4896 a criterion to serve"
+            breaking: false
+            commit: f78d02aae
+            url: https://github.com/korczis/prismatic-majordomus/commit/f78d02aae
+            references:
+              - kind: issue
+                id: I4914
+                title: "A MAJORDOMUS_BIN that reaches a launcher is refused at once, on every path that runs it"
+                route: /plan/i4914/
+              - kind: issue
+                id: I4893
+                title: A mesh page refused to a LAN-address caller names the loopback URL that shows it
+                route: /plan/i4893/
+              - kind: issue
+                id: I4896
+                title: The published mesh snapshot leads to the live view
+                route: /plan/i4896/
+          - kind: chore
+            scope: plan
+            subject: "record I4260 done, delivered by scope widen and case 2114"
+            breaking: false
+            commit: ba6e1e407
+            url: https://github.com/korczis/prismatic-majordomus/commit/ba6e1e407
+            references:
+              - kind: issue
+                id: I4260
+                title: "A task's scope can be widened, with the widening recorded"
+                route: /plan/i4260/
+              - kind: issue
+                id: I2114
+                title: "A task's scope admits what its derive writes"
+                route: /plan/i2114/
+          - kind: chore
+            scope: plan
+            subject: "record I3090, I3184, I4530, I4572 done and file I4892-I4896"
+            breaking: false
+            commit: 1e7138af8
+            url: https://github.com/korczis/prismatic-majordomus/commit/1e7138af8
+            references:
+              - kind: issue
+                id: I3090
+                title: The UI audit warms every surface and gives an unreachable page a second load
+                route: /plan/i3090/
+              - kind: issue
+                id: I3184
+                title: "One command lists every Majordomus runtime of this user on this host, with no checkout open"
+                route: /plan/i3184/
+              - kind: issue
+                id: I4530
+                title: "The live site is probed in a real browser after every deploy and release, and the deploy is held to what it shows"
+                route: /plan/i4530/
+              - kind: issue
+                id: I4572
+                title: "mesh doctor fails a runtime that is closed while the declaration trusts this machine's key, and names the stale server as the cause"
+                route: /plan/i4572/
+              - kind: issue
+                id: I4892
+                title: An outdated runtime or a lagging checkout is told to every session and to the monitor
+                route: /plan/i4892/
+              - kind: issue
+                id: I4896
+                title: The published mesh snapshot leads to the live view
+                route: /plan/i4896/
+              - kind: issue
+                id: I4366
+                title: "A merge whose subject is its pull request's title is read as that pull request, and an adopter's lower-case branch names its upper-case record"
+                route: /plan/i4366/
+              - kind: issue
+                id: I4005
+                title: Proceed.step answers one idempotent work order
+                route: /plan/i4005/
+              - kind: issue
+                id: I4003
+                title: "Devtask.implement runs readiness, preflight, claim, worktree and one execution"
+                route: /plan/i4003/
+              - kind: issue
+                id: I4577
+                title: "`offload probe` says, per build host, which toolchains it has and whether it can judge a train top"
+                route: /plan/i4577/
+              - kind: issue
+                id: I4668
+                title: "doctor names every heavy process group that no session, claim, run record or declared service accounts for, with the inbound SSH peer that started it, and the owner pauses one through a governed command"
+                route: /plan/i4668/
+              - kind: issue
+                id: I4893
+                title: A mesh page refused to a LAN-address caller names the loopback URL that shows it
+                route: /plan/i4893/
+              - kind: issue
+                id: I4894
+                title: "plan drift reads what is published, not a stale local observation"
+                route: /plan/i4894/
+              - kind: issue
+                id: I4895
+                title: Intent criteria name the command or test that judges them
+                route: /plan/i4895/
+          - kind: chore
+            scope: derive
+            subject: "top 20261128c's delivery data observes its final commit"
+            breaking: false
+            commit: 845ff1ac1
+            url: https://github.com/korczis/prismatic-majordomus/commit/845ff1ac1
+          - kind: chore
+            scope: derive
+            subject: "the merged tree's derived data follows its merge commit (I4869)"
+            breaking: false
+            commit: cd8f53247
+            url: https://github.com/korczis/prismatic-majordomus/commit/cd8f53247
+            references:
+              - kind: issue
+                id: I4869
+                title: "Every published page carries a complete share contract in its head, and site-check refuses a page that does not"
+                route: /plan/i4869/
+          - kind: chore
+            scope: derive
+            subject: "top 20261128c's delivery data observes its last commit again"
+            breaking: false
+            commit: 3fe37fe1c
+            url: https://github.com/korczis/prismatic-majordomus/commit/3fe37fe1c
+          - kind: chore
+            scope: plan
+            subject: "a repeated devtask.implement request never starts a second run, also concurrently"
+            breaking: false
+            commit: 1e6e627d5
+            url: https://github.com/korczis/prismatic-majordomus/commit/1e6e627d5
+            references:
+              - kind: issue
+                id: I4878
+                title: "A repeated devtask.implement request never starts a second run, also concurrently and under load, and case 4003 reports the count it read"
+                route: /plan/i4878/
+          - kind: chore
+            scope: derive
+            subject: "top 20261128c's delivery data observes its last commit"
+            breaking: false
+            commit: 30ffc4ded
+            url: https://github.com/korczis/prismatic-majordomus/commit/30ffc4ded
+          - kind: chore
+            scope: knowledge
+            subject: leave two candidates to the train that already decides them
+            breaking: false
+            commit: 6c861523b
+            url: https://github.com/korczis/prismatic-majordomus/commit/6c861523b
+            references:
+              - kind: issue
+                id: I4847
+                title: "ADR 0212 is superseded by a decision that ChatGPT reaches Majordomus only through supported mechanisms, and remote writes get an intent of their own"
+                route: /plan/i4847/
+          - kind: chore
+            scope: plan
+            subject: "record four adopter findings (I4684, I3770, I2127, I4416, I1995, I4863)"
+            breaking: false
+            commit: b46eaa801
+            url: https://github.com/korczis/prismatic-majordomus/commit/b46eaa801
+            references:
+              - kind: issue
+                id: I4684
+                title: "worktree create bases a new branch on the trunk of the remote the trunk branch tracks, not on the first remote in alphabetical order"
+                route: /plan/i4684/
+              - kind: issue
+                id: I3770
+                title: "A server that lost its checkout lease answers every mesh read by naming the server that holds it, never with an empty mesh"
+                route: /plan/i3770/
+              - kind: issue
+                id: I2127
+                title: A server that lost its lease hands its sessions on and ends
+                route: /plan/i2127/
+              - kind: issue
+                id: I4416
+                title: "The session briefing says how old the task is and never calls a finished one active, an abandoned task is closed as interrupted only by `recover tasks`, and doctor's stranded-episode FAIL names `recover episodes --check`"
+                route: /plan/i4416/
+              - kind: issue
+                id: I1995
+                title: "Work a session left uncommitted in a worktree is named, not found by luck"
+                route: /plan/i1995/
+              - kind: issue
+                id: I4863
+                title: "An unevidenced skill's hint gives the whole recording recipe, with its case filled in"
+                route: /plan/i4863/
+              - kind: issue
+                id: I4600
+                title: evidence record says how much of the suite its report covers
+                route: /plan/i4600/
+              - kind: issue
+                id: I1951
+                title: "Evidence runs are typed, and a recording carries what its run measured"
+                route: /plan/i1951/
+              - kind: issue
+                id: I4612
+                title: "The skills-unenforced remedy an adopter can follow: declare the CI model's gate that runs `skills verify`, not this tree's `scripts/ci-plan`"
+                route: /plan/i4612/
+              - kind: issue
+                id: I4253
+                title: The remedy doctor names for an orphan skill is a command the shell runs
+                route: /plan/i4253/
+              - kind: issue
+                id: I4864
+                title: "A build host's Rust slots have one owner: every cargo job on a declared offload host holds an exclusive mesh claim on one of the host's slots, a waiter is queued, and offload probe shows the holders"
+                route: /plan/i4864/
+              - kind: issue
+                id: I4006
+                title: Machine.slot is a counting machine-wide slot for heavy work
+                route: /plan/i4006/
+              - kind: issue
+                id: I4670
+                title: "A machine slot's holder is a typed record: one command hands it to another session, it is given back when no build of its holder is alive, and doctor names a slot held idle"
+                route: /plan/i4670/
+              - kind: issue
+                id: I4865
+                title: "A handover can be closed or superseded: `handover close <record> --because <commit|pr|issue>` marks it superseded without deleting it, and context, the brief and `handover --resolve` stop surfacing it"
+                route: /plan/i4865/
+          - kind: chore
+            scope: knowledge
+            subject: "evolve 2026-11-29, four candidates decided"
+            breaking: false
+            commit: fe7c91d9e
+            url: https://github.com/korczis/prismatic-majordomus/commit/fe7c91d9e
+            references:
+              - kind: issue
+                id: I2858
+                title: "a briefing resolves one handover and one checkpoint with one git call each, not one per record"
+                route: /plan/i2858/
+              - kind: issue
+                id: I4847
+                title: "ADR 0212 is superseded by a decision that ChatGPT reaches Majordomus only through supported mechanisms, and remote writes get an intent of their own"
+                route: /plan/i4847/
+          - kind: chore
+            scope: plan
+            subject: record 2 issues delivered on master
+            breaking: false
+            commit: 46aa1945a
+            url: https://github.com/korczis/prismatic-majordomus/commit/46aa1945a
+            references:
+              - kind: issue
+                id: I4221
+                title: "CI's Rust cache carries the shared build directory, where cargo actually compiles"
+                route: /plan/i4221/
+              - kind: issue
+                id: I4266
+                title: plan says why an issue with no dependency is BLOCKED by its milestone
+                route: /plan/i4266/
+              - kind: issue
+                id: I3956
+                title: "Every worker, and every process it starts on any machine, is traced to its session, and the board names the address that reaches it"
+                route: /plan/i3956/
+              - kind: issue
+                id: I4712
+                title: "A bounded subprocess ends with everything it started, and the worktree lock is taken at once from an owner that is gone"
+                route: /plan/i4712/
+          - kind: chore
+            scope: release
+            subject: top 20261128c declares 1.5.0
+            breaking: false
+            commit: c8d4a6e8e
+            url: https://github.com/korczis/prismatic-majordomus/commit/c8d4a6e8e
+            references:
+              - kind: issue
+                id: I4816
+                title: "The hub's launchd agent or systemd user unit and its daily update timer are written by a capability, the hub links with the mesh by itself, and status checks that it follows the release"
+                route: /plan/i4816/
+              - kind: issue
+                id: I2723
+                title: "The mesh shows each node's version and how far a release has rolled out"
+                route: /plan/i2723/
+          - kind: chore
+            scope: plan
+            subject: "I0925, I0926 and I0932 drop their dependencies on cancelled issues"
+            breaking: false
+            commit: 7fa31e0fc
+            url: https://github.com/korczis/prismatic-majordomus/commit/7fa31e0fc
+            references:
+              - kind: issue
+                id: I0925
+                title: Every deployment rule is a check that runs
+                route: /plan/i0925/
+              - kind: issue
+                id: I0926
+                title: The deployment documentation is generated and reachable
+                route: /plan/i0926/
+              - kind: issue
+                id: I0932
+                title: The milestone is accepted on its evidence
+                route: /plan/i0932/
+              - kind: issue
+                id: I4596
+                title: "A dependency on a cancelled issue stays unsatisfied, and plan validate names each dependent and suggests dropping it"
+                route: /plan/i4596/
+              - kind: issue
+                id: I0915
+                title: Deployment joins the diagnostics that already exist
+                route: /plan/i0915/
+              - kind: issue
+                id: I0913
+                title: "The provider configuration is generated, and the cheap profile is declared"
+                route: /plan/i0913/
+              - kind: issue
+                id: I0924
+                title: The decision is recorded where architecture decisions are recorded
+                route: /plan/i0924/
+              - kind: issue
+                id: I0903
+                title: Deployment reads are declared once and projected everywhere
+                route: /plan/i0903/
+              - kind: issue
+                id: I0929
+                title: Production deploys from CI with a token scoped to one application
+                route: /plan/i0929/
+              - kind: issue
+                id: I0931
+                title: "The application exists, one machine runs it, and the URL answers"
+                route: /plan/i0931/
+          - kind: chore
+            scope: release
+            subject: record v1.4.0 and the metadata it publishes
+            breaking: false
+            commit: 0a6e470d5
+            url: https://github.com/korczis/prismatic-majordomus/commit/0a6e470d5
+          - kind: chore
+            scope: plan
+            subject: "record ten issues delivered by unnamed merges, batch 2"
+            breaking: false
+            commit: 0f1e346bd
+            url: https://github.com/korczis/prismatic-majordomus/commit/0f1e346bd
+            references:
+              - kind: issue
+                id: I4008
+                title: A push that only deletes refs runs no plan in the pre-push hook
+                route: /plan/i4008/
+              - kind: issue
+                id: I4375
+                title: "An offload's fetch into the host's checkout waits its turn instead of failing the derive"
+                route: /plan/i4375/
+              - kind: issue
+                id: I4531
+                title: "The pages name the pre-release that was published, not only the one recorded"
+                route: /plan/i4531/
+              - kind: issue
+                id: I2402
+                title: majordomus monitor follows the stream from a terminal and a script
+                route: /plan/i2402/
+              - kind: issue
+                id: I2404
+                title: The Cockpit shows the stream live
+                route: /plan/i2404/
+              - kind: issue
+                id: I2406
+                title: The stream is documented where a reader looks
+                route: /plan/i2406/
+              - kind: issue
+                id: I2717
+                title: A release record pull request gets a verdict that can pass
+                route: /plan/i2717/
+              - kind: issue
+                id: I3395
+                title: "An intent criterion can cite a verification the repository's profile declares, and a recorded passing run of it at the current tree makes the criterion current"
+                route: /plan/i3395/
+              - kind: issue
+                id: I4346
+                title: "Every sweep that deletes asks one liveness predicate, and it fails closed"
+                route: /plan/i4346/
+              - kind: issue
+                id: I4377
+                title: "Every graph and chart reads at a glance and answers the hand, in one visual and interaction language"
+                route: /plan/i4377/
+              - kind: issue
+                id: I3955
+                title: Whether an archived cargo build directory is reused on a second node is measured before anything restores one
+                route: /plan/i3955/
+              - kind: issue
+                id: I4572
+                title: "mesh doctor fails a runtime that is closed while the declaration trusts this machine's key, and names the stale server as the cause"
+                route: /plan/i4572/
+              - kind: issue
+                id: I4530
+                title: "The live site is probed in a real browser after every deploy and release, and the deploy is held to what it shows"
+                route: /plan/i4530/
+              - kind: issue
+                id: I4266
+                title: plan says why an issue with no dependency is BLOCKED by its milestone
+                route: /plan/i4266/
+              - kind: issue
+                id: I4336
+                title: "Every adopter the owner's fleet pack applies to receives its kit, rules and skills, and no licensed source reaches a public tree"
+                route: /plan/i4336/
+              - kind: issue
+                id: I4225
+                title: A withdrawal whose probe could not say is refined to the verdict that follows it
+                route: /plan/i4225/
+              - kind: issue
+                id: I4712
+                title: "A bounded subprocess ends with everything it started, and the worktree lock is taken at once from an owner that is gone"
+                route: /plan/i4712/
+              - kind: issue
+                id: I4713
+                title: "A bounded subprocess's output is read while it runs, so a long answer is answered and not timed out"
+                route: /plan/i4713/
+              - kind: issue
+                id: I2407
+                title: The monitor is released and deployed
+                route: /plan/i2407/
+              - kind: issue
+                id: I2115
+                title: "The slowest case costs a fraction of its budget, and its budget is never raised to follow runner load again"
+                route: /plan/i2115/
+          - kind: chore
+            scope: plan
+            subject: intent-lifecycle is critiqued and nine delivered intent issues are recorded done
+            breaking: false
+            commit: 111e85c65
+            url: https://github.com/korczis/prismatic-majordomus/commit/111e85c65
+            references:
+              - kind: issue
+                id: I1900
+                title: An intent is a typed record whose stage and satisfaction are derived
+                route: /plan/i1900/
+              - kind: issue
+                id: I4812
+                title: "The Cockpit's JavaScript is measured by a coverage run, and a gate refuses a changed line no test ran"
+                route: /plan/i4812/
+              - kind: issue
+                id: I4813
+                title: "A GitHub milestone is closed only when the intents it serves are satisfied, and the drift check agrees"
+                route: /plan/i4813/
+              - kind: issue
+                id: I3258
+                title: "Evidence for and against one criterion is kept and named, and the criterion reads unknown until it is settled"
+                route: /plan/i3258/
+              - kind: issue
+                id: I1901
+                title: "An issue names the intent criterion it serves, and coverage is derived"
+                route: /plan/i1901/
+              - kind: issue
+                id: I2000
+                title: "What a piece of work serves is one derivation, with a revision"
+                route: /plan/i2000/
+              - kind: issue
+                id: I1902
+                title: The gap and the critique of an intent are typed records the plan is held to
+                route: /plan/i1902/
+              - kind: issue
+                id: I2001
+                title: start asks what the task serves and refuses a refused binding where the policy requires it
+                route: /plan/i2001/
+              - kind: issue
+                id: I4814
+                title: "start --issue carries the issue's evidence_required and the obligations its paths imply into the task's requires"
+                route: /plan/i4814/
+              - kind: issue
+                id: I1903
+                title: "The work realising an intent is joined across episodes, providers and handovers"
+                route: /plan/i1903/
+              - kind: issue
+                id: I4321
+                title: "A critique or gap file that fails its schema is named by intent validate, and never reads as no critique"
+                route: /plan/i4321/
+              - kind: issue
+                id: I2002
+                title: The context of a bound task says what the intent asks of this work
+                route: /plan/i2002/
+              - kind: issue
+                id: I2003
+                title: "A handover pins the binding it was written under, and resolving it reports drift"
+                route: /plan/i2003/
+              - kind: issue
+                id: I2004
+                title: "plan start refuses an issue whose binding is refused, in both engines"
+                route: /plan/i2004/
+          - kind: chore
+            scope: derive
+            subject: regenerate the derived data after the master merge
+            breaking: false
+            commit: acbf1342e
+            url: https://github.com/korczis/prismatic-majordomus/commit/acbf1342e
+          - kind: chore
+            scope: derive
+            subject: regenerate the derived data after the master merge
+            breaking: false
+            commit: dd876d54c
+            url: https://github.com/korczis/prismatic-majordomus/commit/dd876d54c
+          - kind: chore
+            scope: derive
+            subject: re-derive after merging master into I4524
+            breaking: false
+            commit: 0b013e59b
+            url: https://github.com/korczis/prismatic-majordomus/commit/0b013e59b
+            references:
+              - kind: issue
+                id: I4524
+                title: Telemetry does not run for a validate run that was cancelled
+                route: /plan/i4524/
+          - kind: chore
+            scope: derive
+            subject: regenerate the derived data after the master merge
+            breaking: false
+            commit: c395fd787
+            url: https://github.com/korczis/prismatic-majordomus/commit/c395fd787
+          - kind: chore
+            scope: derive
+            subject: regenerate the derived artifacts after merging master
+            breaking: false
+            commit: f436daf40
+            url: https://github.com/korczis/prismatic-majordomus/commit/f436daf40
+          - kind: chore
+            scope: derive
+            subject: "the merge's history-derived projections, as scripts/derive wrote them (I4513)"
+            breaking: false
+            commit: 290039dbd
+            url: https://github.com/korczis/prismatic-majordomus/commit/290039dbd
+            references:
+              - kind: issue
+                id: I4513
+                title: "The pre-commit pages gate judges a staged merge as scripts/derive writes it, with both parents"
+                route: /plan/i4513/
+          - kind: chore
+            scope: derive
+            subject: the generated surfaces read the committed merge of master
+            breaking: false
+            commit: 2e6cd49df
+            url: https://github.com/korczis/prismatic-majordomus/commit/2e6cd49df
+          - kind: chore
+            scope: derive
+            subject: the generated surfaces read the committed merge of master
+            breaking: false
+            commit: 33899e1fe
+            url: https://github.com/korczis/prismatic-majordomus/commit/33899e1fe
+          - kind: chore
+            scope: derive
+            subject: refresh the derived data after the master merge
+            breaking: false
+            commit: 2a6ff94eb
+            url: https://github.com/korczis/prismatic-majordomus/commit/2a6ff94eb
+          - kind: chore
+            scope: plan
+            subject: "I4000 is recorded done, case 4000 and the store's key tests run at master"
+            breaking: false
+            commit: 26baaebe5
+            url: https://github.com/korczis/prismatic-majordomus/commit/26baaebe5
+            references:
+              - kind: issue
+                id: I4000
+                title: A repeated executions.start with the same key answers one execution
+                route: /plan/i4000/
+              - kind: issue
+                id: I4004
+                title: "The executor takes the issue's mesh claim in the handler and releases it when the run ends"
+                route: /plan/i4004/
+          - kind: chore
+            scope: derive
+            subject: regenerate derived artifacts after merging master
+            breaking: false
+            commit: 72dcfbb3e
+            url: https://github.com/korczis/prismatic-majordomus/commit/72dcfbb3e
+            references:
+              - kind: issue
+                id: I4244
+                title: "Case 3383 holds the peers screen to its contract: the change, or the reading before it marked as catching up"
+                route: /plan/i4244/
+              - kind: issue
+                id: I2114
+                title: "A task's scope admits what its derive writes"
+                route: /plan/i2114/
+          - kind: chore
+            scope: derive
+            subject: regenerate after merging master
+            breaking: false
+            commit: baa40374d
+            url: https://github.com/korczis/prismatic-majordomus/commit/baa40374d
+          - kind: chore
+            scope: governance
+            subject: accept scope widen as shell debt beside start
+            breaking: false
+            commit: fe12f9132
+            url: https://github.com/korczis/prismatic-majordomus/commit/fe12f9132
+      - kind: style
+        heading: Formatting
+        rank: 7
+        changes:
+          - kind: style
+            scope: mesh
+            subject: the hub help line fits the width and the code is rustfmt-stable (I4816)
+            breaking: false
+            commit: 046f347fc
+            url: https://github.com/korczis/prismatic-majordomus/commit/046f347fc
+            references:
+              - kind: issue
+                id: I4816
+                title: "The hub's launchd agent or systemd user unit and its daily update timer are written by a capability, the hub links with the mesh by itself, and status checks that it follows the release"
+                route: /plan/i4816/
+    artifacts:
+      - target: macos-aarch64
+        name: majordomus-v1.5.0-aarch64-apple-darwin.tar.gz
+        sha256: 30ab123d6cf5c3b4c8df6d98075d3c54145e56d7d008a29522db01455990bfb1
+      - target: macos-x86_64
+        name: majordomus-v1.5.0-x86_64-apple-darwin.tar.gz
+        sha256: c2f81a99f64612fee067087434939eb5f2372103ebf701015fd9115795edae9d
+      - target: linux-x86_64-gnu
+        name: majordomus-v1.5.0-x86_64-unknown-linux-gnu.tar.gz
+        sha256: dba1dda985bc71b075a7835b34ca8852a6919d778a8f6baa8389f91d7ac4ec1a
+      - target: linux-x86_64-musl
+        name: majordomus-v1.5.0-x86_64-unknown-linux-musl.tar.gz
+        sha256: edd091d6b8a1c7abe715e292face9c1fed639d2473ecfec49a6a2f7ba224b51e
+      - target: linux-aarch64-gnu
+        name: majordomus-v1.5.0-aarch64-unknown-linux-gnu.tar.gz
+        sha256: 18af88a23296ee1f6e032e8ef6ef8af9415abe0b932ddf03c6150806cde0bbad
+      - target: linux-aarch64-musl
+        name: majordomus-v1.5.0-aarch64-unknown-linux-musl.tar.gz
+        sha256: 40506b76d7f4219498b77083b107d6b9e539eaafe5139a692e0b083601631fd5
   - version: "1.4.0"
     tag: v1.4.0
     date: "2026-11-28T19:32:29Z"
@@ -12099,19 +14067,19 @@ sections:
         added: 5ef3c3251a8eeb0f5cfa9c8f9de80f620de967ba
       - id: adr-0204
         title: "The hub is reached privately over the tailnet first; a public ingress is a deployment target, never an application change"
-        status: proposed
+        status: accepted
         date: "2026-10-18"
         url: https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0204-the-hub-is-reached-privately-over-the-tailnet-first-a-public-ing.md
         added: 5ef3c3251a8eeb0f5cfa9c8f9de80f620de967ba
       - id: adr-0203
         title: "GitHub Pages is a signed bootstrap anchor for the mesh, never its signalling channel"
-        status: proposed
+        status: accepted
         date: "2026-10-18"
         url: https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0203-github-pages-is-a-signed-bootstrap-anchor-for-the-mesh-never-its.md
         added: 5ef3c3251a8eeb0f5cfa9c8f9de80f620de967ba
       - id: adr-0202
         title: "The mesh routes work to an identity, never an address, and selects among proven transports instead of implementing NAT traversal"
-        status: proposed
+        status: accepted
         date: "2026-10-18"
         url: https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0202-the-mesh-routes-work-to-an-identity-never-an-address-and-selects.md
         added: 5ef3c3251a8eeb0f5cfa9c8f9de80f620de967ba
