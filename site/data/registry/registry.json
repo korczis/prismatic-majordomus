@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "3a04789732bfcdc5978c6fc74916da0610412dd8c760bb1fdbcec4004ad9c34e",
+    "fingerprint": "fe27b6839c47565e5398f66d2fc87e1d2a7a10fb8b5caf5fb3d5fe97dbc8301a",
     "summary": {
-      "total": 4402,
+      "total": 4404,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4163,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4163
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4173
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4221,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 739,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "29d4fdabaca240b3588d9a4014ade1325c70f213f12d15261e2d540812491d82",
+    "fingerprint": "f7bd76fc40bb5029c8bfa252e7807eb92e597e63a6206014b754d6133c11271c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 739,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162264
+        "bytes": 162379
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131300,6 +131300,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5257",
+        "kind": "issue",
+        "identity": "I5257",
+        "title": "A job on a self-hosted runner is bounded for the runner it runs on",
+        "description": "A validate shard that runs on the self-hosted label is not stopped by bounds measured on a hosted runner: scripts/ci/timed multiplies its bound by MJ_CI_BOUND_SCALE, ui-shard sets it to 2 on a self-hosted label, and the rust and ui-shard jobs' timeout-minutes hold the slower runs.",
+        "path": ".ai/repo/project/issues/I5257.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2792
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146793,6 +146804,14 @@
         "bytes": 6860
       },
       {
+        "uri": "majordomus://test/test/cases/5356_a_timed_bound_scales_with_its_runner.sh",
+        "kind": "test",
+        "identity": "test/cases/5356_a_timed_bound_scales_with_its_runner.sh",
+        "path": "test/cases/5356_a_timed_bound_scales_with_its_runner.sh",
+        "source_class": "case",
+        "bytes": 2460
+      },
+      {
         "uri": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/535_content_links_name_the_built_commit.sh",
@@ -149070,7 +149089,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",
@@ -149232,7 +149251,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 739
     },
     {
       "name": "use-case",

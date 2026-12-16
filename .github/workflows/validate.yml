@@ -832,7 +832,10 @@ jobs:
     # plan-record-cases gate (#1185, ~50 cases at MJ_TEST_JOBS=4) was killed by the old bound
     # at 21:28 after 10 of its minutes. 90 leaves that gate about 25 minutes and a slow runner
     # its margin; lanes 1 and 2 finish far inside it.
-    timeout-minutes: 90
+    # 180 since I5257: on the self-hosted label (vars.MJ_SHARD_RUNNER=lundra, 2026-12-15) lanes
+    # 1 and 3 ran 90-94 min and were cancelled at 90 (runs 49553197892, 49559919377), against
+    # 51-59 min hosted; a hosted lane still finishes far inside it.
+    timeout-minutes: 180
     # where the lanes run: vars.MJ_SHARD_RUNNER, hosted when unset or a fork's (suite-shard, I5074)
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     env:
@@ -1715,10 +1718,16 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     # about 13 minutes of setup and a build of the site that is bounded at 40, then the audit step's
-    # 35 minutes: the step is the one that runs out of time, never the job
-    timeout-minutes: 70
+    # 35 minutes: the step is the one that runs out of time, never the job. On a self-hosted
+    # label those two bounds are doubled (MJ_CI_BOUND_SCALE below, I5257), and 160 holds both.
+    timeout-minutes: 160
     # where the shards run: vars.MJ_SHARD_RUNNER, hosted when unset or a fork's (suite-shard, I5074)
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
+    env:
+      # the factor each timed step's bound is multiplied by: 2 where runs-on above resolves to a
+      # self-hosted label, which ran these steps at 1.6-2x hosted time (ui-shard (1)-(3) of run
+      # 49553197892 stopped at exit 124), and 1 on a hosted runner, whose bounds stay as written
+      MJ_CI_BOUND_SCALE: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '1' || ((vars.MJ_SHARD_RUNNER || 'ubuntu-latest') == 'ubuntu-latest' && '1' || '2') }}
     steps:
       - uses: actions/checkout@v4
       - id: site
