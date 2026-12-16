@@ -3,7 +3,7 @@ schema: knowledge/v1
 id: owner-moves-the-shards-back-to-hosted-2026-12-16
 kind: knowledge
 class: fact
-title: "Owner answer 2026-12-16: the shard, pages and plan jobs go back to hosted runners; the verdict stays on proton"
+title: "Owner answers 2026-12-16: the shards went to hosted runners at 12:11Z and back to lundra at 16:39Z; the verdict stays on proton"
 description: "When a session asks where validate's shard matrices run, or finds master's validate starved on a self-hosted runner"
 status: verified
 epistemics: decided
@@ -65,3 +65,23 @@ so a job that is already queued keeps its old label.
   hours. Before routing a matrix to such a label, count its runners and read the host's load.
 - A cancelled job on a self-hosted runner can leave its cargo tree behind, reparented to
   init. Look for processes of the runner user that are older than every live Runner.Worker.
+
+## Superseded the same day, 16:39Z: the shards go back to lundra
+
+A second question went to the same session through AskUserQuestion. The answer arrived at
+17:39 local time (16:39Z).
+
+- **Question, verbatim:** "Since 14:30, GitHub's hosted runners have started only 2 jobs of
+  prismatic-majordomus. Every other repo of the account is queued too: 37 runs here, about
+  25 elsewhere, almost nothing running. githubstatus says Actions is operational, so it
+  looks like an account-level throttle. Master's validate has been waiting 3 h for 3 fan-in
+  jobs that are hard-coded to ubuntu-latest. lundra-1 and lundra-3 are busy, while
+  proton-ci and imac-1 are idle. What now?"
+- **Answer, verbatim:** "Shards back to lundra". The option read: "Set MJ_SHARD_RUNNER,
+  MJ_PAGES_RUNNER and MJ_PLAN_RUNNER back to lundra. The 3 queued fan-ins still need hosted,
+  because their label is hard-coded."
+
+The three variables were set to `lundra` again at 16:39Z. What the day shows is that neither
+pool is enough on its own. Two lundra runners starve a matrix. The hosted pool can hand this
+account almost nothing for hours, with no incident posted. And a job whose label is
+hard-coded to `ubuntu-latest` waits for the hosted pool whatever the variables say.
