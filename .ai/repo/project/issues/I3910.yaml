@@ -34,4 +34,17 @@ depends_on: []
 serves:
   - "landing-survives-any-session#one-executor"
 created_at: 2026-10-22
-updated_at: 2026-12-05
+updated_at: 2026-12-15T12:19:29Z
+started_at: 2026-12-15T12:18:25Z
+started_event: sha256:b4e5d74fa2a5d10313e4a239d250665d299d0d93c0f6090653b1b7c560bc5fee
+verified_at: 2026-12-15T12:18:57Z
+verified_event: sha256:d6d6e24d287ae7f577c40b104ed6345e191cec3fd574d85aa962411453960acb
+completed_at: 2026-12-15T12:19:29Z
+completed_event: sha256:a12fcf22fc9b82ca12b7716a76889f4b25a2c74135b5ad71e733343553b736d6
+evidence:
+  - covers: "one_executor"
+    type: test
+    command: "bin/majordomus plan validate && env -u MAJORDOMUS_SHARE cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- integration:: && env -u MAJORDOMUS_SHARE cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test integration_executor"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3620 (merged)"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-15T12:18:11Z
