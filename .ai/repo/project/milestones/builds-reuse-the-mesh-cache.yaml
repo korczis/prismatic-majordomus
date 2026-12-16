@@ -5,7 +5,7 @@ order: 181
 priority: p0
 problem: "On 2026-10-22 lundra, the build and deploy host, reached zero free bytes: 185 GB of GitLab runner volumes duplicated a cache MinIO already held, and every machine compiled, fetched and installed the same dependencies from a cold cache of its own. ADR 0157 (proposed 2026-10-13) designed a shared compiler cache; only its model (I2670, #1118) was ever written, and dependency installs (mix deps.get, npm install, the shared cargo build directory) were never in it. Lundra's own disk is held by its host layer (a systemd disk guard, bounded runner volumes, MinIO bucket quotas), which I2674 turns into a provisioning capability; this milestone does not by itself free lundra's disk."
 outcome: "Majordomus derives a key for every dependency install and compilation from the repository and the machine, restores it from the local level and then a trusted node's store before the work, saves it after, and is invisible when the store is absent; every local build path of the repository goes through it, and a gate refuses a new bypass."
-current_state: "Measured on master 2034d4a3f0b on 2026-10-22: every node runs sccache with a local disk level only (rustc-wrapper in ~/.cargo/config.toml or RUSTC_WRAPPER in a shell profile); lundra serves MinIO on :9000 to the tailnet and LAN (ufw), holding only the GitLab cache bucket; the crate has no S3 client and no key derivation; the shared build directory lives under {cargo-cache-home}, which asdf sets per toolchain; the tree has no mix project and its one npm ci runs on GitHub behind actions/cache."
+current_state: "Measured on origin/master 82fe48b341d on 2026-12-14: the key (mesh/build_cache/key.rs, case 3950), the native S3 client (s3.rs), the signed and expiring store offer (offer.rs, journal kinds build_cache_offered and build_cache_withdrawn), restore and save (ensure.rs), the sccache client derivation (env.rs) and the provisioning (cache_provision.rs) are on master since train 6 (8837bf40dd4, v1.0.0-alpha.8); on mbp-2, mesh build-cache env selects node 9d652b2c's MinIO as the second level after the local disk. Most of this milestone's issues were delivered and are not yet recorded (plan drift: merged_not_recorded for I3952, I3953, I3956, I3996 and I4225; I3950 and I3951 were delivered in 2656a9905dd, whose subject names neither). Until 2026-12-14 the milestone also waited on the whole milestone development-runtime, which held every issue here BLOCKED although each real prerequisite is an issue edge (see evidence milestone_edge_lifted)."
 desired_state: "majordomus mesh build-cache key|status|ensure|env on every surface, the store found through a trusted node's signed offer, the local build paths routed through it, and a second node's reuse measured."
 scope:
   - "apps/majordomus-cli/src/mesh/build_cache.rs"
@@ -30,11 +30,17 @@ validation:
   - "majordomus plan validate"
   - "majordomus intent validate"
 evidence_required: []
-depends_on:
-  - "development-runtime"
+depends_on: []
 risks:
   - "MinIO publishes no binaries since 2025 (ADR 0157): the provider is a field of the offer, not an assumption"
   - "A shared cargo build directory carries each tree's absolute path in its fingerprints (ADR 0139): measured (I3955), dependencies stay Fresh on a second node and only a tree at another path recompiles its own crate"
-  - "I2670 (#1118) is the model every issue here builds on; it lands first"
+  - "I2670 is the model every issue here builds on: it landed in 2656a9905dd (#2378 stack, train 6) and is recorded DONE; I3950 and I3951 depend on it as issue edges"
 created_at: 2026-10-22
-updated_at: 2026-10-22
+updated_at: 2026-12-14
+evidence:
+  - covers: milestone_edge_lifted
+    type: manual
+    command: "majordomus mesh review request --session claude-code-58976437-37b5-49d4-b761-e50c97e00a92 --issue I3950 (review r-1c21e0216cb0, requested 2026-12-14T18:03:38Z)"
+    result: "Mesh consensus under project.the-mesh-decides-by-consensus: review r-1c21e0216cb0 proposed removing depends_on development-runtime from this milestone, and no runtime answered or objected within 10 minutes (journal read at 2026-12-14T18:13:35Z), silence being consent. Why: development-runtime (80 of 120 done; its 40 open issues are about the UI, the HTTP stack and sessions) held all 9 issues here BLOCKED, while every real prerequisite is an issue edge that stays: I3950 and I3951 on I2670, I3952 on I2671, I3953 on I2673, I3996 on I2674, I4225 on I2671. I2670 is recorded DONE in the same change. Asked by the owner on 2026-12-14: should the mesh not share builds, derives and cache by itself, as .ai already describes?"
+    artifact: "mesh review r-1c21e0216cb0"
+    recorded_at: 2026-12-14T18:13:43Z

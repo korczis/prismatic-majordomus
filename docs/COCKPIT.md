@@ -110,7 +110,8 @@ An entity page also names the object's public documentation page — "Published 
 https://majordomus.dev/adrs/adr-0056/" — or the reason its kind is not published. The page
 derives no address: it renders the `documentation` field of `entity.show`, which reads
 `site/data/publication.toml` and the site's `base_url` at request time, the same declaration
-`scripts/generate-site-data` writes the site's pages from. A repository with no such
+`majordomus generate` reads to write `docs/generated/entities.json`, which the site's entity
+pages are written from. A repository with no such
 declaration has no public page to name, and the page says so.
 
 ## How a listing of the whole layer is read

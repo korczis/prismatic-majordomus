@@ -1,7 +1,7 @@
 +++
 title = "A push runs what CI would find first, and CI decides"
 description = "A push runs what CI would find first, and CI decides"
-weight = 75
+weight = 76
 [extra]
 kind = "rule"
 slug = "project-a-push-runs-what-ci-would-find-first-3"
@@ -125,6 +125,7 @@ executable without calling `rust_bin`, still fail and still refuse a top.
 |---|---|---|---|
 | pre-push | `bin/majordomus finish --check` | refuses | the task's scope and contract exist only on this machine |
 | pre-push | `scripts/case-numbers check` | refuses | each branch is clean alone; the pair exists only after a merge |
+| pre-push | a commit whose subject's first word is `wip`, since origin/master, on any `refs/heads/integration/*` ref | refuses | commit-policy refuses it in CI, and a pushed commit is never rewritten, so the top can only be replaced: top #3639 (`integration/top-*`, 2026-12-14) became #3676 |
 | pre-push | `scripts/ci/run-plan --before-push`, exit 12 | refuses | a plan that cannot be computed is not a pass |
 | pre-push | `scripts/ci/run-plan --before-push`, exit 1, on a push that carries no train top | reports | CI's structure job and suite run the same gates and cases |
 | pre-push | `scripts/ci/run-plan --before-push`, exit 1, on a push that carries a `refs/heads/integration/train-*` ref | refuses | a top's CI run is the widest the repository has and every member waits on it; train 13 was pushed over four failures this step had named (2026-10-31) |

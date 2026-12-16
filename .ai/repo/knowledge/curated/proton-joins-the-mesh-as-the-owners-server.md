@@ -58,3 +58,8 @@ best of best; na proton vse musis dostat a co nejlepe je zkamaradit/protopojit".
   Nothing in this decision scales it up.
 - The iRMC took the DHCP setting but obtained no address: its management port is not cabled,
   so proton has no out-of-band console until it is.
+- The owner's order of 2026-12-14 (verbatim: "zaroven by mel byt proton gh/gl worker") also
+  made proton a CI worker. It runs one capped GitHub runner (`proton-ci`, labels `lundra` and
+  `proton`) and the homenet GitLab runner. Both caps keep its own services first, and a
+  second GitHub job would not fit (load 13 with none running). What runs there, the caps and
+  the measurement are in `docs/MESH.md`, "The self-hosted CI workers".

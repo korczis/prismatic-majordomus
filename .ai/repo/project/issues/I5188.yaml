@@ -1,0 +1,53 @@
+id: I5188
+milestone: a-visitor-understands-and-checks-majordomus
+title: "The academy: MJ-TR-0257 and its glossary are a bilingual, first-class section of the site"
+slug: the-academy-is-a-first-class-bilingual-section
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Turn the technical report MJ-TR-0257 'Fronting a Home Origin from a PaaS Edge' (the design record of ADR 0257, milestone the-edge-is-declared-and-generated, I5172-I5176; renumbered from 0256, which I5159 holds) from a one-page claude.ai artifact into a bilingual (EN+CS), academy-quality section of the Zola site, rendered through the site's own Flowbite Pro templates and deployed by the normal site path, with every distinct networking term its own routable, interlinked term page."
+why: "The report existed only as a single claude.ai artifact (English, one page). The owner's own oponentura returned its claims for honesty corrections (v1 is an authenticated HTTP ingress over an overlay, not five functions in one; direct and relay are co-equal paths; a one-RTT figure does not determine HTTP p95; the auth gate I5155 is design-accepted, not proven-deployed) and asked that the source live under the repository and read as part of the site. The artifact's layout glitched (container, right column, scaling, overlapping diagram edges); rendering through the site's templates and a dagre-layered diagram engine fixes that by construction."
+current_state: "Delivered on feature/academy-mj-tr-0256: the academy landing (/academy/), the papers index (/academy/papers/), the glossary index (/academy/glossary/ naming every term with a perex), the paper MJ-TR-0257 in EN and CS, and four fully finished bilingual term pages (NAT traversal, WireGuard, DERP, deny-by-default). Templates academy.html, academy-index.html and paper.html render through base.html (correct responsive container, Flowbite Pro, light+dark). Figures: two Mermaid flows (whole-system bidirectional, and a request/response sequence with direct+relay) rendered with the site's vendored Mermaid (dagre-layered, no crossing edges), and one ECharts latency chart through site/charts.js labelled an illustrative model with its assumptions. nav.toml links the academy under Docs. Honesty corrections from the oponentura are folded into the prose. site-check gained check 24 (--academy): every academy article owes a perex/abstract, a figure, and resolvable academy cross-links; case 5338 proves it on fixtures and the real tree. The existing article checks (21) already pass for the new bilingual pages (reciprocal related links, matching source digests)."
+desired_state: "Every term named in the glossary index is its own routable, bilingual, paper-quality page; the paper's third visual is restored as an interactive p5 request-path animation and the Mermaid flows are additionally offered through the site's Cytoscape component (graph.js) with a vendored dagre/ELK layered layout; the ECharts chart is maximizable and deep-linkable per the viz-ergonomics rule; and each term/paper links its relevant MCP tool / API / Swagger / UI surface in addition to the ADRs it already cites."
+scope:
+  - "site/content-src/academy/"
+  - "site/content/academy/"
+  - "site/templates/academy.html"
+  - "site/templates/academy-index.html"
+  - "site/templates/paper.html"
+  - "site/templates/partials/academy-graph.html"
+  - "site/templates/partials/p5.html"
+  - "site/academy-graph.js"
+  - "site/p5-path.js"
+  - "scripts/lib/interaction-specs/academy-graph.mjs"
+  - "scripts/lib/interaction-specs/p5-path.mjs"
+  - "site/data/nav.toml"
+  - "scripts/site-check"
+  - "scripts/site-build"
+  - "scripts/ci/english-only-allow.txt"
+  - "package.json"
+  - "package-lock.json"
+  - "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh"
+  - "test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh"
+  - ".ai/repo/project/issues/I5188.yaml"
+non_scope:
+  - "The ADR 0257 record and the paper's .ai/repo/papers source (I5172-I5176, peer p8 on feature/edge-proton-public-face)"
+  - "The edge code slices and the authorisation gate I5155"
+  - "Claiming any live deployment of the edge: the public path stays dark until I5155 is verified"
+depends_on: []
+acceptance_criteria:
+  - "The academy landing, the paper (EN+CS) and the glossary index are reachable and rendered through the site's own templates with a correct responsive container in light and dark"
+  - "Four term pages (NAT traversal, WireGuard, DERP, deny-by-default) are finished in both languages with a perex, an explanation, a diagram, tags, reciprocal cross-links and references"
+  - "The whole-system flow is bidirectional and its edges do not cross; the latency chart is labelled an illustrative model with its assumptions"
+  - "scripts/site-check --academy and --articles pass on site/content-src, and case 5338 passes"
+  - "The honesty corrections from the oponentura are present in the paper's prose"
+  - "DONE (depth pass, 2026-12-13): the landing (/academy/) is a real hub — hero with a built-dark status, a derived 'see it in the running product' block read from web.json, a whole-system concept map (Mermaid), a curated reading path and the glossary grouped by theme; six more terms (STUN, ICE, hole punching, overlay/tailnet, reverse proxy, load balancing) are full bilingual pages to the same depth standard (perex, real mechanism, worked example, maximizable diagram, how-it-is-detected, role-in-edge, references); the paper and the four original term pages gained a worked example and a 'Use it live' backend block; every academy article now links a live backend surface (the MCP/API docs, /openapi.json, /ui/ or /cockpit/) and the diagrams' layered-ordering and pathfinding algorithms link to algoglyph; scripts/ci/link-check gained an external-link allowlist (scripts/ci/external-allow.txt) so those links resolve; check 24 now also requires a bilingual counterpart and a backend link; case 5338 covers it, check 25 (academy_weight) plus case 5340 enforce an academy page-weight and depth budget, and case 5341 covers the allowlist."
+  - "DONE (deepen pass, 2026-12-14, feature/academy-deepen-0257): the ~11 still-named glossary terms (TURN, userspace networking, routing, split-horizon DNS, header hygiene, ACL grants, ephemeral auth keys, scale-to-zero, health check/failover, bearer/mTLS, single point of failure) are now full bilingual pages to the STUN depth standard (perex, rigorous mechanism, a worked example with concrete values, a diagram, a how-it-is-detected section, role-in-edge, cross-links, references), each within the 4000-16000-byte weight budget with >=6 sections; two investigation-grade OSINT pages were added bilingually (DNS fast-flux and onion routing/Tor), framed strictly at the level of understanding and detection — how the technique works and how an investigator recognises, clusters (passive DNS, TTL/rotation, bipartite graph, connected components/community detection, Jaccard overlap) and honestly attributes it, never an operational or deanonymisation recipe. elkjs and cytoscape-elk are vendored (site-build), and the main architecture diagram (paper Figure 1) and the landing concept map are now Cytoscape + ELK layered, oriented, non-crossing, theme-aware, maximizable and deep-linkable graphs built from declarative node/edge JSON with a node-by-node text fallback (site/academy-graph.js, partials/academy-graph.html); Figure 2 stays a Mermaid sequence diagram (a sequence, not a layered graph) and the ECharts latency chart is kept. The paper's third visual is a driven, maximizable p5.js request-path animation contrasting the direct and DERP-relayed path (site/p5-path.js, partials/p5.html). check 24 now also accepts a data-academy-graph container; case 5338 covers it and new case 5342 proves the two concept graphs' data and fallback, check 24 counting the container, and the build vendoring cytoscape+elk+adapter+p5; the two new graph/animation viewers each carry a browser behaviour spec (scripts/lib/interaction-specs/academy-graph.mjs and p5-path.mjs) that the interaction-probe exercises in a real browser — zoom/fit/expand for the Cytoscape graph, play/pause/mode/expand for the p5 animation — so interaction-check reports every new control claimed (24 academy-graph, 12 p5-path) and no control is unclaimed; all CS academy pages are declared in scripts/ci/english-only-allow.txt; scripts/site-check --academy, --academy-weight and --articles pass on the real tree, and all 12 academy pages render in light and dark at 1280px with no console errors."
+validation:
+  - "cd <worktree> && scripts/site-check --academy site/content-src"
+  - "cd <worktree> && scripts/site-check --articles site/content-src site/data/nav.toml site/config.toml"
+  - "MJ_TEST_JOBS=1 bash test/run.sh 5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links"
+evidence_required: []
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+created_at: 2026-12-13

@@ -1,0 +1,7 @@
+{#- The paper's request-path animation (site/p5-path.js, ADR 0257). p5.js is pinned via npm and
+    vendored to static/js at build; it is not loaded by the base layout. The viewer is deferred and
+    fetches p5 the first time a `<figure data-p5-figure>` nears the viewport — never on a page
+    without one. The library URL rides on this script's tag because the figure lives in raw
+    Markdown, where get_url cannot run. Progressive: without JS the figure is its written
+    description. Included only by pages whose content holds a `data-p5-figure`. -#}
+<script defer src="{{ get_url(path="js/p5-path.js") }}" data-p5-src="{{ get_url(path="js/p5.min.js") }}"></script>

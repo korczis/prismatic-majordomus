@@ -1,0 +1,38 @@
+id: I5210
+milestone: builds-reuse-the-mesh-cache
+title: "Provisioning a cache provider runs on any declared node: it installs a supported store, never rewrites a file it did not write, and the node then offers its store"
+slug: provisioning-runs-on-any-declared-node
+priority: p2
+profile: implementation
+parallel_safe: false
+objective: "Make mesh build-cache provision provision the node it runs on rather than one compiled-in host: install or detect a supported S3 server, call the MinIO client only when the executable is that client, leave a service manager's configuration it did not write untouched, and write the node file's provider entry so the runtime's heartbeat publishes the signed offer."
+why: "The owner, 2026-12-14: proton (710 GB disk, the korytnacka NAS) is to serve the build cache to the mesh. The proton build-tier session (PR #3671) named this gap 1: the provisioning carries lundra's policy, installs no store, calls mc, which on proton is Midnight Commander, would overwrite /etc/docker/daemon.json, and never makes the node offer what it provisioned. I5199 removes the machine names from policy.json; the rest is not covered by any issue."
+current_state: "Measured on origin/master 82fe48b341d on 2026-12-14: apps/majordomus-cli/assets/mesh-cache-provider/policy.json names local_node lundra and its tailnet address; mesh/cache_provision.rs:422-425 installs /etc/docker/daemon.json and :738 validates it with dockerd; the steps call mc by name; no step writes the provider entry offer.rs reads."
+desired_state: "Run on a declared node, provision either reuses a store that answers (such as proton's NAS-backed MinIO, homenet ADR 0005) or installs a supported one, refuses with the cause when the mc on PATH is not the MinIO client, leaves an existing daemon.json it did not write as it is and says so, and ends with the node file's provider entry written, so the next heartbeat offers the store."
+scope:
+  - "apps/majordomus-cli/src/mesh/cache_provision.rs"
+  - "apps/majordomus-cli/assets/mesh-cache-provider"
+  - "docs/BUILD_CACHE.md"
+  - "test/cases"
+non_scope:
+  - "Naming no machine in policy.json (I5199)"
+  - "Selecting among offers (I5209)"
+  - "Storing the store's credentials: they stay outside the repository (systemd-creds or Vault on proton)"
+depends_on:
+  - "I2674"
+serves:
+  - "a-build-reuses-what-the-mesh-already-built#a-second-node-reuses"
+  - "a-build-reuses-what-the-mesh-already-built#nothing-secret-nothing-unbounded"
+acceptance_criteria:
+  - "Run with a stand-in mc that is not the MinIO client, provision refuses before any step and names the executable it found"
+  - "An existing /etc/docker/daemon.json that provision did not write is left byte-identical, and the step says so"
+  - "Against a store that already answers, provision installs nothing and writes only the provider entry; applied twice, the second run changes nothing"
+  - "After provision, the node's runtime offers the store in a signed build_cache_offered record within one heartbeat"
+  - "No credential appears in the node file, an answer, a log or the repository"
+validation:
+  - "majordomus plan validate"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision"
+evidence_required:
+  - "provision_on_a_declared_node_case"
+created_at: 2026-12-14
+updated_at: 2026-12-14

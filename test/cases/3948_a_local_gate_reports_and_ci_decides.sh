@@ -19,6 +19,9 @@
 #               finish --check fails                refused with its code
 #               two cases share a number            refused with 1
 #               rustdoc fails, the crate changed    exits 0 with a report line
+#               a ref under integration/ (any name) refused with 1, naming the commit;
+#               carries a wip commit                the same commit on a feature ref and
+#                                                   a conventional top go on
 #   pre-commit  doctor fails                        exits 0 with a report line
 #               pages current, the worktree guard,
 #               the SSH permissions check fail      refused with the code
@@ -175,6 +178,51 @@ RUSTDOC_RC=1 expect_exit 0 pushH
 expect_grep 'rustdoc: warning'
 expect_grep "^pre-push: the crate's rustdoc, warnings denied \(scripts/rust-check --doc\) failed \(exit 1\); reported, not refused: CI holds the verdict$"
 expect_grep 'nothing CI would find here first'
+
+echo "  pre-push: a ref under integration/ that carries a wip commit is refused, whatever its name"
+(cd fx && echo w > W && git add W && git commit -qm 'wip(top-1): halfway, unbuilt')
+W="$(git -C fx rev-parse HEAD)"
+pushInteg() {
+  printf 'refs/heads/t %s refs/heads/integration/%s %s\n' "$1" "$2" "$A" \
+    | (cd fx && sh .githooks/pre-push origin url)
+}
+pushIntegW() { pushInteg "$W" top-20261213-orch; }
+pushTrainW() { pushInteg "$W" train-13-20261031; }
+pushFeatW() { push "$W"; }
+expect_exit 1 pushIntegW
+expect_grep "^pre-push: refused: a ref under integration/ carries a wip commit"
+expect_grep "^[0-9a-f]+ wip\(top-1\): halfway, unbuilt$"
+expect_no_grep 'run-plan'
+expect_exit 1 pushTrainW
+expect_grep 'carries a wip commit'
+echo "  pre-push: the same commit on a feature branch goes on"
+expect_exit 0 pushFeatW
+expect_no_grep 'wip commit'
+echo "  pre-push: a wip commit origin/master already holds is no part of the top"
+(cd fx && git update-ref refs/remotes/origin/master "$W" && echo c > C && git add C \
+  && git commit -qm 'fix(top): reworded')
+C="$(git -C fx rev-parse HEAD)"
+pushIntegC() { pushInteg "$C" top-20261215; }
+expect_exit 0 pushIntegC
+expect_no_grep 'wip commit'
+echo "  pre-push: the first word is read whatever its case and its mark, and only that word"
+(cd fx && echo u > U && git add U && git commit -qm 'WIP: upper case' && echo b > B && git add B \
+  && git commit -qm 'wip!: breaking mark')
+U="$(git -C fx rev-parse HEAD)"
+pushIntegU() { pushInteg "$U" top-20261215; }
+expect_exit 1 pushIntegU
+expect_grep "^[0-9a-f]+ WIP: upper case$"
+expect_grep "^[0-9a-f]+ wip!: breaking mark$"
+(cd fx && git update-ref refs/remotes/origin/master "$U" && echo n > N && git add N \
+  && git commit -qm 'wipe(cache): a near miss is no wip')
+N="$(git -C fx rev-parse HEAD)"
+pushIntegN() { pushInteg "$N" top-20261215; }
+expect_exit 0 pushIntegN
+expect_no_grep 'wip commit'
+echo "  pre-push: with no origin/master to compare with, the head is let by"
+(cd fx && git update-ref -d refs/remotes/origin/master)
+expect_exit 0 pushIntegU
+expect_no_grep 'wip commit'
 
 echo "  pre-commit: every check green, the commit goes on"
 expect_exit 0 commit

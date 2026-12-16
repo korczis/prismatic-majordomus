@@ -1,7 +1,7 @@
 ---
 schema: skill/v1
 id: implement
-version: 2
+version: 3
 title: Implement a change
 description: Carry a requested change through the repository evidence-first, from the invariant it must keep to a verified, reconciled, documented and committed tree, without widening its scope.
 status: active
@@ -179,6 +179,16 @@ assumptions, design the interface this repository would have, implement independ
 After each coherent layer: format the touched code, run the focused tests, run the
 affected validation, read the failure messages, and continue only when the layer holds.
 Do not accumulate unrelated changes and discover at the end which one broke the parse.
+
+Read the machine's free disk before each heavy step, not only before the first one: a
+build or a derive, a test run, a headless browser, a pre-push. Other sessions write to the
+same disk while you work. On 2026-12-14, headless-browser verifies run in parallel in
+several worktrees, together with two other sessions' end-to-end runs, took this Mac from 38
+to 1.8 GiB free in 40 minutes. A staged operating-system update can hold several more GB
+(`softwareupdate --list`). The floors are the owner's: no build or derive starts below
+35 GiB (`project.the-cooperation-model-is-the-owners-word`), and a test or coverage run
+needs about 10 GiB above that. Below a floor, wait or offload (`majordomus offload
+derive`), and never start another browser.
 
 ## 12. Reconcile derived state
 

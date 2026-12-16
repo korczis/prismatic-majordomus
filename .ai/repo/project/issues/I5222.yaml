@@ -1,0 +1,31 @@
+id: I5222
+milestone: landing-survives-any-session
+title: "Where CI's jobs run is a tracked owner's record, and a check names every live runner variable that differs from it"
+slug: runner-routing-is-a-tracked-owners-record
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A tracked record (.ai/repo/ci/runner-routing.yaml) names, for each `MJ_*_RUNNER` variable the workflows read, the label the owner chose (or none, meaning hosted), the date and the owner's words verbatim; a check reads the live repository variables (`gh variable list`) and the runners that carry each named label (`gh api .../actions/runners`), and names every variable that differs from the record and every routed label that no online runner carries."
+why: "From 2026-12-13 to 12-14 the routing variables were changed three times: all to lundra, which two runners carried for this repository (109 jobs queued, top #3639's plan job waited from 10:26Z to 14:58Z), then removed, then restored, then superseded by the owner's 'Shardy hosted, verdikt na proton' (only MJ_AGGREGATE_RUNNER=proton). Each owner's answer lived in one machine's .ai/local, which no other session reads, and a session set the variables back without asking. A queued job keeps the runner it was given, so every wrong setting also cost a force-cancel and a rerun of each stuck run."
+current_state: "Measured at origin/master 8ded34f7e908: validate.yml and pages.yml read vars.MJ_SHARD_RUNNER, vars.MJ_PAGES_RUNNER and vars.MJ_AGGREGATE_RUNNER (case 5057 holds the expressions); no tracked record says which values the owner chose, and nothing compares the live variables with one. docs/CI.md ('Where the jobs run') describes the decision in prose."
+desired_state: "The routing the owner chose is read from the tree; a session that would change a variable reads the record first, and the monitor or a scheduled check reports a live variable that differs from it, or a routed label with no online runner, naming both values."
+scope:
+  - ".ai/repo/project/issues/I5222.yaml"
+  - ".ai/repo/ci/runner-routing.yaml"
+  - "scripts/ci/runner-routing"
+  - "docs/CI.md"
+non_scope:
+  - "Changing any variable: that stays the owner's act"
+  - "Choosing a runner per job by load (I4532, I5074)"
+depends_on: []
+serves:
+  - "landing-survives-any-session#approvals-are-declared"
+acceptance_criteria:
+  - "With a stubbed forge whose MJ_SHARD_RUNNER differs from the record, the check exits non-zero and names the variable, the live value and the recorded one"
+  - "A recorded label that no online runner carries is named"
+  - "Negative control: a stub matching the record passes"
+validation:
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "live_runner_routing_matches_the_owners_record"
+created_at: 2026-12-15

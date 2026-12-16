@@ -1,0 +1,33 @@
+id: I5170
+milestone: runtime-trust
+title: "The mesh trust root is the same trunk locally and in CI, so a branch that widens trust gets one verdict everywhere"
+slug: the-trust-root-is-one-trunk-everywhere
+priority: p1
+profile: debugging
+parallel_safe: true
+objective: "mesh::root::resolve narrows the working tree's mesh declaration against one trunk copy that a CI checkout and a developer's clone both hold: the local trunk branch when it exists and otherwise the remote-tracking trunk (origin/<trunk>), and says which it read; case 491 and case 1023 give the same verdict for the same tree on a machine with a local master and in CI's checkout without one."
+why: "The trust root names the trunk as the local branch of the repository's trunk name (apps/majordomus-cli/src/mesh/root.rs, resolve: RepositoryIdentity's trunk branch, then git show <branch>:<path>). CI's checkout fetches only origin/master and has no local master, so there the declaration counts as uncommitted and every widening but trust on first use is obeyed; on a developer's machine the same tree is narrowed against the local master. On 2026-12-12/13 case 491 (test/cases/491_the_mesh_is_on_here.sh) failed locally for a branch that widens trust.allow and passed in CI. A local master that stands days behind (the primary checkout stood 7 days behind on 2026-12-12) narrows even keys the trunk has since admitted. One tree, two verdicts: the gate that should refuse a widening never sees one in CI."
+current_state: "resolve reads only refs/heads/<trunk>; with none, committed is false and the working tree is obeyed except for tofu. CI's actions/checkout of a pull request has no refs/heads/master."
+desired_state: "resolve reads the local trunk when it exists and otherwise refs/remotes/origin/<trunk>, records which ref it read in Resolved.trunk, and a unit test plus case 1023 run once with a local trunk and once with only the remote-tracking one and refuse the same widening both times. Which of the two wins when both exist and differ is decided in this issue's ADR note (the safer, narrower intersection is the proposal)."
+scope:
+  - ".ai/repo/project/issues/I5170.yaml"
+  - "apps/majordomus-cli/src/mesh/root.rs"
+  - "test/cases/1023_a_branch_cannot_widen_the_mesh_trust.sh"
+  - "test/cases/491_the_mesh_is_on_here.sh"
+  - "docs/MESH.md"
+non_scope:
+  - "Changing who is on the allowlist"
+  - "Fetching from the network inside resolve"
+depends_on: []
+acceptance_criteria:
+  - "A branch that adds a key to trust.allow is narrowed with only origin/master present, as it is with a local master"
+  - "Resolved.trunk names the ref that was read"
+  - "Case 1023 covers both shapes of checkout and fails with origin/master's resolve"
+validation:
+  - "bin/majordomus plan validate"
+  - "bash test/run.sh 1023_a_branch_cannot_widen_the_mesh_trust 491_the_mesh_is_on_here"
+evidence_required:
+  - "the_trust_root_is_one_trunk_everywhere_case"
+serves: []
+created_at: 2026-12-13
+updated_at: 2026-12-13

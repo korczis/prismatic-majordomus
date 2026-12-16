@@ -1,7 +1,7 @@
 +++
 title = "A web surface is discovered from its producer, never registered twice"
 description = "A web surface is discovered from its producer, never registered twice"
-weight = 190
+weight = 191
 [extra]
 kind = "rule"
 slug = "project-web-surface-topology-1"

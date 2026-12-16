@@ -26,3 +26,18 @@ validation:
 evidence_required:
   - "test_the_graph_text_reads_each_edge_its_way"
 depends_on: []
+started_at: 2026-12-13T06:12:17Z
+started_event: sha256:f9c92e1876f3af5ec86106099ccce96dbc6f4e2825934a4bd532ed41e6fa398d
+updated_at: 2026-12-13T06:15:33Z
+verified_at: 2026-12-13T06:14:20Z
+verified_event: sha256:d0032cb392e806c7f0ad129af04613e39f588fd100f5c83ca1cefb39477fb9d8
+completed_at: 2026-12-13T06:15:33Z
+completed_event: sha256:10dd495eab413220290715124eca98bd037afe97adcd8602bc8f879f59782261
+evidence:
+  - covers: "test_the_graph_text_reads_each_edge_its_way"
+    type: ci
+    command: "bash test/run.sh 3723_the_graph_text_reads_each_edge_its_way"
+    result: "validate run 48555260845: suite-shard (1) job 149706626910 ok 3723_the_graph_text_reads_each_edge_its_way; site job 149706629707 ok 3723 on the built site (every edge reads unblocks from both ends, none requires)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/48555260845"
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-13T06:13:42Z

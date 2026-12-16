@@ -17984,6 +17984,14 @@
         "source": "docs/DELIVERY.md"
       },
       {
+        "id": "majordomus://document/docs/DEPLOYMENT.md",
+        "kind": "document",
+        "label": "docs/DEPLOYMENT.md",
+        "summary": "Deployment",
+        "route": "/cockpit/objects/document/docs-deployment-md",
+        "source": "docs/DEPLOYMENT.md"
+      },
+      {
         "id": "majordomus://document/docs/DESIGN.md",
         "kind": "document",
         "label": "docs/DESIGN.md",
@@ -29340,8 +29348,7 @@
           "created_at": "2026-09-06",
           "current_state": "The registry holds the capability routes and the router serves them. Nothing derives verification from either, and the served topology is being reshaped on other branches.",
           "depends_on": [
-            "I0905",
-            "I0914"
+            "I0905"
           ],
           "desired_state": "The smoke suite enumerates what the registry and the resolved surface topology say is served, verifies each according to its kind, and gains a new route automatically when one is registered.",
           "evidence_required": [
@@ -29365,7 +29372,7 @@
             "test/cases"
           ],
           "slug": "registry-derived-smoke-suite",
-          "updated_at": "2026-09-06",
+          "updated_at": "2026-12-13",
           "validation": [
             "bash test/run.sh",
             "cargo test --workspace --all-features"
@@ -29765,7 +29772,6 @@
             "Each rule reuses an existing rule where one already covers the constraint rather than adding a near-duplicate"
           ],
           "created_at": "2026-09-06",
-          "current_state": "Project rules exist for benchmarkable commands, derived files, hot paths, scope declaration, shared-server resilience and more, each with a check. None concerns deployment.",
           "depends_on": [],
           "desired_state": "Each deployment rule exists as a rule object with a check that executes, and a violation is refused rather than reported in a document nobody reads.",
           "evidence_required": [
@@ -29784,10 +29790,15 @@
           "profile": "deep-work",
           "risk": "Seven new rules is a lot of doctrine for one subsystem. Any constraint an existing rule already covers should be referenced rather than restated.",
           "scope": [
-            ".ai/repo/rules/project"
+            ".ai/repo/rules/project",
+            ".ai/repo/rules/project/a-deployment-is-checked.v1.md",
+            "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+            ".ai/repo/project/issues/I0925.yaml"
           ],
           "slug": "deployment-doctrine",
-          "updated_at": "2026-11-28",
+          "started_at": "2026-12-13T01:53:18Z",
+          "started_event": "sha256:a6379626d03f6c7217df751650ea9d5eaa43889de76bdaf10b3812491d0c8522",
+          "updated_at": "2026-12-13T02:18:13Z",
           "validation": [
             "bin/majordomus doctor",
             "bash test/run.sh"
@@ -31414,6 +31425,7 @@
             "Nothing that was removed is reachable as a fallback path",
             "The built site and the running interface show the same content as before the removal, except where the derivation is more complete"
           ],
+          "cancelled": true,
           "created_at": "2026-09-06",
           "current_state": "Several surfaces assemble their own lists. Which ones exactly is a reconnaissance result, not an assumption.",
           "depends_on": [
@@ -31438,7 +31450,7 @@
             "apps/majordomus-cli/src/cockpit/mod.rs"
           ],
           "slug": "remove-duplicate-inventories",
-          "updated_at": "2026-09-06",
+          "updated_at": "2026-12-13",
           "validation": [
             "bash test/run.sh",
             "majordomus generate --check"
@@ -31517,7 +31529,7 @@
             "I1024",
             "I1026",
             "I1027",
-            "I1028",
+            "I1117",
             "I1029"
           ],
           "desired_state": "Accepted with evidence against every criterion, with the coverage baseline and the limitations written where they will be found.",
@@ -31540,7 +31552,7 @@
             ".ai/repo/project"
           ],
           "slug": "capability-graph-acceptance",
-          "updated_at": "2026-09-06",
+          "updated_at": "2026-12-13",
           "validation": [
             "bash test/run.sh",
             "bin/majordomus doctor",
@@ -39469,6 +39481,8 @@
             "With no previous commit, or one that is not an ancestor of the built commit, the page says the delta is unknown and lists no movement",
             "No tracked file changes when the site is built twice from the same commit with two different previous commits, and scripts/site-check refuses the build-time file if it is tracked"
           ],
+          "completed_at": "2026-12-13T06:37:57Z",
+          "completed_event": "sha256:704458bff855a9265b9712c8a7d7c31056e19c36b019cef6d0f6a1527ce9977a",
           "created_at": "2026-10-10",
           "depends_on": [],
           "evidence_required": [
@@ -39503,12 +39517,16 @@
             "site/data/generated"
           ],
           "slug": "change-since-the-last-deploy",
-          "updated_at": "2026-10-30",
+          "started_at": "2026-12-13T06:29:13Z",
+          "started_event": "sha256:8bc04fae1d28c0eacaeb3103e2c244e7bd1d3840245c7195e04480cd77c03789",
+          "updated_at": "2026-12-13T06:37:57Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=4 bash test/run.sh 3045_the_site_shows_what_changed_since_it_was_deployed",
             "scripts/derive-check"
-          ]
+          ],
+          "verified_at": "2026-12-13T06:36:05Z",
+          "verified_event": "sha256:37ee9c12549fe142f552304939f50fda7a9b24387593d31ae789cd2e3ba52b64"
         }
       },
       {
@@ -41713,6 +41731,8 @@
         "route": "/cockpit/objects/issue/i2521",
         "source": ".ai/repo/project/issues/I2521.yaml",
         "facts": {
+          "completed_at": "2026-12-13T01:23:23Z",
+          "completed_event": "sha256:546f95ec1e361857596a8809e6ae52cbed335363dbaea3e9081d503a19a69612",
           "created_at": "2026-10-13",
           "depends_on": [],
           "evidence_required": [
@@ -41732,10 +41752,13 @@
             "docs/PERFORMANCE.md",
             "scripts/derive",
             ".ai/repo/benchmarks",
-            ".ai/repo/project/issues/I2521.yaml"
+            ".ai/repo/project/issues/I2521.yaml",
+            "test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh"
           ],
           "slug": "a-derive-is-measured-before-it-is-changed",
-          "updated_at": "2026-10-21",
+          "started_at": "2026-12-13T01:15:25Z",
+          "started_event": "sha256:91a2eddef09cb1f16b81eb5790d6df76adf94130555f2eb4f80db72a614af264",
+          "updated_at": "2026-12-13T01:23:23Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 10_site_data 51_derived_artifacts_committed",
@@ -41780,7 +41803,7 @@
             "apps/majordomus-cli/src/derivation",
             "apps/majordomus-cli/src/lib.rs",
             "apps/majordomus-cli/src/generate.rs",
-            "apps/majordomus-cli/src/capability/builtin/derive.rs",
+            "apps/majordomus-cli/src/capability/builtin",
             "apps/majordomus-cli/src/capability/builtin/mod.rs",
             "apps/majordomus-cli/tests/derivation_graph.rs",
             ".ai/repo/adrs",
@@ -43036,6 +43059,8 @@
             "No offers selects none and says so",
             "The serialized form cannot carry a credential"
           ],
+          "completed_at": "2026-12-13T05:52:11Z",
+          "completed_event": "sha256:c9b4e02c01f0f50a8a97e2e66f7b1b87efdf61f2088e906e09ed765b9d58febe",
           "created_at": "2026-10-13",
           "evidence_required": [
             "build_cache_model_unit_tests"
@@ -43054,11 +43079,15 @@
             "share/schemas/majordomus/mesh-declaration/"
           ],
           "slug": "a-build-cache-offer-is-a-typed-model-and-selection-is-a-pure-function",
-          "updated_at": "2026-10-13",
+          "started_at": "2026-12-13T05:43:27Z",
+          "started_event": "sha256:c51a74319cd839df9b59c80f36e35807b5944aa3efeba10704bf76d7acf58a1a",
+          "updated_at": "2026-12-13T05:52:11Z",
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::build_cache"
-          ]
+          ],
+          "verified_at": "2026-12-13T05:48:56Z",
+          "verified_event": "sha256:9edd4bafeb8d4f0209e475d8a7194840858a0fc4425e1ad57f402aa2ee5f19e8"
         }
       },
       {
@@ -47385,10 +47414,13 @@
             "lib/usecase.sh",
             ".github/workflows/validate.yml",
             ".github/workflows/pages.yml",
-            ".ai/repo/project/issues/I2867.yaml"
+            ".ai/repo/project/issues/I2867.yaml",
+            "test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh"
           ],
           "slug": "the-scenario-cache-is-shared-by-every-checkout",
-          "updated_at": "2026-10-21",
+          "started_at": "2026-12-13T01:19:22Z",
+          "started_event": "sha256:6edb35c0c75770439fda5830399f375a5f0a72934233080612ec2d998168f24e",
+          "updated_at": "2026-12-13T01:22:51Z",
           "validation": [
             "bin/majordomus plan validate",
             "bash test/run.sh 3836_a_repeated_scenario_is_read_from_its_cache",
@@ -49022,9 +49054,7 @@
           ],
           "created_at": "2026-10-18",
           "current_state": "No proceed skill exists.",
-          "depends_on": [
-            "I2974"
-          ],
+          "depends_on": [],
           "desired_state": "The skill is generated, named in the skill catalogue, and a case refuses a proceed skill that restates a rule or a workflow step.",
           "evidence_required": [
             "case_the_proceed_skill_names_only_the_command"
@@ -49041,7 +49071,7 @@
             "a-session-proceeds#a-session-is-told-what-to-take"
           ],
           "slug": "proceed-is-a-generated-skill",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-13",
           "validation": [
             "majordomus plan validate"
           ],
@@ -49963,6 +49993,7 @@
           "acceptance_criteria": [
             "A code block on /ui/idd is highlighted"
           ],
+          "cancelled": true,
           "created_at": "2026-10-18",
           "current_state": "No highlighting.",
           "depends_on": [],
@@ -49984,7 +50015,7 @@
             "the-owner-directs-work-from-the-ui#the-workspace-reads-at-a-glance"
           ],
           "slug": "code-has-one-highlighter",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-13",
           "validation": [
             "majordomus plan validate",
             "scripts/ui audit --only /ui/idd"
@@ -52677,6 +52708,8 @@
           "acceptance_criteria": [
             "Each of the five properties runs at the default case count and passes"
           ],
+          "completed_at": "2026-12-13T00:50:46Z",
+          "completed_event": "sha256:42f228532da76bb382416fac007e9e04fb861b63f6f58cc6ac237505ccc17875",
           "created_at": "2026-10-18",
           "desired_state": "Five named properties in the lib suite.",
           "evidence_required": [
@@ -52697,7 +52730,9 @@
             "a-claim-stands-only-on-its-evidence#critical-predicates-mutated"
           ],
           "slug": "compat-invariants-are-properties",
-          "updated_at": "2026-10-18",
+          "started_at": "2026-12-13T00:42:26Z",
+          "started_event": "sha256:e1f43ba5a83cd3dcba16744d44b70d04041a682f0ef54b67048423d545d21b03",
+          "updated_at": "2026-12-13T00:50:46Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib release::compat"
           ]
@@ -65918,6 +65953,8 @@
         "route": "/cockpit/objects/issue/i3449",
         "source": ".ai/repo/project/issues/I3449.yaml",
         "facts": {
+          "completed_at": "2026-12-13T06:11:12Z",
+          "completed_event": "sha256:2d9f377e4245c27f9efcbda158121c1e258738ce510d43e98c0206c33340cf1f",
           "depends_on": [],
           "evidence_required": [
             "test_every_surface_names_its_versions_from_one_model"
@@ -65943,7 +65980,7 @@
           "slug": "every-surface-names-its-versions-from-one-model",
           "started_at": "2026-11-07T19:07:20Z",
           "started_event": "sha256:a42733d07cada73f0a96f52d5afb036ad2ea0f2fb6c97a1dbb3098544ee0a9f8",
-          "updated_at": "2026-11-07T19:07:59Z",
+          "updated_at": "2026-12-13T06:11:12Z",
           "validation": [
             "scripts/site-build && scripts/site-check",
             "bash test/run.sh 3727_the_pages_name_the_pre_release_beside_the_stable_one",
@@ -66578,6 +66615,8 @@
             "On the rendered /roadmap/, every edge is listed under its source as 'unblocks -> target' and under its target as 'source unblocks -> this'",
             "Negative: no edge listed in the text fallback carries the kind requires, so the inverted reading appears nowhere"
           ],
+          "completed_at": "2026-12-13T06:15:33Z",
+          "completed_event": "sha256:10dd495eab413220290715124eca98bd037afe97adcd8602bc8f879f59782261",
           "depends_on": [],
           "evidence_required": [
             "test_the_graph_text_reads_each_edge_its_way"
@@ -66596,10 +66635,15 @@
             "test/cases/3723_the_graph_text_reads_each_edge_its_way.sh"
           ],
           "slug": "the-graph-text-reads-each-edge-its-way",
+          "started_at": "2026-12-13T06:12:17Z",
+          "started_event": "sha256:f9c92e1876f3af5ec86106099ccce96dbc6f4e2825934a4bd532ed41e6fa398d",
+          "updated_at": "2026-12-13T06:15:33Z",
           "validation": [
             "bash test/run.sh 3723_the_graph_text_reads_each_edge_its_way 12_site_build",
             "majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-13T06:14:20Z",
+          "verified_event": "sha256:d0032cb392e806c7f0ad129af04613e39f588fd100f5c83ca1cefb39477fb9d8"
         }
       },
       {
@@ -66618,6 +66662,8 @@
             "Negative: the rendered page carries none of the withdrawn sentences ('depends on the ones before it', 'no progress bar', 'would be a lie')",
             "The Czech memory holds a translation for each new sentence, and no new segment carries a number or a date in its key"
           ],
+          "completed_at": "2026-12-13T06:20:41Z",
+          "completed_event": "sha256:f099a9bf67f5ebe17d6f5180b1b87e1b091e23e33732020cadba1b00d7461583",
           "depends_on": [],
           "evidence_required": [
             "test_the_roadmap_says_what_the_plan_holds"
@@ -66637,11 +66683,16 @@
             "test/cases/3724_the_roadmap_says_what_the_plan_holds.sh"
           ],
           "slug": "the-roadmap-says-what-the-plan-holds",
+          "started_at": "2026-12-13T06:16:56Z",
+          "started_event": "sha256:f4adbd6ad954878055e1cb5267c116f66a689f5c50d0350b2e97345e027eabc6",
+          "updated_at": "2026-12-13T06:20:41Z",
           "validation": [
             "bash test/run.sh 3724_the_roadmap_says_what_the_plan_holds 3103_the_roadmap_draws_every_milestone",
             "scripts/site-build && scripts/site-check",
             "majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-13T06:18:21Z",
+          "verified_event": "sha256:2a9f24145b81e61baa04fb10906e17968561dd6e33149b06d6440611aae70b7e"
         }
       },
       {
@@ -66976,6 +67027,8 @@
             "The built homepage carries one capability <option> and the picker still lists every capability after it is opened",
             "Every copy of the homepage built from the branch is under html_bytes"
           ],
+          "completed_at": "2026-12-13T06:27:33Z",
+          "completed_event": "sha256:f7127aec9cf6a2672841210c19e75be3b8dc8d6d68df37bc3e04e96b4945d6e8",
           "depends_on": [],
           "evidence_required": [
             "every_languages_homepage_is_held_to_its_budget"
@@ -66998,11 +67051,16 @@
             ".ai/repo/project/issues/I3759.yaml"
           ],
           "slug": "every-languages-homepage-is-held-to-its-budget",
+          "started_at": "2026-12-13T06:22:11Z",
+          "started_event": "sha256:319a3eb5a7d87513a7f150c45109fa2f2749b8249c0a1397972bd23dc30f7fee",
+          "updated_at": "2026-12-13T06:27:33Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3732_every_languages_homepage_is_held_to_its_budget",
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 333_homepage_narrative",
             "scripts/site-build && scripts/ci/homepage-check && scripts/site-check"
-          ]
+          ],
+          "verified_at": "2026-12-13T06:26:11Z",
+          "verified_event": "sha256:8fb42b92af778d30ba6d78ce3dd6c5e12a0f9e54217c984a7d0d95c03d9e50f2"
         }
       },
       {
@@ -67983,6 +68041,8 @@
             "ui-audit fails a page carrying an iframe, embed or object, naming the page and the element",
             "Every surface passes the rule on master"
           ],
+          "completed_at": "2026-12-13T01:38:10Z",
+          "completed_event": "sha256:661d81b6d3f08dc235226bc04395a7c030e937dcbe62691af135cefc3c4648cf",
           "created_at": "2026-10-20",
           "current_state": "No embeds; the snapshots are linked (pages.yaml); Mermaid diagrams render inline on the site through diagrams.js.",
           "depends_on": [],
@@ -67997,10 +68057,14 @@
           "scope": [
             "docs/DESIGN_SYSTEM.md",
             "scripts/lib/ui-audit.mjs",
-            "scripts/lib/ui.test.mjs"
+            "scripts/lib/ui.test.mjs",
+            "docs/UI.md",
+            ".ai/repo/project/issues/I3795.yaml"
           ],
           "slug": "a-surface-links-and-never-embeds",
-          "updated_at": "2026-10-20",
+          "started_at": "2026-12-13T01:23:17Z",
+          "started_event": "sha256:32fddab3b56ddb1fe0dd07125bb3212e46de9c78ebb7a5fc3bda14000ba42b03",
+          "updated_at": "2026-12-13T01:38:10Z",
           "validation": [
             "bin/majordomus plan validate",
             "node scripts/lib/ui.test.mjs"
@@ -68145,6 +68209,8 @@
             "The next regular master publication reports its controlled path under the new budget",
             "The validate pages job's wait bound is at least the new controlled total plus the queue allowance the file declares"
           ],
+          "completed_at": "2026-12-13T01:10:26Z",
+          "completed_event": "sha256:fef764dd6e3bceb5bb61e027baaa5c5658734bc06c798e179bfd63aa86e5a799",
           "created_at": "2026-10-20",
           "current_state": ".ai/repo/ci/pages.yaml budget: controlled 210 (and 465 on the other path), with per-row budgets measured before 2026-10-20 and a comment table of the runs they came from.",
           "depends_on": [],
@@ -68161,10 +68227,15 @@
           "scope": [
             ".ai/repo/ci/pages.yaml",
             "scripts/pages",
-            "docs/CI.md"
+            "docs/CI.md",
+            "scripts/ci/pages-check",
+            ".github/workflows/validate.yml",
+            "test/cases/3028_the_pages_job_waits_for_its_deployment.sh"
           ],
           "slug": "the-pages-budgets-are-re-derived",
-          "updated_at": "2026-10-20",
+          "started_at": "2026-12-13T01:03:49Z",
+          "started_event": "sha256:b5e69e4b33575f17c8b28e7a404192a99c61c649d34e8a957bce25d79fe62484",
+          "updated_at": "2026-12-13T01:10:26Z",
           "validation": [
             "bin/majordomus plan validate",
             "scripts/pages report --check"
@@ -69373,6 +69444,8 @@
             "The methodology's interval is the one the calculator computes, and majordomus economics summary reports the context evidence as current after the change",
             "ADR 0082 states no cost or saving that no recorded run measured"
           ],
+          "completed_at": "2026-12-13T02:16:54Z",
+          "completed_event": "sha256:025612fa5cb99b286d20c2405138494a7ff6d020986abf85e2ab7ff666ceebed",
           "created_at": "2026-10-21",
           "current_state": "Both statements are in the tree at master 97391192dbb, as the objective quotes.",
           "depends_on": [],
@@ -69394,7 +69467,9 @@
             "a-claim-stands-only-on-its-evidence#public-text-true"
           ],
           "slug": "the-economics-records-say-what-is-computed",
-          "updated_at": "2026-10-21",
+          "started_at": "2026-12-13T01:58:13Z",
+          "started_event": "sha256:c304a2bd2b9d84b6c6d4be803b84eedb4a9df3fa0f435876fc0bb9f09b86cb2d",
+          "updated_at": "2026-12-13T02:16:54Z",
           "validation": [
             "majordomus plan validate",
             "majordomus economics check",
@@ -70242,8 +70317,9 @@
             "With the endpoint set a run's jobs and steps arrive as spans with timings and conclusions",
             "With none the export is skipped and no verdict changes"
           ],
+          "completed_at": "2026-12-13T01:22:51Z",
+          "completed_event": "sha256:f7bc77c858f702324f0381e8c5dba661aa1deef471583049e1286d7979d94007",
           "created_at": "2026-10-22",
-          "current_state": "scripts/ci-baseline reads runs back on request; no run is shipped to a tracing backend.",
           "depends_on": [],
           "desired_state": "A telemetry workflow exports each completed validate run to the configured OTLP endpoint, and skips silently without one.",
           "evidence_required": [],
@@ -70259,7 +70335,9 @@
           ],
           "serves": [],
           "slug": "a-ci-run-is-an-opentelemetry-trace",
-          "updated_at": "2026-10-22",
+          "started_at": "2026-12-13T01:19:11Z",
+          "started_event": "sha256:82b7a034ce00021836338d646233b132ddd09046f1e0eef918f3e0855b5cd677",
+          "updated_at": "2026-12-13T01:22:51Z",
           "validation": [
             "actionlint .github/workflows/telemetry.yml"
           ],
@@ -70887,6 +70965,8 @@
         "route": "/cockpit/objects/issue/i3950",
         "source": ".ai/repo/project/issues/I3950.yaml",
         "facts": {
+          "completed_at": "2026-12-14T18:12:54Z",
+          "completed_event": "sha256:cf15070fd0e5c24eabe47a7230a8462b8d3706a752da484d7b94e10527a06958",
           "created_at": "2026-10-22",
           "current_state": "Measured on master 2034d4a3f0b on 2026-10-22: no key derivation, no S3 client and no dependency cache exist in the crate; I2670 (#1118) holds the offer model and the pure selection only.",
           "depends_on": [
@@ -70919,7 +70999,9 @@
             "a-build-reuses-what-the-mesh-already-built#key-is-a-derived-triplet"
           ],
           "slug": "a-cache-key-is-a-derived-triplet",
-          "updated_at": "2026-10-22",
+          "started_at": "2026-12-14T18:10:33Z",
+          "started_event": "sha256:b1f91ae602d791d21063f9cdfeaa95addc585cfbf71385fa11ad97d71e913d97",
+          "updated_at": "2026-12-14T18:12:54Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 3950_a_cache_key_is_a_derived_triplet"
@@ -72094,6 +72176,8 @@
         "route": "/cockpit/objects/issue/i3992",
         "source": ".ai/repo/project/issues/I3992.yaml",
         "facts": {
+          "completed_at": "2026-12-13T06:08:21Z",
+          "completed_event": "sha256:f035671cca4ae8d32f1b69a30c921ae59dbfd4a5cb6de1fc5a1012e53998ed91",
           "created_at": "2026-10-23",
           "depends_on": [
             "I3990"
@@ -72124,12 +72208,16 @@
             ".ai/repo/project/issues/I3992.yaml"
           ],
           "slug": "a-session-waiting-on-a-person-says-so",
-          "updated_at": "2026-10-23",
+          "started_at": "2026-12-13T06:05:24Z",
+          "started_event": "sha256:5b94584732801f689aa10a8305168d13946f59311ff74493c7e0d11944163377",
+          "updated_at": "2026-12-13T06:08:21Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- capability::builtin::mesh peers:: mesh::cooperation mesh::journal commands::mesh",
             "bash test/run.sh 3992_a_session_waiting_on_a_person_says_so 3990_a_claim_lapses_when_its_session_stops_progressing",
             "bin/majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-13T06:07:12Z",
+          "verified_event": "sha256:6a9a26470a109a54b72aafe3825f59ffba1d21381ec4fe574836fa27dc2c03b8"
         }
       },
       {
@@ -72399,6 +72487,8 @@
             "Every event carries a schema version and an older reader refuses a newer one by name",
             "An execution whose outcome cannot be read ends UnknownOutcome, never completed"
           ],
+          "completed_at": "2026-12-13T05:56:54Z",
+          "completed_event": "sha256:a100290c6480845791ba5776380a393b50e6dbdcf184a4c6f950550f80a27b75",
           "created_at": "2026-10-23",
           "current_state": "Built on #2522: the execution state machine names Authorizing, Claimed, Verifying, Refused and UnknownOutcome (case 4001).",
           "depends_on": [
@@ -72425,10 +72515,14 @@
             "a-session-proceeds-through-the-mesh#an-implement-request-runs-once"
           ],
           "slug": "the-execution-state-machine-names-authorizing-to-unknown-outcome",
-          "updated_at": "2026-10-23",
+          "started_at": "2026-12-13T05:53:19Z",
+          "started_event": "sha256:9ec78c15ce7260b40376bf0c5ccaf0339e6aab1fc0867a9cdc7754b5e269edbb",
+          "updated_at": "2026-12-13T05:56:54Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4001_the_execution_state_machine_names_authorizing_to_unknown_outcome"
           ],
+          "verified_at": "2026-12-13T05:54:48Z",
+          "verified_event": "sha256:da8a4c6fa582991bba60a77463c66f2d9015247804ac9369a2e1503c592355cd",
           "why": "The executor knows only running and its terminal states, so a refused start, a claimed-but-not-started item and a run whose outcome is unknown are indistinguishable."
         }
       },
@@ -72445,6 +72539,8 @@
             "It wraps WorktreeService's ensure (apps/majordomus-cli/src/worktree), the path `majordomus worktree create` takes, and adds no second implementation of worktree creation",
             "Its declaration projects to the command, the MCP tool and the skill from one definition"
           ],
+          "completed_at": "2026-12-13T06:04:15Z",
+          "completed_event": "sha256:a23f8f77aa0fc5b6920af674fb17d4b89442966b62e2e9ed6ce5ba9326f89590",
           "created_at": "2026-10-23",
           "current_state": "Built on #2522: worktree.create is a typed writing capability that plans and applies the canonical <repository>-wt/<branch> path (case 4002).",
           "desired_state": "The acceptance criteria below hold and case 4002 proves them.",
@@ -72467,10 +72563,14 @@
             "a-session-proceeds-through-the-mesh#an-implement-request-runs-once"
           ],
           "slug": "worktree-create-is-a-typed-writing-capability",
-          "updated_at": "2026-10-23",
+          "started_at": "2026-12-13T05:59:04Z",
+          "started_event": "sha256:242bbc98b9b4349beaa1f504dd84c19fff7ae2772e7a7eb4cb21dac8f80d1bbf",
+          "updated_at": "2026-12-13T06:04:15Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4002_a_worktree_is_created_by_one_capability"
           ],
+          "verified_at": "2026-12-13T06:01:21Z",
+          "verified_event": "sha256:be06ed07419a0dee9d970bdc6d06f15e2f894dcae6e574a8660de9315e7a3ac3",
           "why": "Creating the worktree is a shell step of the CLI; a loop that proceeds unasked cannot do it as a declared, refusable, audited act."
         }
       },
@@ -72905,6 +73005,7 @@
           "acceptance_criteria": [
             "Two Contexts read through the shared caches in one process each get their own snapshot and cursor"
           ],
+          "cancelled": true,
           "created_at": "2026-10-23",
           "current_state": "BOARD and PAGE are statics keyed without the Context's identity.",
           "depends_on": [
@@ -72925,7 +73026,7 @@
           ],
           "serves": [],
           "slug": "the-follow-caches-are-keyed-by-their-repository",
-          "updated_at": "2026-10-23",
+          "updated_at": "2026-12-13",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib http::follow::tests"
           ]
@@ -75851,6 +75952,8 @@
             "design-check fails a planted review template that uses a raw palette class (for example bg-blue-600) instead of a token, naming the file and the class",
             "design-check fails a planted file that is a byte-for-byte copy of a Flowbite Pro source, naming it, and passes on the tree"
           ],
+          "completed_at": "2026-12-13T01:11:41Z",
+          "completed_event": "sha256:6996a7a90a877b646b9846f16e4dc49570979d32530cf5e04917f2bf5e247768",
           "created_at": "2026-10-28",
           "depends_on": [],
           "evidence_required": [
@@ -75868,13 +75971,16 @@
           "scope": [
             ".ai/repo/project/issues/I4316.yaml",
             ".ai/repo/adrs/0036-the-design-system-is-a-typed-declaration-and-every-first-party-surface-consumes-its-projections.md",
-            "scripts/ci/design-check"
+            "scripts/ci/design-check",
+            "test/cases/107_design_tokens.sh"
           ],
           "serves": [
             "a-review-is-seen-at-its-commit#findings-are-published-at-their-commit"
           ],
           "slug": "review-surfaces-start-from-flowbite-pro",
-          "updated_at": "2026-10-28",
+          "started_at": "2026-12-13T01:04:37Z",
+          "started_event": "sha256:2966751bce4c8254a30098e999ce0edbd07fdc36c2b0b5b88bdc040f354edcc4",
+          "updated_at": "2026-12-13T01:11:41Z",
           "validation": [
             "MAJORDOMUS_SHARE=$PWD/share scripts/ci/design-check",
             "bin/majordomus adr check"
@@ -78747,6 +78853,8 @@
         "route": "/cockpit/objects/issue/i4410",
         "source": ".ai/repo/project/issues/I4410.yaml",
         "facts": {
+          "completed_at": "2026-12-13T06:09:33Z",
+          "completed_event": "sha256:843cf9578d78824b838d85cb4dd2d6f09c107f2122f0318731df8e7114ebb110",
           "created_at": "2026-10-29",
           "depends_on": [],
           "evidence_required": [
@@ -78776,7 +78884,7 @@
           "slug": "plan-evidence-records-a-named-trunk-commit",
           "started_at": "2026-11-25T10:47:31Z",
           "started_event": "sha256:6053d20c093453aff4b5bd8ad34503e41d074071f1f65e45dbf9e22872ea8b90",
-          "updated_at": "2026-11-25T11:13:26Z",
+          "updated_at": "2026-12-13T06:09:33Z",
           "validation": [
             "bash test/run.sh 4778_plan_evidence_records_a_named_trunk_commit",
             "bin/majordomus shell check",
@@ -81499,11 +81607,15 @@
             "test/cases/4513_a_derived_merge_commits_in_one_go.sh"
           ],
           "slug": "the-pages-gate-judges-a-merge-as-derive-writes-it",
-          "updated_at": "2026-10-30",
+          "started_at": "2026-12-13T02:00:31Z",
+          "started_event": "sha256:96dab0c34247749d9dd64f041da865e7857df6d7b7f3951d1745677e0181d292",
+          "updated_at": "2026-12-13T03:06:34Z",
           "validation": [
             "bash test/run.sh 4513_a_derived_merge_commits_in_one_go",
             "scripts/pages current"
-          ]
+          ],
+          "verified_at": "2026-12-13T02:12:54Z",
+          "verified_event": "sha256:e37f48861199a52a3d51983b5ed385efbf892a1ff3ec2e3c2920e9a84ce9b782"
         }
       },
       {
@@ -84513,6 +84625,9 @@
           ],
           "serves": [],
           "slug": "a-directory-scope-names-no-missing-file",
+          "started_at": "2026-12-13T02:20:37Z",
+          "started_event": "sha256:b973a483ea41c65e0f1ece229b3de3475c9ea9c8ed45879f4ddb65a9f223e56e",
+          "updated_at": "2026-12-13T03:13:55Z",
           "validation": [
             "bin/majordomus plan validate"
           ]
@@ -85212,6 +85327,7 @@
             "A repository with no declared pattern still receives I<nnnn>",
             "Negative control: the case fails against master, where the allocation returns I0001"
           ],
+          "cancelled": true,
           "created_at": "2026-11-22",
           "current_state": "Observed as above. apps/majordomus-cli/src/capability/builtin/allocate.rs holds plan.allocate (I3040). The nearest records, I4357 and I4616, cover I<nnnn> only.",
           "depends_on": [],
@@ -85234,6 +85350,7 @@
           ],
           "serves": [],
           "slug": "allocate-reads-the-declared-id-pattern",
+          "updated_at": "2026-12-13",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 4679_allocate_reads_the_declared_id_pattern"
@@ -86782,7 +86899,7 @@
           "created_at": "2026-11-25",
           "depends_on": [],
           "evidence_required": [
-            "case_4783"
+            "case_5302"
           ],
           "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
           "non_scope": [
@@ -86796,15 +86913,15 @@
           "scope": [
             ".ai/repo/project/issues/I4783.yaml",
             "lib/doctor.sh",
-            "test/cases/4783_a_path_only_invocation_is_wired.sh"
+            "test/cases/5302_a_path_only_invocation_is_wired.sh"
           ],
           "serves": [
             "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
           ],
           "slug": "a-path-only-invocation-is-wired",
-          "updated_at": "2026-11-25",
+          "updated_at": "2026-12-13",
           "validation": [
-            "bash test/run.sh 4783_a_path_only_invocation_is_wired"
+            "bash test/run.sh 5302_a_path_only_invocation_is_wired"
           ]
         }
       },
@@ -87440,7 +87557,8 @@
             "Case 4808: a fixture plan declaring prefixes U and Q with U120 on a branch gets U121 from `allocate issue --prefix U`, and a second allocation gets U122",
             "A record named with a prefixed id reserved for another session is refused by plan validate and the commit hook",
             "An undeclared prefix is refused, naming the declared ones",
-            "Negative control: with the prefix survey removed, the case finds U120 handed out again"
+            "Negative control: with the prefix survey removed, the case finds U120 handed out again",
+            "A repository that declares no prefix still receives I<nnnn> exactly as today (folded from I4679, cancelled 2026-12-13 as this record's duplicate)"
           ],
           "created_at": "2026-11-25",
           "depends_on": [],
@@ -88588,10 +88706,15 @@
             ".ai/repo/project/issues/I4224.yaml",
             ".ai/repo/project/issues/I4857.yaml",
             ".claude/skills",
-            "apps/majordomus-cli",
+            "apps/majordomus-cli/src/mesh/cache_provision.rs",
+            "apps/majordomus-cli/src/capability/builtin/blackboard.rs",
+            "apps/majordomus-cli/src/cockpit/pages.rs",
+            "apps/majordomus-cli/src/capability/builtin/quality.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "apps/majordomus-cli/src/commands/quality.rs",
+            "apps/majordomus-cli/src/quality/mod.rs",
             "docs/MESH.md",
-            "share/mesh-cache-provider",
-            "test/cases"
+            "share/mesh-cache-provider"
           ],
           "serves": [
             "a-build-reuses-what-the-mesh-already-built#a-second-node-reuses"
@@ -91190,6 +91313,8 @@
         "route": "/cockpit/objects/issue/i5010",
         "source": ".ai/repo/project/issues/I5010.yaml",
         "facts": {
+          "completed_at": "2026-12-14T18:03:31Z",
+          "completed_event": "sha256:492057f6a9d332684e18b73e158b238c1216eb6278b13d680c76c3b7d64d1209",
           "created_at": "2026-12-04",
           "depends_on": [],
           "evidence_required": [
@@ -91217,12 +91342,16 @@
           ],
           "serves": [],
           "slug": "the-queue-janitor-cancels-what-decides-nothing",
-          "updated_at": "2026-12-04",
+          "started_at": "2026-12-14T17:48:03Z",
+          "started_event": "sha256:010120c88abc80bbb4ee0a189cfcd14aab002da62e7d4afe59dc88617748ebde",
+          "updated_at": "2026-12-14T18:03:31Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing 3027_the_release_path_goes_first",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::janitor",
             "majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-14T18:02:43Z",
+          "verified_event": "sha256:ebe64714adeb2c272496f5500b7c7d1153c959f00a04d318dbfc35ac6550d4a0"
         }
       },
       {
@@ -91239,6 +91368,8 @@
             "The run is not green while a case is SLOW",
             "CI's suite summary counts slow-runner apart from failures and shows the measurement of every shard"
           ],
+          "completed_at": "2026-12-14T18:05:20Z",
+          "completed_event": "sha256:02d6b866131482d894e56022030b6dfc28861223c6eed9ac2119b061847e4385",
           "created_at": "2026-12-04",
           "current_state": "test/run.sh bounds each case by its header or case_bound_seconds, unscaled; a case killed at its bound is TIMEOUT, a failure; scripts/ci/summary counts it as failed.",
           "depends_on": [],
@@ -91264,11 +91395,15 @@
           ],
           "serves": [],
           "slug": "a-slow-runner-is-not-a-failing-case",
-          "updated_at": "2026-12-04",
+          "started_at": "2026-12-14T17:49:05Z",
+          "started_event": "sha256:57c5de9c655078570a3b2aaf371bcc7091a08e326fe2e789a4edf749bc54f175",
+          "updated_at": "2026-12-14T18:05:20Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5011_a_slow_runner_is_not_a_failing_case 413_a_skipped_case_is_not_a_proof",
             "majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-14T18:04:20Z",
+          "verified_event": "sha256:07779158874adf80a8ae6733dea760961c6c3873d61f14eed33c48ce583318ea"
         }
       },
       {
@@ -91343,11 +91478,15 @@
           ],
           "serves": [],
           "slug": "a-prose-line-is-not-a-conversation",
-          "updated_at": "2026-12-04",
+          "started_at": "2026-12-13T02:36:38Z",
+          "started_event": "sha256:567d2752273acb2569b971f97bfe5cf585c328d70e777ad7d5dd3592e8d8bc61",
+          "updated_at": "2026-12-13T03:11:25Z",
           "validation": [
             "bash test/run.sh 5019_a_prose_line_is_not_a_conversation",
             "majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-13T02:39:02Z",
+          "verified_event": "sha256:89e9b00ae0e682c3fe551631326d0cc91423c6c56d4648d587bad8fb1933c715"
         }
       },
       {
@@ -91495,6 +91634,8 @@
             "Case 5047: a value without `\"` or `\\` keeps its double quotes; a value of quotes only round-trips; plan validate exits 0",
             "Before the change, case 5047 fails: the newline is recorded with exit 0; with only the old quoting restored, plan show gives `\\\"` back for `\"`"
           ],
+          "completed_at": "2026-12-13T00:56:08Z",
+          "completed_event": "sha256:b98a88a0c08fffbdbab8dac7edd92bffadf1466d75b8baa7c87e4599b10caa5b",
           "created_at": "2026-12-05",
           "depends_on": [],
           "evidence_required": [
@@ -91518,6 +91659,9 @@
           ],
           "serves": [],
           "slug": "evidence-is-written-as-the-reader-reads-it",
+          "started_at": "2026-12-13T00:49:27Z",
+          "started_event": "sha256:89dd2ec3731c9245fdb6a9821c04579e923fd03abc19617c01092b16c9c811d3",
+          "updated_at": "2026-12-13T00:56:08Z",
           "validation": [
             "bash test/run.sh 5047_evidence_is_written_as_the_reader_reads_it",
             "bash test/run.sh 4778_plan_evidence_records_a_named_trunk_commit 124_evidence 4235_an_evidence_token_is_matched_whole 43_plan_command 133_plan_transition 582_the_done_guard_holds_in_both_engines",
@@ -93162,6 +93306,8 @@
             "Case 391 and apps/majordomus-cli/tests/skills.rs pass with progress-report on their marker lines",
             "The generated .claude and .agents projections of the skill exist and `majordomus generate --check` reports them current"
           ],
+          "completed_at": "2026-12-14T18:07:10Z",
+          "completed_event": "sha256:cbe9a82f1a9b0fbaaf455b1ef0b204fc1759be55a78ba7a3051a364018a2bcf4",
           "created_at": "2026-12-10",
           "depends_on": [],
           "evidence_required": [
@@ -93187,11 +93333,15 @@
             "a-claim-stands-only-on-its-evidence#unproven-never-reads-pass"
           ],
           "slug": "the-progress-report-is-drawn-from-live-answers",
-          "updated_at": "2026-12-10",
+          "started_at": "2026-12-14T17:50:00Z",
+          "started_event": "sha256:7be64d3ed3ec28f017c7b1069767688c8951dc31fde099d8935b49aab99299d9",
+          "updated_at": "2026-12-14T18:07:10Z",
           "validation": [
             "bin/majordomus plan validate",
             "bin/majordomus skills verify"
-          ]
+          ],
+          "verified_at": "2026-12-14T18:06:15Z",
+          "verified_event": "sha256:72d652791bc24236e9cfa03922427a311754508d364b5f6995b12589cfb7f62c"
         }
       },
       {
@@ -93239,6 +93389,188 @@
           "validation": [
             "MJ_TEST_JOBS=1 bash test/run.sh 3248_a_pre_push_gate_does_not_wait_on_another_build",
             "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5169",
+        "kind": "issue",
+        "label": "I5169",
+        "summary": "/proceed typed with words is answered: proceed.step matches the text to one intent or says plainly that it takes an intent id and names the nearest",
+        "route": "/cockpit/objects/issue/i5169",
+        "source": ".ai/repo/project/issues/I5169.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A /proceed whose text is an intent's id, slug or exact title steps that intent and names it",
+            "A /proceed whose text matches no intent or several is refused with InvalidInput that names the contract and the candidates, never NotFound",
+            "The generated skill text and the capability description state the same contract"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "A free-text intent is refused as NotFound naming the text as a missing intent id; the skill's text promises that the typed text is the intent.",
+          "depends_on": [],
+          "evidence_required": [
+            "proceed_answers_words_case"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "Proposing a new intent from the text (intent.propose stays its own act)",
+            "Choosing among several matching intents on the person's behalf"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5169.yaml",
+            "apps/majordomus-cli/src/capability/builtin/proceed/step.rs",
+            "apps/majordomus-cli/src/capability/builtin/proceed.rs",
+            "docs/generated",
+            ".claude/skills/proceed/SKILL.md",
+            ".agents/skills/proceed/SKILL.md"
+          ],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#a-fresh-session-finds-the-right-work"
+          ],
+          "slug": "proceed-is-answered-for-words",
+          "updated_at": "2026-12-13",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate a-session-proceeds-through-the-mesh",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml proceed::step"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5170",
+        "kind": "issue",
+        "label": "I5170",
+        "summary": "The mesh trust root is the same trunk locally and in CI, so a branch that widens trust gets one verdict everywhere",
+        "route": "/cockpit/objects/issue/i5170",
+        "source": ".ai/repo/project/issues/I5170.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A branch that adds a key to trust.allow is narrowed with only origin/master present, as it is with a local master",
+            "Resolved.trunk names the ref that was read",
+            "Case 1023 covers both shapes of checkout and fails with origin/master's resolve"
+          ],
+          "created_at": "2026-12-13",
+          "current_state": "resolve reads only refs/heads/<trunk>; with none, committed is false and the working tree is obeyed except for tofu. CI's actions/checkout of a pull request has no refs/heads/master.",
+          "depends_on": [],
+          "evidence_required": [
+            "the_trust_root_is_one_trunk_everywhere_case"
+          ],
+          "milestone": "runtime-trust",
+          "non_scope": [
+            "Changing who is on the allowlist",
+            "Fetching from the network inside resolve"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "debugging",
+          "scope": [
+            ".ai/repo/project/issues/I5170.yaml",
+            "apps/majordomus-cli/src/mesh/root.rs",
+            "test/cases/1023_a_branch_cannot_widen_the_mesh_trust.sh",
+            "test/cases/491_the_mesh_is_on_here.sh",
+            "docs/MESH.md"
+          ],
+          "serves": [],
+          "slug": "the-trust-root-is-one-trunk-everywhere",
+          "updated_at": "2026-12-13",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bash test/run.sh 1023_a_branch_cannot_widen_the_mesh_trust 491_the_mesh_is_on_here"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5171",
+        "kind": "issue",
+        "label": "I5171",
+        "summary": "While hosted CI is the bottleneck, a batch of workers pushes branches without pull requests and lands through one combined top, and the cooperation rule says so",
+        "route": "/cockpit/objects/issue/i5171",
+        "source": ".ai/repo/project/issues/I5171.yaml",
+        "facts": {
+          "created_at": "2026-12-13",
+          "depends_on": [],
+          "evidence_required": [
+            "the_batch_protocol_is_decided"
+          ],
+          "milestone": "landing-survives-any-session",
+          "non_scope": [
+            "Changing the guarded lander or how a top is judged (I3910, I3915)",
+            "Raising the five builders or the 35 GiB floor"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5171.yaml",
+            ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md",
+            ".ai/repo/skills/integrator/SKILL.md",
+            ".ai/repo/workflows/task-lifecycle.md"
+          ],
+          "serves": [
+            "landing-survives-any-session#trains-are-composed"
+          ],
+          "slug": "a-batch-lands-through-one-top",
+          "updated_at": "2026-12-13",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus intent validate landing-survives-any-session",
+            "bin/majordomus check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5188",
+        "kind": "issue",
+        "label": "I5188",
+        "summary": "The academy: MJ-TR-0257 and its glossary are a bilingual, first-class section of the site",
+        "route": "/cockpit/objects/issue/i5188",
+        "source": ".ai/repo/project/issues/I5188.yaml",
+        "facts": {
+          "created_at": "2026-12-13",
+          "depends_on": [],
+          "evidence_required": [],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "The ADR 0257 record and the paper's .ai/repo/papers source (I5172-I5176, peer p8 on feature/edge-proton-public-face)",
+            "The edge code slices and the authorisation gate I5155",
+            "Claiming any live deployment of the edge: the public path stays dark until I5155 is verified"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "site/content-src/academy/",
+            "site/content/academy/",
+            "site/templates/academy.html",
+            "site/templates/academy-index.html",
+            "site/templates/paper.html",
+            "site/templates/partials/academy-graph.html",
+            "site/templates/partials/p5.html",
+            "site/academy-graph.js",
+            "site/p5-path.js",
+            "scripts/lib/interaction-specs/academy-graph.mjs",
+            "scripts/lib/interaction-specs/p5-path.mjs",
+            "site/data/nav.toml",
+            "scripts/site-check",
+            "scripts/site-build",
+            "scripts/ci/english-only-allow.txt",
+            "package.json",
+            "package-lock.json",
+            "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
+            "test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh",
+            ".ai/repo/project/issues/I5188.yaml"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
+          ],
+          "slug": "the-academy-is-a-first-class-bilingual-section",
+          "validation": [
+            "cd <worktree> && scripts/site-check --academy site/content-src",
+            "cd <worktree> && scripts/site-check --articles site/content-src site/data/nav.toml site/config.toml",
+            "MJ_TEST_JOBS=1 bash test/run.sh 5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links"
           ]
         }
       },
@@ -93366,6 +93698,443 @@
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5209",
+        "kind": "issue",
+        "label": "I5209",
+        "summary": "A node with no entry of its own reuses a store another trusted node offers: mesh build-cache env and ensure select from the signed offers",
+        "route": "/cockpit/objects/issue/i5209",
+        "source": ".ai/repo/project/issues/I5209.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Two runtimes of one platform, the first offering a stub store and the second with an empty node file: the second's mesh build-cache env selects the first's store and names its node",
+            "An offer from an untrusted key, a stale offer and an offer whose stream stopped beating are listed as passed over with their reason and never selected",
+            "With no runtime answering, env and ensure answer from the node file alone and say that the journal was not read",
+            "A store offered and then withdrawn is no longer selected within one offer lifetime, and the build that would have used it stays local-only and succeeds",
+            "No credential reaches an offer, an answer or a log: the client still reads its key from its own 0600 file"
+          ],
+          "created_at": "2026-12-14",
+          "depends_on": [],
+          "evidence_required": [
+            "journal_offer_selection_case"
+          ],
+          "milestone": "builds-reuse-the-mesh-cache",
+          "non_scope": [
+            "Selecting the store a node's own credential was provisioned for (I5198)",
+            "Provisioning a store (I5210)",
+            "Placing builds or derives on peers (mesh-peers-execute-assigned-work)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/build_cache.rs",
+            "apps/majordomus-cli/src/mesh/build_cache/env.rs",
+            "apps/majordomus-cli/src/mesh/build_cache/ensure.rs",
+            "apps/majordomus-cli/src/mesh/build_cache/offer.rs",
+            "docs/BUILD_CACHE.md",
+            "docs/MESH.md"
+          ],
+          "serves": [
+            "a-build-reuses-what-the-mesh-already-built#a-second-node-reuses",
+            "a-build-reuses-what-the-mesh-already-built#store-absent-is-only-a-miss"
+          ],
+          "slug": "a-node-selects-from-the-signed-offers",
+          "updated_at": "2026-12-14",
+          "validation": [
+            "majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::build_cache"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5210",
+        "kind": "issue",
+        "label": "I5210",
+        "summary": "Provisioning a cache provider runs on any declared node: it installs a supported store, never rewrites a file it did not write, and the node then offers its store",
+        "route": "/cockpit/objects/issue/i5210",
+        "source": ".ai/repo/project/issues/I5210.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Run with a stand-in mc that is not the MinIO client, provision refuses before any step and names the executable it found",
+            "An existing /etc/docker/daemon.json that provision did not write is left byte-identical, and the step says so",
+            "Against a store that already answers, provision installs nothing and writes only the provider entry; applied twice, the second run changes nothing",
+            "After provision, the node's runtime offers the store in a signed build_cache_offered record within one heartbeat",
+            "No credential appears in the node file, an answer, a log or the repository"
+          ],
+          "created_at": "2026-12-14",
+          "depends_on": [
+            "I2674"
+          ],
+          "evidence_required": [
+            "provision_on_a_declared_node_case"
+          ],
+          "milestone": "builds-reuse-the-mesh-cache",
+          "non_scope": [
+            "Naming no machine in policy.json (I5199)",
+            "Selecting among offers (I5209)",
+            "Storing the store's credentials: they stay outside the repository (systemd-creds or Vault on proton)"
+          ],
+          "parallel_safe": false,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/mesh/cache_provision.rs",
+            "apps/majordomus-cli/assets/mesh-cache-provider",
+            "docs/BUILD_CACHE.md",
+            "test/cases"
+          ],
+          "serves": [
+            "a-build-reuses-what-the-mesh-already-built#a-second-node-reuses",
+            "a-build-reuses-what-the-mesh-already-built#nothing-secret-nothing-unbounded"
+          ],
+          "slug": "provisioning-runs-on-any-declared-node",
+          "updated_at": "2026-12-14",
+          "validation": [
+            "majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5220",
+        "kind": "issue",
+        "label": "I5220",
+        "summary": "The redactor knows GitLab's tokens, the routable ones with their dotted suffix included",
+        "route": "/cockpit/objects/issue/i5220",
+        "source": ".ai/repo/project/issues/I5220.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A routable runner token of the form glrt-<base64url>.<two digits>.<base36> is replaced with nothing of it left, in the shell capture and in redaction::public_text",
+            "A personal access token glpat-<20 or more characters> is replaced the same way",
+            "Negative control: with `.` removed from the shape's class, the case finds the suffix after the first `.` in the output and fails",
+            "The parity test still holds: the shell table and the Rust shapes name the same shapes in the same order"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "gitlab_tokens_are_redacted_whole"
+          ],
+          "milestone": "architecture-is-enforced",
+          "non_scope": [
+            "Redacting tokens of forges the fleet does not use",
+            "A heuristic for secret-looking text (lib/capture.sh says why there is none)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5220.yaml",
+            "lib/capture.sh",
+            "apps/majordomus-cli/src/redaction.rs",
+            "apps/majordomus-cli/tests/redaction.rs",
+            "test/cases/504_public_text_is_redacted_once.sh"
+          ],
+          "serves": [],
+          "slug": "the-redactor-knows-gitlab-tokens",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test redaction",
+            "bash test/run.sh 504_public_text_is_redacted_once"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5221",
+        "kind": "issue",
+        "label": "I5221",
+        "summary": "A checkout's own executable is credited with its HEAD only when the version it carries is the crate's",
+        "route": "/cockpit/objects/issue/i5221",
+        "source": ".ai/repo/project/issues/I5221.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture checkout whose clean, newer-than-sources executable carries a version other than its Cargo.toml's is not credited with its HEAD, and the refusal names both versions",
+            "The same fixture with matching versions is credited with its HEAD, as today",
+            "Negative control: with the version comparison removed, the first fixture is credited with HEAD and the case fails"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "a_borrowed_executable_of_another_version_is_not_credited"
+          ],
+          "milestone": "ordinary-commands-never-build",
+          "non_scope": [
+            "Separating build.rs output per worktree in the shared build directory (ADR 0139)",
+            "Telling apart two executables of the same version and different commits"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5221.yaml",
+            "lib/rust_bin.sh",
+            "test/lib/rust_bin.functions.sh",
+            "test/cases/5059_a_checkouts_own_build_names_its_commit.sh"
+          ],
+          "serves": [
+            "every-capability-has-one-owner-and-the-cli-never-builds#fallback-is-generation-verified"
+          ],
+          "slug": "a-borrowed-executable-carries-the-crates-version",
+          "validation": [
+            "bash test/run.sh 5059_a_checkouts_own_build_names_its_commit"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5222",
+        "kind": "issue",
+        "label": "I5222",
+        "summary": "Where CI's jobs run is a tracked owner's record, and a check names every live runner variable that differs from it",
+        "route": "/cockpit/objects/issue/i5222",
+        "source": ".ai/repo/project/issues/I5222.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "With a stubbed forge whose MJ_SHARD_RUNNER differs from the record, the check exits non-zero and names the variable, the live value and the recorded one",
+            "A recorded label that no online runner carries is named",
+            "Negative control: a stub matching the record passes"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "live_runner_routing_matches_the_owners_record"
+          ],
+          "milestone": "landing-survives-any-session",
+          "non_scope": [
+            "Changing any variable: that stays the owner's act",
+            "Choosing a runner per job by load (I4532, I5074)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5222.yaml",
+            ".ai/repo/ci/runner-routing.yaml",
+            "scripts/ci/runner-routing",
+            "docs/CI.md"
+          ],
+          "serves": [
+            "landing-survives-any-session#approvals-are-declared"
+          ],
+          "slug": "runner-routing-is-a-tracked-owners-record",
+          "validation": [
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5223",
+        "kind": "issue",
+        "label": "I5223",
+        "summary": "An at-finish refusal names the reason its gate gave, whether or not the gate prints a FAIL line",
+        "route": "/cockpit/objects/issue/i5223",
+        "source": ".ai/repo/project/issues/I5223.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "In a fixture repository whose at-finish gate prints `not yet: abc123 is not on origin/main` and exits 10, finish --outcome completed exits 10 and its refusal line ends with that text",
+            "A gate that prints a FAIL line followed by an ok line and exits 10 is refused with the FAIL line, never the ok line",
+            "Case 5348 fails against master's lib/gates.sh and passes after the change; case 275 still passes",
+            "docs/CI.md names the line an exit-10 refusal carries"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "at_finish_refusal_names_its_reason_case"
+          ],
+          "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+          "non_scope": [
+            "The fleet pack's done gate itself: it lives with the owner's pack, not in this repository",
+            "The exit codes and their meaning (0 passes, 10 refuses, anything else is unverified)",
+            "Doctor's check of a vendored rule's prerequisites (I5224) and patch-equivalent landing in the done gate (I5225)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "debugging",
+          "scope": [
+            "lib/gates.sh",
+            "test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+            "docs/CI.md",
+            ".ai/repo/project/issues/I5223.yaml"
+          ],
+          "serves": [
+            "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
+          ],
+          "slug": "an-at-finish-refusal-names-its-reason",
+          "validation": [
+            "MJ_TEST_JOBS=2 bash test/run.sh 5348_an_at_finish_refusal_names_its_reason 275_publication_is_current",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5224",
+        "kind": "issue",
+        "label": "I5224",
+        "summary": "A vendored rule declares the policy keys and gate kinds it needs, and doctor fails when the repository lacks them",
+        "route": "/cockpit/objects/issue/i5224",
+        "source": ".ai/repo/project/issues/I5224.yaml",
+        "facts": {
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "vendored_rule_requirements_case"
+          ],
+          "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+          "non_scope": [
+            "Editing the fleet pack, which lives on the owner's machine and is delivered by `majordomus rules vendor update`",
+            "Running the at-finish gate from doctor: doctor checks that the gate is declared, finish runs it",
+            "Turning on a requirement for the repository: doctor names what is missing, it never edits the policy"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "lib/rules.sh",
+            "lib/fleet.sh",
+            "lib/doctor.sh",
+            "lib/doctrine.sh",
+            "share/schemas/majordomus/rule",
+            "docs/DOCTRINE.md",
+            ".ai/repo/project/issues/I5224.yaml"
+          ],
+          "serves": [
+            "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
+          ],
+          "slug": "a-vendored-rule-names-what-it-needs",
+          "validation": [
+            "MJ_TEST_JOBS=2 bash test/run.sh <the case this issue adds>",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5225",
+        "kind": "issue",
+        "label": "I5225",
+        "summary": "A done gate reads a head as landed when the trunk holds it by patch, not only by ancestry, and a task outlives the worktree it ran in",
+        "route": "/cockpit/objects/issue/i5225",
+        "source": ".ai/repo/project/issues/I5225.yaml",
+        "facts": {
+          "created_at": "2026-12-15",
+          "depends_on": [
+            "I4333"
+          ],
+          "evidence_required": [
+            "landed_by_patch_case",
+            "task_outlives_its_worktree_case"
+          ],
+          "milestone": "finished-work-reaches-a-verified-release",
+          "non_scope": [
+            "The fleet pack's done gate script, which lives in the owner's pack and the adopters",
+            "The readers I4333 changes (cleanup, topology, convergence, release lookup): this issue reuses its predicate and adds the rebase rule and the command",
+            "Fetching from the forge inside the command: the forge rule reads an observation already made, else answers 12"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/integration/relation.rs",
+            "apps/majordomus-cli/src/capability/builtin",
+            "apps/majordomus-cli/src/commands",
+            "lib/common.sh",
+            "lib/doctor.sh",
+            "lib/finish.sh",
+            "docs/CI.md",
+            "docs/WORKTREES.md",
+            "test/cases",
+            ".ai/repo/project/issues/I5225.yaml"
+          ],
+          "serves": [
+            "finished-work-reaches-a-verified-release#finished-work-names-its-landing"
+          ],
+          "slug": "a-rewritten-landing-is-still-landed",
+          "validation": [
+            "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::relation::",
+            "MJ_TEST_JOBS=2 bash test/run.sh <the cases this issue adds>",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5230",
+        "kind": "issue",
+        "label": "I5230",
+        "summary": "Every ref under integration/ that receives a commit is judged as a top at pre-push, whatever its name",
+        "route": "/cockpit/objects/issue/i5230",
+        "source": ".ai/repo/project/issues/I5230.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 3948: run-plan exits 1 on a push of integration/top-<x> and the hook refuses with 1, naming the ref",
+            "Negative control: with the prefix narrowed back to integration/train-*, the same push exits 0 and the case fails"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "desired_state": "A failed run-plan on a push that carries any ref under refs/heads/integration/ is refused, naming the ref; the rule, docs/INTEGRATION.md and case 3948 say the same prefix.",
+          "evidence_required": [
+            "every_integration_ref_is_judged_as_a_top"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Changing which gates run-plan selects or its bound"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5230.yaml",
+            ".githooks/pre-push",
+            ".ai/repo/rules/project/a-push-runs-what-ci-would-find-first.v3.md",
+            "docs/INTEGRATION.md",
+            "test/cases/3948_a_local_gate_reports_and_ci_decides.sh"
+          ],
+          "serves": [],
+          "slug": "every-integration-ref-is-judged-as-a-top",
+          "validation": [
+            "bash test/run.sh 3948_a_local_gate_reports_and_ci_decides"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5240",
+        "kind": "issue",
+        "label": "I5240",
+        "summary": "A completed finish note shows the owner the live URL, the served commit read from production and a real-browser capture",
+        "route": "/cockpit/objects/issue/i5240",
+        "source": ".ai/repo/project/issues/I5240.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture task that publishes finishes completed with a note naming an https URL, a 40-hex served commit read from production and a capture path",
+            "The same note without the capture is refused with exit 10 naming 'real-browser capture'; likewise for the URL and the commit",
+            "A task that publishes nothing finishes with the merged pull request and the trunk's run named instead",
+            "Negative control: with the check removed, the note without a capture finishes completed and the case fails"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "a_finish_note_shows_the_owner_what_was_done"
+          ],
+          "milestone": "finished-work-reaches-a-verified-release",
+          "non_scope": [
+            "Taking the capture itself: the release probe and the Verify production job already do",
+            "Changing the publication-currency gate's measurement"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5240.yaml",
+            "lib/finish.sh",
+            "lib/handover.sh",
+            ".ai/repo/policy.yaml",
+            "test/cases/5350_the_owner_sees_what_was_done.sh"
+          ],
+          "serves": [
+            "finished-work-reaches-a-verified-release#finished-work-names-its-landing"
+          ],
+          "slug": "a-finish-note-shows-the-owner-what-was-done",
+          "validation": [
+            "bash test/run.sh 5350_the_owner_sees_what_was_done"
           ]
         }
       },
@@ -98165,6 +98934,186 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-1395dd09381f",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-1395dd09381f",
+        "summary": "during this evolve run (2026-12-13) two majordomus mesh allocate issue calls answered 'protocol: .../api/v1/plan/allocate: Resource temporarily unavailable (os error 35)' under load 83, yet each reserved a number (I5169 and I5170 held for the task's session in mesh state); an answer that reads as a failure but left a reservation makes a retry take a second number, and the plan.allocate MCP tool refused not_active on the primary's server whose lease was lost",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-1395dd09381f",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-1395dd09381f.md",
+        "status": "verified",
+        "facts": {
+          "about": "command:mesh.allocate",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-2533e35d086a",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-2533e35d086a",
+        "summary": "the mesh trust root narrows the working tree's declaration against the local branch named as the trunk (master); CI's checkout fetches only origin/master and has no local master, so there the declaration counts as uncommitted and every widening but tofu is obeyed. Case 491 failed locally for a branch that widens trust.allow (where a local master exists) and passed in CI: one tree, two verdicts; owed as I5170",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-2533e35d086a",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-2533e35d086a.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/mesh/root.rs",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-3d54ef085e0c",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-3d54ef085e0c",
+        "summary": "on 2026-12-12 from 21:53Z master's validate evidence job (scripts/ci/evidence-collect --refresh-publication) dispatched pages.yml on master under GITHUB_TOKEN, and scripts/ci/release-path took that run for the release deploy because it named the release deploy only by workflow, branch, event and triggering actor; every pull request validate that reached its plan yielded and cancelled itself for about 3 hours. A run's actor and event do not say why it was started. Each cancel read as cancelled while queued with no red step, and sessions blamed an external reaper; the cause was in the bot's PR comment ('yielded to the release path: the release deploy of master, run <id>'), the ci:yielded label and the run's cancel annotation. Fix in flight: I5167, PR #3633",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-3d54ef085e0c",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-3d54ef085e0c.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/ci/release-path",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-50504e92d9ba",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-50504e92d9ba",
+        "summary": "a hand deploy through scripts/site-deploy runs scripts/site-build without --no-data, which regenerates site/data/generated/delivery.json from a dirty tree; the dirty observation strips the source links (374 on 2026-12-12) and scripts/site-check then refuses the build. site-deploy restores only source.json afterwards; owed as I5168",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-50504e92d9ba",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-50504e92d9ba.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/site-deploy",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-a5e511816148",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-a5e511816148",
+        "summary": "starting 50+ issues in parallel on 2026-12-12/13 did not raise landed throughput: the bottleneck is landing (hosted CI about 10 jobs an hour, about 38 jobs per pull request, the 35 GiB disk floor, the shared 5,000/h API budget). The orchestrator's batch protocol (one issue per pushed branch, no pull request, one combined top per batch with one validate) is written nowhere in .ai; clause 6 of the cooperation rule still says one issue, one pull request; proposed as I5171",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-a5e511816148",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-a5e511816148.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-d887cfd74ceb",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-d887cfd74ceb",
+        "summary": "on 2026-12-12/13 the primary checkout stood 7 days behind origin/master and its bin/majordomus, first on PATH, had no build, so majordomus check run from other repositories failed to claim the task's mesh scope; fixes in flight: #3632 (I5165, check claims the mesh scope through any executable) and #3618 (I4418, serve ensure fast-forwards a clean trunk checkout)",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-d887cfd74ceb",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-d887cfd74ceb.md",
+        "status": "verified",
+        "facts": {
+          "about": "bin/majordomus",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-d9da7e19d127",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-d9da7e19d127",
+        "summary": "proceed.step's intent input is an intent id: given free text it answers NotFound 'intent_realization.work answered no intent <text>'. The generated /proceed skill passes the user's text whole and verbatim as intent, so a /proceed typed with words rather than an id can never succeed; owed as I5169",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-d9da7e19d127",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-d9da7e19d127.md",
+        "status": "verified",
+        "facts": {
+          "about": "capability:proceed.step",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-e7a6a865d52c",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-e7a6a865d52c",
+        "summary": "on 2026-12-13 an orchestrator's shell watcher of the form 'for i in 1..60; do <read>; <match> && exit 0; sleep; done' reached its bound and ended with exit 0, because the loop's last command succeeded; the orchestrator read that as the predicate met, while production had not moved. A wait's bound reached is not its predicate met: the timeout path must exit non-zero and print the state it last read, so the caller can tell the two apart",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-e7a6a865d52c",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-e7a6a865d52c.md",
+        "status": "verified",
+        "facts": {
+          "about": "rule:project.every-wait-is-bounded",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "enforcement",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261213010549-8c27-eb6c0950c782",
+        "kind": "knowledge",
+        "label": "s-20261213010549-8c27-eb6c0950c782",
+        "summary": "the GitHub REST core limit (5,000 requests an hour) is one budget shared by every agent of the account, and it was exhausted at 00:53Z on 2026-12-13; one peer's ci-verdict monitor alone polled 9 pull requests every 90 s, about 360 calls an hour. An agent never polls gh in a loop: it waits on an event (majordomus monitor --until, a run's completion) or, on a rate-limit answer, reads gh api rate_limit once and waits for the reset in one background wait. The per-machine poller is planned as I5123",
+        "route": "/cockpit/objects/knowledge/s-20261213010549-8c27-eb6c0950c782",
+        "source": ".ai/repo/knowledge/curated/s-20261213010549-8c27-eb6c0950c782.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/MONITOR.md",
+          "class": "lesson",
+          "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/s-20261213074420-d9f0-7790a53c9a3b",
         "kind": "knowledge",
         "label": "s-20261213074420-d9f0-7790a53c9a3b",
@@ -98336,6 +99285,326 @@
           "about": "apps/majordomus-cli/src/capability/handler.rs",
           "class": "lesson",
           "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215104223-4d59-2bb6f546bbae",
+        "kind": "knowledge",
+        "label": "s-20261215104223-4d59-2bb6f546bbae",
+        "summary": "On 2026-12-15 the landing seat moved twice in about fifteen minutes by cross-session message and board announcement alone, never by its exclusive mesh claim: a closing session handed it over, the receiver armed a pinned lander on #3633, then the giver's loop was restarted and it took the seat back by message; for those minutes two sessions each held a lander for the same pull request, and only a message, not a refusal, stopped the second",
+        "route": "/cockpit/objects/knowledge/s-20261215104223-4d59-2bb6f546bbae",
+        "source": ".ai/repo/knowledge/curated/s-20261215104223-4d59-2bb6f546bbae.md",
+        "status": "verified",
+        "facts": {
+          "about": "project.the-cooperation-model-is-the-owners-word",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215145541-0077-0d29adc8ca81",
+        "kind": "knowledge",
+        "label": "s-20261215145541-0077-0d29adc8ca81",
+        "summary": "from 2026-12-12 to 12-15 pull-request validates kept cancelling themselves as ci:yielded while no release was under way: master's evidence job dispatches a Pages run that release-path yield takes for the release deploy (I5167); the fix is #3633, whose own validate yields the same way while master keeps landing; until it lands, read the PR's label and bot comment and wait for the named run, never re-request",
+        "route": "/cockpit/objects/knowledge/s-20261215145541-0077-0d29adc8ca81",
+        "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-0d29adc8ca81.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/ci/release-path",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215145541-0077-2af129256745",
+        "kind": "knowledge",
+        "label": "s-20261215145541-0077-2af129256745",
+        "summary": "the 2026-12-15 evolve met two frictions the skill did not name: promote writes standard input under a '# Evidence' heading of its own, so input beginning with that heading left ten records with it twice; and plan.allocate refused not_active while majordomus mesh allocate --session refused the task's claim prefix as not an identifier, so the issue ids were taken from a survey of every ref's issue directory and the board's reservations, then announced; the skill (v9) now says both",
+        "route": "/cockpit/objects/knowledge/s-20261215145541-0077-2af129256745",
+        "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-2af129256745.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/evolve/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215145541-0077-2dc7be89598a",
+        "kind": "knowledge",
+        "label": "s-20261215145541-0077-2dc7be89598a",
+        "summary": "on 2026-12-14 headless-browser verifies run in parallel in several worktrees, together with two other sessions' end-to-end runs, took the Mac from 38 to 1.8 GiB free in 40 minutes, and a staged macOS update (about 4 GB plus an MSUPrepareUpdate snapshot) held more; the build floor guards builds only, so a worker reads free disk before each heavy step (build, derive, test run, browser, pre-push): 35 GiB for a build or derive, about 10 GiB more for tests and coverage; the machine guard that would hold every heavy process group to the floor is I4674",
+        "route": "/cockpit/objects/knowledge/s-20261215145541-0077-2dc7be89598a",
+        "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-2dc7be89598a.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/implement/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215145541-0077-61667f98a38e",
+        "kind": "knowledge",
+        "label": "s-20261215145541-0077-61667f98a38e",
+        "summary": "on 2026-12-13 MJ_SHARD_RUNNER, MJ_PAGES_RUNNER, MJ_AGGREGATE_RUNNER and a plan-runner variable all named lundra, which two runners carried for this repository: 109 jobs queued on those two while the hosted pool had room, and top #3639's plan job waited from 10:26Z to 14:58Z; runs-on is read when a job is queued, so a queued job keeps its runner after the variable changes, a plain gh run cancel leaves a job queued for a self-hosted runner where it is, and only a force-cancel (gh api -X POST .../runs/<id>/force-cancel) and a rerun moved it; the variables changed three times in two days with each owner's answer only in one machine's .ai/local, a session set them back without asking, and on 2026-12-14 the owner decided 'Shardy hosted, verdikt na proton' (only MJ_AGGREGATE_RUNNER=proton); routing changes need the owner's recorded answer, owed as I5222",
+        "route": "/cockpit/objects/knowledge/s-20261215145541-0077-61667f98a38e",
+        "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-61667f98a38e.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/validate.yml",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215145541-0077-685c5d3bdab9",
+        "kind": "knowledge",
+        "label": "s-20261215145541-0077-685c5d3bdab9",
+        "summary": "on 2026-12-13 the debug executables of about nine worktrees at 3332d7b (Cargo.toml 1.5.0) were rewritten to 1.6.0 through the shared build directory, and mj_rust_built_commit still credited each with its checkout's HEAD because it reads the checkout, never the executable; a borrowed 1.6.0 executable passed for a 1.5.0 tree until scripts/derive refused it with exit 15; compare <exe> --version with Cargo.toml before borrowing, and I5221 makes the function compare them",
+        "route": "/cockpit/objects/knowledge/s-20261215145541-0077-685c5d3bdab9",
+        "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-685c5d3bdab9.md",
+        "status": "verified",
+        "facts": {
+          "about": "lib/rust_bin.sh",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215145541-0077-7542a1e3c864",
+        "kind": "knowledge",
+        "label": "s-20261215145541-0077-7542a1e3c864",
+        "summary": "the owner's standing policy of 2026-12-15, relayed verbatim by the coordinating session: 'dokud to neni pushed, deployed, nasazane, overene v browseru live, pokryto testy, tak neni hotovo, chci videt na vlastni oci, toto je policy from now on'; done already meant on the trunk, deployed and verified, and what is new is that the owner sees the evidence: a done report and its finish note carry the live URL, the served commit read from production and a real-browser capture against production; now land-and-publish clause 10 and the reporting steps of the integrator and evolve skills (case 5350), with the finish-note check owed as I5240",
+        "route": "/cockpit/objects/knowledge/s-20261215145541-0077-7542a1e3c864",
+        "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-7542a1e3c864.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/rules/project/land-and-publish.v1.md",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215145541-0077-8e4f78fe13d9",
+        "kind": "knowledge",
+        "label": "s-20261215145541-0077-8e4f78fe13d9",
+        "summary": "proton (4 cores) is a poor build or derive host while it also runs the owner's production services (v6's BEAM, meilisearch, a VM test, a GitLab and a GitHub runner): on 2026-12-14 its load reached 50 to 117, ssh timed out during the banner exchange and killed the offload derives that rode on it; the probe has no load ceiling (I5208; #3671 lists proton last until it has one), and the lundra label on the proton CI runner let it take heavy shards until the owner had it removed",
+        "route": "/cockpit/objects/knowledge/s-20261215145541-0077-8e4f78fe13d9",
+        "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-8e4f78fe13d9.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/offload/derive.yaml",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215145541-0077-96e504a263ed",
+        "kind": "knowledge",
+        "label": "s-20261215145541-0077-96e504a263ed",
+        "summary": "on 2026-12-13 and 12-14 a git push run on proton exited 141 (SIGPIPE) after its pre-push hook had passed, even with its output sent to a file; the same commit pushed from the Mac with an executable built from the exact crate went through, so a commit is pushed from the machine that asked for the derive, never from the build host",
+        "route": "/cockpit/objects/knowledge/s-20261215145541-0077-96e504a263ed",
+        "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-96e504a263ed.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/OFFLOAD.md",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215145541-0077-b162e1f89442",
+        "kind": "knowledge",
+        "label": "s-20261215145541-0077-b162e1f89442",
+        "summary": "on 2026-12-14 plan drift named about 70 issues merged_not_recorded and only 3 of them could be proved delivered on master (I5010, I5011, I5147); the rest were filing pull requests read as deliveries (I5048); the build-cache milestone also read BLOCKED 0/9 only because of a milestone-level edge, which #3673 lifts; a records sweep re-proves each candidate against master's diff and a green run before recording it done",
+        "route": "/cockpit/objects/knowledge/s-20261215145541-0077-b162e1f89442",
+        "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-b162e1f89442.md",
+        "status": "verified",
+        "facts": {
+          "about": "command:plan.drift",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215145541-0077-bc07b0663e1e",
+        "kind": "knowledge",
+        "label": "s-20261215145541-0077-bc07b0663e1e",
+        "summary": "on 2026-12-14 combined top #3639 carried a commit 'wip(top-3639): Rust fixes, unbuilt' that commit-policy refuses; its branch was named integration/top-*, not integration/train-*, so the pre-push gave it no top judgement, and commit-policy (22 s) is above run-plan's 15 s per-gate push budget, so CI was the first to refuse it and the only way out without rewriting history was a new branch and pull request (#3676); the same 17-member top failed about 15 cases on defects only the combination had (a fixture without a responsibility path, the reference check on rescued records, case 12's slug pattern, the coverage differential); the pre-push now refuses a wip commit on any ref under integration/ (case 3948), and the integrator skill asks for small tops",
+        "route": "/cockpit/objects/knowledge/s-20261215145541-0077-bc07b0663e1e",
+        "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-bc07b0663e1e.md",
+        "status": "verified",
+        "facts": {
+          "about": ".githooks/pre-push",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215145541-0077-d77b378d8ca2",
+        "kind": "knowledge",
+        "label": "s-20261215145541-0077-d77b378d8ca2",
+        "summary": "on 2026-12-14 the mesh build cache worked (sccache with MinIO offers), but a client reads only its node file, not the signed offers (I5209), so a client can select one store while its credential names another and fall back to local builds silently; provisioning is written for lundra (I5210); proton's MinIO is NAS-backed under the homenet decision record ADR 0005; both issues are filed by #3673 and the NAS store by #3669",
+        "route": "/cockpit/objects/knowledge/s-20261215145541-0077-d77b378d8ca2",
+        "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-d77b378d8ca2.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/BUILD_CACHE.md",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215145541-0077-db237ae2bf28",
+        "kind": "knowledge",
+        "label": "s-20261215145541-0077-db237ae2bf28",
+        "summary": "on 2026-12-14 a session's own redaction pattern for GitLab runner tokens had the class [A-Za-z0-9_-]+ and printed the routable suffix after the first '.'; GitLab's routable tokens (glrt-) carry dot-separated segments, so the class must include '.' ([A-Za-z0-9_.-]+); neither MJ_CAPTURE_SECRETS nor its Rust port in redaction.rs has any GitLab shape, owed as I5220",
+        "route": "/cockpit/objects/knowledge/s-20261215145541-0077-db237ae2bf28",
+        "source": ".ai/repo/knowledge/curated/s-20261215145541-0077-db237ae2bf28.md",
+        "status": "verified",
+        "facts": {
+          "about": "lib/capture.sh",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215151852-e526-52190a1327d9",
+        "kind": "knowledge",
+        "label": "s-20261215151852-e526-52190a1327d9",
+        "summary": "run-plan --before-push ended 'nothing CI would find here first' on the push of 67866152a479bc71bbe36fbbbe5dd3553475d564, yet it does not run scripts/site-check, which then found 8 failures on a fresh build: 5 private (a host name and a .internal header example on published pages, and the Java package names in vendored js/elk.min.js) and 2 surface (links to the served-only /ui and /cockpit); the line declares clean what it never judged",
+        "route": "/cockpit/objects/knowledge/s-20261215151852-e526-52190a1327d9",
+        "source": ".ai/repo/knowledge/curated/s-20261215151852-e526-52190a1327d9.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/ci/run-plan",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215151852-e526-570b1dfe536b",
+        "kind": "knowledge",
+        "label": "s-20261215151852-e526-570b1dfe536b",
+        "summary": "a private word inflects, so a scan that matches it between word boundaries misses most of its forms: on 2026-12-15 a count of the host's name between word boundaries over the academy reported zero while 16 Czech forms of it (genitive, instrumental, possessive) were still on public pages; a scan for a private word matches its stem as a substring, never as a whole word",
+        "route": "/cockpit/objects/knowledge/s-20261215151852-e526-570b1dfe536b",
+        "source": ".ai/repo/knowledge/curated/s-20261215151852-e526-570b1dfe536b.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/quality/leak-patterns.tsv",
+          "class": "lesson",
+          "date": "2026-12-15",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261215151852-e526-9bfecc93006b",
+        "kind": "knowledge",
+        "label": "s-20261215151852-e526-9bfecc93006b",
+        "summary": "a merge of master into a branch staged with git add -A commits whatever else the worktree holds: on 2026-12-15 a peer's re-merge script found the academy branch already contained master, so git merge --no-commit merged nothing and left no MERGE_HEAD, and git add -A then committed another session's in-progress edits (an NDA scrub, link fixes, a site-check exemption) under the title 'merge: master 8ded34f into academy-deepen-0257, derived'; before merging, git status must be clean and the branch unclaimed by another peer, only what the merge wrote is staged, and a merge that merged nothing commits nothing",
+        "route": "/cockpit/objects/knowledge/s-20261215151852-e526-9bfecc93006b",
+        "source": ".ai/repo/knowledge/curated/s-20261215151852-e526-9bfecc93006b.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/rebaser/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-15",
           "epistemics": "observed",
           "route": "project",
           "tags": [
@@ -100760,9 +102029,7 @@
             "Every criterion of intent a-build-reuses-what-the-mesh-already-built has its proof in the tree"
           ],
           "created_at": "2026-10-22",
-          "depends_on": [
-            "development-runtime"
-          ],
+          "depends_on": [],
           "desired_state": "majordomus mesh build-cache key|status|ensure|env on every surface, the store found through a trusted node's signed offer, the local build paths routed through it, and a second node's reuse measured.",
           "evidence_required": [],
           "non_scope": [
@@ -100787,7 +102054,7 @@
             "docs/CLI.md"
           ],
           "slug": "builds-reuse-the-mesh-cache",
-          "updated_at": "2026-10-22",
+          "updated_at": "2026-12-14",
           "validation": [
             "majordomus plan validate",
             "majordomus intent validate"
@@ -109908,6 +111175,27 @@
         }
       },
       {
+        "id": "majordomus://rule/project.a-deployment-is-checked@1",
+        "kind": "rule",
+        "label": "project.a-deployment-is-checked@1",
+        "summary": "A deployment is checked before it runs",
+        "route": "/cockpit/objects/rule/project-a-deployment-is-checked-1",
+        "source": ".ai/repo/rules/project/a-deployment-is-checked.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.derived-files-regenerated@1",
+            "project.generated-artifacts-are-typed@1"
+          ],
+          "tags": [
+            "deployment",
+            "security",
+            "generated"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.a-derive-offload-waits-its-turn@1",
         "kind": "rule",
         "label": "project.a-derive-offload-waits-its-turn@1",
@@ -118948,6 +120236,41 @@
         }
       },
       {
+        "id": "majordomus://session/s-20261215151852-e526",
+        "kind": "session",
+        "label": "s-20261215151852-e526",
+        "summary": "Session s-20261215151852-e526 on chore/evolve-20261215-a7c9a8",
+        "route": "/cockpit/objects/session/s-20261215151852-e526",
+        "source": ".ai/repo/sessions/20261215T161407Z--s-20261215151852-e526--chore-evolve-20261215-a7c9a8--9981d45--1b455653a76d5e8b.md",
+        "facts": {
+          "branch": "chore/evolve-20261215-a7c9a8",
+          "checkpoints": [],
+          "closed_at": "2026-12-15T16:14:07Z",
+          "commits": [
+            "9981d45"
+          ],
+          "created_at": "2026-12-15T16:14:07Z",
+          "decisions": [],
+          "evidence": [],
+          "handovers": [],
+          "head": "9981d45026e7711f5ad7bfb56587d43be20c1f84",
+          "issues": [],
+          "milestones": [],
+          "outcome": "closed",
+          "profile": "none",
+          "questions": [],
+          "repository_id": "git@github.com:korczis/prismatic-majordomus.git",
+          "session_id": "s-20261215151852-e526",
+          "start_head": "8ded34f7e908a681d0fa43d19e4069003ff4cc35",
+          "start_working_tree": "clean",
+          "started_at": "2026-12-15T15:18:52Z",
+          "task_id": "none",
+          "tasks": [],
+          "working_tree": "clean",
+          "worktree_id": "35ae613244f14f87"
+        }
+      },
+      {
         "id": "majordomus://skill/assess-before-deleting",
         "kind": "skill",
         "label": "assess-before-deleting",
@@ -119507,6 +120830,13 @@
         "label": "test/cases/09_site_mobile_first.sh",
         "route": "/cockpit/objects/test/test-cases-09-site-mobile-first-sh",
         "source": "test/cases/09_site_mobile_first.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/1007_the_site_reads_the_canonical_entities.sh",
+        "kind": "test",
+        "label": "test/cases/1007_the_site_reads_the_canonical_entities.sh",
+        "route": "/cockpit/objects/test/test-cases-1007-the-site-reads-the-canonical-entities-sh",
+        "source": "test/cases/1007_the_site_reads_the_canonical_entities.sh"
       },
       {
         "id": "majordomus://test/test/cases/100_environment.sh",
@@ -120550,6 +121880,13 @@
         "label": "test/cases/273_navigation_is_declared_once.sh",
         "route": "/cockpit/objects/test/test-cases-273-navigation-is-declared-once-sh",
         "source": "test/cases/273_navigation_is_declared_once.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/2747_no_surface_loads_a_second_highlighter.sh",
+        "kind": "test",
+        "label": "test/cases/2747_no_surface_loads_a_second_highlighter.sh",
+        "route": "/cockpit/objects/test/test-cases-2747-no-surface-loads-a-second-highlighter-sh",
+        "source": "test/cases/2747_no_surface_loads_a_second_highlighter.sh"
       },
       {
         "id": "majordomus://test/test/cases/274_commit_policy.sh",
@@ -122778,6 +124115,13 @@
         "source": "test/cases/4512_no_derived_page_outgrows_the_index.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "kind": "test",
+        "label": "test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "route": "/cockpit/objects/test/test-cases-4513-a-derived-merge-commits-in-one-go-sh",
+        "source": "test/cases/4513_a_derived_merge_commits_in_one_go.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
         "kind": "test",
         "label": "test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
@@ -122881,6 +124225,13 @@
         "label": "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
         "route": "/cockpit/objects/test/test-cases-4627-a-merge-does-not-borrow-a-foreign-executable-sh",
         "source": "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4630_a_directory_scope_names_no_missing_file.sh",
+        "kind": "test",
+        "label": "test/cases/4630_a_directory_scope_names_no_missing_file.sh",
+        "route": "/cockpit/objects/test/test-cases-4630-a-directory-scope-names-no-missing-file-sh",
+        "source": "test/cases/4630_a_directory_scope_names_no_missing_file.sh"
       },
       {
         "id": "majordomus://test/test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
@@ -123100,6 +124451,13 @@
         "source": "test/cases/5011_a_slow_runner_is_not_a_failing_case.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "kind": "test",
+        "label": "test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "route": "/cockpit/objects/test/test-cases-5019-a-prose-line-is-not-a-conversation-sh",
+        "source": "test/cases/5019_a_prose_line_is_not_a_conversation.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/501_verdict_words_are_status_words.sh",
         "kind": "test",
         "label": "test/cases/501_verdict_words_are_status_words.sh",
@@ -123205,6 +124563,20 @@
         "source": "test/cases/51_derived_artifacts_committed.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "kind": "test",
+        "label": "test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "route": "/cockpit/objects/test/test-cases-5244-a-derive-baseline-is-a-record-of-its-samples-sh",
+        "source": "test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "kind": "test",
+        "label": "test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "route": "/cockpit/objects/test/test-cases-5293-a-deployment-is-checked-before-it-runs-sh",
+        "source": "test/cases/5293_a_deployment_is_checked_before_it_runs.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "label": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -123217,6 +124589,13 @@
         "label": "test/cases/52_generated_artifact_typing.sh",
         "route": "/cockpit/objects/test/test-cases-52-generated-artifact-typing-sh",
         "source": "test/cases/52_generated_artifact_typing.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5302_a_path_only_invocation_is_wired.sh",
+        "kind": "test",
+        "label": "test/cases/5302_a_path_only_invocation_is_wired.sh",
+        "route": "/cockpit/objects/test/test-cases-5302-a-path-only-invocation-is-wired-sh",
+        "source": "test/cases/5302_a_path_only_invocation_is_wired.sh"
       },
       {
         "id": "majordomus://test/test/cases/531_an_entity_names_its_public_page.sh",
@@ -123233,11 +124612,46 @@
         "source": "test/cases/532_the_mcp_reference_links_its_capabilities.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5330_the_deployment_page_retypes_no_value.sh",
+        "kind": "test",
+        "label": "test/cases/5330_the_deployment_page_retypes_no_value.sh",
+        "route": "/cockpit/objects/test/test-cases-5330-the-deployment-page-retypes-no-value-sh",
+        "source": "test/cases/5330_the_deployment_page_retypes_no_value.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
+        "kind": "test",
+        "label": "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
+        "route": "/cockpit/objects/test/test-cases-5338-an-academy-article-carries-a-perex-a-figure-and-resolvable-links-sh",
+        "source": "test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
         "kind": "test",
         "label": "test/cases/533_source_links_name_the_built_commit.sh",
         "route": "/cockpit/objects/test/test-cases-533-source-links-name-the-built-commit-sh",
         "source": "test/cases/533_source_links_name_the_built_commit.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5340_an_academy_term_page_is_within_a_weight_and_depth_budget.sh",
+        "kind": "test",
+        "label": "test/cases/5340_an_academy_term_page_is_within_a_weight_and_depth_budget.sh",
+        "route": "/cockpit/objects/test/test-cases-5340-an-academy-term-page-is-within-a-weight-and-depth-budget-sh",
+        "source": "test/cases/5340_an_academy_term_page_is_within_a_weight_and_depth_budget.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5341_the_external_link_allowlist_is_enforced.sh",
+        "kind": "test",
+        "label": "test/cases/5341_the_external_link_allowlist_is_enforced.sh",
+        "route": "/cockpit/objects/test/test-cases-5341-the-external-link-allowlist-is-enforced-sh",
+        "source": "test/cases/5341_the_external_link_allowlist_is_enforced.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh",
+        "kind": "test",
+        "label": "test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh",
+        "route": "/cockpit/objects/test/test-cases-5342-the-academy-cytoscape-graphs-are-wired-to-render-sh",
+        "source": "test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh"
       },
       {
         "id": "majordomus://test/test/cases/5343_proton_is_an_offload_host.sh",
@@ -123247,11 +124661,25 @@
         "source": "test/cases/5343_proton_is_an_offload_host.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "kind": "test",
+        "label": "test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "route": "/cockpit/objects/test/test-cases-5348-an-at-finish-refusal-names-its-reason-sh",
+        "source": "test/cases/5348_an_at_finish_refusal_names_its_reason.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
         "kind": "test",
         "label": "test/cases/534_the_overview_answers_four_questions.sh",
         "route": "/cockpit/objects/test/test-cases-534-the-overview-answers-four-questions-sh",
         "source": "test/cases/534_the_overview_answers_four_questions.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5350_the_owner_sees_what_was_done.sh",
+        "kind": "test",
+        "label": "test/cases/5350_the_owner_sees_what_was_done.sh",
+        "route": "/cockpit/objects/test/test-cases-5350-the-owner-sees-what-was-done-sh",
+        "source": "test/cases/5350_the_owner_sees_what_was_done.sh"
       },
       {
         "id": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
@@ -145706,6 +147134,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://document/docs/DEPLOYMENT.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://document/docs/DESIGN.md",
         "target": "kind:document",
         "kind": "is_a"
@@ -149707,11 +151140,6 @@
       },
       {
         "source": "majordomus://issue/I0916",
-        "target": "majordomus://issue/I0914",
-        "kind": "depends_on"
-      },
-      {
-        "source": "majordomus://issue/I0916",
         "target": "majordomus://milestone/fly-deployment",
         "kind": "belongs_to"
       },
@@ -150567,12 +151995,12 @@
       },
       {
         "source": "majordomus://issue/I1030",
-        "target": "majordomus://issue/I1028",
+        "target": "majordomus://issue/I1029",
         "kind": "depends_on"
       },
       {
         "source": "majordomus://issue/I1030",
-        "target": "majordomus://issue/I1029",
+        "target": "majordomus://issue/I1117",
         "kind": "depends_on"
       },
       {
@@ -155444,11 +156872,6 @@
         "source": "majordomus://issue/I2975",
         "target": "kind:issue",
         "kind": "is_a"
-      },
-      {
-        "source": "majordomus://issue/I2975",
-        "target": "majordomus://issue/I2974",
-        "kind": "depends_on"
       },
       {
         "source": "majordomus://issue/I2975",
@@ -168726,6 +170149,46 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5169",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5169",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5170",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5170",
+        "target": "majordomus://milestone/runtime-trust",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5171",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5171",
+        "target": "majordomus://milestone/landing-survives-any-session",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5188",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5188",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5193",
         "target": "kind:issue",
         "kind": "is_a"
@@ -168753,6 +170216,116 @@
       {
         "source": "majordomus://issue/I5208",
         "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5209",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5209",
+        "target": "majordomus://milestone/builds-reuse-the-mesh-cache",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5210",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5210",
+        "target": "majordomus://issue/I2674",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5210",
+        "target": "majordomus://milestone/builds-reuse-the-mesh-cache",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5220",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5220",
+        "target": "majordomus://milestone/architecture-is-enforced",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5221",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5221",
+        "target": "majordomus://milestone/ordinary-commands-never-build",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5222",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5222",
+        "target": "majordomus://milestone/landing-survives-any-session",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5223",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5223",
+        "target": "majordomus://milestone/a-downstream-adopters-findings-are-fixed-in-the-tool",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5224",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5224",
+        "target": "majordomus://milestone/a-downstream-adopters-findings-are-fixed-in-the-tool",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5225",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5225",
+        "target": "majordomus://issue/I4333",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5225",
+        "target": "majordomus://milestone/finished-work-reaches-a-verified-release",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5230",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5230",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5240",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5240",
+        "target": "majordomus://milestone/finished-work-reaches-a-verified-release",
         "kind": "belongs_to"
       },
       {
@@ -169981,6 +171554,51 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-1395dd09381f",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-2533e35d086a",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-3d54ef085e0c",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-50504e92d9ba",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-a5e511816148",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-d887cfd74ceb",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-d9da7e19d127",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-e7a6a865d52c",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261213010549-8c27-eb6c0950c782",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/s-20261213074420-d9f0-7790a53c9a3b",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -170022,6 +171640,86 @@
       },
       {
         "source": "majordomus://knowledge/s-20261213233804-bc8f-eecce598651e",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215104223-4d59-2bb6f546bbae",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215145541-0077-0d29adc8ca81",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215145541-0077-2af129256745",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215145541-0077-2dc7be89598a",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215145541-0077-61667f98a38e",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215145541-0077-685c5d3bdab9",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215145541-0077-7542a1e3c864",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215145541-0077-8e4f78fe13d9",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215145541-0077-96e504a263ed",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215145541-0077-b162e1f89442",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215145541-0077-bc07b0663e1e",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215145541-0077-d77b378d8ca2",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215145541-0077-db237ae2bf28",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215151852-e526-52190a1327d9",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215151852-e526-570b1dfe536b",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261215151852-e526-9bfecc93006b",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -170374,11 +172072,6 @@
         "source": "majordomus://milestone/builds-reuse-the-mesh-cache",
         "target": "kind:milestone",
         "kind": "is_a"
-      },
-      {
-        "source": "majordomus://milestone/builds-reuse-the-mesh-cache",
-        "target": "majordomus://milestone/development-runtime",
-        "kind": "depends_on"
       },
       {
         "source": "majordomus://milestone/campaigns-are-read-as-provenance",
@@ -172038,6 +173731,21 @@
       {
         "source": "majordomus://rule/project.a-closing-question-is-answered-by-measurement@1",
         "target": "majordomus://rule/project.never-reported-is-not-green@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-deployment-is-checked@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.a-deployment-is-checked@1",
+        "target": "majordomus://rule/project.derived-files-regenerated@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-deployment-is-checked@1",
+        "target": "majordomus://rule/project.generated-artifacts-are-typed@1",
         "kind": "depends_on"
       },
       {
@@ -174266,6 +175974,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://session/s-20261215151852-e526",
+        "target": "kind:session",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://skill/assess-before-deleting",
         "target": "kind:skill",
         "kind": "is_a"
@@ -174562,6 +176275,11 @@
       },
       {
         "source": "majordomus://test/test/cases/09_site_mobile_first.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/1007_the_site_reads_the_canonical_entities.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -175307,6 +177025,11 @@
       },
       {
         "source": "majordomus://test/test/cases/273_navigation_is_declared_once.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/2747_no_surface_loads_a_second_highlighter.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -176901,6 +178624,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4513_a_derived_merge_commits_in_one_go.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4520_a_verify_command_runs_in_the_callers_environment.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -176972,6 +178700,11 @@
       },
       {
         "source": "majordomus://test/test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4630_a_directory_scope_names_no_missing_file.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -177131,6 +178864,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5019_a_prose_line_is_not_a_conversation.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/501_verdict_words_are_status_words.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -177206,12 +178944,27 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5244_a_derive_baseline_is_a_record_of_its_samples.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5293_a_deployment_is_checked_before_it_runs.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
       {
         "source": "majordomus://test/test/cases/52_generated_artifact_typing.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5302_a_path_only_invocation_is_wired.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -177226,7 +178979,32 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5330_the_deployment_page_retypes_no_value.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5338_an_academy_article_carries_a_perex_a_figure_and_resolvable_links.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5340_an_academy_term_page_is_within_a_weight_and_depth_budget.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5341_the_external_link_allowlist_is_enforced.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5342_the_academy_cytoscape_graphs_are_wired_to_render.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -177236,7 +179014,17 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5350_the_owner_sees_what_was_done.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -182292,8 +184080,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4944,
+      "edges": 11106,
       "acyclic": false,
       "truncated": false
     }

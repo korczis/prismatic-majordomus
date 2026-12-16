@@ -1,0 +1,34 @@
+id: I5171
+milestone: landing-survives-any-session
+title: "While hosted CI is the bottleneck, a batch of workers pushes branches without pull requests and lands through one combined top, and the cooperation rule says so"
+slug: a-batch-lands-through-one-top
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Prepare, by one mesh review to all (rule project.the-mesh-decides-by-consensus), and put to the owner, whose word the rule records, whether the batch protocol the orchestrator ran on 2026-12-13 amends rule project.the-cooperation-model-is-the-owners-word (worker row, clauses 2 and 6 and the description): when hosted CI runs fewer jobs an hour than the workers produce heads, a worker of a batch pushes its branch, opens no pull request, and hands its head and receipts to the landing seat, which takes the batch into one combined top judged by one validate. If accepted, the rule (a version raise), the integrator skill and the task-lifecycle workflow say it, with the threshold read from measurement rather than typed."
+why: "On 2026-12-12/13 more than 50 issues were started in parallel and landed throughput did not rise: hosted CI ran about 10 jobs an hour for the account, a pull request's validate is about 38 jobs, and twelve stacked pull requests had already queued about 120 hosted jobs and starved the fix they waited on for 6 hours. The orchestrator then ran a batch of 25 with one issue per pushed branch, no pull request, merge-delivery-check and majordomus check before the push, and one combined top per batch. That protocol lives in a session's scratch file and nowhere in .ai. The cooperation rule (version 5) says in its worker row and clause 6 that a worker is one issue, one pull request, and lands its own green head through the guarded lander's queue; clause 2 says a top's members are pull requests, and the rule's description has the landing seat compose tops only when heads must ship together. A batch of heads without pull requests contradicts all three. The rule records the owner's decision, and rule project.the-mesh-decides-by-consensus keeps such a decision the owner's: peers' silence in a mesh review is consent among peers only, never the owner's approval. So this record proposes; it does not decide."
+current_state: "The cooperation rule (version 5, file .v2.md) has a worker open one pull request per issue and a top's members be pull requests; no workflow or skill names a batch of pushed heads without pull requests, nor when CI capacity calls for one."
+desired_state: "A recorded mesh review gathers the peers' objections and the owner decides on the record (the decision quoted verbatim). If accepted: the rule's version is raised and its description, worker row and clauses 2 and 6 name the batch mode and the measured condition that switches it on (hosted jobs an hour against heads an hour, read from majordomus ci timings or the monitor), the integrator skill's section on composing tops and the task-lifecycle workflow say what a batch worker hands over (branch, head, the failing-then-passing case, merge-delivery-check and check receipts), and the structure gate that reads the rule still passes. If rejected, the reason is recorded and this issue is cancelled."
+scope:
+  - ".ai/repo/project/issues/I5171.yaml"
+  - ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
+  - ".ai/repo/skills/integrator/SKILL.md"
+  - ".ai/repo/workflows/task-lifecycle.md"
+non_scope:
+  - "Changing the guarded lander or how a top is judged (I3910, I3915)"
+  - "Raising the five builders or the 35 GiB floor"
+depends_on: []
+acceptance_criteria:
+  - "A mesh review to all on the protocol is recorded with its answers or its silence, and the owner's decision is quoted verbatim on the record; silence alone decides nothing"
+  - "If accepted, the rule (description, worker row, clauses 2 and 6, version raised), the integrator skill and the task-lifecycle workflow state the batch mode and the measured condition, and no surface copies the rule's text"
+  - "If rejected, the record names why and is cancelled"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate landing-survives-any-session"
+  - "bin/majordomus check"
+evidence_required:
+  - "the_batch_protocol_is_decided"
+serves:
+  - "landing-survives-any-session#trains-are-composed"
+created_at: 2026-12-13
+updated_at: 2026-12-13

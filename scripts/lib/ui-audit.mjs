@@ -42,9 +42,10 @@ function withDeadline(work, ms, what) {
 
 /**
  * Visit one page at one width and return every finding, each already carrying the route, the
- * width, the rule it broke and enough of the DOM to find it again.
+ * width, the rule it broke and enough of the DOM to find it again. `engine` is the
+ * accessibility engine's source file; a test hands a fixture page a stand-in for it.
  */
-export async function auditPage(page, origin, route, width) {
+export async function auditPage(page, origin, route, width, { engine = AXE } = {}) {
   const findings = [];
   const console_errors = [];
   const failed_requests = [];
@@ -107,7 +108,7 @@ export async function auditPage(page, origin, route, width) {
   }
 
   const observed = await page.evaluate((tolerance) => {
-    const out = { overflow: null, landmarks: {}, headings: [], duplicate_ids: [], triggers: [] };
+    const out = { overflow: null, landmarks: {}, headings: [], duplicate_ids: [], triggers: [], embeds: [] };
 
     // horizontal overflow, with the elements that cause it rather than the fact alone.
     // The body's scroll width, not the document element's: content inside its own
@@ -193,6 +194,16 @@ export async function auditPage(page, origin, route, width) {
         });
       }
     }
+
+    // one surface reaches another by a link, never by carrying it inside itself: an embedded
+    // surface brings its own navigation, theme and language into another's and escapes the
+    // audits of both (docs/DESIGN_SYSTEM.md, "A surface links to another, never embeds it")
+    for (const el of document.querySelectorAll('iframe, embed, object')) {
+      out.embeds.push({
+        element: el.tagName.toLowerCase(),
+        source: el.getAttribute('src') || el.getAttribute('data') || '',
+      });
+    }
     return out;
   }, OVERFLOW_TOLERANCE);
 
@@ -226,6 +237,13 @@ export async function auditPage(page, origin, route, width) {
       findings.push({ rule: 'component.trigger-unnamed', detail: `a ${trigger.component} trigger has no accessible name` });
     }
   }
+  for (const embed of observed.embeds) {
+    findings.push({
+      rule: 'embed.forbidden',
+      detail: `an <${embed.element}>${embed.source ? ` of ${embed.source}` : ''} embeds what a link should reach`,
+      elements: [{ selector: embed.element }],
+    });
+  }
   for (const error of console_errors) {
     findings.push({ rule: 'runtime.console-error', detail: error });
   }
@@ -242,7 +260,7 @@ export async function auditPage(page, origin, route, width) {
   // accessibility was least measured. The debugger's own evaluation is the instrument
   // speaking, not the page, so it runs without the page's policy being relaxed for it —
   // which matters, because a page audited with its policy disabled is not the page.
-  await page.evaluate(readFileSync(AXE, 'utf8'));
+  await page.evaluate(readFileSync(engine, 'utf8'));
   const measured = await page.evaluate(async () => {
     // A page may declare a subtree that is not this repository's to fix: a third-party
     // component tree, pinned at a version, whose markup and stylesheet arrive together. The

@@ -22,4 +22,6 @@ evidence_required:
   - suite
 risk: "A key that is too narrow defeats the share the caches exist for; key by the Context, not by the caller."
 created_at: 2026-10-23
-updated_at: 2026-10-23
+updated_at: 2026-12-13
+cancelled: true
+completion: "Cancelled 2026-12-13 as superseded by I4241 (DONE 2026-10-26), backlog triage on master 3332d7b19e36. Its one criterion, 'Two Contexts read through the shared caches in one process each get their own snapshot and cursor', is I4241's 'Two contexts in one process, read at the same generation, are each read their own board': on master apps/majordomus-cli/src/http/follow.rs keys the BOARD cache by format!(\"{}|{checkouts}\", epoch(&self.ctx)) and every PAGE key by page_key(), which begins with epoch(&self.ctx), so neither static is keyed without the Context any more."

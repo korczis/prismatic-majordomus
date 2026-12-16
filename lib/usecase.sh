@@ -801,16 +801,34 @@ mj_uc_tool_key() { # prints the key of the tool the scenarios run, or nothing
   rm -f "$list"
 }
 
+# One store per clone, shared by the primary checkout and every linked worktree (I2867): under
+# git's common directory, so a train, a repair lane or a fresh worktree whose tool equals an
+# earlier checkout's reads that checkout's evidence instead of running every scenario again.
+# The key is content-addressed (the executable's bytes, the blob ids of the tool's tracked
+# files, the use case's file), so a shared store cannot hand one tool's evidence to another.
+# A write never removes another key's entry, since two checkouts at different tools would
+# evict each other; the store is bounded by age instead: an entry no derive has read or
+# written for MJ_UC_CACHE_DAYS days (default 14) is swept when an entry is written, and a hit
+# refreshes its entry's age. Every entry is written to a temporary name and renamed into place.
+mj_uc_cache_dir() { # the shared store of this clone, or nothing outside a git repository
+  local common
+  common="$(git -C "$MJ_ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || return 0
+  [ -n "$common" ] && printf '%s/majordomus/cache/use-cases' "$common"
+}
+
 mj_uc_run_cached() { # index, evidence-file, keep: a cached passing run of the same key, or a run
   local i="$1" out="$2" keep="${3:-0}" id f key dir hit rc=0
   [ -n "${MJ_UC_TOOL_KEY:-}" ] && [ "$keep" = 0 ] || { mj_uc_run_one "$@"; return; }
+  dir="$(mj_uc_cache_dir)"
+  [ -n "$dir" ] || { mj_uc_run_one "$@"; return; }
   id="$(mj_uc_v "$i" id)"; f="$(mj_uc_file "$i")"
   key="$(printf '%s %s' "$MJ_UC_TOOL_KEY" "$(mj_sha256 "$f")" | mj_sha256_hex)"
-  dir="$MJ_AI_LOCAL_DIR/cache/use-cases"; hit="$dir/$id.$key.json"
-  if [ -s "$hit" ]; then cp "$hit" "$out"; return 0; fi
+  hit="$dir/$id.$key.json"
+  if [ -s "$hit" ]; then cp "$hit" "$out"; touch "$hit" 2>/dev/null || true; return 0; fi
   mj_uc_run_one "$@" || rc=$?
   if [ "$rc" = 0 ] && [ -s "$out" ]; then
-    mkdir -p "$dir" && rm -f "$dir/$id".*.json && cp "$out" "$hit.tmp.$$" && mv "$hit.tmp.$$" "$hit"
+    mkdir -p "$dir" && cp "$out" "$hit.tmp.$$" && mv "$hit.tmp.$$" "$hit"
+    find "$dir" -type f -name '*.json' -mtime +"${MJ_UC_CACHE_DAYS:-14}" -exec rm -f {} + 2>/dev/null || true
   fi
   return "$rc"
 }

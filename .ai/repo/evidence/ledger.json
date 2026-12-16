@@ -182,6 +182,19 @@
       "at": "2026-09-17T01:14:59Z",
       "origin": "local",
       "command": "bash test/run.sh 391_skills_are_proven_capabilities"
+    },
+    {
+      "test": "suite:3950_a_cache_key_is_a_derived_triplet",
+      "runner": "suite",
+      "source": "test/cases/3950_a_cache_key_is_a_derived_triplet.sh",
+      "outcome": "pass",
+      "seconds": 8,
+      "commit": "82fe48b341dac8f0a1bd5f1c7e05e3f64c3713f6",
+      "working_tree": "clean",
+      "digest": "sha256:30e637b7ac235a1186da73a30bb1ccd687c177309fa1c2eab57386d6f3ed17a3",
+      "at": "2026-12-14T18:04:19Z",
+      "origin": "local",
+      "command": "bash test/run.sh 3950_a_cache_key_is_a_derived_triplet"
     }
   ]
 }

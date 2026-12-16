@@ -1,3 +1,5 @@
+# 2026-12-13 backlog triage: the dependency on I1028 is re-pointed to I1117, which superseded it
+# (I1028 cancelled as its duplicate).
 id: I1030
 milestone: capability-graph
 title: The milestone is accepted on its evidence
@@ -22,7 +24,7 @@ depends_on:
   - I1024
   - I1026
   - I1027
-  - I1028
+  - I1117
   - I1029
 acceptance_criteria:
   - Every acceptance criterion of the milestone has evidence recorded against it
@@ -40,4 +42,4 @@ evidence_required:
   - limitations_stated
 risk: "The end of a large milestone is where intent gets recorded as outcome. Anything not demonstrated is written as a limitation."
 created_at: 2026-09-06
-updated_at: 2026-09-06
+updated_at: 2026-12-13

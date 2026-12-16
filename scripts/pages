@@ -141,7 +141,7 @@ GATES="$ROOT/.ai/repo/ci/gates.yaml"
 [ -f "$MODEL" ] || { echo "pages: no publication model at ${MODEL#"$ROOT"/}" >&2; exit 12; }
 
 FLAT="$(mktemp "${TMPDIR:-/tmp}/mj-pages.XXXXXX")"
-trap 'rm -f "$FLAT" "${GFLAT:-}"' EXIT
+trap 'rm -f "$FLAT" "${GFLAT:-}"; [ -z "${MERGE_SCRATCH:-}" ] || merge_scratch_remove' EXIT
 mj_yaml_flatten "$MODEL" > "$FLAT" || { echo "pages: ${MODEL#"$ROOT"/} does not parse" >&2; exit 10; }
 [ "$(mj_yget "$FLAT" version)" = 1 ] || { echo "pages: ${MODEL#"$ROOT"/}: version must be 1" >&2; exit 10; }
 m() { mj_yget "$FLAT" "$1"; }
@@ -213,15 +213,52 @@ cmd_current() {
 #
 # A repository without the built executable — an adopter's, or a clone before the first build
 # — skips it and says so. Skipping loudly is the point: silence here is what this gate is for.
+#
+# A merge in progress is judged as the commit it will be (I4513). HEAD is still its first
+# parent, and scripts/derive derives the staged merge as a commit with both parents
+# (`scripts/derive --merge-input`, I3963), so the history readers it projects (the changelog,
+# released_in) see the merged lineage. Checked from HEAD, that output read as stale and every
+# merge of master was committed with HEAD's output and derived a second time. So while every
+# path is resolved and staged, the check runs in a detached scratch worktree of that same
+# commit; a merge with a path unresolved or unstaged is judged from HEAD, as before. The
+# scratch tree is the staged tree, so a stale staged file is still refused. GIT_INDEX_FILE,
+# which git sets for the hook, names this checkout's index; it and any GIT_DIR are kept out of it.
 DERIVED_SKIPPED=""
+MERGE_SCRATCH=""
+merge_scratch_remove() {
+  [ -n "$MERGE_SCRATCH" ] || return 0
+  env -u GIT_INDEX_FILE git -C "$ROOT" worktree remove --force "$MERGE_SCRATCH/tree" >/dev/null 2>&1 || true
+  rm -rf "$MERGE_SCRATCH"; env -u GIT_INDEX_FILE git -C "$ROOT" worktree prune >/dev/null 2>&1 || true
+  MERGE_SCRATCH=""
+}
 cmd_derived() {
-  local cli="$ROOT/bin/majordomus-cli" out rc=0
+  local cli="$ROOT/bin/majordomus-cli" out rc=0 merge mrc=0
   if [ ! -x "$cli" ]; then
     printf 'pages: no %s; the registry half of the derived data was not checked\n' "bin/majordomus-cli" >&2
     DERIVED_SKIPPED=1
     return 0
   fi
-  out="$(MAJORDOMUS_NO_BUILD=1 "$cli" generate --check 2>&1)" || rc=$?
+  if git -C "$ROOT" rev-parse -q --verify MERGE_HEAD >/dev/null; then
+    merge="$("$ROOT/scripts/derive" --merge-input 2>/dev/null)" || mrc=$?
+    if [ "$mrc" = 0 ]; then
+      MERGE_SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/pages-merge.XXXXXX")"
+      env -u GIT_INDEX_FILE git -C "$ROOT" worktree add --quiet --detach "$MERGE_SCRATCH/tree" "$merge"
+      printf 'pages: a merge in progress: the registry projections are judged as the commit it will be, both parents as history\n' >&2
+    else
+      printf 'pages: a merge in progress with a path unresolved or unstaged: judged from HEAD alone\n' >&2
+    fi
+  fi
+  if [ -n "$MERGE_SCRATCH" ]; then
+    # The scratch tree is judged with its own share/, as `generate` in the tree it writes
+    # reads it: the launcher would name this checkout's, which lies outside the scratch tree,
+    # and the share's own projections then read as stale on every merge (I4513).
+    out="$(cd "$MERGE_SCRATCH/tree" && env -u GIT_INDEX_FILE -u GIT_DIR -u GIT_WORK_TREE MAJORDOMUS_NO_BUILD=1 \
+      MAJORDOMUS_SHARE="$MERGE_SCRATCH/tree/share" \
+      "$cli" generate --check --repo "$MERGE_SCRATCH/tree" 2>&1)" || rc=$?
+    merge_scratch_remove
+  else
+    out="$(MAJORDOMUS_NO_BUILD=1 "$cli" generate --check 2>&1)" || rc=$?
+  fi
   case "$rc" in
     0) [ -n "${MJ_PAGES_QUIET:-}" ] || printf 'pages: the registry projections are in sync with this tree\n'
        # What the check kept rather than judged is said even when it passes — a changelog

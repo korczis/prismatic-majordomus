@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-finding-is-tracked-to-its-issue](https://majordomus.dev/plan/a-finding-is-tracked-to-its-issue/) | PLANNED | 0/6 | 1 | 5 | 0 | 0 | 0 | A finding with a stable id and a verification state becomes a canonical issue through one capability that writes only through the plan's checked write; the issue's site page and its GitHub projection link to each other; every forge link on /ui and the Cockpit comes from one helper; the trace is drawn as a graph over its table; status colours follow status tokens; and the highlighter boundary is written down in a proposed ADR. |
+| [a-finding-is-tracked-to-its-issue](https://majordomus.dev/plan/a-finding-is-tracked-to-its-issue/) | PLANNED | 0/6 | 2 | 4 | 0 | 0 | 0 | A finding with a stable id and a verification state becomes a canonical issue through one capability that writes only through the plan's checked write; the issue's site page and its GitHub projection link to each other; every forge link on /ui and the Cockpit comes from one helper; the trace is drawn as a graph over its table; status colours follow status tokens; and the highlighter boundary is written down in a proposed ADR. |
 
 ## Issues
 
@@ -20,14 +20,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4310](https://majordomus.dev/plan/i4310/) | BLOCKED | 1 | I4298 | A site issue page links its GitHub projection, and the GitHub issue body links back to the record, the site and the evidence commit |
 | [I4311](https://majordomus.dev/plan/i4311/) | BLOCKED | 1 | I4297, I4298 | One Rust forge-URL helper builds every commit, pull request, file and line link on /ui and the Cockpit |
 | [I4312](https://majordomus.dev/plan/i4312/) | BLOCKED | 1 | I4298, I4316 | The trace from issue to commit, pull request and finding is published and drawn with Cytoscape over its table |
-| [I4313](https://majordomus.dev/plan/i4313/) | BLOCKED | 1 | I4316 | A /ui donut colours each slice by the status token its label means, never by its position |
+| [I4313](https://majordomus.dev/plan/i4313/) | READY | 1 | I4316 | A /ui donut colours each slice by the status token its label means, never by its position |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I4307` | shares .ai/repo/adrs with I4316; they may not run concurrently |
 | WARN | `scope_conflict` | `I4307` | shares .ai/repo/adrs with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I4307` | shares .ai/repo/adrs with I4500; they may not run concurrently |
 | WARN | `scope_conflict` | `I4307` | shares .ai/repo/adrs with I5058; they may not run concurrently |
 | WARN | `scope_conflict` | `I4307` | shares .ai/repo/adrs with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I4313` | shares apps/majordomus-cli/src/ui/view.rs with I4872; they may not run concurrently |

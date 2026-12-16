@@ -45,9 +45,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4460` | shares apps/majordomus-cli/src/capability/builtin/gates.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4460` | shares lib/gates.sh with I4628; they may not run concurrently |
 | WARN | `scope_conflict` | `I4460` | shares docs/CI.md with I4862; they may not run concurrently |
-| WARN | `scope_conflict` | `I4460` | shares docs/CI.md with I5010; they may not run concurrently |
-| WARN | `scope_conflict` | `I4460` | shares docs/CI.md with I5011; they may not run concurrently |
 | WARN | `scope_conflict` | `I4460` | shares lib/gates.sh with I5050; they may not run concurrently |
+| WARN | `scope_conflict` | `I4460` | shares docs/CI.md with I5222; they may not run concurrently |
+| WARN | `scope_conflict` | `I4460` | shares lib/gates.sh with I5223; they may not run concurrently |
 | WARN | `scope_conflict` | `I4461` | shares docs/CLI.md with I4462; they may not run concurrently |
 | WARN | `scope_conflict` | `I4461` | shares docs/CLI.md with I4463; they may not run concurrently |
 | WARN | `scope_conflict` | `I4461` | shares docs/CLI.md with I4464; they may not run concurrently |
@@ -71,6 +71,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4461` | shares lib/handover.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4461` | shares lib/common.sh with I4914; they may not run concurrently |
 | WARN | `scope_conflict` | `I4461` | shares lib/common.sh with I5050; they may not run concurrently |
+| WARN | `scope_conflict` | `I4461` | shares lib/handover.sh with I5240; they may not run concurrently |
 | WARN | `scope_conflict` | `I4462` | shares docs/CLI.md with I4463; they may not run concurrently |
 | WARN | `scope_conflict` | `I4462` | shares docs/CLI.md with I4464; they may not run concurrently |
 | WARN | `scope_conflict` | `I4462` | shares docs/CLI.md with I4465; they may not run concurrently |
@@ -113,7 +114,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4463` | shares docs/CLI.md with I4808; they may not run concurrently |
 | WARN | `scope_conflict` | `I4463` | shares docs/CLI.md with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4463` | shares docs/CLI.md with I4865; they may not run concurrently |
-| WARN | `scope_conflict` | `I4463` | shares lib/plan.sh with I5047; they may not run concurrently |
 | WARN | `scope_conflict` | `I4463` | shares lib/plan.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4464` | shares docs/CLI.md with I4465; they may not run concurrently |
 | WARN | `scope_conflict` | `I4464` | shares docs/CLI.md with I4467; they may not run concurrently |
@@ -147,7 +147,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4464` | shares docs/CLI.md with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4464` | shares apps/majordomus-cli/src/capability/builtin/plan.rs with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I4464` | shares share/schemas/majordomus/policy/policy.v1.schema.json with I5022; they may not run concurrently |
-| WARN | `scope_conflict` | `I4464` | shares lib/plan.sh with I5047; they may not run concurrently |
 | WARN | `scope_conflict` | `I4464` | shares lib/plan.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4465` | shares docs/CLI.md with I4467; they may not run concurrently |
 | WARN | `scope_conflict` | `I4465` | shares lib/doctrine.sh with I4468; they may not run concurrently |
@@ -167,6 +166,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4465` | shares docs/CLI.md with I4808; they may not run concurrently |
 | WARN | `scope_conflict` | `I4465` | shares docs/CLI.md with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4465` | shares docs/CLI.md with I4865; they may not run concurrently |
+| WARN | `scope_conflict` | `I4465` | shares lib/doctrine.sh with I5224; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4486; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares .ai/repo/ci/mesh-event-fields.yaml with I4488; they may not run concurrently |
@@ -186,6 +186,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4466` | shares docs/MESH.md with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4754; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I4466` | shares docs/MESH.md with I4857; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares docs/generated with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares docs/MESH.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares docs/generated with I4894; they may not run concurrently |
@@ -195,6 +196,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4466` | shares docs/MESH.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4466` | shares apps/majordomus-cli/src/mesh/journal.rs with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I4466` | shares docs/generated with I5169; they may not run concurrently |
+| WARN | `scope_conflict` | `I4466` | shares docs/MESH.md with I5170; they may not run concurrently |
+| WARN | `scope_conflict` | `I4466` | shares docs/MESH.md with I5209; they may not run concurrently |
 | WARN | `scope_conflict` | `I4467` | shares lib/handover.sh with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4467` | shares docs/CLI.md with I4610; they may not run concurrently |
 | WARN | `scope_conflict` | `I4467` | shares docs/CLI.md with I4632; they may not run concurrently |
@@ -213,6 +217,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4467` | shares lib/handover.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4467` | shares lib/common.sh with I4914; they may not run concurrently |
 | WARN | `scope_conflict` | `I4467` | shares lib/common.sh with I5050; they may not run concurrently |
+| WARN | `scope_conflict` | `I4467` | shares lib/handover.sh with I5240; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I4486; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares scripts/ci with I4488; they may not run concurrently |
@@ -252,7 +257,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4468` | shares lib with I4673; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares share/schemas/majordomus/policy with I4674; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I4675; they may not run concurrently |
-| WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I4679; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I4680; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares lib with I4681; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares lib with I4682; they may not run concurrently |
@@ -286,6 +290,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4468` | shares lib with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares lib with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I4854; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I4857; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares README.md with I4858; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares scripts/ci with I4862; they may not run concurrently |
@@ -300,19 +305,23 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares .ai/repo/ci with I4976; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares lib with I4987; they may not run concurrently |
-| WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I5010; they may not run concurrently |
-| WARN | `scope_conflict` | `I4468` | shares scripts/ci with I5011; they may not run concurrently |
-| WARN | `scope_conflict` | `I4468` | shares lib with I5019; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares share/schemas/majordomus/policy with I5022; they may not run concurrently |
-| WARN | `scope_conflict` | `I4468` | shares lib with I5047; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares lib with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares .ai/repo/ci with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares lib with I5076; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I5169; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares scripts/ci with I5188; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares share/allow with I5208; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares lib with I5220; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares lib with I5221; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares scripts/ci with I5222; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares lib with I5223; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares share/schemas/majordomus/rule with I5224; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares lib with I5240; they may not run concurrently |
 | WARN | `scope_conflict` | `I4522` | shares apps/majordomus-cli/src/commands/distribution.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4522` | shares docs/RELEASE.md with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I4522` | shares docs/DISTRIBUTION.md with I4892; they may not run concurrently |
@@ -327,7 +336,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4567` | shares lib/finish.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4567` | shares lib/finish.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4567` | shares lib/check.sh with I5021; they may not run concurrently |
-| WARN | `scope_conflict` | `I4567` | shares .ai/repo/workflows/task-lifecycle.md with I5147; they may not run concurrently |
+| WARN | `scope_conflict` | `I4567` | shares .ai/repo/workflows/task-lifecycle.md with I5171; they may not run concurrently |
+| WARN | `scope_conflict` | `I4567` | shares lib/finish.sh with I5240; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares .githooks/pre-commit with I4588; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares .githooks/pre-push with I4610; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares .ai/repo/workflows/task-lifecycle.md with I4632; they may not run concurrently |
@@ -335,7 +345,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4573` | shares lib/check.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares .githooks/pre-commit with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I4573` | shares lib/check.sh with I5021; they may not run concurrently |
-| WARN | `scope_conflict` | `I4573` | shares .ai/repo/workflows/task-lifecycle.md with I5147; they may not run concurrently |
+| WARN | `scope_conflict` | `I4573` | shares .ai/repo/workflows/task-lifecycle.md with I5171; they may not run concurrently |
+| WARN | `scope_conflict` | `I4573` | shares .githooks/pre-push with I5230; they may not run concurrently |
 | WARN | `scope_conflict` | `I4628` | shares lib/finish.sh with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I4628` | shares lib/finish.sh with I4671; they may not run concurrently |
 | WARN | `scope_conflict` | `I4628` | shares lib/finish.sh with I4681; they may not run concurrently |
@@ -344,6 +355,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4628` | shares lib/finish.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4628` | shares lib/finish.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4628` | shares lib/gates.sh with I5050; they may not run concurrently |
+| WARN | `scope_conflict` | `I4628` | shares lib/gates.sh with I5223; they may not run concurrently |
+| WARN | `scope_conflict` | `I4628` | shares lib/finish.sh with I5240; they may not run concurrently |
 | WARN | `scope_conflict` | `I4632` | shares docs/CLI.md with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4632` | shares lib/evidence.sh with I4671; they may not run concurrently |
 | WARN | `scope_conflict` | `I4632` | shares lib/finish.sh with I4681; they may not run concurrently |
@@ -358,7 +371,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4632` | shares docs/CLI.md with I4852; they may not run concurrently |
 | WARN | `scope_conflict` | `I4632` | shares share/events.yaml with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I4632` | shares share/events.yaml with I4865; they may not run concurrently |
-| WARN | `scope_conflict` | `I4632` | shares .ai/repo/workflows/task-lifecycle.md with I5147; they may not run concurrently |
+| WARN | `scope_conflict` | `I4632` | shares .ai/repo/workflows/task-lifecycle.md with I5171; they may not run concurrently |
+| WARN | `scope_conflict` | `I4632` | shares lib/finish.sh with I5240; they may not run concurrently |
 | WARN | `scope_conflict` | `I4652` | shares lib/start.sh with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4652` | shares lib/start.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4652` | shares lib/start.sh with I4849; they may not run concurrently |

@@ -26,4 +26,18 @@ validation:
 evidence_required:
   - "build_cache_model_unit_tests"
 created_at: 2026-10-13
-updated_at: 2026-10-13
+updated_at: 2026-12-13T05:52:11Z
+started_at: 2026-12-13T05:43:27Z
+started_event: sha256:c51a74319cd839df9b59c80f36e35807b5944aa3efeba10704bf76d7acf58a1a
+verified_at: 2026-12-13T05:48:56Z
+verified_event: sha256:9edd4bafeb8d4f0209e475d8a7194840858a0fc4425e1ad57f402aa2ee5f19e8
+completed_at: 2026-12-13T05:52:11Z
+completed_event: sha256:c9b4e02c01f0f50a8a97e2e66f7b1b87efdf61f2088e906e09ed765b9d58febe
+evidence:
+  - covers: "build_cache_model_unit_tests"
+    type: ci
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::build_cache (in validate's rust shards)"
+    result: "validate run 48555260845: rust (2) job 149706628184 ok mesh::build_cache::tests::the_answer_does_not_depend_on_the_order_of_the_offers, a_stale_an_unhealthy_and_an_unknown_offer_are_passed_over_with_the_rule, no_offer_is_a_normal_answer_and_says_the_build_goes_on, an_offer_carries_no_credential_field"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/48555260845"
+    commit: 560220456eb7d9c2d609f2b62f13dfc665208f6f
+    recorded_at: 2026-12-13T05:44:48Z

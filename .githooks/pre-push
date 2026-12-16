@@ -15,10 +15,12 @@
 # A remote ref under refs/heads/integration/train-* that receives a commit is a train top (a
 # top is named so, clause 2 of rule project.the-cooperation-model-is-the-owners-word v3): its
 # names are collected here, for the verdict on run-plan below.
+# Every ref under refs/heads/integration/ that receives a commit is collected too, whatever its
+# name, for the wip check below.
 # The commits the push publishes from this checkout's branch are collected as well, for the
 # finish contract: it compares their tree with the tree the branch's last finished task
 # verified (I4610), and a push of other refs alone publishes nothing that task verified.
-any=0 carries=0 heads="" tops="" mine=""
+any=0 carries=0 heads="" tops="" mine="" integ=""
 branch_ref="$(git symbolic-ref -q HEAD 2>/dev/null)" || branch_ref=""
 while read -r local_ref local_sha remote_ref _remote_sha; do
   any=1
@@ -30,6 +32,7 @@ while read -r local_ref local_sha remote_ref _remote_sha; do
       case "$remote_ref" in
         refs/heads/integration/train-*) tops="$tops ${remote_ref#refs/heads/}" ;;
       esac
+      case "$remote_ref" in refs/heads/integration/*) integ="$integ $local_sha" ;; esac
       ;;
   esac
 done
@@ -63,6 +66,26 @@ unset MAJORDOMUS_PUSHED
 # are merged, so the trunk is where it was found (2026-10-12, two cases numbered 1096): the
 # check reads file names, takes under a second, and is asked of every push. Refused.
 scripts/case-numbers check >/dev/null || { scripts/case-numbers check >&2; exit 1; }
+# A combined top never carries a wip commit. On 2026-12-14 top #3639 (integration/top-*, not
+# a train-* name, so run-plan gave it no top judgement) carried `wip(top-3639): ...`.
+# commit-policy, a structure gate above run-plan's per-gate push budget, refused it in CI, and
+# without rewriting history the only way out was a new branch and pull request (#3676). The
+# whole policy is not asked here: the executable's judge (`commit history`) resolves a
+# message's issue ids against the layer of the checkout it runs in, so from a checkout other
+# than the top's it names every id the top adds as unresolved (17 such failures on #3676's
+# head, judged from a master worktree on 2026-12-15). The first word of a subject needs no
+# layer: `wip` is refused, read from the log in milliseconds, on every ref under
+# integration/, over the commits origin/master does not reach. A head with no origin/master
+# to compare with is let by.
+for head in $integ; do
+  wip="$(git log --format='%h %s' "origin/master..$head" 2>/dev/null \
+    | awk '{ w = $2; sub(/[(:!].*/, "", w) } tolower(w) == "wip"')"
+  [ -n "$wip" ] || continue
+  printf 'pre-push: refused: a ref under integration/ carries a wip commit, which commit-policy refuses in CI:\n%s\n' \
+    "$wip" >&2
+  printf 'pre-push: reword it as a conventional commit on a new branch; never rewrite a pushed one\n' >&2
+  exit 1
+done
 # The crate's API reference builds with warnings denied. Clippy, the tests and the doctests
 # all pass over a doc comment that links a private item; only rustdoc refuses it, and CI's
 # rustdoc job is where the Pages deploy starts. On 2026-10-12 a head that had passed every

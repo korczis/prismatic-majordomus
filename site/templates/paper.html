@@ -1,0 +1,14 @@
+{#- A technical paper of the academy: a page.html article that also carries figures. It loads
+    the two runtimes the site already ships — Mermaid for the declarative flow and sequence
+    diagrams (dagre-layered, so edges are oriented and do not cross) and the ECharts chart
+    component (site/charts.js, ADR 0152) for a chart drawn from the page's own table — and only
+    when the built content actually carries one, so a paper without a figure pays nothing.
+    scripts/site-check refuses a page that has a diagram without the runtime that draws it; this
+    block is what satisfies it for a content article that declares template = "paper.html". -#}
+{% extends "page.html" %}
+{% block scripts %}
+{%- if page is defined and 'class="mermaid"' in page.content %}{% include "partials/mermaid.html" %}{% endif -%}
+{%- if page is defined and 'data-chart' in page.content %}{% include "partials/charts.html" %}{% endif -%}
+{%- if page is defined and 'data-academy-graph' in page.content %}{% include "partials/academy-graph.html" %}{% endif -%}
+{%- if page is defined and 'data-p5-figure' in page.content %}{% include "partials/p5.html" %}{% endif -%}
+{% endblock scripts %}

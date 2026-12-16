@@ -580,6 +580,80 @@ test('a plan with one surface warms it alone, and one with none the root alone',
   assert.deepEqual(warmed(none.log), [ORIGIN], 'no segment of the plan, no surface of its own');
 });
 
+// ------------------------------------------------------------------ a surface links, never embeds
+// One surface reaches another by a link, never by an iframe, embed or object (I3795): an
+// embedded surface carries its own navigation, theme and language inside another's and escapes
+// the audits of both. The page here is a fixture document, and the audit's own in-page
+// observation runs against it, so the finding is the one a browser would hand back.
+function fixtureDocument(width, embedded) {
+  const element = (tag, attributes = {}) => ({
+    tagName: tag.toUpperCase(),
+    id: '',
+    textContent: tag === 'h1' ? 'The page' : '',
+    getAttribute: (name) => attributes[name] ?? null,
+  });
+  const found = {
+    'main, [role=main]': [element('main')],
+    h1: [element('h1')],
+    'h1,h2,h3,h4,h5,h6': [element('h1')],
+    'iframe, embed, object': embedded.map(([tag, attributes]) => element(tag, attributes)),
+  };
+  return {
+    documentElement: { clientWidth: width },
+    body: { scrollWidth: width },
+    querySelectorAll: (selector) => found[selector] ?? [],
+    getElementById: () => null,
+  };
+}
+
+function documentPage(width, embedded) {
+  return {
+    removeAllListeners() {},
+    on() {},
+    async setViewportSize() {},
+    async goto() { return answered(200); },
+    async evaluate(fn, argument) {
+      if (typeof fn === 'string') return undefined; // the engine's source, loaded into the page
+      const saved = { document: globalThis.document, axe: globalThis.axe };
+      globalThis.document = fixtureDocument(width, embedded);
+      globalThis.axe = { run: async () => ({ violations: [] }) };
+      try { return await fn(argument); } finally { Object.assign(globalThis, saved); }
+    },
+  };
+}
+
+async function visitWith(embedded) {
+  const dir = mkdtempSync(join(tmpdir(), 'ui-embed-'));
+  try {
+    const engine = join(dir, 'axe.min.js');
+    writeFileSync(engine, '/* the engine, stood in for */');
+    return await auditPage(documentPage(320, embedded), ORIGIN, '/docs/', 320, { engine });
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('an iframe, an embed or an object on a page is embed.forbidden, naming the element', async () => {
+  const visit = await visitWith([
+    ['iframe', { src: '/ui/' }],
+    ['embed', { src: '/cockpit/' }],
+    ['object', { data: '/reports/a.svg' }],
+    ['iframe', {}],
+  ]);
+  assert.equal(visit.route, '/docs/', 'the finding carries the page');
+  assert.equal(visit.width, 320);
+  assert.deepEqual(visit.findings.filter((f) => f.rule === 'embed.forbidden'), [
+    { rule: 'embed.forbidden', detail: 'an <iframe> of /ui/ embeds what a link should reach', elements: [{ selector: 'iframe' }] },
+    { rule: 'embed.forbidden', detail: 'an <embed> of /cockpit/ embeds what a link should reach', elements: [{ selector: 'embed' }] },
+    { rule: 'embed.forbidden', detail: 'an <object> of /reports/a.svg embeds what a link should reach', elements: [{ selector: 'object' }] },
+    { rule: 'embed.forbidden', detail: 'an <iframe> embeds what a link should reach', elements: [{ selector: 'iframe' }] },
+  ]);
+});
+
+test('a page that links to another surface and embeds nothing has no embed finding', async () => {
+  const visit = await visitWith([]);
+  assert.deepEqual(visit.findings, [], 'the fixture page is otherwise clean, so nothing else hides here');
+  assert.deepEqual(visit.foreign, []);
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try {

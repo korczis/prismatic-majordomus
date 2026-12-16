@@ -24,3 +24,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I3382` | shares apps/majordomus-cli/src/economics with I3390; they may not run concurrently |
+| WARN | `scope_conflict` | `I3382` | shares docs/ECONOMICS.md with I3935; they may not run concurrently |

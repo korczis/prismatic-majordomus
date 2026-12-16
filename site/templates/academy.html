@@ -1,0 +1,103 @@
+{#- The academy landing: the hub that indexes the technical papers and the glossary. It is a real
+    entry point, not a card stub — a hero, a derived index of the subsections the academy holds, a
+    derived block of the live surfaces a reader can open, and then the section's own prose (the
+    concept map, the reading path and the glossary grouped by theme) below it. The chrome is the
+    site's — the same responsive container, breadcrumb, cards and theme as every other page — which
+    is what makes the academy read as part of the site and not as a pasted-in document.
+
+    Nothing about which subsections or which interfaces exist is typed here: the subsection cards
+    come from section.subsections, and the "open it live" block reads the web topology
+    (data/generated/web.json) the homepage reads, so a surface added there appears here with no
+    edit. The section carries diagrams (the concept map), so this template loads the site's Mermaid
+    viewer when the rendered body actually contains one — a landing without a diagram pays nothing. -#}
+{% extends "page.html" %}
+{% block title %}{{ section.title }} — {{ project.name }}{% endblock title %}
+{% block ogtitle %}{{ section.title }} — {{ project.name }}{% endblock ogtitle %}
+{% block description %}{{ section.description }}{% endblock description %}
+{% block ogdescription %}{{ section.description }}{% endblock ogdescription %}
+{% block scripts %}
+{%- if section is defined and 'class="mermaid"' in section.content %}{% include "partials/mermaid.html" %}{% endif -%}
+{%- if section is defined and 'data-academy-graph' in section.content %}{% include "partials/academy-graph.html" %}{% endif -%}
+{% endblock scripts %}
+{% block content %}
+{%- set crumb_title = section.title -%}{%- set crumb_parent = false -%}
+{%- set base = config.base_url | trim_end(pat="/") -%}
+{%- set web = load_data(path="data/generated/web.json") -%}
+<div class="border-b border-default bg-neutral-primary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-14 sm:px-6 lg:px-8">
+    {% include "partials/breadcrumb.html" %}
+    <p class="mt-5 font-mono text-xs uppercase tracking-[0.2em] text-fg-brand">Academy · technical reports &amp; glossary</p>
+    <h1 class="mt-3 max-w-4xl break-words text-4xl font-bold tracking-tight text-heading sm:text-5xl">{{ section.title }}</h1>
+    {% if section.description %}<p class="mt-4 max-w-3xl break-words text-lg leading-relaxed text-body">{{ section.description }}</p>{% endif %}
+    <div class="mt-6 flex flex-wrap items-center gap-2">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-default bg-neutral-primary px-3 py-1 text-xs font-medium text-body">
+        <span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true"></span>Edge path built dark until gate I5155 is verified in production
+      </span>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-default bg-neutral-primary px-3 py-1 text-xs font-medium text-body" translate="no">bilingual · EN + CS</span>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-default bg-neutral-primary px-3 py-1 text-xs font-medium text-body">designed, built and deferred claims each marked as such</span>
+    </div>
+  </div>
+</div>
+<div class="mx-auto max-w-screen-xl px-4 py-12 sm:px-6 lg:px-8">
+  {#- The subsections the academy holds, each a card drawn from the data; a new subsection appears
+      here with no edit. -#}
+  <h2 class="text-xl font-semibold tracking-tight text-heading">What the academy holds</h2>
+  <ul class="mt-5 grid gap-4 sm:grid-cols-2">
+    {%- for sub in section.subsections %}
+    {%- set s = get_section(path=sub) %}
+    <li class="min-w-0">
+      <a href="{{ s.permalink }}" class="flex h-full flex-col gap-2 rounded-base border border-default bg-neutral-primary-soft p-6 transition-colors hover:border-brand hover:bg-neutral-secondary-medium">
+        <span class="break-words text-lg font-semibold text-heading">{{ s.title }}</span>
+        {%- if s.description %}<span class="break-words text-sm leading-relaxed text-body">{{ s.description }}</span>{% endif %}
+        <span class="mt-1 text-sm font-medium text-fg-brand">{{ s.pages | length }} page(s) &rarr;</span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+
+  {#- Open it live: the public surfaces the web topology declares, read from data/generated/web.json
+      (the homepage's own source). The interfaces and the OpenAPI document are what a reader can open
+      from the deployed site (the UI and Cockpit are the snapshots the publication carries, ADR 0141;
+      the OpenAPI document is served beside these pages); the running-server protocols (MCP, the REST
+      API, Swagger) are named with a link to the contract and the docs, because the static site does
+      not host them. No mount or title is typed here. -#}
+  {%- set live_ui = [w for w in web.surfaces if w.category == "interface" and w.visibility == "public" and w.mount != "/"] -%}
+  {%- set api_openapi = [w for w in web.surfaces if w.id == "openapi"] -%}
+  <h2 class="mt-14 text-xl font-semibold tracking-tight text-heading">See it in the running product</h2>
+  <p class="mt-2 max-w-3xl text-sm leading-relaxed text-body">The academy explains a system you can open. Every term and the paper point into these live surfaces; here they are in one place.</p>
+  <ul class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {%- for w in live_ui %}
+    <li class="min-w-0">
+      <a href="{{ base }}{{ w.mount }}/" class="flex h-full flex-col gap-1.5 rounded-base border border-default bg-neutral-primary-soft p-5 transition-colors hover:border-brand hover:bg-neutral-secondary-medium">
+        <span class="font-mono text-xs uppercase tracking-wide text-body-subtle" translate="no">{{ w.mount }}</span>
+        <span class="break-words text-base font-semibold text-heading">{{ w.title }}</span>
+      </a>
+    </li>
+    {%- endfor %}
+    {%- for w in api_openapi %}
+    <li class="min-w-0">
+      <a href="{{ get_url(path='openapi.json') }}" class="flex h-full flex-col gap-1.5 rounded-base border border-default bg-neutral-primary-soft p-5 transition-colors hover:border-brand hover:bg-neutral-secondary-medium">
+        <span class="font-mono text-xs uppercase tracking-wide text-body-subtle" translate="no">{{ w.mount }}</span>
+        <span class="break-words text-base font-semibold text-heading">{{ w.title }}</span>
+      </a>
+    </li>
+    {%- endfor %}
+    <li class="min-w-0">
+      <a href="{{ get_url(path='@/docs/mcp.md') }}" class="flex h-full flex-col gap-1.5 rounded-base border border-default bg-neutral-primary-soft p-5 transition-colors hover:border-brand hover:bg-neutral-secondary-medium">
+        <span class="font-mono text-xs uppercase tracking-wide text-body-subtle" translate="no">MCP</span>
+        <span class="break-words text-base font-semibold text-heading">The MCP tools, and how a client speaks them</span>
+      </a>
+    </li>
+    <li class="min-w-0">
+      <a href="{{ get_url(path='@/docs/api-capabilities.md') }}" class="flex h-full flex-col gap-1.5 rounded-base border border-default bg-neutral-primary-soft p-5 transition-colors hover:border-brand hover:bg-neutral-secondary-medium">
+        <span class="font-mono text-xs uppercase tracking-wide text-body-subtle" translate="no">API</span>
+        <span class="break-words text-base font-semibold text-heading">The capability registry, every tool one call</span>
+      </a>
+    </li>
+  </ul>
+
+  {%- if section.content %}
+  <div class="format mt-14 max-w-none break-words dark:format-invert lg:format-lg [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline">{{ section.content | safe }}</div>
+  {%- endif %}
+</div>
+{% endblock content %}

@@ -45,7 +45,7 @@ pairing:
 statistics:
   per_pair: "reduction = 1 - treatment / control on total tokens; a negative value is Majordomus costing more and is reported as it is."
   location: median of per-pair reductions
-  interval: bootstrap percentile interval of the median, resampling pairs
+  interval: "cluster bootstrap percentile interval of the median, resampling whole tasks: each resample draws tasks with replacement and pools every pair of each drawn task, because the repetitions of one task are not independent"
   confidence_bp: 9500
   resamples: 10000
   seed: 20260924

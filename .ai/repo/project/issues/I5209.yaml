@@ -1,0 +1,39 @@
+id: I5209
+milestone: builds-reuse-the-mesh-cache
+title: "A node with no entry of its own reuses a store another trusted node offers: mesh build-cache env and ensure select from the signed offers"
+slug: a-node-selects-from-the-signed-offers
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Make the offers mesh build-cache env and mesh build-cache ensure select among include every trusted, fresh build_cache_offered record the runtime's journal holds, beside the node file's provider and known entries, so a node that was never given a hand entry selects the store another node offers."
+why: "The owner, 2026-12-14: the MacBooks, lundra and proton are to share builds, derives and cache through the mesh by themselves, not by hand. Each runtime already publishes a signed, expiring offer of its own store (I2671, mesh/build_cache/offer.rs) and mesh state reads them under build_cache, but the client side never asks for them: every client needs a hand-written known entry in ~/.config/majordomus/build-cache.json before it uses a peer's store. The proton build-tier session (PR #3671) named this gap 2; I5198 adds a provisioned env file per node, which is still per-node configuration."
+current_state: "Measured on origin/master 82fe48b341d on 2026-12-14: mesh/build_cache/env.rs:563-571 reads the node file and calls offers_of (mesh/build_cache.rs:626), which builds offers only from the file's provider and known entries; the journal's offers reach mesh state (docs/MESH.md, Build-cache offers) and no selection."
+desired_state: "env and ensure select over the node file's offers and the journal's trusted fresh offers through the one pure select; an offer read from the journal is passed over with its reason when it is stale, untrusted or for another platform scope; with no server running, the answer is the node file's alone and says so."
+scope:
+  - "apps/majordomus-cli/src/mesh/build_cache.rs"
+  - "apps/majordomus-cli/src/mesh/build_cache/env.rs"
+  - "apps/majordomus-cli/src/mesh/build_cache/ensure.rs"
+  - "apps/majordomus-cli/src/mesh/build_cache/offer.rs"
+  - "docs/BUILD_CACHE.md"
+  - "docs/MESH.md"
+non_scope:
+  - "Selecting the store a node's own credential was provisioned for (I5198)"
+  - "Provisioning a store (I5210)"
+  - "Placing builds or derives on peers (mesh-peers-execute-assigned-work)"
+depends_on: []
+serves:
+  - "a-build-reuses-what-the-mesh-already-built#a-second-node-reuses"
+  - "a-build-reuses-what-the-mesh-already-built#store-absent-is-only-a-miss"
+acceptance_criteria:
+  - "Two runtimes of one platform, the first offering a stub store and the second with an empty node file: the second's mesh build-cache env selects the first's store and names its node"
+  - "An offer from an untrusted key, a stale offer and an offer whose stream stopped beating are listed as passed over with their reason and never selected"
+  - "With no runtime answering, env and ensure answer from the node file alone and say that the journal was not read"
+  - "A store offered and then withdrawn is no longer selected within one offer lifetime, and the build that would have used it stays local-only and succeeds"
+  - "No credential reaches an offer, an answer or a log: the client still reads its key from its own 0600 file"
+validation:
+  - "majordomus plan validate"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::build_cache"
+evidence_required:
+  - "journal_offer_selection_case"
+created_at: 2026-12-14
+updated_at: 2026-12-14

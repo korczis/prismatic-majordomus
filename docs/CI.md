@@ -155,6 +155,9 @@ gate that could not reach its subject — no network, no published branch — is
 unverified by name, with its exit, and refuses `completed` as well: a session that could not
 measure the site is not evidence that it is stale, but it is no evidence that it is current
 either, which is what `completed` claims. `partial` and `blocked` are never refused over it.
+The refusal quotes the gate's reason: on exit 10 its first line that starts with `FAIL` or
+`fail`, else its last non-empty line (a done gate that prints `not yet: <reason>`); on exit 0
+and on any other exit its last line (I5223).
 
 To force full validation of a pull request, add the label `ci:full`; the `labeled` event
 re-plans it. To see why a gate ran or did not, read the `plan` job's summary or the
@@ -330,6 +333,35 @@ Rust cases drive the executable `MAJORDOMUS_BIN` names when it is set (CI
 builds it once per job and hands it to every case), and build it once through cargo
 otherwise; the two whose assertions are cargo's own (the crate's HTTP and projection suites,
 the doc examples, the benchmark build) keep cargo.
+
+## Where the jobs run
+
+Repository variables choose the runner. `vars.MJ_SHARD_RUNNER` moves the five Linux matrices
+of `validate.yml` (case 5057, I5074), `vars.MJ_PAGES_RUNNER` moves the publication jobs of
+`pages.yml`, and `vars.MJ_AGGREGATE_RUNNER` moves the `ci` verdict. Each is a runner label,
+and each falls back to `ubuntu-latest` when it is unset. A label is capacity only as wide as
+the runners that carry it. Before you route to one, count them (`gh api
+repos/<owner>/<repo>/actions/runners`), and watch the queued jobs per label, not the host's
+load. On 2026-12-13 every one of these variables named `lundra`, which two runners carried for
+this repository. 109 jobs queued on those two while the hosted pool had room again, and the
+plan job of top #3639 waited from 10:26Z to 14:58Z.
+
+`runs-on` is read when a job is queued. A queued job keeps the runner it was given after the
+variable changes, so changing the variable only moves the jobs dispatched afterwards. A plain
+`gh run cancel` leaves a job queued for a self-hosted runner where it is. Force-cancel the run
+(`gh api -X POST repos/<owner>/<repo>/actions/runs/<id>/force-cancel`, as above for a hung
+job), then run it again.
+
+Where the jobs run is the owner's decision, like the cooperation model
+(`project.the-cooperation-model-is-the-owners-word`). On 2026-12-14 the owner decided, in
+these words, "Shardy hosted, verdikt na proton": the shards run hosted and only
+`MJ_AGGREGATE_RUNNER` names `proton`. The same evening the `lundra` label was taken off the
+proton runner, so that runner takes only jobs routed to `proton`. From 2026-12-13 to 12-14
+the variables were changed three times. Each of the owner's answers lived only in one
+machine's `.ai/local`, and a session set the variables back without asking. A
+session that changes a routing variable first finds the owner's recorded answer, and reads
+the current routing with `gh variable list`, never from this page. I5222 owes the tracked
+record and the check that compares the live variables with it.
 
 ## The browser probe
 
@@ -546,13 +578,16 @@ The `pages` job judges the site only after the deployment of its own commit (I27
 minutes after the push that also starts that commit's deploy, and on 2026-10-14 run
 38600347235 read the site while the deploy was in flight and went red; a rerun passed.
 `scripts/ci/pages-check --for "$GITHUB_SHA"` first waits, bounded by `PAGES_CHECK_DEPLOY_WAIT`
-(twenty minutes) and asking every `PAGES_CHECK_POLL` seconds (thirty) with a line each time,
+(3198 s: the controlled budget of `.ai/repo/ci/pages.yaml` plus the queue allowance it declares,
+`budget.queue_allowance`, I3799) and asking every `PAGES_CHECK_POLL` seconds (thirty) with a line each time,
 until production serves that commit or one that carries it — a newer trunk commit, or an older
 one when nothing since changed what the site is built from. It refuses early only when
 production serves an older commit and no deployment is in flight (no pages run queued or
 running, GitHub's own build not building), and otherwise at the bound, naming both commits. A
-pull request's merge commit is not on master and is not waited for. The job's bound is 35
-minutes to hold the wait and the checks after it; case 3028 holds the wait.
+pull request's merge commit is not on master and is not waited for. The job's bound is 70
+minutes to hold the wait and the checks after it; case 3028 holds the wait, and refuses a wait
+shorter than the controlled budget plus the queue allowance, so a row of `pages.yaml` raised
+past the wait fails until the wait follows it.
 
 ### The three ways a deploy fails, and who reports each
 
@@ -694,6 +729,18 @@ this repository waits hours for and a gate queued behind one reports nothing at 
 change that is likely to be platform-dependent — the shell tool, the distribution, the
 crate's process and file handling — should carry the `ci:full` label rather than wait for
 the night, and that is a judgement a reviewer makes, not one the model can.
+
+## Where the jobs run
+
+Every job runs on a hosted runner unless a repository variable names a runner label.
+`MJ_SHARD_RUNNER` covers validate.yml's five Linux shard matrices, `MJ_AGGREGATE_RUNNER`
+covers the `ci` verdict and `MJ_PAGES_RUNNER` covers pages.yml's publication jobs. A fork's
+pull request is always hosted, and case 5057 holds each workflow to these expressions.
+Setting a variable is the owner's call. A labelled job never falls back to a hosted runner,
+so a variable is pointed only at a pool that can drain everything it names. All three
+variables have been unset since 2026-12-14. The self-hosted runners (lundra's pool, and
+proton's capped `proton-ci`) are listed with their labels, limits and the measured headroom
+in `docs/MESH.md`, "The self-hosted CI workers".
 
 ## Telemetry and budgets
 
