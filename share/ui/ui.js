@@ -123,6 +123,7 @@ async function fillPanel(placeholder) {
     const panel = holder.firstElementChild;
     if (!panel) throw new Error('empty');
     placeholder.replaceWith(panel);
+    adoptSources(panel);
   } catch (e) {
     placeholder.setAttribute('aria-busy', 'false');
     const note = document.createElement('p');
@@ -130,6 +131,23 @@ async function fillPanel(placeholder) {
     note.textContent = `The panel could not be loaded here (${e.message}); its link still works.`;
     placeholder.append(note);
   }
+}
+
+// A screen's sources are one disclosure at its foot (I2912), gathered by the server from the
+// lines its panels declared. A panel fetched after the screen painted still declares its own,
+// so they move into that disclosure here: a source already cited there is dropped, a new one
+// joins the list and the count follows. A page with no disclosure keeps the lines in place.
+function adoptSources(panel) {
+  const list = document.querySelector('#main .mj-ui-sources .mj-ui-source-list');
+  if (!list) return;
+  for (const line of panel.querySelectorAll('[data-source]')) {
+    const cited = Array.from(list.querySelectorAll('[data-source]'))
+      .some((l) => l.dataset.source === line.dataset.source);
+    if (cited) line.remove();
+    else list.append(line);
+  }
+  const count = document.querySelector('#main .mj-ui-sources [data-source-count]');
+  if (count) count.textContent = String(list.querySelectorAll('[data-source]').length);
 }
 
 function loadScript(src) {

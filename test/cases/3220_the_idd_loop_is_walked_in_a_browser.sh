@@ -10,6 +10,8 @@
 #               and its panels stand in the order a person asks (I2916); it offers one
 #               primary action, the move its next issue's status admits: Start I0001 (I2917)
 #               and its stage, verdict and every status wear the kit's one state badge (I2908)
+#   layout      the list of intents and the chosen intent stand side by side at 1280 px, both in
+#               the first viewport, and one below the other at 390 px (I2911)
 #   read        its issues with their status, and the dependency: I0002 waits for I0001; every
 #               issue id on the screen is a link, and the issues that share a scope (I0001 and
 #               I0003) are one counted line that opens to the pairs (I2900)
@@ -245,6 +247,29 @@ try {
   }
   if (await a.locator('#issue-I0001 .mj-badge').count() < 1) fail('I0001\'s status is not drawn as a state badge');
 
+  step = 'layout';
+  // layout: the list of intents is the master and the chosen intent the detail (I2911). At
+  // 1280 px they stand side by side, both in the first viewport; at 390 px one column, the
+  // list first. Measured, not read from a class: a class is a promise, the boxes are the page.
+  const box = async (page, label) => {
+    const b = await page.locator(`section[aria-label="${label}"]`).first().boundingBox();
+    if (!b) fail(`"${label}" is not drawn`);
+    return b;
+  };
+  const w = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  watch(w, 'layout');
+  await w.goto(`${base}/ui/idd?intent=the-answer-is-known`, { waitUntil: 'networkidle' });
+  const list = await box(w, 'Which intent?');
+  const chosen = await box(w, 'What is this intent for?');
+  if (list.y >= 720 || chosen.y >= 720) fail(`at 1280 px the list (top ${list.y}) and the intent (top ${chosen.y}) are not both in the first viewport`);
+  if (list.x + list.width > chosen.x) fail(`at 1280 px the list (right edge ${list.x + list.width}) is not beside the intent (left edge ${chosen.x})`);
+  await w.setViewportSize({ width: 390, height: 844 });
+  const listN = await box(w, 'Which intent?');
+  const chosenN = await box(w, 'What is this intent for?');
+  if (listN.y + listN.height > chosenN.y) fail(`at 390 px the intent (top ${chosenN.y}) is not below the list (bottom ${listN.y + listN.height})`);
+  await w.close();
+  console.log('    layout: at 1280 px the list and the intent stand side by side in the first viewport; at 390 px one below the other');
+
   // read: the issues and the dependency, as the plan derives them
   if (await status(a, 'I0001') !== 'ready') fail(`I0001 reads ${await status(a, 'I0001')}, not ready`);
   // I0002's row names what it waits for, wherever the table puts it
@@ -344,14 +369,22 @@ try {
   // explained: the standing panel, filled from its own route, explains the intent
   await a.waitForFunction(() => {
     const s = document.querySelector('section[aria-label="Why does it stand where it stands?"]');
-    return s && !s.hasAttribute('data-panel-src') && s.querySelector('.mj-ui-source');
+    return s && !s.hasAttribute('data-panel-src');
   }, null, { timeout: WAIT }).catch(() => fail('the standing panel was never filled'));
   const standing = await a.locator('section[aria-label="Why does it stand where it stands?"]').innerText();
-  for (const want of ['the-answer-holds', 'intent_realization.explain']) {
-    if (!standing.includes(want)) fail(`the standing panel does not explain ${want}`);
+  if (!standing.includes('the-answer-holds')) fail('the standing panel does not explain the-answer-holds');
+  // the screen's sources are one disclosure, not a footer per panel (I2912): the filled
+  // panel's source joined it, with every capability the screen read, and no panel keeps a line
+  const disclosures = await a.locator('#main details.mj-ui-sources').count();
+  if (disclosures !== 1) fail(`the screen carries ${disclosures} Sources disclosures, not one`);
+  const footers = await a.locator('#main .mj-ui-panel [data-source]').count();
+  if (footers) fail(`${footers} source line(s) are still in a panel`);
+  const cited = await a.locator('#main details.mj-ui-sources').evaluate((d) => d.textContent);
+  for (const want of ['intent_realization.explain', 'plan.issues', 'technical view']) {
+    if (!cited.includes(want)) fail(`the Sources disclosure does not name ${want}`);
   }
   await noBareIds(a, 'explained');
-  console.log('    explained: the standing panel names the criterion, its evidence and its source, every issue id a link');
+  console.log('    explained: the standing panel names the criterion and its evidence, its source joined the one Sources disclosure, every issue id a link');
   await a.screenshot({ path: `${shots}/2-done.png`, fullPage: true });
 
   // the evidence, as the Cockpit's issue page shows it

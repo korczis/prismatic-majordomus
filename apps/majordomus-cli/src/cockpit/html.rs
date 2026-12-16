@@ -180,6 +180,52 @@ impl El {
         }
     }
 
+    /// Every element below this one that carries the attribute `name`, taken out of the tree
+    /// in document order, each with that attribute's value; what remains is this element
+    /// without them. An element taken is taken whole: nothing below it is looked at. This is
+    /// how a frame gathers what its parts declared in place — a panel's source lines into a
+    /// screen's one disclosure — without a second channel beside the tree.
+    ///
+    /// ```
+    /// use majordomus_cli::cockpit::html::el;
+    /// let mut page = el("div")
+    ///     .child(el("section").child(el("p").attr("data-cite", "a").text("cited")))
+    ///     .child(el("p").text("kept"));
+    /// let taken = page.take("data-cite");
+    /// assert_eq!(taken.len(), 1);
+    /// assert_eq!(taken[0].0, "a");
+    /// assert_eq!(taken[0].1.render(), r#"<p data-cite="a">cited</p>"#);
+    /// assert_eq!(page.render(), "<div><section></section><p>kept</p></div>");
+    /// ```
+    pub fn take(&mut self, name: &str) -> Vec<(String, El)> {
+        let mut taken = Vec::new();
+        let children = std::mem::take(&mut self.children);
+        self.children = children
+            .into_iter()
+            .filter_map(|child| match child {
+                Node::Element(mut e) => {
+                    let cited = e
+                        .attributes
+                        .iter()
+                        .find(|(n, _)| n == name)
+                        .map(|(_, v)| v.clone());
+                    match cited {
+                        Some(value) => {
+                            taken.push((value, e));
+                            None
+                        }
+                        None => {
+                            taken.extend(e.take(name));
+                            Some(Node::Element(e))
+                        }
+                    }
+                }
+                other => Some(other),
+            })
+            .collect();
+        taken
+    }
+
     /// This element with every element that carries the attribute `name` replaced by what
     /// `with` makes of its value, when it makes anything; an element it leaves is searched
     /// on, one it replaces is not.

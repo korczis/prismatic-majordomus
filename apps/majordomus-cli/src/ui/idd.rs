@@ -11,6 +11,10 @@
 //! choice the screen makes is which intent to open when the link names none, and that rule
 //! ([`PREFERRED_STAGES`]) is printed on the screen.
 //!
+//! The screen is a list and its chosen entry side by side (I2911): from 1024 px the intents
+//! stand on the left, in view while the intent is read, and the chosen intent on the right;
+//! below that width one column, the list first. The stylesheet (`mj-ui-split`) draws it.
+//!
 //! The screen at `/ui/idd?intent=<id>` reads five capabilities — `intents.list`,
 //! `plan.roadmap`, `plan.issues`, `plan.waves` and `plan.next` — and links to the milestone,
 //! issue and criterion inspectors; the move itself (`plan.transition`) is offered on the
@@ -29,7 +33,7 @@ use super::shell::View;
 use super::source::{ask_all, Answer, Source};
 use super::view::{
     command, graph, hero, hero_under, items, kpi, kpi_count, list, nothing, panel, panel_to, state,
-    status_tone, table, text, unanswered, wide, GraphNode, Layout,
+    status_tone, table, text, unanswered, GraphNode, Layout,
 };
 
 /// The route of the screen.
@@ -236,21 +240,24 @@ fn render(
         None => hero("target", "violet", "Intent workspace", tagline, lead, kpis),
     };
 
-    let mut grid = el("div")
-        .class("mj-ui-grid")
-        .child(wide(choice(intents, id.as_deref())));
+    // the list of intents is the master and the chosen intent the detail (I2911): from
+    // 1024 px they stand side by side, the list kept in view while the intent is read; below
+    // that width one column, the list first. The stylesheet draws the split (`mj-ui-split`);
+    // the screen only says which column each panel is in.
+    let master = choice(intents, id.as_deref());
+    let mut detail: Vec<El> = Vec::new();
     match (id.as_deref(), intent) {
         (None, _) => {}
         (Some(id), None) => {
             if unanswered(intents).is_none() {
-                grid = grid.child(wide(panel(
+                detail.push(panel(
                     "Which intent?",
                     "The intent the link names.",
                     nothing(&format!(
-                        "{id} is not an intent of this repository: pick one above."
+                        "{id} is not an intent of this repository: pick one from the list."
                     )),
                     &[intents],
-                )));
+                ));
             }
         }
         (Some(id), Some(intent)) => {
@@ -262,23 +269,31 @@ fn render(
             // the order a person asks in (I2916): what the intent is, the one move it asks
             // for now (I2917), what it still misses, the move picked, the work that serves
             // it, and last what was done here
-            grid = grid
-                .child(wide(super::intent::inspector_closing_to(
-                    intents, issues, id, ROUTE,
-                )))
-                .child(wide(primary_action(issues, next, &mine, id)))
-                .child(wide(standing_placeholder(id)));
+            detail.push(super::intent::inspector_closing_to(
+                intents, issues, id, ROUTE,
+            ));
+            detail.push(primary_action(issues, next, &mine, id));
+            detail.push(standing_placeholder(id));
             if let Some(issue) = picked_issue(query) {
-                grid = grid.child(wide(move_panel(ctx, issues, &mine, &issue)));
+                detail.push(move_panel(ctx, issues, &mine, &issue));
             }
-            grid = grid
-                .child(wide(milestones(roadmap, intent)))
-                .child(wide(issue_table(issues, waves, next, &mine, id)))
-                .child(wide(wave_panel(waves, &mine, &known(issues, roadmap), id)))
-                .child(wide(dependency_graph(issues, &mine)))
-                .child(wide(moves_panel(moves, &mine)));
+            detail.push(milestones(roadmap, intent));
+            detail.push(issue_table(issues, waves, next, &mine, id));
+            detail.push(wave_panel(waves, &mine, &known(issues, roadmap), id));
+            detail.push(dependency_graph(issues, &mine));
+            detail.push(moves_panel(moves, &mine));
         }
     }
+    // with nothing to show beside it (no intent recorded, or none that could be read) the
+    // list stands alone at the page's width
+    let body = if detail.is_empty() {
+        master
+    } else {
+        el("div")
+            .class("mj-ui-split")
+            .child(el("div").class("mj-ui-split-master").child(master))
+            .child(el("div").class("mj-ui-split-detail").children(detail))
+    };
 
     // the screen follows the executions this server runs and reads itself again when one
     // ends, so a move made anywhere on this server shows here without waiting for the
@@ -289,7 +304,7 @@ fn render(
             .class("mj-ui-stack")
             .attr("data-follows-executions", "")
             .child(top)
-            .child(grid),
+            .child(body),
     )
 }
 
@@ -1248,6 +1263,54 @@ mod tests {
         assert!(!html.contains("NaN") && !html.contains("undefined"));
     }
 
+    /// The screen's sources are one disclosure at its foot (I2912): every capability the
+    /// workspace reads is named there once, with its time and its technical view, and no panel
+    /// keeps a footer of its own — `plan.issues` is read by several panels and cited one time.
+    #[test]
+    fn the_sources_are_one_disclosure_and_no_panel_keeps_a_footer() {
+        let repo = planned_with_an_intent();
+        let ctx = repo.context().expect("a context");
+        let html = crate::ui::view::disclose_sources(screen(&ctx, &[]).main).render();
+        assert_eq!(
+            html.matches("<details class=\"mj-ui-sources\"").count(),
+            1,
+            "{html}"
+        );
+        for capability in [
+            "intents.list",
+            "plan.roadmap",
+            "plan.issues",
+            "plan.waves",
+            "plan.next",
+            "executions.list",
+        ] {
+            assert_eq!(
+                html.matches(&format!("data-source=\"{capability}")).count(),
+                1,
+                "{capability} is cited once: {html}"
+            );
+            assert!(
+                html.contains(&format!("href=\"/cockpit/capabilities/{capability}\"")),
+                "{capability} has its technical view: {html}"
+            );
+        }
+        assert!(
+            html.contains(" ms<"),
+            "each line says how long it took: {html}"
+        );
+        // the lines all stand in the disclosure, after the last panel
+        let disclosure = html
+            .find("<details class=\"mj-ui-sources\"")
+            .expect("the disclosure");
+        let last_panel = html.rfind("class=\"mj-ui-panel\"").expect("a panel");
+        assert!(disclosure > last_panel, "{html}");
+        assert!(
+            !html[..disclosure].contains("mj-ui-source"),
+            "no panel keeps a source line: {}",
+            &html[..disclosure]
+        );
+    }
+
     /// The text of every element of `class` in `html`, in order.
     fn texts_of(html: &str, class: &str) -> Vec<String> {
         let open = format!("class=\"{class}\"");
@@ -1263,7 +1326,7 @@ mod tests {
 
     /// The chosen intent's title is the page's heading with the screen's name above it, and
     /// every panel is titled as a question a person asks, in plain words: no heading names a
-    /// capability, which only the panel's source line does (I3001, I2915).
+    /// capability, which only the screen's sources disclosure does (I3001, I2915, I2912).
     #[test]
     fn the_intent_is_the_heading_and_every_panel_asks_a_plain_question() {
         let repo = planned_with_an_intent();
@@ -1337,6 +1400,116 @@ mod tests {
                 pair[1]
             );
         }
+    }
+
+    /// The workspace is a list and its chosen intent side by side (I2911): the list of intents
+    /// is the master column and every panel of the chosen intent the detail column, the list
+    /// first in the document so that it is first when the two are stacked. With no intent to
+    /// show beside it, the list stands alone and no split is drawn.
+    #[test]
+    fn the_workspace_is_the_intent_list_beside_the_chosen_intent() {
+        let repo = planned_with_an_intent();
+        let ctx = repo.context().expect("a context");
+        let html = screen(&ctx, &[]).main.render();
+        assert_eq!(
+            html.matches("class=\"mj-ui-split\"").count(),
+            1,
+            "one split: {html}"
+        );
+        let master = html
+            .find("class=\"mj-ui-split-master\"")
+            .expect("the master column");
+        let detail = html
+            .find("class=\"mj-ui-split-detail\"")
+            .expect("the detail column");
+        assert!(master < detail, "the list comes first: {html}");
+        let list = html
+            .find("aria-label=\"Which intent?\"")
+            .expect("the list of intents");
+        assert!(
+            master < list && list < detail,
+            "the list is the master: {html}"
+        );
+        for title in [
+            "What is this intent for?",
+            "What work serves it?",
+            "What was done here?",
+        ] {
+            let at = html
+                .find(&format!("aria-label=\"{title}\""))
+                .unwrap_or_else(|| panic!("{title} is drawn: {html}"));
+            assert!(detail < at, "{title} is in the detail: {html}");
+        }
+        assert!(
+            !html.contains("mj-ui-grid"),
+            "the panels are not a grid any more: {html}"
+        );
+
+        // nothing chosen: the list alone, no split
+        let repo = SyntheticRepository::planned();
+        let ctx = repo.context().expect("a context");
+        let html = screen(&ctx, &[]).main.render();
+        assert!(
+            !html.contains("mj-ui-split"),
+            "no split without a detail: {html}"
+        );
+        assert!(
+            html.contains("aria-label=\"Which intent?\""),
+            "the list is drawn: {html}"
+        );
+    }
+
+    /// The split is drawn by the stylesheet (I2911): two columns from the `lg` breakpoint
+    /// (1024 px), the master stuck beneath the site's bar and its panel scrolling on its own,
+    /// so that 51 intents are all within reach while the detail is read. Read from the source
+    /// sheet; `scripts/cockpit-assets --check` holds the compiled one to it.
+    #[test]
+    fn the_split_is_two_columns_from_1024_px_with_the_list_kept_in_view() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let css = std::fs::read_to_string(root.join("../../share/ui/src/ui.css"))
+            .expect("the UI's stylesheet source");
+        // a rule at the sheet's indentation, from its selector to its own closing brace
+        let rule = |selector: &str| {
+            let open = format!("\n  {selector} {{");
+            let at = css
+                .find(&open)
+                .unwrap_or_else(|| panic!("{selector} is a rule of the sheet"));
+            let rest = &css[at..];
+            let end = rest.find("\n  }\n").expect("the rule closes");
+            rest[..end].to_string()
+        };
+        let split = rule(".mj-ui-split");
+        assert!(
+            split.contains("@variant lg"),
+            "two columns from lg: {split}"
+        );
+        assert!(
+            split.contains("grid-template-columns:"),
+            "two columns: {split}"
+        );
+        assert!(
+            split.contains("lg:items-start"),
+            "the columns start at the top: {split}"
+        );
+        let master = rule(".mj-ui-split-master");
+        assert!(
+            master.contains("lg:sticky"),
+            "the list is stuck from lg: {master}"
+        );
+        assert!(
+            master.contains("var(--ui-bar"),
+            "beneath the site's bar: {master}"
+        );
+        let panel = rule(".mj-ui-split-master > .mj-ui-panel");
+        assert!(
+            panel.contains("max-height:") && panel.contains("overflow-y: auto"),
+            "the list scrolls on its own: {panel}"
+        );
+        let detail = rule(".mj-ui-split-detail");
+        assert!(
+            detail.contains("flex-col"),
+            "the detail is one column of panels: {detail}"
+        );
     }
 
     /// The primary move is `plan.next` restricted to the intent's issues: the plan's own next
