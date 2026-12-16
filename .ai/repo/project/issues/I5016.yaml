@@ -28,4 +28,17 @@ evidence_required:
   - "a_file_the_process_may_see_but_not_read_is_unobservable_not_owed"
 serves: []
 created_at: 2026-12-04
-updated_at: 2026-12-04
+updated_at: 2026-12-15T12:40:33Z
+started_at: 2026-12-15T12:39:21Z
+started_event: sha256:a3dd680acc495c9574342e99846a1f6a6903685ad07233d2a14994e7b325083b
+verified_at: 2026-12-15T12:39:58Z
+verified_event: sha256:4f585bcb35b8a4081507b4c1fd9a9850005c44f6cf923fe9aa16f74a639d48ab
+completed_at: 2026-12-15T12:40:33Z
+completed_event: sha256:4a283b2afc122cf88d2e302dba23a2b49eaed520b3a2d9fb44a912d5125065b3
+evidence:
+  - covers: "a_file_the_process_may_see_but_not_read_is_unobservable_not_owed"
+    type: test
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cache_provision && bin/majordomus plan validate"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3448 (merged)"
+    commit: 9fca0a6074ff52dbd21287c13c8202d855fea5cb
+    recorded_at: 2026-12-15T12:38:50Z

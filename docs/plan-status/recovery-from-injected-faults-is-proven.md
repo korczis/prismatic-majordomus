@@ -26,4 +26,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I3390` | shares docs/generated/openapi.json with I3396; they may not run concurrently |
+| WARN | `scope_conflict` | `I3390` | shares apps/majordomus-cli/tests/economics.rs with I4501; they may not run concurrently |
 | WARN | `scope_conflict` | `I3390` | shares docs/generated/openapi.json with I4523; they may not run concurrently |

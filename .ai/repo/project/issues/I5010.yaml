@@ -38,4 +38,17 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-12-04
-updated_at: 2026-12-04
+updated_at: 2026-12-15T12:35:32Z
+started_at: 2026-12-15T12:34:06Z
+started_event: sha256:5b17f853c4027ee43dafeee188907b4b5adc753e2a0b88baa687e157525c5781
+verified_at: 2026-12-15T12:34:44Z
+verified_event: sha256:9186627b886b6ab3633c88f3a347602083c1c7a173c8414ca5ab2c23f2668646
+completed_at: 2026-12-15T12:35:32Z
+completed_event: sha256:98082e072eba07e93f8779263b37f6a9ea9ba0447574287d869d4fb137521d63
+evidence:
+  - covers: "queue_janitor_case"
+    type: test
+    command: "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing 3027_the_release_path_goes_first && cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::janitor && bin/majordomus plan validate"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3620 (merged)"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-15T12:33:51Z
