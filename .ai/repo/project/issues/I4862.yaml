@@ -44,3 +44,17 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-11-29
+updated_at: 2026-12-15T12:33:15Z
+started_at: 2026-12-15T12:32:03Z
+started_event: sha256:6e74ed9329847021225b01becfea7424e59f59f7c88ab87aab7c64a1d07baa4b
+verified_at: 2026-12-15T12:32:36Z
+verified_event: sha256:f81bb35e212944d702547b415074916615b182a315893aa529a300f0930f13e8
+completed_at: 2026-12-15T12:33:15Z
+completed_event: sha256:533c8b8b4fef7295c71ff57aa2f8ea86008e4ce242e73c5e0d8fa77d4fa0d29b
+evidence:
+  - covers: "hand_written_links_resolve"
+    type: test
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 4832_hand_written_links_resolve 59_reference_integrity 335_every_link_resolves && scripts/ci/reference-check"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3240 (v1.5.0)"
+    commit: f5c1c3290783eaffd6e72b77be970b42efe47ebc
+    recorded_at: 2026-12-15T12:31:49Z
