@@ -1,0 +1,32 @@
+id: I5261
+milestone: a-session-proceeds-through-the-mesh
+title: "An offload worktree never outlives its run: the host's cleanup reports what it did, removes a locked or foreign-registered worktree, runs on every path of a derive that finished, and the next derive reaps what a dead caller left"
+slug: an-offload-worktree-never-outlives-its-run
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "The host cleanup script verifies that the worktree is gone: it unlocks a locked one, retries with a second force, falls back to removing the directory and pruning, prints `removed`, `kept` or `failed <reason>` and exits non-zero on failure, so the caller reports it instead of swallowing it. A derive whose result could not be downloaded cleans the host up like any other finished derive. Every derive on a host first reaps the `offload-*` worktrees its run records do not name as live and that are older than a grace (default 24 h, MJ_OFFLOAD_REAP_GRACE seconds), after pinning their HEAD, and a dirty tree's stash commit, under refs/rescue/offload-<tag>, and removes the spool's bundles and logs of tags with neither a worktree nor a live run."
+why: "Observed 2026-12-16 on imac-4 (an offload host): 69 offload-<tag> worktrees, 16 GiB, had accumulated in a few days, and the machine fell under the 35 GiB builder floor so no derive could run on it. The logs of most of them end `derive: done`, and 44 bundles were still in the spool, so the caller's cleanup never ran for them: a caller that died during the 35 to 45 minute derive leaves no cleanup, and nothing on the host reaps. `majordomus worktree cleanup` lists only landed branches and so never names a detached offload worktree. Reproduced in a scratch repository: a locked worktree and a wrongly configured checkout both exit 0 from the cleanup script with the worktree still there, because `git worktree remove --force 2>/dev/null || true` swallows the refusal."
+current_state: "Measured at origin/master 560220456eb7. apps/majordomus-cli/src/offload/run.rs CLEANUP removes the bundles and then `git worktree remove --force ... 2>/dev/null || true`; the caller ignores its result; the download-failure path returns without calling it; no host-side process ever removes an offload worktree."
+desired_state: "An offload host holds an offload-<tag> worktree only while its run is live or within the grace after a failed or stopped one, and a cleanup that fails says so."
+scope:
+  - ".ai/repo/project/issues/I5261.yaml"
+  - "apps/majordomus-cli/src/offload/run.rs"
+  - "docs/OFFLOAD.md"
+non_scope:
+  - "Deleting worktrees that are not named offload-*: worktree cleanup keeps its own contract"
+  - "Why derives are stopped or killed on the host"
+depends_on: []
+serves:
+  - "a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine"
+acceptance_criteria:
+  - "The cleanup script run against a locked worktree removes it, prints `removed`, and exits 0; against a checkout that does not hold it, it prints `failed` and exits non-zero"
+  - "The reap script removes an unlocked, unreferenced offload worktree older than the grace after pinning its HEAD under refs/rescue, keeps one whose run record names a live pid and one younger than the grace, and never touches a directory that is not named offload-<tag>"
+  - "A dirty worktree's changes are pinned as a commit under refs/rescue/offload-<tag>-dirty before it is removed"
+  - "Negative control: with the old cleanup script, the locked worktree stays and the script exits 0"
+validation:
+  - "bin/majordomus plan validate"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload"
+evidence_required:
+  - "an_offload_worktree_never_outlives_its_run"
+created_at: 2026-12-16

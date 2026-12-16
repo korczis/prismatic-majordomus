@@ -93370,6 +93370,43 @@
         }
       },
       {
+        "id": "majordomus://issue/I5261",
+        "kind": "issue",
+        "label": "I5261",
+        "summary": "An offload worktree never outlives its run: the host's cleanup reports what it did, removes a locked or foreign-registered worktree, runs on every path of a derive that finished, and the next derive reaps what a dead caller left",
+        "route": "/cockpit/objects/issue/i5261",
+        "source": ".ai/repo/project/issues/I5261.yaml",
+        "facts": {
+          "created_at": "2026-12-16",
+          "depends_on": [],
+          "desired_state": "An offload host holds an offload-<tag> worktree only while its run is live or within the grace after a failed or stopped one, and a cleanup that fails says so.",
+          "evidence_required": [
+            "an_offload_worktree_never_outlives_its_run"
+          ],
+          "milestone": "a-session-proceeds-through-the-mesh",
+          "non_scope": [
+            "Deleting worktrees that are not named offload-*: worktree cleanup keeps its own contract",
+            "Why derives are stopped or killed on the host"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5261.yaml",
+            "apps/majordomus-cli/src/offload/run.rs",
+            "docs/OFFLOAD.md"
+          ],
+          "serves": [
+            "a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine"
+          ],
+          "slug": "an-offload-worktree-never-outlives-its-run",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -168756,6 +168793,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5261",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5261",
+        "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182292,8 +182339,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4888,
+      "edges": 11036,
       "acyclic": false,
       "truncated": false
     }

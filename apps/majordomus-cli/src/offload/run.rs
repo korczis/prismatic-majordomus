@@ -34,7 +34,7 @@ use serde::Serialize;
 use super::declaration::{OffloadDeclaration, OffloadHost};
 use super::host::{probe, remote_of, HostReport};
 use super::queue::{Queue, QueueError};
-use super::remote::Holder;
+use super::remote::{Holder, Remote};
 
 /// A precondition of the worktree is not met: an untracked file, an unresolved merge.
 pub const EXIT_PRECONDITION: u8 = 2;
@@ -428,14 +428,145 @@ const UPLOAD: &str = r#"mkdir -p "$1" && cat > "$1/$2""#;
 /// Download: a spool file to standard output. Arguments: spool, file name.
 const DOWNLOAD: &str = r#"cat "$1/$2""#;
 
-/// Clean up the host: the bundles, and the worktree unless kept. Arguments: checkout,
-/// worktrees directory, spool, tag, keep (1 or 0).
-const CLEANUP: &str = r#"c=$1; w=$2; spool=$3; tag=$4; keep=$5
+/// The shell function both host scripts remove a worktree with (I5261). `git worktree remove
+/// --force` is refused by a locked worktree and by a checkout that does not hold it, and the
+/// old cleanup threw the refusal away (`2>/dev/null || true`), so the worktree stayed and
+/// the script said nothing. This one unlocks, forces twice, and as the last resort removes
+/// the directory and prunes the registration; it succeeds only when the directory is gone,
+/// and it never touches a directory that is not named `offload-<tag>`.
+macro_rules! drop_worktree {
+    () => {
+        r#"drop_worktree() {
+  c=$1; d=$2
+  case ${d##*/} in offload-?*) ;; *) return 1 ;; esac
+  if [ ! -e "$d" ]; then git -C "$c" worktree prune 2>/dev/null; return 0; fi
+  git -C "$c" worktree unlock "$d" 2>/dev/null
+  git -C "$c" worktree remove --force "$d" 2>/dev/null \
+    || git -C "$c" worktree remove --force --force "$d" 2>/dev/null \
+    || { rm -rf "$d"; git -C "$c" worktree prune 2>/dev/null; }
+  [ ! -e "$d" ]
+}
+"#
+    };
+}
+
+/// Clean up the host: the bundles, and the worktree unless kept. Prints `removed` or `kept`,
+/// or `failed: <what is left>` on standard error with exit 1, so the caller can say so
+/// (I5261). Arguments: checkout, worktrees directory, spool, tag, keep (1 or 0).
+const CLEANUP: &str = concat!(
+    drop_worktree!(),
+    r#"c=$1; w=$2; spool=$3; tag=$4; keep=$5
 case $c in /*) ;; *) c=$HOME/$c ;; esac
 case $w in /*) ;; *) w=$HOME/$w ;; esac
 rm -f "$spool/offload-$tag.bundle" "$spool/offload-$tag-back.bundle"
-[ "$keep" = 1 ] || git -C "$c" worktree remove --force "$w/offload-$tag" 2>/dev/null || true
-exit 0"#;
+if [ "$keep" = 1 ]; then echo kept; exit 0; fi
+if drop_worktree "$c" "$w/offload-$tag"; then echo removed; exit 0; fi
+echo "failed: $w/offload-$tag is still there" >&2
+exit 1"#
+);
+
+/// Reap what a caller that died left on the host (I5261): the derive takes 35 to 45 minutes,
+/// the caller's cleanup runs only if the caller lives to the end, and nothing else on the host
+/// removes an `offload-<tag>` worktree. Every derive first removes the ones that no run
+/// record names as live and that are older than the grace, after pinning their HEAD, and a
+/// dirty tree's changes as a stash commit, under `refs/rescue/offload-<tag>[-dirty]`; a tree
+/// whose changes could not be pinned stays. The spool's bundles and logs of a tag with
+/// neither a worktree nor a live run go the same way. Arguments: checkout, worktrees
+/// directory, spool, run-record directory, grace in seconds, this run's tag. Prints one
+/// line per act and always exits 0: a failure to reap must not fail the derive.
+const REAP: &str = concat!(
+    drop_worktree!(),
+    r#"c=$1; w=$2; spool=$3; runs=$4; grace=$5; me=$6
+case $c in /*) ;; *) c=$HOME/$c ;; esac
+case $w in /*) ;; *) w=$HOME/$w ;; esac
+case $runs in /*) ;; *) runs=$HOME/$runs ;; esac
+now=$(date +%s)
+mtime() { if [ "$(uname)" = Darwin ]; then stat -f %m "$1"; else stat -c %Y "$1"; fi; }
+live() {
+  r="$runs/$1.run"; [ -f "$r" ] || return 1
+  pid=$(sed -n 's/^pid //p' "$r" | head -1)
+  [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null
+}
+stale() { m=$(mtime "$1") && [ $((now - m)) -ge "$grace" ]; }
+for d in "$w"/offload-*; do
+  [ -d "$d" ] || continue
+  t=${d##*/offload-}
+  case $t in ''|*[!0-9a-f]*) continue ;; esac
+  [ "$t" = "$me" ] && continue
+  live "$t" && continue
+  stale "$d" || continue
+  head=$(git -C "$d" rev-parse HEAD 2>/dev/null) && git -C "$c" update-ref "refs/rescue/offload-$t" "$head" 2>/dev/null
+  if [ -n "$(git -C "$d" status --porcelain 2>/dev/null)" ]; then
+    s=$(git -C "$d" stash create 2>/dev/null)
+    if [ -z "$s" ] || ! git -C "$c" update-ref "refs/rescue/offload-$t-dirty" "$s" 2>/dev/null; then
+      echo "kept $t: its changes could not be pinned"; continue
+    fi
+  fi
+  if drop_worktree "$c" "$d"; then echo "reaped $t (HEAD pinned at refs/rescue/offload-$t)"
+  else echo "failed $t: $d is still there"; fi
+done
+for f in "$spool"/offload-*.bundle "$spool"/offload-*.log; do
+  [ -f "$f" ] || continue
+  b=${f##*/offload-}; t=${b%%[.-]*}
+  [ "$t" = "$me" ] && continue
+  [ -d "$w/offload-$t" ] && continue
+  live "$t" && continue
+  stale "$f" || continue
+  rm -f "$f" && echo "reaped spool file ${f##*/}"
+done
+exit 0"#
+);
+
+/// How long an `offload-<tag>` worktree may stay on a host with no live run before the next
+/// derive there reaps it: a day, so that a failed derive's worktree is there to be read.
+/// `MJ_OFFLOAD_REAP_GRACE` (seconds) overrides it.
+const REAP_GRACE_SECONDS: u64 = 86_400;
+
+/// Reap the host's leftovers before a derive begins (I5261), and say what was done. Never
+/// fails the derive: a host that cannot be reaped is said, and the derive goes on.
+#[allow(clippy::too_many_arguments)]
+fn reap_host(
+    remote: &Remote,
+    host: &str,
+    d: &OffloadDeclaration,
+    spool: &str,
+    runs: &str,
+    grace: &str,
+    tag: &str,
+    log: &mut dyn Write,
+) {
+    match remote.run(
+        REAP,
+        &[
+            &d.remote.checkout,
+            &d.remote.worktrees,
+            spool,
+            runs,
+            grace,
+            tag,
+        ],
+        None,
+    ) {
+        Ok(o) => {
+            for line in o.stdout.lines().filter(|l| !l.trim().is_empty()) {
+                let _ = writeln!(log, "derive-offload: {host}: {line}");
+            }
+            if !o.ok() {
+                let _ = writeln!(
+                    log,
+                    "derive-offload: {host}: the reap of old offload worktrees failed: {}",
+                    o.stderr.trim()
+                );
+            }
+        }
+        Err(e) => {
+            let _ = writeln!(
+                log,
+                "derive-offload: {host}: the reap of old offload worktrees could not run: {e}"
+            );
+        }
+    }
+}
 
 /// A ref this process wrote and removes however it ends.
 struct ScratchRef<'a> {
@@ -593,6 +724,21 @@ pub fn offload(
         "derive-offload: {tag} on {} — deriving (log: {}:{spool}/offload-{tag}.log)",
         host.id, host.address
     );
+    let grace = std::env::var("MJ_OFFLOAD_REAP_GRACE")
+        .ok()
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .unwrap_or(REAP_GRACE_SECONDS)
+        .to_string();
+    reap_host(
+        &remote,
+        &host.id,
+        d,
+        spool,
+        &super::owner::runs_directory(&d.queue.directory),
+        &grace,
+        &tag,
+        log,
+    );
     let prep = remote
         .run(
             PREPARE,
@@ -680,8 +826,10 @@ pub fn offload(
     queue.release(&lock.pids);
     lock.pids.clear();
     drop(holder);
-    let cleanup = |keep: bool| {
-        let _ = remote.run(
+    // What the cleanup did is said, and a refusal is said as a refusal (I5261): a worktree
+    // that stays on the host is a leak the host pays for in disk until somebody reaps it.
+    let cleanup = |keep: bool, log: &mut dyn Write| {
+        let said = remote.run(
             CLEANUP,
             &[
                 &d.remote.checkout,
@@ -692,11 +840,29 @@ pub fn offload(
             ],
             None,
         );
+        match said {
+            Ok(o) if o.ok() => {}
+            Ok(o) => {
+                let _ = writeln!(
+                    log,
+                    "derive-offload: {}: the cleanup of offload-{tag} failed: {}",
+                    host.id,
+                    o.stderr.trim()
+                );
+            }
+            Err(e) => {
+                let _ = writeln!(
+                    log,
+                    "derive-offload: {}: the cleanup of offload-{tag} could not run: {e}",
+                    host.id
+                );
+            }
+        }
     };
     match out.code {
         Some(0) => {}
         Some(14) => {
-            cleanup(true);
+            cleanup(true, &mut *log);
             return Err(refuse(
                 EXIT_STOPPED,
                 format!(
@@ -706,7 +872,7 @@ pub fn offload(
             ));
         }
         Some(10) => {
-            cleanup(true);
+            cleanup(true, &mut *log);
             return Err(refuse(
                 EXIT_DERIVE_FAILED,
                 format!(
@@ -716,7 +882,7 @@ pub fn offload(
             ));
         }
         other => {
-            cleanup(true);
+            cleanup(true, &mut *log);
             return Err(refuse(
                 EXIT_UNAVAILABLE,
                 format!(
@@ -744,7 +910,7 @@ pub fn offload(
         owner,
     };
     let Some(sha) = derived else {
-        cleanup(request.keep);
+        cleanup(request.keep, &mut *log);
         let _ = writeln!(
             log,
             "derive-offload: the derive changed nothing; {} is already current",
@@ -761,8 +927,13 @@ pub fn offload(
             &[spool, &format!("offload-{tag}-back.bundle")],
             &back,
         )
-        .map_err(|e| refuse(EXIT_UNAVAILABLE, format!("{}: {e}", host.id)))?;
+        .map_err(|e| {
+            cleanup(request.keep, &mut *log);
+            refuse(EXIT_UNAVAILABLE, format!("{}: {e}", host.id))
+        })?;
     if !dl.ok() {
+        // the derive itself finished: its worktree is not evidence of anything (I5261)
+        cleanup(request.keep, &mut *log);
         return Err(refuse(
             EXIT_UNAVAILABLE,
             format!(
@@ -772,7 +943,7 @@ pub fn offload(
             ),
         ));
     }
-    cleanup(request.keep);
+    cleanup(request.keep, &mut *log);
     let derived_ref = format!("refs/offload/{tag}-derived");
     // The ref is this process's scratch and goes however the apply ends: a refused apply
     // used to leave it behind, and the next offload of the same tree (same tag) then fetched
@@ -1264,6 +1435,281 @@ mod tests {
                     "git's refusal reaches the caller: {out:?}"
                 );
             }
+        }
+    }
+    /// The host scripts against a real git (I5261): the cleanup and the reap are shell, and
+    /// what they promise is what a checkout and a worktrees directory end up holding.
+    mod host_leftovers {
+        use super::super::{CLEANUP, REAP};
+        use std::path::{Path, PathBuf};
+        use std::process::{Command, Output};
+
+        fn git(dir: &Path, args: &[&str]) -> String {
+            let out = Command::new("git")
+                .arg("-C")
+                .arg(dir)
+                .args(["-c", "user.name=t", "-c", "user.email=t@invalid"])
+                .args(args)
+                .output()
+                .expect("git runs");
+            assert!(out.status.success(), "git {args:?}: {out:?}");
+            String::from_utf8_lossy(&out.stdout).trim().to_string()
+        }
+
+        fn sh(script: &str, args: &[&str]) -> Output {
+            Command::new("sh")
+                .arg("-c")
+                .arg(script)
+                .arg("sh")
+                .args(args)
+                .output()
+                .expect("sh runs")
+        }
+
+        struct Host {
+            _root: tempfile::TempDir,
+            checkout: PathBuf,
+            worktrees: PathBuf,
+            spool: PathBuf,
+            runs: PathBuf,
+        }
+
+        fn host() -> Host {
+            let root = tempfile::tempdir().expect("a temporary directory");
+            let at = |p: &str| root.path().join(p);
+            for d in ["c", "wt", "spool", "runs"] {
+                std::fs::create_dir_all(at(d)).unwrap();
+            }
+            git(&at("c"), &["init", "-q"]);
+            git(&at("c"), &["commit", "-q", "--allow-empty", "-m", "init"]);
+            Host {
+                checkout: at("c"),
+                worktrees: at("wt"),
+                spool: at("spool"),
+                runs: at("runs"),
+                _root: root,
+            }
+        }
+
+        impl Host {
+            fn worktree(&self, tag: &str) -> PathBuf {
+                let d = self.worktrees.join(format!("offload-{tag}"));
+                git(
+                    &self.checkout,
+                    &[
+                        "worktree",
+                        "add",
+                        "-q",
+                        "--detach",
+                        d.to_str().unwrap(),
+                        "HEAD",
+                    ],
+                );
+                d
+            }
+
+            fn cleanup(&self, tag: &str, keep: &str) -> Output {
+                sh(
+                    CLEANUP,
+                    &[
+                        self.checkout.to_str().unwrap(),
+                        self.worktrees.to_str().unwrap(),
+                        self.spool.to_str().unwrap(),
+                        tag,
+                        keep,
+                    ],
+                )
+            }
+
+            fn reap(&self, grace: &str, me: &str) -> Output {
+                sh(
+                    REAP,
+                    &[
+                        self.checkout.to_str().unwrap(),
+                        self.worktrees.to_str().unwrap(),
+                        self.spool.to_str().unwrap(),
+                        self.runs.to_str().unwrap(),
+                        grace,
+                        me,
+                    ],
+                )
+            }
+        }
+
+        fn out(o: &Output) -> String {
+            String::from_utf8_lossy(&o.stdout).to_string()
+        }
+
+        #[test]
+        fn a_locked_worktree_is_removed_and_the_cleanup_says_so() {
+            let h = host();
+            let d = h.worktree("aaaa");
+            git(&h.checkout, &["worktree", "lock", d.to_str().unwrap()]);
+            let o = h.cleanup("aaaa", "0");
+            assert!(o.status.success(), "{o:?}");
+            assert_eq!(out(&o).trim(), "removed");
+            assert!(
+                !d.exists(),
+                "a locked worktree must not outlive its cleanup"
+            );
+            assert!(
+                !git(&h.checkout, &["worktree", "list"]).contains("offload-aaaa"),
+                "the registration goes too"
+            );
+        }
+
+        /// The negative control: the script the cleanup used to be leaves the locked
+        /// worktree and still exits 0, which is how 69 of them piled up unseen.
+        #[test]
+        fn the_old_cleanup_left_a_locked_worktree_and_said_nothing() {
+            let old = r#"c=$1; w=$2; spool=$3; tag=$4; keep=$5
+rm -f "$spool/offload-$tag.bundle" "$spool/offload-$tag-back.bundle"
+[ "$keep" = 1 ] || git -C "$c" worktree remove --force "$w/offload-$tag" 2>/dev/null || true
+exit 0"#;
+            let h = host();
+            let d = h.worktree("bbbb");
+            git(&h.checkout, &["worktree", "lock", d.to_str().unwrap()]);
+            let o = sh(
+                old,
+                &[
+                    h.checkout.to_str().unwrap(),
+                    h.worktrees.to_str().unwrap(),
+                    h.spool.to_str().unwrap(),
+                    "bbbb",
+                    "0",
+                ],
+            );
+            assert!(o.status.success());
+            assert!(d.exists(), "the old script leaves it");
+        }
+
+        #[test]
+        fn a_worktree_the_configured_checkout_does_not_hold_is_removed_anyway() {
+            let h = host();
+            let d = h.worktree("cccc");
+            let other = h.worktrees.join("elsewhere");
+            std::fs::create_dir_all(&other).unwrap();
+            git(&other, &["init", "-q"]);
+            let o = sh(
+                CLEANUP,
+                &[
+                    other.to_str().unwrap(),
+                    h.worktrees.to_str().unwrap(),
+                    h.spool.to_str().unwrap(),
+                    "cccc",
+                    "0",
+                ],
+            );
+            assert!(o.status.success(), "{o:?}");
+            assert!(!d.exists());
+        }
+
+        #[test]
+        fn a_kept_worktree_stays_and_the_bundles_go() {
+            let h = host();
+            let d = h.worktree("dddd");
+            std::fs::write(h.spool.join("offload-dddd.bundle"), b"x").unwrap();
+            let o = h.cleanup("dddd", "1");
+            assert_eq!(out(&o).trim(), "kept");
+            assert!(d.exists());
+            assert!(!h.spool.join("offload-dddd.bundle").exists());
+        }
+
+        #[test]
+        fn the_cleanup_never_touches_a_directory_that_is_not_an_offload_worktree() {
+            let h = host();
+            let keep = h.worktrees.join("precious");
+            std::fs::create_dir_all(&keep).unwrap();
+            let o = sh(
+                CLEANUP,
+                &[
+                    h.checkout.to_str().unwrap(),
+                    h.worktrees.to_str().unwrap(),
+                    h.spool.to_str().unwrap(),
+                    "../precious",
+                    "0",
+                ],
+            );
+            assert!(keep.exists(), "{o:?}");
+        }
+
+        #[test]
+        fn the_reap_removes_an_old_orphan_after_pinning_it_and_keeps_the_rest() {
+            let h = host();
+            let old = h.worktree("0123456789");
+            let young = h.worktree("abcdef0123");
+            let live = h.worktree("fedcba9876");
+            let mine = h.worktree("1111111111");
+            let other = h.worktrees.join("offload-notatag!");
+            std::fs::create_dir_all(&other).unwrap();
+            // a run record naming this very test process as its owner is a live run
+            std::fs::write(
+                h.runs.join("fedcba9876.run"),
+                format!("pid {}\n", std::process::id()),
+            )
+            .unwrap();
+            // only the old one is old
+            for d in [&young, &live, &mine] {
+                std::fs::write(d.join("touched"), b"x").unwrap();
+            }
+            let past = std::time::SystemTime::now() - std::time::Duration::from_secs(3 * 3600);
+            std::fs::File::open(&old)
+                .unwrap()
+                .set_modified(past)
+                .unwrap();
+            for d in [&live, &mine, &other] {
+                std::fs::File::open(d).unwrap().set_modified(past).unwrap();
+            }
+            let bundle = h.spool.join("offload-0123456789.bundle");
+            std::fs::write(&bundle, b"x").unwrap();
+            std::fs::File::open(&bundle)
+                .unwrap()
+                .set_modified(past)
+                .unwrap();
+            let o = h.reap("7200", "1111111111");
+            assert!(o.status.success(), "{o:?}");
+            let said = out(&o);
+            assert!(said.contains("reaped 0123456789"), "{said}");
+            assert!(!old.exists(), "an old orphan is reaped");
+            assert!(young.exists(), "a young one is not");
+            assert!(
+                live.exists(),
+                "one whose run record names a live pid is not"
+            );
+            assert!(mine.exists(), "this run's own is not");
+            assert!(other.exists(), "a directory that is no tag is not");
+            assert!(
+                !git(
+                    &h.checkout,
+                    &["rev-parse", "refs/rescue/offload-0123456789"]
+                )
+                .is_empty(),
+                "its HEAD is pinned"
+            );
+            assert!(
+                !h.spool.join("offload-0123456789.bundle").exists(),
+                "an old bundle of a tag that has no worktree and no run left is reaped too"
+            );
+        }
+
+        #[test]
+        fn a_dirty_orphan_has_its_changes_pinned_before_it_goes() {
+            let h = host();
+            std::fs::write(h.checkout.join("f"), b"one").unwrap();
+            git(&h.checkout, &["add", "f"]);
+            git(&h.checkout, &["commit", "-q", "-m", "f"]);
+            let d = h.worktree("0a0a0a0a0a");
+            std::fs::write(d.join("f"), b"two").unwrap();
+            let past = std::time::SystemTime::now() - std::time::Duration::from_secs(3 * 3600);
+            std::fs::File::open(&d).unwrap().set_modified(past).unwrap();
+            let o = h.reap("7200", "zzz");
+            assert!(o.status.success(), "{o:?}");
+            assert!(!d.exists());
+            let pinned = git(
+                &h.checkout,
+                &["show", "refs/rescue/offload-0a0a0a0a0a-dirty:f"],
+            );
+            assert_eq!(pinned, "two", "the derive's output survives the reap");
         }
     }
 }

@@ -153,6 +153,18 @@ v1 waiter still races for the lock until its session stops using it.
    staged, and the worktree is compared with that snapshot. A derive that deletes a tracked
    file is refused before anything is applied. The bundles are removed from the host, and so
    is its worktree unless `--keep` is given or the derive failed.
+6. **A worktree never outlives its run (I5261).** The cleanup says what it did (`removed` or
+   `kept`) and a refusal is reported in the log, not swallowed: it unlocks a locked worktree,
+   forces twice, and as a last resort removes the directory and prunes the registration, so a
+   worktree a checkout does not hold goes too. A derive whose result could not be fetched is
+   cleaned up like any other that finished. A caller that dies during the 35 to 45 minutes of
+   a derive cannot clean up, so every derive on a host first reaps the `offload-<tag>`
+   worktrees no run record names as live that are older than a grace (a day;
+   `MJ_OFFLOAD_REAP_GRACE`, in seconds), after pinning their HEAD, and the changes of a dirty
+   one as a commit, under `refs/rescue/offload-<tag>` and `refs/rescue/offload-<tag>-dirty`;
+   a tree whose changes could not be pinned stays. The spool's bundles and logs of a tag with
+   neither a worktree nor a live run go the same way. Measured on imac-4 on 2026-12-16: 69
+   such worktrees, 16 GiB, and a machine under the build floor that could take no derive.
 
 The machine's own derive lock (`project.one-derive-at-a-time`) is not taken: it guards this
 machine, and this machine is not deriving. On the host, `scripts/derive` takes that host's
