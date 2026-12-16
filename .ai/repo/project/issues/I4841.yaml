@@ -28,18 +28,17 @@ depends_on: []
 serves:
   - "a-version-follows-every-session#measured"
 created_at: 2026-11-29
-started_at: 2026-12-01T14:04:10Z
-started_event: sha256:c0805231789d052011b3bb10082cd73d0825e53c4a5dec0ddaa225949087b310
-updated_at: 2026-12-01T14:08:52Z
-verified_at: 2026-12-01T14:06:02Z
-verified_event: sha256:11901877bd2e4d07f56a03a317b7acfc1c6b9093f1c12f822e398c69270fc618
-completed_at: 2026-12-01T14:08:52Z
-completed_event: sha256:ac7d0c1b67416a3aa94ecca5a015c4fc3f7eb3104b15cdf6f76c5e9c1fe3ccc5
+updated_at: 2026-12-15T12:31:19Z
+started_at: 2026-12-15T12:30:15Z
+started_event: sha256:8f6982304ca63b6dcc873ec319f2715db0a32586ae173650387852e8b30b9ac8
+verified_at: 2026-12-15T12:30:47Z
+verified_event: sha256:2b10b3bfb76d12618073fa77602d6664f7171b1c440b34cb2ae878481e3e2434
+completed_at: 2026-12-15T12:31:19Z
+completed_event: sha256:ba0f2dda8ed91d82222b8f94a0d62b4f110a17e59f0cf60b865084c09ea43e82
 evidence:
   - covers: "suite"
-    type: ci
-    command: "test/run.sh 353"
-    result: "case 353 passed in train 28f2's validate (run 46603176635, head a8b4fb666e7); fix c19c50a (#3237) on master through #3286"
-    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46603176635"
-    commit: cbbca8e33aff6702cb01f9d84d414c5d3f6f128f
-    recorded_at: 2026-12-01T14:07:59Z
+    type: test
+    command: "bash test/run.sh 353_the_version_bump_has_an_actor && bin/majordomus plan validate"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3237 (v1.5.0)"
+    commit: c19c50a0354c274ebc750328322804baf9c05c61
+    recorded_at: 2026-12-15T12:29:59Z

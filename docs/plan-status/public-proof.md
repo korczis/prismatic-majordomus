@@ -88,7 +88,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares .github/workflows/pages.yml with I3120; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I3155; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I3160; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I3241; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .ai/repo/project/issues/I2374.yaml with I3246; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I3298; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I3299; they may not run concurrently |

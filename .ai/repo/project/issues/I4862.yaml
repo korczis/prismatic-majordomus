@@ -44,18 +44,17 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-11-29
-started_at: 2026-12-01T13:45:01Z
-started_event: sha256:81b3591b65935c13c68e81bea9b95a49fc12a56a6f9ed2b991434220acc0b2e8
-updated_at: 2026-12-01T13:47:08Z
-verified_at: 2026-12-01T13:45:57Z
-verified_event: sha256:706f84a8f3447fcb908b7c932fafbf341093e5f841612104fc7b71fb832e14f5
-completed_at: 2026-12-01T13:47:08Z
-completed_event: sha256:601ca43e99b1514315b9904e682b1176437cf4a61919e16b8dc8f6f71a3aa068
+updated_at: 2026-12-15T12:33:15Z
+started_at: 2026-12-15T12:32:03Z
+started_event: sha256:6e74ed9329847021225b01becfea7424e59f59f7c88ab87aab7c64a1d07baa4b
+verified_at: 2026-12-15T12:32:36Z
+verified_event: sha256:f81bb35e212944d702547b415074916615b182a315893aa529a300f0930f13e8
+completed_at: 2026-12-15T12:33:15Z
+completed_event: sha256:533c8b8b4fef7295c71ff57aa2f8ea86008e4ce242e73c5e0d8fa77d4fa0d29b
 evidence:
   - covers: "hand_written_links_resolve"
-    type: ci
-    command: "test/run.sh 4832_hand_written_links_resolve"
-    result: "case 4832 passed in train 28f2's validate (run 46603176635, head a8b4fb666e7); on master at cbbca8e33af through #3286"
-    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/46603176635"
-    commit: cbbca8e33aff6702cb01f9d84d414c5d3f6f128f
-    recorded_at: 2026-12-01T13:46:45Z
+    type: test
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 4832_hand_written_links_resolve 59_reference_integrity 335_every_link_resolves && scripts/ci/reference-check"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3240 (v1.5.0)"
+    commit: f5c1c3290783eaffd6e72b77be970b42efe47ebc
+    recorded_at: 2026-12-15T12:31:49Z

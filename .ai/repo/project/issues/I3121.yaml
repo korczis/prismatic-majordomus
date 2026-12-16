@@ -23,4 +23,17 @@ validation:
 evidence_required:
   - "compat_properties"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-15T12:03:52Z
+started_at: 2026-12-15T12:02:47Z
+started_event: sha256:5d1f1a2f627e42903d8e0505bec69a44468f3ee63ccec57fb7b5fb7423a1b69a
+verified_at: 2026-12-15T12:03:19Z
+verified_event: sha256:86aa34a7c886bea5ef024c38ce75602eabdc55aa0481240d67ff91a8a7823130
+completed_at: 2026-12-15T12:03:52Z
+completed_event: sha256:4accbe4722bd4709af73df6259e386b40034f910b3550b8cc4c648eab881d753
+evidence:
+  - covers: "compat_properties"
+    type: test
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib release::compat"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #None (merged)"
+    commit: bf733029db4ac4aef399b4b7321a32649721b33f
+    recorded_at: 2026-12-15T12:02:32Z

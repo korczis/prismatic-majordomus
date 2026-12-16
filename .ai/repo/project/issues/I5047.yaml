@@ -34,15 +34,17 @@ validation:
 evidence_required:
   - "evidence_is_written_as_the_reader_reads_it"
 created_at: 2026-12-05
-started_at: 2026-12-07T06:15:16Z
-started_event: sha256:f83a869442e3291a67573bfd929cec5945dcba20042421fd72e60008ec02c74f
-updated_at: 2026-12-07T06:17:13Z
-completed_at: 2026-12-07T06:17:13Z
-completed_event: sha256:b5c748a0dd7e0726d894fcbecc01f9d9c4876e55559b0f33c527ebee5f66d7cb
+updated_at: 2026-12-15T12:42:27Z
+started_at: 2026-12-15T12:41:21Z
+started_event: sha256:c2fa7797fef77aac7535a2e1cf1dd817f74d4b20c4344048161a65795b8d5470
+verified_at: 2026-12-15T12:41:54Z
+verified_event: sha256:0d6ebf707347efd1c007b6da4918d9ba29991ab02b1aa3eb4798820986937060
+completed_at: 2026-12-15T12:42:27Z
+completed_event: sha256:e4f1e26f79886963abb9bb53f86e19cea2ee1a8a3b33883c1836c9a25d09ffec
 evidence:
   - covers: "evidence_is_written_as_the_reader_reads_it"
     type: test
-    command: "bash test/run.sh 5047_evidence_is_written_as_the_reader_reads_it"
-    result: "ok on master 207ceb4ef61 (#3496): refused values write nothing; quotes, backslashes and non-ASCII round-trip through plan show and objects.get"
-    commit: 207ceb4ef6163288614ffccd195453123a6d128e
-    recorded_at: 2026-12-07T06:16:30Z
+    command: "bash test/run.sh 5047_evidence_is_written_as_the_reader_reads_it && bash test/run.sh 4778_plan_evidence_records_a_named_trunk_commit 124_evidence 4235_an_evidence_token_is_matched_whole 43_plan_command 133_plan_transition 582_the_done_guard_holds_in_both_engines && bin/majordomus plan validate"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #None (merged)"
+    commit: 3969ff718114d65ed90e648be3c530144ec6e854
+    recorded_at: 2026-12-15T12:41:06Z
