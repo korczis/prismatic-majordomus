@@ -9,14 +9,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-review-is-published-at-its-commit](https://majordomus.dev/plan/a-review-is-published-at-its-commit/) | PLANNED | 0/13 | 6 | 7 | 0 | 0 | 0 | A reader opens majordomus.dev, finds the public API conformance report and the dependency evidence of the deployed commit, and clicks from any finding to its line at that commit, to the commit that introduced the line and to its rule; the first due-diligence review sits beside them with a scorecard, a remediation roadmap and the facts on which two surfaces disagree. |
+| [a-review-is-published-at-its-commit](https://majordomus.dev/plan/a-review-is-published-at-its-commit/) | ACTIVE | 0/13 | 5 | 7 | 1 | 0 | 0 | A reader opens majordomus.dev, finds the public API conformance report and the dependency evidence of the deployed commit, and clicks from any finding to its line at that commit, to the commit that introduced the line and to its rule; the first due-diligence review sits beside them with a scorecard, a remediation roadmap and the facts on which two surfaces disagree. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
 | [I4297](https://majordomus.dev/plan/i4297/) | READY | 0 | — | The quality report records the commit and the tree it measured |
-| [I4298](https://majordomus.dev/plan/i4298/) | READY | 0 | — | One forge-link component pins every commit, pull request, file and line reference on the site, and a reference it cannot prove is reported as text |
+| [I4298](https://majordomus.dev/plan/i4298/) | ACTIVE | 0 | — | One forge-link component pins every commit, pull request, file and line reference on the site, and a reference it cannot prove is reported as text |
 | [I4299](https://majordomus.dev/plan/i4299/) | BLOCKED | 1 | I4297, I4298, I4316 | The site publishes the public API conformance report of the build commit, baselined findings included, with its provenance and a JSON download |
 | [I4300](https://majordomus.dev/plan/i4300/) | BLOCKED | 2 | I4299 | A cargo-deny gate judges the crate's advisories, licences, bans and sources, every npm devDependency is pinned exactly, and the verdict is published |
 | [I4301](https://majordomus.dev/plan/i4301/) | BLOCKED | 2 | I4297, I4298, I4299 | Each finding's cited line is blamed to the commit that introduced it, and the commit is linked |
@@ -38,7 +38,15 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4297` | shares apps/majordomus-cli/src/capability/builtin/quality.rs with I4486; they may not run concurrently |
 | WARN | `scope_conflict` | `I4297` | shares apps/majordomus-cli/src/capability/builtin/quality.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares scripts/ci/link-check with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I4298` | shares scripts/ci/link-check with I4812; they may not run concurrently |
+| WARN | `scope_conflict` | `I4298` | shares docs/UI.md with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I4298` | shares docs/UI.md with I4862; they may not run concurrently |
+| WARN | `scope_conflict` | `I4298` | shares docs/UI.md with I4893; they may not run concurrently |
+| WARN | `scope_conflict` | `I4298` | shares scripts/site-build with I4896; they may not run concurrently |
+| WARN | `scope_conflict` | `I4298` | shares site/templates/source-links.html with I4966; they may not run concurrently |
+| WARN | `scope_conflict` | `I4302` | shares apps/majordomus-cli/Cargo.toml with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares scripts/ci/design-check with I4316; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4321; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4322; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MCP.md with I4323; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4327; they may not run concurrently |
@@ -47,7 +55,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4306` | shares docs/ADOPTION.md with I4331; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4343; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4357; they may not run concurrently |
-| WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4410; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4413; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4415; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4416; they may not run concurrently |
@@ -61,14 +68,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4467; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares scripts/ci/design-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PERFORMANCE.md with I4500; they may not run concurrently |
-| WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4572; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4581; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/DOCTRINE.md with I4584; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4587; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4596; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4610; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MONITOR.md with I4633; they may not run concurrently |
-| WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4634; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4671; they may not run concurrently |
@@ -77,6 +83,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4677; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4678; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4683; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4702; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4740; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/DOCTRINE.md with I4781; they may not run concurrently |
@@ -87,6 +96,25 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4804; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4808; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares scripts/ci/design-check with I4812; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4852; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares README.md with I4858; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/CLI.md with I4865; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares README.md with I4873; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/MONITOR.md with I4892; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I4893; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4894; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I5047; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I5048; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I5049; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5058; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5079; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/MCP.md with I5089; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I4309` | shares apps/majordomus-cli/src/intent_review.rs with I4321; they may not run concurrently |
 | WARN | `scope_conflict` | `I4316` | shares scripts/ci/design-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4316` | shares .ai/repo/adrs/0036-the-design-system-is-a-typed-declaration-and-every-first-party-surface-consumes-its-projections.md with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I4316` | shares .ai/repo/adrs/0036-the-design-system-is-a-typed-declaration-and-every-first-party-surface-consumes-its-projections.md with I4500; they may not run concurrently |
+| WARN | `scope_conflict` | `I4316` | shares scripts/ci/design-check with I4812; they may not run concurrently |

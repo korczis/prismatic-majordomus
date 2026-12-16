@@ -17,7 +17,8 @@
 # the unpacked tree is inspected and its executable is run once, in a temporary directory,
 # to prove it reports the version that was resolved; only then is a launcher replaced, by
 # an atomic rename. A failure anywhere before that leaves the previous installation exactly
-# as it was.
+# as it was, and a kill at any point at all leaves launchers that run the previous version or
+# the new one; the next run takes over the lock and the leftovers a stopped one left.
 #
 # Read it before running it, if you like:
 #
@@ -120,6 +121,8 @@ environment:
   MAJORDOMUS_REQUIRE_PROVENANCE=1 — refuse to install unless the archive's provenance
                         is verified (needs the GitHub CLI, signed in)
   MAJORDOMUS_GH         the GitHub CLI to verify provenance with (default: gh)
+  MAJORDOMUS_LOCK_WAIT  seconds to wait for another installation into the same prefix
+                        that is still running (default: 120)
   NO_COLOR, CI — plain output
 
 Documentation: $MJ_BASE_URL/docs/install/
@@ -420,7 +423,13 @@ resolve_release() {
              "Install a pre-release by name: --version $MJ_TAG" \
              "Metadata: $MJ_METADATA_URL" ;;
   esac
+  resolve_artifact
+}
 
+# The artifact the resolved release publishes for $MJ_TARGET. Called again by main when the
+# glibc build does not start here and the target becomes the musl one, against the same
+# metadata.
+resolve_artifact() {
   MJ_ARTIFACT=$(artifact_field "$MJ_TMP/release.json" "$MJ_TARGET" name)
   MJ_URL=$(artifact_field "$MJ_TMP/release.json" "$MJ_TARGET" url)
   MJ_SHA256=$(artifact_field "$MJ_TMP/release.json" "$MJ_TARGET" sha256)
@@ -584,30 +593,194 @@ validate_archive() {
 
 # --------------------------------------------------------------------------- install
 
+# An installation can be stopped at any point — a kill, a reboot, a timeout in the self
+# update that ran it — and no trap runs then. What it leaves must neither break the
+# installation that was there nor stop the next one: the lock names the process that holds
+# it, so a lock whose holder is gone is taken over at once rather than waited on, and
+# everything an installation writes beside the installed trees carries its process id and
+# is swept by the next one that holds the lock (I3178).
 lock_prefix() {
   MJ_LOCK="$MJ_PREFIX/.lock"
+  lock_wait=${MAJORDOMUS_LOCK_WAIT:-120}
+  is_digits "$lock_wait" || fail "MAJORDOMUS_LOCK_WAIT is not a number of seconds: $lock_wait"
   waited=0
   while ! mkdir "$MJ_LOCK" 2>/dev/null; do
-    [ "$waited" -ge 60 ] && fail "another installation is in progress" \
-      "$MJ_LOCK has been held for over a minute." \
-      "If no other installer is running, remove that directory and try again."
+    if lock_stale "$MJ_LOCK"; then
+      break_stale_lock
+      continue
+    fi
+    lock_by='an installation that names no process'
+    [ -n "$MJ_LOCK_HOLDER" ] && lock_by="process $MJ_LOCK_HOLDER, which is still running"
+    [ "$waited" -ge "$lock_wait" ] && fail "another installation is in progress" \
+      "$MJ_LOCK has been held for $waited seconds by $lock_by." \
+      "Wait for it to finish, or stop it: a lock whose process is gone is taken over by itself."
+    if [ "$waited" = 0 ]; then
+      say "waiting for another installation into $MJ_PREFIX (held by $lock_by) ..."
+    fi
     sleep 1
     waited=$((waited + 1))
   done
   MJ_HOLD_LOCK=1
+  printf '%s\n' "$$" > "$MJ_LOCK/pid"
 }
 
+# The process a lock names, or nothing when it names none (an installer older than the pid,
+# or one stopped between taking the lock and writing it).
+lock_holder() {
+  lock_line=$(sed -n 1p "$1/pid" 2>/dev/null || true)
+  if is_digits "$lock_line"; then printf '%s\n' "$lock_line"; fi
+}
+
+# A process is alive when a signal can be sent to it, or when the process table still
+# lists it (a process of another user refuses the signal and is no less alive).
+pid_alive() {
+  kill -0 "$1" 2>/dev/null && return 0
+  if have ps; then
+    ps -p "$1" >/dev/null 2>&1
+    return
+  fi
+  [ -d "/proc/$1" ]
+}
+
+# Answers 0 when the lock's holder is gone: the process it names is not running, or it
+# names none and is over a minute old, which no running installer leaves it for.
+lock_stale() {
+  MJ_LOCK_HOLDER=$(lock_holder "$1")
+  if [ -n "$MJ_LOCK_HOLDER" ]; then
+    if pid_alive "$MJ_LOCK_HOLDER"; then return 1; fi
+    return 0
+  fi
+  [ -n "$(find "$1" -prune -mmin +1 2>/dev/null)" ]
+}
+
+# Breaking a lock is itself serialised, by a second lock held for one decision: two
+# installations that both found the lock stale must not both remove it, or the second
+# removes the one the first has just taken. Under it the staleness is decided again, since
+# the lock may have changed hands between the two looks.
+#
+# The breaker's lock names its holder as the main lock does, and whoever's pid it names holds
+# it: the pid is written without clobbering, so of two processes that each believe they made
+# the directory only one names it. A breaker's lock is stale when the process it names is
+# gone, and by its age only when it names none (I3178).
+take_break_lock() {
+  mkdir "$MJ_LOCK.break" 2>/dev/null || return 1
+  MJ_HOLD_BREAK=1
+  ( set -C; printf '%s\n' "$$" > "$MJ_LOCK.break/pid" ) 2>/dev/null && return 0
+  MJ_HOLD_BREAK=0
+  return 1
+}
+
+# The breaker's lock is still this process's: it names this pid.
+break_held() {
+  [ "$(lock_holder "$MJ_LOCK.break")" = "$$" ]
+}
+
+# Released only while it still names this process, and by a rename to a name of its own
+# first, so a lock that changed hands is never removed by the one that held it before.
+release_break_lock() {
+  MJ_HOLD_BREAK=0
+  break_held || return 0
+  mv "$MJ_LOCK.break" "$MJ_LOCK.break.done.$$" 2>/dev/null || return 0
+  rm -rf "$MJ_LOCK.break.done.$$"
+}
+
+# A breaker stopped mid-decision leaves its lock behind. It is taken over by renaming it, in
+# one step, to a name of this process's own, and its holder is read again there: a rename
+# freezes what it names, since a holder reaches its lock only by its path. A live holder
+# means the lock changed hands between the look and the rename, and it is put back where its
+# holder looks for it. Answers 0 when a stopped breaker's lock was removed, or this process's
+# own.
+#
+# A live lock that names this process is its own, put back by another installation that had
+# renamed it aside while this one looked for it: this one found it gone and left it, and no
+# decision of this process is under way here, so it is released. Left, it would name a live
+# process forever, and both installations would wait on it without end.
+take_over_breaker() {
+  if ! lock_stale "$MJ_LOCK.break"; then
+    [ "$MJ_LOCK_HOLDER" = "$$" ] || return 1
+    say "released its own lock breaker's lock, which another installation had put back: $MJ_LOCK.break"
+    release_break_lock
+    return 0
+  fi
+  stale_break="$MJ_LOCK.break.stale.$$"
+  rm -rf "$stale_break"
+  mv "$MJ_LOCK.break" "$stale_break" 2>/dev/null || return 1
+  stale_holder=$(lock_holder "$stale_break")
+  if [ -n "$stale_holder" ] && pid_alive "$stale_holder"; then
+    # A lock made in the meantime has a newer holder: this one's has lost it, and sees so.
+    [ -e "$MJ_LOCK.break" ] || mv "$stale_break" "$MJ_LOCK.break" 2>/dev/null || true
+    rm -rf "$stale_break"
+    return 1
+  fi
+  break_gone='it names no process'
+  [ -n "$stale_holder" ] && break_gone="process $stale_holder is gone"
+  say "took over the lock of a lock breaker that was stopped: $MJ_LOCK.break ($break_gone)"
+  rm -rf "$stale_break"
+}
+
+break_stale_lock() {
+  if ! take_break_lock; then
+    take_over_breaker || sleep 1
+    return 0
+  fi
+  if lock_stale "$MJ_LOCK" && break_held; then
+    lock_gone='it names no process'
+    [ -n "$MJ_LOCK_HOLDER" ] && lock_gone="process $MJ_LOCK_HOLDER is gone"
+    say "took over the lock of an installation that was stopped: $MJ_LOCK ($lock_gone)"
+    rm -rf "$MJ_LOCK"
+  fi
+  release_break_lock
+}
+
+# Under the lock, every staging tree, replaced tree and half-written launcher that is not
+# this run's own was left by an installation that was stopped. A replaced tree with no tree
+# at its version is the one the launchers fall back to — its installation was stopped
+# between its two renames — and is put back; every other leftover is removed. A lock
+# breaker's lock whose process is gone is taken over, and the names a breaker renames its
+# lock to are its own until its process is gone.
+sweep_interrupted() {
+  if [ -e "$MJ_LOCK.break" ]; then take_over_breaker || true; fi
+  for leftover in "$MJ_PREFIX"/.staging.* "$MJ_PREFIX"/versions/.*.replaced.* \
+                  "$MJ_LOCK".break.stale.* "$MJ_LOCK".break.done.* \
+                  "$MJ_INSTALL_DIR/.$MJ_BINARY".[0-9]* "$MJ_INSTALL_DIR/.$MJ_BINARY-mcp".[0-9]*; do
+    [ -e "$leftover" ] || continue
+    case "$leftover" in *".$$") continue ;; esac
+    case "$leftover" in
+      "$MJ_LOCK".break.*) if pid_alive "${leftover##*.}"; then continue; fi ;;
+    esac
+    case "$leftover" in
+      */versions/.*.replaced.*)
+        left_version=${leftover##*/versions/.}
+        left_version=${left_version%.replaced.*}
+        if [ ! -e "$MJ_PREFIX/versions/$left_version" ]; then
+          say "restoring $MJ_PREFIX/versions/$left_version, which an installation that was stopped had moved aside"
+          mv "$leftover" "$MJ_PREFIX/versions/$left_version"
+          continue
+        fi
+        ;;
+    esac
+    say "removing $leftover, left by an installation that was stopped"
+    rm -rf "$leftover"
+  done
+}
+
+# A launcher names the tree it runs by its path. While a version is reinstalled over itself
+# that path is empty between two renames, so the launchers are first pointed at both: the
+# tree at the version, and failing that the one moved aside.
 write_launcher() {
-  name=$1 target=$2
+  name=$1 target=$2 fallback=${3:-}
   tmp="$MJ_INSTALL_DIR/.$name.$$"
-  cat > "$tmp" <<LAUNCHER
-#!/bin/sh
-# Generated by the Majordomus installer. Reinstalling rewrites it.
-# MAJORDOMUS_LAUNCHER is the path that does not move when the version does: it is what the
-# tool writes into the git hook lines it asks you to add.
-MAJORDOMUS_LAUNCHER="$MJ_INSTALL_DIR/$name"; export MAJORDOMUS_LAUNCHER
-exec "$target" "\$@"
-LAUNCHER
+  {
+    printf '%s\n' '#!/bin/sh' \
+      '# Generated by the Majordomus installer. Reinstalling rewrites it.' \
+      '# MAJORDOMUS_LAUNCHER is the path that does not move when the version does: it is what the' \
+      '# tool writes into the git hook lines it asks you to add.' \
+      "MAJORDOMUS_LAUNCHER=\"$MJ_INSTALL_DIR/$name\"; export MAJORDOMUS_LAUNCHER"
+    if [ -n "$fallback" ]; then
+      printf '[ -x "%s" ] || exec "%s" "$@"\n' "$target" "$fallback"
+    fi
+    printf 'exec "%s" "$@"\n' "$target"
+  } > "$tmp"
   chmod 0755 "$tmp"
   mv -f "$tmp" "$MJ_INSTALL_DIR/$name"
 }
@@ -615,11 +788,13 @@ LAUNCHER
 install_tree() {
   version_dir="$MJ_PREFIX/versions/$MJ_VERSION"
   replaced=''
+  mkdir -p "$MJ_PREFIX/versions"
   if [ -e "$version_dir" ]; then
     replaced="$MJ_PREFIX/versions/.$MJ_VERSION.replaced.$$"
+    write_launcher "$MJ_BINARY" "$version_dir/bin/$MJ_BINARY" "$replaced/bin/$MJ_BINARY"
+    write_launcher "$MJ_BINARY-mcp" "$version_dir/bin/$MJ_BINARY-mcp" "$replaced/bin/$MJ_BINARY-mcp"
     mv "$version_dir" "$replaced"
   fi
-  mkdir -p "$MJ_PREFIX/versions"
   mv "$MJ_STAGE/$MJ_ROOT" "$version_dir"
   MJ_INSTALLED_ANYTHING=1
   write_launcher "$MJ_BINARY" "$version_dir/bin/$MJ_BINARY"
@@ -677,15 +852,123 @@ path_hint() {
 
 MJ_TMP=''
 MJ_STAGE=''
+MJ_PROBE_DIR=''
 MJ_HOLD_LOCK=0
+MJ_HOLD_BREAK=0
 MJ_LOCK=''
+MJ_LOCK_HOLDER=''
 
 cleanup() {
   code=$?
   [ -n "$MJ_STAGE" ] && [ -d "$MJ_STAGE" ] && rm -rf "$MJ_STAGE"
+  [ -n "$MJ_PROBE_DIR" ] && [ -d "$MJ_PROBE_DIR" ] && rm -rf "$MJ_PROBE_DIR"
   [ -n "$MJ_TMP" ] && [ -d "$MJ_TMP" ] && rm -rf "$MJ_TMP"
-  [ "$MJ_HOLD_LOCK" = 1 ] && [ -n "$MJ_LOCK" ] && rmdir "$MJ_LOCK" 2>/dev/null
+  if [ "$MJ_HOLD_BREAK" = 1 ] && [ -n "$MJ_LOCK" ]; then release_break_lock; fi
+  if [ "$MJ_HOLD_LOCK" = 1 ] && [ -n "$MJ_LOCK" ]; then
+    rm -f "$MJ_LOCK/pid"
+    rmdir "$MJ_LOCK" 2>/dev/null || true
+  fi
   exit "$code"
+}
+
+# Download the artifact of $MJ_TARGET, verify it, unpack it into a directory of $MJ_TMP and
+# run its native executable there. Nothing under the prefix is created or locked yet: a
+# refused or unusable download leaves the machine as it was, and a second installer is not
+# kept waiting on the network. It is called as a plain command, never as an `if` condition,
+# so `set -e` holds inside it; what the machine can run is answered in $MJ_RUNS (1 or 0).
+fetch_artifact() {
+  step "Downloading $MJ_ARTIFACT ..."
+  http_get "$MJ_URL" "$MJ_TMP/$MJ_ARTIFACT" || fail "the artifact could not be downloaded" \
+    "url: $MJ_URL" \
+    "The release metadata named it, and the download did not succeed."
+  actual_size=$(wc -c < "$MJ_TMP/$MJ_ARTIFACT" | tr -d ' ')
+  [ "$actual_size" = "$MJ_SIZE" ] || fail "the download is not the size the release records" \
+    "artifact: $MJ_ARTIFACT" \
+    "expected: $MJ_SIZE bytes" \
+    "received: $actual_size bytes" \
+    "The download was discarded; this is what a truncated transfer looks like."
+
+  step "Verifying the digest ..."
+  verify_checksum "$MJ_TMP/$MJ_ARTIFACT" "$MJ_SHA256"
+  step "Verifying the provenance ..."
+  verify_provenance "$MJ_TMP/$MJ_ARTIFACT"
+  validate_archive "$MJ_TMP/$MJ_ARTIFACT" "$MJ_ROOT"
+
+  probe_root
+  rm -rf "$MJ_PROBE_DIR"; mkdir -p "$MJ_PROBE_DIR"
+  tar -xzf "$MJ_TMP/$MJ_ARTIFACT" -C "$MJ_PROBE_DIR" || fail "the archive could not be unpacked" \
+    "artifact: $MJ_ARTIFACT" "Nothing was installed."
+  check_tree "$MJ_PROBE_DIR"
+  probe_native "$MJ_PROBE_DIR/$MJ_ROOT/libexec/$MJ_BINARY-cli"
+}
+
+# Where the unpacked tree is run before it is installed: $MJ_TMP, unless executables cannot
+# run there (a /tmp mounted noexec, as hardened hosts and some containers have it). Then it is
+# a directory beside the installed trees, which have to run anyway, and only in that case is
+# the prefix created before the downloads are judged. Sets $MJ_PROBE_DIR; cleanup removes it.
+probe_root() {
+  if [ -z "${MJ_PROBE_BASE:-}" ]; then
+    printf '#!/bin/sh\nexit 0\n' > "$MJ_TMP/exec-check"
+    chmod 0755 "$MJ_TMP/exec-check"
+    if "$MJ_TMP/exec-check" 2>/dev/null; then
+      MJ_PROBE_BASE=$MJ_TMP
+    else
+      debug "executables do not run under $MJ_TMP; probing beside the installed trees"
+      mkdir -p "$MJ_PREFIX" || fail "cannot create the installation prefix" \
+        "prefix: $MJ_PREFIX" \
+        "Choose another with --prefix. This installer never uses sudo."
+      MJ_PROBE_BASE=$MJ_PREFIX
+    fi
+  fi
+  MJ_PROBE_DIR="$MJ_PROBE_BASE/.probe.$$"
+}
+
+# Unpack the verified archive into a fresh $MJ_STAGE beside the installed trees, under the
+# lock, so that moving it into place is a rename on one file system.
+stage_artifact() {
+  MJ_STAGE="$MJ_PREFIX/.staging.$$"
+  rm -rf "$MJ_STAGE"; mkdir -p "$MJ_STAGE"
+  step "Unpacking ..."
+  tar -xzf "$MJ_TMP/$MJ_ARTIFACT" -C "$MJ_STAGE" || fail "the archive could not be unpacked" \
+    "artifact: $MJ_ARTIFACT" "prefix: $MJ_PREFIX" "Nothing was installed."
+  check_tree "$MJ_STAGE"
+}
+
+# The unpacked tree holds the launcher, and the launcher reports the release's version.
+check_tree() {
+  candidate="$1/$MJ_ROOT/bin/$MJ_BINARY"
+  [ -f "$candidate" ] || fail "the archive holds no $MJ_ROOT/bin/$MJ_BINARY" \
+    "artifact: $MJ_ARTIFACT" "Nothing was installed."
+  chmod 0755 "$candidate" "$1/$MJ_ROOT/bin/$MJ_BINARY-mcp" 2>/dev/null || true
+  [ -x "$candidate" ] || fail "the unpacked $MJ_BINARY is not executable" "Nothing was installed."
+
+  reported=$("$candidate" version 2>/dev/null | sed -n "s/^$MJ_BINARY \\(.*\\)\$/\\1/p" | head -n 1)
+  [ "$reported" = "$MJ_VERSION" ] || fail "the unpacked executable reports another version" \
+    "release:  v$MJ_VERSION" \
+    "reported: ${reported:-nothing}" \
+    "This is what a mismatched release looks like. Nothing was installed."
+}
+
+# The launcher in bin/ is shell and answers `version` without loading the native
+# executable, so it says nothing about whether this machine can run the release. A glibc
+# build needs the glibc it was linked against or newer: Ubuntu 18.04 has 2.27, and a build
+# from a current runner needs 2.32 and more, which the loader reports as
+# "version `GLIBC_2.32' not found" before main. So the native executable itself is run.
+# Any failure to start counts, not only the loader's: a crash or a refused exec on this
+# machine is as much a reason to try the other build. $MJ_PROBE keeps what it said.
+probe_native() {
+  native=$1
+  MJ_RUNS=1
+  MJ_PROBE=''
+  [ "$MJ_OS" = linux ] || return 0
+  [ -f "$native" ] || fail "the archive holds no $MJ_ROOT/libexec/$MJ_BINARY-cli" \
+    "artifact: $MJ_ARTIFACT" "The launcher has no executable to run. Nothing was installed."
+  chmod 0755 "$native" 2>/dev/null || true
+  if MJ_PROBE=$("$native" --version 2>&1 >/dev/null); then return 0; fi
+  MJ_RUNS=0
+  MJ_PROBE=$(printf '%s\n' "$MJ_PROBE" | grep -m 1 'GLIBC\|not found\|No such file' \
+    || printf '%s\n' "$MJ_PROBE" | head -n 1)
+  return 0
 }
 
 main() {
@@ -714,6 +997,11 @@ $MJ_PROGRAM — dry run, nothing will be changed
   C library           $MJ_LIBC
   target              $MJ_TARGET ($MJ_TARGET_STATUS)
 PLATFORM
+    # The target above is a first choice on glibc: the probe after download decides.
+    if [ "$MJ_LIBC" = gnu ]; then
+      printf '  %-19s %s\n' 'probe' \
+        'the glibc build is run once verified; if it does not start, the musl build is used'
+    fi
   fi
 
   resolve_base_url
@@ -754,22 +1042,25 @@ REPORT
     exit 0
   fi
 
-  step "Downloading $MJ_ARTIFACT ..."
-  http_get "$MJ_URL" "$MJ_TMP/$MJ_ARTIFACT" || fail "the artifact could not be downloaded" \
-    "url: $MJ_URL" \
-    "The release metadata named it, and the download did not succeed."
-  actual_size=$(wc -c < "$MJ_TMP/$MJ_ARTIFACT" | tr -d ' ')
-  [ "$actual_size" = "$MJ_SIZE" ] || fail "the download is not the size the release records" \
-    "artifact: $MJ_ARTIFACT" \
-    "expected: $MJ_SIZE bytes" \
-    "received: $actual_size bytes" \
-    "The download was discarded; this is what a truncated transfer looks like."
-
-  step "Verifying the digest ..."
-  verify_checksum "$MJ_TMP/$MJ_ARTIFACT" "$MJ_SHA256"
-  step "Verifying the provenance ..."
-  verify_provenance "$MJ_TMP/$MJ_ARTIFACT"
-  validate_archive "$MJ_TMP/$MJ_ARTIFACT" "$MJ_ROOT"
+  fetch_artifact
+  if [ "$MJ_RUNS" = 0 ]; then
+    [ "$MJ_LIBC" = gnu ] || fail "the release's executable does not start on this machine" \
+      "artifact: $MJ_ARTIFACT" "probe: ${MJ_PROBE:-the executable did not start}" \
+      "Nothing was installed."
+    say "The glibc build cannot run here: ${MJ_PROBE:-its executable did not start}."
+    say "Installing the statically linked musl build of the same release instead."
+    rm -rf "${MJ_TMP:?}/${MJ_ARTIFACT:?}" "${MJ_PROBE_DIR:?}"
+    MJ_LIBC=musl
+    resolve_target "$MJ_OS" "$MJ_ARCH" "$MJ_LIBC"
+    [ -n "$MJ_TARGET" ] && [ "$MJ_TARGET_STATUS" != unavailable ] || fail \
+      "this machine cannot run the glibc build, and no musl build is offered for it" \
+      "probe: ${MJ_PROBE:-the executable did not start}" "Nothing was installed."
+    resolve_artifact
+    fetch_artifact
+    [ "$MJ_RUNS" = 1 ] || fail "the release's executable does not start on this machine" \
+      "artifact: $MJ_ARTIFACT" "probe: ${MJ_PROBE:-the executable did not start}" \
+      "Nothing was installed."
+  fi
 
   mkdir -p "$MJ_PREFIX" || fail "cannot create the installation prefix" \
     "prefix: $MJ_PREFIX" \
@@ -784,22 +1075,10 @@ REPORT
     "directory: $MJ_INSTALL_DIR" \
     "Choose another with --install-dir, or make it writable. This installer never uses sudo."
 
+  rm -rf "$MJ_PROBE_DIR"
   lock_prefix
-  MJ_STAGE="$MJ_PREFIX/.staging.$$"
-  rm -rf "$MJ_STAGE"; mkdir -p "$MJ_STAGE"
-  step "Unpacking ..."
-  tar -xzf "$MJ_TMP/$MJ_ARTIFACT" -C "$MJ_STAGE"
-  candidate="$MJ_STAGE/$MJ_ROOT/bin/$MJ_BINARY"
-  [ -f "$candidate" ] || fail "the archive holds no $MJ_ROOT/bin/$MJ_BINARY" \
-    "artifact: $MJ_ARTIFACT" "Nothing was installed."
-  chmod 0755 "$candidate" "$MJ_STAGE/$MJ_ROOT/bin/$MJ_BINARY-mcp" 2>/dev/null || true
-  [ -x "$candidate" ] || fail "the unpacked $MJ_BINARY is not executable" "Nothing was installed."
-
-  reported=$("$candidate" version 2>/dev/null | sed -n "s/^$MJ_BINARY \\(.*\\)\$/\\1/p" | head -n 1)
-  [ "$reported" = "$MJ_VERSION" ] || fail "the unpacked executable reports another version" \
-    "release:  v$MJ_VERSION" \
-    "reported: ${reported:-nothing}" \
-    "This is what a mismatched release looks like. Nothing was installed."
+  sweep_interrupted
+  stage_artifact
 
   step "Installing ..."
   install_tree

@@ -1,0 +1,30 @@
+id: I4871
+milestone: a-visitor-understands-and-checks-majordomus
+title: "Content pages carry JSON-LD derived from their head, in the page's own language"
+slug: pages-carry-structured-data
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "base.html emits WebSite on the homepage and WebPage with a BreadcrumbList from the page's ancestors on every content page, every string escaped for a script element and taken from the same title, description and canonical the head carries; SoftwareSourceCode on the homepage from project.json (repository, licence, language). The i18n pass carries each string into the copy's language as it does the description; share-check refuses JSON that does not parse, a url other than the canonical, an inLanguage other than the page's, and any type the visible page does not support (no offers, ratings or reviews)."
+why: "Part of the owner's 2026-11-29 order that every page be optimised for search to the full extent (I4869). Split from I4869 because a structured-data string in English on a Czech copy would contradict the visible page."
+current_state: "No page carries JSON-LD."
+desired_state: "Every content page's JSON-LD parses, agrees with its head and is in its language."
+scope:
+  - "site/templates/base.html"
+  - "scripts/lib/site-i18n.mjs"
+  - "scripts/lib/share-check.mjs"
+non_scope:
+  - "Rich-result eligibility, which only Google decides"
+depends_on:
+  - "I4869"
+acceptance_criteria:
+  - "A copy's JSON-LD name and description are the copy's og:title and og:description"
+  - "A string carrying </script> cannot end the element"
+validation:
+  - "node --test scripts/lib/share-check.test.mjs"
+evidence_required:
+  - "structured_data_agrees_with_the_head"
+serves:
+  - "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
+created_at: 2026-11-29
+updated_at: 2026-11-29

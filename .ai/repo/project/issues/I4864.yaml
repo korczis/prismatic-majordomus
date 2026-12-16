@@ -1,0 +1,42 @@
+id: I4864
+milestone: a-session-proceeds-through-the-mesh
+title: "A build host's Rust slots have one owner: every cargo job on a declared offload host holds an exclusive mesh claim on one of the host's slots, a waiter is queued, and offload probe shows the holders"
+slug: a-build-hosts-rust-slots-have-one-owner
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Each declared offload host states how many Rust jobs it runs at once (`rust_slots`, 2 for lundra). Every cargo job a majordomus command starts on such a host (offload derive, a remote test or coverage run, a remote build) first takes an exclusive mesh claim `host/<id>/rust-slot/<n>`, n from 1 up to the host's rust_slots, and releases it when the job exits, on success, on failure and on a signal. A job that finds every slot held is queued in arrival order and named in the queue, not left to retry a gate of its own. `offload probe` and `offload hosts` list each host's slots with the holder of each (session, purpose, pid on the host, taken_at) and the waiters."
+why: "Observed 2026-11-28 and 2026-11-29 on lundra. Four sessions each gated lundra's cargo jobs on their own rule, `available >= 7 GB and at most one other majordomus_cli rustc`, and lundra still ran 3 or 4 rustc at once several times. Two jobs started in the same second at 08:40Z on 2026-11-29 after reading the same gate. The effects: swap 17.9 of 18.3 GB used, load 75, PSI full 87%, hubs stalling 60 to 90 s, and mesh links expiring. A gate each session reads for itself is a race, whatever its threshold: check and take are not one act. The mesh already admits an exclusive claim atomically on one runtime (plan.allocate does it for an id), so a slot taken through it is held by exactly one job. Related, and not covering it: I4829 (PR #3224) judges a host by its available memory before a derive is sent there, and I4830 (PR #3224) reports a host's headless and login readiness; both judge a host, neither serialises the jobs on it. I4006 and I4670 plan machine.slot, a counting slot on the local machine, not a remote host's slots held across sessions of several machines."
+current_state: "Measured at origin/master 54fcf798031. .ai/repo/offload/derive.yaml declares lundra, macbook-2 and imac with min_free_gib 10 and a FIFO queue (/tmp/offload-queue, /tmp/offload-derive.lock) that only `offload derive` enters (apps/majordomus-cli/src/offload/queue.rs). A remote cargo test, coverage run or build started over ssh by a session enters no queue and takes no claim; each session's own gate on memory and rustc count is shell text in its prompt or memory. The declaration has no slot count, and `offload probe` reports free disk, load and the derive queue, not who runs Rust on the host."
+desired_state: "On every declared host at most rust_slots majordomus-started cargo jobs run at once, each holding one `host/<id>/rust-slot/<n>` claim that names its session and purpose; a waiter is queued and starts when a slot is released; a slot whose holder's process is gone is released with a record of why; offload probe shows every slot's holder and the waiters."
+scope:
+  - ".ai/repo/project/issues/I4864.yaml"
+  - ".ai/repo/offload/derive.yaml"
+  - "share/schemas/majordomus/derive-offload/derive-offload.v1.schema.json"
+  - "apps/majordomus-cli/src/offload/host.rs"
+  - "apps/majordomus-cli/src/offload/queue.rs"
+  - "apps/majordomus-cli/src/offload/run.rs"
+  - "apps/majordomus-cli/src/capability/builtin/offload.rs"
+  - "apps/majordomus-cli/src/offload/declaration.rs"
+  - "apps/majordomus-cli/src/commands/offload.rs"
+  - "docs/OFFLOAD.md"
+non_scope:
+  - "Judging a host by its memory: I4829"
+  - "A host's headless and login readiness: I4830"
+  - "The local machine's counting slot: I4006, I4670"
+  - "Cargo run by hand over ssh outside any majordomus command; the guard hook already names `majordomus offload` for those"
+depends_on: []
+serves:
+  - "a-session-proceeds-through-the-mesh#heavy-work-shares-the-machine"
+acceptance_criteria:
+  - "With rust_slots 2 declared for a fixture host, three jobs started at once through the offload path: two hold `host/<id>/rust-slot/1` and `/2`, the third is queued and starts only after one of them releases; at no instant do three run"
+  - "A job killed by SIGTERM or SIGINT releases its slot claim, and the queued job then takes it"
+  - "A slot whose holder's process is gone on the host is released by the next waiter with a record naming the dead pid"
+  - "`offload probe` lists each host's slots with holder session, purpose, pid and taken_at, and the queued waiters"
+  - "Negative control: two jobs that read today's per-session gate in the same second both start; through the slot claims, one of them waits"
+validation:
+  - "bin/majordomus plan validate"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload"
+evidence_required:
+  - "a_build_hosts_rust_slots_have_one_owner"
+created_at: 2026-11-29
