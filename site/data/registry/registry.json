@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "b9329964a717123b7aa5eafee2563d6c658ee0b8b4ea0133b89bb68889a6004f",
+    "fingerprint": "bb567b9d53fb4aa9baf4b8fea019409a0e84b9a96f5d3e7cd318731f245a01d1",
     "summary": {
-      "total": 4410,
+      "total": 4412,
       "builtin": 241,
-      "declarative": 4169,
+      "declarative": 4171,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4169
+        "resource": 4171
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4179
+        "implemented": 4181
       },
       "mcp_tools": 220,
-      "mcp_resources": 4227,
+      "mcp_resources": 4229,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 273,
+        "capabilities": 274,
         "capability_ids": []
       },
       {
@@ -102824,7 +102824,7 @@
         "title": "session",
         "description": "Declarative objects of kind 'session' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 96,
+        "capabilities": 97,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4a9c4b739d5620f69eeeb1d432f9b7d411253fc9a5b8f70f67ec28867cdef4f3",
+    "fingerprint": "4646b4ef7a037ed20d121a681b0ed698cc84cda9936f198dc0b2ffbe34805a6e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1481,
-      "knowledge": 273,
+      "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -103042,7 +103042,7 @@
       "release-record": 47,
       "rule": 195,
       "scope": 1,
-      "session": 96,
+      "session": 97,
       "skill": 12,
       "taxonomy": 10,
       "test": 738,
@@ -131987,6 +131987,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/owner-moves-the-shards-back-to-hosted-2026-12-16",
+        "kind": "knowledge",
+        "identity": "owner-moves-the-shards-back-to-hosted-2026-12-16",
+        "title": "Owner answer 2026-12-16: the shard, pages and plan jobs go back to hosted runners; the verdict stays on proton",
+        "description": "When a session asks where validate's shard matrices run, or finds master's validate starved on a self-hosted runner",
+        "path": ".ai/repo/knowledge/curated/owner-moves-the-shards-back-to-hosted-2026-12-16.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3307,
+        "tags": [
+          "decision",
+          "ci",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/positioning-leads-with-the-outcome",
         "kind": "knowledge",
         "identity": "positioning-leads-with-the-outcome",
@@ -142230,6 +142246,17 @@
         "bytes": 2631
       },
       {
+        "uri": "majordomus://session/s-20261215152103-9375",
+        "kind": "session",
+        "identity": "s-20261215152103-9375",
+        "title": "Session s-20261215152103-9375 on chore/evolve-20261215-session-lessons",
+        "description": "Session s-20261215152103-9375 on chore/evolve-20261215-session-lessons",
+        "path": ".ai/repo/sessions/20261215T163623Z--s-20261215152103-9375--chore-evolve-20261215-session-lessons--0f60fee--896a0265d2b426d9.md",
+        "section": "sessions",
+        "source_class": "session",
+        "bytes": 2004
+      },
+      {
         "uri": "majordomus://skill/assess-before-deleting",
         "kind": "skill",
         "identity": "assess-before-deleting",
@@ -149192,7 +149219,7 @@
       "identity": [
         "id"
       ],
-      "objects": 273
+      "objects": 274
     },
     {
       "name": "mesh-declaration",
@@ -149297,7 +149324,7 @@
       "identity": [
         "session_id"
       ],
-      "objects": 96
+      "objects": 97
     },
     {
       "name": "session-context",

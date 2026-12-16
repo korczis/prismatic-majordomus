@@ -94236,6 +94236,25 @@
         }
       },
       {
+        "id": "majordomus://knowledge/owner-moves-the-shards-back-to-hosted-2026-12-16",
+        "kind": "knowledge",
+        "label": "owner-moves-the-shards-back-to-hosted-2026-12-16",
+        "summary": "Owner answer 2026-12-16: the shard, pages and plan jobs go back to hosted runners; the verdict stays on proton",
+        "route": "/cockpit/objects/knowledge/owner-moves-the-shards-back-to-hosted-2026-12-16",
+        "source": ".ai/repo/knowledge/curated/owner-moves-the-shards-back-to-hosted-2026-12-16.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-16",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "ci",
+            "owner-answer"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/positioning-leads-with-the-outcome",
         "kind": "knowledge",
         "label": "positioning-leads-with-the-outcome",
@@ -119137,6 +119156,41 @@
           "tasks": [],
           "working_tree": "dirty",
           "worktree_id": "5b4da4f7b4d93c81"
+        }
+      },
+      {
+        "id": "majordomus://session/s-20261215152103-9375",
+        "kind": "session",
+        "label": "s-20261215152103-9375",
+        "summary": "Session s-20261215152103-9375 on chore/evolve-20261215-session-lessons",
+        "route": "/cockpit/objects/session/s-20261215152103-9375",
+        "source": ".ai/repo/sessions/20261215T163623Z--s-20261215152103-9375--chore-evolve-20261215-session-lessons--0f60fee--896a0265d2b426d9.md",
+        "facts": {
+          "branch": "chore/evolve-20261215-session-lessons",
+          "checkpoints": [],
+          "closed_at": "2026-12-15T16:36:23Z",
+          "commits": [
+            "0f60fee"
+          ],
+          "created_at": "2026-12-15T16:36:23Z",
+          "decisions": [],
+          "evidence": [],
+          "handovers": [],
+          "head": "0f60feef085d58d6b54b4b9950b575acb48fd573",
+          "issues": [],
+          "milestones": [],
+          "outcome": "closed",
+          "profile": "none",
+          "questions": [],
+          "repository_id": "git@github.com:korczis/prismatic-majordomus.git",
+          "session_id": "s-20261215152103-9375",
+          "start_head": "8ded34f7e908a681d0fa43d19e4069003ff4cc35",
+          "start_working_tree": "clean",
+          "started_at": "2026-12-15T15:21:03Z",
+          "task_id": "none",
+          "tasks": [],
+          "working_tree": "clean",
+          "worktree_id": "1aa562e7985dac8d"
         }
       },
       {
@@ -169183,6 +169237,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/owner-moves-the-shards-back-to-hosted-2026-12-16",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/positioning-leads-with-the-outcome",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -174504,6 +174563,11 @@
       },
       {
         "source": "majordomus://session/s-20261205192831-2e72",
+        "target": "kind:session",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://session/s-20261215152103-9375",
         "target": "kind:session",
         "kind": "is_a"
       },
@@ -182534,8 +182598,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4895,
-      "edges": 11044,
+      "nodes": 4897,
+      "edges": 11046,
       "acyclic": false,
       "truncated": false
     }
