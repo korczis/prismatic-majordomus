@@ -93370,6 +93370,44 @@
         }
       },
       {
+        "id": "majordomus://issue/I5262",
+        "kind": "issue",
+        "label": "I5262",
+        "summary": "Case 545 accepts a git read later than the one it waited for",
+        "route": "/cockpit/objects/issue/i5262",
+        "source": ".ai/repo/project/issues/I5262.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 545 passes when the Health page shows a git read later than G2",
+            "Case 545 still fails when the page keeps showing a read before G2 past its 10 s bound, or shows none"
+          ],
+          "created_at": "2026-12-16",
+          "current_state": "The loop breaks only on 'git read as of G2' and fails at once on any shown read later than G2.",
+          "depends_on": [],
+          "desired_state": "A shown read equal to or later than G2 ends the loop; an earlier one is waited for within the existing 10 s bound; a page with no git read fails.",
+          "evidence_required": [
+            "every_answer_says_when_it_was_observed_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "How often the server re-reads git",
+            "health.report's five-second cache"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "test/cases/545_every_answer_says_when_it_was_observed.sh",
+            ".ai/repo/project/issues/I5262.yaml"
+          ],
+          "serves": [],
+          "slug": "case-545-accepts-a-later-git-read",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 545_every_answer_says_when_it_was_observed"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -168756,6 +168794,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5262",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5262",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182292,8 +182340,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4888,
+      "edges": 11036,
       "acyclic": false,
       "truncated": false
     }
