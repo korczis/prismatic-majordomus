@@ -93370,6 +93370,46 @@
         }
       },
       {
+        "id": "majordomus://issue/I5253",
+        "kind": "issue",
+        "label": "I5253",
+        "summary": "No tracked file spells a machine's home directory, so the pack plan is green on the machine it names",
+        "route": "/cockpit/objects/issue/i5253",
+        "source": ".ai/repo/project/issues/I5253.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "bin/majordomus-cli pack plan chatgpt reports no pack.leak finding on the machine the cache-provider policy names",
+            "The declared observe unit for the policy is byte-identical to the one declared before this change",
+            "Case 3956 passes without spelling a home directory"
+          ],
+          "created_at": "2026-12-16",
+          "depends_on": [
+            "I4343"
+          ],
+          "evidence_required": [],
+          "milestone": "a-change-is-judged-in-minutes",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/assets/mesh-cache-provider/build-host-observe.service",
+            "apps/majordomus-cli/src/mesh/cache_provision.rs",
+            "test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh",
+            ".ai/repo/project"
+          ],
+          "serves": [
+            "a-change-is-judged-in-minutes#no-required-check-is-dropped"
+          ],
+          "slug": "pack-plan-names-no-home",
+          "updated_at": "2026-12-16",
+          "validation": [
+            "majordomus plan validate",
+            "bash test/run.sh 3956_a_node_is_provisioned_as_a_cache_provider",
+            "cargo test -p majordomus-cli cache_provision"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -168756,6 +168796,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5253",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5253",
+        "target": "majordomus://issue/I4343",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5253",
+        "target": "majordomus://milestone/a-change-is-judged-in-minutes",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182292,8 +182347,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4888,
+      "edges": 11037,
       "acyclic": false,
       "truncated": false
     }

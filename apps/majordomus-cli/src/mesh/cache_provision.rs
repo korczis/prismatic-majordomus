@@ -65,6 +65,9 @@ const DAEMON: &str = include_str!("../../assets/mesh-cache-provider/daemon.json"
 const GUARD: &str = include_str!("../../assets/mesh-cache-provider/disk-guard");
 const GUARD_SERVICE: &str = include_str!("../../assets/mesh-cache-provider/disk-guard.service");
 const GUARD_TIMER: &str = include_str!("../../assets/mesh-cache-provider/disk-guard.timer");
+/// The observe unit, with `{home}` where the policy's home goes: the unit runs the executable
+/// installed under the owner's home, and the asset spells the policy's field rather than one
+/// machine's path, which the pack planner would refuse as naming this machine (I5253).
 const OBSERVE_SERVICE: &str =
     include_str!("../../assets/mesh-cache-provider/build-host-observe.service");
 const OBSERVE_TIMER: &str =
@@ -373,6 +376,13 @@ pub struct Plan {
     pub unobservable: usize,
 }
 
+/// `build-host-observe.service` for a policy: its `{home}` placeholder is the policy's home,
+/// so the installed unit names the executable the owner's home holds and the asset in the
+/// repository names no machine.
+fn render_observe_service(home: &str) -> String {
+    OBSERVE_SERVICE.replace("{home}", home)
+}
+
 fn wants(policy: &Policy, runners: &[String]) -> Vec<Want> {
     let declared = |path: String, mode: u32, text: &str, src: &str| Want {
         path,
@@ -381,6 +391,7 @@ fn wants(policy: &Policy, runners: &[String]) -> Vec<Want> {
         content: Content::Text(text.to_string()),
         source: format!("declared:{src}"),
     };
+    let observe_service = render_observe_service(&policy.home);
     let mut out = vec![
         declared(
             "/usr/local/libexec/majordomus/disk-guard".into(),
@@ -403,7 +414,7 @@ fn wants(policy: &Policy, runners: &[String]) -> Vec<Want> {
         declared(
             "/etc/systemd/system/build-host-observe.service".into(),
             0o644,
-            OBSERVE_SERVICE,
+            &observe_service,
             "build-host-observe.service",
         ),
         declared(
@@ -2346,6 +2357,28 @@ mod tests {
 
     /// I4352: the guard's homes come from the policy and carry the runner homes, in the file
     /// the script reads, as shell the script can source.
+    #[test]
+    fn the_observe_unit_is_rendered_from_the_policys_home() {
+        // the asset names no machine: the placeholder, not a path of the author's
+        assert!(OBSERVE_SERVICE.contains("ExecStart={home}/.local/bin/majordomus"));
+        assert!(!OBSERVE_SERVICE.contains("/home/"));
+        let policy = Policy::declared();
+        let rendered = render_observe_service(&policy.home);
+        assert!(!rendered.contains("{home}"));
+        assert!(rendered.contains(&format!(
+            "ExecStart={}/.local/bin/majordomus mesh doctor --build-host",
+            policy.home
+        )));
+        let want = wants(&policy, &[])
+            .into_iter()
+            .find(|w| w.path == "/etc/systemd/system/build-host-observe.service")
+            .expect("the observe unit is declared");
+        match want.content {
+            Content::Text(text) => assert_eq!(text, rendered),
+            other => panic!("the observe unit is declared text, not {other:?}"),
+        }
+    }
+
     #[test]
     fn the_guard_homes_carry_the_runner_homes() {
         let p = Policy::declared();

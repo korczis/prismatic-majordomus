@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "3a04789732bfcdc5978c6fc74916da0610412dd8c760bb1fdbcec4004ad9c34e",
+    "fingerprint": "05d9b4352a2e19eb59319d47b27df0ee1c16f505ca640cd6255592462baa016b",
     "summary": {
-      "total": 4402,
+      "total": 4403,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4162,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4162
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4172
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4220,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "29d4fdabaca240b3588d9a4014ade1325c70f213f12d15261e2d540812491d82",
+    "fingerprint": "f926c5a090d7aa1ae2ce5aef0b649896628017e2df6076612f7810e3b1a4d3a8",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162264
+        "bytes": 162272
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131300,6 +131300,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5253",
+        "kind": "issue",
+        "identity": "I5253",
+        "title": "No tracked file spells a machine's home directory, so the pack plan is green on the machine it names",
+        "description": "Take the one literal home directory out of the cache provider's observe unit and out of case 3956, rendering the unit from the policy's declared home and reading that home in the case, so that `majordomus pack plan chatgpt` finds no file naming the machine it runs on.",
+        "path": ".ai/repo/project/issues/I5253.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2496
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -145734,7 +145745,7 @@
         "identity": "test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh",
         "path": "test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh",
         "source_class": "case",
-        "bytes": 6770
+        "bytes": 7062
       },
       {
         "uri": "majordomus://test/test/cases/3957_every_process_is_traced_to_its_session.sh",
@@ -149070,7 +149081,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",
