@@ -1,0 +1,45 @@
+id: I4891
+milestone: the-ui-implements-through-the-mesh
+title: "A run is placed on a remote node that consents, in that node's own checkout, reporting back under a signed process_state capability and fenced against a stale holder"
+slug: a-consenting-node-runs-placed-work
+priority: p1
+profile: deep-work
+parallel_safe: false
+serves:
+  - "any-work-is-implemented-from-the-ui-through-the-mesh#the-click-is-placed-on-the-mesh"
+objective: "Widen I4881's placement to remote nodes, the largest trust widening the mesh can make, only after its decision. First write the decision record (allocated with plan.allocate) for the owner: an owner-enrolled node declares that it consents to implement work, which capabilities it offers and with what bounds; the placed work travels as I3198's assignment offer, which the node accepts or refuses with a reason; the node creates the worktree in its own checkout; it reports into the starting node's execution through a report capability whose effect is process_state with signed input (ADR 0126 decision 2), never through executions.report as it stands; credentials stay in the node's environment; and re-placing after a loss is a new attempt. Until the owner accepts it, the code is off. Then build it: the issue's claim and the branch push carry I3174's fencing epoch, so a partitioned node that heals is refused when it pushes or reports under the old epoch; a lost remote node's run is shown interrupted with its kept events, and docs/MESH.md gains the section saying the mesh now runs consented work."
+why: "The owner's order asks that nodes and peers be used automatically. docs/MESH.md:26-28 says the mesh is not a remote execution facility; devtask.implement hands work only to the peer that asked (capability/builtin/devtask.rs:62-70); executions.report is a Command without signed input, which admits_remote refuses (capability/model.rs:744-746); ADRs 0202 and 0205 are proposed; I3198 and I3174 are planned."
+current_state: "Verified on ce920ad21fc: no assignment kind, no peer envelope, no remote worktree creation and no fencing epoch exist; mesh-peers-execute-assigned-work is blocked."
+desired_state: "With the owner's decision accepted, a confirmed Implement lands on a consenting remote node with room, streams back to every viewer, and a healed stale holder is refused; without it, remote nodes are never chosen and the refusal says the decision is missing."
+scope:
+  - "apps/majordomus-cli/src/execution/placement.rs"
+  - "apps/majordomus-cli/src/mesh/cooperation.rs"
+  - "apps/majordomus-cli/src/capability/builtin/executions.rs"
+  - ".ai/repo/adrs"
+  - "docs/MESH.md"
+  - "test/mesh-lab/run"
+  - "apps/majordomus-cli/tests/remote_placement.rs"
+  - ".ai/repo/project/issues/I4891.yaml"
+non_scope:
+  - "Browser sign-in"
+  - "A placement optimiser over cost history"
+depends_on:
+  - "I4881"
+  - "I4885"
+  - "I3198"
+  - "I3174"
+acceptance_criteria:
+  - "The decision record is accepted by the owner before any code admits a remote placement; without it a remote node is never chosen and the refusal names the missing decision"
+  - "A mesh-lab scenario places a run on a consenting node with room, the node creates the worktree in its own checkout, and its events reach the starting node's /events through the signed process_state report"
+  - "A node that has not consented, or refuses the offer, is never given the run and its reason is shown"
+  - "A mesh-lab node killed mid-run leaves the run interrupted with its kept events; partitioned and healed, it is refused by the fencing epoch when it pushes or reports, asserted over HTTP"
+  - "No credential crosses the mesh: a planted secret on the remote node appears in no event, report or journal"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_placement"
+  - "test/mesh-lab/run"
+  - "majordomus plan validate"
+evidence_required:
+  - "apps/majordomus-cli/tests/remote_placement.rs"
+  - "a mesh-lab scenario placing, losing and fencing a remote run"
+created_at: 2026-11-30
+updated_at: 2026-11-30

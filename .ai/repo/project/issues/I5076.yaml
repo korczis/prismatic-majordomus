@@ -1,0 +1,38 @@
+id: I5076
+milestone: ordinary-commands-never-build
+title: "A checkout's own build names its commit, so a borrowed MAJORDOMUS_BIN is not rebuilt for lack of MAJORDOMUS_BIN_COMMIT"
+slug: a-checkouts-own-build-names-its-commit
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "mj_rust_built_commit infers the commit of an executable at <checkout>/apps/majordomus-cli/target/<profile>/majordomus from that checkout's HEAD. It does so when the executable is no launcher, is not older than its own sources, and the checkout's crate inputs hold nothing uncommitted or untracked. This is the test mj_rust_sibling already applies to a worktree. scripts/derive then borrows such an executable over a merge of the same crate without MAJORDOMUS_BIN_COMMIT, instead of building in its place."
+why: "On 2026-12-05 two sessions borrowed a deploy checkout's debug build (~/.cache/majordomus-deploy/02544fd) through MAJORDOMUS_BIN to derive records-only merges below the 35 GiB floor. Without MAJORDOMUS_BIN_COMMIT the derive read the commit as unknown and printed one 'not borrowing' line. It then ran cargo build in the shared build directory at 30-31 GiB free, until a peer noticed. The code floor (MJ_MIN_FREE_MB_DEFAULT, 5 GiB) did not stop it. The commit was knowable: the executable sat in a clean checkout and was newer than every source. Neighbours: I4618 (the resolver borrows a sibling worktree's executable by the same test), I4627 (a merge does not borrow a foreign executable), I2848 (the gates inherit MAJORDOMUS_BIN on generation), I3825 (the code floor)."
+current_state: "Measured at origin/master fb8b2d5c6b6: mj_rust_built_commit (lib/rust_bin.sh) names a commit from MAJORDOMUS_BIN_COMMIT, from a .../majordomus-master-bin/<sha>/ path, or from RELEASE.json, and from nothing else. A checkout's own build output reads as unknown, so mj_rust_same_generation refuses it over a merge that changes the crate, and scripts/derive builds."
+desired_state: "A checkout's own build output names that checkout's HEAD when it passes mj_rust_sibling's test. mj_rust_same_generation then judges that commit's crate inputs against the tree as before. An explicit MAJORDOMUS_BIN_COMMIT still wins. A dirty crate, an untracked crate file, or an executable older than its sources still reads as unknown. A checkout of another generation is refused on the crate difference. Nothing else changes: no new variable, no build, no change to the floor."
+scope:
+  - "lib/rust_bin.sh"
+  - "test/cases/5059_a_checkouts_own_build_names_its_commit.sh"
+  - ".ai/repo/project/issues/I5076.yaml"
+  - "docs/WORKTREES.md"
+non_scope:
+  - "The code floor's default (I3825 waits on the owner's answer)"
+  - "The merge-history projections of an uncommitted merge (I5056)"
+  - "Executables outside a checkout, such as a copied binary without RELEASE.json"
+acceptance_criteria:
+  - "A clean checkout's build, newer than its sources, names the checkout's HEAD, also when MAJORDOMUS_BIN names it"
+  - "scripts/derive borrows that build over a merge of the same crate without MAJORDOMUS_BIN_COMMIT and builds nothing"
+  - "A checkout whose crate has an uncommitted change is not borrowed, and the derive builds once"
+  - "A checkout whose crate has an untracked file is not borrowed"
+  - "A build older than its sources is not borrowed"
+  - "A checkout of another crate generation is refused on the crate difference"
+  - "An explicit MAJORDOMUS_BIN_COMMIT wins over the inference"
+  - "Negative: the case fails against lib/rust_bin.sh before this change"
+validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5059_a_checkouts_own_build_names_its_commit 4627_a_merge_does_not_borrow_a_foreign_executable 4618_the_resolver_borrows_a_sibling_executable 4381_the_structure_job_fits_in_half_its_bound"
+evidence_required:
+  - "a_checkouts_own_build_names_its_commit"
+depends_on: []
+serves:
+  - "every-capability-has-one-owner-and-the-cli-never-builds#fallback-is-generation-verified"
+created_at: 2026-12-05
+updated_at: 2026-12-05

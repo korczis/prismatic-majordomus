@@ -25,7 +25,7 @@ mj_runs python3 || skip "$(mj_runs_why python3)"
 PASS="$ROOT/scripts/lib/diagrams.mjs"
 CHECK="$ROOT/scripts/ci/link-check"
 
-node --test "$ROOT/scripts/lib/diagrams.test.mjs" > unit.txt 2>&1 || { echo "    the pass's unit tests fail"; grep -E '^not ok|error:' unit.txt | head -20; exit 1; }
+node --test --test-reporter=tap "$ROOT/scripts/lib/diagrams.test.mjs" > unit.txt 2>&1 || { echo "    the pass's unit tests fail"; grep -E '^not ok|error:' unit.txt | head -20; exit 1; }
 
 fresh() {
   F="$PWD/site"; rm -rf "$F"; mkdir -p "$F/site/public/docs/flow" "$F/site/public/plan/i0001" "$F/site/public/commands/doctor" "$F/site/data/generated" "$F/docs/generated"

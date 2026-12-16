@@ -1,11 +1,11 @@
 +++
-title = "Work moves through seats held as mesh claims, a worker lands its own green head, and every checkout is kept current"
-description = "Work moves through seats held as mesh claims, a worker lands its own green head, and every checkout is kept current"
-weight = 170
+title = "Work moves through seats held as mesh claims, prs drain lands every green head by a fast-forward, and every checkout is kept current"
+description = "Work moves through seats held as mesh claims, prs drain lands every green head by a fast-forward, and every checkout is kept current"
+weight = 171
 [extra]
 kind = "rule"
-slug = "project-the-cooperation-model-is-the-owners-word-3"
-identity = "project.the-cooperation-model-is-the-owners-word@3"
+slug = "project-the-cooperation-model-is-the-owners-word-5"
+identity = "project.the-cooperation-model-is-the-owners-word@5"
 status = "active"
 source = ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
 +++
@@ -66,10 +66,58 @@ record yet shows any of the eight carried.
 How a top's branch is named, the label its pull request carries and how its pull request lists
 the fixes are practice, described in `docs/INTEGRATION.md`, not obligations of this rule.
 
+### The owner's decision of 2026-11-30 (version 4)
+
+ADR 0134 allocates the version at landing: under `release.allocation: landing` the integration
+executor's refresh writes the version a landing raises the trunk to, and a combined top, which
+lands without the executor, writes the same number with `majordomus release bump --allocate`
+and names it in a `Version-Allocated` trailer. Version 3 still said the release seat "bumps"
+and that "a release's bump may ride inside a top", which a hand-written version would contradict
+once the trunk allocates at landing. On 2026-11-30 at 17:52Z session
+4873c434-768a-41e5-b893-858b3beef7a0 asked the owner through AskUserQuestion, in Czech; its
+English rendering is: "ADR 0134 (the version is allocated at landing) is built: PRs #3249,
+#3250 and #3251 are waiting for a train. Before the landing seat flips release.allocation:
+landing (I4844), your rule the-cooperation-model-is-the-owners-word must change: it still says
+the release seat 'bumps' and that 'a release's bump may ride inside a top' (and ADR 0167 has the
+same sentence). After the flip nobody writes the version by hand: the executor's refresh
+allocates it, or on a combined top `release bump --allocate` with a Version-Allocated trailer.
+How should I amend the rule?" The owner chose "Amend as proposed (Recommended)", whose text was:
+"Release seat: tags, records and verifies, and no longer bumps. Top: carries its landing's
+allocation (`release bump --allocate` + trailer), never a hand bump. Lander: additionally
+refuses a head that does not carry its allocation (`needs_refresh version_unallocated`). The
+same change goes into ADR 0167. The flip lands alone, after C1–C4." The knowledge record
+`the-release-seat-allocates-not-bumps` keeps the question and the answer.
+
+Version 4 records exactly that, and is true once the trunk's committed policy sets
+`release.allocation: landing` (ADR 0134). This rule does not flip the policy: the flip is
+I4844, a change of its own landed after slices C1 to C4. Until it lands the trunk allocates
+nothing at landing and the release seat raises the version as version 3 said. The landing seat
+lands this version before the flip, or as the first member of the train that carries it, so
+that the rule already holds when the flip lands.
+
 The file keeps its name, `the-cooperation-model-is-the-owners-word.v2.md`. The rule's identity
 is the `id` and `version` above, and the file name is a convenience (`README.md` of this
 directory); the Mesh screen's unit test (`apps/majordomus-cli/src/ui/mesh.rs`) and cases 3150
 and 3824 read this file by that path, and renaming it would change the crate for a word.
+
+### The owner's decision of 2026-10-22 (version 5)
+
+On 2026-10-22 the guarded lander was a 60-second loop inside one session, reading a queue file
+beside the checkouts; a machine restart ended it, #1838 sat green and unlanded for hours, and
+the owner fast-forwarded master by hand. Asked that day how the autonomous lander moves master,
+the owner decided that landing is a non-forced fast-forward of master to the judged head,
+because only a fast-forward is a compare-and-swap the forge enforces with protection
+`strict: false`: a pinned merge pins the head and not master, so two landers could each land
+one, the second with a tree nobody judged. Intent `landing-survives-any-session` records the
+decision and I3910 carries it; `92946d3e059` made `majordomus prs drain` land that way.
+
+Versions 1 to 4 still named a pinned admin merge as the way a top lands and a queue file as the
+way a worker lands. Version 5 records the decision: `majordomus prs drain` is the one guarded
+lander, a combined top lands through it like any pull request, by the fast-forward, and while a
+required check of master's own commit is red it lands only the pull request labelled
+`red-carrier` (I2709; the integrator names the carrier, clause 8 of
+`project.an-expedited-landing-is-the-owners-word`). A master that moved since the decision
+refuses the fast-forward, and the drain observes again and decides from the new master.
 
 ## Required behaviour
 
@@ -84,8 +132,8 @@ and 3824 read this file by that path, and renaming it would change the crate for
 
    | seat | claims | does |
    |---|---|---|
-   | landing seat | `campaign/*/landing` | composes and lands combined tops when heads must ship together, pinned to the head CI judged; runs the guarded lander's queue |
-   | release seat | `release/seat` | bumps, tags on master's own green ci, records and verifies the site after landings, whenever master holds landed work past the last tag |
+   | landing seat | `campaign/*/landing` | composes combined tops when heads must ship together and lands them through the guarded lander, `majordomus prs drain`, by a fast-forward to the head CI judged; runs the guarded lander's queue |
+   | release seat | `release/seat` | tags on master's own green ci, records and verifies the site after landings, whenever master holds landed work past the last tag; under `release.allocation: landing` (ADR 0134) it no longer bumps, because the landing allocates the version, and while the trunk allocates nothing at landing it bumps as before |
    | repair lane | `refs/heads/*` | merges master into a pull request that conflicts, on that pull request's own branch, one claim per branch |
    | worker | the paths of its one issue | one issue, one pull request: announces on the board, claims on the mesh, asks for a mesh review, lands its own green head through the guarded lander's queue |
 
@@ -97,10 +145,16 @@ and 3824 read this file by that path, and renaming it would change the crate for
    the current master. The derived files are regenerated once, after the merge commit. One
    validation run judges every member. A red member is dropped from the top and fixed on its
    own branch, or its fix travels inside the top as its own commit that names the member, and
-   is carried to the member's branch afterwards. The top lands by one merge,
-   `gh pr merge <n> --admin --merge --match-head-commit <sha>`, and only when that exact head's
-   `ci` concluded success and the head contains the current `origin/master`. A release's bump
-   may ride inside a top. The pull request of a top names its members and their heads.
+   is carried to the member's branch afterwards. The top lands like any pull request, through
+   `majordomus prs drain`, by one non-forced fast-forward of master to the top's head, and
+   only when that head's `ci` concluded success and the head contains the current `origin/master`;
+   no landing passes `--admin`. A member the top carries is held by the label
+   `hold` until the top lands, and is then `redundant` (the forge marks it merged); the drain
+   closes nothing. Under
+   `release.allocation: landing` (ADR 0134) a top carries its landing's allocation, written by
+   `majordomus release bump --allocate` and named by the commit's `Version-Allocated` trailer,
+   and never a hand bump; while the trunk allocates nothing at landing, a release's bump may
+   still ride inside a top. The pull request of a top names its members and their heads.
 3. **Always current, preserved first.** A checkout or branch found behind master is brought
    current by whoever finds it, without asking. Before anything is moved, what it holds is
    preserved: uncommitted work as `git stash create` recorded under `refs/rescue/<name>` by
@@ -114,11 +168,15 @@ and 3824 read this file by that path, and renaming it would change the crate for
 5. **One record, read everywhere.** The integration, mesh and release documents point at this
    rule and ADR 0167 rather than restating the seats; the site renders both from these files;
    the UI reads the seats from the mesh. A copy of the seat table anywhere else is a defect.
-6. **A worker lands its own green head.** A worker whose pull request is green enters its
-   number in the guarded lander's queue (`.e7-land-queue`, beside the checkouts) and does not
-   wait for a seat. The lander fast-forwards master only when the newest `ci` check run on the
-   pull request's head concluded success, that head is still the pull request's head, and it
-   contains `origin/master`; anything else stays queued and is named. A head that must ship
+6. **A worker lands its own green head.** A worker whose pull request is green leaves it in the
+   guarded lander's queue, the one `majordomus prs status` shows and `majordomus prs drain`
+   works (no file names what lands), and does not wait for a seat. The lander fast-forwards
+   master only when the newest `ci` check run on the pull request's head concluded success,
+   that head is still the pull request's head, and it contains `origin/master`; while a required
+   check of master's own commit is red it lands only a ready pull request labelled
+   `red-carrier`, and with none ready it lands nothing and says why. Under `release.allocation: landing` (ADR 0134) it also refuses a
+   head that does not carry its landing's allocation, as `needs_refresh` with
+   `version_unallocated:VERSION`. Anything else stays queued and is named. A head that must ship
    with others still goes to the landing seat as a member of a combined top (clause 2).
 7. **Builds are bounded by the machine, not by a slot order.** At most five builders run at
    once on one machine, and none starts while less than 35 GiB is free. Within those limits a
@@ -139,6 +197,21 @@ critical path, not by this rule.
 
 ## What it amends, and what still holds
 
+Version 5 changes the act of landing, as the owner decided on 2026-10-22: clause 2's top and
+clause 6's worker both land through `majordomus prs drain` by a non-forced fast-forward, the
+landing seat's row says so, and the lander gains one hold, master's red, which only its named
+carrier passes. The pinned admin merge and the queue file are no longer ways to land. Nothing
+about what may reach master is looser: the head still has a green `ci` and contains the current
+master, and a fast-forward is refused by the forge when master moved. The expedited landing past
+the required check stays the owner's own exception, under
+`project.an-expedited-landing-is-the-owners-word` and ADR 0155, and is not the lander's act.
+
+Version 4 changes three sentences, each true once `release.allocation: landing` is set (ADR
+0134; the flip is I4844), as the owner decided on 2026-11-30: the release seat's row no longer bumps, clause 2's
+"a release's bump may ride inside a top" becomes a top that carries its landing's allocation,
+and clause 6's lander also refuses a head that does not carry its allocation. Nothing about
+what may reach master is looser: every pin of version 3 holds, and the lander gains a refusal.
+
 Version 3 widens one sentence of clause 2, "never inside the top": a member's fix may travel
 inside the top as its own commit that names the member, and is carried to the member's branch
 afterwards, as the owner decided on 2026-11-01. It adds nothing else. Nothing about what may
@@ -151,9 +224,10 @@ under, so nothing about what may reach master is looser. It replaces the landing
 order with the two machine limits of clause 7. Everything below holds as in version 1.
 
 ADR 0101 left batches to a person, and this is the owner taking that decision: a combined top
-is the landing seat's ordinary unit, not an exception. The integration executor is unchanged:
-`majordomus prs drain` still lands one ready pull request at a time and never passes `--admin`,
-as `project.integration-follows-the-current-master` requires of integration code. ADR 0155's
+is the landing seat's ordinary unit, not an exception. The integration executor is the lander:
+`majordomus prs drain` lands one ready pull request at a time, a top being one pull request,
+and never passes `--admin`, as `project.integration-follows-the-current-master` requires of
+integration code. ADR 0155's
 "one landing at a time" now reads "one landing seat at a time"; a landing may carry a whole
 top. Every other clause of both rules holds: decisions name the master and heads they were
 taken against, no check, hook or gate is skipped, `--no-verify` is never used, a release is
@@ -162,9 +236,15 @@ never expedited, and every decision leaves its evidence.
 ## Enforcement points
 
 - `test/cases/3150_the_cooperation_model_is_one_record.sh`: the seat scopes this rule names
-  are the ones the Mesh screen classifies, the merge it documents is pinned to a judged head
-  that contains master, and the integration, mesh and release documents point at this rule
-  and ADR 0167 without copying the seat table.
+  are the ones the Mesh screen classifies, the landing it documents is `majordomus prs drain`'s
+  fast-forward to a judged head that contains master, neither this rule nor ADR 0167 names an
+  admin merge or a queue file as a way to land, and the integration, mesh and release documents
+  point at this rule and ADR 0167 without copying the seat table.
+- `apps/majordomus-cli/tests/integration_executor.rs`: a green train is fast-forwarded and
+  verified (`a_green_train_is_fast_forwarded_and_verified`), a fast-forward onto a master that
+  moved is refused and decided again, and while master is red only its carrier lands
+  (`while_master_is_red_the_drain_lands_only_its_carrier`) and with no carrier named master's
+  verdict is not read (`without_a_named_carrier_the_drain_does_not_read_masters_verdict`).
 - `apps/majordomus-cli/src/ui/mesh.rs`, its unit test `every_seat_is_named_by_the_rule`: the
   converse, every seat the screen draws is a scope this rule names.
 - `test/cases/2999_delivery_is_expedited_only_where_the_rule_says.sh` and
@@ -195,5 +275,5 @@ whether it becomes the default on hosts whose steady headroom is below it (I3825
 ## Verification
 
 `bash test/run.sh 3150_the_cooperation_model_is_one_record`, the same for cases 2999, 720 and
-3824, and `cargo test --lib ui::mesh`.
+3824, `cargo test --lib ui::mesh`, and `cargo test --test integration_executor`.
 {% endraw %}

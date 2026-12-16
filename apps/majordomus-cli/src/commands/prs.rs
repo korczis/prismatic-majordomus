@@ -59,6 +59,57 @@ fn json(out: &mut impl Write, value: &impl Serialize) -> Result<()> {
     writeln!(out, "{text}").map_err(|e| Error::io("stdout", e))
 }
 
+/// The janitor's decision for a person: the trunk's wait, every act, then every run kept.
+fn render_janitor(d: &integration::janitor::JanitorDecision, out: &mut impl Write) -> Result<()> {
+    match &d.trunk {
+        Some(t) => w(
+            out,
+            format!(
+                "trunk   validate run {} has waited {} min (since {}){}",
+                t.run,
+                t.waited_minutes,
+                t.waiting_since,
+                if t.starved { ": starved" } else { "" }
+            ),
+        )?,
+        None => w(
+            out,
+            "trunk   no validate run of the trunk waits for a runner",
+        )?,
+    }
+    for a in &d.acts {
+        let act = match a.act {
+            integration::janitor::JanitorActKind::Cancel => "cancel",
+            integration::janitor::JanitorActKind::Yield => "yield ",
+        };
+        w(out, format!("{act}  run {}: {}", a.run, a.reason))?;
+    }
+    for k in &d.kept {
+        w(out, format!("kept    run {}: {}", k.run, k.reason))?;
+    }
+    Ok(())
+}
+
+/// `prs janitor`: the decision over the snapshot file, as JSON or for a person; exit 12 when
+/// the file cannot be read or is not a snapshot.
+fn janitor(snapshot: &std::path::Path, format: OutputFormat, out: &mut impl Write) -> Result<u8> {
+    let text = std::fs::read_to_string(snapshot).map_err(|e| {
+        unusable(format!(
+            "the snapshot {} cannot be read: {e}",
+            snapshot.display()
+        ))
+    })?;
+    let snapshot: integration::janitor::JanitorSnapshot = serde_json::from_str(&text)
+        .map_err(|e| unusable(format!("the snapshot is not one: {e}")))?;
+    let decision = integration::janitor::decide(&snapshot);
+    if format == OutputFormat::Json {
+        json(out, &decision)?;
+    } else {
+        render_janitor(&decision, out)?;
+    }
+    Ok(0)
+}
+
 fn w(out: &mut impl Write, line: impl AsRef<str>) -> Result<()> {
     writeln!(out, "{}", line.as_ref()).map_err(|e| Error::io("stdout", e))
 }
@@ -637,6 +688,7 @@ pub fn run(args: PrsArgs) -> Result<u8> {
             };
             printed.map(|()| repair_exit(&report))
         }
+        PrsCommand::Janitor { snapshot } => janitor(&snapshot, format, &mut out),
         PrsCommand::ProveDryRun => {
             let proof = integration::proof::prove_dry_run(&root).map_err(unusable)?;
             let written = if format == OutputFormat::Json {
@@ -2004,6 +2056,75 @@ mod tests {
     }
 
     /// A writer that accepts `.0` lines and refuses every write after them.
+    /// A snapshot of 2026-12-03's shape: a superseded run, a duplicate pair, master starved.
+    const JANITOR_SNAPSHOT: &str = r#"{
+      "observed_at": "2026-12-03T19:30:00Z",
+      "policy": {"trunk": "master", "verdict": ".github/workflows/validate.yml",
+                 "release": ".github/workflows/release.yml", "record_branch_prefix": "release/record-",
+                 "exempt_label": "train", "workflows": [".github/workflows/validate.yml"],
+                 "master_wait_minutes": 30},
+      "runs": [
+        {"id": 1, "path": ".github/workflows/validate.yml", "event": "pull_request", "head_branch": "a",
+         "head_sha": "old", "status": "queued", "created_at": "2026-12-03T18:00:00Z", "pr": 7},
+        {"id": 2, "path": ".github/workflows/validate.yml", "event": "pull_request", "head_branch": "b",
+         "head_sha": "b", "status": "queued", "created_at": "2026-12-03T18:00:00Z", "pr": 8},
+        {"id": 3, "path": ".github/workflows/validate.yml", "event": "push", "head_branch": "master",
+         "head_sha": "m", "status": "queued", "created_at": "2026-12-03T18:00:00Z"}
+      ],
+      "pulls": [{"number": 7, "head_sha": "new", "head_ref": "a"},
+                {"number": 8, "head_sha": "b", "head_ref": "b"}]
+    }"#;
+
+    /// `prs janitor` renders the decision for a person and as JSON, and refuses a snapshot it
+    /// cannot read or parse with exit 12; the text names the trunk's wait, every act and every
+    /// run kept.
+    #[test]
+    fn the_janitor_decides_over_a_snapshot_file_or_refuses_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("snapshot.json");
+        std::fs::write(&file, JANITOR_SNAPSHOT).unwrap();
+
+        let mut out = Vec::new();
+        assert_eq!(janitor(&file, OutputFormat::Text, &mut out).unwrap(), 0);
+        let t = String::from_utf8(out).unwrap();
+        assert!(
+            t.contains(
+                "trunk   validate run 3 has waited 90 min (since 2026-12-03T18:00:00Z): starved"
+            ),
+            "{t}"
+        );
+        assert!(t.contains("cancel  run 1: superseded: #7"), "{t}");
+        assert!(t.contains("yield   run 2: master's validate run 3"), "{t}");
+        assert!(t.contains("kept    run 3: a push run on master"), "{t}");
+
+        let mut out = Vec::new();
+        assert_eq!(janitor(&file, OutputFormat::Json, &mut out).unwrap(), 0);
+        let v: serde_json::Value = serde_json::from_slice(&out).unwrap();
+        assert_eq!(v["trunk_starved"], true);
+        assert_eq!(v["acts"].as_array().unwrap().len(), 2);
+
+        // nothing waits on the trunk: said as such
+        let calm = JANITOR_SNAPSHOT.replace(
+            "\"status\": \"queued\", \"created_at\": \"2026-12-03T18:00:00Z\"}\n",
+            "\"status\": \"completed\", \"created_at\": \"2026-12-03T18:00:00Z\"}\n",
+        );
+        std::fs::write(&file, calm).unwrap();
+        let mut out = Vec::new();
+        janitor(&file, OutputFormat::Text, &mut out).unwrap();
+        let t = String::from_utf8(out).unwrap();
+        assert!(
+            t.contains("trunk   no validate run of the trunk waits for a runner"),
+            "{t}"
+        );
+
+        let missing = dir.path().join("none.json");
+        let e = janitor(&missing, OutputFormat::Text, &mut Vec::new()).unwrap_err();
+        assert!(matches!(e, Error::Refused { code: UNUSABLE, .. }), "{e:?}");
+        std::fs::write(&file, "not a snapshot").unwrap();
+        let e = janitor(&file, OutputFormat::Json, &mut Vec::new()).unwrap_err();
+        assert!(matches!(e, Error::Refused { code: UNUSABLE, .. }), "{e:?}");
+    }
+
     struct RefuseAfter(usize);
 
     impl Write for RefuseAfter {
@@ -2016,6 +2137,45 @@ mod tests {
         }
         fn flush(&mut self) -> std::io::Result<()> {
             Ok(())
+        }
+    }
+
+    /// Every line `prs janitor` prints is a write that may be refused, and each refusal is the
+    /// command's error, in text and in JSON; a trunk that waits but is not starved says so
+    /// without the word.
+    #[test]
+    fn a_refused_write_fails_the_janitor_on_every_line() {
+        let snapshot: integration::janitor::JanitorSnapshot =
+            serde_json::from_str(JANITOR_SNAPSHOT).unwrap();
+        let d = integration::janitor::decide(&snapshot);
+        // the trunk line, one act of each kind, one kept run
+        let lines = text(|o| render_janitor(&d, o)).lines().count();
+        assert_eq!(lines, 4);
+        for n in 0..lines {
+            assert!(render_janitor(&d, &mut RefuseAfter(n)).is_err(), "line {n}");
+        }
+        let mut calm = snapshot.clone();
+        calm.observed_at = "2026-12-03T18:10:00Z".into();
+        let d = integration::janitor::decide(&calm);
+        let t = text(|o| render_janitor(&d, o));
+        assert!(
+            t.contains("has waited 10 min (since 2026-12-03T18:00:00Z)\n"),
+            "{t}"
+        );
+        assert!(!t.contains("starved"), "{t}");
+        let mut none = calm.clone();
+        none.runs.retain(|r| r.event != "push");
+        let d = integration::janitor::decide(&none);
+        assert!(render_janitor(&d, &mut RefuseAfter(0)).is_err());
+
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("snapshot.json");
+        std::fs::write(&file, JANITOR_SNAPSHOT).unwrap();
+        for format in [OutputFormat::Text, OutputFormat::Json] {
+            assert!(
+                janitor(&file, format, &mut RefuseAfter(0)).is_err(),
+                "{format:?}"
+            );
         }
     }
 

@@ -6,7 +6,7 @@ priority: p0
 profile: implementation
 objective: "Make every update a follower applies without a person (follow: stable) run the installer with provenance required, so that an archive whose provenance cannot be verified (gh missing, signed out, or the attestation failing) is refused and the round records why; a manual self update keeps today's behaviour and warns when it installed on the checksum alone."
 why: "Owner decision of 2026-11-24 (AskUserQuestion, session 9ae82e7a-b0e4-44c0-a305-9c69cd1acf6a, answer verbatim: 'Required for unattended (Recommended)'; knowledge record fabric-starts-with-p00-s00-s01). PR #3110 runs install.sh with the inherited environment, and unless MAJORDOMUS_REQUIRE_PROVENANCE=1 is set install.sh installs on the checksum alone when gh is missing or signed out (site/static/install.sh, verify_provenance). The owner also closed #2977 as a duplicate of #3110. Fabric's gate G8 (no unattended activation without authenticated provenance) asks the same."
-current_state: "Observed 2026-11-25: on master install.sh verifies provenance when it can and fails only under MAJORDOMUS_REQUIRE_PROVENANCE=1; the follower of I2721 is in PR #3110 (branch feature/I2721-a-node-follows-the-stable-pointer), open."
+current_state: "PR #3110: the follower runs self update --apply --require-provenance, which runs install.sh with MAJORDOMUS_REQUIRE_PROVENANCE=1 whatever the environment says; a provenance refusal is recorded in self-update.json as provenance_refused and retried after twelve intervals; a manual self update reports what install.sh verified and warns when it installed on the checksum alone. Unit test follower_refuses_unverified_provenance_test, case 2721 step 1b (gh signed out, environment MAJORDOMUS_REQUIRE_PROVENANCE=0), case 2720."
 desired_state: "The follower's apply sets MAJORDOMUS_REQUIRE_PROVENANCE=1 itself and never inherits a weaker setting; self-update.json names a provenance refusal as such; I2721's follower ships only with this in place."
 scope:
   - "apps/majordomus-cli/src/release"
@@ -32,4 +32,18 @@ validation:
 evidence_required:
   - "follower_refuses_unverified_provenance_test"
 created_at: 2026-11-25
-updated_at: 2026-11-25
+updated_at: 2026-12-05T02:49:45Z
+started_at: 2026-12-05T02:48:05Z
+started_event: sha256:c6b3f1f87f490da507ddf7f68a7a25e815728d299d35466f3bcb0e9f2e030c34
+verified_at: 2026-12-05T02:49:13Z
+verified_event: sha256:a412081a228cf85d19d930589c3367fd84952f50d31f7468a11bc68085f76f7f
+completed_at: 2026-12-05T02:49:45Z
+completed_event: sha256:aeebd002a130f96005a899237d4578c636e09850af75485b26a0bb652643b4f6
+evidence:
+  - covers: "follower_refuses_unverified_provenance_test"
+    type: ci
+    command: "bash test/run.sh 2720_self_update_wraps_the_installer; bash test/run.sh 2721_a_node_follows_the_stable_release; bash test/run.sh 85_installer; cargo test --lib release::self_update::tests::follower_refuses_unverified_provenance_test"
+    result: "validate run 47286602327 (master, success), job rust (2) 144884898144: 'test release::self_update::tests::follower_refuses_unverified_provenance_test ... ok'; validate run 47286602327 (master, success), job suite-shard (3) 144886175425: 'ok 2721_a_node_follows_the_stable_release'; validate run 47286602327 (master, success), job suite-shard (1) 144886175390: 'ok 2720_self_update_wraps_the_installer'; validate run 47286602327 (master, success), job suite-shard (4) 144886175463: 'ok 85_installer'"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327"
+    commit: c6a479f4d097cd8368ec1040a0e9dafeb2b7d6e1
+    recorded_at: 2026-12-05T02:48:51Z
