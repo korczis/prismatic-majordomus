@@ -1,0 +1,38 @@
+id: I4863
+milestone: a-second-adopter-is-served
+title: "An unevidenced skill's hint gives the whole recording recipe, with its case filled in"
+slug: an-unevidenced-hint-gives-the-whole-recording-recipe
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "When `skills check` (and doctor through it) warns that a skill's evidence is stale or not run, the finding prints the three commands that record it, with the test filled in: for a suite case `MJ_TEST_REPORT=<report> bash test/run.sh <case>`, then `majordomus evidence stamp --producer suite --report <report> --out <stamp>`, then `majordomus evidence record --suite <report> --provenance <stamp>`; for a crate test the crate pair docs/EVIDENCE.md states. Or, instead of printing them, `majordomus skills verify --record <skill-id>` runs the tests naming the skill and records their evidence in one step."
+why: "Reported 2026-11-29 by the adopter session sonic-playground-51 (1.3.0/1.4.0, against origin/master 54fcf798031). The hint `skill ... evidence is stale: run the test and record it (majordomus evidence record) [reproduce: bash test/run.sh 10_add_song]` names the verb and the case but not the recipe. Running the reproduce and then `evidence record` alone records nothing: the run needs MJ_TEST_REPORT to write a report, and the recording needs a stamp of the run (`evidence stamp`) to carry its provenance. In the adopter the three commands are written down only in its own .ai/repo/evidence/README.md; in this repository they are in docs/EVIDENCE.md for a whole suite run, not for one case, and no finding points there. `majordomus skills verify` judges the skills and records nothing either. Neighbours read and not covering it: I4600 (evidence record says how much of the suite its report covers, DONE) is about the recorder's output once it runs; I1951 (typed evidence runs, the stamp and the provenance) built the recipe and says nothing about the hint that should name it; I4612 and I4253 fix other skill remedies that an adopter could not follow."
+current_state: "Measured at origin/master 54fcf798031. apps/majordomus-cli/src/skill/mod.rs:582-594 emits the unevidenced finding with the message `skill '<id>' is named by N test(s) and its evidence is <label>: run the test and record it (majordomus evidence record)` and reproduce weakest_reproduce(&tests, &explain) (:875-881), which is the test's own reproduce, `bash test/run.sh <case>` for a suite case. No finding carries MJ_TEST_REPORT, `evidence stamp` or `--provenance`. docs/EVIDENCE.md:366-369 gives the whole-suite form of the recipe. The skills.verify capability (apps/majordomus-cli/src/capability/builtin/skills.rs:210-260) reads and reports; it has no option that runs or records."
+desired_state: "An adopter who reads the unevidenced finding can record the skill's evidence by copying what it prints. Either the finding's remedy is the three commands with the case and file names filled in (suite case or crate test, whichever is the weakest test of the skill), or `skills verify --record <skill-id>` runs the skill's tests with a report, stamps the run and records it, and the finding names that command. The stale and not_run findings say the same. The recipe is written once, in the tool, and docs/EVIDENCE.md states it for one case as well as for the whole suite."
+scope:
+  - ".ai/repo/project/issues/I4863.yaml"
+  - "apps/majordomus-cli/src/skill/mod.rs"
+  - "apps/majordomus-cli/src/capability/builtin/skills.rs"
+  - "apps/majordomus-cli/src/commands/skills.rs"
+  - "apps/majordomus-cli/tests/skills.rs"
+  - "docs/EVIDENCE.md"
+  - "test/cases/4863_an_unevidenced_hint_gives_the_whole_recording_recipe.sh"
+non_scope:
+  - "What evidence record prints about a partial report: I4600"
+  - "The run record, the stamp and the provenance themselves: I1951"
+  - "The skills-unenforced remedy and the other skill remedies: I4612, I4253"
+  - "An adopter's own runner or README"
+depends_on: []
+serves: []
+acceptance_criteria:
+  - "Case 4863, in an adopter fixture with a skill named by one suite case whose evidence is stale: `skills check` prints `MJ_TEST_REPORT=` with `bash test/run.sh <case>`, `majordomus evidence stamp --producer suite --report` and `majordomus evidence record --suite ... --provenance ...`, the case filled in; running those three lines in order makes the next `skills check` report the skill's evidence current"
+  - "Case 4863: a skill whose weakest test is a crate test gets the crate pair (`cargo test ... | tee <log>`, `evidence stamp --producer crate`, `evidence record --crate-output ... --provenance ...`) instead"
+  - "Or, if the verb is chosen instead of the printed recipe: `majordomus skills verify --record <skill-id>` in the same fixture runs the skill's tests, records them with provenance and leaves the skill's evidence current, and the finding's remedy names that command"
+  - "Negative control: against master's skill/mod.rs, case 4863 fails at its first assertion, on a finding that names only `majordomus evidence record`"
+validation:
+  - "bin/majordomus plan validate"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test skills"
+  - "MJ_TEST_JOBS=2 bash test/run.sh 4863_an_unevidenced_hint_gives_the_whole_recording_recipe 391_skills_are_proven_capabilities 4253_every_skill_remedy_runs"
+evidence_required:
+  - "an_unevidenced_hint_gives_the_whole_recording_recipe"
+created_at: 2026-11-29

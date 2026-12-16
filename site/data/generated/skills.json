@@ -78,7 +78,7 @@
       "title": "Evolve the repository's know-how",
       "description": "Turn what sessions observed into reviewed knowledge and into the rule, skill, document or test each lesson belongs in, then deliver the change and tell every peer what moved.",
       "status": "active",
-      "version": 5,
+      "version": 8,
       "tags": [
         "knowledge",
         "review",
@@ -101,7 +101,7 @@
         "a delivered change, and an announcement and a handover that name what moved"
       ],
       "path": ".ai/repo/skills/evolve/SKILL.md",
-      "sha256": "f5f1d535c84ce86ba54163bc5acf02ce326511e4b069db01148cc67c733af665",
+      "sha256": "d9f6359ebbd45c26480c467660fc2a0a46f3784a44351472e5b52b6eca845794",
       "examples": [
         {
           "path": ".ai/repo/skills/evolve/examples/after-an-incident.md",
@@ -177,7 +177,7 @@
       "title": "Take finished work to a verified master",
       "description": "Carry a finished change from an open pull request to master and beyond through the one integration engine and the one landing seat, answering at each stage why it is not there yet and stopping only at a landing verified on master, a release, or a named blocker with its next act.",
       "status": "active",
-      "version": 7,
+      "version": 8,
       "tags": [
         "integration",
         "landing",
@@ -203,7 +203,7 @@
         "the measurements of the attempt (wait, check time, retries), read from the engine, never estimated"
       ],
       "path": ".ai/repo/skills/integrator/SKILL.md",
-      "sha256": "51978699e1a3308de263a3de1b9e3e17a8578f931cebcb30da0e6617d12d37fb",
+      "sha256": "821e2a6c78af03e565061b428ee7e0509670f524dde09838d9fab36b02187e51",
       "examples": [
         {
           "path": ".ai/repo/skills/integrator/examples/finished-but-not-on-master.md",
@@ -287,6 +287,39 @@
       ],
       "valid": true,
       "route": "/skills/pack-for-review/"
+    },
+    {
+      "id": "progress-report",
+      "uri": "majordomus://skill/progress-report",
+      "title": "Draw the progress report from live answers",
+      "description": "Draw the owner's progress report at the terminal's width from capability answers read at the moment of drawing — what production serves and whether it was verified there, the landing queue, the runners, the mesh and the task tree — so that no line is typed from memory and nothing unverified reads as done.",
+      "status": "active",
+      "version": 1,
+      "tags": [
+        "reporting",
+        "evidence",
+        "delivery",
+        "terminal"
+      ],
+      "related": [
+        "report-verification-state",
+        "integrator",
+        "deploy-site"
+      ],
+      "inputs": [
+        "the terminal's width in columns, and the repositories and lanes the owner asked to see",
+        "the capability answers read now — served, deploy.observed, integration.queue, integration.trains, integration.timings, release.currency, mesh.peers, blackboard.snapshot, intent_realization",
+        "the production checks this session ran, each with its served commit before and after and its exit code"
+      ],
+      "outputs": [
+        "one report, every line at most the terminal's width, every fact traceable to the answer or check it came from",
+        "below it, in prose, what changed since the previous report and what waits on whom"
+      ],
+      "path": ".ai/repo/skills/progress-report/SKILL.md",
+      "sha256": "966cef7d66da039d7718c6d6ed0877a2f555d13272bdc646ca16671f26ccb554",
+      "examples": [],
+      "valid": true,
+      "route": "/skills/progress-report/"
     },
     {
       "id": "project-picture",
@@ -482,7 +515,7 @@
       "route": "/skills/report-verification-state/"
     }
   ],
-  "count": 11,
+  "count": 12,
   "by_tag": {
     "cleanup": [
       "assess-before-deleting"
@@ -494,6 +527,7 @@
       "assess-before-deleting",
       "deploy-site",
       "implement",
+      "progress-report",
       "project-picture",
       "repo-review",
       "report-verification-state"
@@ -520,7 +554,8 @@
     ],
     "delivery": [
       "evolve",
-      "integrator"
+      "integrator",
+      "progress-report"
     ],
     "coordination": [
       "evolve"
@@ -563,6 +598,13 @@
     "chatgpt": [
       "pack-for-chatgpt"
     ],
+    "reporting": [
+      "progress-report",
+      "report-verification-state"
+    ],
+    "terminal": [
+      "progress-report"
+    ],
     "orientation": [
       "project-picture"
     ],
@@ -580,9 +622,6 @@
     ],
     "rescue": [
       "rebaser"
-    ],
-    "reporting": [
-      "report-verification-state"
     ],
     "handover": [
       "report-verification-state"
@@ -986,7 +1025,7 @@
       "path": ".claude/skills/mj-server/SKILL.md",
       "kind": "domain",
       "source": "module:server",
-      "description": "Majordomus server: The shared server, and every server of the repository."
+      "description": "Majordomus server: Every Majordomus runtime of this user on this host; The shared server, and every server of the repository."
     },
     {
       "name": "mj-session-domain",
@@ -1035,7 +1074,7 @@
       "path": ".claude/skills/mj-worktree/SKILL.md",
       "kind": "domain",
       "source": "module:worktree",
-      "description": "Majordomus worktree: The canonical worktree of a branch, made or found; One branch: where its worktree belongs and what is there; What it would take to bring every worktree home; Where this is, and whether that is where it belongs; The whole topology; How far a checkout is from the remote trunk…"
+      "description": "Majordomus worktree: The canonical worktree of a branch, made or found; One branch: where its worktree belongs and what is there; Whether anybody uses a tree or build directory: keep or reclaim; What it would take to bring every worktree home; Where this is, and whether that is where it belongs…"
     },
     {
       "name": "assess-before-deleting",
@@ -1087,6 +1126,13 @@
       "description": "Prepare a bounded, reproducible snapshot of the tracked tree for a reviewer who cannot read the repository directly, with the local half and anything secret left out and the questions the review must answer written down."
     },
     {
+      "name": "progress-report",
+      "path": ".claude/skills/progress-report/SKILL.md",
+      "kind": "skill",
+      "source": ".ai/repo/skills/progress-report/SKILL.md",
+      "description": "Draw the owner's progress report at the terminal's width from capability answers read at the moment of drawing — what production serves and whether it was verified there, the landing queue, the runners, the mesh and the task tree — so that no line is typed from memory and nothing unverified reads as done."
+    },
+    {
       "name": "rebaser",
       "path": ".claude/skills/rebaser/SKILL.md",
       "kind": "skill",
@@ -1111,6 +1157,6 @@
   "claude_by_kind": {
     "command": 2,
     "domain": 62,
-    "skill": 10
+    "skill": 11
   }
 }

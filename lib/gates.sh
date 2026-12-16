@@ -122,7 +122,7 @@ mj_gate_run() {
   else
     # shellcheck source=rust_bin.sh
     . "$MJ_LIB_DIR/rust_bin.sh"
-    bin="$(mj_rust_bin "$MJ_HOME")"
+    bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
     command -v jq >/dev/null 2>&1 && [ -x "$bin" ] || mj_die "$MJ_EX_MISSING" \
       "the plan of required gates needs the executable and jq; run every gate with --all"
     share="$(mj_rust_share "$MJ_ROOT")"
@@ -257,9 +257,9 @@ mj_validate_completion_gates() {
 
   # shellcheck source=rust_bin.sh
   . "$MJ_LIB_DIR/rust_bin.sh"
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   if [ ! -x "$bin" ]; then
-    mj_gate_unknown "$id" "the gate reader is not built at $bin, so no gate can be judged here (unknown, never a pass)" "just build"
+    mj_gate_unknown "$id" "the gate reader is not built (no executable of this tree's generation answers: ADR 0224), so no gate can be judged here (unknown, never a pass)" "just build"
     return 0
   fi
   if ! command -v jq >/dev/null 2>&1; then

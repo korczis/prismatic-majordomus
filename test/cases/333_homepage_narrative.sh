@@ -283,6 +283,13 @@ fresh; sed -i.bak 's#</urlset>#<url><loc>https://x.test/plan/i0001/</loc></url><
 expect_finding 10 '/plan/i0001/ is below an unlisted section and is in sitemap.xml' "an unlisted page in the sitemap"
 fresh; sed -i.bak 's#<url><loc>https://x.test/features/good/</loc></url>##' "$F/site/public/sitemap.xml"
 expect_finding 10 '/features/good/ is indexable and absent from sitemap.xml' "an indexable page missing from the sitemap"
+# a page that names another page canonical is its duplicate (a copy of an article written in
+# another language, I4869): out of the sitemap is right, and in it is refused
+dup() { mkdir -p "$F/site/public/cs/good-copy"; printf '<html><head><title>d</title><link rel="canonical" href="https://x.test/features/good/"></head><body>d</body></html>\n' > "$F/site/public/cs/good-copy/index.html"; }
+fresh; dup
+expect_finding 0 'but for the duplicates that name another page canonical' "a duplicate kept out of the sitemap"
+fresh; dup; sed -i.bak 's#</urlset>#<url><loc>https://x.test/cs/good-copy/</loc></url></urlset>#' "$F/site/public/sitemap.xml"
+expect_finding 10 '/cs/good-copy/ names /features/good/ canonical and is in sitemap.xml' "a duplicate listed in the sitemap"
 
 # --- the composed surface's pages are not the site's: the clean tree above carried /ref/ and
 #     /ref/api/, out of the sitemap, without noindex, one loading the Mermaid runtime with
