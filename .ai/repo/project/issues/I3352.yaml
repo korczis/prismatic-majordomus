@@ -35,6 +35,17 @@ validation:
 evidence_required:
   - "test_tracked_proof_plan_has_six_tests"
 created_at: 2026-10-19
-updated_at: 2026-11-28T06:16:33Z
+updated_at: 2026-12-15T12:15:13Z
 started_at: 2026-11-28T06:16:33Z
 started_event: sha256:f96e7387f7623d34752b7d3646c1cee834162bc332c1cfb2a9ba33f6449df8de
+verified_at: 2026-12-15T12:14:41Z
+verified_event: sha256:95c207c6f5d274f4353345682b6fa9e84f3b46742d0b678a8719907098ab3dec
+completed_at: 2026-12-15T12:15:13Z
+completed_event: sha256:262168622df696208c775bc3225bb2143d5a74581bad3ba4672163484ea9ef45
+evidence:
+  - covers: "test_tracked_proof_plan_has_six_tests"
+    type: test
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test economics && scripts/generate-site-data --check && scripts/ci/claim-proof-check && bin/majordomus economics check && bin/majordomus plan validate"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3620 (merged)"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-15T12:14:26Z
