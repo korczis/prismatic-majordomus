@@ -9,14 +9,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-test-fails-when-the-code-is-wrong](https://majordomus.dev/plan/a-test-fails-when-the-code-is-wrong/) | PLANNED | 0/3 | 3 | 0 | 0 | 0 | 0 | Declared critical predicates carry a scheduled mutation run with published survivors, and the compatibility analyzer's algebraic invariants are property tests. |
+| [a-test-fails-when-the-code-is-wrong](https://majordomus.dev/plan/a-test-fails-when-the-code-is-wrong/) | ACTIVE | 1/3 | 2 | 0 | 0 | 0 | 0 | Declared critical predicates carry a scheduled mutation run with published survivors, and the compatibility analyzer's algebraic invariants are property tests. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
 | [I3120](https://majordomus.dev/plan/i3120/) | READY | 0 | — | A scheduled mutation run over the declared critical predicates records its survivors as evidence |
-| [I3121](https://majordomus.dev/plan/i3121/) | READY | 0 | — | The release compatibility analyzer's invariants hold under property tests |
+| [I3121](https://majordomus.dev/plan/i3121/) | DONE | 0 | — | The release compatibility analyzer's invariants hold under property tests |
 | [I3309](https://majordomus.dev/plan/i3309/) | READY | 0 | — | A fix finishes completed only with a named regression case that fails on the task's base and passes on its head |
 
 ## Findings
@@ -28,7 +28,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares docs/CLAIMS.yaml with I3163; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/project/intents with I3166; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/project/intents with I3226; they may not run concurrently |
-| WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I3241; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I3245; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I3319; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I3930; they may not run concurrently |
@@ -42,7 +41,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/adrs/0190-mutation-testing-is-scheduled-evidence-over-declared-critical-pr.md with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4488; they may not run concurrently |
-| WARN | `scope_conflict` | `I3120` | shares .ai/repo/adrs/0190-mutation-testing-is-scheduled-evidence-over-declared-critical-pr.md with I4500; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4524; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4533; they may not run concurrently |
@@ -51,22 +49,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares docs/CLAIMS.yaml with I4813; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4838; they may not run concurrently |
-| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4841; they may not run concurrently |
-| WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
-| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5010; they may not run concurrently |
-| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5052; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5059; they may not run concurrently |
-| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5074; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/project/intents with I5155; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I5176; they may not run concurrently |
-| WARN | `scope_conflict` | `I3121` | shares docs/RELEASE.md with I3448; they may not run concurrently |
-| WARN | `scope_conflict` | `I3121` | shares site/content/docs/release.md with I3841; they may not run concurrently |
-| WARN | `scope_conflict` | `I3121` | shares docs/RELEASE.md with I4522; they may not run concurrently |
-| WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4838; they may not run concurrently |
-| WARN | `scope_conflict` | `I3121` | shares apps/majordomus-cli/src/release/compat.rs with I4892; they may not run concurrently |
-| WARN | `scope_conflict` | `I3121` | shares site/content/docs/release.md with I5079; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3318; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3448; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3607; they may not run concurrently |
@@ -76,10 +63,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3309` | shares apps/majordomus-cli/src/gates with I4460; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares .ai/repo/rules/vendor/majordomus/rules/profile-requirements.v1.md with I4465; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I3309` | shares .ai/repo/profiles/README.md with I4500; they may not run concurrently |
-| WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4520; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4567; they may not run concurrently |
-| WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4610; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares apps/majordomus-cli/src/gates with I4615; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4628; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4632; they may not run concurrently |

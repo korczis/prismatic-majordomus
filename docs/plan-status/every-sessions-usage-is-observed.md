@@ -34,20 +34,20 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/usage.rs with I3292; they may not run concurrently |
-| WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/tests/economics.rs with I3352; they may not run concurrently |
 | WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/usage.rs with I3353; they may not run concurrently |
 | WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/mod.rs with I3367; they may not run concurrently |
 | WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/usage.rs with I3377; they may not run concurrently |
 | WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/usage.rs with I3378; they may not run concurrently |
 | WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/usage.rs with I3382; they may not run concurrently |
 | WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/economics/usage.rs with I3390; they may not run concurrently |
-| WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/tests/economics.rs with I3352; they may not run concurrently |
+| WARN | `scope_conflict` | `I3288` | shares apps/majordomus-cli/src/capability/builtin/economics.rs with I4501; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/src/economics with I3353; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/src/economics with I3367; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/src/economics with I3377; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/src/economics with I3378; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/src/economics with I3382; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/src/economics with I3390; they may not run concurrently |
+| WARN | `scope_conflict` | `I3292` | shares apps/majordomus-cli/tests/economics.rs with I4501; they may not run concurrently |
 | WARN | `scope_conflict` | `I3292` | shares docs/generated/economics.json with I4523; they may not run concurrently |
 | WARN | `scope_conflict` | `I3298` | shares apps/majordomus-cli/src/economics with I3366; they may not run concurrently |
 | WARN | `scope_conflict` | `I3298` | shares docs/generated/economics.json with I3757; they may not run concurrently |
@@ -99,6 +99,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3299` | shares docs/generated/benchmarks.json with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares docs/generated/benchmarks.json with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/check.sh with I5021; they may not run concurrently |
-| WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I5047; they may not run concurrently |
-| WARN | `scope_conflict` | `I3299` | shares lib/plan.sh with I5050; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares docs/generated/benchmarks.json with I5079; they may not run concurrently |
