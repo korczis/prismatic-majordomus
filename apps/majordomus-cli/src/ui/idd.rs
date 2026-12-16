@@ -312,11 +312,13 @@ fn render(
 /// intent's own record, and the issues done of all that serve it, from the plan's issues. An
 /// issue list that cannot answer leaves the issues part unsaid rather than counted as none.
 fn progress(intent: &Value, issues: &Answer) -> El {
-    let met = intent.get("met").and_then(Value::as_u64).unwrap_or(0);
-    let total = intent
-        .get("satisfaction")
-        .and_then(Value::as_array)
-        .map_or(0, Vec::len);
+    let (met, total) = match (
+        intent.get("met").and_then(Value::as_u64),
+        intent.get("satisfaction").and_then(Value::as_array),
+    ) {
+        (Some(met), Some(all)) => (met.to_string(), all.len().to_string()),
+        _ => ("?".to_string(), "?".to_string()),
+    };
     let work = if unanswered(issues).is_some() {
         "issues unknown".to_string()
     } else {
@@ -1920,13 +1922,27 @@ mod tests {
             ] })),
         );
         let html = choice(&intents, &issues, None).render();
-        assert!(html.contains("1/3 criteria met · 1/2 issues done"), "{html}");
-        assert!(html.contains("0/0 criteria met · 0/0 issues done"), "{html}");
+        assert!(
+            html.contains("1/3 criteria met · 1/2 issues done"),
+            "{html}"
+        );
+        assert!(
+            html.contains("0/0 criteria met · 0/0 issues done"),
+            "{html}"
+        );
         assert!(html.contains(">Progress<"), "{html}");
 
         let down = answer(ISSUES, Err("no plan".into()));
         let html = choice(&intents, &down, None).render();
         assert!(html.contains("1/3 criteria met · issues unknown"), "{html}");
+
+        // an intent record without its counts says so rather than drawing zero
+        let bare = answer(
+            INTENTS,
+            Ok(serde_json::json!({ "intents": [{ "id": "k", "title": "K", "stage": "planned" }] })),
+        );
+        let html = choice(&bare, &issues, None).render();
+        assert!(html.contains("?/? criteria met"), "{html}");
     }
 
     fn intent_i() -> Value {
