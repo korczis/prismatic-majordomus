@@ -61,6 +61,258 @@ pub const MILESTONE_STATUSES: &[&str] = &[
     "SUPERSEDED",
 ];
 
+// ---------------------------------------------------------------- the record id grammar
+
+/// The directory of the plan's records, relative to a checkout's root: `issues/<id>.yaml`
+/// and `milestones/<id>.yaml` under it are the records, and the file name is the id.
+pub const PROJECT_DIR: &str = ".ai/repo/project";
+
+/// The record id grammar, declared once: a capital letter followed by three or more digits
+/// — this repository's `I2901`, an adopter's `V603`, `R022` or `M048`. It is the `pattern`
+/// `share/schemas/majordomus/issue/issue.v1.schema.json` states for an issue's id, and the
+/// test `the_grammar_is_the_schemas` holds the two to one text. Nothing else in the tree
+/// spells it: every surface that asks whether a word is a record id calls
+/// [`is_record_id`], and case 2901 refuses a second spelling (I2901).
+pub const RECORD_ID_PATTERN: &str = "^[A-Z][0-9]{3,}$";
+
+/// Does `word` have the shape of a record id, [`RECORD_ID_PATTERN`]? The shape alone, with
+/// nothing resolved: `V999` has it whether or not a `V999.yaml` exists, `H264` has it too,
+/// and `I12`, `i1234`, `V-603` and `v3.13.0` do not. Shape alone is never enough to name a
+/// record — that is [`is_record_id`] — but it is what a reader needs to say that a word
+/// *looks like* an id and names nothing (`majordomus commit validate`, the forge adapter's
+/// `SKIP named`).
+///
+/// ```
+/// use majordomus_cli::plan::has_record_shape;
+/// assert!(has_record_shape("I2901") && has_record_shape("V603") && has_record_shape("M048"));
+/// assert!(has_record_shape("I10000"), "three or more digits, never exactly four");
+/// assert!(!has_record_shape("I12") && !has_record_shape("i1234") && !has_record_shape("V-603"));
+/// assert!(!has_record_shape("work-graph-github") && !has_record_shape("") && !has_record_shape("1234"));
+/// ```
+pub fn has_record_shape(word: &str) -> bool {
+    let bytes = word.as_bytes();
+    bytes.len() >= 4 && bytes[0].is_ascii_uppercase() && bytes[1..].iter().all(u8::is_ascii_digit)
+}
+
+/// What kind of record an id names: the directory its file lives in. It is read from
+/// where the record was found, never from the id's letter, so an adopter's `M048` is a
+/// milestone because `milestones/M048.yaml` exists and `I9000` would be one for the same
+/// reason.
+///
+/// ```
+/// use majordomus_cli::plan::RecordKind;
+/// assert_eq!(RecordKind::Issue.as_str(), "issue");
+/// assert_eq!(serde_json::to_value(RecordKind::Milestone).unwrap(), "milestone");
+/// assert_eq!(RecordKind::Issue.directory(), ".ai/repo/project/issues");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum RecordKind {
+    /// `.ai/repo/project/issues/<id>.yaml`.
+    Issue,
+    /// `.ai/repo/project/milestones/<id>.yaml`.
+    Milestone,
+}
+
+impl RecordKind {
+    /// The kind as the index names it: [`ISSUE`] or [`MILESTONE`], so an object's `kind`
+    /// and a record's compare as one string.
+    ///
+    /// ```
+    /// use majordomus_cli::plan::{RecordKind, ISSUE, MILESTONE};
+    /// assert_eq!(RecordKind::Issue.as_str(), ISSUE);
+    /// assert_eq!(RecordKind::Milestone.as_str(), MILESTONE);
+    /// ```
+    pub fn as_str(self) -> &'static str {
+        match self {
+            RecordKind::Issue => ISSUE,
+            RecordKind::Milestone => MILESTONE,
+        }
+    }
+
+    /// The directory of this kind's records, relative to a checkout's root: where a record
+    /// of the kind is written, and where [`RecordTree`] for a path looks for one.
+    ///
+    /// ```
+    /// use majordomus_cli::plan::RecordKind;
+    /// assert_eq!(RecordKind::Issue.directory(), ".ai/repo/project/issues");
+    /// assert_eq!(RecordKind::Milestone.directory(), ".ai/repo/project/milestones");
+    /// ```
+    pub fn directory(self) -> String {
+        match self {
+            RecordKind::Issue => format!("{PROJECT_DIR}/issues"),
+            RecordKind::Milestone => format!("{PROJECT_DIR}/milestones"),
+        }
+    }
+}
+
+/// Where the records are read from when a word is tested: a tree on disk, an index already
+/// in memory, the objects of one, or the ids a plan declares. Each answers one question —
+/// which kind of record, if any, has this id — so that [`is_record_id`] is one predicate
+/// whatever a caller happens to hold.
+///
+/// ```
+/// use std::collections::BTreeSet;
+/// use majordomus_cli::plan::{RecordKind, RecordTree};
+/// // a declared set holds issues only
+/// let declared: BTreeSet<String> = ["V603".to_string()].into();
+/// assert_eq!(declared.kind_of("V603"), Some(RecordKind::Issue));
+/// assert_eq!(declared.kind_of("M048"), None);
+/// // a checkout answers by the file: `<root>/.ai/repo/project/milestones/M048.yaml`
+/// let root = tempfile::tempdir().unwrap();
+/// std::fs::create_dir_all(root.path().join(".ai/repo/project/milestones")).unwrap();
+/// std::fs::write(root.path().join(".ai/repo/project/milestones/M048.yaml"), "id: M048\n").unwrap();
+/// assert_eq!(root.path().kind_of("M048"), Some(RecordKind::Milestone));
+/// assert_eq!(root.path().kind_of("V603"), None);
+/// ```
+pub trait RecordTree {
+    /// The kind of the record whose id is `id`, or `None` when the tree holds none. The
+    /// shape is not checked here — that is [`is_record_id`] — so a slug asked of a tree
+    /// that holds `milestones/work-graph-github.yaml` is answered as a milestone.
+    ///
+    /// ```
+    /// use std::collections::BTreeSet;
+    /// use majordomus_cli::plan::{RecordKind, RecordTree};
+    /// let declared: BTreeSet<String> = ["I2901".to_string()].into();
+    /// assert_eq!(declared.kind_of("I2901"), Some(RecordKind::Issue));
+    /// assert_eq!(declared.kind_of("I0999"), None);
+    /// ```
+    fn kind_of(&self, id: &str) -> Option<RecordKind>;
+}
+
+/// A checkout: the record is the file `<root>/.ai/repo/project/<kind>s/<id>.yaml`.
+impl RecordTree for std::path::Path {
+    fn kind_of(&self, id: &str) -> Option<RecordKind> {
+        [RecordKind::Issue, RecordKind::Milestone]
+            .into_iter()
+            .find(|kind| {
+                self.join(kind.directory())
+                    .join(format!("{id}.yaml"))
+                    .is_file()
+            })
+    }
+}
+
+/// The objects of an index: the record is the object of kind `issue` or `milestone` whose
+/// identity is the id, and its kind is the one the loader read from where the file lives.
+impl RecordTree for [crate::model::Object] {
+    fn kind_of(&self, id: &str) -> Option<RecordKind> {
+        self.iter().find_map(|o| match o.kind.as_str() {
+            ISSUE if o.identity == id => Some(RecordKind::Issue),
+            MILESTONE if o.identity == id => Some(RecordKind::Milestone),
+            _ => None,
+        })
+    }
+}
+
+impl RecordTree for Index {
+    fn kind_of(&self, id: &str) -> Option<RecordKind> {
+        self.objects.kind_of(id)
+    }
+}
+
+/// The issue ids a plan declares, as the plan's delivery reader holds them: every member is
+/// an issue, and a milestone is never among them.
+impl RecordTree for BTreeSet<String> {
+    fn kind_of(&self, id: &str) -> Option<RecordKind> {
+        self.contains(id).then_some(RecordKind::Issue)
+    }
+}
+
+/// Does `word` name a record of `tree`, and of which kind? The one predicate every surface
+/// reads (I2901): the word has the shape [`RECORD_ID_PATTERN`] *and* its record exists in
+/// the tree. Shape alone is never enough — `H264`, `v3.13.0` and a `V999` with no `V999.yaml`
+/// name nothing — and a slug milestone (`work-graph-github`) never has the shape, so it is
+/// never a candidate on any surface.
+///
+/// ```
+/// use std::collections::BTreeSet;
+/// use majordomus_cli::plan::{is_record_id, RecordKind};
+/// let declared: BTreeSet<String> = ["V603".to_string(), "I2901".to_string()].into();
+/// assert_eq!(is_record_id("V603", &declared), Some(RecordKind::Issue));
+/// assert_eq!(is_record_id("V999", &declared), None, "the shape, and no record");
+/// assert_eq!(is_record_id("v603", &declared), None, "a lower-case letter is not the shape");
+/// ```
+pub fn is_record_id(word: &str, tree: &(impl RecordTree + ?Sized)) -> Option<RecordKind> {
+    if !has_record_shape(word) {
+        return None;
+    }
+    tree.kind_of(word)
+}
+
+/// The record ids a text names, resolved against `tree`, each once in the order it first
+/// appears; and beside them the words that have the shape and name nothing. The scan is the
+/// one every surface uses: a word is a maximal run of ASCII letters and digits, so an id is
+/// found inside a branch component (`plan-done-v603-u001`, once upper-cased by the caller)
+/// and never inside a longer word (`I2418x`, `XI2419`).
+///
+/// ```
+/// use std::collections::BTreeSet;
+/// use majordomus_cli::plan::{records_named, NamedRecords, RecordKind};
+/// let declared: BTreeSet<String> = ["I2417".to_string()].into();
+/// let named: NamedRecords = records_named("(I2417) fixes I2417, not I2418x nor I0999", &declared);
+/// assert_eq!(named.ids, vec![("I2417".to_string(), RecordKind::Issue)], "once, in order");
+/// assert_eq!(named.unresolved, vec!["I0999".to_string()], "the shape, and no record");
+/// ```
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NamedRecords {
+    /// The ids the text names, with the kind of record each one is.
+    pub ids: Vec<(String, RecordKind)>,
+    /// The words with the shape of an id that name no record of the tree.
+    pub unresolved: Vec<String>,
+}
+
+/// Scan `text` for the record ids it names (see [`NamedRecords`]).
+///
+/// ```
+/// use std::collections::BTreeSet;
+/// use majordomus_cli::plan::{records_named, RecordKind};
+/// let declared: BTreeSet<String> = ["V603".to_string(), "U001".to_string()].into();
+/// let named = records_named("feat(studio): V603 pinch zoom CHORE/PLAN-DONE-V603-U001 and V999", &declared);
+/// assert_eq!(named.ids, vec![("V603".to_string(), RecordKind::Issue), ("U001".to_string(), RecordKind::Issue)]);
+/// assert_eq!(named.unresolved, vec!["V999".to_string()]);
+/// assert!(records_named("H264 and v3.13.0 name nothing", &declared).ids.is_empty());
+/// ```
+pub fn records_named(text: &str, tree: &(impl RecordTree + ?Sized)) -> NamedRecords {
+    let mut named = NamedRecords::default();
+    for word in shaped_words(text) {
+        match tree.kind_of(&word) {
+            Some(kind) => {
+                if !named.ids.iter().any(|(id, _)| *id == word) {
+                    named.ids.push((word, kind));
+                }
+            }
+            None => {
+                if !named.unresolved.contains(&word) {
+                    named.unresolved.push(word);
+                }
+            }
+        }
+    }
+    named
+}
+
+/// Every word of `text` with the shape of a record id, once each, in order of first
+/// appearance: the candidates, nothing resolved. The scan [`records_named`] runs.
+///
+/// ```
+/// use majordomus_cli::plan::shaped_words;
+/// assert_eq!(
+///     shaped_words("feat(studio): V603 pinch zoom (V603) CHORE/PLAN-DONE-V603-U001 I2418x XI2419"),
+///     vec!["V603".to_string(), "U001".to_string()]
+/// );
+/// assert!(shaped_words("H26 and v3.13.0 and work-graph-github").is_empty());
+/// ```
+pub fn shaped_words(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for word in text.split(|c: char| !c.is_ascii_alphanumeric()) {
+        if has_record_shape(word) && !out.iter().any(|w| w == word) {
+            out.push(word.to_string());
+        }
+    }
+    out
+}
+
 // ---------------------------------------------------------------- scalars out of metadata
 
 /// One YAML scalar as the flattener would have written it: the text an awk comparison sees.
@@ -3007,5 +3259,146 @@ mod seal_tests {
                 ("v0.10.0".to_string(), "c10".to_string()),
             ]
         );
+    }
+}
+
+#[cfg(test)]
+mod record_id_tests {
+    use super::*;
+    use crate::model::{Object, Provenance};
+
+    fn object(kind: &str, id: &str, path: &str) -> Object {
+        Object {
+            kind: kind.into(),
+            identity: id.into(),
+            uri: format!("majordomus://{kind}/{id}"),
+            title: None,
+            description: None,
+            metadata: Value::Null,
+            body: String::new(),
+            content: String::new(),
+            media_type: "application/yaml",
+            provenance: Provenance {
+                path: path.into(),
+                directory: PROJECT_DIR.into(),
+                source_class: kind.into(),
+                section: None,
+                bytes: 0,
+                member: None,
+            },
+        }
+    }
+
+    /// The grammar is declared once: the constant here is the `pattern` the issue schema
+    /// states, to the byte, so neither can move without the other.
+    #[test]
+    fn the_grammar_is_the_schemas() {
+        let schema = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../share/schemas/majordomus/issue/issue.v1.schema.json"
+        );
+        let text = std::fs::read_to_string(schema).expect("the issue schema is in the tree");
+        let value: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(
+            value["properties"]["id"]["pattern"].as_str(),
+            Some(RECORD_ID_PATTERN),
+            "share/schemas/majordomus/issue/issue.v1.schema.json states the id pattern plan.rs declares"
+        );
+        // and the shape test is that pattern: every example the record lists, both ways
+        for ok in ["I2901", "V603", "R022", "M048", "U001", "I10000"] {
+            assert!(has_record_shape(ok), "{ok} has the shape");
+        }
+        for no in [
+            "I12",
+            "i1234",
+            "V-603",
+            "v3.13.0",
+            "work-graph-github",
+            "H26",
+            "",
+            "I",
+            "1234",
+        ] {
+            assert!(!has_record_shape(no), "{no} has not the shape");
+        }
+    }
+
+    /// Against a checkout, a word names a record when its file is under the kind's
+    /// directory: the kind is the directory, never the letter.
+    #[test]
+    fn a_tree_on_disk_answers_by_the_record_file_and_its_directory() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        for (kind, id) in [
+            (RecordKind::Issue, "V603"),
+            (RecordKind::Issue, "I2901"),
+            (RecordKind::Milestone, "M048"),
+            (RecordKind::Milestone, "work-graph-github"),
+            // a milestone whose letter says issue: where it lives decides
+            (RecordKind::Milestone, "I9000"),
+        ] {
+            let d = root.join(kind.directory());
+            std::fs::create_dir_all(&d).unwrap();
+            std::fs::write(d.join(format!("{id}.yaml")), format!("id: {id}\n")).unwrap();
+        }
+        assert_eq!(is_record_id("V603", root), Some(RecordKind::Issue));
+        assert_eq!(is_record_id("I2901", root), Some(RecordKind::Issue));
+        assert_eq!(is_record_id("M048", root), Some(RecordKind::Milestone));
+        assert_eq!(is_record_id("I9000", root), Some(RecordKind::Milestone));
+        assert_eq!(is_record_id("V999", root), None, "the shape, no file");
+        assert_eq!(is_record_id("H264", root), None);
+        assert_eq!(
+            is_record_id("work-graph-github", root),
+            None,
+            "a slug milestone has not the shape, so it is never a candidate"
+        );
+        let named = records_named("V603 then M048, I9000, V999 and H264; V603 again", root);
+        assert_eq!(
+            named.ids,
+            vec![
+                ("V603".to_string(), RecordKind::Issue),
+                ("M048".to_string(), RecordKind::Milestone),
+                ("I9000".to_string(), RecordKind::Milestone),
+            ]
+        );
+        assert_eq!(
+            named.unresolved,
+            vec!["V999".to_string(), "H264".to_string()]
+        );
+    }
+
+    /// The objects of an index answer the same question from the kind the loader read.
+    #[test]
+    fn an_index_answers_by_the_objects_kind() {
+        let objects = vec![
+            object(ISSUE, "E019", ".ai/repo/project/issues/E019.yaml"),
+            object(MILESTONE, "M048", ".ai/repo/project/milestones/M048.yaml"),
+            object("rule", "I1234", ".ai/repo/rules/I1234.md"),
+        ];
+        assert_eq!(is_record_id("E019", &objects[..]), Some(RecordKind::Issue));
+        assert_eq!(
+            is_record_id("M048", &objects[..]),
+            Some(RecordKind::Milestone)
+        );
+        assert_eq!(
+            is_record_id("I1234", &objects[..]),
+            None,
+            "an object of another kind is not a record"
+        );
+        let declared: BTreeSet<String> = ["I0001".to_string()].into();
+        assert_eq!(is_record_id("I0001", &declared), Some(RecordKind::Issue));
+        assert_eq!(is_record_id("I0002", &declared), None);
+    }
+
+    /// The scan: a word is a maximal run of letters and digits, so an id is found inside a
+    /// branch component and never inside a longer word.
+    #[test]
+    fn the_scan_finds_an_id_inside_a_component_and_never_inside_a_word() {
+        assert_eq!(
+            shaped_words("(I2417) and I2418x I241 XI2419 CHORE/PLAN-DONE-V603-U001 I2417"),
+            vec!["I2417", "I241", "V603", "U001"],
+            "I241 has the shape (a letter and three digits); whether it names a record is the tree's"
+        );
+        assert!(shaped_words("v3.13.0 h264 work-graph-github").is_empty());
     }
 }

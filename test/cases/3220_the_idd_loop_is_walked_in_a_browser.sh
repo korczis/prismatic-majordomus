@@ -9,9 +9,15 @@
 #               page's heading with the screen's name above it (I3001)
 #               and its panels stand in the order a person asks (I2916); it offers one
 #               primary action, the move its next issue's status admits: Start I0001 (I2917)
+#               and its stage, verdict and every status wear the kit's one state badge (I2908)
+#   layout      the list of intents and the chosen intent stand side by side at 1280 px, both in
+#               the first viewport, and one below the other at 390 px (I2911)
 #   read        its issues with their status, and the dependency: I0002 waits for I0001; every
 #               issue id on the screen is a link, and the issues that share a scope (I0001 and
 #               I0003) are one counted line that opens to the pairs (I2900)
+#   sentence    a second intent, whose one issue I0004 waits for nothing, says so in one
+#               sentence where the graph was, and its one wave in one sentence where the table
+#               was (I2909)
 #   move        I0001 is started from its move form, opened by the primary action; the row
 #               reads active
 #   work        the work I0001 owes is written into its scope and committed
@@ -86,6 +92,25 @@ satisfaction:
     evidence: test
     ref: checks/the-answer-holds.sh
 YAML
+# a second intent with a milestone of one issue that waits for nothing: its panels have nothing
+# to draw, and each says so in one sentence (I2909)
+pj_milestone ask 2
+pj_issue I0004 ask
+sed -i.bak 's#^title: Issue I0004$#title: The question is asked#' .ai/repo/project/issues/I0004.yaml && rm -f .ai/repo/project/issues/I0004.yaml.bak
+cat > .ai/repo/project/intents/the-question-is-asked.yaml <<'YAML'
+id: the-question-is-asked
+title: The question is asked
+statement: "Whoever has a question finds where to ask it."
+invariants:
+  - The question is asked once
+milestones:
+  - ask
+satisfaction:
+  - id: the-question-is-heard
+    criterion: The question reaches the one who answers it
+    evidence: test
+    ref: checks/the-answer-holds.sh
+YAML
 git add -A >/dev/null && git commit -qm "an intent, its milestone, an issue that serves it and one that waits for it"
 
 # the check is a real test: before the work it fails
@@ -144,21 +169,32 @@ const until = async (page, issue, want, what) => {
 const sh = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8' }).trim();
 // Every issue id the screen shows leads to that issue (I2900): an id in a text node that is not
 // inside a link fails, named with where it sits. A path segment (src/I0001) is a path, not an id.
+// Which words are ids is the plan's (I2901): the executable lists the fixture's issue ids, and a
+// word of the screen is an id only by membership in that list, never by a pattern of this walk.
+const issueIds = new Set(JSON.parse(sh(mj, ['plan', 'ids', '--json'])).ids
+  .filter((r) => r.kind === 'issue').map((r) => r.id));
+if (!issueIds.size) fail('majordomus plan ids lists no issue of the fixture');
 const noBareIds = async (page, when) => {
-  const bare = await page.evaluate(() => {
+  const bare = await page.evaluate((ids) => {
+    const known = new Set(ids);
     const found = [];
     const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       // a link is what is wanted; a command to copy (code, pre, kbd) keeps its text whole
       if (n.parentElement.closest('a, code, pre, kbd, script, style, [hidden]')) continue;
-      for (const m of n.textContent.matchAll(/(?<![\/\w-])I\d{4}\b/g)) {
+      const text = n.textContent;
+      // a word is a maximal run of letters, digits and underscores; one that follows a `/`
+      // or a `-` is a path segment or a branch component, not an id on its own
+      for (const m of text.matchAll(/[A-Za-z0-9_]+/g)) {
+        const before = m.index > 0 ? text[m.index - 1] : '';
+        if (before === '/' || before === '-' || !known.has(m[0])) continue;
         const where = n.parentElement.closest('section[aria-label], [id]');
         const label = where ? (where.getAttribute('aria-label') || '#' + where.id) : 'main';
-        found.push(`${m[0]} (in ${label}: "${n.textContent.trim().slice(0, 60)}")`);
+        found.push(`${m[0]} (in ${label}: "${text.trim().slice(0, 60)}")`);
       }
     }
     return found;
-  });
+  }, [...issueIds]);
   if (bare.length) fail(`${when}: issue ids on the screen that lead nowhere: ${[...new Set(bare)].join(', ')}`);
 };
 // A move made in a tab ends with that tab reading itself again (moves.js reloads it once the
@@ -213,6 +249,37 @@ try {
   if (await primary.count() !== 1) fail(`the workspace offers ${await primary.count()} primary actions, not one`);
   const asks = (await primary.innerText()).trim();
   if (asks !== 'Start I0001') fail(`the primary action reads "${asks}", not "Start I0001"`);
+  // stage, verdict and status wear the kit's one state badge, never the boxed tag (I2908)
+  const tags = await a.locator('main .mj-tag').allInnerTexts();
+  if (tags.length) fail(`the workspace draws ${tags.length} boxed tag(s): ${tags.join(', ')}`);
+  for (const label of ['Stage', 'Verdict']) {
+    const tile = a.locator('.mj-ui-kpi', { has: a.locator('.mj-ui-kpi-label', { hasText: label }) });
+    if (await tile.locator('.mj-badge').count() !== 1) fail(`the ${label} tile is not drawn as a state badge`);
+  }
+  if (await a.locator('#issue-I0001 .mj-badge').count() < 1) fail('I0001\'s status is not drawn as a state badge');
+
+  step = 'layout';
+  // layout: the list of intents is the master and the chosen intent the detail (I2911). At
+  // 1280 px they stand side by side, both in the first viewport; at 390 px one column, the
+  // list first. Measured, not read from a class: a class is a promise, the boxes are the page.
+  const box = async (page, label) => {
+    const b = await page.locator(`section[aria-label="${label}"]`).first().boundingBox();
+    if (!b) fail(`"${label}" is not drawn`);
+    return b;
+  };
+  const w = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  watch(w, 'layout');
+  await w.goto(`${base}/ui/idd?intent=the-answer-is-known`, { waitUntil: 'networkidle' });
+  const list = await box(w, 'Which intent?');
+  const chosen = await box(w, 'What is this intent for?');
+  if (list.y >= 720 || chosen.y >= 720) fail(`at 1280 px the list (top ${list.y}) and the intent (top ${chosen.y}) are not both in the first viewport`);
+  if (list.x + list.width > chosen.x) fail(`at 1280 px the list (right edge ${list.x + list.width}) is not beside the intent (left edge ${chosen.x})`);
+  await w.setViewportSize({ width: 390, height: 844 });
+  const listN = await box(w, 'Which intent?');
+  const chosenN = await box(w, 'What is this intent for?');
+  if (listN.y + listN.height > chosenN.y) fail(`at 390 px the intent (top ${chosenN.y}) is not below the list (bottom ${listN.y + listN.height})`);
+  await w.close();
+  console.log('    layout: at 1280 px the list and the intent stand side by side in the first viewport; at 390 px one below the other');
 
   // read: the issues and the dependency, as the plan derives them
   if (await status(a, 'I0001') !== 'ready') fail(`I0001 reads ${await status(a, 'I0001')}, not ready`);
@@ -233,6 +300,25 @@ try {
   }
   console.log(`    read: I0001 ${await status(a, 'I0001')}, I0002 ${await status(a, 'I0002')} waiting for I0001; every issue id is a link; "${summary}" opens to the pairs`);
   await a.screenshot({ path: `${shots}/1-picked.png`, fullPage: true });
+
+  step = 'sentence';
+  // sentence: an intent with nothing to draw says so in one sentence per panel (I2909)
+  const s = await browser.newPage({ viewport: { width: 1440, height: 1400 } });
+  watch(s, 'second intent');
+  await s.goto(`${base}/ui/idd?intent=the-question-is-asked`, { waitUntil: 'networkidle' });
+  const sentenceOf = async (title, want) => {
+    const body = s.locator(`section[aria-label="${title}"] .mj-ui-panel-body`);
+    if (await body.count() !== 1) fail(`the second intent has no panel "${title}"`);
+    const said = (await body.innerText()).replace(/\s+/g, ' ').trim();
+    if (said !== want) fail(`"${title}" reads "${said}", not the one sentence "${want}"`);
+    const drawn = await body.locator('table, .mj-ui-graph, canvas, svg').count();
+    if (drawn) fail(`"${title}" draws ${drawn} table or graph element(s) beside its sentence`);
+  };
+  await sentenceOf('What waits for what?', 'No issue of this intent depends on another.');
+  await sentenceOf('What can run together?', 'Its one issue in a wave is in wave 0.');
+  await noBareIds(s, 'sentence');
+  console.log('    sentence: the second intent says "no dependency" and "one wave" in one sentence each');
+  await s.close();
 
   step = 'move';
   // move: start I0001 from its move form, opened by the primary action (I2917)
@@ -294,14 +380,22 @@ try {
   // explained: the standing panel, filled from its own route, explains the intent
   await a.waitForFunction(() => {
     const s = document.querySelector('section[aria-label="Why does it stand where it stands?"]');
-    return s && !s.hasAttribute('data-panel-src') && s.querySelector('.mj-ui-source');
+    return s && !s.hasAttribute('data-panel-src');
   }, null, { timeout: WAIT }).catch(() => fail('the standing panel was never filled'));
   const standing = await a.locator('section[aria-label="Why does it stand where it stands?"]').innerText();
-  for (const want of ['the-answer-holds', 'intent_realization.explain']) {
-    if (!standing.includes(want)) fail(`the standing panel does not explain ${want}`);
+  if (!standing.includes('the-answer-holds')) fail('the standing panel does not explain the-answer-holds');
+  // the screen's sources are one disclosure, not a footer per panel (I2912): the filled
+  // panel's source joined it, with every capability the screen read, and no panel keeps a line
+  const disclosures = await a.locator('#main details.mj-ui-sources').count();
+  if (disclosures !== 1) fail(`the screen carries ${disclosures} Sources disclosures, not one`);
+  const footers = await a.locator('#main .mj-ui-panel [data-source]').count();
+  if (footers) fail(`${footers} source line(s) are still in a panel`);
+  const cited = await a.locator('#main details.mj-ui-sources').evaluate((d) => d.textContent);
+  for (const want of ['intent_realization.explain', 'plan.issues', 'technical view']) {
+    if (!cited.includes(want)) fail(`the Sources disclosure does not name ${want}`);
   }
   await noBareIds(a, 'explained');
-  console.log('    explained: the standing panel names the criterion, its evidence and its source, every issue id a link');
+  console.log('    explained: the standing panel names the criterion and its evidence, its source joined the one Sources disclosure, every issue id a link');
   await a.screenshot({ path: `${shots}/2-done.png`, fullPage: true });
 
   // the evidence, as the Cockpit's issue page shows it

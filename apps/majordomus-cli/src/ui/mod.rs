@@ -49,6 +49,7 @@ pub(crate) mod evidence;
 pub(crate) mod governance;
 pub(crate) mod icons;
 pub(crate) mod idd;
+pub(crate) mod implement;
 pub(crate) mod intent;
 pub(crate) mod issues;
 pub(crate) mod knowledge;
@@ -396,6 +397,9 @@ impl Ui {
                     .contains(&route)
                     .then(|| self.view(&ctx, route, &panel.query, false).main)
             });
+            // and no process stands behind it, so a move there is drawn disabled and says
+            // "live only", leading to where it is made (I2910)
+            screen.main = view::live_only(screen.main);
         }
         if behind {
             screen.main = crate::cockpit::html::el("div")
@@ -419,6 +423,13 @@ impl Ui {
                         .text(&screen.title),
                 )
                 .child(screen.main);
+        }
+        // A screen's sources are one disclosure at its foot, gathered from the lines its panels
+        // declared (I2912) — on the page and on the fragment the minute's refresh puts in its
+        // place alike. A panel fetched into a screen after it painted keeps its lines, and
+        // `ui.js` hands them to that screen's disclosure.
+        if !(fragment && PANELS.contains(&path)) {
+            screen.main = view::disclose_sources(screen.main);
         }
         let status = screen.status;
         let body = if fragment {

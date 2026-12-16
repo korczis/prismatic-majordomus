@@ -60,6 +60,10 @@ use crate::mesh::journal::{ClaimMode, SessionInfo};
 /// How many numbers past the surveyed candidate an allocation tries before it gives up.
 const ATTEMPTS: u32 = 20;
 
+/// The letter this repository's issue series is written with: `I0001`, `I2901`. The series
+/// `render` continues and `number_of` reads; the id grammar itself is the plan's (I2901).
+const ISSUE_SERIES: char = 'I';
+
 // ---------------------------------------------------------------- input and output
 
 #[derive(
@@ -121,11 +125,13 @@ impl IdKind {
             (!d.is_empty()).then(|| d.parse().ok()).flatten()
         };
         match self {
+            // a record id by the plan's one grammar (I2901) whose letter is the one this
+            // kind renders: the series `render` continues, never a second id grammar
             IdKind::Issue => file_name
-                .strip_prefix('I')
-                .and_then(|r| r.strip_suffix(".yaml"))
-                .filter(|r| !r.is_empty() && r.chars().all(|c| c.is_ascii_digit()))
-                .and_then(|r| r.parse().ok()),
+                .strip_suffix(".yaml")
+                .filter(|id| crate::plan::has_record_shape(id))
+                .and_then(|id| id.strip_prefix(ISSUE_SERIES))
+                .and_then(|digits| digits.parse().ok()),
             IdKind::Case => file_name
                 .strip_suffix(".sh")
                 .filter(|r| r.contains('_'))
@@ -141,7 +147,7 @@ impl IdKind {
     /// How the number is written where people read it.
     pub(crate) fn render(self, n: u32) -> String {
         match self {
-            IdKind::Issue => format!("I{n:04}"),
+            IdKind::Issue => format!("{ISSUE_SERIES}{n:04}"),
             IdKind::Case => n.to_string(),
             IdKind::Adr => format!("{n:04}"),
         }

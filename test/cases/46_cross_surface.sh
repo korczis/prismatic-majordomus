@@ -20,13 +20,14 @@ expect_exit 0 "$MJ" plan validate
 canonical_ids() { ls .ai/repo/project/issues/*.yaml | sed 's#.*/##; s#\.yaml$##' | LC_ALL=C sort; }
 cli_ids()       { "$MJ" plan list | awk 'NR>1{print $1}' | LC_ALL=C sort; }
 json_ids()      { "$MJ" --json plan list | tr ',' '\n' | sed -n 's/.*"id":"\([^"]*\)".*/\1/p' | LC_ALL=C sort; }
-graph_ids()     { "$MJ" plan graph | sed -n 's/^    \([I0-9]*\)\[.*/\1/p' | LC_ALL=C sort; }
+graph_ids()     { "$MJ" plan graph | sed -n 's/^    \([A-Za-z0-9]*\)\[.*/\1/p' | LC_ALL=C sort; }
 sync_ids()      { "$SYNC" --plan | awk '$2=="open" || $2=="closed" { print $1 }' | LC_ALL=C sort; }
 
-cli_ready()   { "$MJ" plan ready | sed -n 's/^\(I[0-9]*\) .*/\1/p' | LC_ALL=C sort; }
+# an issue's line of `plan ready` starts at column one; its detail lines are indented
+cli_ready()   { "$MJ" plan ready | awk '/^[^ ]/ { print $1 }' | LC_ALL=C sort; }
 list_ready()  { "$MJ" plan list | awk '$2=="READY"{print $1}' | LC_ALL=C sort; }
-graph_ready() { "$MJ" plan graph | sed -n 's/^    \([I0-9]*\)\[.*:::ready$/\1/p' | LC_ALL=C sort; }
-sync_open()   { "$SYNC" --plan | awk '/^  I[0-9]+ +open +READY/{print $1}' | LC_ALL=C sort; }
+graph_ready() { "$MJ" plan graph | sed -n 's/^    \([A-Za-z0-9]*\)\[.*:::ready$/\1/p' | LC_ALL=C sort; }
+sync_open()   { "$SYNC" --plan | awk '$2 == "open" && $3 == "READY" { print $1 }' | LC_ALL=C sort; }
 
 canonical_edges() {
   for f in .ai/repo/project/issues/*.yaml; do

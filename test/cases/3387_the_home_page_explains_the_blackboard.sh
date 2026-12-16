@@ -146,11 +146,14 @@ else:
             said = text_of(h1.group(1)) if h1 else None
             bad(f"{route} is not the page of docs/{doc}: its heading reads {said!r}")
 
-# 3. the issues: the document's list under "Not yet", the declaration, the page, and the plan
+# 3. the issues: the document's list under "Not yet", the declaration, the page, and the plan.
+# An item names an issue by a parenthesised word that is an id of the plan (I2901): the plan
+# decides what an id is, never a pattern of this script.
+plan = {i.get("id"): i for i in json.loads(read("site/data/generated/plan.json")).get("issues") or []}
 listed = []
 for item in re.findall(r"^- (.*(?:\n[ \t]+.*)*)", part(md, "Not yet"), re.M):
-    for iid in re.findall(r"\((I[0-9]+)\)", item):
-        if iid not in listed:
+    for iid in re.findall(r"\(([A-Za-z0-9]+)\)", item):
+        if iid in plan and iid not in listed:
             listed.append(iid)
 waits = bb.get("waits") or []
 if waits != listed:
@@ -160,7 +163,6 @@ blocks = re.findall(r'(<li\b[^>]*\bdata-blackboard-wait="([^"]+)".*?</li>)', sec
 shown_ids = [iid for _, iid in blocks]
 if shown_ids != waits:
     bad(f"the section lists {shown_ids}, and site/data/homepage.toml [blackboard] waits {waits}")
-plan = {i.get("id"): i for i in json.loads(read("site/data/generated/plan.json")).get("issues") or []}
 for block, iid in blocks:
     issue = plan.get(iid)
     if not issue:
@@ -258,12 +260,12 @@ print(w[0] if w else "")' "$S/site/data/homepage.toml")"
 if [ -n "$first" ]; then
   # the document lists one issue fewer than the page
   keep docs/BLACKBOARD.md
-  python3 -I - "$S/docs/BLACKBOARD.md" <<'PY'
+  python3 -I - "$S/docs/BLACKBOARD.md" "$first" <<'PY'
 import re, sys
 p = sys.argv[1]
 md = open(p, encoding="utf-8").read()
 head = md.index("\n## Not yet")
-cut = re.compile(r" ?\(I[0-9]+\)").search(md, head)
+cut = re.compile(r" ?\(" + re.escape(sys.argv[2]) + r"\)").search(md, head)
 open(p, "w", encoding="utf-8").write(md[:cut.start()] + md[cut.end():])
 PY
   refuses 'under "Not yet"' "a document that lists one issue fewer"

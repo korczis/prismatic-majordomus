@@ -45,7 +45,8 @@ The shared server of a checkout serves two surfaces a person reads.
 The UI is where a person is sent first, and it is not a view of the registry: its navigation
 is its screens, its words are the delivery's. It refers to the Cockpit only as the technical
 view of what a screen read (ADR 0135), and in the frame:
-- the "technical view" link on each source line, to the Cockpit's page for that capability;
+- the "technical view" link on each line of a screen's Sources disclosure, to the Cockpit's
+  page for that capability;
 - the technical view of an object a screen names and the UI has no screen of its own for (a
   document, a test, a declaring file, a feature's or a deployment's record), to the Cockpit's
   page for that object;
@@ -63,7 +64,7 @@ lists it), declared beside the Cockpit in `apps/majordomus-cli/src/web/discover.
 |---|---|---|
 | Dashboard | `/ui` | `repository.info`, `health.report`, `release.version`, `distribution.releases`, `plan.status`, `plan.roadmap`, `mesh.peers`; the queue on its own route |
 | Command | `/ui/command` | `commands.list` (its `origin` filter is the screen's tabs), `executions.list`; `capabilities.list` for the capability a command is |
-| Intent workspace | `/ui/idd` | `intents.list`, `plan.roadmap`, `plan.issues`, `plan.waves`, `plan.next`: one intent (`?intent=`, else the first `intents.list` reports executing, then verifying, planned, declared — the rule is printed) with its inspector, the milestones it names in the roadmap's order with what each waits for, every issue of those milestones or naming the intent by wave with its status, priority, blockers and the move its status allows; `?issue=` opens that issue's move panel on the screen itself, the form the Cockpit's issue page renders, wired by the one module both surfaces load (`share/cockpit/moves.js`, named by the page as `data-moves-lib`) and made by `plan.transition` as an execution, which refuses a move the plan does not allow and names why, the waves those issues occupy with the scope conflicts that serialise them, and their dependency graph over a table of the same edges. Why the intent stands where it stands is asked on its own route (`/ui/panels/standing?intent=`, `intent_realization.explain`, which takes seconds): the sentences its stage and verdict rest on, each unmet criterion with its evidence state, the command that reproduces it and the issues serving it, the work realising the intent with each link's provenance, and its drift. `executions.list` gives every `plan.transition` this server ran on the intent's issues, newest first, each leading to its execution on the Cockpit. The screen reads itself again when an execution of its server ends on `/events`, and says what that channel is doing (below). It decides no status, wave or membership of its own |
+| Intent workspace | `/ui/idd` | `intents.list`, `plan.roadmap`, `plan.issues`, `plan.waves`, `plan.next`: the list of intents and the one chosen from it as master and detail — from 1024 px side by side, the list on the left and kept in view while the intent is read, so that at 1280 px both are in the first viewport; one column below that width, the list first (I2911, measured by case 3220) — one intent (`?intent=`, else the first `intents.list` reports executing, then verifying, planned, declared — the rule is printed) with its inspector, the milestones it names in the roadmap's order with what each waits for, every issue of those milestones or naming the intent by wave with its status, priority, blockers and the move its status allows; `?issue=` opens that issue's move panel on the screen itself, the form the Cockpit's issue page renders, wired by the one module both surfaces load (`share/cockpit/moves.js`, named by the page as `data-moves-lib`) and made by `plan.transition` as an execution, which refuses a move the plan does not allow and names why, the waves those issues occupy with the scope conflicts that serialise them, and their dependency graph over a table of the same edges. Why the intent stands where it stands is asked on its own route (`/ui/panels/standing?intent=`, `intent_realization.explain`, which takes seconds): the sentences its stage and verdict rest on, each unmet criterion with its evidence state, the command that reproduces it and the issues serving it, the work realising the intent with each link's provenance, and its drift. `executions.list` gives every `plan.transition` this server ran on the intent's issues, newest first, each leading to its execution on the Cockpit. The screen reads itself again when an execution of its server ends on `/events`, and says what that channel is doing (below). It decides no status, wave or membership of its own |
 | Roadmap | `/ui/roadmap` | `plan.roadmap`, `plan.status`, `intents.list`; one milestone (`?milestone=`) in the inspector, with `plan.issues`: its issues, what can start, its critical path and its neighbours; one intent (`?intent=`) in its inspector: its statement, invariants and criteria with their evidence, and the milestones and issues that serve it |
 | Issues & PRs | `/ui/work` | `plan.status`, `plan.issues`; the queue on its own route, one pull request (`?pr=`) in its detail |
 | Issues | `/ui/issues` | `plan.issues`, `plan.status`, `plan.roadmap`: every issue, narrowed by `?status=` (the plan's own statuses as tabs), `?milestone=`, `?priority=` and `?q=`, each leading to its inspector |
@@ -88,7 +89,8 @@ navigation: a link to nothing is a dead end.
 Every screen has the same shape:
 - a hero band, with the screen's glyph, title, tagline and lead, the brand mark lit behind
   them, and a row of KPI tiles;
-- a grid of panels;
+- a grid of panels — or, on the Intent workspace, a list and the entry chosen from it side
+  by side (master and detail, `mj-ui-split`);
 - the frame around both: at the top the site's navbar ([below](#the-navbar-comes-from-the-site)),
   beneath it the sidebar of screens with the version card at its foot, and the tool bar with
   the search, the time the screen was read, and the other surfaces (documentation, API,
@@ -182,9 +184,13 @@ factors of its rank. A number the queue did not observe is said to be unobserved
 
 Every value is a reading: the value at an RFC 6901 pointer into one capability's answer
 (`apps/majordomus-cli/src/ui/source.rs`). A tile shows its capability and pointer under its
-value. A panel closes with its sources. Each source is named with how long it took, and with
-every other way to ask the same question, as the capability declares them through
-`capabilities.describe`:
+value. A screen closes with its sources: one "Sources" disclosure at its foot, closed until it
+is opened, naming every capability the screen's panels read, once, with how long it took
+(I2912). Each panel declares its sources in place and the frame gathers the lines
+(`view::disclose_sources`), so no panel carries a footer of its own; a panel fetched into the
+screen after it painted (below) hands its lines to the same disclosure, and a source two panels
+read from is named one time. Each source is named with how long it took, and with every other
+way to ask the same question, as the capability declares them through `capabilities.describe`:
 - **API**: the route, linked, so a browser opens the same answer as JSON;
 - **CLI**: the command a person types, `majordomus <path>`;
 - **MCP**: the tool an agent calls;
@@ -487,8 +493,11 @@ issue. Every control is a link or a GET form to the same screen with the choice 
 so a view can be bookmarked, shared and reloaded, the back button undoes a choice, and the
 screen needs no script to be used. A value a link carries is read as the source's own
 vocabulary or dropped: a disposition or lane is a word of the queue (lower case, digits,
-underscores), an issue is `I` and four digits, a pull request is a number; anything else is
-not echoed. On the PR Drain the choices travel to the deferred panel's route, so the slow
+underscores), an issue is a word with the plan's one record id grammar (a capital letter and
+three or more digits, as `majordomus plan ids` reads it; I2901), a pull request is a number;
+anything else is not echoed. The issues a pull request names, in its title or its branch, are
+the words of that grammar whose record the tree holds — `V603` when `V603.yaml` is under the
+plan's issues, never a word with the shape and no record. On the PR Drain the choices travel to the deferred panel's route, so the slow
 part of the screen answers the same question as the rest of it.
 
 ## Adding a screen
@@ -529,6 +538,7 @@ they cost. It renders nothing itself. What it changes is only what a file cannot
 | a link into the served documentation (`/docs/…`) | the same page of the published site |
 | the script reads the screen again every minute and follows the executions of its server | it does neither: the body carries `data-snapshot` |
 | a slow panel is a placeholder (`data-panel-src`) the script fills once the screen has painted | the panel itself, already read: the snapshot asks every page with the `X-Majordomus-Snapshot` header and the UI puts each panel where its placeholder stood |
+| a move (`data-live-move`): the workspace's primary action, a move in the table of an intent's work | a disabled control naming the same move, with "live only" beside it leading to the move's route, which the snapshot relinks to its page about the live UI (I2910) |
 | "Read at" in the tool bar | also a notice on every page: the commit, the time, the executable, and a link to the live UI |
 
 A snapshot knows what the UI could read where it was taken. A Pages runner has no mesh, no

@@ -122,6 +122,8 @@ pub enum Command {
     Entity(EntityArgs),
     /// The repository's shell automation against the tracked migration inventory: every shell unit declared with an exemption, and every exemption naming a unit the tree still has
     Shell(ShellArgs),
+    /// Which waiting work is stalled — a run on master, a release or landing carrier, a mesh claim, an unreleased landing — each against its own deadline, and the bounded response: one rerun of a failed trunk check, then escalation on GitHub and the mesh
+    Watchdog(WatchdogArgs),
     /// The boundary between the layer's tracked and local halves, checked against the layouts their contracts declare: every path a contract excludes, named with the contract
     Layout(LayoutArgs),
     /// The repository's user interface against its UI kit: `kit` judges it against a kit profile of the distribution signal by signal (dependency, Tailwind plugin and source, the kit's JavaScript, no other kit, the shell on every root layout) and `kit adopt` declares the profile; `licence` judges whether a public tree holds a licensed kit's files, from kit-evidence/v1 fingerprints
@@ -610,6 +612,119 @@ pub enum ShellCommand {
         /// Rewrite .ai/repo/automation/inventory.jsonl with its records in canonical order, then check
         #[arg(long)]
         canonical: bool,
+    },
+}
+
+#[derive(Debug, Args)]
+/// `majordomus watchdog`. The output shape is global, so it reads the way a person writes it.
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{Cli, Command, WatchdogArgs, WatchdogCommand};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from(["majordomus", "watchdog", "act", "--dry-run"]).unwrap();
+/// let Command::Watchdog(args) = cli.command else { panic!("not the watchdog command") };
+/// let args: WatchdogArgs = args;
+/// assert!(matches!(args.command, WatchdogCommand::Act { dry_run: true, .. }));
+/// ```
+pub struct WatchdogArgs {
+    #[command(flatten)]
+    /// Where and how the repository is read.
+    pub repo: RepoArgs,
+
+    #[command(subcommand)]
+    /// `status`, `act`, `carrier` or `carry`. Required: the group runs nothing of its own.
+    pub command: WatchdogCommand,
+
+    #[arg(long, value_enum, default_value_t = OutputFormat::Text, global = true)]
+    /// Output shape
+    pub format: OutputFormat,
+}
+
+#[derive(Debug, Subcommand)]
+/// The subcommands of `majordomus watchdog`.
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{Cli, Command, WatchdogCommand};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from([
+///     "majordomus", "watchdog", "carry", "--name", "release-v1.5.0",
+///     "--state", "waiting for master ci", "--deadline", "4h", "--", "sleep", "1",
+/// ]).unwrap();
+/// let Command::Watchdog(args) = cli.command else { panic!("not the watchdog command") };
+/// let WatchdogCommand::Carry { command, .. } = args.command else { panic!("not carry") };
+/// assert_eq!(command, ["sleep", "1"]);
+/// ```
+pub enum WatchdogCommand {
+    /// Which waiting work is stalled, each against its own deadline; exit 10 when something is, 12 when a source could not be read
+    Status {
+        /// Judge this snapshot (a file inside the repository) instead of the live sources
+        #[arg(long)]
+        observed: Option<String>,
+    },
+    /// Rerun a failed trunk check once and escalate the rest, once per state; exit 10 when an action could not be delivered
+    Act {
+        /// Say what would be done and do nothing
+        #[arg(long)]
+        dry_run: bool,
+        /// The GitHub login an escalation names, so its owner is notified
+        #[arg(long)]
+        mention: Option<String>,
+        /// Act on this snapshot (with --dry-run only)
+        #[arg(long)]
+        observed: Option<String>,
+    },
+    /// Record the state a release or landing carrier is in; a repeated state keeps when it was entered
+    Carrier {
+        /// The carrier's name: release-v1.5.0, landing-3430
+        #[arg(long)]
+        name: String,
+        /// The state it enters or is in
+        #[arg(long)]
+        state: Option<String>,
+        /// How long it may stay in that state: 30, 90s, 45m, 4h (default 3h)
+        #[arg(long)]
+        deadline: Option<String>,
+        /// The process that carries it
+        #[arg(long)]
+        pid: Option<u32>,
+        /// The mesh session it beats and claims under
+        #[arg(long)]
+        session: Option<String>,
+        /// It has finished
+        #[arg(long)]
+        done: bool,
+    },
+    /// Run one state of a carrier under the watchdog: record it, hold the mesh claim, beat while it runs, escalate when it outlasts its deadline or fails; exits with the command's code
+    Carry {
+        /// The carrier's name: release-v1.5.0, landing-3430
+        #[arg(long)]
+        name: String,
+        /// The state this command is: `waiting for master ci`
+        #[arg(long)]
+        state: String,
+        /// How long it may take: 30, 90s, 45m, 4h (default 3h); past it the owner is told, and nothing is killed unless --kill-after says so
+        #[arg(long)]
+        deadline: Option<String>,
+        /// The mesh session it beats and claims under (default `carrier-<name>`)
+        #[arg(long)]
+        session: Option<String>,
+        /// Paths to claim exclusively on the mesh while it runs (the landing claim)
+        #[arg(long)]
+        claim: Vec<String>,
+        /// End the command when it has run this long: 30, 90s, 45m, 12h
+        #[arg(long)]
+        kill_after: Option<String>,
+        /// The last state: record the carrier done when the command succeeds, and release the claim
+        #[arg(long)]
+        last: bool,
+        /// The GitHub login an escalation names
+        #[arg(long)]
+        mention: Option<String>,
+        /// The command, after `--`
+        #[arg(last = true, required = true)]
+        command: Vec<String>,
     },
 }
 
@@ -3682,6 +3797,12 @@ pub struct PlanArgs {
 ///     args.command
 /// }
 /// assert!(matches!(parse(&["majordomus", "plan", "delivery"]), PlanCommand::Delivery { issue: None, at: None, merge_title: None, merge_branch: None, merge_number: None }));
+/// assert!(matches!(parse(&["majordomus", "plan", "ids"]), PlanCommand::Ids { named_by: false, title: None, branch: None }));
+/// assert!(matches!(
+///     parse(&["majordomus", "plan", "ids", "--named-by", "--title", "feat(studio): V603", "--branch", "chore/v603"]),
+///     PlanCommand::Ids { named_by: true, title: Some(_), branch: Some(_) }
+/// ));
+/// assert!(Cli::try_parse_from(["majordomus", "plan", "ids", "--title", "x"]).is_err(), "--title needs --named-by");
 /// assert!(matches!(
 ///     parse(&["majordomus", "plan", "drift", "--gate", "trunk"]),
 ///     PlanCommand::Drift { issue: None, at: None, gate: Some(majordomus_cli::cli::DriftGateArg::Trunk) }
@@ -3719,6 +3840,18 @@ pub enum PlanCommand {
         /// Judge as a gate: on a `head` merged work is pending, on the `trunk` past the window it is refused (exit 10 under blocking enforcement); a missing window exits 12
         #[arg(long, value_enum, value_name = "TREE")]
         gate: Option<DriftGateArg>,
+    },
+    /// The record ids of the tree by the plan's one grammar (a capital letter and three or more digits): every issue and milestone file with its kind, whether it has the shape and its path, and the malformed issues `plan validate` refuses; with --named-by, the ids --title and --branch name, resolved against the tree, and the words shaped like an id that name nothing (I2901)
+    Ids {
+        /// Answer which ids --title and --branch name instead of listing the tree's declared ids
+        #[arg(long)]
+        named_by: bool,
+        /// With --named-by: a title, a subject or any text, scanned as written
+        #[arg(long, value_name = "TEXT", requires = "named_by")]
+        title: Option<String>,
+        /// With --named-by: a branch name, scanned upper-cased so `fix/i2420-thing` names I2420
+        #[arg(long, value_name = "BRANCH", requires = "named_by")]
+        branch: Option<String>,
     },
 }
 
@@ -6675,6 +6808,27 @@ pub const EXAMPLES: &[CommandExamples] = &[
         ],
     },
     CommandExamples {
+        command: "plan ids",
+        examples: &[
+            ExampleDoc {
+                id: "plan-ids-json",
+                title: "Every record id of the tree, by the one grammar",
+                description: "The same answer `GET /api/v1/plan/ids` and the MCP tool `majordomus_plan_ids` return: the record id grammar (the issue schema's id pattern: a capital letter and three or more digits) and every issue and milestone file of the tree with its kind, whether its id has the shape and its path; `malformed` names the issues `plan validate` refuses. The shell tool, the forge adapter and the gates read their ids from here and spell no pattern of their own (I2901).",
+                argv: &["plan", "ids", "--format", "json"],
+                setup: &[],
+                expect: Expect::Json(&["/grammar", "/mode", "/ids", "/malformed"]),
+            },
+            ExampleDoc {
+                id: "plan-ids-named-by",
+                title: "Which ids a title and a branch name",
+                description: "`--named-by` scans a title as written and a branch upper-cased, by the predicate and the scan the PR Drain and `plan delivery` use, and resolves every word shaped like an id against the tree's record files: the ids found, each once with its kind, and under `unresolved` the words with the shape whose record nobody wrote, which name nothing.",
+                argv: &["plan", "ids", "--named-by", "--title", "feat(core): the thing (I0001), after I0999", "--branch", "feature/i0001-the-thing", "--format", "json"],
+                setup: &[],
+                expect: Expect::Json(&["/mode", "/ids", "/unresolved"]),
+            },
+        ],
+    },
+    CommandExamples {
         command: "entity kinds",
         examples: &[ExampleDoc {
             id: "entity-kinds-json",
@@ -6831,6 +6985,50 @@ pub const EXAMPLES: &[CommandExamples] = &[
             argv: &["shell", "check", "--format", "json"],
             setup: &[],
             expect: Expect::ExitCode(10),
+        }],
+    },
+    CommandExamples {
+        command: "watchdog status",
+        examples: &[ExampleDoc {
+            id: "watchdog-status-outside",
+            title: "A snapshot is replayed only from inside the repository",
+            description: "`--observed` replays a snapshot of what the watchdog judges — the trunk's runs, the carriers, the claims and the release currency — instead of reading them live, which is how case 4950 replays the stalls of 2026-12-03. A path that leaves the repository is refused as invalid input before anything is read. Without `--observed` the command reads GitHub, this machine's carrier records, the mesh and the release currency, and exits 10 when something is stalled and 12 when a source could not be read.",
+            argv: &["watchdog", "status", "--observed", "../snapshot.json"],
+            setup: &[],
+            expect: Expect::ExitCode(13),
+        }],
+    },
+    CommandExamples {
+        command: "watchdog act",
+        examples: &[ExampleDoc {
+            id: "watchdog-act-dry-run",
+            title: "What the watchdog would do, and nothing done",
+            description: "Reads as `watchdog status` does and says, for each stalled finding, whether it would rerun the failed jobs of a trunk check once or escalate it on the `watchdog` issue and the mesh, as `/acts` beside `/findings` and `/sources`. A dry run asks GitHub nothing that writes, keeps no ledger and exits 0; a source it could not read is listed with its reason.",
+            argv: &["watchdog", "act", "--dry-run", "--format", "json"],
+            setup: &[],
+            expect: Expect::Json(&["/summary", "/findings", "/sources", "/deadlines"]),
+        }],
+    },
+    CommandExamples {
+        command: "watchdog carrier",
+        examples: &[ExampleDoc {
+            id: "watchdog-carrier-state",
+            title: "A carrier records the state it enters",
+            description: "Records the carrier `example-carrier` in the state `waiting for master ci` with a four-hour deadline in this user's state directory, where `watchdog status` reads it. Recording the same state again keeps the moment it was entered, so `/progressed` is true only when the state changes: a beat is not progress.",
+            argv: &["watchdog", "carrier", "--name", "example-carrier", "--state", "waiting for master ci", "--deadline", "4h", "--format", "json"],
+            setup: &[],
+            expect: Expect::Json(&["/record/entered", "/record/deadline", "/progressed", "/path"]),
+        }],
+    },
+    CommandExamples {
+        command: "watchdog carry",
+        examples: &[ExampleDoc {
+            id: "watchdog-carry-step",
+            title: "One state of a carrier run under the watchdog",
+            description: "Records the state, runs the command after `--`, beats on the mesh while it runs and exits with its code; a command that outlasts `--deadline` is escalated to the owner while it keeps running, and one that fails is escalated with its exit code. `--claim` would hold the landing claim; here the step succeeds at once and nothing is escalated.",
+            argv: &["watchdog", "carry", "--name", "example-carry", "--state", "a quick step", "--deadline", "1h", "--", "true"],
+            setup: &[],
+            expect: Expect::Success,
         }],
     },
     CommandExamples {
