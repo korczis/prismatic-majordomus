@@ -3,12 +3,14 @@ schema: adr/v1
 id: adr-0258
 kind: adr
 title: "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own"
-status: proposed
+status: accepted
 date: 2026-12-16
 tags:
   - chatgpt-project
   - remote-callers
   - governance
+supersedes:
+  - adr-0212
 related:
   - file:.ai/repo/adrs/0212-a-workspace-is-read-in-the-operator-s-own-signed-in-browser-or-f.md
   - file:.ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md
@@ -87,12 +89,11 @@ hosted for a connector to the owner.
 
 ## Consequences
 
-- On acceptance this ADR gains `supersedes: adr-0212`, and ADR 0212 reads superseded with
-  `superseded_by: adr-0258`. `adr check` refuses that pair while this ADR is proposed.
+- ADR 0212 reads superseded, with `superseded_by: adr-0258`.
 - Milestone `a-workspace-reaches-the-repository` is no longer gated on whole milestones. I3285
   depends on I2123 (done), I4481 and I3196. I3286 keeps I3281 for the provenance reference.
 - The critique finding `vendor-connector-premises-are-wrong` is planned: (a) by I3285's
-  amendment of ADR 0126, (b) by I3196, and (c) by this ADR, whose acceptance is the owner's.
+  amendment of ADR 0126, (b) by I3196, and (c) by this ADR.
 
 ## Sources
 
@@ -101,5 +102,11 @@ hosted for a connector to the owner.
 - The owner's answer of 2026-12-16 in Claude Code session `0bc437c9-5443-4fc7-ac03-ca36a4d63752`.
   It was given at about 22:55Z to the proposal that named these record changes and the mailbox
   (issue #3318, comment 7788437511), and it approved that proposal. Verbatim: "schvaluji,
-  pokracuj" ("I approve, continue"). The text of this ADR is still proposed for the owner's
-  acceptance.
+  pokracuj" ("I approve, continue").
+
+## Acceptance
+
+Accepted by the owner on 2026-12-16 in Claude Code session
+`0bc437c9-5443-4fc7-ac03-ca36a4d63752`. The owner was shown this ADR's text as proposed in pull
+request #3707, with the note that the owner's acceptance would mark it accepted and ADR 0212
+superseded, and answered verbatim: "schvaluji, pokracuj" ("I approve, continue").

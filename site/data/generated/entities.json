@@ -174,7 +174,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1479
+      "count": 1480
     },
     {
       "kind": "knowledge",
@@ -13769,7 +13769,7 @@
       "slug": "adr-0212",
       "cockpit": "/cockpit/objects/adr/adr-0212",
       "title": "A workspace is read in the operator's own signed-in browser or from the vendor's export, never through a launched automation profile or another tool's credential",
-      "status": "proposed",
+      "status": "superseded",
       "tags": [
         "providers-economics",
         "chatgpt-project"
@@ -13836,6 +13836,13 @@
       "referenced_by": [
         {
           "edge": "put_in_force",
+          "label": "adr-0258",
+          "kind": "adr",
+          "route": "/adrs/adr-0258/",
+          "external": false
+        },
+        {
+          "edge": "supersedes",
           "label": "adr-0258",
           "kind": "adr",
           "route": "/adrs/adr-0258/",
@@ -15776,7 +15783,7 @@
       "slug": "adr-0258",
       "cockpit": "/cockpit/objects/adr/adr-0258",
       "title": "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own",
-      "status": "proposed",
+      "status": "accepted",
       "tags": [
         "chatgpt-project",
         "remote-callers",
@@ -15800,6 +15807,13 @@
         },
         {
           "edge": "put_in_force",
+          "label": "adr-0212",
+          "kind": "adr",
+          "route": "/adrs/adr-0212/",
+          "external": false
+        },
+        {
+          "edge": "supersedes",
           "label": "adr-0212",
           "kind": "adr",
           "route": "/adrs/adr-0212/",

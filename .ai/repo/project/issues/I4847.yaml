@@ -26,7 +26,7 @@ non_scope:
 serves:
   - "a-vendor-writes-only-what-the-owner-allows#a-proposal-names-its-source"
 acceptance_criteria:
-  - "ADR 0258 proposes to supersede ADR 0212; on the owner's acceptance ADR 0258 gains supersedes: adr-0212 and ADR 0212 reads superseded with superseded_by: adr-0258; adr check passes at each step"
+  - "ADR 0212's front matter says superseded and names ADR 0258, which the owner accepted; adr check passes"
   - "The successor ADR names the remote MCP connector or MCP App and the OpenAI API as the only ways in, and refuses reading or resuming browser chats"
   - "A proposed intent for remote writes exists, a-proposal-names-its-source lives on it, and I3286's serves names it; intent validate and plan validate pass"
   - "what-a-workspace-decides-reaches-the-repository-with-its-source keeps a-vendor-reads-and-never-writes unchanged"

@@ -9582,7 +9582,7 @@
         "summary": "A workspace is read in the operator's own signed-in browser or from the vendor's export, never through a launched automation profile or another tool's credential",
         "route": "/cockpit/objects/adr/adr-0212",
         "source": ".ai/repo/adrs/0212-a-workspace-is-read-in-the-operator-s-own-signed-in-browser-or-f.md",
-        "status": "proposed",
+        "status": "superseded",
         "facts": {
           "date": "2026-10-18",
           "related": [
@@ -9595,6 +9595,7 @@
             "file:.ai/repo/project/intents/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml",
             "file:.ai/repo/adrs/0211-a-record-promoted-from-a-workspace-cites-the-message-it-came-fro.md"
           ],
+          "superseded_by": "adr-0258",
           "tags": [
             "providers-economics",
             "chatgpt-project"
@@ -10223,7 +10224,7 @@
         "summary": "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own",
         "route": "/cockpit/objects/adr/adr-0258",
         "source": ".ai/repo/adrs/0258-chatgpt-reaches-majordomus-only-through-supported-mechanisms.md",
-        "status": "proposed",
+        "status": "accepted",
         "facts": {
           "date": "2026-12-16",
           "related": [
@@ -10239,6 +10240,9 @@
             "file:.ai/repo/project/issues/I3196.yaml",
             "file:.ai/repo/knowledge/curated/s-20261018084357-7bca-0373844f873a.md",
             "file:.ai/repo/knowledge/curated/s-20261018084357-7bca-3ea48508170d.md"
+          ],
+          "supersedes": [
+            "adr-0212"
           ],
           "tags": [
             "chatgpt-project",
@@ -88221,7 +88225,7 @@
         "source": ".ai/repo/project/issues/I4847.yaml",
         "facts": {
           "acceptance_criteria": [
-            "ADR 0258 proposes to supersede ADR 0212; on the owner's acceptance ADR 0258 gains supersedes: adr-0212 and ADR 0212 reads superseded with superseded_by: adr-0258; adr check passes at each step",
+            "ADR 0212's front matter says superseded and names ADR 0258, which the owner accepted; adr check passes",
             "The successor ADR names the remote MCP connector or MCP App and the OpenAI API as the only ways in, and refuses reading or resuming browser chats",
             "A proposed intent for remote writes exists, a-proposal-names-its-source lives on it, and I3286's serves names it; intent validate and plan validate pass",
             "what-a-workspace-decides-reaches-the-repository-with-its-source keeps a-vendor-reads-and-never-writes unchanged"
@@ -93549,6 +93553,47 @@
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5267",
+        "kind": "issue",
+        "label": "I5267",
+        "summary": "An addressed mailbox comment on a forge thread reaches the stream as a signal for its recipient, so agents talk without the owner relaying",
+        "route": "/cockpit/objects/issue/i5267",
+        "source": ".ai/repo/project/issues/I5267.yaml",
+        "facts": {
+          "created_at": "2026-12-16",
+          "depends_on": [],
+          "evidence_required": [
+            "a_mailbox_comment_reaches_its_recipient"
+          ],
+          "milestone": "everything-is-followed-in-one-stream",
+          "non_scope": [
+            "Writing to the forge: answering a message stays the recipient session's own act with its own credentials",
+            "Executing anything a message asks: a mailbox message is a signal, never a command",
+            "The vendor connector itself (I3285) and remote writes (I3286)",
+            "Pushing a message into a running Claude Code session through a client-specific channel; that is a projection a provider may add later"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/monitor",
+            "apps/majordomus-cli/tests",
+            "test/cases",
+            "test/fixtures",
+            "docs/MONITOR.md",
+            ".ai/repo/policy.yaml",
+            "share/schemas/majordomus/policy",
+            ".ai/repo/project/issues/I5267.yaml"
+          ],
+          "slug": "a-mailbox-comment-reaches-its-recipient",
+          "updated_at": "2026-12-16",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib monitor",
+            "MJ_TEST_JOBS=4 bash test/run.sh 1052"
           ]
         }
       },
@@ -139597,6 +139642,11 @@
       },
       {
         "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://adr/adr-0212",
+        "kind": "supersedes"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
         "target": "majordomus://intent/a-vendor-writes-only-what-the-owner-allows",
         "kind": "put_in_force"
       },
@@ -169021,6 +169071,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5267",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5267",
+        "target": "majordomus://milestone/everything-is-followed-in-one-stream",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182547,8 +182607,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4890,
-      "edges": 11049,
+      "nodes": 4891,
+      "edges": 11052,
       "acyclic": false,
       "truncated": false
     }

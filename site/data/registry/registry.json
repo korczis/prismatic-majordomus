@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "52943a646a71b76602ff14293386a51e4322b11bc235f6a6ab16102a1221687a",
+    "fingerprint": "bc6893cbe52c2fc7ff2a8a9e15efb6166cc43366cb7a021226b52a8ac6b5fe05",
     "summary": {
-      "total": 4405,
+      "total": 4406,
       "builtin": 241,
-      "declarative": 4164,
+      "declarative": 4165,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4164
+        "resource": 4165
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4174
+        "implemented": 4175
       },
       "mcp_tools": 220,
-      "mcp_resources": 4222,
+      "mcp_resources": 4223,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "0e1c45e046212b642d0280d8456b476e76071eb47e7d9e1a1be0715c2157876a",
+    "fingerprint": "531fcf9853f5c72c7eb28d900d1b64aaa5e92b35b28fa255593fa32bae9691e4",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 51,
-      "issue": 1479,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -105569,7 +105569,7 @@
         "path": ".ai/repo/adrs/0212-a-workspace-is-read-in-the-operator-s-own-signed-in-browser-or-f.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 3400,
+        "bytes": 3426,
         "tags": [
           "providers-economics",
           "chatgpt-project"
@@ -105919,7 +105919,7 @@
         "path": ".ai/repo/adrs/0258-chatgpt-reaches-majordomus-only-through-supported-mechanisms.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 6441,
+        "bytes": 6594,
         "tags": [
           "chatgpt-project",
           "remote-callers",
@@ -110063,7 +110063,7 @@
         "path": ".ai/repo/project/critiques/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml",
         "section": "project",
         "source_class": "critique",
-        "bytes": 19017
+        "bytes": 18994
       },
       {
         "uri": "majordomus://deployment/majordomus",
@@ -110927,7 +110927,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160406
+        "bytes": 160702
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130081,7 +130081,7 @@
         "path": ".ai/repo/project/issues/I4847.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4227
+        "bytes": 4137
       },
       {
         "uri": "majordomus://issue/I4848",
@@ -131336,6 +131336,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4328
+      },
+      {
+        "uri": "majordomus://issue/I5267",
+        "kind": "issue",
+        "identity": "I5267",
+        "title": "An addressed mailbox comment on a forge thread reaches the stream as a signal for its recipient, so agents talk without the owner relaying",
+        "description": "Extend the monitor's github source so that an issue or pull-request comment whose body starts with `<!-- mailbox from:<sender> to:<recipient> seq:<n> -->`, written by a login the policy allows, becomes one `mailbox_message` signal addressed to the recipient. `majordomus monitor --follow --for claude-code` (and the MCP tool and Cockpit) then delivers it to every session of that recipient, which replaces the session-bound shell watcher of 2026-12-16.",
+        "path": ".ai/repo/project/issues/I5267.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3847
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -149108,7 +149119,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",
