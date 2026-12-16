@@ -60,6 +60,16 @@ pub fn resolve(root: &Path) -> WorkflowCatalogue {
 
 /// [`resolve`], waiting up to `budget` for the runner: [`DERIVATION_TIMEOUT`] for a
 /// derivation, which must not mistake a slow machine for a justfile that does not parse.
+///
+/// ```
+/// use majordomus_cli::environment::workflows::{resolve_within, DERIVATION_TIMEOUT};
+/// use majordomus_cli::environment::TierState;
+/// let dir = tempfile::tempdir().unwrap();
+/// // no justfile: the runner refuses at once, and waiting longer changes nothing
+/// let catalogue = resolve_within(dir.path(), DERIVATION_TIMEOUT);
+/// assert_ne!(catalogue.state, TierState::Resolved);
+/// assert!(catalogue.workflows.is_empty());
+/// ```
 pub fn resolve_within(root: &Path, budget: Duration) -> WorkflowCatalogue {
     resolve_with(Path::new("just"), root, budget)
 }
