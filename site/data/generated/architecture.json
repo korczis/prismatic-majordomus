@@ -420,6 +420,16 @@
       "external": false
     },
     {
+      "id": ".ai/repo/knowledge/sources.yaml",
+      "kind": "artifact",
+      "label": "repo/knowledge/sources.yaml",
+      "command": null,
+      "summary": null,
+      "read_only": null,
+      "route": null,
+      "external": false
+    },
+    {
       "id": ".ai/local/cache/flat",
       "kind": "artifact",
       "label": "local/cache/flat",
@@ -790,16 +800,6 @@
       "external": false
     },
     {
-      "id": ".ai/repo/knowledge/sources.yaml",
-      "kind": "artifact",
-      "label": "repo/knowledge/sources.yaml",
-      "command": null,
-      "summary": null,
-      "read_only": null,
-      "route": null,
-      "external": false
-    },
-    {
       "id": "lib/machine_lock.sh",
       "kind": "module",
       "label": "machine_lock",
@@ -1008,6 +1008,11 @@
     },
     {
       "source": "lib/common.sh",
+      "target": ".ai/repo/knowledge/sources.yaml",
+      "kind": "reads"
+    },
+    {
+      "source": "lib/common.sh",
       "target": ".ai/repo/policy.yaml",
       "kind": "reads"
     },
@@ -1074,6 +1079,11 @@
     {
       "source": "lib/doctor.sh",
       "target": ".ai/local/state/sessions-open",
+      "kind": "reads"
+    },
+    {
+      "source": "lib/doctor.sh",
+      "target": ".ai/repo/knowledge/sources.yaml",
       "kind": "reads"
     },
     {
@@ -2354,6 +2364,11 @@
     {
       "source": "lib/update.sh",
       "target": ".ai/local/state/handovers",
+      "kind": "uses"
+    },
+    {
+      "source": "lib/update.sh",
+      "target": ".ai/repo/knowledge/sources.yaml",
       "kind": "uses"
     },
     {

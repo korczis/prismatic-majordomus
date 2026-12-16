@@ -1435,6 +1435,12 @@ the same capabilities from their Capabilities pages.
    `runtime` check is the server's: the declaration is enabled and its mesh is not active, and
    why. A hub every other machine registers with and that lists nobody is the firewall case
    until `mesh firewall` says otherwise.
+   When the declaration's files say enabled and the server says the mesh is off, read
+   `majordomus doctor` first. A `FAIL sources` finding there (and `FAIL mesh` in `check`) means
+   the repository's `.ai/repo/knowledge/sources.yaml` has no class of kind
+   `mesh-declaration`, so the index never reads the declaration that `check` and `finish`
+   read from the files (I5232). Copy the class from the skeleton. `majordomus update` lists
+   every skeleton class the file lacks.
 2. **`mesh status`** — discovery. No nodes: multicast is not routed between the machines;
    declare `cooperation.seeds` or a rendezvous. Rising `signature` refusals: a broken or
    hostile sender. `version` refusals: a peer runs an executable older than discovery

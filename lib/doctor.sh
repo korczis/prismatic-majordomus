@@ -82,6 +82,7 @@ mj_cmd_doctor() {
   mj_report_environment
   mj_report_reasoning
   mj_report_layout
+  mj_report_source_classes
   mj_fleet_report_licence
   mj_report_budget doctor "$t_start"
   mj_finish_doctor
@@ -678,6 +679,27 @@ mj_report_layout() {
       while IFS="$(printf '\t')" read -r path contract excludes reason; do
         mj_fail layout "$path" "violates $contract: excludes $excludes; $reason" "majordomus layout check"
       done
+  fi
+  return 0
+}
+
+# The source classes the index reads against the ones the skeleton declares (I5232). A
+# declaration the files enable and the index never reads is a failure: the server, mesh
+# doctor and the runtime see the mesh off while check and finish see it on, and every
+# completed finish is refused for a claim that could never be taken. Any other class the
+# skeleton has and sources.yaml lacks is a warning: a kind of record this repository's index
+# does not read.
+mj_report_source_classes() {
+  local own="$MJ_KNOWLEDGE_DIR/sources.yaml" missing
+  [ -f "$own" ] || return 0
+  if mj_mesh_declaration_unindexed; then
+    mj_fail sources "$(mj_rel "$own")" "$MJ_MESH_UNINDEXED_WHY" "$MJ_MESH_UNINDEXED_REMEDY"
+  fi
+  missing="$(mj_sources_missing_classes | tr '\n' ' ')"
+  if [ -n "$missing" ]; then
+    mj_warn sources "$(mj_rel "$own")" "lacks the skeleton's source class(es): ${missing% }; the index reads no record of those kinds" "majordomus update (it lists them); copy each from share/skeleton/ai/repo/knowledge/sources.yaml"
+  else
+    mj_ok sources "$(mj_rel "$own")" "declares every source class the skeleton does"
   fi
   return 0
 }

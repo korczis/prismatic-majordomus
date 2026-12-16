@@ -164,6 +164,11 @@ H
   mj_ledger_append projections.updated "\"policy_sha256\":\"$psha\",\"targets\":$i"
   rm -rf "$tmp"
   printf 'generated %s target(s) from policy %s; each carries its own stamp\n' "$i" "${psha:0:12}"
+  # what the adopter's sources.yaml lacks of the skeleton's classes (I5232): reported, never
+  # written, because the file is the repository's own and a class may be left out on purpose
+  local lacking; lacking="$(mj_sources_missing_classes | tr '\n' ' ')"
+  [ -z "$lacking" ] || printf 'sources: %s lacks the skeleton source class(es) %s; copy them from %s\n' \
+    "$(mj_rel "$MJ_KNOWLEDGE_DIR/sources.yaml")" "${lacking% }" "share/skeleton/ai/repo/knowledge/sources.yaml"
   # the fleet pack, only where one exists: a refusal leaves the installed copy as it was
   local frc=0
   mj_fleet_present && { mj_fleet_install update || frc=$?; }

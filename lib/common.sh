@@ -2239,6 +2239,39 @@ mj_mesh_declaration_open() { # <file>
   ' "$1" 2>/dev/null
 }
 
+# The ids of the source classes a knowledge sources file declares, one per line in its
+# order: the `- id:` entries of its `sources:` list.
+mj_source_class_ids() { # <sources.yaml>
+  sed -n 's/^[[:space:]]*-[[:space:]]*id:[[:space:]]*\([^[:space:]#]*\).*/\1/p' "$1" 2>/dev/null \
+    | tr -d "\"'"
+}
+
+# The source classes the skeleton declares and this repository's sources.yaml lacks, one per
+# line in the skeleton's order (I5232). A class the file lacks is a kind the index never
+# reads: an adopter whose sources.yaml predates `mesh-declaration` had a server that saw the
+# mesh off while check and finish, reading the files, saw it on. Empty when either file is
+# absent: a repository with no sources.yaml is reported by the layout, not here.
+mj_sources_missing_classes() {
+  local skel="$MJ_SKELETON_DIR/ai/repo/knowledge/sources.yaml" own="$MJ_KNOWLEDGE_DIR/sources.yaml"
+  [ -f "$skel" ] && [ -f "$own" ] || return 0
+  mj_source_class_ids "$skel" | grep -vxF -f <(mj_source_class_ids "$own") || true
+}
+
+# Whether the repository declares its mesh enabled in a file the index does not read: the
+# files say on, and sources.yaml has no `mesh-declaration` class, so the server, mesh doctor
+# and the runtime say off and no claim can be taken (I5232). check, finish and doctor name
+# the class rather than report only the claim that could never happen.
+mj_mesh_declaration_unindexed() {
+  local own="$MJ_KNOWLEDGE_DIR/sources.yaml"
+  [ -f "$own" ] || return 1
+  mj_mesh_declared_enabled || return 1
+  ! grep -qE '^[[:space:]]*kind:[[:space:]]*["'"'"']?mesh-declaration["'"'"']?[[:space:]]*(#.*)?$' "$own"
+}
+
+# The finding both check (the mesh doctrine) and doctor give for an unindexed declaration.
+MJ_MESH_UNINDEXED_WHY="the repository declares its mesh enabled under .ai/repo/mesh/, but its knowledge sources.yaml declares no source class of kind mesh-declaration, so the server, mesh doctor and the runtime never read the declaration and see the mesh off; no claim can be taken"
+MJ_MESH_UNINDEXED_REMEDY="add the mesh-declaration class from the skeleton (share/skeleton/ai/repo/knowledge/sources.yaml) to .ai/repo/knowledge/sources.yaml; majordomus update lists every skeleton class it lacks"
+
 # A task works on the mesh (I2289, project.a-task-works-on-the-mesh). On a repository that
 # declares its mesh enabled, an active task's scope must have been claimed on it — `start`
 # brings the checkout's server up and claims (I2288), `check` claims again when a server
@@ -2263,6 +2296,10 @@ mj_validate_task_on_the_mesh() {
   if [ "${MJ_DOCTRINE_CMD:-}" = finish ] && [ -n "${MJ_FINISH_OUTCOME:-}" ] && [ "$MJ_FINISH_OUTCOME" != completed ]; then
     mj_doctrine_skip mesh "$id" "the scope was never claimed on the mesh; outcome is $MJ_FINISH_OUTCOME, not completed, so it is not refused"
     MJ_DOCTRINE_SKIPPED=1; return 0
+  fi
+  if mj_mesh_declaration_unindexed; then
+    mj_doctrine_fail mesh "$id" "$MJ_MESH_UNINDEXED_WHY" "$MJ_MESH_UNINDEXED_REMEDY"
+    return 0
   fi
   mj_doctrine_fail mesh "$id" \
     "the repository declares its mesh enabled and this task's scope was never claimed on it: no shared server answered when it started or since, so no other machine saw what it works on" \

@@ -1,0 +1,27 @@
+id: I5232
+milestone: adopter-upgrades
+title: "check, finish and the server read the mesh declaration the same way, and a missing source class is named"
+slug: one-reading-of-the-mesh-declaration
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "An adopter whose knowledge sources lack the mesh-declaration class is told so by doctor and by check, instead of the server reporting the mesh off while check and finish read the file and see it on; and update reports the drift of sources.yaml against the skeleton's classes."
+why: "A peer reported on 2026-12-15, from an adopter's address scrub, that check and finish read .ai/repo/mesh/*.yaml directly and see the mesh enabled, while the server, mesh doctor and the runtime read the declaration only through the index source class mesh-declaration. The adopter's sources.yaml predated that class, so the server said the mesh was off, finish --check refused every push with 'scope was never claimed', and no output named the missing class. The same sources.yaml also lacked the classes context, gap, critique, intent, candidates, domain and derive-offload."
+current_state: "Two readers of one declaration: a direct file read (check, finish) and the index source class (server, doctor, runtime). Nothing compares an adopter's .ai/repo/knowledge/sources.yaml with the classes the skeleton declares."
+desired_state: "Either one reader serves both, or doctor and check fail with a finding that names the missing source class whenever a declaration file exists that the index does not read; majordomus update reports each class of the skeleton an adopter's sources.yaml lacks."
+scope:
+  - ".ai/repo/project/issues/I5232.yaml"
+  - "apps/majordomus-cli/src/mesh/config.rs"
+  - ".ai/repo/knowledge/sources.yaml"
+non_scope:
+  - "Editing any adopter's repository from this one"
+depends_on: []
+acceptance_criteria:
+  - "A fixture repository with a mesh declaration and no mesh-declaration source class gets a doctor finding naming the class"
+  - "update names the skeleton classes a fixture's sources.yaml lacks"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::config"
+evidence_required:
+  - ci
+serves: []
+created_at: 2026-12-15

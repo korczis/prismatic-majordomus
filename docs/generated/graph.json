@@ -93370,6 +93370,42 @@
         }
       },
       {
+        "id": "majordomus://issue/I5232",
+        "kind": "issue",
+        "label": "I5232",
+        "summary": "check, finish and the server read the mesh declaration the same way, and a missing source class is named",
+        "route": "/cockpit/objects/issue/i5232",
+        "source": ".ai/repo/project/issues/I5232.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture repository with a mesh declaration and no mesh-declaration source class gets a doctor finding naming the class",
+            "update names the skeleton classes a fixture's sources.yaml lacks"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "ci"
+          ],
+          "milestone": "adopter-upgrades",
+          "non_scope": [
+            "Editing any adopter's repository from this one"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5232.yaml",
+            "apps/majordomus-cli/src/mesh/config.rs",
+            ".ai/repo/knowledge/sources.yaml"
+          ],
+          "serves": [],
+          "slug": "one-reading-of-the-mesh-declaration",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::config"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123252,6 +123288,13 @@
         "label": "test/cases/534_the_overview_answers_four_questions.sh",
         "route": "/cockpit/objects/test/test-cases-534-the-overview-answers-four-questions-sh",
         "source": "test/cases/534_the_overview_answers_four_questions.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5357_a_mesh_declaration_the_index_cannot_read_is_named.sh",
+        "kind": "test",
+        "label": "test/cases/5357_a_mesh_declaration_the_index_cannot_read_is_named.sh",
+        "route": "/cockpit/objects/test/test-cases-5357-a-mesh-declaration-the-index-cannot-read-is-named-sh",
+        "source": "test/cases/5357_a_mesh_declaration_the_index_cannot_read_is_named.sh"
       },
       {
         "id": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
@@ -168756,6 +168799,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5232",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5232",
+        "target": "majordomus://milestone/adopter-upgrades",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177241,6 +177294,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5357_a_mesh_declaration_the_index_cannot_read_is_named.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182292,8 +182350,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4889,
+      "edges": 11037,
       "acyclic": false,
       "truncated": false
     }
