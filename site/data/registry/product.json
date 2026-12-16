@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.6.0"
   },
-  "fingerprint": "f6a471190cc6921c92cc23fd74244ab76ee51db8039805dcd2952db3b786541f",
+  "fingerprint": "02828f5cad9edd7c018184259b2d970efb51b4ba194f20f12a9b225e9ac96818",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 101,
+        "capabilities": 102,
         "moments": 17
       },
       "evidence": {
@@ -3240,7 +3240,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 164,
+        "capabilities": 165,
         "moments": 38
       },
       "evidence": {
@@ -10157,6 +10157,15 @@
               "route": "GET /api/v1/plan/flight"
             },
             {
+              "id": "plan.ids",
+              "title": "The record ids, by the one grammar",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_plan_ids",
+              "route": "GET /api/v1/plan/ids",
+              "cli": "majordomus plan ids"
+            },
+            {
               "id": "plan.issues",
               "title": "The issues, filtered by what the graph derived",
               "kind": "query",
@@ -10673,11 +10682,11 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 78,
-        "mcp_tools": 65,
+        "capabilities": 79,
+        "mcp_tools": 66,
         "mcp_resources": 9,
-        "http_routes": 70,
-        "cli_paths": 30,
+        "http_routes": 71,
+        "cli_paths": 31,
         "commands": 0,
         "objects": 1,
         "rules": 2,
@@ -10989,6 +10998,15 @@
               "stability": "experimental",
               "tool": "majordomus_plan_flight",
               "route": "GET /api/v1/plan/flight"
+            },
+            {
+              "id": "plan.ids",
+              "title": "The record ids, by the one grammar",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_plan_ids",
+              "route": "GET /api/v1/plan/ids",
+              "cli": "majordomus plan ids"
             },
             {
               "id": "plan.issues",
@@ -12246,11 +12264,11 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 123,
-        "mcp_tools": 106,
+        "capabilities": 124,
+        "mcp_tools": 107,
         "mcp_resources": 18,
-        "http_routes": 113,
-        "cli_paths": 55,
+        "http_routes": 114,
+        "cli_paths": 56,
         "commands": 0,
         "objects": 0,
         "rules": 3,
@@ -13625,6 +13643,15 @@
               "route": "GET /api/v1/plan/flight"
             },
             {
+              "id": "plan.ids",
+              "title": "The record ids, by the one grammar",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_plan_ids",
+              "route": "GET /api/v1/plan/ids",
+              "cli": "majordomus plan ids"
+            },
+            {
               "id": "plan.issues",
               "title": "The issues, filtered by what the graph derived",
               "kind": "query",
@@ -14096,11 +14123,11 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 32,
-        "mcp_tools": 30,
+        "capabilities": 33,
+        "mcp_tools": 31,
         "mcp_resources": 1711,
-        "http_routes": 30,
-        "cli_paths": 14,
+        "http_routes": 31,
+        "cli_paths": 15,
         "commands": 1,
         "objects": 1708,
         "rules": 3,
@@ -19125,17 +19152,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4421,
-    "builtin": 249,
-    "declarative": 4172,
+    "capabilities": 4423,
+    "builtin": 250,
+    "declarative": 4173,
     "modules": 64,
-    "mcp_tools": 226,
-    "mcp_resources": 4230,
-    "http_routes": 231,
-    "cli_commands": 241,
+    "mcp_tools": 227,
+    "mcp_resources": 4231,
+    "http_routes": 232,
+    "cli_commands": 242,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4172,
+    "objects": 4173,
     "by_kind": {
       "adr": 177,
       "application": 5,
@@ -19168,7 +19195,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 743,
+      "test": 744,
       "use-case": 50,
       "workspace": 1
     },

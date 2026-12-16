@@ -82,8 +82,9 @@ pub fn in_range(root: &Path, range: &str, objects: &[Object]) -> Vec<Change> {
         .collect()
 }
 
-/// Every word in `text` shaped like a record id of this repository: `I` and four digits,
-/// `M` and three.
+/// Every word in `text` shaped like a record id: the plan's one grammar
+/// ([`crate::plan::RECORD_ID_PATTERN`], a capital letter and three or more digits), scanned
+/// by the plan's one scan ([`crate::plan::shaped_words`]).
 ///
 /// The shape alone, with nothing resolved. Both halves of the question read it: the
 /// changelog asks which candidates the layer *holds*, and the commit validator asks which
@@ -94,67 +95,44 @@ pub fn in_range(root: &Path, range: &str, objects: &[Object]) -> Vec<Change> {
 /// ```
 /// use majordomus_cli::release::commits::record_candidates;
 /// assert_eq!(record_candidates("done under I1305 for M000"), vec!["I1305", "M000"]);
-/// // a word that merely starts with the letter is never a candidate
-/// assert!(record_candidates("Interesting M1 and I12345 are not ids").is_empty());
+/// // a word that merely starts with the letter is never a candidate, nor is a letter and
+/// // fewer than three digits; the letter itself is any capital (an adopter's V603)
+/// assert_eq!(record_candidates("Interesting M1 and V603 are read"), vec!["V603"]);
 /// // and each is offered once, in the order it was written
 /// assert_eq!(record_candidates("I1305 again I1305"), vec!["I1305"]);
 /// ```
 pub fn record_candidates(text: &str) -> Vec<String> {
-    let mut words: Vec<String> = Vec::new();
-    let mut word = String::new();
-    for ch in text.chars() {
-        if ch.is_ascii_alphanumeric() {
-            word.push(ch);
-        } else if !word.is_empty() {
-            words.push(std::mem::take(&mut word));
-        }
-    }
-    if !word.is_empty() {
-        words.push(word);
-    }
-    let mut out: Vec<String> = Vec::new();
-    for c in words {
-        let looks_like = (c.starts_with('I')
-            && c.len() == 5
-            && c[1..].chars().all(|d| d.is_ascii_digit()))
-            || (c.starts_with('M') && c.len() == 4 && c[1..].chars().all(|d| d.is_ascii_digit()));
-        if looks_like && !out.contains(&c) {
-            out.push(c);
-        }
-    }
-    out
+    crate::plan::shaped_words(text)
 }
 
 /// The records a commit's own text names, resolved against what the layer holds.
 ///
-/// The reference is inferred from the text — `I1305`, `M000` — and then *looked up*. An id
+/// The reference is inferred from the text — `I1305`, `M000`, an adopter's `E019` — and then
+/// *looked up* ([`crate::plan::is_record_id`]): the kind is the one the record's own object
+/// carries, read from where its file lives and never from the id's first letter, so `M048`
+/// is a milestone because `milestones/M048.yaml` is, not because it starts with `M`. An id
 /// that matches the shape but names nothing is dropped, so this can never produce a link to
-/// a record that does not exist. The scan is over the subject and the body together, because
-/// a commit that explains itself in its body is the one most worth linking.
+/// a record that does not exist; a slug milestone never has the shape and is never a
+/// reference. The scan is over the subject and the body together, because a commit that
+/// explains itself in its body is the one most worth linking.
 ///
 /// ```
 /// use majordomus_cli::release::commits::references;
 /// // the shape alone is not a reference: against a layer that holds nothing, nothing resolves
 /// assert!(references("fix(link): resolves I4242 and mentions M000", &[]).is_empty());
 /// // and a word that merely starts with the letter is never a candidate
-/// assert!(references("Interesting: M1 and I12345 are not ids", &[]).is_empty());
+/// assert!(references("Interesting: M1 and Improvements are not ids", &[]).is_empty());
 /// ```
 pub fn references(text: &str, objects: &[Object]) -> Vec<Reference> {
-    let mut out: Vec<Reference> = Vec::new();
-    let mut seen: Vec<String> = Vec::new();
-    for c in record_candidates(text) {
-        if seen.contains(&c) {
-            continue;
-        }
-        let kind = if c.starts_with('I') {
-            "issue"
-        } else {
-            "milestone"
-        };
-        if let Some(o) = objects.iter().find(|o| o.kind == kind && o.identity == c) {
-            seen.push(c.clone());
-            out.push(Reference {
-                kind: kind.to_string(),
+    crate::plan::records_named(text, objects)
+        .ids
+        .into_iter()
+        .filter_map(|(id, kind)| {
+            let o = objects
+                .iter()
+                .find(|o| o.kind == kind.as_str() && o.identity == id)?;
+            Some(Reference {
+                kind: kind.as_str().to_string(),
                 title: o
                     .title
                     .clone()
@@ -164,13 +142,12 @@ pub fn references(text: &str, objects: &[Object]) -> Vec<Reference> {
                             .and_then(|v| v.as_str())
                             .map(String::from)
                     })
-                    .unwrap_or_else(|| c.clone()),
-                route: Some(format!("/plan/{}/", c.to_lowercase())),
-                id: c,
-            });
-        }
-    }
-    out
+                    .unwrap_or_else(|| id.clone()),
+                route: Some(format!("/plan/{}/", id.to_lowercase())),
+                id,
+            })
+        })
+        .collect()
 }
 
 /// One commit, as a change.
@@ -247,6 +224,46 @@ mod tests {
 
         // a word that merely starts with the letter is not an id
         assert!(references("Interesting M1 Improvements", &layer).is_empty());
+    }
+
+    /// The grammar is the plan's, not this repository's letters (I2901): an adopter's
+    /// `E019` and `R022` are issues and its `M048` a milestone because that is where their
+    /// records live, `I4359` is still found, the body is still scanned, and a slug
+    /// milestone is never a reference.
+    #[test]
+    fn a_reference_takes_its_kind_from_where_the_record_lives_whatever_its_letter() {
+        let layer = vec![
+            object("issue", "E019", "Envelope follower"),
+            object("issue", "R022", "Release curve"),
+            object("milestone", "M048", "Studio"),
+            object("issue", "I4359", "Traceability"),
+            object("milestone", "work-graph-github", "The work graph on GitHub"),
+            // a milestone that looks like an issue by its letter: the record decides
+            object("milestone", "I9000", "Not an issue"),
+        ];
+        let refs = references(
+            "feat(studio): E019 and R022 under M048\n\nAlso I4359 and work-graph-github.",
+            &layer,
+        );
+        let kinds: Vec<(&str, &str)> = refs
+            .iter()
+            .map(|r| (r.id.as_str(), r.kind.as_str()))
+            .collect();
+        assert_eq!(
+            kinds,
+            vec![
+                ("E019", "issue"),
+                ("R022", "issue"),
+                ("M048", "milestone"),
+                ("I4359", "issue")
+            ],
+            "the body is scanned and a slug milestone is never a candidate"
+        );
+        assert_eq!(refs[2].route.as_deref(), Some("/plan/m048/"));
+        assert_eq!(
+            references("I9000 in a subject", &layer)[0].kind,
+            "milestone"
+        );
     }
 
     #[test]

@@ -36157,6 +36157,12 @@
           "command": "majordomus plan drift",
           "name": "drift",
           "route": "/docs/cli/plan/drift/"
+        },
+        {
+          "about": "The record ids of the tree by the plan's one grammar (a capital letter and three or more digits): every issue and milestone file with its kind, whether it has the shape and its path, and the malformed issues `plan validate` refuses; with --named-by, the ids --title and --branch name, resolved against the tree, and the words shaped like an id that name nothing (I2901)",
+          "command": "majordomus plan ids",
+          "name": "ids",
+          "route": "/docs/cli/plan/ids/"
         }
       ],
       "command": "majordomus plan",
@@ -36566,6 +36572,194 @@
       ],
       "route": "/docs/cli/plan/drift/",
       "usage": "majordomus plan drift [OPTIONS] [ISSUE]"
+    },
+    {
+      "about": "The record ids of the tree by the plan's one grammar (a capital letter and three or more digits): every issue and milestone file with its kind, whether it has the shape and its path, and the malformed issues `plan validate` refuses; with --named-by, the ids --title and --branch name, resolved against the tree, and the words shaped like an id that name nothing (I2901)",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        },
+        {
+          "command": "majordomus plan",
+          "name": "plan",
+          "route": "/docs/cli/plan/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Answer which ids --title and --branch name instead of listing the tree's declared ids",
+          "long": "named-by",
+          "name": "named_by",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "NAMED_BY"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "With --named-by: a title, a subject or any text, scanned as written",
+          "long": "title",
+          "name": "title",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "TEXT"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "With --named-by: a branch name, scanned upper-cased so `fix/i2420-thing` names I2420",
+          "long": "branch",
+          "name": "branch",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "BRANCH"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "text"
+          ],
+          "global": true,
+          "help": "Output shape",
+          "long": "format",
+          "name": "format",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Lines for a person",
+              "name": "text"
+            },
+            {
+              "help": "One JSON document, deterministic",
+              "name": "json"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FORMAT"
+        }
+      ],
+      "children": [],
+      "command": "majordomus plan ids",
+      "depth": 2,
+      "examples": [
+        {
+          "argv": [
+            "plan",
+            "ids",
+            "--format",
+            "json"
+          ],
+          "command": "majordomus plan ids --format json",
+          "description": "The same answer `GET /api/v1/plan/ids` and the MCP tool `majordomus_plan_ids` return: the record id grammar (the issue schema's id pattern: a capital letter and three or more digits) and every issue and milestone file of the tree with its kind, whether its id has the shape and its path; `malformed` names the issues `plan validate` refuses. The shell tool, the forge adapter and the gates read their ids from here and spell no pattern of their own (I2901).",
+          "expectation": "exits 0; prints one JSON document carrying /grammar, /mode, /ids, /malformed",
+          "id": "plan-ids-json",
+          "setup": [],
+          "title": "Every record id of the tree, by the one grammar"
+        },
+        {
+          "argv": [
+            "plan",
+            "ids",
+            "--named-by",
+            "--title",
+            "feat(core): the thing (I0001), after I0999",
+            "--branch",
+            "feature/i0001-the-thing",
+            "--format",
+            "json"
+          ],
+          "command": "majordomus plan ids --named-by --title 'feat(core): the thing (I0001), after I0999' --branch feature/i0001-the-thing --format json",
+          "description": "`--named-by` scans a title as written and a branch upper-cased, by the predicate and the scan the PR Drain and `plan delivery` use, and resolves every word shaped like an id against the tree's record files: the ids found, each once with its kind, and under `unresolved` the words with the shape whose record nobody wrote, which name nothing.",
+          "expectation": "exits 0; prints one JSON document carrying /mode, /ids, /unresolved",
+          "id": "plan-ids-named-by",
+          "setup": [],
+          "title": "Which ids a title and a branch name"
+        }
+      ],
+      "executable": true,
+      "long_about": null,
+      "name": "ids",
+      "parent_route": "/docs/cli/plan/",
+      "path": [
+        "majordomus",
+        "plan",
+        "ids"
+      ],
+      "route": "/docs/cli/plan/ids/",
+      "usage": "majordomus plan ids [OPTIONS]"
     },
     {
       "about": "Token economics, measured: matched runs with and without Majordomus, every metric with its measurement class and sample size, the statement the evidence allows, and the check that refuses an unsupported savings claim",
@@ -44475,10 +44669,10 @@
     }
   ],
   "counts": {
-    "arguments": 1938,
-    "commands": 278,
-    "examples": 275,
-    "runnable": 241
+    "arguments": 1946,
+    "commands": 279,
+    "examples": 277,
+    "runnable": 242
   },
   "declaration": "apps/majordomus-cli/src/cli.rs",
   "generator_version": "1.6.0",

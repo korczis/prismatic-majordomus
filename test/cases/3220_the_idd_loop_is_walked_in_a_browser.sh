@@ -169,21 +169,32 @@ const until = async (page, issue, want, what) => {
 const sh = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8' }).trim();
 // Every issue id the screen shows leads to that issue (I2900): an id in a text node that is not
 // inside a link fails, named with where it sits. A path segment (src/I0001) is a path, not an id.
+// Which words are ids is the plan's (I2901): the executable lists the fixture's issue ids, and a
+// word of the screen is an id only by membership in that list, never by a pattern of this walk.
+const issueIds = new Set(JSON.parse(sh(mj, ['plan', 'ids', '--json'])).ids
+  .filter((r) => r.kind === 'issue').map((r) => r.id));
+if (!issueIds.size) fail('majordomus plan ids lists no issue of the fixture');
 const noBareIds = async (page, when) => {
-  const bare = await page.evaluate(() => {
+  const bare = await page.evaluate((ids) => {
+    const known = new Set(ids);
     const found = [];
     const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       // a link is what is wanted; a command to copy (code, pre, kbd) keeps its text whole
       if (n.parentElement.closest('a, code, pre, kbd, script, style, [hidden]')) continue;
-      for (const m of n.textContent.matchAll(/(?<![\/\w-])I\d{4}\b/g)) {
+      const text = n.textContent;
+      // a word is a maximal run of letters, digits and underscores; one that follows a `/`
+      // or a `-` is a path segment or a branch component, not an id on its own
+      for (const m of text.matchAll(/[A-Za-z0-9_]+/g)) {
+        const before = m.index > 0 ? text[m.index - 1] : '';
+        if (before === '/' || before === '-' || !known.has(m[0])) continue;
         const where = n.parentElement.closest('section[aria-label], [id]');
         const label = where ? (where.getAttribute('aria-label') || '#' + where.id) : 'main';
-        found.push(`${m[0]} (in ${label}: "${n.textContent.trim().slice(0, 60)}")`);
+        found.push(`${m[0]} (in ${label}: "${text.trim().slice(0, 60)}")`);
       }
     }
     return found;
-  });
+  }, [...issueIds]);
   if (bare.length) fail(`${when}: issue ids on the screen that lead nowhere: ${[...new Set(bare)].join(', ')}`);
 };
 // A move made in a tab ends with that tab reading itself again (moves.js reloads it once the

@@ -164,6 +164,7 @@
     "op-plan-delivery": "docs/api/plan/",
     "op-plan-drift": "docs/api/plan/",
     "op-plan-flight": "docs/api/plan/",
+    "op-plan-ids": "docs/api/plan/",
     "op-plan-issues": "docs/api/plan/",
     "op-plan-model": "docs/api/plan/",
     "op-plan-next": "docs/api/plan/",
@@ -980,6 +981,8 @@
     "schema-PlanFinding": "docs/api/plan/",
     "schema-PlanFingerprint": "docs/api/commit/",
     "schema-PlanFlight": "docs/api/plan/",
+    "schema-PlanIds": "docs/api/plan/",
+    "schema-PlanIdsMode": "docs/api/plan/",
     "schema-PlanIssue": "docs/api/plan/",
     "schema-PlanIssueList": "docs/api/plan/",
     "schema-PlanItem": "docs/api/continuity/",
@@ -989,6 +992,7 @@
     "schema-PlanOutcome": "docs/api/reasoning/",
     "schema-PlanProject": "docs/api/plan/",
     "schema-PlanRecord": "docs/api/plan/",
+    "schema-PlanRecordId": "docs/api/plan/",
     "schema-PlanRoadmap": "docs/api/plan/",
     "schema-PlanStatus": "docs/api/continuity/",
     "schema-PlanStatusReport": "docs/api/plan/",
@@ -1091,6 +1095,7 @@
     "schema-ReconcileReport": "docs/api/executions/",
     "schema-Record": "docs/api/continuity/",
     "schema-RecordInput": "docs/api/continuity/",
+    "schema-RecordKind": "docs/api/plan/",
     "schema-RecordView": "docs/api/continuity/",
     "schema-RecordedSpelling": "docs/api/session-domain/",
     "schema-RecordingManifest": "docs/api/observatory/",
@@ -1495,8 +1500,8 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 231,
-    "schemas": 1198,
+    "operations": 232,
+    "schemas": 1202,
     "tags": 63
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1757,6 +1762,7 @@
     "plan.delivery": "plan",
     "plan.drift": "plan",
     "plan.flight": "plan",
+    "plan.ids": "plan",
     "plan.issues": "plan",
     "plan.model": "plan",
     "plan.next": "plan",
@@ -2577,6 +2583,8 @@
     "PlanFinding": "plan",
     "PlanFingerprint": "commit",
     "PlanFlight": "plan",
+    "PlanIds": "plan",
+    "PlanIdsMode": "plan",
     "PlanIssue": "plan",
     "PlanIssueList": "plan",
     "PlanItem": "continuity",
@@ -2586,6 +2594,7 @@
     "PlanOutcome": "reasoning",
     "PlanProject": "plan",
     "PlanRecord": "plan",
+    "PlanRecordId": "plan",
     "PlanRoadmap": "plan",
     "PlanStatus": "continuity",
     "PlanStatusReport": "plan",
@@ -2688,6 +2697,7 @@
     "ReconcileReport": "executions",
     "Record": "continuity",
     "RecordInput": "continuity",
+    "RecordKind": "plan",
     "RecordView": "continuity",
     "RecordedSpelling": "session-domain",
     "RecordingManifest": "observatory",
@@ -22802,6 +22812,7 @@
         "plan.delivery",
         "plan.drift",
         "plan.flight",
+        "plan.ids",
         "plan.issues",
         "plan.next",
         "plan.record",
@@ -45004,6 +45015,83 @@
       "variants": []
     },
     {
+      "description": "The answer of `plan.ids`: the one grammar, and the ids read by it. See `ids_of` for\nwhat each mode fills.\n\n```\nuse majordomus_cli::capability::builtin::plan::{ids_of, PlanIds, PlanIdsInput, PlanIdsMode};\nlet root = tempfile::tempdir().unwrap();\nlet issues = root.path().join(\".ai/repo/project/issues\");\nstd::fs::create_dir_all(&issues).unwrap();\nstd::fs::write(issues.join(\"V603.yaml\"), \"id: V603\\n\").unwrap();\nlet answer: PlanIds = ids_of(root.path(), PlanIdsInput::default());\nassert_eq!(answer.grammar, \"^[A-Z][0-9]{3,}$\");\nassert_eq!(answer.mode, PlanIdsMode::Declared);\nassert_eq!(answer.ids.len(), 1);\nassert!(answer.unresolved.is_empty() && answer.malformed.is_empty());\n```",
+      "home": "plan",
+      "is_enum": false,
+      "name": "PlanIds",
+      "properties": [
+        {
+          "description": "The record id grammar, as the issue schema states it: `^[A-Z][0-9]{3,}$`.",
+          "name": "grammar",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Which question was answered.",
+          "name": "mode",
+          "refs": [
+            "PlanIdsMode"
+          ],
+          "required": true,
+          "type": "PlanIdsMode"
+        },
+        {
+          "description": "The ids: every record of the tree (`declared`, issues then milestones, each in the\nrepository's canonical order), or the ids the text names in the order they first\nappear (`named_by`), each once.",
+          "name": "ids",
+          "refs": [
+            "PlanRecordId"
+          ],
+          "required": true,
+          "type": "array of PlanRecordId"
+        },
+        {
+          "description": "`named_by`: the words with the shape of an id that name no record of the tree, such\nas `I0999` in a title whose record nobody wrote. Always empty for `declared`.",
+          "name": "unresolved",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "`declared`: the issues whose id does not have the shape — what `plan validate`\nrefuses, naming each. Always empty for `named_by`.",
+          "name": "malformed",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "plan.ids"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Which question `plan.ids` answered, so a reader of the answer knows whether `ids` is\nthe whole tree or only what one text named: the two modes share a shape and differ in\nwhat an absent id means (not declared, or not named).\n\n```\nuse majordomus_cli::capability::builtin::plan::PlanIdsMode;\nassert_eq!(serde_json::to_value(PlanIdsMode::Declared).unwrap(), \"declared\");\nassert_eq!(serde_json::to_value(PlanIdsMode::NamedBy).unwrap(), \"named_by\");\n```",
+      "home": "plan",
+      "is_enum": true,
+      "name": "PlanIdsMode",
+      "properties": [],
+      "type": "\"declared\" | \"named_by\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "PlanIds"
+      ],
+      "values": [
+        {
+          "description": "Every record file of the tree, by kind.",
+          "value": "declared"
+        },
+        {
+          "description": "The ids a title and a branch name.",
+          "value": "named_by"
+        }
+      ],
+      "variants": []
+    },
+    {
       "description": "One issue, as its record declares it and as the graph derives it.",
       "home": "plan",
       "is_enum": false,
@@ -45528,6 +45616,51 @@
         "plan.record"
       ],
       "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One record id, as its file names it: the id is the file name, the kind is the\ndirectory, and `shaped` says whether the grammar admits it.\n\n```\nuse majordomus_cli::capability::builtin::plan::PlanRecordId;\nuse majordomus_cli::plan::RecordKind;\nlet slug = PlanRecordId {\n    id: \"work-graph-github\".into(),\n    kind: RecordKind::Milestone,\n    shaped: false,\n    path: \".ai/repo/project/milestones/work-graph-github.yaml\".into(),\n};\nlet v = serde_json::to_value(&slug).unwrap();\nassert_eq!(v[\"kind\"], \"milestone\");\nassert_eq!(v[\"shaped\"], false, \"a slug milestone is legal and never a candidate\");\n```",
+      "home": "plan",
+      "is_enum": false,
+      "name": "PlanRecordId",
+      "properties": [
+        {
+          "description": "The id: the file's name without `.yaml`.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`issue` or `milestone`: the directory the file lives in.",
+          "name": "kind",
+          "refs": [
+            "RecordKind"
+          ],
+          "required": true,
+          "type": "RecordKind"
+        },
+        {
+          "description": "Whether the id has the grammar's shape, a capital letter and three or more digits.\nAn issue without it is refused by `plan validate`; a milestone without it is a slug\nmilestone (`work-graph-github`), which is legal and never a candidate on any surface.",
+          "name": "shaped",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "The record's path, relative to the root.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "PlanIds"
+      ],
       "values": [],
       "variants": []
     },
@@ -51564,6 +51697,29 @@
       ],
       "used_by_schemas": [],
       "values": [],
+      "variants": []
+    },
+    {
+      "description": "What kind of record an id names: the directory its file lives in. It is read from\nwhere the record was found, never from the id's letter, so an adopter's `M048` is a\nmilestone because `milestones/M048.yaml` exists and `I9000` would be one for the same\nreason.\n\n```\nuse majordomus_cli::plan::RecordKind;\nassert_eq!(RecordKind::Issue.as_str(), \"issue\");\nassert_eq!(serde_json::to_value(RecordKind::Milestone).unwrap(), \"milestone\");\nassert_eq!(RecordKind::Issue.directory(), \".ai/repo/project/issues\");\n```",
+      "home": "plan",
+      "is_enum": true,
+      "name": "RecordKind",
+      "properties": [],
+      "type": "\"issue\" | \"milestone\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "PlanRecordId"
+      ],
+      "values": [
+        {
+          "description": "`.ai/repo/project/issues/<id>.yaml`.",
+          "value": "issue"
+        },
+        {
+          "description": "`.ai/repo/project/milestones/<id>.yaml`.",
+          "value": "milestone"
+        }
+      ],
       "variants": []
     },
     {
@@ -81896,6 +82052,101 @@
           "result_schema": "PlanFlight",
           "stability": "experimental",
           "summary": "Where the work is now"
+        },
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "plan ids",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/plan/ids?named_by=false&title=feat%28core%29%3A%20the%20thing%20%28I0001%29&branch=feature%2Fi0001-the-thing\"",
+          "description": "The record id grammar declared once — a capital letter and three or more digits, the issue schema's pattern — and the ids read by it (I2901). By default every record file of the tree, issues then milestones, each with its kind (the directory it lives in, never its first letter), whether it has the shape, and its path; `malformed` names every issue whose id does not, which is what `plan validate` refuses. With `named_by`, the ids a `title` and a `branch` name, by the predicate and the scan every surface uses (the branch read upper-cased, an id found inside a component), each resolved against the tree's record files — shape alone is never enough, so a word shaped like an id whose record nobody wrote is `unresolved`, never an id. Shell, awk and script callers take their ids from here and spell no pattern of their own.",
+          "home": "plan",
+          "id": "plan.ids",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_plan_ids",
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "Answer which ids `title` and `branch` name, by the predicate and the scan every\nsurface uses, instead of listing the tree's declared ids.",
+              "examples": [
+                {
+                  "case": "declared",
+                  "value": "false"
+                },
+                {
+                  "case": "named-by",
+                  "value": "true"
+                }
+              ],
+              "name": "named_by",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "description": "With `named_by`: a title, a subject or any text to scan as it is written.",
+              "examples": [
+                {
+                  "case": "named-by",
+                  "value": "\"feat(core): the thing (I0001)\""
+                }
+              ],
+              "name": "title",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "With `named_by`: a branch name, scanned upper-cased, so `fix/i2420-thing` names\nI2420 and `chore/plan-done-v603-u001` names V603 and U001 when the tree holds them.",
+              "examples": [
+                {
+                  "case": "named-by",
+                  "value": "\"feature/i0001-the-thing\""
+                }
+              ],
+              "name": "branch",
+              "required": false,
+              "type": "string"
+            }
+          ],
+          "path": "/api/v1/plan/ids",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::plan",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "The record ids, by the one grammar: the result.",
+              "schema": "PlanIds",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "PlanIds",
+          "stability": "behaviorally_verified",
+          "summary": "The record ids, by the one grammar"
         },
         {
           "benchmark": "required",

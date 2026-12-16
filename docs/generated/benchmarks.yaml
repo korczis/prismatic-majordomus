@@ -6,20 +6,20 @@ generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the benchmark proje
 generator: majordomus-cli 1.6.0
 coverage:
   - scope: direct
-    required: 249
-    covered: 190
+    required: 250
+    covered: 191
     missing: 0
     waived: 59
     inapplicable: 0
   - scope: http
-    required: 231
-    covered: 188
+    required: 232
+    covered: 189
     missing: 0
     waived: 43
     inapplicable: 0
   - scope: mcp
-    required: 226
-    covered: 184
+    required: 227
+    covered: 185
     missing: 0
     waived: 42
     inapplicable: 0
@@ -30,8 +30,8 @@ coverage:
     waived: 0
     inapplicable: 0
   - scope: total
-    required: 720
-    covered: 576
+    required: 723
+    covered: 579
     missing: 0
     waived: 144
     inapplicable: 0
@@ -1650,6 +1650,16 @@ capabilities:
     cases:
       - where-the-work-is
       - one-milestone-inspected
+  - id: plan.ids
+    module: plan
+    kind: query
+    cache: "—"
+    direct: covered
+    mcp: covered
+    http: covered
+    cases:
+      - declared
+      - named-by
   - id: plan.issues
     module: plan
     kind: query

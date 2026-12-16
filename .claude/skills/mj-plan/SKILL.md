@@ -1,6 +1,6 @@
 ---
 name: mj-plan
-description: "Majordomus plan: Reserve the next issue, case or ADR number; How far each issue's work has travelled; Where the plan's stamps contradict the delivered work; Where the work is now; The issues, filtered by what the graph derived; The whole derived plan; The one issue to take now; One milestone or…"
+description: "Majordomus plan: Reserve the next issue, case or ADR number; How far each issue's work has travelled; Where the plan's stamps contradict the delivered work; Where the work is now; The record ids, by the one grammar; The issues, filtered by what the graph derived; The whole derived plan; The one…"
 argument-hint: "[request]"
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
@@ -19,6 +19,7 @@ $ARGUMENTS
 | `plan.delivery` | How far each issue's work has travelled | `majordomus_plan_delivery` | `majordomus plan delivery` | reads |
 | `plan.drift` | Where the plan's stamps contradict the delivered work | `majordomus_plan_drift` | `majordomus plan drift` | reads |
 | `plan.flight` | Where the work is now | `majordomus_plan_flight` | — | reads |
+| `plan.ids` | The record ids, by the one grammar | `majordomus_plan_ids` | `majordomus plan ids` | reads |
 | `plan.issues` | The issues, filtered by what the graph derived | `majordomus_plan_issues` | — | reads |
 | `plan.model` | The whole derived plan | `majordomus_plan` | — | reads |
 | `plan.next` | The one issue to take now | `majordomus_plan_next` | — | reads |

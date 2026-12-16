@@ -1681,6 +1681,15 @@
         "status": "query"
       },
       {
+        "id": "capability:plan.ids",
+        "kind": "capability",
+        "label": "plan.ids",
+        "summary": "The record ids, by the one grammar",
+        "route": "/cockpit/capabilities/plan.ids",
+        "source": "apps/majordomus-cli/src/capability/builtin/plan.rs",
+        "status": "query"
+      },
+      {
         "id": "capability:plan.issues",
         "kind": "capability",
         "label": "plan.issues",
@@ -121012,6 +121021,13 @@
         "source": "test/cases/28_no_hardcoded_values.sh"
       },
       {
+        "id": "majordomus://test/test/cases/2901_one_grammar_names_a_record_id.sh",
+        "kind": "test",
+        "label": "test/cases/2901_one_grammar_names_a_record_id.sh",
+        "route": "/cockpit/objects/test/test-cases-2901-one-grammar-names-a-record-id-sh",
+        "source": "test/cases/2901_one_grammar_names_a_record_id.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/2910_a_published_move_reads_live_only.sh",
         "kind": "test",
         "label": "test/cases/2910_a_published_move_reads_live_only.sh",
@@ -130504,6 +130520,26 @@
       },
       {
         "source": "capability:plan.flight",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:plan.ids",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:plan.ids",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:plan.ids",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:plan.ids",
         "target": "projection:mcp",
         "kind": "projects"
       },
@@ -176068,6 +176104,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/2901_one_grammar_names_a_record_id.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/2910_a_published_move_reads_live_only.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182699,6 +182740,11 @@
       },
       {
         "source": "module:plan",
+        "target": "capability:plan.ids",
+        "kind": "composes"
+      },
+      {
+        "source": "module:plan",
         "target": "capability:plan.issues",
         "kind": "composes"
       },
@@ -183049,8 +183095,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4910,
-      "edges": 11102,
+      "nodes": 4912,
+      "edges": 11108,
       "acyclic": false,
       "truncated": false
     }

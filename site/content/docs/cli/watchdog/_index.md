@@ -4,7 +4,7 @@ description = "Which waiting work is stalled — a run on master, a release or l
 sort_by = "weight"
 template = "docs-cli-group.html"
 page_template = "docs-cli-command.html"
-weight = 239
+weight = 240
 [extra]
 route = "/docs/cli/watchdog/"
 command = "majordomus watchdog"

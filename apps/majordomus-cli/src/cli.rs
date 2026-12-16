@@ -3797,6 +3797,12 @@ pub struct PlanArgs {
 ///     args.command
 /// }
 /// assert!(matches!(parse(&["majordomus", "plan", "delivery"]), PlanCommand::Delivery { issue: None, at: None, merge_title: None, merge_branch: None, merge_number: None }));
+/// assert!(matches!(parse(&["majordomus", "plan", "ids"]), PlanCommand::Ids { named_by: false, title: None, branch: None }));
+/// assert!(matches!(
+///     parse(&["majordomus", "plan", "ids", "--named-by", "--title", "feat(studio): V603", "--branch", "chore/v603"]),
+///     PlanCommand::Ids { named_by: true, title: Some(_), branch: Some(_) }
+/// ));
+/// assert!(Cli::try_parse_from(["majordomus", "plan", "ids", "--title", "x"]).is_err(), "--title needs --named-by");
 /// assert!(matches!(
 ///     parse(&["majordomus", "plan", "drift", "--gate", "trunk"]),
 ///     PlanCommand::Drift { issue: None, at: None, gate: Some(majordomus_cli::cli::DriftGateArg::Trunk) }
@@ -3834,6 +3840,18 @@ pub enum PlanCommand {
         /// Judge as a gate: on a `head` merged work is pending, on the `trunk` past the window it is refused (exit 10 under blocking enforcement); a missing window exits 12
         #[arg(long, value_enum, value_name = "TREE")]
         gate: Option<DriftGateArg>,
+    },
+    /// The record ids of the tree by the plan's one grammar (a capital letter and three or more digits): every issue and milestone file with its kind, whether it has the shape and its path, and the malformed issues `plan validate` refuses; with --named-by, the ids --title and --branch name, resolved against the tree, and the words shaped like an id that name nothing (I2901)
+    Ids {
+        /// Answer which ids --title and --branch name instead of listing the tree's declared ids
+        #[arg(long)]
+        named_by: bool,
+        /// With --named-by: a title, a subject or any text, scanned as written
+        #[arg(long, value_name = "TEXT", requires = "named_by")]
+        title: Option<String>,
+        /// With --named-by: a branch name, scanned upper-cased so `fix/i2420-thing` names I2420
+        #[arg(long, value_name = "BRANCH", requires = "named_by")]
+        branch: Option<String>,
     },
 }
 
@@ -6786,6 +6804,27 @@ pub const EXAMPLES: &[CommandExamples] = &[
                 argv: &["plan", "drift", "--at", "HEAD"],
                 setup: &[],
                 expect: Expect::StdoutContains(&["plan drift", "window"]),
+            },
+        ],
+    },
+    CommandExamples {
+        command: "plan ids",
+        examples: &[
+            ExampleDoc {
+                id: "plan-ids-json",
+                title: "Every record id of the tree, by the one grammar",
+                description: "The same answer `GET /api/v1/plan/ids` and the MCP tool `majordomus_plan_ids` return: the record id grammar (the issue schema's id pattern: a capital letter and three or more digits) and every issue and milestone file of the tree with its kind, whether its id has the shape and its path; `malformed` names the issues `plan validate` refuses. The shell tool, the forge adapter and the gates read their ids from here and spell no pattern of their own (I2901).",
+                argv: &["plan", "ids", "--format", "json"],
+                setup: &[],
+                expect: Expect::Json(&["/grammar", "/mode", "/ids", "/malformed"]),
+            },
+            ExampleDoc {
+                id: "plan-ids-named-by",
+                title: "Which ids a title and a branch name",
+                description: "`--named-by` scans a title as written and a branch upper-cased, by the predicate and the scan the PR Drain and `plan delivery` use, and resolves every word shaped like an id against the tree's record files: the ids found, each once with its kind, and under `unresolved` the words with the shape whose record nobody wrote, which name nothing.",
+                argv: &["plan", "ids", "--named-by", "--title", "feat(core): the thing (I0001), after I0999", "--branch", "feature/i0001-the-thing", "--format", "json"],
+                setup: &[],
+                expect: Expect::Json(&["/mode", "/ids", "/unresolved"]),
             },
         ],
     },

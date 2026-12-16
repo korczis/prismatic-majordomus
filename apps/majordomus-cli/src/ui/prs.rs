@@ -11,10 +11,12 @@
 //! milliseconds, so its inspector is part of the first paint.
 
 use serde_json::Value;
+use std::collections::BTreeSet;
 
 use crate::capability::Context;
 use crate::cockpit::html::{el, El};
 use crate::cockpit::view::word_badge;
+use crate::plan::{RecordKind, RecordTree};
 
 use super::icons::icon;
 use super::shell::View;
@@ -32,6 +34,10 @@ pub const PANEL: &str = "/ui/panels/drain";
 
 const QUEUE: Source = Source::of("integration.queue");
 const EVENTS: Source = Source::of("integration.events");
+/// The record ids of the tree, by the plan's one grammar: the tree the issues a pull
+/// request names are resolved against, asked through the executor like every other source
+/// (ADR 0012), never read out of the index by the page.
+const IDS: Source = Source::of("plan.ids");
 
 /// How many of the executor's events the inspector and the activity list show; each says how
 /// many more the trail holds.
@@ -83,7 +89,9 @@ impl Filter {
             lane: get("lane").filter(|w| is_word(w)),
             q: get("q"),
             pr: get("pr").and_then(|v| v.trim_start_matches('#').parse().ok()),
-            issue: get("issue").filter(|i| is_issue_id(i)),
+            // the plan's one grammar (I2901): a value a link carries is echoed only when it
+            // has the shape of a record id; whether it names one is the panel's question
+            issue: get("issue").filter(|i| crate::plan::has_record_shape(i)),
         }
     }
 
@@ -151,11 +159,6 @@ fn is_word(w: &str) -> bool {
             .all(|b| b.is_ascii_lowercase() || b == b'_' || b.is_ascii_digit())
 }
 
-/// A plan issue id: `I` and four digits.
-fn is_issue_id(i: &str) -> bool {
-    i.len() == 5 && i.starts_with('I') && i[1..].bytes().all(|b| b.is_ascii_digit())
-}
-
 /// A query value, percent-encoded except for the characters a value may carry as they are.
 fn encode(v: &str) -> String {
     v.bytes()
@@ -170,20 +173,16 @@ fn encode(v: &str) -> String {
 
 /// The plan issues a pull request names, in its title or its branch, in the order they
 /// first appear: a convention of this repository's titles (`(I2417)`), read and not assumed,
-/// so a pull request that names none links to none.
-pub fn issues_named(a: &Value) -> Vec<String> {
+/// so a pull request that names none links to none. An id is a word that
+/// [`crate::plan::is_record_id`] resolves to an issue of `tree` (I2901): the branch is read
+/// upper-cased, so `chore/plan-done-v603-u001` names V603 and U001 when the tree holds them,
+/// and a word with the shape and no record (`V999`, `H264`) names nothing.
+pub fn issues_named(a: &Value, tree: &(impl RecordTree + ?Sized)) -> Vec<String> {
     let mut found: Vec<String> = Vec::new();
     for field in [text(a, "title"), text(a, "head_ref").to_uppercase()] {
-        let bytes = field.as_bytes();
-        for (at, _) in field.match_indices('I') {
-            let id = field.get(at..at + 5).unwrap_or_default();
-            let bounded = at
-                .checked_sub(1)
-                .and_then(|p| bytes.get(p))
-                .is_none_or(|b| !b.is_ascii_alphanumeric())
-                && bytes.get(at + 5).is_none_or(|b| !b.is_ascii_alphanumeric());
-            if is_issue_id(id) && bounded && !found.iter().any(|f| f == id) {
-                found.push(id.to_string());
+        for (id, kind) in crate::plan::records_named(&field, tree).ids {
+            if kind == RecordKind::Issue && !found.contains(&id) {
+                found.push(id);
             }
         }
     }
@@ -260,24 +259,42 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
 /// The drain as a panel: what the fragment request and the page without JavaScript show.
 pub fn panel_view(ctx: &Context, query: &[(String, String)]) -> View {
     let filter = Filter::from_query(query);
-    let answers = ask_all(ctx, &[QUEUE, EVENTS]);
+    let answers = ask_all(ctx, &[QUEUE, EVENTS, IDS]);
+    let tree = issue_ids(&answers[&IDS]);
     View::new(
         "Pull-request drain",
-        drain_with(&answers[&QUEUE], Some(&answers[&EVENTS]), &filter),
+        drain_with(&answers[&QUEUE], Some(&answers[&EVENTS]), &filter, &tree),
     )
+}
+
+/// The declared issue ids `plan.ids` answered: the [`RecordTree`] of this screen. An
+/// unanswered source is an empty tree, so a title names nothing rather than everything.
+fn issue_ids(a: &Answer) -> BTreeSet<String> {
+    list(a, "/ids")
+        .iter()
+        .filter(|r| r.get("kind").and_then(Value::as_str) == Some(RecordKind::Issue.as_str()))
+        .filter_map(|r| r.get("id").and_then(Value::as_str).map(str::to_string))
+        .collect()
 }
 
 /// The drain: the lane's tallies, what it does next, the tabs and the search, the pull
 /// requests the filter admits in the queue's rank order, the one inspected, the blockers, and
-/// the graph of what depends on what.
+/// the graph of what depends on what. The tree the issues are resolved against is the one
+/// the tests' sample names.
 #[cfg(test)]
 pub fn drain(queue: &Answer, filter: &Filter) -> El {
-    drain_with(queue, None, filter)
+    drain_with(queue, None, filter, &tests::sample_tree())
 }
 
 /// [`drain`] with the executor's trail (`integration.events`): the inspected pull request's
-/// own events, newest first, and the most recent events of the lane.
-pub fn drain_with(queue: &Answer, events: Option<&Answer>, filter: &Filter) -> El {
+/// own events, newest first, and the most recent events of the lane. `tree` is where the
+/// issues a pull request names are resolved ([`issues_named`]).
+pub fn drain_with(
+    queue: &Answer,
+    events: Option<&Answer>,
+    filter: &Filter,
+    tree: &dyn RecordTree,
+) -> El {
     // newest first: the trail is recorded oldest first
     let trail: Vec<Value> = events
         .filter(|e| unanswered(e).is_none())
@@ -320,7 +337,7 @@ pub fn drain_with(queue: &Answer, events: Option<&Answer>, filter: &Filter) -> E
                         .collect();
                     let own: Vec<Value> =
                         all_own.iter().take(TRAIL).map(|e| (*e).clone()).collect();
-                    inspector(a, &all, &repository, filter)
+                    inspector(a, &all, &repository, filter, tree)
                         .child(
                             el("h4")
                                 .class("mj-ui-panel-title")
@@ -858,7 +875,13 @@ fn path_chips(paths: &[String]) -> El {
 
 /// One pull request in full: the queue's assessment of it, where it is on the forge, what
 /// it depends on and overlaps (each a link to that pull request), and the issues it names.
-fn inspector(a: &Value, all: &[Value], repository: &str, filter: &Filter) -> El {
+fn inspector(
+    a: &Value,
+    all: &[Value],
+    repository: &str,
+    filter: &Filter,
+    tree: &dyn RecordTree,
+) -> El {
     let n = number(a).unwrap_or_default();
     let open = |m: u64| all.iter().any(|x| number(x) == Some(m));
     let pr_link = |m: u64, extra: String| {
@@ -920,7 +943,7 @@ fn inspector(a: &Value, all: &[Value], repository: &str, filter: &Filter) -> El 
                 .child(path_chips(&paths)),
             )
         }));
-    let named = issues_named(a);
+    let named = issues_named(a, tree);
     let gates = el("ul").class("mj-ui-checks").children(
         a.get("gates")
             .and_then(Value::as_array)
@@ -1355,6 +1378,18 @@ fn issue_panel(issues: &Answer, id: &str, filter: &Filter) -> El {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The tree the sample's pull requests name their issues in: the ids the fixtures carry,
+    /// so that the drain resolves them as the plan would. I9999 is left out on purpose — the
+    /// sample names it as an id no record carries.
+    pub(super) fn sample_tree() -> std::collections::BTreeSet<String> {
+        [
+            "I0001", "I0002", "I0003", "I0007", "I0008", "I1403", "I2417", "I2420", "I2850",
+        ]
+        .into_iter()
+        .map(String::from)
+        .collect()
+    }
     use crate::ui::source::Exposure;
     use std::time::Duration;
 
@@ -1439,6 +1474,7 @@ mod tests {
             &queue(sample()),
             Some(&trail),
             &Filter::from_query(&q(&[("pr", "820")])),
+            &sample_tree(),
         )
         .render();
         let inspector = html
@@ -1627,7 +1663,7 @@ mod tests {
         let f = Filter::from_query(&q(&[
             ("q", "a b&c"),
             ("disposition", "x\" onclick=\""),
-            ("issue", "I24170"),
+            ("issue", "i2417"),
             ("pr", "#931"),
         ]));
         assert_eq!(f.disposition, None);
@@ -1641,8 +1677,35 @@ mod tests {
     fn the_issues_a_pull_request_names_are_read_from_its_title_and_branch() {
         let a = serde_json::json!({ "title": "feat(site): the story (I2417) and I2418x I241 XI2419", "head_ref": "fix/i2420-thing" });
         assert_eq!(
-            issues_named(&a),
+            issues_named(&a, &sample_tree()),
             vec!["I2417".to_string(), "I2420".to_string()]
+        );
+    }
+
+    /// The ids are the plan's one grammar resolved against a tree (I2901): an adopter's
+    /// `V603` is an issue when `V603.yaml` is under the tree's issues, a branch component
+    /// carries ids as today, and a word with the shape and no record names nothing.
+    #[test]
+    fn the_issues_named_are_the_records_of_the_tree_read_whatever_their_letter() {
+        let dir = tempfile::tempdir().unwrap();
+        let issues = dir.path().join(".ai/repo/project/issues");
+        std::fs::create_dir_all(&issues).unwrap();
+        for id in ["V603", "U001"] {
+            std::fs::write(issues.join(format!("{id}.yaml")), format!("id: {id}\n")).unwrap();
+        }
+        let tree: &std::path::Path = dir.path();
+        let title = serde_json::json!({ "title": "feat(studio): V603 pinch zoom", "head_ref": "" });
+        assert_eq!(issues_named(&title, tree), vec!["V603".to_string()]);
+        // OSCILLA #254: two ids inside one branch component
+        let branch = serde_json::json!({ "title": "", "head_ref": "chore/plan-done-v603-u001" });
+        assert_eq!(
+            issues_named(&branch, tree),
+            vec!["V603".to_string(), "U001".to_string()]
+        );
+        let nothing = serde_json::json!({ "title": "H264 at v3.13.0 and V999", "head_ref": "" });
+        assert!(
+            issues_named(&nothing, tree).is_empty(),
+            "a shape with no record names nothing"
         );
     }
 
@@ -1725,6 +1788,7 @@ mod tests {
             &queue,
             Some(&trail),
             &Filter::from_query(&q(&[("pr", "77"), ("lane", "waiting")])),
+            &sample_tree(),
         )
         .render();
         for want in [
@@ -1742,7 +1806,13 @@ mod tests {
             assert!(html.contains(want), "no {want}: {html}");
         }
         // #78 depends on #77, which is open: the link stays in the drain
-        let html78 = drain_with(&queue, None, &Filter::from_query(&q(&[("pr", "78")]))).render();
+        let html78 = drain_with(
+            &queue,
+            None,
+            &Filter::from_query(&q(&[("pr", "78")])),
+            &sample_tree(),
+        )
+        .render();
         assert!(
             html78.contains("pr=77#pr"),
             "an open dependency leads to its inspector: {html78}"
