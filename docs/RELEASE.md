@@ -298,11 +298,15 @@ command route by hand — and did, on the first draft of that page.
 
 ## What a commit names, resolved
 
-A commit's subject and body are scanned together for the ids this repository's plan uses — an
-`I` and four digits for an issue, an `M` and three for a milestone — and every id found is then
-*looked up* in the layer. An id that matches the shape and names no object is dropped. What is
-carried is a reference with the kind, the id, and the title from the record it resolved to, so
-an entry reads as the issue it belongs to rather than as a code only its author can expand.
+A commit's subject and body are scanned together for the ids of the plan's one record id
+grammar — a capital letter and three or more digits, the issue schema's pattern, declared once
+in `plan::is_record_id` (I2901) — and every id found is then *looked up* in the layer, which
+also says whether it is an issue or a milestone: the kind is the directory the record lives
+in, never the id's first letter, so an adopter's `E019` is an issue and `M048` a milestone
+because their files are. An id that matches the shape and names no object is dropped, and a
+slug milestone never has the shape. What is carried is a reference with the kind, the id, and
+the title from the record it resolved to, so an entry reads as the issue it belongs to rather
+than as a code only its author can expand.
 
 The resolution half is what makes the inference safe. Matching alone would put a link on every
 string that looks like an id, including the ones nothing answers to, and that is the failure the

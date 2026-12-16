@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 249 | 190 | 0 | 59 |
-| http | 231 | 188 | 0 | 43 |
-| mcp | 226 | 184 | 0 | 42 |
+| direct | 250 | 191 | 0 | 59 |
+| http | 232 | 189 | 0 | 43 |
+| mcp | 227 | 185 | 0 | 42 |
 | system | 14 | 14 | 0 | 0 |
-| total | 720 | 576 | 0 | 144 |
+| total | 723 | 579 | 0 | 144 |
 
 ## Capabilities
 
@@ -198,6 +198,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `plan.delivery` | plan | query | — | covered | covered | covered | `every-issue`, `one-issue-at-head` |
 | `plan.drift` | plan | query | — | covered | covered | covered | `every-issue`, `one-issue-at-head-as-trunk-gate` |
 | `plan.flight` | plan | query | — | covered | covered | covered | `where-the-work-is`, `one-milestone-inspected` |
+| `plan.ids` | plan | query | — | covered | covered | covered | `declared`, `named-by` |
 | `plan.issues` | plan | query | process, 16 entries, per generation | covered | covered | covered | `all`, `ready`, `one-milestone` |
 | `plan.model` | plan | query | — | covered | covered | covered | `default` |
 | `plan.next` | plan | query | process, 16 entries, per generation | covered | covered | covered | `whole-plan`, `one-milestone` |

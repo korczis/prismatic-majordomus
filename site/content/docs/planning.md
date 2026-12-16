@@ -116,6 +116,22 @@ these is a distinct finding naming the issue that caused it:
 - a cycle, with every issue trapped in or behind it named
 - an issue that is `ACTIVE`, `VERIFY` or `DONE` while a dependency is not `DONE`
 - an issue with no acceptance criteria or no validation command — a placeholder
+- an issue whose id is not a capital letter followed by three or more digits (`id_grammar`)
+
+That last shape is the **record id grammar**, declared once (I2901): the issue schema states it
+as the `pattern` of `id`, `plan::is_record_id` in the executable is the one predicate — a word
+names a record when it has the shape *and* `<word>.yaml` exists under the plan's `issues/` or
+`milestones/`, which also says which kind it is — and `majordomus plan ids` projects it: every
+record file of the tree with its kind, whether its id has the shape and its path (`malformed`
+names the issues `plan validate` refuses), or with `--named-by --title <t> --branch <b>` the
+ids a title and a branch name, the branch read upper-cased, each resolved against the tree,
+and under `unresolved` the words with the shape whose record nobody wrote. This repository's
+`I2901`, an adopter's `V603`, `R022` or `M048` all have the shape; a slug milestone
+(`work-graph-github`) never does and is never a candidate on any surface. The PR Drain, `plan
+delivery`, the changelog, the brief, the shell tool, the forge adapter and the gates all read
+that predicate or that command, and case 2901 refuses a second spelling of the grammar in
+Rust, shell, awk, sed or JavaScript anywhere under `apps/`, `bin/`, `lib/`, `scripts/`,
+`share/ui` or `test/cases/`.
 
 A failing finding makes `majordomus plan validate` and `majordomus doctor` exit non-zero.
 `majordomus watch` reports the same violations as drift. Work in progress is reported and

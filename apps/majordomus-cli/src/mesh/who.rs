@@ -112,8 +112,11 @@ pub enum Subject {
     Path(String),
 }
 
+/// An issue id by the plan's one grammar (I2901): a capital letter and three or more
+/// digits, as `majordomus plan ids` lists them. The record is not looked up here: a subject
+/// names work on any machine of the mesh, and the tree it is read in may not hold the file.
 fn is_issue(s: &str) -> bool {
-    s.len() > 1 && s.starts_with('I') && s[1..].chars().all(|c| c.is_ascii_digit())
+    crate::plan::has_record_shape(s)
 }
 
 fn pid_of(s: &str) -> Option<u32> {
@@ -1581,7 +1584,7 @@ mod tests {
         }
         assert_eq!(pid(None, 1).kind(), "pid");
         assert_eq!(tag(None, "x").kind(), "tag");
-        assert_eq!(Subject::Issue("I1".into()).kind(), "issue");
+        assert_eq!(Subject::Issue("I0001".into()).kind(), "issue");
         assert_eq!(Subject::Path("/".into()).kind(), "path");
         for bad in [
             "",
@@ -2087,11 +2090,11 @@ mod tests {
         );
         assert!(used(&r, "mesh_claims") && used(&r, "board") && used(&r, "run_records"));
         let r = answer(
-            "I1",
-            &Subject::parse("I1").unwrap(),
+            "I0001",
+            &Subject::parse("I0001").unwrap(),
             &sources(Err("x".into()), Err("y".into()), Err("z".into())),
         );
-        assert!(!r.known && r.missing[0].contains("I1"));
+        assert!(!r.known && r.missing[0].contains("I0001"));
         assert!(
             r.evidence
                 .iter()
@@ -2118,7 +2121,7 @@ mod tests {
         ]);
         let claims = vec![claim(
             "claude-code-x",
-            Some("I7"),
+            Some("I0007"),
             &["apps"],
             ClaimState::Held,
         )];
@@ -2143,7 +2146,7 @@ mod tests {
             [Some("claude-code-877e4b89"), Some("claude-code-x")],
             "{r:?}"
         );
-        assert_eq!(r.owners[1].issue.as_deref(), Some("I7"));
+        assert_eq!(r.owners[1].issue.as_deref(), Some("I0007"));
         let r = answer(
             "/home/dev/offload-aaaaaaaaaa/src",
             &Subject::parse("/home/dev/offload-aaaaaaaaaa/src").unwrap(),
@@ -2364,7 +2367,7 @@ mod tests {
         let (_repo, bare) = context(None);
         let r = who(&bare, "nowhere:12", &Subject::parse("nowhere:12").unwrap());
         assert!(r.missing[0].contains("declares no offload host"), "{r:?}");
-        let r = who(&bare, "I1", &Subject::parse("I1").unwrap());
+        let r = who(&bare, "I0001", &Subject::parse("I0001").unwrap());
         assert!(!r.known);
         assert!(
             r.evidence
@@ -2497,13 +2500,13 @@ mod tests {
                     7,
                     6,
                     Some("claude-code-old"),
-                    Some("I1"),
+                    Some("I0001"),
                 )),
             }],
         };
         let claims = vec![claim(
             "claude-code-s9",
-            Some("I9"),
+            Some("I0009"),
             &["apps"],
             ClaimState::Held,
         )];
@@ -2594,9 +2597,19 @@ mod tests {
     #[test]
     fn an_issues_owners_are_one_per_session_peer_or_fact_and_joined_with_the_board() {
         let mut b = board(&[
-            (None, Some("I5 the guard"), &[], true),
-            (Some(address(Some(SID), 20, "mac")), Some("I5 a"), &[], true),
-            (Some(address(Some(SID), 21, "mac")), Some("I5 b"), &[], true),
+            (None, Some("I0005 the guard"), &[], true),
+            (
+                Some(address(Some(SID), 20, "mac")),
+                Some("I0005 a"),
+                &[],
+                true,
+            ),
+            (
+                Some(address(Some(SID), 21, "mac")),
+                Some("I0005 b"),
+                &[],
+                true,
+            ),
             (
                 Some(address(Some("yy"), 22, "mac")),
                 Some("other"),
@@ -2611,7 +2624,7 @@ mod tests {
         let held = |session: &str, scope: &str| {
             claim(
                 &format!("{STREAM}/{session}"),
-                Some("I5"),
+                Some("I0005"),
                 &[scope],
                 ClaimState::Held,
             )
@@ -2626,14 +2639,14 @@ mod tests {
         let facts = Facts {
             records: vec![RecordRead {
                 file: "/q/aaaaaaaaaa.run".into(),
-                record: Ok(record("aaaaaaaaaa", 7, 6, None, Some("I5"))),
+                record: Ok(record("aaaaaaaaaa", 7, 6, None, Some("I0005"))),
             }],
             runs: Some("/q".into()),
             ..Facts::default()
         };
         let r = answer(
-            "I5",
-            &Subject::parse("I5").unwrap(),
+            "I0005",
+            &Subject::parse("I0005").unwrap(),
             &sources(Ok(facts), Ok(b), Ok(claims)),
         );
         let owner = |session: Option<&str>, peer: Option<&str>| {
@@ -2644,9 +2657,9 @@ mod tests {
         };
         assert_eq!(r.owners.len(), 6, "{:?}", r.owners);
         let guard = owner(None, Some("p1"));
-        assert_eq!(guard.basis, ["p1 announced I5 (claim slice-a)"]);
+        assert_eq!(guard.basis, ["p1 announced I0005 (claim slice-a)"]);
         assert_eq!(guard.checkout.as_deref(), Some(Path::new("/wt/a")));
-        assert_eq!(guard.issue.as_deref(), Some("I5"));
+        assert_eq!(guard.issue.as_deref(), Some("I0005"));
         let twice = owner(Some("claude-code-877e4b89"), Some("p2"));
         assert_eq!(twice.basis.len(), 2, "{:?}", twice.basis);
         assert_eq!(twice.address.as_ref().and_then(|a| a.pid), Some(20));
@@ -2666,11 +2679,11 @@ mod tests {
         let board_peer = owner(None, Some("p9"));
         assert_eq!(
             (board_peer.basis.len(), board_peer.issue.as_deref()),
-            (2, Some("I5"))
+            (2, Some("I0005"))
         );
         assert_eq!(
             owner(None, None).basis,
-            ["run record aaaaaaaaaa on lundra names I5"]
+            ["run record aaaaaaaaaa on lundra names I0005"]
         );
     }
 
@@ -2789,7 +2802,7 @@ mod tests {
         );
         let e = super::claims(&ctx, root, Some(closed.clone())).unwrap_err();
         assert!(e.contains("did not answer"), "{e}");
-        let held = claim("claude-code-x", Some("I7"), &["apps"], ClaimState::Held);
+        let held = claim("claude-code-x", Some("I0007"), &["apps"], ClaimState::Held);
         let active = serde_json::json!({ "active": true, "state": { "claims": [held] } });
         for (status, body, want) in [
             (

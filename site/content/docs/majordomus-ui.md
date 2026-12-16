@@ -546,8 +546,11 @@ issue. Every control is a link or a GET form to the same screen with the choice 
 so a view can be bookmarked, shared and reloaded, the back button undoes a choice, and the
 screen needs no script to be used. A value a link carries is read as the source's own
 vocabulary or dropped: a disposition or lane is a word of the queue (lower case, digits,
-underscores), an issue is `I` and four digits, a pull request is a number; anything else is
-not echoed. On the PR Drain the choices travel to the deferred panel's route, so the slow
+underscores), an issue is a word with the plan's one record id grammar (a capital letter and
+three or more digits, as `majordomus plan ids` reads it; I2901), a pull request is a number;
+anything else is not echoed. The issues a pull request names, in its title or its branch, are
+the words of that grammar whose record the tree holds — `V603` when `V603.yaml` is under the
+plan's issues, never a word with the shape and no record. On the PR Drain the choices travel to the deferred panel's route, so the slow
 part of the screen answers the same question as the rest of it.
 
 ## Adding a screen

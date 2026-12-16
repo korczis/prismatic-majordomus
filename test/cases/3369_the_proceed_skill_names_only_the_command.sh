@@ -29,6 +29,8 @@ expect_file "$SHELL_COMMANDS"
 jq -r '.. | objects | select(has("path") and has("usage")) | .path[1:] | join(" ")' "$CLI" \
   | sed '/^$/d' > "$T/rust.txt"
 jq -r '.commands[].name' "$SHELL_COMMANDS" > "$T/shell.txt"
+# which words of a body are issue ids is the plan's one grammar (I2901), asked of the executable
+RB="$(rust_bin)" || rust_bin_exit $?
 [ -s "$T/rust.txt" ] && [ -s "$T/shell.txt" ] || { echo "    a command catalogue read empty"; exit 1; }
 for path in 'proceed plan' 'proceed step'; do
   grep -qx "$path" "$T/rust.txt" || { echo "    the Rust executable declares no $path"; exit 1; }
@@ -39,7 +41,8 @@ done
 judge() {
   local body="$T/body.md" cmd first
   awk 'f; /^---$/ && ++n == 2 { f = 1 }' "$1" > "$body"
-  { grep -noE '\bI[0-9]{4,}\b' "$body" || true; } | sed 's/^/issue /'
+  "$RB" plan ids --named-by --title "$(cat "$body")" --repo "$ROOT" 2>/dev/null \
+    | awk -F'\t' '$3 == "shaped" || $3 == "unresolved" { print "issue " $1 }'
   { grep -noE '\b(project|majordomus)\.[a-z0-9]+(-[a-z0-9]+)+\b' "$body" || true; } | sed 's/^/rule /'
   { grep -noE '\bADR ?[0-9]{2,}\b' "$body" || true; } | sed 's/^/adr /'
   { grep -noE '\.ai/repo/(workflows|rules)/[^ `)]*' "$body" || true; } | sed 's/^/workflow /'

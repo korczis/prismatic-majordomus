@@ -37,6 +37,7 @@ use crate::capability::model::{CachePolicy, CliExposure, Exposure, Stability};
 use crate::capability::module::ModuleDescriptor;
 use crate::lease;
 use crate::peers::Peer;
+use crate::plan::{RecordKind, RecordTree};
 use crate::{capability, module};
 
 use super::lifecycle::Episodes;
@@ -412,6 +413,7 @@ fn brief(ctx: &Context, input: BriefInput) -> Result<SessionBrief, CapabilityErr
         integration,
         release,
         derive,
+        &*ctx.index,
     )
     .with_runtime(runtime))
 }
@@ -939,8 +941,17 @@ fn compose(
     integration: BriefIntegrationSection,
     release: BriefReleaseSection,
     derive: BriefDeriveSection,
+    tree: &dyn RecordTree,
 ) -> SessionBrief {
-    let line = one_line(&session, &peers, &mesh, &integration, &release, &derive);
+    let line = one_line(
+        &session,
+        &peers,
+        &mesh,
+        &integration,
+        &release,
+        &derive,
+        tree,
+    );
     let mut lines = vec![
         format!("session      {}", session.summary),
         format!("peers        {}", peers.summary),
@@ -978,9 +989,10 @@ fn one_line(
     integration: &BriefIntegrationSection,
     release: &BriefReleaseSection,
     derive: &BriefDeriveSection,
+    tree: &dyn RecordTree,
 ) -> String {
     let who = match (&session.task_id, &session.episode) {
-        (Some(t), _) => task_label(t, session.task.as_deref().unwrap_or_default()),
+        (Some(t), _) => task_label(t, session.task.as_deref().unwrap_or_default(), tree),
         (None, Some(e)) => e.clone(),
         (None, None) => "no task".into(),
     };
@@ -1044,15 +1056,13 @@ fn one_line(
     parts.join(" | ")
 }
 
-/// A task as the line names it: the issue its words open with (`I2399: ...`), else its id.
-fn task_label(id: &str, words: &str) -> String {
+/// A task as the line names it: the issue its words open with (`I2399: ...`) when the
+/// plan of `tree` declares it ([`crate::plan::is_record_id`], I2901), else its id.
+fn task_label(id: &str, words: &str, tree: &dyn RecordTree) -> String {
     let first = words.split([':', ' ']).next().unwrap_or_default();
-    let is_issue =
-        first.len() > 1 && first.starts_with('I') && first[1..].chars().all(|c| c.is_ascii_digit());
-    if is_issue {
-        first.to_string()
-    } else {
-        id.to_string()
+    match crate::plan::is_record_id(first, tree) {
+        Some(RecordKind::Issue) => first.to_string(),
+        _ => id.to_string(),
     }
 }
 
@@ -1125,6 +1135,11 @@ pub fn module() -> ModuleDescriptor {
 mod tests {
     use super::*;
     use crate::release::currency::Stance;
+
+    /// The tree a task's words are resolved in: the one issue the fixtures name.
+    fn issue_tree() -> std::collections::BTreeSet<String> {
+        ["I2399".to_string()].into()
+    }
 
     fn session(task: Option<&str>) -> BriefSessionSection {
         BriefSessionSection {
@@ -1201,6 +1216,7 @@ mod tests {
             integration,
             release(Stance::Owed, 2),
             derive,
+            &issue_tree(),
         );
         assert_eq!(
             b.line,
@@ -1246,6 +1262,7 @@ mod tests {
             integration,
             BriefReleaseSection::default(),
             derive_from(false, None, None),
+            &issue_tree(),
         );
         assert!(b.line.contains("release ?"), "{}", b.line);
         assert!(b
@@ -1303,6 +1320,7 @@ mod tests {
             },
             &BriefReleaseSection::default(),
             &held,
+            &issue_tree(),
         );
         assert!(
             ctx_line.ends_with("| derive derive:feature/x 0m"),
@@ -1328,10 +1346,13 @@ mod tests {
 
     #[test]
     fn the_line_names_a_task_by_its_issue_when_its_words_open_with_one() {
-        assert_eq!(task_label("t-1", "I2399: do it"), "I2399");
-        assert_eq!(task_label("t-1", "I12 do it"), "I12");
-        assert_eq!(task_label("t-1", "Improve things"), "t-1");
-        assert_eq!(task_label("t-1", ""), "t-1");
+        let tree = issue_tree();
+        assert_eq!(task_label("t-1", "I2399: do it", &tree), "I2399");
+        // the plan's one grammar (I2901): a word that is not a record of the tree is no label
+        assert_eq!(task_label("t-1", "I12 do it", &tree), "t-1");
+        assert_eq!(task_label("t-1", "I9999: do it", &tree), "t-1");
+        assert_eq!(task_label("t-1", "Improve things", &tree), "t-1");
+        assert_eq!(task_label("t-1", "", &tree), "t-1");
     }
 
     #[test]
@@ -1785,7 +1806,9 @@ mod tests {
             b.peers.summary
         );
         assert!(b.line.contains(" SUPERSEDED"), "{}", b.line);
-        assert!(b.line.starts_with("I2399 @feature/x"), "{}", b.line);
+        // the task's words open with I2399, which this synthetic repository declares no
+        // record of, so the line names the task: an id is a record, never a shape (I2901)
+        assert!(b.line.starts_with("t-1 @feature/x"), "{}", b.line);
 
         // a leaseholder that does not answer: its board is named unread
         lease_of_another(&repo, Some(&dead_url()));
@@ -1834,6 +1857,7 @@ mod tests {
             },
             BriefReleaseSection::default(),
             derive_from(false, None, None),
+            &issue_tree(),
         )
     }
 
@@ -1918,6 +1942,7 @@ mod tests {
                 },
                 r,
                 derive_from(false, None, None),
+                &issue_tree(),
             )
             .line
         };
@@ -2376,6 +2401,7 @@ mod tests {
             },
             &BriefReleaseSection::default(),
             &free,
+            &issue_tree(),
         );
         assert_eq!(
             line,
@@ -2392,6 +2418,7 @@ mod tests {
             &a_brief().integration,
             &a_brief().release,
             &free,
+            &issue_tree(),
         );
         assert!(line.contains("| mesh 1/2 |"), "{line}");
     }

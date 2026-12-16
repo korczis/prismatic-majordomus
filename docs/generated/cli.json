@@ -31439,6 +31439,177 @@
               }
             ],
             "subcommands": []
+          },
+          {
+            "path": [
+              "majordomus",
+              "plan",
+              "ids"
+            ],
+            "route": "/docs/cli/plan/ids/",
+            "executable": true,
+            "usage": "majordomus plan ids [OPTIONS]",
+            "about": "The record ids of the tree by the plan's one grammar (a capital letter and three or more digits): every issue and milestone file with its kind, whether it has the shape and its path, and the malformed issues `plan validate` refuses; with --named-by, the ids --title and --branch name, resolved against the tree, and the words shaped like an id that name nothing (I2901)",
+            "args": [
+              {
+                "name": "named_by",
+                "long": "named-by",
+                "positional": false,
+                "help": "Answer which ids --title and --branch name instead of listing the tree's declared ids",
+                "value_name": "NAMED_BY",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "title",
+                "long": "title",
+                "positional": false,
+                "help": "With --named-by: a title, a subject or any text, scanned as written",
+                "value_name": "TEXT",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "branch",
+                "long": "branch",
+                "positional": false,
+                "help": "With --named-by: a branch name, scanned upper-cased so `fix/i2420-thing` names I2420",
+                "value_name": "BRANCH",
+                "takes_value": true,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "Output shape",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "plan-ids-json",
+                "title": "Every record id of the tree, by the one grammar",
+                "description": "The same answer `GET /api/v1/plan/ids` and the MCP tool `majordomus_plan_ids` return: the record id grammar (the issue schema's id pattern: a capital letter and three or more digits) and every issue and milestone file of the tree with its kind, whether its id has the shape and its path; `malformed` names the issues `plan validate` refuses. The shell tool, the forge adapter and the gates read their ids from here and spell no pattern of their own (I2901).",
+                "argv": [
+                  "plan",
+                  "ids",
+                  "--format",
+                  "json"
+                ],
+                "command": "majordomus plan ids --format json",
+                "setup": [],
+                "expectation": "exits 0; prints one JSON document carrying /grammar, /mode, /ids, /malformed"
+              },
+              {
+                "id": "plan-ids-named-by",
+                "title": "Which ids a title and a branch name",
+                "description": "`--named-by` scans a title as written and a branch upper-cased, by the predicate and the scan the PR Drain and `plan delivery` use, and resolves every word shaped like an id against the tree's record files: the ids found, each once with its kind, and under `unresolved` the words with the shape whose record nobody wrote, which name nothing.",
+                "argv": [
+                  "plan",
+                  "ids",
+                  "--named-by",
+                  "--title",
+                  "feat(core): the thing (I0001), after I0999",
+                  "--branch",
+                  "feature/i0001-the-thing",
+                  "--format",
+                  "json"
+                ],
+                "command": "majordomus plan ids --named-by --title 'feat(core): the thing (I0001), after I0999' --branch feature/i0001-the-thing --format json",
+                "setup": [],
+                "expectation": "exits 0; prints one JSON document carrying /mode, /ids, /unresolved"
+              }
+            ],
+            "subcommands": []
           }
         ]
       },

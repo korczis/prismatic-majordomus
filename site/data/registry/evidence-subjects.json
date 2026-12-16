@@ -939,6 +939,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:plan.ids",
+      "path": "/evidence/capabilities/plan-ids/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:plan.issues",
       "path": "/evidence/capabilities/plan-issues/"
     },
@@ -3376,6 +3381,11 @@
       "kind": "command",
       "subject": "command:plan drift",
       "path": "/evidence/commands/plan-drift/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:plan ids",
+      "path": "/evidence/commands/plan-ids/"
     },
     {
       "kind": "command",
@@ -6477,6 +6487,18 @@
       "page": "/evidence/capabilities/plan-flight/",
       "programs": [],
       "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:plan.ids": {
+      "kind": "capability",
+      "id": "plan.ids",
+      "page": "/evidence/capabilities/plan-ids/",
+      "programs": [],
+      "members": [
+        "command:plan ids"
+      ],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -18235,6 +18257,25 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:plan ids": {
+      "kind": "command",
+      "id": "plan ids",
+      "page": "/evidence/commands/plan-ids/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:proceed plan": {
       "kind": "command",
       "id": "proceed plan",
@@ -23679,6 +23720,18 @@
       "programs": [],
       "members": [
         "capability:plan.flight"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_plan_ids": {
+      "kind": "mcp",
+      "id": "majordomus_plan_ids",
+      "alias_of": "capability:plan.ids",
+      "programs": [],
+      "members": [
+        "capability:plan.ids"
       ],
       "routes": [],
       "mechanisms": [],
@@ -31569,6 +31622,7 @@
     "suite:278_the_gate_runner_clears_the_share",
     "suite:279_the_publication_age_is_the_oldest_debt",
     "suite:280_capture_status_states_its_denominator",
+    "suite:2901_one_grammar_names_a_record_id",
     "suite:2910_a_published_move_reads_live_only",
     "suite:2978_an_intent_is_proposed_by_a_capability",
     "suite:2981_the_cockpit_snapshot_holds_its_routes",

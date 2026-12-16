@@ -238,6 +238,7 @@ Every command below is declared once, in [`apps/majordomus-cli/src/cli.rs`](../.
 | [`majordomus plan`](#majordomus-plan) | `/docs/cli/plan/` | How far each issue's work has travelled: none, branch, pr_open, merged, released or deployed, each with the object that proved it; the plan's records are read and moved by the shell tool's `plan` |
 | [`majordomus plan delivery`](#majordomus-plan-delivery) | `/docs/cli/plan/delivery/` | Every issue's furthest delivery stage, with the object that proved it and its declared status beside it |
 | [`majordomus plan drift`](#majordomus-plan-drift) | `/docs/cli/plan/drift/` | Every contradiction between an issue's declared status and its delivery — merged_not_recorded, active_without_work, done_without_trace — each with its proof; with --gate, judged against the window .ai/repo/ci/plan.yaml declares |
+| [`majordomus plan ids`](#majordomus-plan-ids) | `/docs/cli/plan/ids/` | The record ids of the tree by the plan's one grammar (a capital letter and three or more digits): every issue and milestone file with its kind, whether it has the shape and its path, and the malformed issues `plan validate` refuses; with --named-by, the ids --title and --branch name, resolved against the tree, and the words shaped like an id that name nothing (I2901) |
 | [`majordomus economics`](#majordomus-economics) | `/docs/cli/economics/` | Token economics, measured: matched runs with and without Majordomus, every metric with its measurement class and sample size, the statement the evidence allows, and the check that refuses an unsupported savings claim |
 | [`majordomus economics summary`](#majordomus-economics-summary) | `/docs/cli/economics/summary/` | Every metric with its class, sample size and interval, the pairs, the segments, the state of the evidence, and the one statement the publication rule allows |
 | [`majordomus economics explain`](#majordomus-economics-explain) | `/docs/cli/economics/explain/` | One metric and everything it rests on: formula, class, pairs, runs, exclusions, and how to reproduce it |
@@ -6804,7 +6805,7 @@ Examples:
 
 How far each issue's work has travelled: none, branch, pr_open, merged, released or deployed, each with the object that proved it; the plan's records are read and moved by the shell tool's `plan`
 
-Subcommands: [`majordomus plan delivery`](#majordomus-plan-delivery), [`majordomus plan drift`](#majordomus-plan-drift).
+Subcommands: [`majordomus plan delivery`](#majordomus-plan-delivery), [`majordomus plan drift`](#majordomus-plan-drift), [`majordomus plan ids`](#majordomus-plan-ids).
 
 ```text
 majordomus plan [OPTIONS] <COMMAND>
@@ -6895,6 +6896,44 @@ Examples:
   ```
 
   Verified: exits 0; prints plan drift, window.
+
+<a id="majordomus-plan-ids"></a>
+## `majordomus plan ids`
+
+The record ids of the tree by the plan's one grammar (a capital letter and three or more digits): every issue and milestone file with its kind, whether it has the shape and its path, and the malformed issues `plan validate` refuses; with --named-by, the ids --title and --branch name, resolved against the tree, and the words shaped like an id that name nothing (I2901)
+
+```text
+majordomus plan ids [OPTIONS]
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--named-by` | flag | — | Answer which ids --title and --branch name instead of listing the tree's declared ids |
+| `--title` | `<TEXT>` | — | With --named-by: a title, a subject or any text, scanned as written |
+| `--branch` | `<BRANCH>` | — | With --named-by: a branch name, scanned upper-cased so `fix/i2420-thing` names I2420 |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | Output shape (accepted by every subcommand) — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **Every record id of the tree, by the one grammar** — The same answer `GET /api/v1/plan/ids` and the MCP tool `majordomus_plan_ids` return: the record id grammar (the issue schema's id pattern: a capital letter and three or more digits) and every issue and milestone file of the tree with its kind, whether its id has the shape and its path; `malformed` names the issues `plan validate` refuses. The shell tool, the forge adapter and the gates read their ids from here and spell no pattern of their own (I2901).
+
+  ```console
+  $ majordomus plan ids --format json
+  ```
+
+  Verified: exits 0; prints one JSON document carrying /grammar, /mode, /ids, /malformed.
+
+- **Which ids a title and a branch name** — `--named-by` scans a title as written and a branch upper-cased, by the predicate and the scan the PR Drain and `plan delivery` use, and resolves every word shaped like an id against the tree's record files: the ids found, each once with its kind, and under `unresolved` the words with the shape whose record nobody wrote, which name nothing.
+
+  ```console
+  $ majordomus plan ids --named-by --title 'feat(core): the thing (I0001), after I0999' --branch feature/i0001-the-thing --format json
+  ```
+
+  Verified: exits 0; prints one JSON document carrying /mode, /ids, /unresolved.
 
 <a id="majordomus-economics"></a>
 ## `majordomus economics`

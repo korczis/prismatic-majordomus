@@ -486,18 +486,22 @@ fn merge_subject(subject: &str) -> (Option<u64>, Option<String>, Option<String>,
 
 /// The issues a name, a title or both name, among `declared`, each with how: the I1405
 /// rule over the title and the branch, then a branch component equal to a declared slug.
+/// `declared` is the tree the ids are resolved in ([`crate::plan::is_record_id`], I2901):
+/// the issue ids the plan this delivery reads declares.
 fn named_by(
     title: Option<&str>,
     branch: Option<&str>,
     declared: &BTreeSet<String>,
     slugs: &BTreeMap<String, String>,
 ) -> Vec<(String, &'static str)> {
-    let mut found: Vec<(String, &'static str)> = issues_named(&json!({
-        "title": title.unwrap_or_default(),
-        "head_ref": branch.unwrap_or_default(),
-    }))
+    let mut found: Vec<(String, &'static str)> = issues_named(
+        &json!({
+            "title": title.unwrap_or_default(),
+            "head_ref": branch.unwrap_or_default(),
+        }),
+        declared,
+    )
     .into_iter()
-    .filter(|id| declared.contains(id))
     .map(|id| (id, "title_or_branch"))
     .collect();
     for component in branch.unwrap_or_default().split('/') {
