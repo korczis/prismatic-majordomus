@@ -36,3 +36,17 @@ validation:
 evidence_required:
   - "a_push_names_a_tree_its_branch_did_not_verify"
 created_at: 2026-11-15
+updated_at: 2026-12-15T12:29:25Z
+started_at: 2026-12-15T12:28:17Z
+started_event: sha256:7caa650f2e288232726eb65bbdd6455d0b2f23efc51abcb24d6a41ff98f96767
+verified_at: 2026-12-15T12:28:52Z
+verified_event: sha256:74f534b18c2ce9ce21acaf6f396eb88e36300605f545b491da8bd4f5a8d93da1
+completed_at: 2026-12-15T12:29:25Z
+completed_event: sha256:a9442f539c84b7cadac7fa78cbf629e11a865bd22076fc62c04bf593edc6144d
+evidence:
+  - covers: "a_push_names_a_tree_its_branch_did_not_verify"
+    type: test
+    command: "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4610_a_push_names_a_tree_its_branch_did_not_verify 572_verification_records_the_tree_it_proved 06_finish"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3045 (v1.5.0)"
+    commit: a780b5c17fbd952c30dc8c5fb7bf46c46381db44
+    recorded_at: 2026-12-15T12:28:02Z
