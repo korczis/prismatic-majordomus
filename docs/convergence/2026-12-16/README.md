@@ -79,6 +79,26 @@ These meet what was measured above as follows:
 | no `/converge` | `/proceed` (`docs/PROCEED.md`) | the module map below stays a map. No engine is added. |
 | evidence first | milestones of revision-bound evidence and quality review | the next implementation unit after integration capacity is drawn from those milestones, not from M002 |
 
+A few minutes later the owner added two more documents, also kept verbatim:
+`03-MASTER-METAPROMPT-CONTINUOUS-DELIVERY.md` and `04-EXECUTION-MISSION.md`.
+
+They widen the definition of done:
+- a unit counts only when it has been integrated, released, deployed and observed live;
+- every relevant surface (UI, UX, DX, tooling, documentation, majordomus.dev) is updated from
+  canonical state;
+- a recurring failure becomes an enforced invariant.
+
+They also fix the first phase. The mission's "Phase 1: Clear delivery congestion" puts landing
+existing work ahead of new work. This matches the bottleneck measured above, so the order holds:
+1. integration capacity: the stale trunk validates, the janitor gap, and the 254 conflicting
+   pull requests that the integration engine can repair;
+2. the planning defect (I4562);
+3. evidence milestones.
+
+The global instructions already hold the live-surface obligations: done means merged, served,
+verified in a browser and shown to the owner. The fleet packs enforce them. These documents
+add no new rule for them; a unit of this campaign is reported against those obligations.
+
 ## The brief's modules, mapped onto what exists
 
 The brief asks for sixteen modules. Each one already has a canonical owner, so this campaign
