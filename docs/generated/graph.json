@@ -93388,7 +93388,7 @@
           ],
           "desired_state": "lsof runs with -w, so warnings and their continuation lines are not printed at all, and anything it still says on stderr is a real hole; a case proves that a warning does not stop a sweep.",
           "evidence_required": [],
-          "milestone": "development-runtime",
+          "milestone": "a-change-is-judged-in-minutes",
           "parallel_safe": true,
           "priority": "p1",
           "profile": "implementation",
@@ -168813,7 +168813,7 @@
       },
       {
         "source": "majordomus://issue/I5252",
-        "target": "majordomus://milestone/development-runtime",
+        "target": "majordomus://milestone/a-change-is-judged-in-minutes",
         "kind": "belongs_to"
       },
       {

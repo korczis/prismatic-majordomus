@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [development-runtime](https://majordomus.dev/plan/development-runtime/) | ACTIVE | 80/121 | 25 | 16 | 0 | 0 | 1 | A development transition is decided in exactly one place — a `capability!` of kind `command` in the Rust registry — and every surface that offers it is a projection: the CLI, the MCP tool, the HTTP route, the OpenAPI operation and the Cockpit's generated runner form, none of them written by hand. The lifecycle stops being a second program with no surfaces, and the execution history a development surface would show exists somewhere durable. |
+| [development-runtime](https://majordomus.dev/plan/development-runtime/) | ACTIVE | 80/120 | 24 | 16 | 0 | 0 | 1 | A development transition is decided in exactly one place — a `capability!` of kind `command` in the Rust registry — and every surface that offers it is a projection: the CLI, the MCP tool, the HTTP route, the OpenAPI operation and the Cockpit's generated runner form, none of them written by hand. The lifecycle stops being a second program with no surfaces, and the execution history a development surface would show exists somewhere durable. |
 
 ## Issues
 
@@ -136,13 +136,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I5056](https://majordomus.dev/plan/i5056/) | DONE | 0 | — | A staged merge derives to a fixed point: the changelog dates a decision by the merge's history, not HEAD's alone |
 | [I5193](https://majordomus.dev/plan/i5193/) | READY | 0 | — | An offload derive returns the executable it built, keyed to the tree's generation |
 | [I5194](https://majordomus.dev/plan/i5194/) | READY | 0 | — | An offload derive outlives a lost SSH session |
-| [I5252](https://majordomus.dev/plan/i5252/) | READY | 2 | I2787 | A sweep reads lsof's warnings as warnings, so a host that runs containers still reclaims idle build state |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `no_evidence_required` | `I5252` | requires no evidence; nothing gates its completion |
 | WARN | `scope_conflict` | `I1505` | shares apps/majordomus-cli/src/capability/builtin with I1801; they may not run concurrently |
 | WARN | `scope_conflict` | `I1505` | shares test/cases with I1988; they may not run concurrently |
 | WARN | `scope_conflict` | `I1505` | shares apps/majordomus-cli/src/capability/builtin with I2700; they may not run concurrently |
