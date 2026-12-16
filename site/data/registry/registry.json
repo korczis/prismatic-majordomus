@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "140a7bcdf64de24390e85e5ad763c7b750fa616cf553b806a74aa732ea108b78",
+    "fingerprint": "45b58628e5d1cf23bedc23f34d2021165cc67d84072e2217ea12e5513cd80050",
     "summary": {
-      "total": 4418,
+      "total": 4420,
       "builtin": 249,
-      "declarative": 4169,
+      "declarative": 4171,
       "by_kind": {
         "command": 53,
         "query": 196,
-        "resource": 4169
+        "resource": 4171
       },
       "by_stability": {
         "behaviorally_verified": 157,
         "experimental": 82,
-        "implemented": 4179
+        "implemented": 4181
       },
       "mcp_tools": 226,
-      "mcp_resources": 4227,
+      "mcp_resources": 4229,
       "http_routes": 231,
       "cli_commands": 139,
       "modules": 98,
@@ -106471,7 +106471,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1480,
+        "capabilities": 1481,
         "capability_ids": []
       },
       {
@@ -107109,7 +107109,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 742,
+        "capabilities": 743,
         "capability_ids": []
       },
       {
@@ -107217,7 +107217,7 @@
     ]
   },
   "index": {
-    "fingerprint": "87aea7aacd5bc744e66f84b596f0857c066c87a59925a7b9d262b3cf829f81ea",
+    "fingerprint": "5ab7ec424d0636ec815fb1ef9c5735bdb5f7c898e1bb30b7f8bcf1eb1fd6de9f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -107257,7 +107257,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1480,
+      "issue": 1481,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -107271,7 +107271,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 742,
+      "test": 743,
       "use-case": 50,
       "workspace": 1
     },
@@ -115143,7 +115143,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161469
+        "bytes": 161637
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -118650,7 +118650,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 124909
+        "bytes": 125268
       },
       {
         "uri": "majordomus://implementation/lib/scope.sh",
@@ -135563,6 +135563,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5252",
+        "kind": "issue",
+        "identity": "I5252",
+        "title": "A sweep reads lsof's warnings as warnings, so a host that runs containers still reclaims idle build state",
+        "description": "Ask lsof for what is open under a directory with its warnings off (-w), so that a file system it cannot stat, such as a container's overlay mount, does not read as a hole in the answer and stop every sweep of the build directory.",
+        "path": ".ai/repo/project/issues/I5252.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2035
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -151051,6 +151062,14 @@
         "bytes": 5378
       },
       {
+        "uri": "majordomus://test/test/cases/5252_lsof_warnings_are_not_holes.sh",
+        "kind": "test",
+        "identity": "test/cases/5252_lsof_warnings_are_not_holes.sh",
+        "path": "test/cases/5252_lsof_warnings_are_not_holes.sh",
+        "source_class": "case",
+        "bytes": 2796
+      },
+      {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "identity": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -153384,7 +153403,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1480
+      "objects": 1481
     },
     {
       "name": "knowledge",
@@ -153546,7 +153565,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 742
+      "objects": 743
     },
     {
       "name": "use-case",

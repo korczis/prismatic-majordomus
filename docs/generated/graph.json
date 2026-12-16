@@ -93630,6 +93630,45 @@
         }
       },
       {
+        "id": "majordomus://issue/I5252",
+        "kind": "issue",
+        "label": "I5252",
+        "summary": "A sweep reads lsof's warnings as warnings, so a host that runs containers still reclaims idle build state",
+        "route": "/cockpit/objects/issue/i5252",
+        "source": ".ai/repo/project/issues/I5252.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "With an lsof that warns about a file system it cannot stat, mj_rust_open_under answers what is open and exits 0",
+            "Cases 1097, 3080 and 3196 pass on a host whose lsof warns"
+          ],
+          "created_at": "2026-12-15",
+          "current_state": "mj_rust_open_under runs lsof -n -P -F n +D and treats any stderr line without the word WARNING as a hole; the continuation line of a warning has no such word.",
+          "depends_on": [
+            "I2787"
+          ],
+          "desired_state": "lsof runs with -w, so warnings and their continuation lines are not printed at all, and anything it still says on stderr is a real hole; a case proves that a warning does not stop a sweep.",
+          "evidence_required": [],
+          "milestone": "a-change-is-judged-in-minutes",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "lib/rust_bin.sh",
+            "test/cases",
+            ".ai/repo/project"
+          ],
+          "serves": [
+            "a-change-is-judged-in-minutes#no-required-check-is-dropped"
+          ],
+          "slug": "lsof-warnings-are-not-holes",
+          "updated_at": "2026-12-15",
+          "validation": [
+            "majordomus plan validate",
+            "bash test/run.sh 5252_lsof_warnings_are_not_holes 3196_stale_crate_artifacts_are_pruned_under_cargos_lock"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123521,6 +123560,13 @@
         "label": "test/cases/51_derived_artifacts_committed.sh",
         "route": "/cockpit/objects/test/test-cases-51-derived-artifacts-committed-sh",
         "source": "test/cases/51_derived_artifacts_committed.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5252_lsof_warnings_are_not_holes.sh",
+        "kind": "test",
+        "label": "test/cases/5252_lsof_warnings_are_not_holes.sh",
+        "route": "/cockpit/objects/test/test-cases-5252-lsof-warnings-are-not-holes-sh",
+        "source": "test/cases/5252_lsof_warnings_are_not_holes.sh"
       },
       {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -169307,6 +169353,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5252",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5252",
+        "target": "majordomus://issue/I2787",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5252",
+        "target": "majordomus://milestone/a-change-is-judged-in-minutes",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177802,6 +177863,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5252_lsof_warnings_are_not_holes.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182928,8 +182994,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4907,
-      "edges": 11095,
+      "nodes": 4909,
+      "edges": 11099,
       "acyclic": false,
       "truncated": false
     }

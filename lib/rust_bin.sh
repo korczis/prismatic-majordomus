@@ -1163,7 +1163,11 @@ mj_rust_open_under() {
   mj_ou_rc=0
   # lsof names what is open by its physical path, so it is asked of the physical directory
   mj_ou_dir="$(mj_rust_physical "$1")" || { rm -f "$mj_ou_err"; return 1; }
-  mj_ou_out="$(lsof -n -P -F n +D "$mj_ou_dir" 2>"$mj_ou_err")" || mj_ou_rc=$?
+  # -w: lsof's warnings (a file system it cannot stat, such as a container's overlay) and their
+  # continuation lines are not holes in the answer; without it the continuation line
+  # "Output information may be incomplete." read as one, and on a host running containers
+  # no sweep ever removed anything (cases 1097, 3080, 3196 red on master on proton).
+  mj_ou_out="$(lsof -n -P -w -F n +D "$mj_ou_dir" 2>"$mj_ou_err")" || mj_ou_rc=$?
   # lsof exits 1 when nothing is open; anything it says that is not a warning is a hole
   if [ "$mj_ou_rc" -gt 1 ] || grep -v 'WARNING' "$mj_ou_err" | grep -q .; then
     rm -f "$mj_ou_err"; return 1

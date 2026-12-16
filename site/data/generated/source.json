@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.6.0",
-  "source_hash": "683c8cdf24e560941da2267396622b65475cde0f5d1e790069fa140dc1b97114",
+  "source_hash": "53e17548ce5e92aac58c2c8ecedb8ba9c649bb57c3171418025d4a74b6d28cf9",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -1011,6 +1011,7 @@
     "test/cases/507_evidence_subjects_are_derived.sh",
     "test/cases/50_blocker_across_handover.sh",
     "test/cases/51_derived_artifacts_committed.sh",
+    "test/cases/5252_lsof_warnings_are_not_holes.sh",
     "test/cases/529_the_preflight_reads_the_one_verdict.sh",
     "test/cases/52_generated_artifact_typing.sh",
     "test/cases/531_an_entity_names_its_public_page.sh",
@@ -3135,6 +3136,7 @@
     ".ai/repo/project/issues/I5153.yaml",
     ".ai/repo/project/issues/I5193.yaml",
     ".ai/repo/project/issues/I5194.yaml",
-    ".ai/repo/project/issues/I5208.yaml"
+    ".ai/repo/project/issues/I5208.yaml",
+    ".ai/repo/project/issues/I5252.yaml"
   ]
 }
