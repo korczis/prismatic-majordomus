@@ -32,4 +32,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `no_evidence_required` | `I3090` | requires no evidence; nothing gates its completion |
 | WARN | `no_evidence_required` | `I3091` | requires no evidence; nothing gates its completion |
-| WARN | `scope_conflict` | `I5220` | shares test/cases/504_public_text_is_redacted_once.sh with I5224; they may not run concurrently |

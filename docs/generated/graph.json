@@ -88706,10 +88706,15 @@
             ".ai/repo/project/issues/I4224.yaml",
             ".ai/repo/project/issues/I4857.yaml",
             ".claude/skills",
-            "apps/majordomus-cli",
+            "apps/majordomus-cli/src/mesh/cache_provision.rs",
+            "apps/majordomus-cli/src/capability/builtin/blackboard.rs",
+            "apps/majordomus-cli/src/cockpit/pages.rs",
+            "apps/majordomus-cli/src/capability/builtin/quality.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "apps/majordomus-cli/src/commands/quality.rs",
+            "apps/majordomus-cli/src/quality/mod.rs",
             "docs/MESH.md",
-            "share/mesh-cache-provider",
-            "test/cases"
+            "share/mesh-cache-provider"
           ],
           "serves": [
             "a-build-reuses-what-the-mesh-already-built#a-second-node-reuses"
@@ -93731,8 +93736,7 @@
             "apps/majordomus-cli/src/mesh/build_cache/ensure.rs",
             "apps/majordomus-cli/src/mesh/build_cache/offer.rs",
             "docs/BUILD_CACHE.md",
-            "docs/MESH.md",
-            "test/cases"
+            "docs/MESH.md"
           ],
           "serves": [
             "a-build-reuses-what-the-mesh-already-built#a-second-node-reuses",
@@ -93992,7 +93996,6 @@
             "lib/doctrine.sh",
             "share/schemas/majordomus/rule",
             "docs/DOCTRINE.md",
-            "test/cases",
             ".ai/repo/project/issues/I5224.yaml"
           ],
           "serves": [
