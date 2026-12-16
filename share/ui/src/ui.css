@@ -326,6 +326,33 @@
   .mj-ui-span {
     @apply min-w-0 xl:col-span-2;
   }
+  /* master and detail (I2911): a list and the one entry chosen from it. From the lg
+     breakpoint (1024 px) they stand side by side, the list on the left and the entry on the
+     right, so that at 1280 px both are in the first viewport; below that width they are one
+     column, the list first. The list stays in view beneath the site's bar while the entry is
+     read (the bar's height is --ui-bar, as for the sidebar), and scrolls on its own when it
+     is taller than the window, so no row of it is out of reach while it is stuck. */
+  .mj-ui-split {
+    @apply grid min-w-0 gap-6 lg:items-start;
+    @variant lg {
+      grid-template-columns: minmax(16rem, 1fr) minmax(0, 3fr);
+    }
+  }
+  .mj-ui-split-master {
+    @apply flex min-w-0 flex-col lg:sticky;
+    @variant lg {
+      top: calc(var(--ui-bar, 0rem) + 1.5rem);
+    }
+  }
+  .mj-ui-split-master > .mj-ui-panel {
+    @variant lg {
+      max-height: calc(100vh - var(--ui-bar, 0rem) - 3rem);
+      overflow-y: auto;
+    }
+  }
+  .mj-ui-split-detail {
+    @apply flex min-w-0 flex-col gap-6;
+  }
   .mj-ui-panel {
     @apply flex min-w-0 flex-col gap-4 rounded-2xl p-5;
     background: var(--mj-raised);
