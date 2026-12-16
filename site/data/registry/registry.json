@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "bb567b9d53fb4aa9baf4b8fea019409a0e84b9a96f5d3e7cd318731f245a01d1",
+    "fingerprint": "7328c9024e854210a307c01a2b573a17ba12c0c0971ce5d39503a0bcb37abe04",
     "summary": {
-      "total": 4412,
+      "total": 4413,
       "builtin": 241,
-      "declarative": 4171,
+      "declarative": 4172,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4171
+        "resource": 4172
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4181
+        "implemented": 4182
       },
       "mcp_tools": 220,
-      "mcp_resources": 4229,
+      "mcp_resources": 4230,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 274,
+        "capabilities": 275,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4646b4ef7a037ed20d121a681b0ed698cc84cda9936f198dc0b2ffbe34805a6e",
+    "fingerprint": "2d7d3c23386221b2766adf4dae10076c47e7329c1adaa762ea5011ca906648f2",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1481,
-      "knowledge": 274,
+      "knowledge": 275,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -131987,6 +131987,23 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/owner-lands-paper-v3-before-the-edge-2026-12-16",
+        "kind": "knowledge",
+        "identity": "owner-lands-paper-v3-before-the-edge-2026-12-16",
+        "title": "Owner answer 2026-12-16: paper MJ-TR-0257 v3 lands first, and the edge pull request takes it",
+        "description": "When collision-check refuses the paper v3 pull request, or the edge pull request carries its own copy of the paper",
+        "path": ".ai/repo/knowledge/curated/owner-lands-paper-v3-before-the-edge-2026-12-16.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1959,
+        "tags": [
+          "decision",
+          "papers",
+          "collision",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/owner-moves-the-shards-back-to-hosted-2026-12-16",
         "kind": "knowledge",
         "identity": "owner-moves-the-shards-back-to-hosted-2026-12-16",
@@ -149219,7 +149236,7 @@
       "identity": [
         "id"
       ],
-      "objects": 274
+      "objects": 275
     },
     {
       "name": "mesh-declaration",
