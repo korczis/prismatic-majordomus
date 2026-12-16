@@ -1603,15 +1603,15 @@ artifacts:
     document: entities
     format: json
     source: the composed graph under site/data/publication.toml
-    bytes: 763764
-    sha256: 0f0c2658c04371470aad9baba92f590ee29b5cf77812608c2323071954c2b0b9
+    bytes: 767142
+    sha256: c0bbed569e18366f2cb0783f4e2a02894ad076ed62611531f5a380b04828603f
   - path: docs/generated/graph.json
     document: graph
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 7397212
-    sha256: c26545d9b26400117c4bd0f14b35bdebd936e8b49e70525d2bc31cce48a4a32c
+    bytes: 7402413
+    sha256: 2ae544bf335973b7cd4c41d8a13e221b939e8395502c56e5e9a01fed5c1a4ebe
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2405,21 +2405,21 @@ artifacts:
     format: json
     source: "the features, what they are made of, and the interfaces that follow, as the derived `product` graph"
     bytes: 113274
-    sha256: 6a8cdb6abb185f5eb1c6208db24cc9776c4dc72549bb52c0febdcfc5b0959ee4
+    sha256: c8cb85b4d0f0de15678220f104824d8778cf8131897b22fd36993cbd079c1dc5
   - path: site/data/registry/product.json
     document: site-product
     format: json
     schema: majordomus-site-product/v1
     source: "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology"
     bytes: 796185
-    sha256: d93fee027440fe56080ea0e845dfcd9752d7a25cc9d0db44a23981628fcd175e
+    sha256: c9c64f332b2b7d3afa3d739ee6883875696491d5c1d83e78e1aa5f95dfabef8b
   - path: site/data/registry/registry.json
     document: site-registry
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9709195
-    sha256: f93803ba4a73fdb288cc38830bd8a089034c61b2656800f06fa025c6f916ffb1
+    bytes: 9711412
+    sha256: 4c5782efaed7754609d4d98dbc65f8cbaee3c191710a5d1f0b3a59512f0ff794
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json

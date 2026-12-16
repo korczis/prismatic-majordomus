@@ -9,16 +9,18 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-workspace-reaches-the-repository](https://majordomus.dev/plan/a-workspace-reaches-the-repository/) | BLOCKED | 0/3 | 0 | 3 | 0 | 0 | 0 | Read-only connector first; a proposal path only after an ADR amends ADR 0126. |
+| [a-workspace-reaches-the-repository](https://majordomus.dev/plan/a-workspace-reaches-the-repository/) | PLANNED | 0/3 | 1 | 2 | 0 | 0 | 0 | Read-only connector first; a proposal path only after an ADR amends ADR 0126. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I3285](https://majordomus.dev/plan/i3285/) | BLOCKED | 1 | I2123 | A vendor workspace reads the plan through the authenticated remote MCP surface, and a tunnel never makes it look local |
+| [I3285](https://majordomus.dev/plan/i3285/) | BLOCKED | 1 | I2123, I4481, I3196 | A vendor workspace reads the plan through the authenticated remote MCP surface, and a tunnel never makes it look local |
 | [I3286](https://majordomus.dev/plan/i3286/) | BLOCKED | 2 | I3285, I3281 | A proposal from a workspace arrives as intent.propose carrying the workspace reference it came from |
-| [I4847](https://majordomus.dev/plan/i4847/) | BLOCKED | 0 | — | ADR 0212 is superseded by a decision that ChatGPT reaches Majordomus only through supported mechanisms, and remote writes get an intent of their own |
+| [I4847](https://majordomus.dev/plan/i4847/) | READY | 0 | — | ADR 0212 is superseded by a decision that ChatGPT reaches Majordomus only through supported mechanisms, and remote writes get an intent of their own |
 
 ## Findings
 
-None about this milestone or its issues.
+| level | code | subject | message |
+|---|---|---|---|
+| WARN | `scope_conflict` | `I4847` | shares .ai/repo/project/intents/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml with I4895; they may not run concurrently |

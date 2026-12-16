@@ -1,0 +1,23 @@
+id: a-vendor-writes-only-what-the-owner-allows
+title: "A vendor connector or remote worker proposes an intent only with authentication, a scope it was granted, and the owner's confirmation"
+statement: "ChatGPT, a claude.ai connector or a remote API worker can submit an intent proposal from where the owner thinks, without the owner copying text between tools. Every such write arrives authenticated, inside a scope declared as data, names the workspace message it came from, is idempotent per request, and lands as proposed: nothing a vendor writes is accepted until a person accepts it."
+invariants:
+  - "A vendor reaches Majordomus only through an officially supported mechanism: a remote MCP connector or MCP App, or the vendor's API for a programmatic worker; never by reading or resuming a browser conversation (ADR 0258)"
+  - "Read authority and write authority are granted separately; a caller authenticated to read is refused every repository_mutation capability until a write grant names it"
+  - "A write carries a minimal structured delta and a workspace reference, never a transcript (rule project.never-store-transcripts)"
+  - "A request through an ingress, tunnel or proxy is judged as the deployment's typed external-URL fact declares (I3196, ADR 0204); only an operator's own SSH forward stays local, by design (ADR 0126)"
+  - "Nothing a vendor writes is recorded as accepted; acceptance is a person's act"
+non_goals:
+  - "Reading the vendor's conversation history: that stays the read-only workspace intent's, through the export or a supported read"
+  - "A vendor requesting execution: that needs its own criterion and issue before it is planned"
+  - "An arbitrary remote shell or a credential-bearing provider proxy"
+  - "A second, unauthenticated write path kept beside the authenticated one"
+milestones:
+  - "a-workspace-reaches-the-repository"
+satisfaction:
+  - id: a-proposal-names-its-source
+    criterion: "A proposal call from an authenticated vendor caller holding a write grant writes exactly one intent file, whose provenance field holds a workspace reference that validates, and writes no milestone, criterion, issue or acceptance record; the same call without a write grant is refused and changes no byte; a retry with the same request identity answers the first result and writes nothing new (planned proof: the test I3286 adds to apps/majordomus-cli/tests/intent.rs, case_a_workspace_proposes_an_intent)"
+    evidence: test
+    ref: "apps/majordomus-cli/tests/intent.rs"
+created_at: 2026-12-16
+updated_at: 2026-12-16
