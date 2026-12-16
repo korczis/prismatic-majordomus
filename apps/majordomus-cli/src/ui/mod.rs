@@ -424,6 +424,13 @@ impl Ui {
                 )
                 .child(screen.main);
         }
+        // A screen's sources are one disclosure at its foot, gathered from the lines its panels
+        // declared (I2912) — on the page and on the fragment the minute's refresh puts in its
+        // place alike. A panel fetched into a screen after it painted keeps its lines, and
+        // `ui.js` hands them to that screen's disclosure.
+        if !(fragment && PANELS.contains(&path)) {
+            screen.main = view::disclose_sources(screen.main);
+        }
         let status = screen.status;
         let body = if fragment {
             screen.main.render()

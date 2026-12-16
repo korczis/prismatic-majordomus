@@ -1263,6 +1263,54 @@ mod tests {
         assert!(!html.contains("NaN") && !html.contains("undefined"));
     }
 
+    /// The screen's sources are one disclosure at its foot (I2912): every capability the
+    /// workspace reads is named there once, with its time and its technical view, and no panel
+    /// keeps a footer of its own — `plan.issues` is read by several panels and cited one time.
+    #[test]
+    fn the_sources_are_one_disclosure_and_no_panel_keeps_a_footer() {
+        let repo = planned_with_an_intent();
+        let ctx = repo.context().expect("a context");
+        let html = crate::ui::view::disclose_sources(screen(&ctx, &[]).main).render();
+        assert_eq!(
+            html.matches("<details class=\"mj-ui-sources\"").count(),
+            1,
+            "{html}"
+        );
+        for capability in [
+            "intents.list",
+            "plan.roadmap",
+            "plan.issues",
+            "plan.waves",
+            "plan.next",
+            "executions.list",
+        ] {
+            assert_eq!(
+                html.matches(&format!("data-source=\"{capability}")).count(),
+                1,
+                "{capability} is cited once: {html}"
+            );
+            assert!(
+                html.contains(&format!("href=\"/cockpit/capabilities/{capability}\"")),
+                "{capability} has its technical view: {html}"
+            );
+        }
+        assert!(
+            html.contains(" ms<"),
+            "each line says how long it took: {html}"
+        );
+        // the lines all stand in the disclosure, after the last panel
+        let disclosure = html
+            .find("<details class=\"mj-ui-sources\"")
+            .expect("the disclosure");
+        let last_panel = html.rfind("class=\"mj-ui-panel\"").expect("a panel");
+        assert!(disclosure > last_panel, "{html}");
+        assert!(
+            !html[..disclosure].contains("mj-ui-source"),
+            "no panel keeps a source line: {}",
+            &html[..disclosure]
+        );
+    }
+
     /// The text of every element of `class` in `html`, in order.
     fn texts_of(html: &str, class: &str) -> Vec<String> {
         let open = format!("class=\"{class}\"");
@@ -1278,7 +1326,7 @@ mod tests {
 
     /// The chosen intent's title is the page's heading with the screen's name above it, and
     /// every panel is titled as a question a person asks, in plain words: no heading names a
-    /// capability, which only the panel's source line does (I3001, I2915).
+    /// capability, which only the screen's sources disclosure does (I3001, I2915, I2912).
     #[test]
     fn the_intent_is_the_heading_and_every_panel_asks_a_plain_question() {
         let repo = planned_with_an_intent();

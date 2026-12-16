@@ -45,7 +45,8 @@ The shared server of a checkout serves two surfaces a person reads.
 The UI is where a person is sent first, and it is not a view of the registry: its navigation
 is its screens, its words are the delivery's. It refers to the Cockpit only as the technical
 view of what a screen read (ADR 0135), and in the frame:
-- the "technical view" link on each source line, to the Cockpit's page for that capability;
+- the "technical view" link on each line of a screen's Sources disclosure, to the Cockpit's
+  page for that capability;
 - the technical view of an object a screen names and the UI has no screen of its own for (a
   document, a test, a declaring file, a feature's or a deployment's record), to the Cockpit's
   page for that object;
@@ -183,9 +184,13 @@ factors of its rank. A number the queue did not observe is said to be unobserved
 
 Every value is a reading: the value at an RFC 6901 pointer into one capability's answer
 (`apps/majordomus-cli/src/ui/source.rs`). A tile shows its capability and pointer under its
-value. A panel closes with its sources. Each source is named with how long it took, and with
-every other way to ask the same question, as the capability declares them through
-`capabilities.describe`:
+value. A screen closes with its sources: one "Sources" disclosure at its foot, closed until it
+is opened, naming every capability the screen's panels read, once, with how long it took
+(I2912). Each panel declares its sources in place and the frame gathers the lines
+(`view::disclose_sources`), so no panel carries a footer of its own; a panel fetched into the
+screen after it painted (below) hands its lines to the same disclosure, and a source two panels
+read from is named one time. Each source is named with how long it took, and with every other
+way to ask the same question, as the capability declares them through `capabilities.describe`:
 - **API**: the route, linked, so a browser opens the same answer as JSON;
 - **CLI**: the command a person types, `majordomus <path>`;
 - **MCP**: the tool an agent calls;

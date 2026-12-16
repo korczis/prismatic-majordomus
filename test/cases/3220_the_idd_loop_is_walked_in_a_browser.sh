@@ -369,14 +369,22 @@ try {
   // explained: the standing panel, filled from its own route, explains the intent
   await a.waitForFunction(() => {
     const s = document.querySelector('section[aria-label="Why does it stand where it stands?"]');
-    return s && !s.hasAttribute('data-panel-src') && s.querySelector('.mj-ui-source');
+    return s && !s.hasAttribute('data-panel-src');
   }, null, { timeout: WAIT }).catch(() => fail('the standing panel was never filled'));
   const standing = await a.locator('section[aria-label="Why does it stand where it stands?"]').innerText();
-  for (const want of ['the-answer-holds', 'intent_realization.explain']) {
-    if (!standing.includes(want)) fail(`the standing panel does not explain ${want}`);
+  if (!standing.includes('the-answer-holds')) fail('the standing panel does not explain the-answer-holds');
+  // the screen's sources are one disclosure, not a footer per panel (I2912): the filled
+  // panel's source joined it, with every capability the screen read, and no panel keeps a line
+  const disclosures = await a.locator('#main details.mj-ui-sources').count();
+  if (disclosures !== 1) fail(`the screen carries ${disclosures} Sources disclosures, not one`);
+  const footers = await a.locator('#main .mj-ui-panel [data-source]').count();
+  if (footers) fail(`${footers} source line(s) are still in a panel`);
+  const cited = await a.locator('#main details.mj-ui-sources').evaluate((d) => d.textContent);
+  for (const want of ['intent_realization.explain', 'plan.issues', 'technical view']) {
+    if (!cited.includes(want)) fail(`the Sources disclosure does not name ${want}`);
   }
   await noBareIds(a, 'explained');
-  console.log('    explained: the standing panel names the criterion, its evidence and its source, every issue id a link');
+  console.log('    explained: the standing panel names the criterion and its evidence, its source joined the one Sources disclosure, every issue id a link');
   await a.screenshot({ path: `${shots}/2-done.png`, fullPage: true });
 
   // the evidence, as the Cockpit's issue page shows it

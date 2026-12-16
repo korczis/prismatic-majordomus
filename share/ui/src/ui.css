@@ -390,8 +390,24 @@
   .mj-ui-panel-body {
     @apply min-w-0 flex-1;
   }
+  /* A screen's sources are one disclosure at its foot (I2912): closed, one line saying how
+     many capabilities the screen read; open, one line per capability with its time, the other
+     ways to ask it and its technical view. No panel carries a footer of its own. */
   .mj-ui-sources {
-    @apply grid gap-1.5 border-t pt-3;
+    @apply rounded-2xl px-5 py-4 text-sm;
+    background: var(--mj-raised);
+    border: 1px solid var(--mj-line);
+    color: var(--mj-muted);
+  }
+  .mj-ui-sources-summary {
+    @apply cursor-pointer select-none text-base font-semibold;
+    color: var(--mj-body);
+  }
+  .mj-ui-sources-summary > .mj-ui-dim {
+    @apply text-sm font-normal;
+  }
+  .mj-ui-source-list {
+    @apply mt-4 grid gap-1.5 border-t pt-4;
     border-color: var(--mj-line);
   }
   .mj-ui-source {

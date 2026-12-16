@@ -2,10 +2,13 @@
 //! timeline and a meter. Each is a function of readings (`super::source`), never of a value
 //! of its own, and each says where it read from.
 //!
-//! The source of a value is shown in the UI itself — a tile's title, a panel's "Source"
-//! line. The UI is its own product; the Cockpit is its low-level reference, so each source
-//! carries one quiet "technical view" link to the Cockpit's page for that capability, for the
-//! reader who wants the registry behind a value. An object a screen names and the UI has no
+//! The source of a value is shown in the UI itself — a tile's title, and the screen's one
+//! "Sources" disclosure at its foot, which names every capability its panels read, once, with
+//! its time (I2912). Each panel declares its sources in place; the frame takes the lines out of
+//! the panels and gathers them, so no panel carries a footer of its own. The UI is its own
+//! product; the Cockpit is its low-level reference, so each source carries one quiet
+//! "technical view" link to the Cockpit's page for that capability, for the reader who wants
+//! the registry behind a value. An object a screen names and the UI has no
 //! screen of its own for — a document, a test, a declaring file, an ADR — leads to the
 //! Cockpit's page for that object, its technical view, and only when the index holds it.
 //! Nothing else leads there (ADR 0135: the diagnostic view of the capability, object or graph
@@ -199,7 +202,8 @@ fn number(n: &serde_json::Number) -> String {
 
 // ---------------------------------------------------------------- panels
 
-/// A panel: a heading, one line under it, the body, and the line naming its sources.
+/// A panel: a heading, one line under it, the body, and the lines naming its sources, which
+/// the screen's one disclosure gathers ([`disclose_sources`]).
 pub fn panel(title: &str, sub: &str, body: El, answers: &[&Answer]) -> El {
     panel_to(title, sub, None, body, answers)
 }
@@ -228,7 +232,7 @@ pub fn panel_to(title: &str, sub: &str, more: Option<&str>, body: El, answers: &
         .attr("aria-label", title)
         .child(head)
         .child(el("div").class("mj-ui-panel-body").child(body))
-        .child(sources(answers))
+        .children(sources(answers))
 }
 
 /// A KPI tile that leads to the screen explaining its value.
@@ -257,15 +261,31 @@ pub fn wide(panel: El) -> El {
 /// now. The page's script reads the screen again shortly when it finds one.
 pub const CATCHING_UP: &str = "data-catching-up";
 
-/// The sources of a panel: for each, the capability and how long it took, then every other
-/// way to ask it the same question — the API route a browser opens, the command a person
+/// The attribute every source line carries, its value naming the source it cites: the
+/// capability, and its input when it has one. The frame takes the lines out of the panels by
+/// it and gathers them into the screen's one disclosure, each source once ([`disclose_sources`]);
+/// `ui.js` does the same for a panel fetched into a screen after it painted (I2912).
+pub const CITES: &str = "data-source";
+
+/// What a source line cites: the capability alone when it was asked with no input.
+fn cited(a: &Answer) -> String {
+    match a.source.input {
+        "{}" => a.source.capability.to_string(),
+        input => format!("{} {input}", a.source.capability),
+    }
+}
+
+/// The sources of a panel, one line each: the capability and how long it took, then every
+/// other way to ask it the same question — the API route a browser opens, the command a person
 /// types, the MCP tool an agent calls — and its technical reference in the Cockpit. Each is
-/// the capability's own declaration, as `capabilities.describe` answered it.
-pub fn sources(answers: &[&Answer]) -> El {
-    let mut box_ = el("div").class("mj-ui-sources");
+/// the capability's own declaration, as `capabilities.describe` answered it. The panel holds
+/// its lines only until the screen is framed: [`disclose_sources`] takes them by [`CITES`].
+pub fn sources(answers: &[&Answer]) -> Vec<El> {
+    let mut lines = Vec::new();
     for a in answers {
         let mut line = el("p")
             .class("mj-ui-source")
+            .attr(CITES, cited(a))
             .child(
                 el("span")
                     .class("mj-ui-source-name")
@@ -300,9 +320,49 @@ pub fn sources(answers: &[&Answer]) -> El {
                 .attr("title", "the capability behind this value, in the Cockpit")
                 .text("technical view"),
         );
-        box_ = box_.child(line);
+        lines.push(line);
     }
-    box_
+    lines
+}
+
+/// The screen with its sources as one disclosure at its foot (I2912): every line its panels
+/// cited, taken out of them by [`CITES`] in the order the panels stand, each source once —
+/// several panels read from one answer name it one time — under a closed `<details>` whose
+/// summary counts them. A screen that cited nothing is returned as it is. The count is
+/// written in `data-source-count`, which `ui.js` keeps when a panel fetched later hands the
+/// disclosure its lines.
+pub fn disclose_sources(main: El) -> El {
+    let mut main = main;
+    let mut seen = std::collections::BTreeSet::new();
+    let lines: Vec<El> = main
+        .take(CITES)
+        .into_iter()
+        .filter_map(|(cited, line)| seen.insert(cited).then_some(line))
+        .collect();
+    if lines.is_empty() {
+        return main;
+    }
+    main.child(
+        el("details")
+            .class("mj-ui-sources")
+            .child(
+                el("summary")
+                    .class("mj-ui-sources-summary")
+                    .text("Sources")
+                    .child(
+                        el("span")
+                            .class("mj-ui-dim")
+                            .text(" · ")
+                            .child(
+                                el("span")
+                                    .attr("data-source-count", "")
+                                    .text(lines.len().to_string()),
+                            )
+                            .text(" read for this screen"),
+                    ),
+            )
+            .child(el("div").class("mj-ui-source-list").children(lines)),
+    )
 }
 
 fn chip(kind: &str, value: &str) -> El {
@@ -909,7 +969,7 @@ mod tests {
         use crate::capability::readings::Freshness;
         use crate::ui::source::Standing;
         let current = answer(Ok(Value::Null));
-        let line = sources(&[&current]).render();
+        let line = lines(&current);
         assert!(!line.contains(CATCHING_UP), "{line}");
         assert!(
             !line.contains("read "),
@@ -922,7 +982,7 @@ mod tests {
             freshness: Freshness::Stale,
             refreshing: true,
         };
-        let line = sources(&[&stale]).render();
+        let line = lines(&stale);
         assert!(line.contains(CATCHING_UP), "{line}");
         assert!(
             line.contains("read 12 s ago, before the repository changed; reading again"),
@@ -935,9 +995,14 @@ mod tests {
             freshness: Freshness::Current,
             refreshing: false,
         };
-        let line = sources(&[&old]).render();
+        let line = lines(&old);
         assert!(line.contains("read 30 s ago"), "{line}");
         assert!(!line.contains(CATCHING_UP), "old is not stale: {line}");
+    }
+
+    /// The source lines of one answer, rendered.
+    fn lines(a: &Answer) -> String {
+        sources(&[a]).iter().map(El::render).collect()
     }
 
     fn answer(value: Result<Value, String>) -> Answer {
@@ -1131,6 +1196,61 @@ mod tests {
         // the Cockpit is the low-level reference: one link per source, and nowhere else
         assert_eq!(html.matches("/cockpit/").count(), 1, "{html}");
         assert!(html.contains("href=\"/cockpit/capabilities/plan.status\""));
+        // the line is the panel's to declare and the frame's to place (I2912)
+        assert!(html.contains("data-source=\"plan.status\""), "{html}");
+    }
+
+    /// A screen's sources are one disclosure at its foot: the lines leave the panels, a
+    /// source two panels read from is named once, a source asked with an input is cited with
+    /// it, the panels' order is kept, and a screen that cited nothing gains nothing (I2912).
+    #[test]
+    fn a_screens_sources_are_one_disclosure_with_each_source_once() {
+        let status = answer(Ok(Value::Null));
+        let mut moves = answer(Ok(Value::Null));
+        moves.source = Source::with("executions.list", r#"{"capability":"plan.transition"}"#);
+        let screen = el("div")
+            .class("mj-ui-stack")
+            .child(panel("One", "sub", el("p"), &[&status]))
+            .child(panel("Two", "sub", el("p"), &[&status, &moves]));
+        let html = disclose_sources(screen).render();
+        assert_eq!(
+            html.matches("<details class=\"mj-ui-sources\"").count(),
+            1,
+            "{html}"
+        );
+        assert_eq!(html.matches("data-source=").count(), 2, "{html}");
+        assert_eq!(
+            html.matches("href=\"/cockpit/capabilities/plan.status\"")
+                .count(),
+            1,
+            "{html}"
+        );
+        assert!(
+            html.contains(
+                "data-source=\"executions.list {&quot;capability&quot;:&quot;plan.transition&quot;}\""
+            ),
+            "{html}"
+        );
+        // after the last panel, in the panels' order, and counted
+        let foot = html.rfind("class=\"mj-ui-panel\"").expect("a panel");
+        let first = html.find("data-source=").expect("a line");
+        assert!(first > foot, "{html}");
+        assert!(
+            html.find("data-source=\"plan.status\"") < html.find("data-source=\"executions.list"),
+            "{html}"
+        );
+        assert!(
+            html.contains("<span data-source-count>2</span> read for this screen"),
+            "{html}"
+        );
+        // the panels keep no footer of their own: no source line before the disclosure
+        let panels = &html[..html
+            .find("<details class=\"mj-ui-sources\"")
+            .expect("the disclosure")];
+        assert!(!panels.contains("mj-ui-source"), "{panels}");
+
+        let bare = el("div").child(el("p").text("no panel"));
+        assert_eq!(disclose_sources(bare.clone()).render(), bare.render());
     }
 
     #[test]
