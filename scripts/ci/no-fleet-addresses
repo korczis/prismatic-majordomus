@@ -18,7 +18,7 @@
 # the machine names — are never committed. They live in a denylist kept outside the
 # repository, one literal per line; set MAJORDOMUS_NDA_DENYLIST to its path and this gate
 # refuses those too (korczis.github.io ADR 0006; the denylist itself is never published).
-set -eu
+set -euo pipefail
 here="$(cd "$(dirname "$0")/../.." && pwd)"
 root="${1:-$here}"
 
