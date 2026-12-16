@@ -15,6 +15,7 @@ use serde_json::Value;
 use crate::capability::Context;
 use crate::cockpit::html::{el, El};
 
+use super::prose::{self, Known};
 use super::shell::View;
 use super::source::{ask, Answer, Source};
 use super::view::{hero, kpi, kpi_count, list, panel, state, table, text, unanswered, wide};
@@ -33,6 +34,7 @@ const BLACKBOARD: Source = Source::with("blackboard.snapshot", r#"{"signals":0}"
 /// The Peers screen; `lib` is the URL of [`LIB`] the page loads to follow the channel.
 pub fn screen(ctx: &Context, lib: &str) -> View {
     let board = ask(ctx, BLACKBOARD);
+    let known = prose::known_of(ctx);
 
     let top = hero(
         "users",
@@ -60,7 +62,7 @@ pub fn screen(ctx: &Context, lib: &str) -> View {
         .child(wide(panel(
             "Workers",
             "Each worker with where it works, the client it is, whether it is here, what it announced and what it claims.",
-            workers(&board),
+            workers(&board, &known),
             &[&board],
         )))
         .child(panel(
@@ -72,7 +74,7 @@ pub fn screen(ctx: &Context, lib: &str) -> View {
         .child(panel(
             "What waits",
             "Open review requests and handovers nobody has taken yet.",
-            waiting(&board),
+            waiting(&board, &known),
             &[&board],
         ))
         .child(panel(
@@ -154,7 +156,7 @@ fn claims(w: &Value) -> El {
     cell
 }
 
-fn workers(answer: &Answer) -> El {
+fn workers(answer: &Answer, known: &Known) -> El {
     unanswered(answer).unwrap_or_else(|| {
         let rows = list(answer, "/workers")
             .iter()
@@ -169,7 +171,7 @@ fn workers(answer: &Answer) -> El {
                     ])))
                     .child(el("td").text(joined(&[text(w, "client"), text(w, "origin")])))
                     .child(el("td").child(state(w, "presence")))
-                    .child(el("td").text(text(w, "intent")))
+                    .child(prose::cell(&text(w, "intent"), known))
                     .child(claims(w))
             })
             .collect::<Vec<_>>();
@@ -222,7 +224,7 @@ fn conflicts(answer: &Answer) -> El {
     })
 }
 
-fn waiting(answer: &Answer) -> El {
+fn waiting(answer: &Answer, known: &Known) -> El {
     unanswered(answer).unwrap_or_else(|| {
         let mut rows = list(answer, "/reviews")
             .iter()
@@ -240,7 +242,10 @@ fn waiting(answer: &Answer) -> El {
                     } else {
                         reviewer
                     }))
-                    .child(el("td").text(joined(&[text(r, "issue"), text(r, "subject")])))
+                    .child(prose::cell(
+                        &joined(&[text(r, "issue"), text(r, "subject")]),
+                        known,
+                    ))
             })
             .collect::<Vec<_>>();
         rows.extend(list(answer, "/handovers").iter().map(|h| {
@@ -252,11 +257,10 @@ fn waiting(answer: &Answer) -> El {
                         .text(text(h, "runtime")),
                 )
                 .child(el("td").text("whoever takes it"))
-                .child(el("td").text(joined(&[
-                    text(h, "issue"),
-                    text(h, "name"),
-                    text(h, "branch"),
-                ])))
+                .child(prose::cell(
+                    &joined(&[text(h, "issue"), text(h, "name"), text(h, "branch")]),
+                    known,
+                ))
         }));
         table(
             &["What", "From", "For", "About"],
@@ -385,9 +389,9 @@ mod tests {
             standing: crate::ui::source::Standing::NOW,
         };
         let html = [
-            workers(&answer),
+            workers(&answer, &Known::default()),
             conflicts(&answer),
-            waiting(&answer),
+            waiting(&answer, &Known::default()),
             relations(&answer),
         ]
         .map(|e| e.render())

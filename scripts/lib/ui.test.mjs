@@ -13,7 +13,7 @@ import { alignCells, escapes, nameTaskCheckboxes, normalise, normaliseRendered, 
 import { contrast, enforce, measure, raise, MINIMUM } from './ui-contrast.mjs';
 import { sample, siblingFamilies } from './ui-routes.mjs';
 import { compare, cut, fragment, GENERATED, VERSION_SLOT } from './ui-navbar.mjs';
-import { audit, auditPage } from './ui-audit.mjs';
+import { audit, auditPage, bareIssueIds, isUiRoute } from './ui-audit.mjs';
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
@@ -592,3 +592,60 @@ for (const [name, fn] of tests) {
 }
 console.log(`ui: ${tests.length - failed} passed, ${failed} failed`);
 process.exit(failed === 0 ? 0 : 1);
+
+// links.bare-issue-id (I2914): an issue id of the plan on a /ui page is a link or a command to
+// copy. The ids are the plan's list, handed in; nothing here knows what an id looks like.
+test('the rule holds /ui pages and no other', () => {
+  assert.ok(isUiRoute('/ui') && isUiRoute('/ui/idd') && isUiRoute('/ui/issues/I1'));
+  assert.ok(!isUiRoute('/docs/') && !isUiRoute('/uigly/') && !isUiRoute('/'));
+});
+
+// a page whose evaluations answer in the order the audit asks them: the structure, the
+// engine, the engine's verdict, and last the walk for bare ids
+function scriptedPage(bare) {
+  const page = fakePage(() => answered(200));
+  let asked = 0;
+  page.evaluate = async () => {
+    asked += 1;
+    if (asked === 1) return { overflow: null, landmarks: { main: 1, nav: 1, h1: 1 }, headings: [], duplicate_ids: [], triggers: [] };
+    if (asked === 3) return { foreign: [], violations: [] };
+    if (asked === 4) return bare;
+    return undefined;
+  };
+  page.asked = () => asked;
+  return page;
+}
+
+test('a /ui page with a bare issue id fails the audit, naming the id and where it sits', async () => {
+  const page = scriptedPage([{ id: 'I0001', where: 'Scope', text: 'see I0001 for more' }]);
+  const visit = await auditPage(page, ORIGIN, '/ui/idd', 320, { issueIds: ['I0001'] });
+  assert.deepEqual(visit.findings.map((f) => f.rule), ['links.bare-issue-id']);
+  assert.match(visit.findings[0].detail, /I0001.*in Scope/);
+});
+
+test('a page of another surface, or a run with no ids, is not walked for them', async () => {
+  const docs = scriptedPage([{ id: 'I0001', where: 'main', text: 'I0001' }]);
+  assert.deepEqual((await auditPage(docs, ORIGIN, '/docs/', 320, { issueIds: ['I0001'] })).findings, []);
+  assert.equal(docs.asked(), 3, 'no fourth evaluation: the walk was not made');
+  const none = scriptedPage([{ id: 'I0001', where: 'main', text: 'I0001' }]);
+  assert.deepEqual((await auditPage(none, ORIGIN, '/ui/idd', 320)).findings, []);
+});
+
+test('a linked id, a command to copy and a path segment are not bare; a loose id is', async (t) => {
+  let chromium;
+  try { ({ chromium } = await import('playwright')); } catch { return t.skip('playwright is not installed'); }
+  const browser = await chromium.launch({ channel: 'chrome' }).catch(() => null);
+  if (!browser) return t.skip('no browser');
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<main>
+      <p><a href="/ui/issues/I0001">I0001</a> <code>majordomus plan show I0002</code></p>
+      <p>src/I0003 and feature/I0003-x are paths</p>
+      <section aria-label="Scope"><p>blocked by I0004 today</p></section>
+      <p hidden>I0005</p></main>`);
+    const found = await bareIssueIds(page, ['I0001', 'I0002', 'I0003', 'I0004', 'I0005']);
+    assert.deepEqual(found.map((f) => [f.id, f.where]), [['I0004', 'Scope']]);
+  } finally {
+    await browser.close();
+  }
+});

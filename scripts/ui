@@ -70,6 +70,7 @@ CSS="$ROOT/site/static/app.css"
 . "$ROOT/lib/common.sh"
 # cargo does not necessarily build into apps/majordomus-cli/target; ask it where
 MJ="${MAJORDOMUS_BIN:-$(mj_cargo_target_dir "$ROOT/apps/majordomus-cli" ask-cargo)/debug/majordomus}"
+export MAJORDOMUS_BIN="$MJ"
 
 usage() { sed -n '2,48p' "$0" | sed 's/^# \{0,1\}//'; }
 

@@ -1027,7 +1027,11 @@ fn standing_body(id: &str, explain: &Answer, known: &super::prose::Known) -> El 
                                 ),
                         )
                         .child(el("td").child(state(unit, "outcome")))
-                        .child(el("td").text(link.map(|l| text(l, "issue")).unwrap_or_default()))
+                        .child(el("td").children(
+                            link.map(|l| text(l, "issue"))
+                                .filter(|i| !i.is_empty())
+                                .map(|i| chip(issue_href(&i), i)),
+                        ))
                         .child(
                             el("td").text(link.map(|l| text(l, "provenance")).unwrap_or_default()),
                         )
@@ -1770,8 +1774,8 @@ mod tests {
         assert!(html.contains(">Walk the loop</span>"), "its title: {html}");
         assert!(html.contains("completed"), "its outcome: {html}");
         assert!(
-            html.contains("<td>I7</td><td>declared</td>"),
-            "the link naming i: {html}"
+            html.contains("href=\"/ui/prs?issue=I7#issue\"><code class=\"mj-ui-chip-value\">I7</code></a></td><td>declared</td>"),
+            "the link naming i leads to its issue, never a bare id (I2914): {html}"
         );
         assert!(
             !html.contains(">I9<") && !html.contains(">inferred<"),
