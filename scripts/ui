@@ -21,6 +21,7 @@
 #   --no-build         do not build the served documentation first
 #   --report           render the results into the tests surface afterwards (/tests/ui)
 #
+#   MJ_UI_READY_SECONDS=N  how long the audit's own server may take to answer (default 180)
 #   MJ_UI_JOBS=N       how many pages are driven at once (default: the machine, 2-4)
 #   MJ_UI_SHARD=K/N    drive only shard K of N of the visits: those whose number in the plan's
 #                      order is K modulo N, the stride scripts/site-probe --partition cuts
@@ -290,13 +291,17 @@ start_server() {
   server_pid=$!
   # readiness is a request that answers, not a line in a log: the log names the origin
   # while it is still taking over a stale lease, which is not the same as listening
-  ready=0
-  for _ in $(seq 1 150); do
+  # The wait is a time, not a count of polls (I5256): 150 polls were about 30 s when the port
+  # refuses at once, which a loaded self-hosted runner did not meet while its server was still
+  # loading the repository.
+  ready=0 wait_s="${MJ_UI_READY_SECONDS:-180}"
+  deadline=$(( $(date +%s) + wait_s ))
+  while [ "$(date +%s)" -lt "$deadline" ]; do
     curl -fsS --max-time 5 -o /dev/null "$origin/" 2>/dev/null && { ready=1; break; }
     kill -0 "$server_pid" 2>/dev/null || { cat "$log" >&2; echo "ui: the server exited before it answered on $origin" >&2; exit 12; }
     sleep 0.2
   done
-  [ "$ready" = 1 ] || { cat "$log" >&2; echo "ui: the server did not answer on $origin" >&2; exit 12; }
+  [ "$ready" = 1 ] || { cat "$log" >&2; echo "ui: the server did not answer on $origin within $wait_s s" >&2; exit 12; }
   echo "== serving $origin" >&2
   server_log="$log"                              # kept: a server that dies mid-run leaves evidence
 }
