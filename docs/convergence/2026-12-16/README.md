@@ -46,6 +46,39 @@ The integration brief's "last merge 4 d ago" is the executor's observation of 20
 not GitHub's merge history. A brief that reads an old observation as the present overstates
 the stall.
 
+## What the owner's commentary adds
+
+At about 22:41Z the owner pasted the same brief again with a Czech commentary
+(`01-BRIEF-WITH-OWNER-COMMENTARY.md`) and a GitHub review of the same day (`02-GITHUB-REVIEW.md`).
+Both are kept verbatim. The commentary adds one blocking invariant:
+
+> Every completed work unit MUST trigger evidence-based backlog reconciliation before another
+> work unit is selected. An execution engine that continues using a stale plan after a
+> material state transition is non-compliant.
+
+It also makes three decisions:
+- No separate `/converge` orchestrator. `/proceed` selects and executes, `/evolve` evaluates
+  and improves, `finish` decides what is done, and the integration engine decides what is
+  delivered.
+- Throughput is measured after integration, not when a PR is opened.
+- Five properties are to be machine-tested: one issue has one delivery chain; the plan is
+  recomputed after every outcome; evidence is a condition of closing; metadata matches
+  delivery; and net debt goes down.
+
+The review sets the order. Consolidate rather than expand. Evidence comes first, P0 by
+milestone: revision-bound test evidence (21/39) and revision-bound quality review (0/13).
+Mesh end-to-end and delivery from intent to deployment follow it.
+
+These meet what was measured above as follows:
+
+| commentary | what exists | what it means for the next units |
+|---|---|---|
+| reconcile before selecting | `proceed.plan` reads holds from the board and the mesh. It does not read delivery, so a stale plan hands out issues in flight. | I4562 is the first unit. It is the smallest change that makes selection read the delivery state. |
+| one issue, one delivery chain | `plan.delivery` places an issue at `branch` or `pr_open` | the same fix: an issue already in a PR is held, not handed out again |
+| throughput after integration | `plan.delivery` stages; the landing seat | no new metric. Units are counted when `plan delivery` reads them merged and served. |
+| no `/converge` | `/proceed` (`docs/PROCEED.md`) | the module map below stays a map. No engine is added. |
+| evidence first | milestones of revision-bound evidence and quality review | the next implementation unit after integration capacity is drawn from those milestones, not from M002 |
+
 ## The brief's modules, mapped onto what exists
 
 The brief asks for sixteen modules. Each one already has a canonical owner, so this campaign
