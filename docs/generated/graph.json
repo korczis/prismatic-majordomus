@@ -98508,6 +98508,86 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261217205303-3081-0da3d9cad1a9",
+        "kind": "knowledge",
+        "label": "s-20261217205303-3081-0da3d9cad1a9",
+        "summary": "A repository's own vocabulary is entity data, and its relations are derived, never listed. An adopter that already gave every machine and service a page added three entity kinds with one page each: a term from its glossary file (term, aliases, definition, see references), a rule from its .ai rules' front matter (id, class, depends_on), and a recipe from a parse of its justfile (group, doc comment, parameters, dependencies, and the recipes its body calls with 'just <name>'; private and underscore recipes skipped). Every relation comes from the data: where a term is mentioned is a whole-word, alias-aware, case-insensitive match over every page's text; what a rule builds on is its depends_on and what builds on it the inverse; what a recipe needs and calls is its parse; and a see reference that resolves to no page is listed by one function the site's tests require to be empty. The words a repository uses about itself belong to the catalogue its site derives pages from, as the tool's own site does for its entities (docs/GITHUB_PAGES_ARCHITECTURE.md).",
+        "route": "/cockpit/objects/knowledge/s-20261217205303-3081-0da3d9cad1a9",
+        "source": ".ai/repo/knowledge/curated/s-20261217205303-3081-0da3d9cad1a9.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/GITHUB_PAGES_ARCHITECTURE.md",
+          "class": "lesson",
+          "date": "2026-12-17",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261217205303-3081-444116d1e2f8",
+        "kind": "knowledge",
+        "label": "s-20261217205303-3081-444116d1e2f8",
+        "summary": "A reasoning model on a local Ollama runtime answers nothing when it is not told how much to think: it draws its thinking from the same token budget as its answer. An adopter's model quorum got empty answers from a gpt-oss member until each member declared its think level (low) and its own answer budget, and the tool's Ollama advisor sent neither, so it reported such an answer only as the contract's generic empty. The adapter now sends OLLAMA_THINK (low, medium, high, true or false) and OLLAMA_NUM_PREDICT when they are declared and nothing otherwise, since a model without thinking refuses a think level; that refusal and an invalid declaration are errors that name the variable, and an answer that is empty while the model thought is empty with the cause and the remedy.",
+        "route": "/cockpit/objects/knowledge/s-20261217205303-3081-444116d1e2f8",
+        "source": ".ai/repo/knowledge/curated/s-20261217205303-3081-444116d1e2f8.md",
+        "status": "verified",
+        "facts": {
+          "about": "scripts/lib/advisors/ollama-chat.mjs",
+          "class": "lesson",
+          "date": "2026-12-17",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261217205303-3081-8ecf2a104354",
+        "kind": "knowledge",
+        "label": "s-20261217205303-3081-8ecf2a104354",
+        "summary": "A static-export site writes its HTML5 Boilerplate files after the build instead of through route handlers. Under Next.js 16 with output 'export', app/manifest.ts and icon.tsx asked for a route config (export const dynamic = 'force-static') or emitted icon links of the form /icon?<hash>, without the basePath and without an extension, which on a site served from a sub-path point outside it. An adopter whose rule forbids route handlers and route config kept the rule: a step after next build writes the web manifest, the icons (drawn by next/og ImageResponse, imported as 'next/og.js' from a plain Node script), humans.txt and .well-known/security.txt (RFC 9116, Expires one year after the data's last update) from the same data module the pages read, and the pages link them through metadata; a unit test pins the set of files written and a browser test fetches them from the built site.",
+        "route": "/cockpit/objects/knowledge/s-20261217205303-3081-8ecf2a104354",
+        "source": ".ai/repo/knowledge/curated/s-20261217205303-3081-8ecf2a104354.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/GITHUB_PAGES_ARCHITECTURE.md",
+          "class": "lesson",
+          "date": "2026-12-17",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261217205303-3081-e2a17da15ce1",
+        "kind": "knowledge",
+        "label": "s-20261217205303-3081-e2a17da15ce1",
+        "summary": "A deploy guard can hold back its own fix. An adopter's single CI runner queued several pipelines; the merge request that registers a second runner waited in that same queue, and the adopter's deploy refuses anything not on the trunk, so the capacity that would shorten the queue could land only after the queue had drained. The inference: capacity that drains a queue is provisioned while the queue is short, by counting the runners per label against the rate at which merge requests open. The guard's off-trunk override (a variable carrying a stated reason) would let the fix through early, and it is the owner's to grant: an agent that sets it for its own change has approved itself, so it hands the choice to the owner.",
+        "route": "/cockpit/objects/knowledge/s-20261217205303-3081-e2a17da15ce1",
+        "source": ".ai/repo/knowledge/curated/s-20261217205303-3081-e2a17da15ce1.md",
+        "status": "verified",
+        "facts": {
+          "about": "rule:project.an-expedited-landing-is-the-owners-word",
+          "class": "lesson",
+          "date": "2026-12-17",
+          "epistemics": "observed",
+          "route": "enforcement",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "label": "six-open-design-questions-reasoned-2026-11-28",
@@ -170189,6 +170269,26 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261217205303-3081-0da3d9cad1a9",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261217205303-3081-444116d1e2f8",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261217205303-3081-8ecf2a104354",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261217205303-3081-e2a17da15ce1",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182455,8 +182555,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4891,
+      "edges": 11038,
       "acyclic": false,
       "truncated": false
     }
