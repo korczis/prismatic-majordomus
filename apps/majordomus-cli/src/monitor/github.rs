@@ -754,9 +754,38 @@ mod tests {
             "<!-- mailbox to:b from:a seq:1 -->",
             "mailbox from:a to:b seq:1",
             "<!-- mailbox from:a_b to:c seq:1 -->",
+            "<!-- mailbox from:a to:B seq:1 -->",
+            "<!-- mailbox from:a to:b seq:x -->",
+            "<!-- mailbox from:a to:b seq:1",
+            "<!-- letter from:a to:b seq:1 -->",
         ] {
             assert_eq!(marker(no), None, "{no}");
         }
+    }
+
+    #[test]
+    fn a_writers_comment_without_a_body_is_no_letter() {
+        let reader = Reader::named(Some("claude"));
+        for body in [json!(""), Value::Null] {
+            let comment = json!({"author_association": "OWNER", "body": body,
+                "created_at": "2026-12-16T22:00:00Z"});
+            assert!(mailbox(&comment, &reader).is_none(), "{comment}");
+        }
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn comments_that_cannot_be_read_cost_the_mailbox_and_nothing_else() {
+        let dir = std::env::temp_dir().join(format!("mj-gh-mailbox-{}", std::process::id()));
+        let root = dir.join("root");
+        std::fs::create_dir_all(&root).unwrap();
+        let program = fake_gh(&dir);
+        std::fs::write(dir.join("fail-comments"), "").unwrap();
+        let fetched = fetch_now(program.to_str().unwrap(), &root, &root)
+            .expect("pull requests and runs still answer");
+        assert_eq!(fetched.comments, json!([]));
+        assert_eq!(fetched.prs.as_array().map(Vec::len), Some(1));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -860,7 +889,8 @@ mod tests {
     }
 
     /// A program standing in for `gh`: it answers `pr list`, `run list` and `api` with JSON, counts
-    /// its calls in `calls`, and fails `run list` when the file `fail-runs` exists.
+    /// its calls in `calls`, fails `run list` when the file `fail-runs` exists and the comments
+    /// when `fail-comments` does.
     fn fake_gh(dir: &Path) -> PathBuf {
         let program = dir.join("fake-gh");
         std::fs::write(
@@ -873,7 +903,8 @@ mod tests {
                 "\"createdAt\": \"2026-10-10T20:00:00Z\", \"headRefName\": \"fix/x\", \"author\": {}}]' ;;\n",
                 "  run) [ -e \"$(dirname \"$0\")/fail-runs\" ] && { echo 'gh: no runs today' >&2; exit 1; }\n",
                 "       echo '[]' ;;\n",
-                "  api) echo '[]' ;;\n",
+                "  api) [ -e \"$(dirname \"$0\")/fail-comments\" ] && { echo 'gh: rate limited' >&2; exit 1; }\n",
+                "       echo '[]' ;;\n",
                 "esac\n"
             ),
         )
