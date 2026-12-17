@@ -21,7 +21,7 @@ Write a handover as the current state and the next action, with computed front m
 
 State is a reading, so a handover gives each reading its source and its age. A change is the difference between two readings: before relaying it, state when the older reading was observed and compare it with the source. A refreshed stale snapshot is a refresh, not an event.
 
-A process meant to outlive the session is started outside the session's process tree. The handover names that process's ids and its stop order.
+A process meant to outlive the session is started outside the session's process tree. The handover names that process's ids and the order in which to stop them.
 
 ## Failure behaviour
 

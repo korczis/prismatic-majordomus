@@ -19,9 +19,6 @@ Reasoning at maximum by default is a cost without a decision behind it. A profil
 
 Run at the profile's capability class and effort, and when you raise either, record that you did and why.
 
-Escalation to the person is justified when only the person can act, and then it happens once, early, and with the exact command. A new repository asks on day one for every input its first deploy needs that only the owner can give: secrets, licence evidence, a runner choice. A remedy only the owner can apply is asked the moment it is found, never left as a line in a status report.
-
-While the owner is choosing between options, a change that makes one of them possible is that option. It goes to the owner inside the same decision. An approval given in one context does not extend to the next action. When a guard refuses, the refusal goes back to the person as it is, and nothing routes around it.
 
 # Failure behaviour
 

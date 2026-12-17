@@ -39,18 +39,18 @@ A delegated study is a proposal, not a record. Before a study's proposed change 
 - an issue listed in another's `depends_on` is repointed before it is cancelled;
 - a milestone whose evidence is not built is narrowed, with its unmet criteria moved to issues, never stamped done.
 
-A run's conclusion is a summary of its jobs. Before calling a run red, read the job and the step that failed. A run whose jobs were all cancelled at one instant yielded to another run and says nothing about the change. A job that never started was queued and is no verdict either.
+A run's conclusion is a summary of its jobs. Before calling a run red, read the job and the step that failed. A run whose jobs were all cancelled at one instant may have yielded to another run; read why it was cancelled before discounting it. A job that never started was queued and is no verdict either.
 
 A check is evidence only when it can fail:
 
-- A new check, assertion or gate is trusted after it has run against a build that has the defect and failed there. The planted defect must change the value the check compares, and the coordinator confirms that the defect is in place before reading the verdict.
+- A new check, assertion or gate is trusted after it has run against a build that has the defect and failed there. The negative control is a step of its own: mutate one tracked file with a tool that fails when the target text is absent, show the diff to confirm the defect is in place, run the check, then restore the file. A mutation that leaves the compared value unchanged proves nothing.
 - An assertion that something "contains nothing else" is paired with one that it "contains exactly this", and with a non-empty precondition. A check of a rule that has two outcomes has a fixture for each outcome.
 - A generated output is judged by what it shows (a manifest of its content), not by the fact that a file of the right type exists.
 - A watcher that returns at once has read nothing. Test it on a run whose state is known.
 
 A delegated finding is a lead until the coordinator has read its source and traced the call path end to end. No delegated finding enters a published page or a message to a stakeholder before that. A delegated worker's change merges only after a reviewer that never saw the worker's report has read the diff. The reviewer is briefed with the intent and the failure classes to try, not with the worker's conclusions. A fix round is a new change and goes back to the same reviewer until it answers that nothing material remains.
 
-A negative control is a step of its own. Mutate one tracked file with a tool that fails when the target text is absent, show the diff, run the check, then restore the file. A mutation that leaves the compared value unchanged proves nothing. An empty search proves an absence only after the same search, over every layer that could hold the answer, has found a term known to be there. A merge simulation runs every judge the trunk will run on the merged tree, rule resolution and `check` included, not only the tests.
+An empty search proves an absence only after the same search, over every layer that could hold the answer, has found a term known to be there. A merge simulation runs every judge the trunk will run on the merged tree, rule resolution and `check` included, not only the tests.
 
 ## Failure behaviour
 

@@ -28,9 +28,9 @@ For work that reaches users, the contract names four facts, each read from its s
 - CI and the production checks passed on that build, every job of the run read, not the run's summary;
 - tests run the lines the task changed.
 
-Where a repository declares a web target, `publication_current` in `verification.finish_requires` and an `at-finish` gate make `finish --outcome completed` refuse anything less (rule `majordomus.publication-currency`). Where it declares none, the policy says why.
+Where a repository publishes, it marks the gate that measures its deployment `at-finish: true` and selects `publication_current` in `verification.finish_requires`, so `finish --outcome completed` refuses anything less (rule `majordomus.publication-currency`). Where it publishes nothing, a decision record says so.
 
-A criterion that names a check is met only when that check exists, passes, and was shown to fail before the change. A live probe is a lead. A criterion that a review overtook is restated with its reason, never left describing an older design.
+A criterion that names a check is met only when that check exists, passes, and was shown to fail before the change; an ad-hoc probe outside a declared gate is a lead, not that check. A criterion that a review overtook is restated with its reason, never left describing an older design.
 
 The tested build is the deployed build. One pin per toolchain is read by every CI job, every deploy and every local build, and the quality gates are `needs` of the deploy job, never a parallel workflow whose failure deploys anyway.
 
