@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "919a4597b2b5725d7be0911b511e8b0c948ebbe7eb3d285049f6d1b06f7f6467",
+    "fingerprint": "19a7761310b1e89752a38f12117763ef1e125d29e178f82cf7664f32b397d605",
     "summary": {
-      "total": 4402,
+      "total": 4403,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4162,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4162
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4172
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4220,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d883b222eb381be924d044bf206f12f039ed1a095e3554d11cec7f45609bc554",
+    "fingerprint": "46bef14298f2f11a9a3590ab9f980f220e4962d96368f790a0cc2dbe810a730a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160100
+        "bytes": 160199
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131300,6 +131300,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5266",
+        "kind": "issue",
+        "identity": "I5266",
+        "title": "A trunk run of a superseded commit starves nothing",
+        "description": "The CI janitor judges the trunk's starvation only by the validate runs of the trunk's newest commit, so a run of a commit master has moved past never makes pull-request validates yield.",
+        "path": ".ai/repo/project/issues/I5266.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1895
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -149070,7 +149081,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",
