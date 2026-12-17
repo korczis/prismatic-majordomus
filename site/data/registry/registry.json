@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "919a4597b2b5725d7be0911b511e8b0c948ebbe7eb3d285049f6d1b06f7f6467",
+    "fingerprint": "dd10580b3a94deb8faf9f5cd86572fd3218e7f0ff49c188b685e336cee249ed4",
     "summary": {
-      "total": 4402,
+      "total": 4404,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4163,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4163
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4173
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4221,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 739,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d883b222eb381be924d044bf206f12f039ed1a095e3554d11cec7f45609bc554",
+    "fingerprint": "750b7ba853ccb879b2bc5782cb6525a898b25e7bae0b41a65d264e0956706c9d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 739,
       "use-case": 50,
       "workspace": 1
     },
@@ -110837,7 +110837,7 @@
         "title": "The monitor",
         "path": "docs/MONITOR.md",
         "source_class": "document",
-        "bytes": 10557
+        "bytes": 12604
       },
       {
         "uri": "majordomus://document/docs/OFFLOAD.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160100
+        "bytes": 160308
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131300,6 +131300,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5267",
+        "kind": "issue",
+        "identity": "I5267",
+        "title": "An addressed mailbox comment on a forge thread reaches the stream as a signal for its recipient, so agents talk without the owner relaying",
+        "description": "Extend the monitor's github source so that an issue or pull-request comment whose body starts with `<!-- mailbox from:<sender> to:<recipient> seq:<n> -->`, written by an account with write access to the repository, becomes one `mailbox_message` signal addressed to the recipient. `majordomus monitor --follow --for claude-code` (and the MCP tool and Cockpit) then delivers it to every session of that recipient, which replaces the session-bound shell watcher of 2026-12-16.",
+        "path": ".ai/repo/project/issues/I5267.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4000
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146793,6 +146804,14 @@
         "bytes": 6860
       },
       {
+        "uri": "majordomus://test/test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
+        "kind": "test",
+        "identity": "test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
+        "path": "test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
+        "source_class": "case",
+        "bytes": 4210
+      },
+      {
         "uri": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/535_content_links_name_the_built_commit.sh",
@@ -149070,7 +149089,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",
@@ -149232,7 +149251,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 739
     },
     {
       "name": "use-case",

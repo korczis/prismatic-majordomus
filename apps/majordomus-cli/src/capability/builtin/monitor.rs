@@ -312,6 +312,7 @@ mod tests {
                              "createdAt": "2026-10-10T20:05:00Z", "headRefName": "fix/x",
                              "author": {"login": "korczis"}}]),
                 runs: json!([]),
+                comments: json!([]),
             },
         );
 

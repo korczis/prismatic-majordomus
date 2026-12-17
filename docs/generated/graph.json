@@ -93488,6 +93488,44 @@
         }
       },
       {
+        "id": "majordomus://issue/I5267",
+        "kind": "issue",
+        "label": "I5267",
+        "summary": "An addressed mailbox comment on a forge thread reaches the stream as a signal for its recipient, so agents talk without the owner relaying",
+        "route": "/cockpit/objects/issue/i5267",
+        "source": ".ai/repo/project/issues/I5267.yaml",
+        "facts": {
+          "created_at": "2026-12-16",
+          "depends_on": [],
+          "evidence_required": [
+            "a_mailbox_comment_reaches_its_recipient"
+          ],
+          "milestone": "everything-is-followed-in-one-stream",
+          "non_scope": [
+            "Writing to the forge: answering a message stays the recipient session's own act with its own credentials",
+            "Executing anything a message asks: a mailbox message is a signal, never a command",
+            "The vendor connector itself (I3285) and remote writes (I3286)",
+            "Pushing a message into a running Claude Code session through a client-specific channel; that is a projection a provider may add later"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/monitor",
+            "apps/majordomus-cli/tests",
+            "test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
+            "docs/MONITOR.md",
+            ".ai/repo/project/issues/I5267.yaml"
+          ],
+          "slug": "a-mailbox-comment-reaches-its-recipient",
+          "updated_at": "2026-12-16",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib monitor",
+            "MJ_TEST_JOBS=4 bash test/run.sh 5358"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123370,6 +123408,13 @@
         "label": "test/cases/534_the_overview_answers_four_questions.sh",
         "route": "/cockpit/objects/test/test-cases-534-the-overview-answers-four-questions-sh",
         "source": "test/cases/534_the_overview_answers_four_questions.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
+        "kind": "test",
+        "label": "test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
+        "route": "/cockpit/objects/test/test-cases-5358-a-mailbox-comment-reaches-its-recipient-sh",
+        "source": "test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh"
       },
       {
         "id": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
@@ -168874,6 +168919,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5267",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5267",
+        "target": "majordomus://milestone/everything-is-followed-in-one-stream",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177359,6 +177414,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182410,8 +182470,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4889,
+      "edges": 11037,
       "acyclic": false,
       "truncated": false
     }

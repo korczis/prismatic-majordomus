@@ -261,3 +261,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4864` | shares apps/majordomus-cli/src/offload/run.rs with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I4864` | shares apps/majordomus-cli/src/offload/run.rs with I5194; they may not run concurrently |
 | WARN | `scope_conflict` | `I4864` | shares .ai/repo/offload/derive.yaml with I5208; they may not run concurrently |
+| WARN | `scope_conflict` | `I5208` | shares apps/majordomus-cli/tests/offload.rs with I5267; they may not run concurrently |
