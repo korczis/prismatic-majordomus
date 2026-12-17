@@ -5,7 +5,7 @@ weight = 5
 [extra]
 id = "integrator"
 status = "active"
-version = 9
+version = 10
 source = ".ai/repo/skills/integrator/SKILL.md"
 +++
 {% raw %}
@@ -188,6 +188,14 @@ when its own pre-push judgement passed, not when it is committed:
   master into the branch locally, derive, and push the merge. On 2026-12-17, #3707's head
   3f43889 started pr-meta and no validate, and the merged head 9631a34 started validate a minute
   after it was pushed.
+- A head whose last commit's subject names its issue is refused by `merge-delivery` in the
+  structure job: the committed `site/data/generated/delivery.json` observes the commit before,
+  so the merge would read one more merged issue than the projection says. The refusal fails
+  the step, and the branch run then cancels itself (I2664), so it reads as a cancel by
+  `github-actions[bot]` with every finished job green. Derive at the head and push the
+  projection as the last commit before asking for the seat. On 2026-12-17 #3716 (I5274) was
+  refused this way after 34 minutes: "would prove [merged 32 ...] and delivery.json says
+  [merged 31 ...]".
 - A github-projection failure that says a record is `behind` and "this head did not change
   them" is not the pull request's: either the trunk moved past its base, master's projection
   is still running, or master's projection run failed and did not apply what a landing

@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "642358196c584982636ca4653ab764b3b724801ea4721a6351a06e52aec990ac",
+    "fingerprint": "ff42fcbfd470d4eda72e5faa64f389c4a4c0568077fed52e44dc36e2be389b1c",
     "summary": {
-      "total": 4406,
+      "total": 4409,
       "builtin": 241,
-      "declarative": 4165,
+      "declarative": 4168,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4165
+        "resource": 4168
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4175
+        "implemented": 4178
       },
       "mcp_tools": 220,
-      "mcp_resources": 4223,
+      "mcp_resources": 4226,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 269,
+        "capabilities": 272,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "a7652e7f64f413ccdc9fe6e5827da0c69d2ceb46f498a0d3977891820b003823",
+    "fingerprint": "5bded681b111bf5a943f6d98a621982de9cfc6412cf8236aeeb8230a428df831",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1480,
-      "knowledge": 269,
+      "knowledge": 272,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -135150,7 +135150,52 @@
         "path": ".ai/repo/knowledge/curated/s-20261217183033-4ea1-20bd043ef545.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2618,
+        "bytes": 2619,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217183033-4ea1-5d0e7c3a1b42",
+        "kind": "knowledge",
+        "identity": "s-20261217183033-4ea1-5d0e7c3a1b42",
+        "title": "a pull request whose head commit names its issue is refused by merge-delivery, and the branch run then cancels itself, so the refusal reads as a cancel by github-actions[bot] with every finished job green: on 2026-12-17 #3716 (I5274) ran 34 minutes before structure refused 'would prove [merged 32] and delivery.json says [merged 31]'; the head needs a derive commit after the issue-naming commit",
+        "description": "Observed as friction about .ai/repo/skills/integrator/SKILL.md in episode s-20261217183033-4ea1.",
+        "path": ".ai/repo/knowledge/curated/s-20261217183033-4ea1-5d0e7c3a1b42.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2193,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217183033-4ea1-8e41b06f9c27",
+        "kind": "knowledge",
+        "identity": "s-20261217183033-4ea1-8e41b06f9c27",
+        "title": "a proof that edits a tracked file in the worktree it builds proves nothing about the site: the build reads the tree dirty and every source link falls back, so prove a fix on a commit; on 2026-12-17 case 12 run 'fixed' at ced305d by overwriting test/cases/12_site_build.sh built dirty:true and failed, while the same fix as a landing-shaped merge commit (8b3f1eb) went from 374 site-check failures to one local-only one",
+        "description": "Observed as friction about scripts/site-build in episode s-20261217183033-4ea1.",
+        "path": ".ai/repo/knowledge/curated/s-20261217183033-4ea1-8e41b06f9c27.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1973,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217183033-4ea1-b7d2a95e0c13",
+        "kind": "knowledge",
+        "identity": "s-20261217183033-4ea1-b7d2a95e0c13",
+        "title": "owner order 2026-12-17: the public pages (majordomus.dev, korczis.github.io, homenet-public) are updated often, discussed with the other sessions and always opened in the owner's browser, enforced; the same day homenet-public served a 20-hour-old build, majordomus.dev's /trends/ drew no series after a hand deploy and /economics/ plotted a newest run 54 days old, with no gate refusing either",
+        "description": "Observed as defect about site/templates/trends.html in episode s-20261217183033-4ea1.",
+        "path": ".ai/repo/knowledge/curated/s-20261217183033-4ea1-b7d2a95e0c13.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2358,
         "tags": [
           "derived",
           "observation"
@@ -135165,7 +135210,7 @@
         "path": ".ai/repo/knowledge/curated/s-20261217183033-4ea1-c45ae86792fa.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2341,
+        "bytes": 2342,
         "tags": [
           "derived",
           "observation"
@@ -142234,7 +142279,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 17758,
+        "bytes": 18412,
         "tags": [
           "integration",
           "landing",
@@ -149129,7 +149174,7 @@
       "identity": [
         "id"
       ],
-      "objects": 269
+      "objects": 272
     },
     {
       "name": "mesh-declaration",
