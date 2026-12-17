@@ -6,7 +6,7 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "bc6893cbe52c2fc7ff2a8a9e15efb6166cc43366cb7a021226b52a8ac6b5fe05",
+    "fingerprint": "bcd2bb0139501581bcc5bd422fadf70d147fc9357c2346d8388fdd092c445f61",
     "summary": {
       "total": 4406,
       "builtin": 241,
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "531fcf9853f5c72c7eb28d900d1b64aaa5e92b35b28fa255593fa32bae9691e4",
+    "fingerprint": "05d7d62d4688799d3f304eab11b85ab99359d34584692f707f9b42c64f666253",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110927,7 +110927,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160702
+        "bytes": 160614
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131342,11 +131342,11 @@
         "kind": "issue",
         "identity": "I5267",
         "title": "An addressed mailbox comment on a forge thread reaches the stream as a signal for its recipient, so agents talk without the owner relaying",
-        "description": "Extend the monitor's github source so that an issue or pull-request comment whose body starts with `<!-- mailbox from:<sender> to:<recipient> seq:<n> -->`, written by a login the policy allows, becomes one `mailbox_message` signal addressed to the recipient. `majordomus monitor --follow --for claude-code` (and the MCP tool and Cockpit) then delivers it to every session of that recipient, which replaces the session-bound shell watcher of 2026-12-16.",
+        "description": "Extend the monitor's github source so that an issue or pull-request comment whose body starts with `<!-- mailbox from:<sender> to:<recipient> seq:<n> -->`, written by an account with write access to the repository, becomes one `mailbox_message` signal addressed to the recipient. `majordomus monitor --follow --for claude-code` (and the MCP tool and Cockpit) then delivers it to every session of that recipient, which replaces the session-bound shell watcher of 2026-12-16.",
         "path": ".ai/repo/project/issues/I5267.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3847
+        "bytes": 4000
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",

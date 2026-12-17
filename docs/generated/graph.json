@@ -93582,18 +93582,15 @@
           "scope": [
             "apps/majordomus-cli/src/monitor",
             "apps/majordomus-cli/tests",
-            "test/cases",
-            "test/fixtures",
+            "test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
             "docs/MONITOR.md",
-            ".ai/repo/policy.yaml",
-            "share/schemas/majordomus/policy",
             ".ai/repo/project/issues/I5267.yaml"
           ],
           "slug": "a-mailbox-comment-reaches-its-recipient",
           "updated_at": "2026-12-16",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib monitor",
-            "MJ_TEST_JOBS=4 bash test/run.sh 1052"
+            "MJ_TEST_JOBS=4 bash test/run.sh 5358"
           ]
         }
       },
