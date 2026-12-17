@@ -33,4 +33,17 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-12-04
-updated_at: 2026-12-04
+updated_at: 2026-12-15T12:38:11Z
+started_at: 2026-12-15T12:36:42Z
+started_event: sha256:156a5f5f1db5d3f72c58eb8c16ce407e2b404f60bcfddfad1d2abd2a864795b9
+verified_at: 2026-12-15T12:37:34Z
+verified_event: sha256:fbf77fa862555a139132207eef31973fbc5c603db72025c914e33cb63bdbfad7
+completed_at: 2026-12-15T12:38:11Z
+completed_event: sha256:caa9a1d0e48572122e9f53ae801a11e3acf04355208ac1c5621f2cde22e0c91b
+evidence:
+  - covers: "slow_runner_case"
+    type: test
+    command: "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5011_a_slow_runner_is_not_a_failing_case 413_a_skipped_case_is_not_a_proof && bin/majordomus plan validate"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3620 (merged)"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-15T12:36:26Z
