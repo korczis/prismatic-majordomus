@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "019895a9669b3dcb3eac5860b974f28681dbb3a790d06d6baf5633fec0ab2994",
+    "fingerprint": "f331370309de748082b25e4ad91b6a0e641261d51a38fa72d1fadf51b66379c8",
     "summary": {
-      "total": 4402,
+      "total": 4403,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4162,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4162
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4172
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4220,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -74886,7 +74886,7 @@
         "module": "proceed",
         "kind": "query",
         "title": "What to proceed with, and why",
-        "description": "The READY issues in the plan's hand-out order (the asked milestone first, then wave, priority and id, as `plan.next`), each refused when another worker holds it: a live mesh claim names it as its issue or a hold claims its record (`claimed`), a board or mesh announcement names its id as a word of its own (`named`, quoted beside it), or a live exclusive mesh claim of another session meets its scope (`scope_held`); advisory holds over its scope are listed as `shared_with` and refuse nothing. The first issue nothing refuses is `selected`, with what it unblocks, what finishes it and the commands that take it; `reason` says why in one sentence, and `sources` whether the board and the mesh could be read. A decision that could not read the board, or a declared mesh, is `provisional` and gives no commands. The caller's own session (its mesh claims on this runtime, and its board announcements) is never held against it; a session of the same name on another runtime is another worker. Composed by the server holding this checkout's lease, which holds the board and the mesh; the command line asks it. Writes nothing.",
+        "description": "The READY issues in the plan's hand-out order (the asked milestone first, then wave, priority and id, as `plan.next`), each refused when another worker holds it: a live mesh claim names it as its issue or a hold claims its record (`claimed`), a board or mesh announcement names its id as a word of its own (`named`, quoted beside it), a live exclusive mesh claim of another session meets its scope (`scope_held`), or `plan.delivery` places it at stage `branch` or `pr_open` on a branch or an open pull request that is not the caller's (`in_flight`, naming the pull request and its head or the branch and its commit, whether or not its author still holds a claim); advisory holds over its scope are listed as `shared_with` and refuse nothing. The first issue nothing refuses is `selected`, with what it unblocks, what finishes it and the commands that take it; `reason` says why in one sentence, and `sources` whether the plan, the board, the mesh and the delivery could be read. A decision that could not read the board, a declared mesh, or the delivery at all (`plan.delivery` did not answer, or neither its branches nor its forge were read), is `provisional` and gives no commands; a delivery read in part (a forge never observed from this checkout) is `partial`, names what it missed, and still decides with the holds it read. The caller's own session (its mesh claims on this runtime, its board announcements, and the branch checked out where the decision is composed or on its board peer's checkout) is never held against it; a session of the same name on another runtime is another worker. Composed by the server holding this checkout's lease, which holds the board and the mesh; the command line asks it. Writes nothing.",
         "input": {
           "name": "ProceedPlanInput",
           "schema": {
@@ -75086,7 +75086,7 @@
                   },
                   "hold": {
                     "type": "string",
-                    "description": "The hold that failed it: a mesh claim's key, or `board:<checkout>:<peer>[:<claim>]`."
+                    "description": "The hold that failed it: a mesh claim's key, `board:<checkout>:<peer>[:<claim>]`, `delivery:pr:#<number>` or `delivery:branch:<ref>`."
                   },
                   "holder": {
                     "type": "string",
@@ -75111,6 +75111,11 @@
                     "type": "string",
                     "const": "claimed",
                     "description": "Another worker holds the issue itself: a live mesh claim names it as its issue, or a hold claims its record."
+                  },
+                  {
+                    "type": "string",
+                    "const": "in_flight",
+                    "description": "Work on the issue is already in flight: `plan.delivery` finds a branch or an open pull request naming it that is not the caller's."
                   },
                   {
                     "type": "string",
@@ -75157,7 +75162,7 @@
                 "properties": {
                   "source": {
                     "type": "string",
-                    "description": "`board` (every checkout's peers) or `mesh` (every linked machine's live claims)."
+                    "description": "`plan` (the plan's records), `board` (every checkout's peers), `mesh` (every linked machine's live claims) or `delivery` (the branches and open pull requests `plan.delivery` finds naming an issue)."
                   },
                   "state": {
                     "$ref": "#/$defs/ProceedSourceState",
@@ -75577,7 +75582,7 @@
                 "properties": {
                   "source": {
                     "type": "string",
-                    "description": "`board` (every checkout's peers) or `mesh` (every linked machine's live claims)."
+                    "description": "`plan` (the plan's records), `board` (every checkout's peers), `mesh` (every linked machine's live claims) or `delivery` (the branches and open pull requests `plan.delivery` finds naming an issue)."
                   },
                   "state": {
                     "$ref": "#/$defs/ProceedSourceState",
@@ -102260,7 +102265,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102582,7 +102587,7 @@
       {
         "id": "proceed",
         "title": "What a session proceeds with",
-        "description": "The decision a session starts from (ADR 0177): the issue to take, every READY issue it passed over with the constraint that issue failed and the hold that failed it, and the terms of the order, composed from the plan, every checkout's board and every linked machine's live claims. Writes nothing.",
+        "description": "The decision a session starts from (ADR 0177): the issue to take, every READY issue it passed over with the constraint that issue failed and the hold that failed it, and the terms of the order, composed from the plan, every checkout's board, every linked machine's live claims and the work in flight `plan.delivery` finds. Writes nothing.",
         "stability": "behaviorally_verified",
         "source": "builtin",
         "capabilities": 2,
@@ -102991,7 +102996,7 @@
     ]
   },
   "index": {
-    "fingerprint": "35a693a2fa13e6db81b83ce9b70c50702a572e1971ead402490af444b7a43013",
+    "fingerprint": "c0eb37bd3285f1ce70a7e5528e2b8b1bb87cc5cb474c8702d036b9c2f3ff50e3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103036,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110905,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158765
+        "bytes": 158926
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -128693,6 +128698,17 @@
         "bytes": 6296
       },
       {
+        "uri": "majordomus://issue/I4562",
+        "kind": "issue",
+        "identity": "I4562",
+        "title": "proceed never hands out an issue already in flight on a pushed branch or an open pull request",
+        "description": "proceed.plan and proceed.step hold an issue that plan.delivery finds at stage branch or pr_open as held by the work in flight, naming the branch or the pull request, whether or not its author still holds a live mesh claim or a board announcement.",
+        "path": ".ai/repo/project/issues/I4562.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3715
+      },
+      {
         "uri": "majordomus://issue/I4565",
         "kind": "issue",
         "identity": "I4565",
@@ -144870,7 +144886,7 @@
         "identity": "test/cases/3367_a_session_is_told_what_to_proceed_with_and_why.sh",
         "path": "test/cases/3367_a_session_is_told_what_to_proceed_with_and_why.sh",
         "source_class": "case",
-        "bytes": 10227
+        "bytes": 10667
       },
       {
         "uri": "majordomus://test/test/cases/3369_the_proceed_skill_names_only_the_command.sh",
@@ -149070,7 +149086,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",
@@ -189560,7 +189576,7 @@
         "name": "majordomus_proceed_plan",
         "id": "proceed.plan",
         "title": "What to proceed with, and why",
-        "description": "The READY issues in the plan's hand-out order (the asked milestone first, then wave, priority and id, as `plan.next`), each refused when another worker holds it: a live mesh claim names it as its issue or a hold claims its record (`claimed`), a board or mesh announcement names its id as a word of its own (`named`, quoted beside it), or a live exclusive mesh claim of another session meets its scope (`scope_held`); advisory holds over its scope are listed as `shared_with` and refuse nothing. The first issue nothing refuses is `selected`, with what it unblocks, what finishes it and the commands that take it; `reason` says why in one sentence, and `sources` whether the board and the mesh could be read. A decision that could not read the board, or a declared mesh, is `provisional` and gives no commands. The caller's own session (its mesh claims on this runtime, and its board announcements) is never held against it; a session of the same name on another runtime is another worker. Composed by the server holding this checkout's lease, which holds the board and the mesh; the command line asks it. Writes nothing.",
+        "description": "The READY issues in the plan's hand-out order (the asked milestone first, then wave, priority and id, as `plan.next`), each refused when another worker holds it: a live mesh claim names it as its issue or a hold claims its record (`claimed`), a board or mesh announcement names its id as a word of its own (`named`, quoted beside it), a live exclusive mesh claim of another session meets its scope (`scope_held`), or `plan.delivery` places it at stage `branch` or `pr_open` on a branch or an open pull request that is not the caller's (`in_flight`, naming the pull request and its head or the branch and its commit, whether or not its author still holds a claim); advisory holds over its scope are listed as `shared_with` and refuse nothing. The first issue nothing refuses is `selected`, with what it unblocks, what finishes it and the commands that take it; `reason` says why in one sentence, and `sources` whether the plan, the board, the mesh and the delivery could be read. A decision that could not read the board, a declared mesh, or the delivery at all (`plan.delivery` did not answer, or neither its branches nor its forge were read), is `provisional` and gives no commands; a delivery read in part (a forge never observed from this checkout) is `partial`, names what it missed, and still decides with the holds it read. The caller's own session (its mesh claims on this runtime, its board announcements, and the branch checked out where the decision is composed or on its board peer's checkout) is never held against it; a session of the same name on another runtime is another worker. Composed by the server holding this checkout's lease, which holds the board and the mesh; the command line asks it. Writes nothing.",
         "kind": "query",
         "read_only": true,
         "effect": "read",
