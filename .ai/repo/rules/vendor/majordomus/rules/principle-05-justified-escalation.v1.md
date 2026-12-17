@@ -19,7 +19,6 @@ Reasoning at maximum by default is a cost without a decision behind it. A profil
 
 Run at the profile's capability class and effort, and when you raise either, record that you did and why.
 
-
 # Failure behaviour
 
 Nothing decides this rule directly, so a violation is reported by nobody; it is the rules that depend on it that decide what a machine can decide and stop or warn accordingly.
