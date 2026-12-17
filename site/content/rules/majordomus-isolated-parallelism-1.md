@@ -19,6 +19,10 @@ Parallelism without isolation is how two patches for the same change came to exi
 
 Keep one active task per checkout, and treat a scope claimed by another worktree as a boundary to report, not to cross.
 
+Machines are shared scope too. Before a runner label, an offload or a fan-out routes work to a host, read that host's load, memory pressure, free disk and co-tenants (other runners, other sessions' builds), and read them again while the work runs. A host that passed at start can fall under its floor midway. A queued job keeps the label it was queued with, so changing a routing applies only to runs started after the change.
+
+Before a fan-out, land the piece every lane shares, together with a written contract: the order verbatim, the interface, and who owns which file. Split any file every lane would append to into one file per lane. Before a fan-out over several repositories, leave out any repository where another session holds an active task, and probe push access to each one. A stopped worker is checked after its last write, not at its report.
+
 ## Failure behaviour
 
 Nothing decides this rule directly, so a violation is reported by nobody; it is the rules that depend on it that decide what a machine can decide and stop or warn accordingly.

@@ -19,6 +19,8 @@ A decision that exists only in a transcript is re-litigated by the next worker. 
 
 Record every choice between real alternatives with its reason, and every blocker that waits on a person, in the stores the commands read; never leave either in prose only you can find.
 
+An answer the owner gives to a question is recorded in the repository in the same session, quoted verbatim with the question, never from memory or as a paraphrase. A record that cites the owner cites those words.
+
 # Failure behaviour
 
 Nothing decides this rule directly, so a violation is reported by nobody; it is the rules that depend on it that decide what a machine can decide and stop or warn accordingly.

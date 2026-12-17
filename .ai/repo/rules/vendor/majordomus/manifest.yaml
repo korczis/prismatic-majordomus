@@ -5,7 +5,7 @@ vendor: majordomus
 package: majordomus-standard-rules
 version: 1
 format: ai-rules/v1
-source_revision: 1.0.2
+source_revision: 1.5.0
 rules:
   - id: majordomus.adr-integrity
     version: 1
@@ -134,15 +134,15 @@ rules:
   - id: majordomus.externalise-decisions
     version: 1
     file: rules/principle-03-externalise-decisions.v1.md
-    sha256: c02aa47f226cc5ab319cd1e097d9d1c4bc1d657e6c9516e3f85fddf060dc4c3d
+    sha256: b133ae4c3825d51515f780e13ee4af95c9217395bf97cfad2c729843864989a5
   - id: majordomus.one-worker-one-scope
     version: 1
     file: rules/principle-04-one-worker-one-scope.v1.md
-    sha256: fb8aff3c398477bd199be5441ae759bf7981d80fa886b205b2309615d4fe7acf
+    sha256: 4a7e8cdea60794c9aa6597d498879a4c02f38670e9f5ed427188a5af037c77c4
   - id: majordomus.justified-escalation
     version: 1
     file: rules/principle-05-justified-escalation.v1.md
-    sha256: 7fa1a1c5c27eae94296e8310a0a3e8a47e07c8dbe9dab13f54c3a7f2d38336d4
+    sha256: 9ab694fa4db73b6ef9f001f15a78294b588fb0047ff82af459b6593ebe551a8d
   - id: majordomus.depth-is-not-verbosity
     version: 1
     file: rules/principle-06-depth-is-not-verbosity.v1.md
@@ -150,19 +150,19 @@ rules:
   - id: majordomus.define-done-first
     version: 1
     file: rules/principle-07-define-done-first.v1.md
-    sha256: a843319fda374310323f34adad70f87355db1e4c93755fe33688f3d5b09c3ae6
+    sha256: 7b6dda7fb385abaff0b8446ea969a2857003a32cebd9d9b771e7c85bc4f73383
   - id: majordomus.verify-outcomes
     version: 1
     file: rules/principle-08-verify-outcomes.v1.md
-    sha256: 5e279e50ec6b32ba6660b84f4eaa9feaf05549f46828c0c8151fc3987c9a901b
+    sha256: af1245b2ab61e126634738ce677aca22b97db176d4f2b07ac77f4cf56cbe3326
   - id: majordomus.isolated-parallelism
     version: 1
     file: rules/principle-09-isolated-parallelism.v1.md
-    sha256: 5eae52cc5589fa819fb31088deb7cbd568477c3f4570e91c27572c10024585aa
+    sha256: aa31aed2e54a39625175d578eed60134b1210f0974b418e723a0596bdb4da502
   - id: majordomus.handovers-carry-state
     version: 1
     file: rules/principle-10-handovers-carry-state.v1.md
-    sha256: c7307cc9d91943200bd1d49ce1de15f9421f6878e337a86cea4c3df5e21d1fad
+    sha256: 3ce1ebdc6b45a45e64ab1f08f06a4f4d770c046faac66e234a6b229fb685fa01
   - id: majordomus.profile-requirements
     version: 1
     file: rules/profile-requirements.v1.md
