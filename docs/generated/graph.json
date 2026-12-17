@@ -93533,6 +93533,43 @@
         }
       },
       {
+        "id": "majordomus://issue/I5273",
+        "kind": "issue",
+        "label": "I5273",
+        "summary": "A self-hosted runner's checkout left with empty git objects by a power loss is removed before the job checks out, so one reboot does not fail every job that reaches the runner",
+        "route": "/cockpit/objects/issue/i5273",
+        "source": ".ai/repo/project/issues/I5273.yaml",
+        "facts": {
+          "created_at": "2026-12-17",
+          "depends_on": [],
+          "evidence_required": [
+            "a_corrupt_runner_checkout_is_removed_before_checkout"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The runner service or any unit file on a host: a host-level drop-in is the host owner's act",
+            "Power supply of proton and what it may host",
+            "Hosted runners, which start from a fresh image"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".github/workflows/validate.yml",
+            ".github/workflows/pages.yml",
+            "test/cases/5359_a_corrupt_runner_checkout_is_removed_before_checkout.sh",
+            "docs/CI.md",
+            ".ai/repo/project/issues/I5273.yaml"
+          ],
+          "slug": "a-corrupt-runner-checkout-is-removed-before-checkout",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "MJ_TEST_JOBS=4 bash test/run.sh 5359_a_corrupt_runner_checkout_is_removed_before_checkout 26_ci_wiring",
+            "scripts/ci/step-bound-check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -98499,6 +98536,46 @@
           "about": "apps/majordomus-cli/src/capability/handler.rs",
           "class": "lesson",
           "date": "2026-12-13",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261217183033-4ea1-20bd043ef545",
+        "kind": "knowledge",
+        "label": "s-20261217183033-4ea1-20bd043ef545",
+        "summary": "a power loss on a self-hosted runner host left empty git objects in the runner's kept checkout, and every job it took then failed at actions/checkout with 'object file ... is empty' and 'fetch-pack: invalid index-pack output' until the checkout was removed by hand: on 2026-12-17 proton-ci held 954 empty objects and master ced305d's rust (1) to (3) failed there (run 50087502987); I5273 adds a guard step before every self-hosted checkout",
+        "route": "/cockpit/objects/knowledge/s-20261217183033-4ea1-20bd043ef545",
+        "source": ".ai/repo/knowledge/curated/s-20261217183033-4ea1-20bd043ef545.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/validate.yml",
+          "class": "lesson",
+          "date": "2026-12-17",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261217183033-4ea1-c45ae86792fa",
+        "kind": "knowledge",
+        "label": "s-20261217183033-4ea1-c45ae86792fa",
+        "summary": "a head pushed while its pull request conflicts with master starts no pull_request workflow, only pull_request_target ones such as pr-meta, and closing and reopening does not start validate: on 2026-12-17 #3707's head 3f43889 got pr-meta and no validate while GitHub read it CONFLICTING/DIRTY, and after master was merged locally (the merge driver resolves derived files) the merged head 9631a34 started validate a minute after the push",
+        "route": "/cockpit/objects/knowledge/s-20261217183033-4ea1-c45ae86792fa",
+        "source": ".ai/repo/knowledge/curated/s-20261217183033-4ea1-c45ae86792fa.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/integrator/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-17",
           "epistemics": "observed",
           "route": "project",
           "tags": [
@@ -123415,6 +123492,13 @@
         "label": "test/cases/534_the_overview_answers_four_questions.sh",
         "route": "/cockpit/objects/test/test-cases-534-the-overview-answers-four-questions-sh",
         "source": "test/cases/534_the_overview_answers_four_questions.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5359_a_corrupt_runner_checkout_is_removed_before_checkout.sh",
+        "kind": "test",
+        "label": "test/cases/5359_a_corrupt_runner_checkout_is_removed_before_checkout.sh",
+        "route": "/cockpit/objects/test/test-cases-5359-a-corrupt-runner-checkout-is-removed-before-checkout-sh",
+        "source": "test/cases/5359_a_corrupt_runner_checkout_is_removed_before_checkout.sh"
       },
       {
         "id": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
@@ -168919,6 +169003,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5273",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5273",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -170185,6 +170279,16 @@
       },
       {
         "source": "majordomus://knowledge/s-20261213233804-bc8f-eecce598651e",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261217183033-4ea1-20bd043ef545",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261217183033-4ea1-c45ae86792fa",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -177404,6 +177508,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5359_a_corrupt_runner_checkout_is_removed_before_checkout.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182455,8 +182564,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4891,
+      "edges": 11039,
       "acyclic": false,
       "truncated": false
     }

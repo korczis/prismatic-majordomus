@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.0",
-  "source_hash": "3f4ef70f6edd5586ba9905677b0b1507880eb02cd51fe44f81e7e27cd7d3eccb",
+  "source_hash": "4b459e7ad93d29a2f5440b5cb0fbc9685c2f5f0985dc3b30ce7e1aa724117dc5",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -1012,6 +1012,7 @@
     "test/cases/533_source_links_name_the_built_commit.sh",
     "test/cases/5343_proton_is_an_offload_host.sh",
     "test/cases/534_the_overview_answers_four_questions.sh",
+    "test/cases/5359_a_corrupt_runner_checkout_is_removed_before_checkout.sh",
     "test/cases/535_content_links_name_the_built_commit.sh",
     "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
     "test/cases/53_status_vocabulary.sh",
@@ -3128,6 +3129,7 @@
     ".ai/repo/project/issues/I5153.yaml",
     ".ai/repo/project/issues/I5193.yaml",
     ".ai/repo/project/issues/I5194.yaml",
-    ".ai/repo/project/issues/I5208.yaml"
+    ".ai/repo/project/issues/I5208.yaml",
+    ".ai/repo/project/issues/I5273.yaml"
   ]
 }

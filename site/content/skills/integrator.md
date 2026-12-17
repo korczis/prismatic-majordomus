@@ -5,7 +5,7 @@ weight = 5
 [extra]
 id = "integrator"
 status = "active"
-version = 8
+version = 9
 source = ".ai/repo/skills/integrator/SKILL.md"
 +++
 {% raw %}
@@ -179,6 +179,15 @@ when its own pre-push judgement passed, not when it is committed:
   do not re-run it by hand while the release path holds — the re-run yields again.
 - A label other than `ci:full` or `hold` starts no second verdict (I4347,
   `scripts/ci/carried-verdict`); `ci:full` deliberately does.
+- A head pushed while its pull request is in conflict with master starts no validate run at
+  all: `gh pr view <n> --json mergeable,mergeStateStatus` reads `CONFLICTING`/`DIRTY`. GitHub
+  runs a `pull_request` workflow on the merge commit, and a conflict leaves none to run on.
+  `pr-meta` (a `pull_request_target` workflow) still runs, so the head looks alive. Closing and
+  reopening the pull request does not start validate either. The conflict is usually in
+  derived files only, which the merge driver resolves locally and the forge cannot. So merge
+  master into the branch locally, derive, and push the merge. On 2026-12-17, #3707's head
+  3f43889 started pr-meta and no validate, and the merged head 9631a34 started validate a minute
+  after it was pushed.
 - A github-projection failure that says a record is `behind` and "this head did not change
   them" is not the pull request's: either the trunk moved past its base, master's projection
   is still running, or master's projection run failed and did not apply what a landing

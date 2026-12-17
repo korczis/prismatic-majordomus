@@ -599,6 +599,21 @@ jobs:
       # blobs in gates.yaml, because cases clone this checkout with --no-local (51, 56, 3048),
       # which reads every blob its refs reach, and push HEAD's history into a fixture (489); a
       # blobless checkout can serve neither (I3241). 96_site_deploy no longer pushes it.
+      # A power loss leaves empty git objects in a self-hosted runner's kept checkout, and every
+      # job that reaches that runner then fails at actions/checkout ("object file ... is empty",
+      # "invalid index-pack output") until somebody removes the checkout by hand (proton-ci,
+      # 2026-12-17: master's rust (1) to (3), I5273). A hosted runner starts from a fresh image
+      # and finds nothing here. The step is the same text in every job that may run self-hosted,
+      # and it never fails the job it guards: a directory find cannot read counts as no damage.
+      - name: a checkout with empty git objects is removed (I5273)
+        shell: bash
+        run: |
+          objects="$GITHUB_WORKSPACE/.git/objects"
+          [ -d "$objects" ] || exit 0
+          empty=$( (find "$objects" -type f -empty \( -path "$objects/[0-9a-f][0-9a-f]/*" -o -name '*.pack' -o -name '*.idx' \) 2>/dev/null || true) | wc -l | tr -d ' ')
+          [ "$empty" -gt 0 ] || exit 0
+          echo "::warning::$empty empty git object(s) in $GITHUB_WORKSPACE: removed, so actions/checkout clones it afresh (I5273)"
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
       - uses: actions/checkout@v4
         timeout-minutes: 20
         with:
@@ -860,6 +875,21 @@ jobs:
       # Blobs as well (I3241): plan-record-cases declares history_reads blobs in gates.yaml,
       # because its cases 51 and 3048 clone this checkout with --no-local; the tags are
       # version-surface's and release-record-cases'.
+      # A power loss leaves empty git objects in a self-hosted runner's kept checkout, and every
+      # job that reaches that runner then fails at actions/checkout ("object file ... is empty",
+      # "invalid index-pack output") until somebody removes the checkout by hand (proton-ci,
+      # 2026-12-17: master's rust (1) to (3), I5273). A hosted runner starts from a fresh image
+      # and finds nothing here. The step is the same text in every job that may run self-hosted,
+      # and it never fails the job it guards: a directory find cannot read counts as no damage.
+      - name: a checkout with empty git objects is removed (I5273)
+        shell: bash
+        run: |
+          objects="$GITHUB_WORKSPACE/.git/objects"
+          [ -d "$objects" ] || exit 0
+          empty=$( (find "$objects" -type f -empty \( -path "$objects/[0-9a-f][0-9a-f]/*" -o -name '*.pack' -o -name '*.idx' \) 2>/dev/null || true) | wc -l | tr -d ' ')
+          [ "$empty" -gt 0 ] || exit 0
+          echo "::warning::$empty empty git object(s) in $GITHUB_WORKSPACE: removed, so actions/checkout clones it afresh (I5273)"
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
       - uses: actions/checkout@v4
         timeout-minutes: 20
         with:
@@ -1501,6 +1531,21 @@ jobs:
     # where the shards run: vars.MJ_SHARD_RUNNER, hosted when unset or a fork's (suite-shard, I5074)
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     steps:
+      # A power loss leaves empty git objects in a self-hosted runner's kept checkout, and every
+      # job that reaches that runner then fails at actions/checkout ("object file ... is empty",
+      # "invalid index-pack output") until somebody removes the checkout by hand (proton-ci,
+      # 2026-12-17: master's rust (1) to (3), I5273). A hosted runner starts from a fresh image
+      # and finds nothing here. The step is the same text in every job that may run self-hosted,
+      # and it never fails the job it guards: a directory find cannot read counts as no damage.
+      - name: a checkout with empty git objects is removed (I5273)
+        shell: bash
+        run: |
+          objects="$GITHUB_WORKSPACE/.git/objects"
+          [ -d "$objects" ] || exit 0
+          empty=$( (find "$objects" -type f -empty \( -path "$objects/[0-9a-f][0-9a-f]/*" -o -name '*.pack' -o -name '*.idx' \) 2>/dev/null || true) | wc -l | tr -d ' ')
+          [ "$empty" -gt 0 ] || exit 0
+          echo "::warning::$empty empty git object(s) in $GITHUB_WORKSPACE: removed, so actions/checkout clones it afresh (I5273)"
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
       - uses: actions/checkout@v4
       - id: site
         uses: ./.github/actions/setup-site
@@ -1602,6 +1647,21 @@ jobs:
     # where the shards run: vars.MJ_SHARD_RUNNER, hosted when unset or a fork's (suite-shard, I5074)
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     steps:
+      # A power loss leaves empty git objects in a self-hosted runner's kept checkout, and every
+      # job that reaches that runner then fails at actions/checkout ("object file ... is empty",
+      # "invalid index-pack output") until somebody removes the checkout by hand (proton-ci,
+      # 2026-12-17: master's rust (1) to (3), I5273). A hosted runner starts from a fresh image
+      # and finds nothing here. The step is the same text in every job that may run self-hosted,
+      # and it never fails the job it guards: a directory find cannot read counts as no damage.
+      - name: a checkout with empty git objects is removed (I5273)
+        shell: bash
+        run: |
+          objects="$GITHUB_WORKSPACE/.git/objects"
+          [ -d "$objects" ] || exit 0
+          empty=$( (find "$objects" -type f -empty \( -path "$objects/[0-9a-f][0-9a-f]/*" -o -name '*.pack' -o -name '*.idx' \) 2>/dev/null || true) | wc -l | tr -d ' ')
+          [ "$empty" -gt 0 ] || exit 0
+          echo "::warning::$empty empty git object(s) in $GITHUB_WORKSPACE: removed, so actions/checkout clones it afresh (I5273)"
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
       - uses: actions/checkout@v4
       - id: site
         uses: ./.github/actions/setup-site
@@ -1720,6 +1780,21 @@ jobs:
     # where the shards run: vars.MJ_SHARD_RUNNER, hosted when unset or a fork's (suite-shard, I5074)
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     steps:
+      # A power loss leaves empty git objects in a self-hosted runner's kept checkout, and every
+      # job that reaches that runner then fails at actions/checkout ("object file ... is empty",
+      # "invalid index-pack output") until somebody removes the checkout by hand (proton-ci,
+      # 2026-12-17: master's rust (1) to (3), I5273). A hosted runner starts from a fresh image
+      # and finds nothing here. The step is the same text in every job that may run self-hosted,
+      # and it never fails the job it guards: a directory find cannot read counts as no damage.
+      - name: a checkout with empty git objects is removed (I5273)
+        shell: bash
+        run: |
+          objects="$GITHUB_WORKSPACE/.git/objects"
+          [ -d "$objects" ] || exit 0
+          empty=$( (find "$objects" -type f -empty \( -path "$objects/[0-9a-f][0-9a-f]/*" -o -name '*.pack' -o -name '*.idx' \) 2>/dev/null || true) | wc -l | tr -d ' ')
+          [ "$empty" -gt 0 ] || exit 0
+          echo "::warning::$empty empty git object(s) in $GITHUB_WORKSPACE: removed, so actions/checkout clones it afresh (I5273)"
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
       - uses: actions/checkout@v4
       - id: site
         uses: ./.github/actions/setup-site
@@ -2245,6 +2320,21 @@ jobs:
     # machines. The remedy for an offline pool is to unset the variable.
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest' }}
     steps:
+      # A power loss leaves empty git objects in a self-hosted runner's kept checkout, and every
+      # job that reaches that runner then fails at actions/checkout ("object file ... is empty",
+      # "invalid index-pack output") until somebody removes the checkout by hand (proton-ci,
+      # 2026-12-17: master's rust (1) to (3), I5273). A hosted runner starts from a fresh image
+      # and finds nothing here. The step is the same text in every job that may run self-hosted,
+      # and it never fails the job it guards: a directory find cannot read counts as no damage.
+      - name: a checkout with empty git objects is removed (I5273)
+        shell: bash
+        run: |
+          objects="$GITHUB_WORKSPACE/.git/objects"
+          [ -d "$objects" ] || exit 0
+          empty=$( (find "$objects" -type f -empty \( -path "$objects/[0-9a-f][0-9a-f]/*" -o -name '*.pack' -o -name '*.idx' \) 2>/dev/null || true) | wc -l | tr -d ' ')
+          [ "$empty" -gt 0 ] || exit 0
+          echo "::warning::$empty empty git object(s) in $GITHUB_WORKSPACE: removed, so actions/checkout clones it afresh (I5273)"
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
       - uses: actions/checkout@v4
       # I4347: a run started by a label that changes nothing ran no gate (the plan job's
       # first step gave its runners back); its verdict is the one the head already carries,

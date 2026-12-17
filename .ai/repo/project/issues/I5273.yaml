@@ -1,0 +1,34 @@
+id: I5273
+milestone: ci-critical-path
+title: "A self-hosted runner's checkout left with empty git objects by a power loss is removed before the job checks out, so one reboot does not fail every job that reaches the runner"
+slug: a-corrupt-runner-checkout-is-removed-before-checkout
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Before actions/checkout, every job that can run on a self-hosted runner removes its workspace checkout when the checkout holds an empty object file under .git/objects, and only then. The step names what it removed and why. A healthy checkout is kept, so its incremental fetch stays cheap."
+why: "On 2026-12-17 proton rebooted at 15:19Z, after the latest of several power losses (2026-12-12, 12-13 and 12-17). Its runner proton-ci kept a checkout with 954 empty git objects. From then on, every job that reached it failed at actions/checkout with 'object file .git/objects/eb/417db… is empty; fatal: fetch-pack: invalid index-pack output'. That included master ced305d's rust (1), (2) and (3) in run 50087502987, which kept master red although its code was green. Nothing named the cause: the jobs read as ordinary failures until a person read the log and removed the checkout by hand at about 17:42Z. A host-level unit drop-in that does the same at runner start was proposed and not applied; it covers one host only, and the repository cannot see or test it."
+current_state: "Measured at ced305d on 2026-12-17. .github/workflows/validate.yml runs actions/checkout@v4 directly on self-hosted labels (shards, lundra, proton through the MJ_*_RUNNER variables). No step before it inspects the workspace. actions/checkout's clean option resets the working tree, not a corrupt object store. docs/MESH.md records proton-ci's capacity drop-in and nothing about workspace integrity."
+desired_state: "One step, named 'a checkout with empty git objects is removed (I5273)', runs before actions/checkout in every job of validate.yml and pages.yml whose runs-on can name a self-hosted label. It is inline in the workflow, because before the checkout no file of the repository is on the runner, and it is one text in every such job. When $GITHUB_WORKSPACE/.git/objects holds an empty loose object, .pack or .idx it empties the workspace and warns with the count; otherwise it does nothing. Case 5359 proves the wiring and the behaviour; docs/CI.md names the failure and the step."
+scope:
+  - ".github/workflows/validate.yml"
+  - ".github/workflows/pages.yml"
+  - "test/cases/5359_a_corrupt_runner_checkout_is_removed_before_checkout.sh"
+  - "docs/CI.md"
+  - ".ai/repo/project/issues/I5273.yaml"
+non_scope:
+  - "The runner service or any unit file on a host: a host-level drop-in is the host owner's act"
+  - "Power supply of proton and what it may host"
+  - "Hosted runners, which start from a fresh image"
+depends_on: []
+acceptance_criteria:
+  - "On a fixture workspace whose .git/objects holds an empty file, the step removes the checkout and prints the count and the path; the next actions/checkout then succeeds"
+  - "On a healthy fixture checkout the step changes nothing, proven byte for byte"
+  - "Every job of validate.yml and pages.yml whose runs-on can name a self-hosted label runs the step immediately before its first actions/checkout, every copy is the same text, and case 5359 refuses a new self-hosted job without it"
+  - "docs/CI.md names the symptom (empty object, invalid index-pack output) and the step"
+validation:
+  - "MJ_TEST_JOBS=4 bash test/run.sh 5359_a_corrupt_runner_checkout_is_removed_before_checkout 26_ci_wiring"
+  - "scripts/ci/step-bound-check"
+evidence_required:
+  - "a_corrupt_runner_checkout_is_removed_before_checkout"
+created_at: 2026-12-17
+updated_at: 2026-12-17

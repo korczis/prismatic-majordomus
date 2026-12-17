@@ -398,6 +398,26 @@ filesystem.
 Nothing else is cached: Zola is one download, shellcheck one package, Chrome is on the
 runner image. What a cache holds is never a source of truth: every gate reads the checkout.
 
+A self-hosted runner does keep one thing between jobs: its checkout, which
+`actions/checkout` fetches into rather than cloning again. A power loss while git writes
+leaves empty object files in it, and from then on every job that reaches the runner fails at
+checkout with `object file .git/objects/… is empty` and `fetch-pack: invalid index-pack
+output`. Nothing in that message names the runner's disk as the cause. On 2026-12-17 proton
+rebooted, and proton-ci kept a checkout with 954 empty objects. Master's `rust (1)` to `(3)`
+failed there, and master stayed red, until somebody removed the checkout by hand (I5273). So
+every job whose `runs-on` can name a self-hosted label (a `vars.MJ_*_RUNNER`) runs one step
+before its first `actions/checkout`: **a checkout with empty git objects is removed**.
+
+- **What the step does.** When the workspace's `.git/objects` holds an empty loose object, an
+  empty `.pack` or an empty `.idx`, the step empties the workspace and warns with the count.
+  The checkout that follows then clones afresh. A healthy checkout is left untouched,
+  including git's own empty `objects/info/packs`. A hosted runner starts from a fresh image,
+  so there the step finds nothing to do.
+- **Where it runs.** The step is the same text in every such job of `validate.yml` and
+  `pages.yml`.
+- **How it is checked.** Case 5359 refuses a self-hosted job without the step, two copies that
+  differ, and a step that keeps a corrupt checkout or touches a healthy one.
+
 | artifact | from | for | retention |
 |---|---|---|---|
 | `ci-plan` | `plan` | the verdict, a person asking why | short |

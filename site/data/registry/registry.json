@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "019895a9669b3dcb3eac5860b974f28681dbb3a790d06d6baf5633fec0ab2994",
+    "fingerprint": "642358196c584982636ca4653ab764b3b724801ea4721a6351a06e52aec990ac",
     "summary": {
-      "total": 4402,
+      "total": 4406,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4165,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4165
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4175
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4223,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 267,
+        "capabilities": 269,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 739,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "35a693a2fa13e6db81b83ce9b70c50702a572e1971ead402490af444b7a43013",
+    "fingerprint": "a7652e7f64f413ccdc9fe6e5827da0c69d2ceb46f498a0d3977891820b003823",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,8 +103031,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
-      "knowledge": 267,
+      "issue": 1480,
+      "knowledge": 269,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 739,
       "use-case": 50,
       "workspace": 1
     },
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 56989
+        "bytes": 58476
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158765
+        "bytes": 159085
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131300,6 +131300,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5273",
+        "kind": "issue",
+        "identity": "I5273",
+        "title": "A self-hosted runner's checkout left with empty git objects by a power loss is removed before the job checks out, so one reboot does not fail every job that reaches the runner",
+        "description": "Before actions/checkout, every job that can run on a self-hosted runner removes its workspace checkout when the checkout holds an empty object file under .git/objects, and only then. The step names what it removed and why. A healthy checkout is kept, so its incremental fetch stays cheap.",
+        "path": ".ai/repo/project/issues/I5273.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3742
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -135125,6 +135136,36 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 1851,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217183033-4ea1-20bd043ef545",
+        "kind": "knowledge",
+        "identity": "s-20261217183033-4ea1-20bd043ef545",
+        "title": "a power loss on a self-hosted runner host left empty git objects in the runner's kept checkout, and every job it took then failed at actions/checkout with 'object file ... is empty' and 'fetch-pack: invalid index-pack output' until the checkout was removed by hand: on 2026-12-17 proton-ci held 954 empty objects and master ced305d's rust (1) to (3) failed there (run 50087502987); I5273 adds a guard step before every self-hosted checkout",
+        "description": "Observed as defect about .github/workflows/validate.yml in episode s-20261217183033-4ea1.",
+        "path": ".ai/repo/knowledge/curated/s-20261217183033-4ea1-20bd043ef545.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2618,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217183033-4ea1-c45ae86792fa",
+        "kind": "knowledge",
+        "identity": "s-20261217183033-4ea1-c45ae86792fa",
+        "title": "a head pushed while its pull request conflicts with master starts no pull_request workflow, only pull_request_target ones such as pr-meta, and closing and reopening does not start validate: on 2026-12-17 #3707's head 3f43889 got pr-meta and no validate while GitHub read it CONFLICTING/DIRTY, and after master was merged locally (the merge driver resolves derived files) the merged head 9631a34 started validate a minute after the push",
+        "description": "Observed as friction about .ai/repo/skills/integrator/SKILL.md in episode s-20261217183033-4ea1.",
+        "path": ".ai/repo/knowledge/curated/s-20261217183033-4ea1-c45ae86792fa.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2341,
         "tags": [
           "derived",
           "observation"
@@ -142193,7 +142234,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 16993,
+        "bytes": 17758,
         "tags": [
           "integration",
           "landing",
@@ -146793,6 +146834,14 @@
         "bytes": 6860
       },
       {
+        "uri": "majordomus://test/test/cases/5359_a_corrupt_runner_checkout_is_removed_before_checkout.sh",
+        "kind": "test",
+        "identity": "test/cases/5359_a_corrupt_runner_checkout_is_removed_before_checkout.sh",
+        "path": "test/cases/5359_a_corrupt_runner_checkout_is_removed_before_checkout.sh",
+        "source_class": "case",
+        "bytes": 6729
+      },
+      {
         "uri": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/535_content_links_name_the_built_commit.sh",
@@ -149070,7 +149119,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",
@@ -149080,7 +149129,7 @@
       "identity": [
         "id"
       ],
-      "objects": 267
+      "objects": 269
     },
     {
       "name": "mesh-declaration",
@@ -149232,7 +149281,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 739
     },
     {
       "name": "use-case",

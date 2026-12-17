@@ -195,6 +195,21 @@ jobs:
       # so it needs the history and the gh-pages branch, and no file of the past. Bounded on
       # its own, as every full-history checkout is (scripts/ci/step-bound-check): a fetch that
       # stalls fails here by name instead of waiting out the job.
+      # A power loss leaves empty git objects in a self-hosted runner's kept checkout, and every
+      # job that reaches that runner then fails at actions/checkout ("object file ... is empty",
+      # "invalid index-pack output") until somebody removes the checkout by hand (proton-ci,
+      # 2026-12-17: master's rust (1) to (3), I5273). A hosted runner starts from a fresh image
+      # and finds nothing here. The step is the same text in every job that may run self-hosted,
+      # and it never fails the job it guards: a directory find cannot read counts as no damage.
+      - name: a checkout with empty git objects is removed (I5273)
+        shell: bash
+        run: |
+          objects="$GITHUB_WORKSPACE/.git/objects"
+          [ -d "$objects" ] || exit 0
+          empty=$( (find "$objects" -type f -empty \( -path "$objects/[0-9a-f][0-9a-f]/*" -o -name '*.pack' -o -name '*.idx' \) 2>/dev/null || true) | wc -l | tr -d ' ')
+          [ "$empty" -gt 0 ] || exit 0
+          echo "::warning::$empty empty git object(s) in $GITHUB_WORKSPACE: removed, so actions/checkout clones it afresh (I5273)"
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
       - uses: actions/checkout@v4
         timeout-minutes: 5
         with:
@@ -281,6 +296,21 @@ jobs:
     steps:
       - id: t
         run: echo "start=$(date -u +%s)" >> "$GITHUB_OUTPUT"
+      # A power loss leaves empty git objects in a self-hosted runner's kept checkout, and every
+      # job that reaches that runner then fails at actions/checkout ("object file ... is empty",
+      # "invalid index-pack output") until somebody removes the checkout by hand (proton-ci,
+      # 2026-12-17: master's rust (1) to (3), I5273). A hosted runner starts from a fresh image
+      # and finds nothing here. The step is the same text in every job that may run self-hosted,
+      # and it never fails the job it guards: a directory find cannot read counts as no damage.
+      - name: a checkout with empty git objects is removed (I5273)
+        shell: bash
+        run: |
+          objects="$GITHUB_WORKSPACE/.git/objects"
+          [ -d "$objects" ] || exit 0
+          empty=$( (find "$objects" -type f -empty \( -path "$objects/[0-9a-f][0-9a-f]/*" -o -name '*.pack' -o -name '*.idx' \) 2>/dev/null || true) | wc -l | tr -d ' ')
+          [ "$empty" -gt 0 ] || exit 0
+          echo "::warning::$empty empty git object(s) in $GITHUB_WORKSPACE: removed, so actions/checkout clones it afresh (I5273)"
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
       - uses: actions/checkout@v4
       - uses: ./.github/actions/rustdoc
       - uses: actions/upload-artifact@v4
@@ -327,6 +357,21 @@ jobs:
       # reading asks for it. Master's pages run 48394929963 (df45c524) fetched every blob of
       # +refs/heads/* and +refs/tags/* here, hit this step's 10-minute bound, never uploaded the
       # pages-executable artifact, and its deploy failed with "Artifact not found".
+      # A power loss leaves empty git objects in a self-hosted runner's kept checkout, and every
+      # job that reaches that runner then fails at actions/checkout ("object file ... is empty",
+      # "invalid index-pack output") until somebody removes the checkout by hand (proton-ci,
+      # 2026-12-17: master's rust (1) to (3), I5273). A hosted runner starts from a fresh image
+      # and finds nothing here. The step is the same text in every job that may run self-hosted,
+      # and it never fails the job it guards: a directory find cannot read counts as no damage.
+      - name: a checkout with empty git objects is removed (I5273)
+        shell: bash
+        run: |
+          objects="$GITHUB_WORKSPACE/.git/objects"
+          [ -d "$objects" ] || exit 0
+          empty=$( (find "$objects" -type f -empty \( -path "$objects/[0-9a-f][0-9a-f]/*" -o -name '*.pack' -o -name '*.idx' \) 2>/dev/null || true) | wc -l | tr -d ' ')
+          [ "$empty" -gt 0 ] || exit 0
+          echo "::warning::$empty empty git object(s) in $GITHUB_WORKSPACE: removed, so actions/checkout clones it afresh (I5273)"
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
       - uses: actions/checkout@v4
         timeout-minutes: 10
         with:
@@ -539,6 +584,21 @@ jobs:
       # fetch-depth: 0 is what the checker asks for by name. scripts/site-deploy still fetches
       # the one branch it pushes for itself. Measured at 13-15 s; the step's own bound turns a
       # stalled fetch into a failure that names it (scripts/ci/step-bound-check).
+      # A power loss leaves empty git objects in a self-hosted runner's kept checkout, and every
+      # job that reaches that runner then fails at actions/checkout ("object file ... is empty",
+      # "invalid index-pack output") until somebody removes the checkout by hand (proton-ci,
+      # 2026-12-17: master's rust (1) to (3), I5273). A hosted runner starts from a fresh image
+      # and finds nothing here. The step is the same text in every job that may run self-hosted,
+      # and it never fails the job it guards: a directory find cannot read counts as no damage.
+      - name: a checkout with empty git objects is removed (I5273)
+        shell: bash
+        run: |
+          objects="$GITHUB_WORKSPACE/.git/objects"
+          [ -d "$objects" ] || exit 0
+          empty=$( (find "$objects" -type f -empty \( -path "$objects/[0-9a-f][0-9a-f]/*" -o -name '*.pack' -o -name '*.idx' \) 2>/dev/null || true) | wc -l | tr -d ' ')
+          [ "$empty" -gt 0 ] || exit 0
+          echo "::warning::$empty empty git object(s) in $GITHUB_WORKSPACE: removed, so actions/checkout clones it afresh (I5273)"
+          find "$GITHUB_WORKSPACE" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
       - uses: actions/checkout@v4
         timeout-minutes: 5
         with:
