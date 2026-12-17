@@ -1,0 +1,27 @@
+id: I5284
+milestone: a-downstream-adopters-findings-are-fixed-in-the-tool
+serves:
+  - "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-crashed-gate-is-not-a-refusal"
+title: "An at-finish gate that crashes is reported as a crashed gate with its stderr tail, never as a refusal of the work"
+slug: a-crashed-gate-is-not-a-refusal
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "finish and the publication-currency judgement read an at-finish gate's exit status as 0 (served and verified), 10 (not yet) or 12 (cannot tell), and any other status as `gate crashed: <gate id>` with the tail of its stderr, distinct from a refusal of the work, in the human and the JSON answer."
+why: "Observed on 2026-12-17 in a downstream adopter (anonymised; reported by a peer session's evolve). Its at-finish gate script raised an uncaught KeyError (exit 1) after another lane declared a new inventory variant a day earlier. For a day no finish could tell production stale from a broken gate, and the other lane's deploy drift stayed unjudged."
+current_state: "An at-finish gate's status outside 0, 10 and 12 is not named apart from a refusal (to be measured against the publication-currency rule and the gate-reporting records before the change)."
+desired_state: "A fixture gate that exits 1 is reported as crashed with its stderr tail, and the finish answer says the work was not judged."
+scope:
+  - ".ai/repo/project/issues/I5284.yaml"
+non_scope:
+  - "The adopter's own gate script"
+depends_on: []
+acceptance_criteria:
+  - "A case runs finish over a fixture at-finish gate that exits 1 and reads `gate crashed` with the stderr tail, not a refusal"
+  - "The adopter side is named in the remedy: when a declaration the gate reads gains a variant, the gate gains a case for that variant in the same change (the adopter's crash came from a variant added a day earlier)"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "crashed_gate_case"
+created_at: 2026-12-17
+updated_at: 2026-12-17

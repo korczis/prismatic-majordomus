@@ -1,0 +1,35 @@
+id: I5285
+milestone: generic-principles-ship-in-the-standard
+serves:
+  - "the-owners-generic-principles-ship-in-the-standard#one-app-per-product"
+title: "One app per product is a standard rule: two declared operator surfaces that render the same capability answers are refused as a duplicate"
+slug: one-app-per-product-is-a-standard-rule
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Add majordomus.one-app-per-product to the standard: a validator reads the repository's declared web surfaces and the capabilities each renders (majordomus web list and the surfaces' route declarations) and refuses two operator surfaces whose rendered capability sets overlap beyond a declared tolerance, outside a committed baseline that only shrinks. The topology carries no rendered capability set today, so the surface declaration first gains a renders list (capability ids or kinds): derived for this tool's native surfaces from the source every panel names (ADR 0088) and declared by an adopter for its own surfaces; a person-facing interface surface with no renders list reads unknown and refuses completed, never passes. The rule is selected by a policy key, so vendoring it does not refuse an adopter that has not opted in, and this repository's cockpit and ui overlap enters the baseline until I5281."
+why: "The owner ordered on 2026-12-17 that generic principles reach the tool itself (intent the-owners-generic-principles-ship-in-the-standard, quoted verbatim there)."
+current_state: "The standard has no rule on duplicate surfaces; in this repository /ui and /cockpit rendered the same plan, mesh, capability and delivery answers (ADR 0259). Measured on ced305d06185: the resolved web topology (apps/majordomus-cli/src/web/model.rs:412 Surface, majordomus web list) carries id, kind, mount, category, producer and artifact but no capability a surface renders, so the overlap is not computable from it; validators are shell functions mj_validate_<name> under lib/ (lib/doctrine.sh:143)."
+desired_state: "A standard rule under share/standard/majordomus/rules with a validator, listed in the package manifest, and a fixture case that sees the validator refuse a violation."
+scope:
+  - "share/standard/majordomus/manifest.yaml"
+  - "share/standard/majordomus/rules"
+  - "lib"
+  - "apps/majordomus-cli/src/web"
+  - "test/cases"
+  - ".ai/repo/rules/vendor"
+  - ".ai/repo/project/intents/the-owners-generic-principles-ship-in-the-standard.yaml"
+  - ".ai/repo/project/issues/I5285.yaml"
+non_scope:
+  - "The owner's private instructions and fleet pack"
+depends_on: []
+acceptance_criteria:
+  - "A fixture case runs the validator over a repository that violates the principle and reads the refusal with its exit code, and over one whose interface surface declares no renders list and reads unknown, not a pass"
+  - "The first commit that adds the case changes criterion one-app-per-product of the intent to evidence: test with the case as its ref"
+  - "majordomus rules vendor update installs the rule in a fixture adopter, and doctor reports it enforced"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "standard_rule_fixture"
+created_at: 2026-12-17
+updated_at: 2026-12-17

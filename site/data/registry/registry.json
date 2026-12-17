@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "019895a9669b3dcb3eac5860b974f28681dbb3a790d06d6baf5633fec0ab2994",
+    "fingerprint": "ba659eb1ed4a3f3bc538c41d348e65e7748ce7848dc8a76a9288e11177a378e1",
     "summary": {
-      "total": 4402,
+      "total": 4420,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4179,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4179
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4189
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4237,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -101602,7 +101602,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 176,
+        "capabilities": 177,
         "capability_ids": []
       },
       {
@@ -101800,7 +101800,7 @@
         "title": "critique",
         "description": "Declarative objects of kind 'critique' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 46,
+        "capabilities": 48,
         "capability_ids": []
       },
       {
@@ -102211,7 +102211,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 50,
+        "capabilities": 52,
         "capability_ids": []
       },
       {
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1490,
         "capability_ids": []
       },
       {
@@ -102406,7 +102406,7 @@
         "title": "milestone",
         "description": "Declarative objects of kind 'milestone' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 124,
+        "capabilities": 126,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "35a693a2fa13e6db81b83ce9b70c50702a572e1971ead402490af444b7a43013",
+    "fingerprint": "4379c7fe41c90e154efd2f2064cb7a8fbb39dfdaa0931e95c33562e43bb4f6c0",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103014,14 +103014,14 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 176,
+      "adr": 177,
       "application": 5,
       "area": 9,
       "audience": 8,
       "claim": 258,
       "command": 32,
       "context": 39,
-      "critique": 46,
+      "critique": 48,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -103030,11 +103030,11 @@
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 50,
-      "issue": 1479,
+      "intent": 52,
+      "issue": 1490,
       "knowledge": 267,
       "mesh-declaration": 1,
-      "milestone": 124,
+      "milestone": 126,
       "moment": 38,
       "policy": 1,
       "profile": 4,
@@ -104596,7 +104596,7 @@
         "path": ".ai/repo/adrs/0135-majordomus-ui-is-the-primary-surface.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 5902,
+        "bytes": 6074,
         "tags": [
           "architecture",
           "interface",
@@ -105908,6 +105908,24 @@
           "capabilities",
           "verification",
           "architecture"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0259",
+        "kind": "adr",
+        "identity": "adr-0259",
+        "title": "One app per product; the Cockpit folds into the UI and every screen is derived",
+        "description": "One app per product; the Cockpit folds into the UI and every screen is derived",
+        "path": ".ai/repo/adrs/0259-one-app-the-cockpit-folds-into-the-ui.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 8001,
+        "tags": [
+          "architecture",
+          "interface",
+          "ui",
+          "cockpit",
+          "site"
         ]
       },
       {
@@ -109896,6 +109914,17 @@
         "bytes": 15782
       },
       {
+        "uri": "majordomus://critique/one-app-every-screen-derived",
+        "kind": "critique",
+        "identity": "one-app-every-screen-derived",
+        "title": "one-app-every-screen-derived",
+        "description": "ced305d06185",
+        "path": ".ai/repo/project/critiques/one-app-every-screen-derived.yaml",
+        "section": "project",
+        "source_class": "critique",
+        "bytes": 14770
+      },
+      {
         "uri": "majordomus://critique/one-kit-on-every-surface",
         "kind": "critique",
         "identity": "one-kit-on-every-surface",
@@ -109971,6 +110000,17 @@
         "section": "project",
         "source_class": "critique",
         "bytes": 17968
+      },
+      {
+        "uri": "majordomus://critique/the-owners-generic-principles-ship-in-the-standard",
+        "kind": "critique",
+        "identity": "the-owners-generic-principles-ship-in-the-standard",
+        "title": "the-owners-generic-principles-ship-in-the-standard",
+        "description": "ced305d06185",
+        "path": ".ai/repo/project/critiques/the-owners-generic-principles-ship-in-the-standard.yaml",
+        "section": "project",
+        "source_class": "critique",
+        "bytes": 10003
       },
       {
         "uri": "majordomus://critique/the-peer-blackboard-is-one-reality",
@@ -110900,7 +110940,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158765
+        "bytes": 161067
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -113994,7 +114034,7 @@
         "path": ".ai/repo/project/gaps/a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs.yaml",
         "section": "project",
         "source_class": "gap",
-        "bytes": 9089
+        "bytes": 9508
       },
       {
         "uri": "majordomus://gap/a-session-leaves-what-it-observed",
@@ -114555,7 +114595,7 @@
         "path": ".ai/repo/project/intents/a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 9427
+        "bytes": 9786
       },
       {
         "uri": "majordomus://intent/a-person-runs-majordomus-from-a-phone",
@@ -114866,6 +114906,17 @@
         "bytes": 2507
       },
       {
+        "uri": "majordomus://intent/one-app-every-screen-derived",
+        "kind": "intent",
+        "identity": "one-app-every-screen-derived",
+        "title": "Majordomus has one operator app whose every screen is derived from the registry or the index, the Cockpit is folded into it, and the public landing is a projection of the same data",
+        "description": "Majordomus has one operator app, served at /ui and published as its snapshot. Every screen of it is a generic view over a kind of the registry or the index, or a composed view declared as data. The Cockpit and every other surface that answers the same question twice are folded into it and removed. The public landing at majordomus.dev is drawn from the same data and route layer, and types no sentence, label, link or number the data holds (ADR 0259, the owner's order of 2026-12-17).",
+        "path": ".ai/repo/project/intents/one-app-every-screen-derived.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 4439
+      },
+      {
         "uri": "majordomus://intent/one-bar-and-one-language-on-every-surface",
         "kind": "intent",
         "identity": "one-bar-and-one-language-on-every-surface",
@@ -114952,6 +115003,17 @@
         "section": "project",
         "source_class": "intent",
         "bytes": 3137
+      },
+      {
+        "uri": "majordomus://intent/the-owners-generic-principles-ship-in-the-standard",
+        "kind": "intent",
+        "identity": "the-owners-generic-principles-ship-in-the-standard",
+        "title": "A generic principle the owner orders reaches every supervised repository as a standard rule with a validator, not only as a line in one person's instructions",
+        "description": "When the owner orders a principle that holds for any product (one app per product with derived screens, a hand deploy builds exactly what CI builds, a queued pipeline is never cancelled to speed another), the tool ships it in share/standard as a rule every adopter vendors, with a validator that decides it and a fixture that proves the validator refuses a violation. The owner's order of 2026-12-17, verbatim: 'global \\\"/evolve\\\" znamena gloablni prismatic-majordomus evolve, promitnuti generickych principu do https://github.com/korczis/prismatic-majordomus'.",
+        "path": ".ai/repo/project/intents/the-owners-generic-principles-ship-in-the-standard.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 2381
       },
       {
         "uri": "majordomus://intent/the-peer-blackboard-is-one-reality",
@@ -131300,6 +131362,127 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5277",
+        "kind": "issue",
+        "identity": "I5277",
+        "title": "The element builder, views, asset server, CSP, socket client and moves model move out of crate::cockpit into a module both apps import",
+        "description": "Step 1 of ADR 0259. Move cockpit::html (El, el, document), the shared parts of cockpit::view (word_badge, tables, chips), cockpit::assets, cockpit::csp, cockpit::base64, the logo mark, cockpit::plan::moves and the moves.js and socket.js assets into a neutral module (crate::web::kit or its successor of I4537), so the UI, Swagger and the WebSocket code import it and nothing outside the Cockpit imports crate::cockpit.",
+        "path": ".ai/repo/project/issues/I5277.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4024
+      },
+      {
+        "uri": "majordomus://issue/I5278",
+        "kind": "issue",
+        "identity": "I5278",
+        "title": "Every Cockpit route maps to an app route, by a ratchet gate, and the app's screens are generic inspectors and declared views",
+        "description": "Step 2 of ADR 0259. Add a gate that maps every route the Cockpit serves (cockpit::static_routes and its parameterised routes) to an app route and refuses a Cockpit route with none outside a committed baseline that only shrinks. Then add to /ui one generic inspector per kind of the registry and the index (capability with its runner, command, object, directory, graph, execution, worktree, model, rule, skill, ADR) and declared views for the composed areas (trains, reasoning, economics, quality, artifacts, design, MCP, monitor, search), deriving SCREENS and the navigation from that declaration, until the baseline is empty.",
+        "path": ".ai/repo/project/issues/I5278.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3510
+      },
+      {
+        "uri": "majordomus://issue/I5279",
+        "kind": "issue",
+        "identity": "I5279",
+        "title": "No entity route, graph node, capability answer, feature record or schema names a /cockpit address",
+        "description": "Step 3 of ADR 0259. Re-point entity::COCKPIT_PREFIX, the graph nodes' routes, dashboard.overview's route, the UI's technical-view and execution links, the UI search form's target, the features' cockpit: areas, the feature schema's cockpit field and the site's cockpit_refs to app routes, with a case that scans the registry's answers and the tree.",
+        "path": ".ai/repo/project/issues/I5279.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3006
+      },
+      {
+        "uri": "majordomus://issue/I5280",
+        "kind": "issue",
+        "identity": "I5280",
+        "title": "Every /cockpit route redirects to its app route on the server and in the published snapshot",
+        "description": "Step 4 of ADR 0259. The server answers every /cockpit route with a redirect to the app route the gate of I5278 maps it to, and the publication writes a redirect page for every former /cockpit page of the snapshot, so no published link breaks.",
+        "path": ".ai/repo/project/issues/I5280.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2314
+      },
+      {
+        "uri": "majordomus://issue/I5281",
+        "kind": "issue",
+        "identity": "I5281",
+        "title": "The Cockpit's tests, gates, probes and documents move to the app, the records that assume two surfaces are superseded, and the Cockpit module, assets, exporter subject and CI jobs are deleted",
+        "description": "Steps 5 and 6 of ADR 0259. Move the Cockpit's test cases, Rust integration tests, the cockpit-assets, cockpit-projection, ui-integrity and cockpit-probe gates, the validate cockpit job, the pages snapshot step and verify-ui --surface cockpit, docs/COCKPIT.md and the navbar rule's second subject onto the app; supersede or re-scope the records that assume two surfaces (ADR 0147's Cockpit subject, the parity issues); then delete apps/majordomus-cli/src/cockpit, share/cockpit, the COCKPIT snapshot subject and scripts/cockpit-*.",
+        "path": ".ai/repo/project/issues/I5281.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3406
+      },
+      {
+        "uri": "majordomus://issue/I5282",
+        "kind": "issue",
+        "identity": "I5282",
+        "title": "The homepage types no sentence, label, link, feature id or section number that the data holds, refused by a ratchet gate",
+        "description": "Extend ADR 0023 to the whole homepage. Add to scripts/ci/homepage-check a check that refuses literal prose, labels, routes, feature ids and section numbers in site/templates/index.html and its partials outside a committed baseline that only shrinks. Then empty it: the blackboard section's waits from the Not yet list of docs/BLACKBOARD.md and its routes from the route layer; the mesh section from the mesh feature object; product-card sentences and stage titles with numbers wrapped for translation; figure labels from one declaration; the identity from the crate manifest, the git remote and the CNAME; the install claims from distribution.json; section numbers from homepage.toml order; link rails from the docs index.",
+        "path": ".ai/repo/project/issues/I5282.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3340
+      },
+      {
+        "uri": "majordomus://issue/I5283",
+        "kind": "issue",
+        "identity": "I5283",
+        "title": "majordomus.dev serves JSON-LD with breadcrumbs, llms.txt and robots.txt derived from the route layer, and the site audit exits 0 on the build and on production",
+        "description": "Derive JSON-LD (Organization, SoftwareApplication, BreadcrumbList per page), llms.txt and robots.txt from the site's route layer in the post-build step, fix the mobile findings (tap targets under 44 px, the recorded story and evidence chain hidden on phones), and run the owner's site audit as a gate of the pages build and again on production.",
+        "path": ".ai/repo/project/issues/I5283.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3043
+      },
+      {
+        "uri": "majordomus://issue/I5284",
+        "kind": "issue",
+        "identity": "I5284",
+        "title": "An at-finish gate that crashes is reported as a crashed gate with its stderr tail, never as a refusal of the work",
+        "description": "finish and the publication-currency judgement read an at-finish gate's exit status as 0 (served and verified), 10 (not yet) or 12 (cannot tell), and any other status as `gate crashed: <gate id>` with the tail of its stderr, distinct from a refusal of the work, in the human and the JSON answer.",
+        "path": ".ai/repo/project/issues/I5284.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2016
+      },
+      {
+        "uri": "majordomus://issue/I5285",
+        "kind": "issue",
+        "identity": "I5285",
+        "title": "One app per product is a standard rule: two declared operator surfaces that render the same capability answers are refused as a duplicate",
+        "description": "Add majordomus.one-app-per-product to the standard: a validator reads the repository's declared web surfaces and the capabilities each renders (majordomus web list and the surfaces' route declarations) and refuses two operator surfaces whose rendered capability sets overlap beyond a declared tolerance, outside a committed baseline that only shrinks. The topology carries no rendered capability set today, so the surface declaration first gains a renders list (capability ids or kinds): derived for this tool's native surfaces from the source every panel names (ADR 0088) and declared by an adopter for its own surfaces; a person-facing interface surface with no renders list reads unknown and refuses completed, never passes. The rule is selected by a policy key, so vendoring it does not refuse an adopter that has not opted in, and this repository's cockpit and ui overlap enters the baseline until I5281.",
+        "path": ".ai/repo/project/issues/I5285.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3200
+      },
+      {
+        "uri": "majordomus://issue/I5286",
+        "kind": "issue",
+        "identity": "I5286",
+        "title": "A publication carries a receipt of its build command and parameters, and a served build whose receipt differs from CI's declared build is refused as not current",
+        "description": "Extend majordomus.publication-currency: the build of a publication writes a receipt (the entry command, its parameters, the limits and the commit) into the published tree, the CI model declares the receipt its deploy job produces, and the publication-currency judgement refuses a served build whose receipt differs, naming the differing parameter. It ships as publication-currency v2, a new rule file beside v1, so an adopter's vendored v1 keeps its hash until it updates. The CI model's at-finish gate declares where the served receipt is and which build entry it expects, read from the deploy workflow's own step rather than retyped; the shared build entry writes the receipt itself, so a build that bypassed it serves none, and a missing or unreadable receipt reads unknown and refuses completed.",
+        "path": ".ai/repo/project/issues/I5286.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3244
+      },
+      {
+        "uri": "majordomus://issue/I5287",
+        "kind": "issue",
+        "identity": "I5287",
+        "title": "No capability or lane of the tool cancels a CI run another session started, or cancels any run to speed another merge",
+        "description": "Add majordomus.a-queued-pipeline-is-waited-for: the landing, repair and release lanes and every capability that can cancel a CI run refuse to cancel a run they did not start, and refuse a cancel whose stated reason is another merge's speed; the remedy names more runners or fewer jobs. Before the first commit, a decision recorded through majordomus decision, quoting the owner's order, states which of the tool's own acts the principle forbids (release-path preempt, the janitor's yield, the janitor's superseded and duplicate cancel, a run cancelling itself) and which stay; the tool's lanes are changed to comply in the same change as the rule, and rule project.an-expedited-landing-is-the-owners-word is reconciled with it. The validator is a scan of the CI model's workflows and scripts for a cancel aimed at a run other than the caller's own, outside a baseline that only shrinks, plus the janitor's own refusal at run time.",
+        "path": ".ai/repo/project/issues/I5287.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3805
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -136093,6 +136276,17 @@
         "bytes": 2011
       },
       {
+        "uri": "majordomus://milestone/generic-principles-ship-in-the-standard",
+        "kind": "milestone",
+        "identity": "generic-principles-ship-in-the-standard",
+        "title": "The owner's generic principles of 2026-12-17 ship as standard rules with validators",
+        "description": "Every adopter that vendors the standard is held to the three principles by validators, and a violation is refused at check, finish or push.",
+        "path": ".ai/repo/project/milestones/generic-principles-ship-in-the-standard.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 1696
+      },
+      {
         "uri": "majordomus://milestone/idd-reads-at-a-glance",
         "kind": "milestone",
         "identity": "idd-reads-at-a-glance",
@@ -136267,6 +136461,17 @@
         "section": "project",
         "source_class": "milestone",
         "bytes": 2133
+      },
+      {
+        "uri": "majordomus://milestone/one-app-every-screen-derived",
+        "kind": "milestone",
+        "identity": "one-app-every-screen-derived",
+        "title": "One operator app with derived screens: the Cockpit folds into /ui, the duplicates go, and the landing is a projection",
+        "description": "A reader meets one app at /ui on the server and on majordomus.dev, whose screens are generic views over the registry and the index, and a landing page drawn from the same data. Every former /cockpit address redirects to the app.",
+        "path": ".ai/repo/project/milestones/one-app-every-screen-derived.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 3102
       },
       {
         "uri": "majordomus://milestone/one-frame-one-kit-one-library-per-job",
@@ -142176,7 +142381,7 @@
         "path": ".ai/repo/skills/implement/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 15420,
+        "bytes": 15850,
         "tags": [
           "implementation",
           "evidence",
@@ -148907,7 +149112,7 @@
       "identity": [
         "id"
       ],
-      "objects": 176
+      "objects": 177
     },
     {
       "name": "application",
@@ -148977,7 +149182,7 @@
       "identity": [
         "intent"
       ],
-      "objects": 46
+      "objects": 48
     },
     {
       "name": "deployment",
@@ -149060,7 +149265,7 @@
       "identity": [
         "id"
       ],
-      "objects": 50
+      "objects": 52
     },
     {
       "name": "issue",
@@ -149070,7 +149275,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1490
     },
     {
       "name": "knowledge",
@@ -149100,7 +149305,7 @@
       "identity": [
         "id"
       ],
-      "objects": 124
+      "objects": 126
     },
     {
       "name": "moment",

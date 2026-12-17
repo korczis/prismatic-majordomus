@@ -1,0 +1,44 @@
+id: I5282
+milestone: one-app-every-screen-derived
+serves:
+  - "one-app-every-screen-derived#the-landing-types-nothing-the-data-holds"
+title: "The homepage types no sentence, label, link, feature id or section number that the data holds, refused by a ratchet gate"
+slug: the-landing-types-nothing-the-data-holds
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Extend ADR 0023 to the whole homepage. Add to scripts/ci/homepage-check a check that refuses literal prose, labels, routes, feature ids and section numbers in site/templates/index.html and its partials outside a committed baseline that only shrinks. Then empty it: the blackboard section's waits from the Not yet list of docs/BLACKBOARD.md and its routes from the route layer; the mesh section from the mesh feature object; product-card sentences and stage titles with numbers wrapped for translation; figure labels from one declaration; the identity from the crate manifest, the git remote and the CNAME; the install claims from distribution.json; section numbers from homepage.toml order; link rails from the docs index."
+why: "The owner ordered on 2026-12-17 that the landing be derived, inferred, dynamic and generic (ADR 0259, quoted verbatim there); nothing that is not live, tested and green exists. The study found the blackboard and mesh sections, labels, identity, install claims, section numbers and link rails typed in the template, and the mesh section names a feature id, which rule product-surface-derived calls a defect."
+current_state: "Measured on master ced305d06185 on 2026-12-17 by the read-only study ADR 0259 cites. site/templates/index.html types the blackboard section, the mesh section, the product-card sentences, the figure labels, the section numbers 01 to 09 and the link rails; homepage.toml waits duplicates docs/BLACKBOARD.md; config.toml and generate-site-data type the identity."
+desired_state: "The gate's baseline is empty and the homepage renders the same story from data in English and Czech."
+scope:
+  - "site/templates/index.html"
+  - "site/templates/partials/evidence-chain.html"
+  - "site/templates/components.html"
+  - "site/data/homepage.toml"
+  - "scripts/ci/homepage-check"
+  - "scripts/generate-site-data"
+  - "site/data/marketing.toml"
+  - "site/config.toml"
+  - "site/i18n"
+  - "test/cases"
+  - ".ai/repo/project/intents/one-app-every-screen-derived.yaml"
+  - ".ai/repo/project/issues/I5282.yaml"
+non_scope:
+  - "The trust strip's published time and the Czech memory of PR #3714 (I3753), which lands first"
+depends_on:
+  - "I3758"
+  - "I3765"
+acceptance_criteria:
+  - "The gate and its baseline land in their own pull request before the template is emptied; the first commit that adds the gate's case changes criterion the-landing-types-nothing-the-data-holds of the intent to evidence: test with that case as its ref"
+  - "homepage-check refuses a fixture template with a typed sentence the data holds, and passes on master with the committed baseline"
+  - "The baseline is empty when this issue closes"
+  - "Merged on master, deployed, and majordomus.dev and /cs/ verified at 390 and 1440 px in a real browser"
+validation:
+  - "scripts/ci/homepage-check"
+  - "scripts/site-check"
+  - "majordomus plan validate"
+evidence_required:
+  - "homepage_typed_text_gate"
+created_at: 2026-12-17
+updated_at: 2026-12-17

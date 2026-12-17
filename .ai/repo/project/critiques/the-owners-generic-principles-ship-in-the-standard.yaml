@@ -1,0 +1,75 @@
+intent: the-owners-generic-principles-ship-in-the-standard
+reviewed_at: ced305d06185
+reviewed_by: "claude-code subagent (fresh context, not the plan's author) dispatched by session 3a418f5e over the staged records of branch chore/evolve-20261217-hand-deploy-and-one-app on origin/master ced305d06185: the intent, milestone generic-principles-ship-in-the-standard and I5285-I5287, read against the tree (share/standard/majordomus/manifest.yaml and rules, publication-currency.v1.md, lib/gates.sh, lib/doctrine.sh, lib/doctor.sh, scripts/rules-package, apps/majordomus-cli/src/web/model.rs, integration/janitor.rs, scripts/ci/release-path, validate.yml, the project rules), majordomus web list run on the tree, and production's /build.json read with curl. Disposition: accept with required changes. 5 blocking and 3 non-blocking findings, each planned into an issue of this intent and changed in the same staged change as this record."
+findings:
+  - id: overlap-data-does-not-exist
+    class: unproven_assumption
+    subject: "I5285"
+    finding: "I5285's validator 'reads the declared web surfaces and the capabilities each renders (majordomus web list and the surfaces' route declarations)'. The topology has no such data: Surface (apps/majordomus-cli/src/web/model.rs:412-437) carries id, title, category, visibility, kind, mount, producer, feature, artifact, index and availability, and majordomus web list prints ID, KIND, MOUNT, CATEGORY, WHERE and SOURCE. No field says which capability a surface renders, so overlap cannot be computed for this repository, still less for an adopter whose product screens the tool never sees. On this tree three surfaces are category interface (cockpit, ui, home); counting them is decidable, overlap is not."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5285
+      because: "I5285's objective now adds a renders list to the surface declaration first: derived for the tool's native surfaces from the source every panel names (ADR 0088), declared by an adopter for its own. An interface surface with no list reads unknown and refuses completed, never passes, and a fixture proves it. src/web joins its scope and current_state records the measurement."
+  - id: a-blocking-standard-rule-refuses-every-adopter-at-once
+    class: regression_risk
+    subject: "I5285"
+    finding: "44 of the 61 standard rules are blocking, and only 9 carry a policy_key that lets a repository opt in. This repository vendors the package (.ai/repo/rules/vendor/majordomus, 61 rules), so a blocking one-app rule refuses it at once: cockpit and ui overlap until I5281 lands. It refuses every adopter that runs majordomus rules vendor update, including client repositories whose products the tool cannot see. publication-currency is the pattern to follow, opt-in through publication_current in verification.finish_requires."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5285
+      because: "I5285's objective now selects the rule by a policy key and enters this repository's cockpit/ui overlap in the baseline until I5281. I5286 extends publication-currency, which is already selected by policy. I5287's validator carries a shrinking baseline."
+  - id: receipt-has-no-home-in-the-validator-or-the-model
+    class: insufficient_work
+    subject: "I5286"
+    finding: "mj_validate_publication_currency (lib/gates.sh:363-420) reads no receipt. It runs each at-finish gate of .ai/repo/ci/gates.yaml as the adopter wrote it and maps exit 0, 10 and anything else; the CI model has no receipt or build-entry field. 'The CI model declares the receipt its deploy job produces' is therefore a schema change plus a validator change. A receipt the CI model types is a second copy of the workflow's command, the very retyping the principle forbids. A hand deploy that skips the receipt step serves no receipt, which must refuse, not pass. Editing publication-currency.v1.md in place changes the hash every adopter's vendored v1 is compared against (manifest.yaml header; deployment-contract shipped its change as v2). This repository already serves /build.json (commit, source_hash, fingerprints) but not the command, parameters or limits."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5286
+      because: "I5286 now ships publication-currency v2 beside v1. The at-finish gate declares the served receipt's location and the build entry, read from the deploy workflow's own step. The shared build entry writes the receipt itself, and a missing or unreadable receipt reads unknown and refuses completed, proven by a fixture. lib/gates.sh, scripts/site-build, scripts/ci/pages-check and gates.yaml join its scope."
+  - id: the-tool-itself-cancels-other-runs
+    class: unproven_assumption
+    subject: "I5287"
+    finding: "I5287's current_state says the rule 'lives in one person's instructions'. The tool cancels other sessions' runs by design. The typed capability integration.ci_janitor (I5010, integration/janitor.rs:137-139) decides Cancel for superseded or duplicate pull-request runs and Yield for a pull-request validate while master's validate is starved. scripts/ci/release-path carries the janitor's acts out (:500-515), and its preempt cancels and force-cancels every pull-request validate for the release path (:340-394, I2710). Rule project.an-expedited-landing-is-the-owners-word says 'cancel the runs nobody will read'. validate.yml:159 and carried-verdict:137 cancel the run's own id. As written, the validator refuses the tool's own lanes, and the plan does not say which of these acts the owner's order forbids: a superseded run is 'fewer jobs', while a yield to master is arguably 'cancelling to speed another merge'."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5287
+      because: "I5287's current_state is corrected. Its objective and acceptance now require, before the first commit, a decision that quotes the order and classifies each of the tool's own cancels; the janitor, release-path and the project rule then change to comply in the same change. Its validator is a scan of the workflows and scripts for a cancel aimed at a run other than the caller's own, with a fixture where a run cancels only itself and passes. scripts/ci/release-path, src/integration, release-path.yaml and the project rule join its scope."
+  - id: scopes-name-only-the-manifest
+    class: insufficient_work
+    subject: "I5285"
+    finding: "Each issue's scope is share/standard/majordomus/manifest.yaml and its own record. The deliverable is a rule file under share/standard/majordomus/rules, a validator function mj_validate_<name> under lib/ (dispatched by lib/check.sh:72 and doctor.sh:1462; doctor refuses a validator no rule declares and a rule whose validator is missing, doctrine.sh:143), a test/cases fixture that the rule's x-majordomus tests list names, and this repository's vendored copy under .ai/repo/rules/vendor, which rules vendor update rewrites. The manifest is written by scripts/rules-package write, not by hand. A task scoped as planned is refused at check for every file it must touch."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5285
+      because: "I5285, I5286 and I5287 now name the rules directory, their validator's lib path, test/cases, .ai/repo/rules/vendor and the intent file in scope, besides the manifest, which scripts/rules-package write regenerates."
+  - id: criteria-proven-by-explaining-themselves
+    class: delivery_verification
+    subject: "the-owners-generic-principles-ship-in-the-standard#one-app-per-product"
+    finding: "All three criteria have evidence: command with ref 'majordomus intent explain the-owners-generic-principles-ship-in-the-standard'. That is the circular proof refused by the critiques of the-ui-runs-and-explains-the-work and one-kit-on-every-surface, and no issue owns switching its criterion to the fixture case it writes."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5285
+      because: "I5285, I5286 and I5287 each gain the acceptance that the first commit adding their case changes their criterion to evidence: test with the case as ref."
+  - id: same-validator-changed-by-another-intent
+    class: regression_risk
+    subject: "I5286"
+    finding: "I5284 (READY, intent a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs) changes the same exit-status mapping of mj_validate_publication_currency (lib/gates.sh:405-418) to report a crashed gate apart from a refusal. Both issues are parallel_safe and unordered, so their changes to one case statement collide, and the v2 rule would have to restate exit codes I5284 is still deciding."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5286
+      because: "I5286 now depends on I5284, so v2 builds on the crashed-gate status."
+  - id: standard-is-the-planners-reading-of-the-order
+    class: unproven_assumption
+    subject: "the-owners-generic-principles-ship-in-the-standard#one-app-per-product"
+    finding: "The quoted order asks for 'promitnuti generickych principu do' the prismatic-majordomus repository. It names neither share/standard nor a vendored rule. Shipping to every adopter is the planner's inference. It is a sound one: publication-currency was written in this repository and shipped in the standard ('where this rule was written'), and this repository vendors the package, so a standard rule binds it too. A project rule first would bind only this repository. The inference should be stated as such, not as the owner's word."
+    blocking: false
+    resolution:
+      state: rejected
+      because: "No record change: the intent quotes the order verbatim, and the standard is the only place a principle reaches other repositories through majordomus rules vendor update. With the opt-in policy key (finding a-blocking-standard-rule-refuses-every-adopter-at-once), an adopter takes on the rule only by choice, and this repository proves it first through its own vendored copy."

@@ -64,5 +64,9 @@ satisfaction:
     criterion: "doctor reports its time per section, a fixture adopter of a few hundred files on a workstation with many checkouts of other repositories runs doctor within its declared budget, and a section whose cost scales with the machine rather than the repository is named when the budget is exceeded (planned proof: the measurement case of I4793)"
     evidence: command
     ref: "majordomus intent explain a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs"
+  - id: a-crashed-gate-is-not-a-refusal
+    criterion: "An at-finish gate whose exit status is not 0, 10 or 12 is reported by finish as a crashed gate with its stderr tail, never as a refusal of the work (planned proof: the case of I5284)"
+    evidence: command
+    ref: "majordomus intent explain a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs"
 created_at: 2026-11-25
 updated_at: 2026-11-25

@@ -1,0 +1,38 @@
+id: I5279
+milestone: one-app-every-screen-derived
+serves:
+  - "one-app-every-screen-derived#no-address-names-the-cockpit"
+title: "No entity route, graph node, capability answer, feature record or schema names a /cockpit address"
+slug: no-address-names-the-cockpit
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Step 3 of ADR 0259. Re-point entity::COCKPIT_PREFIX, the graph nodes' routes, dashboard.overview's route, the UI's technical-view and execution links, the UI search form's target, the features' cockpit: areas, the feature schema's cockpit field and the site's cockpit_refs to app routes, with a case that scans the registry's answers and the tree."
+why: "The owner ordered on 2026-12-17 that the Cockpit fold into the app and the duplicates go, with every screen derived (ADR 0259, quoted verbatim there); nothing that is not live, tested and green exists. Addresses that name /cockpit leak into MCP and HTTP answers and the site, so the Cockpit cannot be removed while they stand."
+current_state: "Measured on master ced305d06185 on 2026-12-17 by the read-only study ADR 0259 cites. entity.rs sets COCKPIT_PREFIX for every entity route; graph.rs routes nodes to the Cockpit; capability/builtin/dashboard.rs returns /cockpit/health; 16 feature files under .ai/repo/features declare cockpit areas, checked by product.rs against nav::areas(); 40 Rust files outside src/cockpit name a /cockpit address (among them capability/builtin/executions.rs:86, entity.rs doc examples, monitor/executor.rs:109, web/discover.rs's cockpit surface, graph.rs's projection:cockpit node), and site/templates/index.html:427 types /cockpit/monitor."
+desired_state: "A scan finds no /cockpit address in any capability answer, entity route, graph, feature record, schema or site template."
+scope:
+  - "apps/majordomus-cli/src"
+  - "site/templates"
+  - "test/cases"
+  - ".ai/repo/project/intents/one-app-every-screen-derived.yaml"
+  - "share/schemas/majordomus/feature/feature.v1.schema.json"
+  - ".ai/repo/features"
+  - "site/templates/feature.html"
+  - "site/templates/entity.html"
+  - ".ai/repo/project/issues/I5279.yaml"
+non_scope:
+  - "The redirects themselves (I5280)"
+depends_on:
+  - "I5278"
+acceptance_criteria:
+  - "A case scans the registry's answers and these roots of the tree: apps/majordomus-cli/src outside src/cockpit, share/schemas, .ai/repo/features and site/templates; it refuses a /cockpit address there, proven against a fixture that carries one; the record history (.ai/repo/adrs and .ai/repo/project) is out of the scan, and site/content and docs are I5281's"
+  - "The first commit that adds the case changes criterion no-address-names-the-cockpit of the intent to evidence: test with the case as its ref"
+  - "Merged on master, deployed, and entity links verified on majordomus.dev in a real browser"
+validation:
+  - "majordomus product validate"
+  - "majordomus plan validate"
+evidence_required:
+  - "no_cockpit_address_case"
+created_at: 2026-12-17
+updated_at: 2026-12-17

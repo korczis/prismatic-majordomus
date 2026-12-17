@@ -93,6 +93,10 @@ conditions:
     state: unknown
     because: "the 90 to 104 s were measured in the downstream repository on 1.2.0 and not re-measured here; this tree has no per-section timing to say where the time goes"
     observations: [doctor-budget-from-an-empty-machine]
+  - criterion: a-crashed-gate-is-not-a-refusal
+    state: unknown
+    because: "reported on 2026-12-17 by a peer session from a downstream adopter's at-finish gate (anonymised); how finish names a status outside 0, 10 and 12 is not measured on this tree yet"
+    observations: []
 risks:
   - "The downstream measurements were taken on one workstation under heavy load (load average above 70 the same morning); I4793 re-measures before it changes a budget"
   - "Several sessions planned lessons into this repository on the same morning; ids were allocated through the mesh and the scopes checked against the open plan worktrees"
@@ -157,3 +161,7 @@ work:
     title: "doctor keeps its budget in a small repository"
     serves: [doctor-keeps-its-budget-in-a-small-repository]
     issue: I4793
+  - id: crashed-gate
+    title: "a crashed at-finish gate is not a refusal"
+    serves: [a-crashed-gate-is-not-a-refusal]
+    issue: I5284

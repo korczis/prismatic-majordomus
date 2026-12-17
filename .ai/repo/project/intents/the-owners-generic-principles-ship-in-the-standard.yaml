@@ -1,0 +1,25 @@
+id: the-owners-generic-principles-ship-in-the-standard
+title: "A generic principle the owner orders reaches every supervised repository as a standard rule with a validator, not only as a line in one person's instructions"
+statement: "When the owner orders a principle that holds for any product (one app per product with derived screens, a hand deploy builds exactly what CI builds, a queued pipeline is never cancelled to speed another), the tool ships it in share/standard as a rule every adopter vendors, with a validator that decides it and a fixture that proves the validator refuses a violation. The owner's order of 2026-12-17, verbatim: 'global \"/evolve\" znamena gloablni prismatic-majordomus evolve, promitnuti generickych principu do https://github.com/korczis/prismatic-majordomus'."
+invariants:
+  - "A standard rule names a validator that decides it and the test that proves the validator refuses a violation; a rule nothing decides is not shipped"
+  - "A rule names no client, person, host or private path; it is generic to any adopter"
+non_goals:
+  - "Copying the owner's private instructions file into the tree"
+milestones:
+  - "generic-principles-ship-in-the-standard"
+satisfaction:
+  - id: one-app-per-product
+    criterion: "A standard rule refuses a supervised repository whose declared web surfaces include two operator surfaces that render the same capability answers, outside a shrinking baseline (planned proof: the fixture case of I5285)"
+    evidence: command
+    ref: "majordomus intent explain the-owners-generic-principles-ship-in-the-standard"
+  - id: a-hand-deploy-builds-what-ci-builds
+    criterion: "A publication carries a receipt of the build command and its parameters, and the publication-currency judgement refuses a served build whose receipt differs from the one the CI model declares (planned proof: the fixture case of I5286)"
+    evidence: command
+    ref: "majordomus intent explain the-owners-generic-principles-ship-in-the-standard"
+  - id: a-queued-pipeline-is-never-cancelled
+    criterion: "No capability of the tool cancels a CI run another session started, and the landing and repair lanes refuse to cancel a run to speed another merge (planned proof: the case of I5287)"
+    evidence: command
+    ref: "majordomus intent explain the-owners-generic-principles-ship-in-the-standard"
+created_at: 2026-12-17
+updated_at: 2026-12-17

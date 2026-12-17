@@ -1,0 +1,38 @@
+id: I5286
+milestone: generic-principles-ship-in-the-standard
+serves:
+  - "the-owners-generic-principles-ship-in-the-standard#a-hand-deploy-builds-what-ci-builds"
+title: "A publication carries a receipt of its build command and parameters, and a served build whose receipt differs from CI's declared build is refused as not current"
+slug: a-publication-carries-its-build-receipt
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Extend majordomus.publication-currency: the build of a publication writes a receipt (the entry command, its parameters, the limits and the commit) into the published tree, the CI model declares the receipt its deploy job produces, and the publication-currency judgement refuses a served build whose receipt differs, naming the differing parameter. It ships as publication-currency v2, a new rule file beside v1, so an adopter's vendored v1 keeps its hash until it updates. The CI model's at-finish gate declares where the served receipt is and which build entry it expects, read from the deploy workflow's own step rather than retyped; the shared build entry writes the receipt itself, so a build that bypassed it serves none, and a missing or unreadable receipt reads unknown and refuses completed."
+why: "The owner ordered on 2026-12-17 that generic principles reach the tool itself (intent the-owners-generic-principles-ship-in-the-standard, quoted verbatim there)."
+current_state: "Measured on 2026-12-17: a hand deploy that retyped CI's commands rebuilt committed data (374 site-check failures) and read snapshots with default limits (1242 pages dropped); publication-currency judged only the served commit, which matched. mj_validate_publication_currency (lib/gates.sh:363) only runs the adopter's at-finish gates and reads their exit status; neither it nor the CI model has a receipt field. This repository already serves /build.json with the commit, source hash and fingerprints, but not the build command, its parameters or its limits."
+desired_state: "A standard rule under share/standard/majordomus/rules with a validator, listed in the package manifest, and a fixture case that sees the validator refuse a violation."
+scope:
+  - "share/standard/majordomus/manifest.yaml"
+  - "share/standard/majordomus/rules"
+  - "lib/gates.sh"
+  - "scripts/site-build"
+  - "scripts/ci/pages-check"
+  - ".ai/repo/ci/gates.yaml"
+  - "test/cases"
+  - ".ai/repo/rules/vendor"
+  - ".ai/repo/project/intents/the-owners-generic-principles-ship-in-the-standard.yaml"
+  - ".ai/repo/project/issues/I5286.yaml"
+non_scope:
+  - "The owner's private instructions and fleet pack"
+depends_on:
+  - "I5284"
+acceptance_criteria:
+  - "A fixture case runs the validator over a repository that violates the principle and reads the refusal with its exit code, and over one that serves no receipt and reads unknown, not a pass"
+  - "The first commit that adds the case changes criterion a-hand-deploy-builds-what-ci-builds of the intent to evidence: test with the case as its ref"
+  - "majordomus rules vendor update installs the rule in a fixture adopter, and doctor reports it enforced"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "standard_rule_fixture"
+created_at: 2026-12-17
+updated_at: 2026-12-17

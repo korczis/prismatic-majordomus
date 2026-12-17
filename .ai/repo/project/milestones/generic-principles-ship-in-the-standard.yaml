@@ -1,0 +1,27 @@
+id: generic-principles-ship-in-the-standard
+title: "The owner's generic principles of 2026-12-17 ship as standard rules with validators"
+slug: generic-principles-ship-in-the-standard
+order: 553
+priority: p2
+problem: "On 2026-12-17 three principles were learned the hard way and written into the owner's private instructions only: two operator surfaces over the same data are a duplicate (the Cockpit beside /ui), a hand deploy that retyped CI's commands published a different site (374 link failures, 1242 dropped pages), and cancelling queued CI runs to speed a merge was refused by the owner. The owner ordered that the generic part reach the tool itself, so that every supervised repository is held to it."
+outcome: "Every adopter that vendors the standard is held to the three principles by validators, and a violation is refused at check, finish or push."
+current_state: "share/standard/majordomus/rules holds none of the three; the owner's instructions file holds them as prose."
+desired_state: "Three standard rules with validators and fixture cases, vendored by majordomus rules vendor update."
+scope:
+  - "share/standard/majordomus/rules"
+  - "share/standard/majordomus/manifest.yaml"
+  - ".ai/repo/project/issues/I5285.yaml"
+  - ".ai/repo/project/issues/I5286.yaml"
+  - ".ai/repo/project/issues/I5287.yaml"
+non_scope:
+  - "The owner's private fleet pack, which is not in any repository"
+acceptance_criteria:
+  - "Each rule is in share/standard with a validator and a fixture case that sees it refuse"
+validation:
+  - "majordomus plan validate"
+  - "majordomus intent validate"
+evidence_required:
+  - "standard_rule_fixtures"
+depends_on: []
+created_at: 2026-12-17
+updated_at: 2026-12-17

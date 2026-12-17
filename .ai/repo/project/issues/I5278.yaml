@@ -1,0 +1,39 @@
+id: I5278
+milestone: one-app-every-screen-derived
+serves:
+  - "one-app-every-screen-derived#every-cockpit-route-has-an-app-route"
+  - "one-app-every-screen-derived#screens-are-declared-not-typed"
+title: "Every Cockpit route maps to an app route, by a ratchet gate, and the app's screens are generic inspectors and declared views"
+slug: every-cockpit-route-has-an-app-route
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Step 2 of ADR 0259. Add a gate that maps every route the Cockpit serves (cockpit::static_routes and its parameterised routes) to an app route and refuses a Cockpit route with none outside a committed baseline that only shrinks. Then add to /ui one generic inspector per kind of the registry and the index (capability with its runner, command, object, directory, graph, execution, worktree, model, rule, skill, ADR) and declared views for the composed areas (trains, reasoning, economics, quality, artifacts, design, MCP, monitor, search), deriving SCREENS and the navigation from that declaration, until the baseline is empty."
+why: "The owner ordered on 2026-12-17 that the Cockpit fold into the app and the duplicates go, with every screen derived (ADR 0259, quoted verbatim there); nothing that is not live, tested and green exists. The study found most Cockpit areas with no UI screen, and SCREENS typed by hand."
+current_state: "Measured on master ced305d06185 on 2026-12-17 by the read-only study ADR 0259 cites. Of the Cockpit's areas, 4 had an equivalent UI screen, 7 a partial one and 15 none (as the study grouped them; cockpit/nav.rs areas() holds 25 areas and cockpit/mod.rs:90 PAGES_WITHOUT_AN_AREA 5 more pages, 30 static routes, and the published snapshot.json lists 1500 pages with the parameterised ones); apps/majordomus-cli/src/ui/mod.rs:140 SCREENS is a hand-written list held to the router by a test."
+desired_state: "The gate's baseline is empty; a kind added to the registry appears as an inspector and in the navigation with no second list edited."
+scope:
+  - "apps/majordomus-cli/src/ui"
+  - "apps/majordomus-cli/src/cockpit/mod.rs"
+  - "apps/majordomus-cli/src/cockpit/nav.rs"
+  - "test/cases"
+  - ".ai/repo/project/intents/one-app-every-screen-derived.yaml"
+  - ".ai/repo/ci/gates.yaml"
+  - ".ai/repo/project/issues/I5278.yaml"
+non_scope:
+  - "Deleting any Cockpit route (I5280, I5281)"
+depends_on:
+  - "I5277"
+acceptance_criteria:
+  - "The gate is a typed check (a Rust test or capability over cockpit::static_routes and the parameterised arms read from the Cockpit's published snapshot.json pages), not a new shell unit (ADR 0069); it refuses a fixture Cockpit route with no app route, in a case, and passes on master with the committed baseline"
+  - "The gate and its baseline land in their own pull request before any inspector; each later pull request adds one inspector or one declared-view group and shrinks the baseline"
+  - "The first commits that add the gate's case and the declaration's case change criteria every-cockpit-route-has-an-app-route and screens-are-declared-not-typed of the intent to evidence: test with those cases as their refs"
+  - "The baseline is empty when this issue closes"
+  - "A test adds a kind and finds its inspector and navigation entry with no second list edited"
+  - "Merged on master, deployed, and every new /ui page verified on majordomus.dev in a real browser"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "route_coverage_gate"
+created_at: 2026-12-17
+updated_at: 2026-12-17

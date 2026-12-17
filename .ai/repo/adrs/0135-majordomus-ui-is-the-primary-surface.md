@@ -3,8 +3,9 @@ schema: adr/v1
 id: adr-0135
 kind: adr
 title: "`majordomus ui` is the primary surface, and the Cockpit is the technical layer beneath it"
-status: accepted
+status: superseded
 date: 2026-10-11
+superseded_by: adr-0259
 tags:
   - architecture
   - interface
@@ -103,3 +104,6 @@ Proposed by session d3 on 2026-10-11 on the owner's words. Accepted by the owner
 
 I2231 lived only on the closed PR #863 and never reached master. The `majordomus ui` command
 that the first consequence describes is planned as I2484 instead.
+
+Superseded on 2026-12-17 by ADR 0259 on the owner's order: the Cockpit folds into the UI,
+and the product has one app whose screens are derived.

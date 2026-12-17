@@ -1,0 +1,36 @@
+id: I5280
+milestone: one-app-every-screen-derived
+serves:
+  - "one-app-every-screen-derived#the-cockpit-is-gone"
+title: "Every /cockpit route redirects to its app route on the server and in the published snapshot"
+slug: cockpit-routes-redirect-to-the-app
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Step 4 of ADR 0259. The server answers every /cockpit route with a redirect to the app route the gate of I5278 maps it to, and the publication writes a redirect page for every former /cockpit page of the snapshot, so no published link breaks."
+why: "The owner ordered on 2026-12-17 that the Cockpit fold into the app and the duplicates go, with every screen derived (ADR 0259, quoted verbatim there); nothing that is not live, tested and green exists. Links to /cockpit exist in published pages, ADRs, issues and readers' bookmarks."
+current_state: "Measured on master ced305d06185 on 2026-12-17 by the read-only study ADR 0259 cites. /cockpit is served on every shared server and published as a snapshot beside /ui (ADR 0147)."
+desired_state: "Every /cockpit URL on the server and on majordomus.dev leads to an app page that loads."
+scope:
+  - "apps/majordomus-cli/src/http/router.rs"
+  - "apps/majordomus-cli/src/cockpit/mod.rs"
+  - "site/data"
+  - ".github/workflows/pages.yml"
+  - "test/cases"
+  - "apps/majordomus-cli/src/web/report/snapshot.rs"
+  - ".ai/repo/ci/pages.yaml"
+  - ".ai/repo/project/issues/I5280.yaml"
+non_scope:
+  - "Deleting the module (I5281)"
+depends_on:
+  - "I5279"
+acceptance_criteria:
+  - "A walk of every former /cockpit page on majordomus.dev ends on an app page that loads, in a real browser"
+  - "A case proves the server's redirect for a mapped route and for a parameterised one"
+  - "The list of former /cockpit pages is committed as data, read once from production's /cockpit/snapshot.json (1500 pages at ced305d06185), and the publication's redirect pages are written from that list and the route map, not from the Cockpit exporter, so they survive I5281's deletion of the exporter; each is a static page with a meta refresh, a canonical link to its app route and noindex, since GitHub Pages sends no HTTP redirect"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "production_redirect_walk"
+created_at: 2026-12-17
+updated_at: 2026-12-17

@@ -1,0 +1,45 @@
+id: one-app-every-screen-derived
+title: "Majordomus has one operator app whose every screen is derived from the registry or the index, the Cockpit is folded into it, and the public landing is a projection of the same data"
+statement: "Majordomus has one operator app, served at /ui and published as its snapshot. Every screen of it is a generic view over a kind of the registry or the index, or a composed view declared as data. The Cockpit and every other surface that answers the same question twice are folded into it and removed. The public landing at majordomus.dev is drawn from the same data and route layer, and types no sentence, label, link or number the data holds (ADR 0259, the owner's order of 2026-12-17)."
+invariants:
+  - "Nothing is deleted before the app covers it: every Cockpit route has a UI route, its links redirect, and its tests run against the app first"
+  - "Every step is merged on master, deployed to majordomus.dev, covered by tests and verified in a real browser on production before it counts (owner policy 2026-12-15, order of 2026-12-17)"
+  - "Every panel names the capability it read and a source that cannot answer reads unknown, never empty or green (ADR 0088)"
+  - "No Flowbite Pro source file is published verbatim; Pro markup is adapted onto the design tokens (ADR 0230)"
+  - "A gate lands before the work it judges, as a ratchet over a committed baseline that only shrinks"
+non_goals:
+  - "A single-page application or client-side routing: pages stay server-rendered and are enhanced on the client"
+  - "Removing the protocols (/api, /mcp, /openapi.json, /events) or Swagger as the one third-party API viewer"
+milestones:
+  - "one-app-every-screen-derived"
+satisfaction:
+  - id: one-renderer-outside-the-cockpit
+    criterion: "The element builder, the views, the asset server, the CSP, the socket client and the moves model live in a module neither app owns, and no file under apps/majordomus-cli/src/ui imports crate::cockpit (planned proof: the case of I5277)"
+    evidence: command
+    ref: "majordomus intent explain one-app-every-screen-derived"
+  - id: every-cockpit-route-has-an-app-route
+    criterion: "A gate maps every route the Cockpit serves to a route of the app, refuses a Cockpit route with none outside a committed baseline that only shrinks, and that baseline is empty when the milestone closes (planned proof: the gate of I5278)"
+    evidence: command
+    ref: "majordomus intent explain one-app-every-screen-derived"
+  - id: screens-are-declared-not-typed
+    criterion: "The app's screen list and navigation are derived from one declaration of views and kinds; adding a kind to the registry adds its inspector with no second list edited (planned proof: the case of I5278)"
+    evidence: command
+    ref: "majordomus intent explain one-app-every-screen-derived"
+  - id: no-address-names-the-cockpit
+    criterion: "No capability answer, entity route, graph node, feature record or schema names a /cockpit address, read by a scan over the registry's answers and the tree (planned proof: the case of I5279)"
+    evidence: command
+    ref: "majordomus intent explain one-app-every-screen-derived"
+  - id: the-cockpit-is-gone
+    criterion: "Every /cockpit route redirects to its app route on the server and in the published snapshot, then the Cockpit module, its assets, its exporter subject and its CI jobs are deleted, and production answers every former /cockpit page with a redirect to a page that loads (planned proof: I5280 and I5281, read on majordomus.dev)"
+    evidence: command
+    ref: "majordomus intent explain one-app-every-screen-derived"
+  - id: the-landing-types-nothing-the-data-holds
+    criterion: "site/templates/index.html and its partials name no feature and type no sentence, label, link or section number that the features, the docs index, the distribution model or the route layer hold, refused by a gate with a shrinking baseline (planned proof: the gate of I5282)"
+    evidence: command
+    ref: "majordomus intent explain one-app-every-screen-derived"
+  - id: the-landing-meets-the-owners-bar
+    criterion: "majordomus.dev serves JSON-LD with breadcrumbs, an llms.txt and a robots.txt derived from the route layer, and the site-audit of the owner's bar exits 0 on the build and on production (planned proof: I5283)"
+    evidence: command
+    ref: "majordomus intent explain one-app-every-screen-derived"
+created_at: 2026-12-17
+updated_at: 2026-12-17

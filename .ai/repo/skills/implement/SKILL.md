@@ -1,7 +1,7 @@
 ---
 schema: skill/v1
 id: implement
-version: 2
+version: 3
 title: Implement a change
 description: Carry a requested change through the repository evidence-first, from the invariant it must keep to a verified, reconciled, documented and committed tree, without widening its scope.
 status: active
@@ -160,6 +160,12 @@ written that would have failed before the fix. Property-based tests belong where
 invariant ranges over many inputs (parsers, normalisation, deterministic generation,
 idempotency, path safety, reconciliation), not as decoration. Where the change is a
 performance claim, record the baseline, the workload and the metric first.
+
+Derive a test's probe values from the data under test. Do not type them because they were
+unique when the test was written. On 2026-12-17 an adopter's trunk end-to-end test filtered
+by a name that was unique when it was written; one new entity later the name matched two,
+and every publish failed. Likewise, when a declaration that a gate reads gains a variant,
+the gate gains a case for that variant in the same change (I5284).
 
 ## 10. Implement the smallest correct change
 

@@ -1,0 +1,39 @@
+id: I5287
+milestone: generic-principles-ship-in-the-standard
+serves:
+  - "the-owners-generic-principles-ship-in-the-standard#a-queued-pipeline-is-never-cancelled"
+title: "No capability or lane of the tool cancels a CI run another session started, or cancels any run to speed another merge"
+slug: no-lane-cancels-another-sessions-run
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Add majordomus.a-queued-pipeline-is-waited-for: the landing, repair and release lanes and every capability that can cancel a CI run refuse to cancel a run they did not start, and refuse a cancel whose stated reason is another merge's speed; the remedy names more runners or fewer jobs. Before the first commit, a decision recorded through majordomus decision, quoting the owner's order, states which of the tool's own acts the principle forbids (release-path preempt, the janitor's yield, the janitor's superseded and duplicate cancel, a run cancelling itself) and which stay; the tool's lanes are changed to comply in the same change as the rule, and rule project.an-expedited-landing-is-the-owners-word is reconciled with it. The validator is a scan of the CI model's workflows and scripts for a cancel aimed at a run other than the caller's own, outside a baseline that only shrinks, plus the janitor's own refusal at run time."
+why: "The owner ordered on 2026-12-17 that generic principles reach the tool itself (intent the-owners-generic-principles-ship-in-the-standard, quoted verbatim there)."
+current_state: "Measured on ced305d06185: the tool itself cancels other runs. The typed capability integration.ci_janitor (I5010, apps/majordomus-cli/src/integration/janitor.rs:137-139) decides Cancel for a superseded or duplicate pull-request run and Yield for a pull-request validate while master's validate is starved, and scripts/ci/release-path carries them out (janitor at :500-515, and preempt cancels and force-cancels every pull-request validate for the release path at :340-394, I2710); validate.yml:159 and scripts/ci/carried-verdict:137 cancel the run's own id. Rule project.an-expedited-landing-is-the-owners-word says to cancel the runs nobody will read. A session planned to cancel peers' PR runs on 2026-12-17 and was stopped only by a peer's message."
+desired_state: "A standard rule under share/standard/majordomus/rules with a validator, listed in the package manifest, and a fixture case that sees the validator refuse a violation."
+scope:
+  - "share/standard/majordomus/manifest.yaml"
+  - "share/standard/majordomus/rules"
+  - "lib"
+  - "scripts/ci/release-path"
+  - "apps/majordomus-cli/src/integration"
+  - ".ai/repo/ci/release-path.yaml"
+  - ".ai/repo/rules/project/an-expedited-landing-is-the-owners-word.v1.md"
+  - "test/cases"
+  - ".ai/repo/rules/vendor"
+  - ".ai/repo/project/intents/the-owners-generic-principles-ship-in-the-standard.yaml"
+  - ".ai/repo/project/issues/I5287.yaml"
+non_scope:
+  - "The owner's private instructions and fleet pack"
+depends_on: []
+acceptance_criteria:
+  - "The decision on which of the tool's own cancels the principle forbids is recorded before the first commit, and the janitor's and release-path's cases are changed to match it in the same change as the rule"
+  - "A fixture case runs the validator over a repository that violates the principle and reads the refusal with its exit code, and over one whose run cancels only itself and passes"
+  - "The first commit that adds the case changes criterion a-queued-pipeline-is-never-cancelled of the intent to evidence: test with the case as its ref"
+  - "majordomus rules vendor update installs the rule in a fixture adopter, and doctor reports it enforced"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "standard_rule_fixture"
+created_at: 2026-12-17
+updated_at: 2026-12-17

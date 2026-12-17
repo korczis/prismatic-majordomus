@@ -1,0 +1,38 @@
+id: one-app-every-screen-derived
+title: "One operator app with derived screens: the Cockpit folds into /ui, the duplicates go, and the landing is a projection"
+slug: one-app-every-screen-derived
+order: 552
+priority: p1
+problem: "A read-only study of master at ced305d06185 on 2026-12-17, ordered by the owner before any change, found the browser surfaces answering the same questions several times. /ui is built on the Cockpit's code (cockpit::html, view, assets, csp, socket, moves) yet has its own component set and a hand-written SCREENS list. Most Cockpit areas have no UI screen and are reached as the UI's technical view. The plan, the mesh, the capabilities and delivery each have several renderers across the site, /ui, /cockpit, the Markdown views and the handbook. Assets are kept as byte-identical copies. The public homepage still types its blackboard and mesh sections, labels, identity, install claims, section numbers and link rails, and carries no JSON-LD or llms.txt. ADR 0135 had kept the Cockpit as a second surface; ADR 0259 supersedes it on the owner's order."
+outcome: "A reader meets one app at /ui on the server and on majordomus.dev, whose screens are generic views over the registry and the index, and a landing page drawn from the same data. Every former /cockpit address redirects to the app."
+current_state: "Measured on master ced305d06185 on 2026-12-17 by four read-only inventories (Cockpit against /ui, every web surface, the homepage's sources, the prior records). ADR 0135 accepted until ADR 0259; milestone one-frame-one-kit-one-library-per-job open with I4537 and I4538 blocked."
+desired_state: "Every criterion of the intent one-app-every-screen-derived is carried by an issue here and proven on production: one renderer outside the Cockpit, every Cockpit route mapped to an app route, screens declared rather than typed, no address naming /cockpit, the Cockpit redirected and deleted, a landing that types nothing the data holds and meets the owner's site bar."
+scope:
+  - "apps/majordomus-cli/src/cockpit"
+  - "apps/majordomus-cli/src/ui"
+  - "apps/majordomus-cli/src/web"
+  - "share/cockpit"
+  - "share/ui"
+  - "site/templates/index.html"
+  - "site/templates/partials"
+  - ".ai/repo/project/issues/I5277.yaml"
+  - ".ai/repo/project/issues/I5278.yaml"
+  - ".ai/repo/project/issues/I5279.yaml"
+  - ".ai/repo/project/issues/I5280.yaml"
+  - ".ai/repo/project/issues/I5281.yaml"
+  - ".ai/repo/project/issues/I5282.yaml"
+  - ".ai/repo/project/issues/I5283.yaml"
+non_scope:
+  - "The protocols (/api, /mcp, /openapi.json, /events) and Swagger"
+  - "The design book and copy control of milestone one-kit-on-every-surface, which the kit slices build on"
+acceptance_criteria:
+  - "Every issue of this milestone is merged on master, deployed to majordomus.dev and verified there in a real browser"
+  - "majordomus.dev/cockpit/ and every page under it redirect to a /ui page that loads"
+validation:
+  - "majordomus plan validate"
+  - "majordomus intent validate"
+evidence_required:
+  - "production_redirect_walk"
+depends_on: []
+created_at: 2026-12-17
+updated_at: 2026-12-17

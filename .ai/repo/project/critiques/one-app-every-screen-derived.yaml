@@ -1,0 +1,112 @@
+intent: one-app-every-screen-derived
+reviewed_at: ced305d06185
+reviewed_by: "claude-code subagent (fresh context, not the plan's author) dispatched by session 3a418f5e over the staged records of branch chore/evolve-20261217-hand-deploy-and-one-app on origin/master ced305d06185: ADR 0259, the intent, milestone one-app-every-screen-derived and I5277-I5283, read against the tree (cockpit/mod.rs, cockpit/nav.rs, ui/mod.rs, ui/shell.rs, entity.rs, graph.rs, dashboard.rs, web/report/snapshot.rs, .ai/repo/ci/gates.yaml, the workflows, test/cases, apps/majordomus-cli/tests), the milestone one-frame-one-kit-one-library-per-job (I4534-I4546), the parity issues, I3753, I3758, I3765, PR #3714 read with gh, and production read with curl (/cockpit/snapshot.json, /llms.txt, /robots.txt, /sitemap.xml). Disposition: accept with required changes. 7 blocking and 5 non-blocking findings, each planned into an issue of this intent and changed in the same staged change as this record."
+findings:
+  - id: no-importer-outside-the-cockpit-cannot-hold-at-step-1
+    class: regression_risk
+    subject: "I5277"
+    finding: "I5277's acceptance 'no file under apps/majordomus-cli/src outside src/cockpit names crate::cockpit' cannot hold while the Cockpit is still served, which ADR 0259 keeps until step 6. 41 files outside src/cockpit name it on ced305d06185, and ten of them mount, export or read the Cockpit itself: http/router.rs:18 (use crate::cockpit::Cockpit), commands/web.rs:130 (Cockpit::new), web/discover.rs:254-259 (the cockpit surface), web/report/snapshot.rs:108-110 and :410 (the COCKPIT subject and static_routes), product.rs:33 and site.rs:1286 (nav::areas), capability/builtin/executions.rs:86 and :1373 (cockpit::pages::execution), bench/runner.rs:620, environment/preflight.rs:2771 and environment/services.rs:53. None of these is in I5277's scope, so the task scope refuses the slice, or the slice is forced to delete the Cockpit at step 1. The intent's own criterion asks only that nothing under src/ui import crate::cockpit."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5277
+      because: "I5277's acceptance and desired_state now require no crate::cockpit under src/ui, http/swagger.rs and http/ws.rs, proven against a fixture, and list the ten other importers in the case's baseline, which only shrinks and which I5281 empties (I5281 acceptance added)."
+  - id: step-1-scope-misses-what-the-move-touches
+    class: insufficient_work
+    subject: "I5277"
+    finding: "The move touches files outside I5277's scope. (1) cockpit::plan::moves is a function in cockpit/plan.rs:717, which the scope (html.rs, view.rs, mod.rs) leaves out; csp and base64 are functions in cockpit/mod.rs:325 and :351, not modules. (2) The logo mark is a path as well as an include: ui/shell.rs:29 includes ../cockpit/logo-mark.svg, design/render.rs:33 COMPILED_MARK names it, generate.rs:1120 writes from it, and gates.yaml:1231 and pages.yml:53 list it. (3) The UI loads /cockpit/assets/moves.js and socket.js (ui/shell.rs:356-357) and serves through cockpit::assets (ui/mod.rs:74, :292); share/ui has socket.js byte-identical to share/cockpit's but no moves.js, and scripts/cockpit-assets writes the copies. (4) 'served from the shared asset root' is I4535's deliverable (share/design/js/core on its own root), which is BLOCKED; building a root here makes two. (5) The case it adds lives in test/cases, also out of scope."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5277
+      because: "I5277's scope now covers src/cockpit, design/render.rs, generate.rs, share/ui, share/cockpit, scripts/cockpit-assets, gates.yaml, pages.yml and test/cases. Its desired_state serves moves.js and socket.js from /ui/assets as a copy scripts/cockpit-assets writes and checks, with no new asset root, and moves the logo mark together with every path that names it."
+  - id: two-milestones-plan-the-same-kit-and-frame
+    class: regression_risk
+    subject: "I5277"
+    finding: "ADR 0259 says the milestone one-frame-one-kit-one-library-per-job becomes its steps 1 and 2, but no record changes. I4537 (BLOCKED, wave 4) merges the /ui and Cockpit El kits into apps/majordomus-cli/src/web/kit, the module I5277 (READY) names as its target; I4538 (BLOCKED, wave 5) builds 'one Pro page frame serves /ui and /cockpit' and derives SCREENS from the router's route table, which I5278 derives from a declaration of views and kinds instead. Two plans would write the same module and two derivations of SCREENS. I4538, I4544 and I4546 keep acceptance over /cockpit routes that I5281 deletes. I4499 is READY now and makes Cockpit pages ask for readings: work on a surface this plan removes."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5277
+      because: "I5277 gains the acceptance that the records change landing it adds I5277 to I4537's depends_on, re-scopes I4537 and I4538 to the one app with no /cockpit subject (SCREENS derived once, by I5278's declaration), and re-scopes I4499 to the app's screens. Those issue files join its scope. I4544 and I4546's /cockpit acceptance is re-scoped by I5281 (finding records-that-assume-two-surfaces)."
+  - id: route-gate-sees-only-static-routes
+    class: delivery_verification
+    subject: "I5278"
+    finding: "cockpit::static_routes() (cockpit/mod.rs:120-126) returns the 25 areas of nav::areas() and the 5 PAGES_WITHOUT_AN_AREA (mod.rs:90-96), 30 routes. The parameterised arms (/cockpit/capabilities/<id>, /cockpit/objects/<kind>/<id>, /cockpit/executions/<id>, /cockpit/object?uri=) are match arms, not data, and production's /cockpit/snapshot.json lists 1500 published pages. A gate over static_routes alone passes with every parameterised page unmapped, and I5280 then has nothing to redirect them to. The plan's '4 equivalent, 7 partial, 15 none' adds to 26 areas, not 25. The gate is planned as scripts/ci/cockpit-route-coverage, a new shell unit that ADR 0069 and majordomus shell check refuse unless the automation inventory exempts it."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5278
+      because: "I5278's acceptance makes the gate a typed check (a Rust test or capability) over static_routes and the parameterised arms read from the published snapshot.json, proven against a fixture route. The shell script leaves its scope, cockpit/mod.rs, cockpit/nav.rs and test/cases join it, and current_state records the measured counts."
+  - id: route-coverage-is-not-one-pull-request
+    class: insufficient_work
+    subject: "I5278"
+    finding: "I5278 carries the gate and eleven kind inspectors plus nine declared-view groups (trains, reasoning, economics, quality, artifacts, design, MCP, monitor, search), and closes only when the baseline is empty. That is many pull requests in one issue, and the intent's invariant 'a gate lands before the work it judges' is not stated in the issue, so a worker may land gate and screens together, judged by nothing older than themselves. The same holds for I5282's gate and the emptying of the homepage."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5278
+      because: "I5278 now requires the gate and its baseline in their own pull request before any inspector, then one inspector or declared-view group per pull request, each shrinking the baseline. I5282 gains the same acceptance for homepage-check."
+  - id: criteria-proven-by-explaining-themselves
+    class: delivery_verification
+    subject: "one-app-every-screen-derived#one-renderer-outside-the-cockpit"
+    finding: "All seven criteria have evidence: command with ref 'majordomus intent explain one-app-every-screen-derived', the circular proof the critiques of the-ui-runs-and-explains-the-work and one-kit-on-every-surface already refused. Each says '(planned proof: ...)' but no issue owns switching its criterion to the case it writes, and only I5277 names a case at all; none had test/cases in scope."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5277
+      because: "I5277, I5278, I5279, I5282 and I5283 each gain the acceptance that the first commit adding their case changes their criterion to evidence: test with that case as ref, and test/cases plus the intent file join their scopes. the-cockpit-is-gone is read on production by I5280's redirect walk and I5281's, which stay command evidence until that walk is a case."
+  - id: redirect-source-is-deleted-by-the-next-step
+    class: regression_risk
+    subject: "I5280"
+    finding: "The publication's redirect pages need the list of every former /cockpit page. Today that list is the Cockpit exporter's snapshot.json (served at majordomus.dev/cockpit/snapshot.json: 1500 pages at ced305d06185, with a redirects key), produced by 'majordomus web report cockpit-snapshot' (pages.yml:459-473, .ai/repo/ci/pages.yaml:135-137). I5281 deletes that exporter subject, so redirect pages written from it vanish at step 6 and every bookmarked page breaks after one deploy. GitHub Pages also sends no HTTP redirect, so 'redirect' on majordomus.dev means a static page, which the issue does not say."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I5280
+      because: "I5280 now commits the former page list as data, read once from production's snapshot.json, writes the redirect pages from that list and I5278's route map (meta refresh, canonical to the app route, noindex), and proves a parameterised redirect on the server. site/data, cockpit/mod.rs, pages.yml and test/cases join its scope."
+  - id: address-scan-has-no-defined-roots
+    class: unproven_assumption
+    subject: "I5279"
+    finding: "'A case scans the registry's answers and the tree' is undecidable as written: 70 ADRs, the issue history and 152 site/content files name the Cockpit and are history, not addresses to re-point. The scope names 8 Rust files, but 40 Rust files outside src/cockpit name a /cockpit address, among them capability/builtin/executions.rs:86 (a cockpit field in an answer), capability/builtin/entity.rs:368-387 (doc examples of entity routes), monitor/executor.rs:109, graph.rs:578 (a projection:cockpit node), and site/templates/index.html:427 types /cockpit/monitor. The feature count is 16 files, not 18."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5279
+      because: "I5279's acceptance now names the scan roots (src outside src/cockpit, share/schemas, .ai/repo/features, site/templates) and leaves the record history out; site/content and docs belong to I5281. Its scope becomes apps/majordomus-cli/src, site/templates and test/cases, and current_state records the measured counts."
+  - id: records-that-assume-two-surfaces
+    class: missed_requirement
+    subject: "I5281"
+    finding: "I5281 names 'the parity issues' without ids and only the navbar rule. On the tree: I3214, I3226 and I3767 are READY and name /ui and the Cockpit in their titles; I5066 is BLOCKED on the same pair; I3794, I4538, I4544 and I4546 accept over /cockpit routes; 29 project rules name the Cockpit; ADR 0147 publishes it; docs/COCKPIT.md is include_str'd by a test at cockpit/mod.rs:526 and is published as /docs/cockpit/ in the sitemap. The scope leaves out scripts/lib/cockpit-probe.mjs and ui-routes.mjs (gates.yaml:1216), scripts/pages (verify-ui --surface cockpit, pages.yml:834), .ai/repo/ci/pages.yaml, the justfile's cockpit-assets recipe, test/cases (54 cases) and apps/majordomus-cli/tests (29 files)."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5281
+      because: "I5281's acceptance now names the records (ADR 0147, the navbar rule and every project rule naming the Cockpit, I3214, I3226, I3767, I5066, I3794, I4544, I4546), requires each of the 54 cases and 29 test files moved, rewritten or retired with a reason, empties I5277's importer baseline and redirects /docs/cockpit/. The missing paths join its scope."
+  - id: homepage-slice-races-pr-3714-and-public-proof
+    class: regression_risk
+    subject: "I5282"
+    finding: "I5282 is READY with depends_on empty, but its scope (site/templates/index.html, partials/evidence-chain.html) is exactly the non-memory files of open PR #3714 (I3753), whose owner asked that they be left until it lands; its non_scope says #3714 'lands first' with nothing enforcing it. I3758 (BLOCKED on I3753) makes a number in a segment a placeholder, which is I5282's 'numbers wrapped for translation', and I3765 (READY) relabels the hero figure in site/data/marketing.toml and extends homepage-check, the gate I5282 extends. Rendering the same story in Czech also needs site/i18n, and the identity comes from site/config.toml; none is in scope."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5282
+      because: "I5282 now depends on I3758 (which depends on I3753, so #3714 lands first) and on I3765, and site/data/marketing.toml, site/config.toml, site/i18n and test/cases join its scope."
+  - id: llms-txt-planned-twice-and-audit-not-in-the-tree
+    class: unproven_assumption
+    subject: "I5283"
+    finding: "I5283's non_scope says the app's llms.txt is I4544's, but I4544's acceptance also plans the site's /llms.txt ('/ui/llms.txt and the site's /llms.txt list every route of the registry'), so two issues derive the same file. The 'owner's site audit' is a user-global skill (~/.claude/skills/site-audit); no file in scripts, .github or .ai/repo/ci runs it, so a pages-workflow step cannot call it. Exit 0 now would also require Flowbite JS (I4536) and Alpine CSP (I4543), both BLOCKED in another milestone. Production confirms the starting point: /llms.txt answers 404 and robots.txt is a default with the sitemap line."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5283
+      because: "I5283 now takes the site's /llms.txt and narrows I4544 to /ui in the change that lands it, vendors the audit with its self-test, and gates on a shrink-only baseline whose entries name their owning issues. scripts/site-audit, test/cases and I4544's record join its scope."
+  - id: cockpit-address-on-the-homepage-crosses-slices
+    class: surface_missing
+    subject: "I5282"
+    finding: "site/templates/index.html:427 types the route /cockpit/monitor in the blackboard section. I5282 derives that section's routes from the route layer and I5279 forbids /cockpit addresses in site templates. Whichever lands second must re-point it to the app route; neither names the other."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I5279
+      because: "I5279's scan covers site/templates and refuses the address, so whichever lands second is held by the case. I5282 derives the route from the route layer, which after I5279 yields the app route. No further record change."

@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.0"
   },
-  "fingerprint": "46efebcf352329c683d9c4fca98cf0c2e9601d2317365abd42c94ebd3d961a0f",
+  "fingerprint": "f8bbc9f2d4495d40b47322a1992fc59b87c7984d915961ba7510aae202629425",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -7637,7 +7637,7 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 176
+          "objects": 177
         },
         {
           "name": "knowledge",
@@ -7918,11 +7918,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 816,
+        "mcp_resources": 817,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 813,
+        "objects": 814,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -11955,7 +11955,7 @@
         {
           "id": "adr-0135",
           "title": "`majordomus ui` is the primary surface, and the Cockpit is the technical layer beneath it",
-          "status": "accepted",
+          "status": "superseded",
           "path": ".ai/repo/adrs/0135-majordomus-ui-is-the-primary-surface.md"
         }
       ],
@@ -13817,15 +13817,15 @@
       "kind_refs": [
         {
           "name": "milestone",
-          "objects": 124
+          "objects": 126
         },
         {
           "name": "issue",
-          "objects": 1479
+          "objects": 1490
         },
         {
           "name": "intent",
-          "objects": 50
+          "objects": 52
         },
         {
           "name": "gap",
@@ -13833,7 +13833,7 @@
         },
         {
           "name": "critique",
-          "objects": 46
+          "objects": 48
         }
       ],
       "rule_refs": [
@@ -14031,11 +14031,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1708,
+        "mcp_resources": 1725,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1705,
+        "objects": 1722,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17888,7 +17888,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (176)",
+        "title": "adr (177)",
         "features": [
           "knowledge"
         ]
@@ -17937,7 +17937,7 @@
       },
       {
         "id": "critique",
-        "title": "critique (46)",
+        "title": "critique (48)",
         "features": [
           "planning"
         ]
@@ -17986,14 +17986,14 @@
       },
       {
         "id": "intent",
-        "title": "intent (50)",
+        "title": "intent (52)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "issue",
-        "title": "issue (1479)",
+        "title": "issue (1490)",
         "features": [
           "planning"
         ]
@@ -18014,7 +18014,7 @@
       },
       {
         "id": "milestone",
-        "title": "milestone (124)",
+        "title": "milestone (126)",
         "features": [
           "planning"
         ]
@@ -19053,26 +19053,26 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4402,
+    "capabilities": 4420,
     "builtin": 241,
-    "declarative": 4161,
+    "declarative": 4179,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4219,
+    "mcp_resources": 4237,
     "http_routes": 224,
     "cli_commands": 237,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4161,
+    "objects": 4179,
     "by_kind": {
-      "adr": 176,
+      "adr": 177,
       "application": 5,
       "area": 9,
       "audience": 8,
       "claim": 258,
       "command": 32,
       "context": 39,
-      "critique": 46,
+      "critique": 48,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -19081,11 +19081,11 @@
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 50,
-      "issue": 1479,
+      "intent": 52,
+      "issue": 1490,
       "knowledge": 267,
       "mesh-declaration": 1,
-      "milestone": 124,
+      "milestone": 126,
       "moment": 38,
       "policy": 1,
       "profile": 4,

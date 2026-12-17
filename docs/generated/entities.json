@@ -11,7 +11,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 176,
+      "count": 177,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -40,7 +40,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 176
+      "count": 177
     },
     {
       "kind": "application",
@@ -96,7 +96,7 @@
       "route": null,
       "title": null,
       "reason": "A critique is the adversarial pass over one intent's plan, written by a worker, and work started under the intent without it or with a blocking finding open fails intent validation (ADR 0073). It is planning state of this repository; what the plan became is published on /plan/.",
-      "count": 46
+      "count": 48
     },
     {
       "kind": "deployment",
@@ -168,7 +168,7 @@
       "route": null,
       "title": null,
       "reason": "An intent's stage and criteria are derived on every read from the plan and the evidence ledger (ADR 0070); a static page would freeze a derivation at the commit the site was built from. The milestones that realise an intent are published on /plan/, and `majordomus intent show` and the Cockpit's /cockpit/intents answer for the intent itself.",
-      "count": 50
+      "count": 52
     },
     {
       "kind": "issue",
@@ -176,7 +176,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1479
+      "count": 1490
     },
     {
       "kind": "knowledge",
@@ -200,7 +200,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 124
+      "count": 126
     },
     {
       "kind": "moment",
@@ -907,6 +907,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0209/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0259",
+          "kind": "adr",
+          "route": "/adrs/adr-0259/",
+          "external": false
         }
       ]
     },
@@ -1549,6 +1556,13 @@
           "label": "adr-0210",
           "kind": "adr",
           "route": "/adrs/adr-0210/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0259",
+          "kind": "adr",
+          "route": "/adrs/adr-0259/",
           "external": false
         }
       ]
@@ -6008,6 +6022,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0142/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0259",
+          "kind": "adr",
+          "route": "/adrs/adr-0259/",
+          "external": false
         }
       ]
     },
@@ -8088,7 +8109,7 @@
       "slug": "adr-0135",
       "cockpit": "/cockpit/objects/adr/adr-0135",
       "title": "`majordomus ui` is the primary surface, and the Cockpit is the technical layer beneath it",
-      "status": "accepted",
+      "status": "superseded",
       "tags": [
         "architecture",
         "interface",
@@ -8195,6 +8216,20 @@
           "label": "adr-0215",
           "kind": "adr",
           "route": "/adrs/adr-0215/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0259",
+          "kind": "adr",
+          "route": "/adrs/adr-0259/",
+          "external": false
+        },
+        {
+          "edge": "supersedes",
+          "label": "adr-0259",
+          "kind": "adr",
+          "route": "/adrs/adr-0259/",
           "external": false
         }
       ]
@@ -8992,7 +9027,15 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0259",
+          "kind": "adr",
+          "route": "/adrs/adr-0259/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -15742,6 +15785,89 @@
         {
           "edge": "put_in_force",
           "label": "automation",
+          "kind": "milestone",
+          "route": "/plan/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0259",
+      "identity": "adr-0259",
+      "slug": "adr-0259",
+      "cockpit": "/cockpit/objects/adr/adr-0259",
+      "title": "One app per product; the Cockpit folds into the UI and every screen is derived",
+      "status": "accepted",
+      "tags": [
+        "architecture",
+        "interface",
+        "ui",
+        "cockpit",
+        "site"
+      ],
+      "source": ".ai/repo/adrs/0259-one-app-the-cockpit-folds-into-the-ui.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/cockpit/mod.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "apps/majordomus-cli/src/ui/mod.rs",
+          "kind": "file",
+          "route": null,
+          "external": true
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0012",
+          "kind": "adr",
+          "route": "/adrs/adr-0012/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0023",
+          "kind": "adr",
+          "route": "/adrs/adr-0023/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0088",
+          "kind": "adr",
+          "route": "/adrs/adr-0088/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0135",
+          "kind": "adr",
+          "route": "/adrs/adr-0135/",
+          "external": false
+        },
+        {
+          "edge": "supersedes",
+          "label": "adr-0135",
+          "kind": "adr",
+          "route": "/adrs/adr-0135/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0147",
+          "kind": "adr",
+          "route": "/adrs/adr-0147/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "one-frame-one-kit-one-library-per-job",
           "kind": "milestone",
           "route": "/plan/",
           "external": false

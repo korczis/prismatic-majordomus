@@ -1,0 +1,48 @@
+id: I5277
+milestone: one-app-every-screen-derived
+serves:
+  - "one-app-every-screen-derived#one-renderer-outside-the-cockpit"
+title: "The element builder, views, asset server, CSP, socket client and moves model move out of crate::cockpit into a module both apps import"
+slug: one-renderer-outside-the-cockpit
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Step 1 of ADR 0259. Move cockpit::html (El, el, document), the shared parts of cockpit::view (word_badge, tables, chips), cockpit::assets, cockpit::csp, cockpit::base64, the logo mark, cockpit::plan::moves and the moves.js and socket.js assets into a neutral module (crate::web::kit or its successor of I4537), so the UI, Swagger and the WebSocket code import it and nothing outside the Cockpit imports crate::cockpit."
+why: "The owner ordered on 2026-12-17 that the Cockpit fold into the app and the duplicates go, with every screen derived (ADR 0259, quoted verbatim there); nothing that is not live, tested and green exists. The UI cannot outlive the Cockpit while it is built on the Cockpit's code."
+current_state: "Measured on master ced305d06185 on 2026-12-17 by the read-only study ADR 0259 cites. All ui/*.rs modules reference crate::cockpit; 25 import cockpit::html::{el, El}; ui/shell.rs includes ../cockpit/logo-mark.svg; swagger.rs and ws.rs call cockpit::base64; the UI loads /cockpit/assets/moves.js and socket.js."
+desired_state: "No file under apps/majordomus-cli/src/ui, http/swagger.rs or http/ws.rs names crate::cockpit; the importers that mount, export or read the Cockpit itself (http/router.rs, commands/web.rs, web/discover.rs, web/report/snapshot.rs, product.rs, site.rs, capability/builtin/executions.rs, bench/runner.rs, environment/preflight.rs, environment/services.rs) stay in a baseline that only shrinks and that I5281 empties; the UI loads moves.js and socket.js from its own /ui/assets (share/ui), as a copy scripts/cockpit-assets writes and --check holds, with no new asset root (the shared root is I4535's); the logo mark moves with design/render.rs COMPILED_MARK, generate.rs and the gates' and pages workflow's path lists; behaviour and pages are unchanged."
+scope:
+  - "apps/majordomus-cli/src/cockpit"
+  - "apps/majordomus-cli/src/design/render.rs"
+  - "apps/majordomus-cli/src/generate.rs"
+  - "share/ui"
+  - "share/cockpit"
+  - "scripts/cockpit-assets"
+  - ".ai/repo/ci/gates.yaml"
+  - ".github/workflows/pages.yml"
+  - "test/cases"
+  - ".ai/repo/project/intents/one-app-every-screen-derived.yaml"
+  - ".ai/repo/project/issues/I4537.yaml"
+  - ".ai/repo/project/issues/I4538.yaml"
+  - ".ai/repo/project/issues/I4499.yaml"
+  - "apps/majordomus-cli/src/ui"
+  - "apps/majordomus-cli/src/web"
+  - "apps/majordomus-cli/src/http/swagger.rs"
+  - "apps/majordomus-cli/src/http/ws.rs"
+  - ".ai/repo/project/issues/I5277.yaml"
+non_scope:
+  - "Restyling any page; this step moves code and changes no output"
+depends_on: []
+acceptance_criteria:
+  - "No file under apps/majordomus-cli/src/ui, http/swagger.rs or http/ws.rs names crate::cockpit, refused by a case that greps the tree and is proven against a fixture file that adds one; every other importer outside src/cockpit is listed in the case's baseline, which only shrinks"
+  - "The first commit that adds the case changes criterion one-renderer-outside-the-cockpit of the intent to evidence: test with the case as its ref"
+  - "The records change that lands this slice adds I5277 to I4537's depends_on, re-scopes I4537 (one kit) and I4538 (one frame, SCREENS derived) to the one app of ADR 0259 with no /cockpit subject, and re-scopes I4499 (Cockpit pages ask for readings) to the app's screens, so no READY issue builds on the Cockpit"
+  - "The ui-shard probe and the Cockpit probe pass unchanged on the build"
+  - "Merged on master, deployed, and /ui verified on majordomus.dev in a real browser"
+validation:
+  - "scripts/rust-check"
+  - "majordomus plan validate"
+evidence_required:
+  - "no_cockpit_import_case"
+created_at: 2026-12-17
+updated_at: 2026-12-17

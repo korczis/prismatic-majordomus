@@ -7847,7 +7847,7 @@
         "summary": "`majordomus ui` is the primary surface, and the Cockpit is the technical layer beneath it",
         "route": "/cockpit/objects/adr/adr-0135",
         "source": ".ai/repo/adrs/0135-majordomus-ui-is-the-primary-surface.md",
-        "status": "accepted",
+        "status": "superseded",
         "facts": {
           "date": "2026-10-11",
           "related": [
@@ -7857,6 +7857,7 @@
             "file:apps/majordomus-cli/src/cockpit/mod.rs",
             "file:docs/COCKPIT.md"
           ],
+          "superseded_by": "adr-0259",
           "tags": [
             "architecture",
             "interface",
@@ -10213,6 +10214,38 @@
             "capabilities",
             "verification",
             "architecture"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0259",
+        "kind": "adr",
+        "label": "adr-0259",
+        "summary": "One app per product; the Cockpit folds into the UI and every screen is derived",
+        "route": "/cockpit/objects/adr/adr-0259",
+        "source": ".ai/repo/adrs/0259-one-app-the-cockpit-folds-into-the-ui.md",
+        "status": "accepted",
+        "facts": {
+          "date": "2026-12-17",
+          "related": [
+            "file:.ai/repo/adrs/0012-the-cockpit-is-a-projection-not-an-application.md",
+            "file:.ai/repo/adrs/0023-product-features-are-objects-of-the-layer-and-the-landing-page-is-a-projection.md",
+            "file:.ai/repo/adrs/0088-a-dashboard-is-a-projection-of-capabilities-and-every-card-names-its-source.md",
+            "file:.ai/repo/adrs/0135-majordomus-ui-is-the-primary-surface.md",
+            "file:.ai/repo/adrs/0147-the-cockpit-is-published-as-a-snapshot-by-the-exporter-that-reads-the-ui.md",
+            "file:.ai/repo/project/milestones/one-frame-one-kit-one-library-per-job.yaml",
+            "file:apps/majordomus-cli/src/cockpit/mod.rs",
+            "file:apps/majordomus-cli/src/ui/mod.rs"
+          ],
+          "supersedes": [
+            "adr-0135"
+          ],
+          "tags": [
+            "architecture",
+            "interface",
+            "ui",
+            "cockpit",
+            "site"
           ]
         }
       },
@@ -17378,6 +17411,18 @@
         }
       },
       {
+        "id": "majordomus://critique/one-app-every-screen-derived",
+        "kind": "critique",
+        "label": "one-app-every-screen-derived",
+        "summary": "one-app-every-screen-derived",
+        "route": "/cockpit/objects/critique/one-app-every-screen-derived",
+        "source": ".ai/repo/project/critiques/one-app-every-screen-derived.yaml",
+        "facts": {
+          "intent": "one-app-every-screen-derived",
+          "reviewed_at": "ced305d06185"
+        }
+      },
+      {
         "id": "majordomus://critique/one-kit-on-every-surface",
         "kind": "critique",
         "label": "one-kit-on-every-surface",
@@ -17459,6 +17504,18 @@
         "facts": {
           "intent": "the-owner-oversees-the-mesh-from-one-page",
           "reviewed_at": "707a04c7ce8"
+        }
+      },
+      {
+        "id": "majordomus://critique/the-owners-generic-principles-ship-in-the-standard",
+        "kind": "critique",
+        "label": "the-owners-generic-principles-ship-in-the-standard",
+        "summary": "the-owners-generic-principles-ship-in-the-standard",
+        "route": "/cockpit/objects/critique/the-owners-generic-principles-ship-in-the-standard",
+        "source": ".ai/repo/project/critiques/the-owners-generic-principles-ship-in-the-standard.yaml",
+        "facts": {
+          "intent": "the-owners-generic-principles-ship-in-the-standard",
+          "reviewed_at": "ced305d06185"
         }
       },
       {
@@ -23932,6 +23989,32 @@
         }
       },
       {
+        "id": "majordomus://intent/one-app-every-screen-derived",
+        "kind": "intent",
+        "label": "one-app-every-screen-derived",
+        "summary": "Majordomus has one operator app whose every screen is derived from the registry or the index, the Cockpit is folded into it, and the public landing is a projection of the same data",
+        "route": "/cockpit/objects/intent/one-app-every-screen-derived",
+        "source": ".ai/repo/project/intents/one-app-every-screen-derived.yaml",
+        "facts": {
+          "created_at": "2026-12-17",
+          "invariants": [
+            "Nothing is deleted before the app covers it: every Cockpit route has a UI route, its links redirect, and its tests run against the app first",
+            "Every step is merged on master, deployed to majordomus.dev, covered by tests and verified in a real browser on production before it counts (owner policy 2026-12-15, order of 2026-12-17)",
+            "Every panel names the capability it read and a source that cannot answer reads unknown, never empty or green (ADR 0088)",
+            "No Flowbite Pro source file is published verbatim; Pro markup is adapted onto the design tokens (ADR 0230)",
+            "A gate lands before the work it judges, as a ratchet over a committed baseline that only shrinks"
+          ],
+          "milestones": [
+            "one-app-every-screen-derived"
+          ],
+          "non_goals": [
+            "A single-page application or client-side routing: pages stay server-rendered and are enhanced on the client",
+            "Removing the protocols (/api, /mcp, /openapi.json, /events) or Swagger as the one third-party API viewer"
+          ],
+          "updated_at": "2026-12-17"
+        }
+      },
+      {
         "id": "majordomus://intent/one-bar-and-one-language-on-every-surface",
         "kind": "intent",
         "label": "one-bar-and-one-language-on-every-surface",
@@ -24124,6 +24207,28 @@
             "Reach from a phone or another machine, which intent the-mesh-is-operated-from-any-device carries"
           ],
           "updated_at": "2026-10-18"
+        }
+      },
+      {
+        "id": "majordomus://intent/the-owners-generic-principles-ship-in-the-standard",
+        "kind": "intent",
+        "label": "the-owners-generic-principles-ship-in-the-standard",
+        "summary": "A generic principle the owner orders reaches every supervised repository as a standard rule with a validator, not only as a line in one person's instructions",
+        "route": "/cockpit/objects/intent/the-owners-generic-principles-ship-in-the-standard",
+        "source": ".ai/repo/project/intents/the-owners-generic-principles-ship-in-the-standard.yaml",
+        "facts": {
+          "created_at": "2026-12-17",
+          "invariants": [
+            "A standard rule names a validator that decides it and the test that proves the validator refuses a violation; a rule nothing decides is not shipped",
+            "A rule names no client, person, host or private path; it is generic to any adopter"
+          ],
+          "milestones": [
+            "generic-principles-ship-in-the-standard"
+          ],
+          "non_goals": [
+            "Copying the owner's private instructions file into the tree"
+          ],
+          "updated_at": "2026-12-17"
         }
       },
       {
@@ -93533,6 +93638,511 @@
         }
       },
       {
+        "id": "majordomus://issue/I5277",
+        "kind": "issue",
+        "label": "I5277",
+        "summary": "The element builder, views, asset server, CSP, socket client and moves model move out of crate::cockpit into a module both apps import",
+        "route": "/cockpit/objects/issue/i5277",
+        "source": ".ai/repo/project/issues/I5277.yaml",
+        "facts": {
+          "created_at": "2026-12-17",
+          "depends_on": [],
+          "evidence_required": [
+            "no_cockpit_import_case"
+          ],
+          "milestone": "one-app-every-screen-derived",
+          "non_scope": [
+            "Restyling any page; this step moves code and changes no output"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/cockpit",
+            "apps/majordomus-cli/src/design/render.rs",
+            "apps/majordomus-cli/src/generate.rs",
+            "share/ui",
+            "share/cockpit",
+            "scripts/cockpit-assets",
+            ".ai/repo/ci/gates.yaml",
+            ".github/workflows/pages.yml",
+            "test/cases",
+            ".ai/repo/project/intents/one-app-every-screen-derived.yaml",
+            ".ai/repo/project/issues/I4537.yaml",
+            ".ai/repo/project/issues/I4538.yaml",
+            ".ai/repo/project/issues/I4499.yaml",
+            "apps/majordomus-cli/src/ui",
+            "apps/majordomus-cli/src/web",
+            "apps/majordomus-cli/src/http/swagger.rs",
+            "apps/majordomus-cli/src/http/ws.rs",
+            ".ai/repo/project/issues/I5277.yaml"
+          ],
+          "serves": [
+            "one-app-every-screen-derived#one-renderer-outside-the-cockpit"
+          ],
+          "slug": "one-renderer-outside-the-cockpit",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "scripts/rust-check",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5278",
+        "kind": "issue",
+        "label": "I5278",
+        "summary": "Every Cockpit route maps to an app route, by a ratchet gate, and the app's screens are generic inspectors and declared views",
+        "route": "/cockpit/objects/issue/i5278",
+        "source": ".ai/repo/project/issues/I5278.yaml",
+        "facts": {
+          "created_at": "2026-12-17",
+          "depends_on": [
+            "I5277"
+          ],
+          "desired_state": "The gate's baseline is empty; a kind added to the registry appears as an inspector and in the navigation with no second list edited.",
+          "evidence_required": [
+            "route_coverage_gate"
+          ],
+          "milestone": "one-app-every-screen-derived",
+          "non_scope": [
+            "Deleting any Cockpit route (I5280, I5281)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/ui",
+            "apps/majordomus-cli/src/cockpit/mod.rs",
+            "apps/majordomus-cli/src/cockpit/nav.rs",
+            "test/cases",
+            ".ai/repo/project/intents/one-app-every-screen-derived.yaml",
+            ".ai/repo/ci/gates.yaml",
+            ".ai/repo/project/issues/I5278.yaml"
+          ],
+          "serves": [
+            "one-app-every-screen-derived#every-cockpit-route-has-an-app-route",
+            "one-app-every-screen-derived#screens-are-declared-not-typed"
+          ],
+          "slug": "every-cockpit-route-has-an-app-route",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5279",
+        "kind": "issue",
+        "label": "I5279",
+        "summary": "No entity route, graph node, capability answer, feature record or schema names a /cockpit address",
+        "route": "/cockpit/objects/issue/i5279",
+        "source": ".ai/repo/project/issues/I5279.yaml",
+        "facts": {
+          "created_at": "2026-12-17",
+          "depends_on": [
+            "I5278"
+          ],
+          "desired_state": "A scan finds no /cockpit address in any capability answer, entity route, graph, feature record, schema or site template.",
+          "evidence_required": [
+            "no_cockpit_address_case"
+          ],
+          "milestone": "one-app-every-screen-derived",
+          "non_scope": [
+            "The redirects themselves (I5280)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src",
+            "site/templates",
+            "test/cases",
+            ".ai/repo/project/intents/one-app-every-screen-derived.yaml",
+            "share/schemas/majordomus/feature/feature.v1.schema.json",
+            ".ai/repo/features",
+            "site/templates/feature.html",
+            "site/templates/entity.html",
+            ".ai/repo/project/issues/I5279.yaml"
+          ],
+          "serves": [
+            "one-app-every-screen-derived#no-address-names-the-cockpit"
+          ],
+          "slug": "no-address-names-the-cockpit",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "majordomus product validate",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5280",
+        "kind": "issue",
+        "label": "I5280",
+        "summary": "Every /cockpit route redirects to its app route on the server and in the published snapshot",
+        "route": "/cockpit/objects/issue/i5280",
+        "source": ".ai/repo/project/issues/I5280.yaml",
+        "facts": {
+          "created_at": "2026-12-17",
+          "current_state": "Measured on master ced305d06185 on 2026-12-17 by the read-only study ADR 0259 cites. /cockpit is served on every shared server and published as a snapshot beside /ui (ADR 0147).",
+          "depends_on": [
+            "I5279"
+          ],
+          "desired_state": "Every /cockpit URL on the server and on majordomus.dev leads to an app page that loads.",
+          "evidence_required": [
+            "production_redirect_walk"
+          ],
+          "milestone": "one-app-every-screen-derived",
+          "non_scope": [
+            "Deleting the module (I5281)"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/router.rs",
+            "apps/majordomus-cli/src/cockpit/mod.rs",
+            "site/data",
+            ".github/workflows/pages.yml",
+            "test/cases",
+            "apps/majordomus-cli/src/web/report/snapshot.rs",
+            ".ai/repo/ci/pages.yaml",
+            ".ai/repo/project/issues/I5280.yaml"
+          ],
+          "serves": [
+            "one-app-every-screen-derived#the-cockpit-is-gone"
+          ],
+          "slug": "cockpit-routes-redirect-to-the-app",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5281",
+        "kind": "issue",
+        "label": "I5281",
+        "summary": "The Cockpit's tests, gates, probes and documents move to the app, the records that assume two surfaces are superseded, and the Cockpit module, assets, exporter subject and CI jobs are deleted",
+        "route": "/cockpit/objects/issue/i5281",
+        "source": ".ai/repo/project/issues/I5281.yaml",
+        "facts": {
+          "created_at": "2026-12-17",
+          "depends_on": [
+            "I5280"
+          ],
+          "desired_state": "No route, module, asset, gate, job or document of the Cockpit remains; every check it carried runs against the app.",
+          "evidence_required": [
+            "production_redirect_walk"
+          ],
+          "milestone": "one-app-every-screen-derived",
+          "non_scope": [
+            "The protocols and Swagger"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/cockpit",
+            "share/cockpit",
+            "scripts/cockpit-assets",
+            "scripts/cockpit-probe",
+            "scripts/ci/cockpit-projection-check",
+            "scripts/lib/cockpit-probe.mjs",
+            "scripts/lib/ui-routes.mjs",
+            "scripts/pages",
+            "docs/COCKPIT.md",
+            "docs",
+            "site/content",
+            "justfile",
+            "apps/majordomus-cli/src",
+            "apps/majordomus-cli/tests",
+            "test/cases",
+            ".ai/repo/ci/pages.yaml",
+            ".ai/repo/rules/project",
+            ".ai/repo/adrs",
+            ".ai/repo/project/issues",
+            ".github/workflows/validate.yml",
+            ".github/workflows/pages.yml",
+            ".ai/repo/ci/gates.yaml",
+            ".ai/repo/project/issues/I5281.yaml"
+          ],
+          "serves": [
+            "one-app-every-screen-derived#the-cockpit-is-gone"
+          ],
+          "slug": "the-cockpit-is-deleted",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "majordomus plan validate",
+            "majordomus adr check"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5282",
+        "kind": "issue",
+        "label": "I5282",
+        "summary": "The homepage types no sentence, label, link, feature id or section number that the data holds, refused by a ratchet gate",
+        "route": "/cockpit/objects/issue/i5282",
+        "source": ".ai/repo/project/issues/I5282.yaml",
+        "facts": {
+          "created_at": "2026-12-17",
+          "depends_on": [
+            "I3758",
+            "I3765"
+          ],
+          "desired_state": "The gate's baseline is empty and the homepage renders the same story from data in English and Czech.",
+          "evidence_required": [
+            "homepage_typed_text_gate"
+          ],
+          "milestone": "one-app-every-screen-derived",
+          "non_scope": [
+            "The trust strip's published time and the Czech memory of PR #3714 (I3753), which lands first"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "site/templates/index.html",
+            "site/templates/partials/evidence-chain.html",
+            "site/templates/components.html",
+            "site/data/homepage.toml",
+            "scripts/ci/homepage-check",
+            "scripts/generate-site-data",
+            "site/data/marketing.toml",
+            "site/config.toml",
+            "site/i18n",
+            "test/cases",
+            ".ai/repo/project/intents/one-app-every-screen-derived.yaml",
+            ".ai/repo/project/issues/I5282.yaml"
+          ],
+          "serves": [
+            "one-app-every-screen-derived#the-landing-types-nothing-the-data-holds"
+          ],
+          "slug": "the-landing-types-nothing-the-data-holds",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "scripts/ci/homepage-check",
+            "scripts/site-check",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5283",
+        "kind": "issue",
+        "label": "I5283",
+        "summary": "majordomus.dev serves JSON-LD with breadcrumbs, llms.txt and robots.txt derived from the route layer, and the site audit exits 0 on the build and on production",
+        "route": "/cockpit/objects/issue/i5283",
+        "source": ".ai/repo/project/issues/I5283.yaml",
+        "facts": {
+          "created_at": "2026-12-17",
+          "depends_on": [],
+          "desired_state": "Every page carries JSON-LD with breadcrumbs, llms.txt and robots.txt are served and derived, and the site audit exits 0 on the build and on production.",
+          "evidence_required": [
+            "site_audit_production"
+          ],
+          "milestone": "one-app-every-screen-derived",
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/site-build",
+            "scripts/lib/site-seo.mjs",
+            "site/templates/base.html",
+            "site/templates/index.html",
+            ".github/workflows/pages.yml",
+            "scripts/site-audit",
+            "test/cases",
+            ".ai/repo/project/intents/one-app-every-screen-derived.yaml",
+            ".ai/repo/project/issues/I4544.yaml",
+            ".ai/repo/project/issues/I5283.yaml"
+          ],
+          "serves": [
+            "one-app-every-screen-derived#the-landing-meets-the-owners-bar"
+          ],
+          "slug": "the-landing-meets-the-owners-bar",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5284",
+        "kind": "issue",
+        "label": "I5284",
+        "summary": "An at-finish gate that crashes is reported as a crashed gate with its stderr tail, never as a refusal of the work",
+        "route": "/cockpit/objects/issue/i5284",
+        "source": ".ai/repo/project/issues/I5284.yaml",
+        "facts": {
+          "created_at": "2026-12-17",
+          "current_state": "An at-finish gate's status outside 0, 10 and 12 is not named apart from a refusal (to be measured against the publication-currency rule and the gate-reporting records before the change).",
+          "depends_on": [],
+          "desired_state": "A fixture gate that exits 1 is reported as crashed with its stderr tail, and the finish answer says the work was not judged.",
+          "evidence_required": [
+            "crashed_gate_case"
+          ],
+          "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+          "non_scope": [
+            "The adopter's own gate script"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5284.yaml"
+          ],
+          "serves": [
+            "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-crashed-gate-is-not-a-refusal"
+          ],
+          "slug": "a-crashed-gate-is-not-a-refusal",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5285",
+        "kind": "issue",
+        "label": "I5285",
+        "summary": "One app per product is a standard rule: two declared operator surfaces that render the same capability answers are refused as a duplicate",
+        "route": "/cockpit/objects/issue/i5285",
+        "source": ".ai/repo/project/issues/I5285.yaml",
+        "facts": {
+          "created_at": "2026-12-17",
+          "depends_on": [],
+          "desired_state": "A standard rule under share/standard/majordomus/rules with a validator, listed in the package manifest, and a fixture case that sees the validator refuse a violation.",
+          "evidence_required": [
+            "standard_rule_fixture"
+          ],
+          "milestone": "generic-principles-ship-in-the-standard",
+          "non_scope": [
+            "The owner's private instructions and fleet pack"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "share/standard/majordomus/manifest.yaml",
+            "share/standard/majordomus/rules",
+            "lib",
+            "apps/majordomus-cli/src/web",
+            "test/cases",
+            ".ai/repo/rules/vendor",
+            ".ai/repo/project/intents/the-owners-generic-principles-ship-in-the-standard.yaml",
+            ".ai/repo/project/issues/I5285.yaml"
+          ],
+          "serves": [
+            "the-owners-generic-principles-ship-in-the-standard#one-app-per-product"
+          ],
+          "slug": "one-app-per-product-is-a-standard-rule",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "majordomus plan validate"
+          ],
+          "why": "The owner ordered on 2026-12-17 that generic principles reach the tool itself (intent the-owners-generic-principles-ship-in-the-standard, quoted verbatim there)."
+        }
+      },
+      {
+        "id": "majordomus://issue/I5286",
+        "kind": "issue",
+        "label": "I5286",
+        "summary": "A publication carries a receipt of its build command and parameters, and a served build whose receipt differs from CI's declared build is refused as not current",
+        "route": "/cockpit/objects/issue/i5286",
+        "source": ".ai/repo/project/issues/I5286.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fixture case runs the validator over a repository that violates the principle and reads the refusal with its exit code, and over one that serves no receipt and reads unknown, not a pass",
+            "The first commit that adds the case changes criterion a-hand-deploy-builds-what-ci-builds of the intent to evidence: test with the case as its ref",
+            "majordomus rules vendor update installs the rule in a fixture adopter, and doctor reports it enforced"
+          ],
+          "created_at": "2026-12-17",
+          "depends_on": [
+            "I5284"
+          ],
+          "desired_state": "A standard rule under share/standard/majordomus/rules with a validator, listed in the package manifest, and a fixture case that sees the validator refuse a violation.",
+          "evidence_required": [
+            "standard_rule_fixture"
+          ],
+          "milestone": "generic-principles-ship-in-the-standard",
+          "non_scope": [
+            "The owner's private instructions and fleet pack"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "share/standard/majordomus/manifest.yaml",
+            "share/standard/majordomus/rules",
+            "lib/gates.sh",
+            "scripts/site-build",
+            "scripts/ci/pages-check",
+            ".ai/repo/ci/gates.yaml",
+            "test/cases",
+            ".ai/repo/rules/vendor",
+            ".ai/repo/project/intents/the-owners-generic-principles-ship-in-the-standard.yaml",
+            ".ai/repo/project/issues/I5286.yaml"
+          ],
+          "serves": [
+            "the-owners-generic-principles-ship-in-the-standard#a-hand-deploy-builds-what-ci-builds"
+          ],
+          "slug": "a-publication-carries-its-build-receipt",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "majordomus plan validate"
+          ],
+          "why": "The owner ordered on 2026-12-17 that generic principles reach the tool itself (intent the-owners-generic-principles-ship-in-the-standard, quoted verbatim there)."
+        }
+      },
+      {
+        "id": "majordomus://issue/I5287",
+        "kind": "issue",
+        "label": "I5287",
+        "summary": "No capability or lane of the tool cancels a CI run another session started, or cancels any run to speed another merge",
+        "route": "/cockpit/objects/issue/i5287",
+        "source": ".ai/repo/project/issues/I5287.yaml",
+        "facts": {
+          "created_at": "2026-12-17",
+          "depends_on": [],
+          "desired_state": "A standard rule under share/standard/majordomus/rules with a validator, listed in the package manifest, and a fixture case that sees the validator refuse a violation.",
+          "evidence_required": [
+            "standard_rule_fixture"
+          ],
+          "milestone": "generic-principles-ship-in-the-standard",
+          "non_scope": [
+            "The owner's private instructions and fleet pack"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "share/standard/majordomus/manifest.yaml",
+            "share/standard/majordomus/rules",
+            "lib",
+            "scripts/ci/release-path",
+            "apps/majordomus-cli/src/integration",
+            ".ai/repo/ci/release-path.yaml",
+            ".ai/repo/rules/project/an-expedited-landing-is-the-owners-word.v1.md",
+            "test/cases",
+            ".ai/repo/rules/vendor",
+            ".ai/repo/project/intents/the-owners-generic-principles-ship-in-the-standard.yaml",
+            ".ai/repo/project/issues/I5287.yaml"
+          ],
+          "serves": [
+            "the-owners-generic-principles-ship-in-the-standard#a-queued-pipeline-is-never-cancelled"
+          ],
+          "slug": "no-lane-cancels-another-sessions-run",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "majordomus plan validate"
+          ],
+          "why": "The owner ordered on 2026-12-17 that generic principles reach the tool itself (intent the-owners-generic-principles-ship-in-the-standard, quoted verbatim there)."
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -102101,6 +102711,45 @@
         }
       },
       {
+        "id": "majordomus://milestone/generic-principles-ship-in-the-standard",
+        "kind": "milestone",
+        "label": "generic-principles-ship-in-the-standard",
+        "summary": "The owner's generic principles of 2026-12-17 ship as standard rules with validators",
+        "route": "/cockpit/objects/milestone/generic-principles-ship-in-the-standard",
+        "source": ".ai/repo/project/milestones/generic-principles-ship-in-the-standard.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Each rule is in share/standard with a validator and a fixture case that sees it refuse"
+          ],
+          "created_at": "2026-12-17",
+          "current_state": "share/standard/majordomus/rules holds none of the three; the owner's instructions file holds them as prose.",
+          "depends_on": [],
+          "desired_state": "Three standard rules with validators and fixture cases, vendored by majordomus rules vendor update.",
+          "evidence_required": [
+            "standard_rule_fixtures"
+          ],
+          "non_scope": [
+            "The owner's private fleet pack, which is not in any repository"
+          ],
+          "order": 553,
+          "outcome": "Every adopter that vendors the standard is held to the three principles by validators, and a violation is refused at check, finish or push.",
+          "priority": "p2",
+          "scope": [
+            "share/standard/majordomus/rules",
+            "share/standard/majordomus/manifest.yaml",
+            ".ai/repo/project/issues/I5285.yaml",
+            ".ai/repo/project/issues/I5286.yaml",
+            ".ai/repo/project/issues/I5287.yaml"
+          ],
+          "slug": "generic-principles-ship-in-the-standard",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "majordomus plan validate",
+            "majordomus intent validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://milestone/idd-reads-at-a-glance",
         "kind": "milestone",
         "label": "idd-reads-at-a-glance",
@@ -102858,6 +103507,53 @@
           "updated_at": "2026-10-18",
           "validation": [
             "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://milestone/one-app-every-screen-derived",
+        "kind": "milestone",
+        "label": "one-app-every-screen-derived",
+        "summary": "One operator app with derived screens: the Cockpit folds into /ui, the duplicates go, and the landing is a projection",
+        "route": "/cockpit/objects/milestone/one-app-every-screen-derived",
+        "source": ".ai/repo/project/milestones/one-app-every-screen-derived.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every issue of this milestone is merged on master, deployed to majordomus.dev and verified there in a real browser",
+            "majordomus.dev/cockpit/ and every page under it redirect to a /ui page that loads"
+          ],
+          "created_at": "2026-12-17",
+          "depends_on": [],
+          "evidence_required": [
+            "production_redirect_walk"
+          ],
+          "non_scope": [
+            "The protocols (/api, /mcp, /openapi.json, /events) and Swagger",
+            "The design book and copy control of milestone one-kit-on-every-surface, which the kit slices build on"
+          ],
+          "order": 552,
+          "priority": "p1",
+          "scope": [
+            "apps/majordomus-cli/src/cockpit",
+            "apps/majordomus-cli/src/ui",
+            "apps/majordomus-cli/src/web",
+            "share/cockpit",
+            "share/ui",
+            "site/templates/index.html",
+            "site/templates/partials",
+            ".ai/repo/project/issues/I5277.yaml",
+            ".ai/repo/project/issues/I5278.yaml",
+            ".ai/repo/project/issues/I5279.yaml",
+            ".ai/repo/project/issues/I5280.yaml",
+            ".ai/repo/project/issues/I5281.yaml",
+            ".ai/repo/project/issues/I5282.yaml",
+            ".ai/repo/project/issues/I5283.yaml"
+          ],
+          "slug": "one-app-every-screen-derived",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "majordomus plan validate",
+            "majordomus intent validate"
           ]
         }
       },
@@ -139559,6 +140255,56 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0259",
+        "target": "file:apps/majordomus-cli/src/cockpit/mod.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0259",
+        "target": "file:apps/majordomus-cli/src/ui/mod.rs",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0259",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0259",
+        "target": "majordomus://adr/adr-0012",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0259",
+        "target": "majordomus://adr/adr-0023",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0259",
+        "target": "majordomus://adr/adr-0088",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0259",
+        "target": "majordomus://adr/adr-0135",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0259",
+        "target": "majordomus://adr/adr-0135",
+        "kind": "supersedes"
+      },
+      {
+        "source": "majordomus://adr/adr-0259",
+        "target": "majordomus://adr/adr-0147",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0259",
+        "target": "majordomus://milestone/one-frame-one-kit-one-library-per-job",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://application/ci-gated-project",
         "target": "kind:application",
         "kind": "is_a"
@@ -145529,6 +146275,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://critique/one-app-every-screen-derived",
+        "target": "kind:critique",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://critique/one-kit-on-every-surface",
         "target": "kind:critique",
         "kind": "is_a"
@@ -145560,6 +146311,11 @@
       },
       {
         "source": "majordomus://critique/the-owner-oversees-the-mesh-from-one-page",
+        "target": "kind:critique",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://critique/the-owners-generic-principles-ship-in-the-standard",
         "target": "kind:critique",
         "kind": "is_a"
       },
@@ -148114,6 +148870,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://intent/one-app-every-screen-derived",
+        "target": "kind:intent",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://intent/one-bar-and-one-language-on-every-surface",
         "target": "kind:intent",
         "kind": "is_a"
@@ -148150,6 +148911,11 @@
       },
       {
         "source": "majordomus://intent/the-owner-oversees-the-mesh-from-one-page",
+        "target": "kind:intent",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://intent/the-owners-generic-principles-ship-in-the-standard",
         "target": "kind:intent",
         "kind": "is_a"
       },
@@ -168919,6 +169685,151 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5277",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5277",
+        "target": "majordomus://milestone/one-app-every-screen-derived",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5278",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5278",
+        "target": "majordomus://issue/I5277",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5278",
+        "target": "majordomus://milestone/one-app-every-screen-derived",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5279",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5279",
+        "target": "majordomus://issue/I5278",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5279",
+        "target": "majordomus://milestone/one-app-every-screen-derived",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5280",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5280",
+        "target": "majordomus://issue/I5279",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5280",
+        "target": "majordomus://milestone/one-app-every-screen-derived",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5281",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5281",
+        "target": "majordomus://issue/I5280",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5281",
+        "target": "majordomus://milestone/one-app-every-screen-derived",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5282",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5282",
+        "target": "majordomus://issue/I3758",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5282",
+        "target": "majordomus://issue/I3765",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5282",
+        "target": "majordomus://milestone/one-app-every-screen-derived",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5283",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5283",
+        "target": "majordomus://milestone/one-app-every-screen-derived",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5284",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5284",
+        "target": "majordomus://milestone/a-downstream-adopters-findings-are-fixed-in-the-tool",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5285",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5285",
+        "target": "majordomus://milestone/generic-principles-ship-in-the-standard",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5286",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5286",
+        "target": "majordomus://issue/I5284",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5286",
+        "target": "majordomus://milestone/generic-principles-ship-in-the-standard",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5287",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5287",
+        "target": "majordomus://milestone/generic-principles-ship-in-the-standard",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -170694,6 +171605,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://milestone/generic-principles-ship-in-the-standard",
+        "target": "kind:milestone",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://milestone/idd-reads-at-a-glance",
         "target": "kind:milestone",
         "kind": "is_a"
@@ -170817,6 +171733,11 @@
         "source": "majordomus://milestone/mesh-peers-execute-assigned-work",
         "target": "majordomus://milestone/runtime-trust",
         "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://milestone/one-app-every-screen-derived",
+        "target": "kind:milestone",
+        "kind": "is_a"
       },
       {
         "source": "majordomus://milestone/one-frame-one-kit-one-library-per-job",
@@ -182455,8 +183376,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4905,
+      "edges": 11079,
       "acyclic": false,
       "truncated": false
     }

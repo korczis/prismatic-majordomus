@@ -1,0 +1,54 @@
+id: I5281
+milestone: one-app-every-screen-derived
+serves:
+  - "one-app-every-screen-derived#the-cockpit-is-gone"
+title: "The Cockpit's tests, gates, probes and documents move to the app, the records that assume two surfaces are superseded, and the Cockpit module, assets, exporter subject and CI jobs are deleted"
+slug: the-cockpit-is-deleted
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Steps 5 and 6 of ADR 0259. Move the Cockpit's test cases, Rust integration tests, the cockpit-assets, cockpit-projection, ui-integrity and cockpit-probe gates, the validate cockpit job, the pages snapshot step and verify-ui --surface cockpit, docs/COCKPIT.md and the navbar rule's second subject onto the app; supersede or re-scope the records that assume two surfaces (ADR 0147's Cockpit subject, the parity issues); then delete apps/majordomus-cli/src/cockpit, share/cockpit, the COCKPIT snapshot subject and scripts/cockpit-*."
+why: "The owner ordered on 2026-12-17 that the Cockpit fold into the app and the duplicates go, with every screen derived (ADR 0259, quoted verbatim there); nothing that is not live, tested and green exists. A dead surface is deleted, not maintained."
+current_state: "Measured on master ced305d06185 on 2026-12-17 by the read-only study ADR 0259 cites. The Cockpit has its own CI job, four gates, a probe, a snapshot step, 54 shell cases and 29 Rust integration test files that mention it."
+desired_state: "No route, module, asset, gate, job or document of the Cockpit remains; every check it carried runs against the app."
+scope:
+  - "apps/majordomus-cli/src/cockpit"
+  - "share/cockpit"
+  - "scripts/cockpit-assets"
+  - "scripts/cockpit-probe"
+  - "scripts/ci/cockpit-projection-check"
+  - "scripts/lib/cockpit-probe.mjs"
+  - "scripts/lib/ui-routes.mjs"
+  - "scripts/pages"
+  - "docs/COCKPIT.md"
+  - "docs"
+  - "site/content"
+  - "justfile"
+  - "apps/majordomus-cli/src"
+  - "apps/majordomus-cli/tests"
+  - "test/cases"
+  - ".ai/repo/ci/pages.yaml"
+  - ".ai/repo/rules/project"
+  - ".ai/repo/adrs"
+  - ".ai/repo/project/issues"
+  - ".github/workflows/validate.yml"
+  - ".github/workflows/pages.yml"
+  - ".ai/repo/ci/gates.yaml"
+  - ".ai/repo/project/issues/I5281.yaml"
+non_scope:
+  - "The protocols and Swagger"
+depends_on:
+  - "I5280"
+acceptance_criteria:
+  - "No path under apps/majordomus-cli/src/cockpit or share/cockpit exists on master"
+  - "Every check the Cockpit carried runs against the app in CI, named in this issue's evidence: the 54 shell cases and 29 Rust integration test files that mention it on ced305d06185 are each moved, rewritten or retired with a reason"
+  - "The importer baseline of I5277's case is empty, and the published /docs/cockpit/ page of docs/COCKPIT.md redirects to the app's documentation"
+  - "The records that assume two surfaces are re-scoped to the one app or closed void by delivery, each named in the evidence: ADR 0147's Cockpit subject, rule project.the-ui-wears-the-sites-navbar's second subject and every other project rule that names the Cockpit, and the parity issues I3214, I3226, I3767, I5066, I3794, I4544 and I4546"
+  - "Merged on master, deployed, and majordomus.dev verified in a real browser with the redirect walk of I5280 still passing"
+validation:
+  - "majordomus plan validate"
+  - "majordomus adr check"
+evidence_required:
+  - "production_redirect_walk"
+created_at: 2026-12-17
+updated_at: 2026-12-17

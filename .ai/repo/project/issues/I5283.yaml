@@ -1,0 +1,38 @@
+id: I5283
+milestone: one-app-every-screen-derived
+serves:
+  - "one-app-every-screen-derived#the-landing-meets-the-owners-bar"
+title: "majordomus.dev serves JSON-LD with breadcrumbs, llms.txt and robots.txt derived from the route layer, and the site audit exits 0 on the build and on production"
+slug: the-landing-meets-the-owners-bar
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Derive JSON-LD (Organization, SoftwareApplication, BreadcrumbList per page), llms.txt and robots.txt from the site's route layer in the post-build step, fix the mobile findings (tap targets under 44 px, the recorded story and evidence chain hidden on phones), and run the owner's site audit as a gate of the pages build and again on production."
+why: "The owner ordered on 2026-12-17 that the landing be derived, inferred, dynamic and generic (ADR 0259, quoted verbatim there); nothing that is not live, tested and green exists. The study found no JSON-LD on any page, llms.txt answering 404, Zola's default robots.txt and tap targets under 44 px."
+current_state: "Measured on master ced305d06185 on 2026-12-17 by the read-only study ADR 0259 cites. No template emits JSON-LD; https://majordomus.dev/llms.txt answers 404; robots.txt is Zola's default; chips and scenario links are under 44 px at 390 px."
+desired_state: "Every page carries JSON-LD with breadcrumbs, llms.txt and robots.txt are served and derived, and the site audit exits 0 on the build and on production."
+scope:
+  - "scripts/site-build"
+  - "scripts/lib/site-seo.mjs"
+  - "site/templates/base.html"
+  - "site/templates/index.html"
+  - ".github/workflows/pages.yml"
+  - "scripts/site-audit"
+  - "test/cases"
+  - ".ai/repo/project/intents/one-app-every-screen-derived.yaml"
+  - ".ai/repo/project/issues/I4544.yaml"
+  - ".ai/repo/project/issues/I5283.yaml"
+non_scope:
+  - "The app's own /ui/llms.txt and the rel=alternate links, planned by I4544; the site's /llms.txt moves from I4544 to this issue, and I4544's acceptance is narrowed to /ui in the records change that lands this one"
+depends_on: []
+acceptance_criteria:
+  - "A case refuses a build page without JSON-LD breadcrumbs and a build without llms.txt"
+  - "The owner's site audit is vendored into the tree with its self-test (CI cannot run a user-global skill) and runs on the build in the pages workflow, as a needs of the deploy, and on production after it; it refuses any failing check outside a committed baseline that only shrinks, each baseline entry naming the issue that owns it (Flowbite JS I4536, Alpine CSP I4543); exit 0 with an empty baseline is the close of the milestone, not of this issue"
+  - "The first commit that adds the JSON-LD and llms.txt case changes criterion the-landing-meets-the-owners-bar of the intent to evidence: test with that case as its ref"
+  - "Merged on master, deployed, and majordomus.dev verified at 390 and 1440 px in a real browser"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "site_audit_production"
+created_at: 2026-12-17
+updated_at: 2026-12-17
