@@ -191,12 +191,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </div>
 <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
   <div class="min-w-0">
-  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span>
+  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>DONE</span>
 <span class="text-sm text-body">wave 0 · p1 · implementation profile · runs alone</span></p>
   <p class="mt-3 text-sm text-body">Part of <a href="https://majordomus.dev/plan/ci-critical-path/" class="text-fg-brand underline">ci-critical-path — The critical path from a change to its verdict, and from a merge to its verified deploy, runs under a minute warm</a>.</p>
-  <div class="mt-6 rounded-base border border-default bg-neutral-primary-soft p-4">
-    <p class="text-sm text-body">Ready. Every dependency is done, so <code class="font-mono text-heading">majordomus plan start I5010</code> will be accepted.</p>
-  </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Objective</h2>
   <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Every tick of the release path&#39;s schedule, cancel each queued or running validate and pr-meta pull-request run whose commit is no longer its pull request&#39;s head, and the older of two runs of one workflow on one commit; and while master&#39;s validate has waited for a runner more than 30 minutes, make the queued pull-request validates yield to it through the ci:yielded path, so they run again later and nothing is lost. Never a master run, a release run, or a train top&#39;s run for its current head; every act in the job summary.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Why</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Observed on 2026-12-03 by session prismatic-majordomus-46 and reported on #3430. The account ran about three hosted jobs at once while 15 to 17 runs queued for hours, and master&#39;s validate waited about 20 h. At 19:30Z six queued runs were dead weight: two duplicates of one SHA (47184701561, 47142201162) and four on an older SHA (47165507085, 47129607449, 47100838105, and master c18a071&#39;s 47039290398, whose queued pages job would deploy an older site over a newer one). validate.yml&#39;s superseded-head cancel runs inside its plan job, so a run still queued never reaches it; its concurrency group is per pull request with cancel-in-progress false; release-path, the one scheduled job with actions: write, never favoured master&#39;s validate. An agent&#39;s hand cancel was refused as an ad hoc destructive act, so the cancel has to be a declared, tested, owner-visible mechanism.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Current state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">scripts/ci/release-path has status, yield, preempt and resume, all about the release path; nothing cancels a superseded run before it holds a runner, nothing cancels a duplicate, and nothing gives master&#39;s validate priority.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Desired state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">The decision is the typed capability integration.ci_janitor (`majordomus prs janitor --snapshot &lt;file&gt;`, ADR 0069), a pure function of one snapshot the adapter `scripts/ci/release-path janitor` writes from the forge with the policy of .ai/repo/ci/release-path.yaml (janitor section); the adapter carries each act out, writes it to the job summary, and `resume` holds the yielded runs while the trunk is starved. The scheduled job takes master&#39;s built executable instead of building one.</p>
@@ -222,17 +219,22 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">queue_janitor_case</li></ul>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Evidence</h2>
-  <p class="mt-2 text-sm text-body">None recorded. Every token above needs a command or an artifact behind it before this issue can be completed; narrative is refused.</p>
+  <div class="mt-4 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[34rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-soft text-xs uppercase tracking-wide text-body-subtle"><tr><th scope="col" class="px-4 py-2">covers</th><th scope="col" class="px-4 py-2">type</th><th scope="col" class="px-4 py-2">command</th><th scope="col" class="px-4 py-2">result</th><th scope="col" class="px-4 py-2">at commit</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top"><td class="px-4 py-2 font-mono text-xs text-heading">queue_janitor_case</td><td class="px-4 py-2 font-mono text-xs text-body">test</td><td class="px-4 py-2 font-mono text-xs text-body break-words">env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing 3027_the_release_path_goes_first &amp;&amp; cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::janitor &amp;&amp; bin/majordomus plan validate</td><td class="px-4 py-2 text-body">the issue&#39;s declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3620 (merged)</td><td class="px-4 py-2 font-mono text-xs text-body-subtle"><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/3332d7b19e361e687160bc7dbbf47134c9de7dec" class="underline">3332d7b</a></td></tr></tbody>
+    </table>
+  </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Timeline</h2>
   <dl class="mt-3 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">started</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verified</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">completed</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">started</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-15T12:34:06Z</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verified</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-15T12:34:44Z</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">completed</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-15T12:35:32Z</dd></div>
   </dl>
   <p class="mt-3 max-w-3xl text-sm text-body">Those three fields, the evidence above and the state of the dependencies are all the status is made of. There is no status field to disagree with them.</p>
 
-  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/8ded34f7e908a681d0fa43d19e4069003ff4cc35/.ai/repo/project/issues/I5010.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I5010.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I5010</code>.</p>
+  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/82623c4056b8dcf03607599baf3f6a1527f11acd/.ai/repo/project/issues/I5010.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I5010.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I5010</code>.</p>
 </div>
 
 </div>
@@ -282,16 +284,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/8ded34f7e908a681d0fa43d19e4069003ff4cc35/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/8ded34f7e908a681d0fa43d19e4069003ff4cc35/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/8ded34f7e908a681d0fa43d19e4069003ff4cc35/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/82623c4056b8dcf03607599baf3f6a1527f11acd/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/82623c4056b8dcf03607599baf3f6a1527f11acd/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/82623c4056b8dcf03607599baf3f6a1527f11acd/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/8ded34f7e908a681d0fa43d19e4069003ff4cc35" class="font-mono underline">8ded34f</a> · inputs <span class="font-mono">2583d78de861</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/82623c4056b8dcf03607599baf3f6a1527f11acd" class="font-mono underline">82623c4</a> · inputs <span class="font-mono">10b2c16ed364</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

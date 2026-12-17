@@ -191,12 +191,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </div>
 <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
   <div class="min-w-0">
-  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span>
+  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>DONE</span>
 <span class="text-sm text-body">wave 0 · p1 · implementation profile · parallel safe</span></p>
   <p class="mt-3 text-sm text-body">Part of <a href="https://majordomus.dev/plan/ci-critical-path/" class="text-fg-brand underline">ci-critical-path — The critical path from a change to its verdict, and from a merge to its verified deploy, runs under a minute warm</a>.</p>
-  <div class="mt-6 rounded-base border border-default bg-neutral-primary-soft p-4">
-    <p class="text-sm text-body">Ready. Every dependency is done, so <code class="font-mono text-heading">majordomus plan start I4520</code> will be accepted.</p>
-  </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Objective</h2>
   <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">`majordomus finish --verify-command &lt;cmd&gt;` runs &lt;cmd&gt; with the MJ_* environment of the process that called majordomus, not the one majordomus built for itself: bin/majordomus records the MJ_* variables it inherited before it exports any, and lib/finish.sh unsets every MJ_* variable and MAJORDOMUS_LAUNCHER inside the verify subshell, then re-exports the inherited ones (MJ_FINISH_OUTCOME stays unset, as before). A verify command then judges the tree as a worker running it by hand, the pre-push hook and CI do.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Why</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Seen on PR #2689 and PR #2683 on 2026-10-30: `majordomus finish --verify-command \&quot;scripts/ci/run-plan --before-push\&quot;` failed cases 3021, 3029, 276, 850, 861, 911, 912 and 925-939, all of which pass standalone and in the pre-push hook. The launcher exports some forty variables of its own (MJ_ROOT, MJ_STATE_DIR, MJ_AI_DIR, MJ_AI_LOCAL_DIR, MJ_BIN_DIR, MJ_LIB_DIR, MJ_SELF, MJ_JSON, MJ_SCOPE_FILE, MJ_DOCTRINE_CMD and the other path and exit-code variables), and the installed launcher adds MAJORDOMUS_LAUNCHER; scripts that take MJ_ROOT=&lt;dir&gt; as an override (scripts/ci/release-check, scripts/case-numbers and others) then examined the finishing checkout instead of their fixture, and a checkout&#39;s bin/majordomus started under them named the installed launcher as itself. A verification that fails for an environment no worker has is evidence about nothing, and a completed finish that cannot be claimed on correct work is worked around rather than trusted.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Current state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Measured at 51b38035a71: lib/finish.sh mj_validate_verification runs `( cd \&quot;$MJ_ROOT\&quot; &amp;&amp; unset MJ_FINISH_OUTCOME &amp;&amp; sh -c \&quot;$MJ_FINISH_VERIFY\&quot; )`, so every variable the launcher exported reaches the verify command; exporting MJ_ROOT, MJ_STATE_DIR and MJ_AI_DIR alone reproduces case 3029&#39;s failure standalone (`release-check: apps/majordomus-cli/src/release/version.rs is missing`). lib/usecase.sh mj_uc_run_one already unsets the variables of its caller that would leak into a scenario (MJ_TIMING, MJ_SESSION_KEY).</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Desired state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">A verify command sees no MJ_* variable and no MAJORDOMUS_LAUNCHER that its caller did not have, and keeps every MJ_* variable its caller did have, with the caller&#39;s value. Enforced by case 4520.</p>
@@ -222,17 +219,22 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">test</li></ul>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Evidence</h2>
-  <p class="mt-2 text-sm text-body">None recorded. Every token above needs a command or an artifact behind it before this issue can be completed; narrative is refused.</p>
+  <div class="mt-4 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[34rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-soft text-xs uppercase tracking-wide text-body-subtle"><tr><th scope="col" class="px-4 py-2">covers</th><th scope="col" class="px-4 py-2">type</th><th scope="col" class="px-4 py-2">command</th><th scope="col" class="px-4 py-2">result</th><th scope="col" class="px-4 py-2">at commit</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top"><td class="px-4 py-2 font-mono text-xs text-heading">test</td><td class="px-4 py-2 font-mono text-xs text-body">test</td><td class="px-4 py-2 font-mono text-xs text-body break-words">env -u TMPDIR bash test/run.sh 4520_a_verify_command_runs_in_the_callers_environment 572_verification_records_the_tree_it_proved 06_finish &amp;&amp; bin/majordomus plan validate</td><td class="px-4 py-2 text-body">the issue&#39;s declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #2758 (v1.5.0)</td><td class="px-4 py-2 font-mono text-xs text-body-subtle"><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/584459f646a8b41b07070de7db88683cfa3dd947" class="underline">584459f</a></td></tr></tbody>
+    </table>
+  </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Timeline</h2>
   <dl class="mt-3 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">started</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verified</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">completed</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">started</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-15T12:24:19Z</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verified</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-15T12:24:50Z</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">completed</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-15T12:25:23Z</dd></div>
   </dl>
   <p class="mt-3 max-w-3xl text-sm text-body">Those three fields, the evidence above and the state of the dependencies are all the status is made of. There is no status field to disagree with them.</p>
 
-  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/8ded34f7e908a681d0fa43d19e4069003ff4cc35/.ai/repo/project/issues/I4520.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I4520.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I4520</code>.</p>
+  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/82623c4056b8dcf03607599baf3f6a1527f11acd/.ai/repo/project/issues/I4520.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I4520.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I4520</code>.</p>
 </div>
 
 </div>
@@ -282,16 +284,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/8ded34f7e908a681d0fa43d19e4069003ff4cc35/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/8ded34f7e908a681d0fa43d19e4069003ff4cc35/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/8ded34f7e908a681d0fa43d19e4069003ff4cc35/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/82623c4056b8dcf03607599baf3f6a1527f11acd/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/82623c4056b8dcf03607599baf3f6a1527f11acd/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/82623c4056b8dcf03607599baf3f6a1527f11acd/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/8ded34f7e908a681d0fa43d19e4069003ff4cc35" class="font-mono underline">8ded34f</a> · inputs <span class="font-mono">2583d78de861</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.0">v1.5.0</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/82623c4056b8dcf03607599baf3f6a1527f11acd" class="font-mono underline">82623c4</a> · inputs <span class="font-mono">10b2c16ed364</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>
