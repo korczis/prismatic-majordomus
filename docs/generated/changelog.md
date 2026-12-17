@@ -1432,7 +1432,7 @@ Current version: **1.5.0**
 - **ADR-0215** A phone is the baseline width of every first-party surface, and the primary flow is accepted there before a surface grows _(proposed)_
 - **ADR-0214** A provider's native extension points carry the contract as generated projections; Majordomus neither embeds nor patches the worker's runtime _(proposed)_
 - **ADR-0213** Usage is observed through each provider's official telemetry into one provider-neutral record, and reported, estimated and billed amounts are never merged _(proposed)_
-- **ADR-0212** A workspace is read in the operator's own signed-in browser or from the vendor's export, never through a launched automation profile or another tool's credential _(proposed)_
+- **ADR-0212** A workspace is read in the operator's own signed-in browser or from the vendor's export, never through a launched automation profile or another tool's credential _(superseded)_
 - **ADR-0211** A record promoted from a workspace cites the message it came from by a typed reference that validates in every checkout and resolves only where the store is held _(proposed)_
 - **ADR-0210** The sentence that says what Majordomus is has one declaration, and every surface reads it _(proposed)_
 - **ADR-0209** Prismatic Lumen names the owner's mesh-wide view, and it owns no scheduler, event bus, store or API _(proposed)_

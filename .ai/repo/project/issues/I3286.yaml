@@ -10,6 +10,10 @@ current_state: "intent.propose exists (ADR 0144, majordomus_intent_propose, effe
 desired_state: "A signed or token-authenticated proposal path decided by an ADR amending ADR 0126, with the proposal's provenance a workspace: reference."
 scope:
   - "apps/majordomus-cli/src/capability/builtin/intents.rs"
+  - "apps/majordomus-cli/src/intent.rs"
+  - "share/schemas/majordomus/intent"
+  - "share/allow/intent.txt"
+  - "apps/majordomus-cli/tests/intent.rs"
   - ".ai/repo/adrs/0211-a-record-promoted-from-a-workspace-cites-the-message-it-came-fro.md"
   - ".ai/repo/adrs/0144-an-intent-is-proposed-by-a-capability-and-its-stage-stays-derived.md"
   - ".ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md"
@@ -20,9 +24,11 @@ depends_on:
   - "I3285"
   - "I3281"
 serves:
-  - "what-a-workspace-decides-reaches-the-repository-with-its-source#a-proposal-names-its-source"
+  - "a-vendor-writes-only-what-the-owner-allows#a-proposal-names-its-source"
 acceptance_criteria:
-  - "A proposal from the vendor caller lands as a proposed intent whose provenance is the workspace reference"
+  - "A proposal from the vendor caller writes exactly one intent file whose provenance field (added to intent.v1) holds a workspace reference that validates, and writes no milestone, criterion, issue or acceptance record"
+  - "A vendor caller authenticated to read but holding no write grant is refused intent.propose, and the tree is byte-identical afterwards"
+  - "A retry carrying the same request identity answers the first result and writes nothing new; today an existing id is refused (intents.rs), which a lost reply would turn into a false failure"
   - "A proposal carrying conversation text beyond the declared fields is refused"
   - "Without the ADR amendment the call is refused as today"
   - "Local native-client execution and remote workspace proposals retain separate caller identities and trust decisions; a working local subscription does not authorise remote mutation"
@@ -34,4 +40,4 @@ validation:
 evidence_required:
   - "case_a_workspace_proposes_an_intent"
 created_at: 2026-10-18
-updated_at: 2026-10-22
+updated_at: 2026-12-16

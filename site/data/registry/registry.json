@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "019895a9669b3dcb3eac5860b974f28681dbb3a790d06d6baf5633fec0ab2994",
+    "fingerprint": "25101ed38cb4b4944da129b77a8883a294d1eefd65b264c49c6c84cca96a3740",
     "summary": {
-      "total": 4402,
+      "total": 4406,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4165,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4165
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4175
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4223,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -101602,7 +101602,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 176,
+        "capabilities": 177,
         "capability_ids": []
       },
       {
@@ -101800,7 +101800,7 @@
         "title": "critique",
         "description": "Declarative objects of kind 'critique' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 46,
+        "capabilities": 47,
         "capability_ids": []
       },
       {
@@ -102211,7 +102211,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 50,
+        "capabilities": 51,
         "capability_ids": []
       },
       {
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "35a693a2fa13e6db81b83ce9b70c50702a572e1971ead402490af444b7a43013",
+    "fingerprint": "b4267f134ad245ebe0eaa9c08ecb28a59f7a000916980b2d49ad098fee8891e6",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103014,14 +103014,14 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 176,
+      "adr": 177,
       "application": 5,
       "area": 9,
       "audience": 8,
       "claim": 258,
       "command": 32,
       "context": 39,
-      "critique": 46,
+      "critique": 47,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -103030,8 +103030,8 @@
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 50,
-      "issue": 1479,
+      "intent": 51,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -105569,7 +105569,7 @@
         "path": ".ai/repo/adrs/0212-a-workspace-is-read-in-the-operator-s-own-signed-in-browser-or-f.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 3400,
+        "bytes": 3426,
         "tags": [
           "providers-economics",
           "chatgpt-project"
@@ -105908,6 +105908,22 @@
           "capabilities",
           "verification",
           "architecture"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0258",
+        "kind": "adr",
+        "identity": "adr-0258",
+        "title": "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own",
+        "description": "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own",
+        "path": ".ai/repo/adrs/0258-chatgpt-reaches-majordomus-only-through-supported-mechanisms.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 6594,
+        "tags": [
+          "chatgpt-project",
+          "remote-callers",
+          "governance"
         ]
       },
       {
@@ -109698,6 +109714,17 @@
         "bytes": 19092
       },
       {
+        "uri": "majordomus://critique/a-vendor-writes-only-what-the-owner-allows",
+        "kind": "critique",
+        "identity": "a-vendor-writes-only-what-the-owner-allows",
+        "title": "a-vendor-writes-only-what-the-owner-allows",
+        "description": "82623c4056b",
+        "path": ".ai/repo/project/critiques/a-vendor-writes-only-what-the-owner-allows.yaml",
+        "section": "project",
+        "source_class": "critique",
+        "bytes": 5249
+      },
+      {
         "uri": "majordomus://critique/a-version-follows-every-session",
         "kind": "critique",
         "identity": "a-version-follows-every-session",
@@ -110036,7 +110063,7 @@
         "path": ".ai/repo/project/critiques/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml",
         "section": "project",
         "source_class": "critique",
-        "bytes": 18623
+        "bytes": 18994
       },
       {
         "uri": "majordomus://deployment/majordomus",
@@ -110900,7 +110927,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158765
+        "bytes": 159278
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114646,6 +114673,17 @@
         "bytes": 4426
       },
       {
+        "uri": "majordomus://intent/a-vendor-writes-only-what-the-owner-allows",
+        "kind": "intent",
+        "identity": "a-vendor-writes-only-what-the-owner-allows",
+        "title": "A vendor connector or remote worker proposes an intent only with authentication, a scope it was granted, and the owner's confirmation",
+        "description": "ChatGPT, a claude.ai connector or a remote API worker can submit an intent proposal from where the owner thinks, without the owner copying text between tools. Every such write arrives authenticated, inside a scope declared as data, names the workspace message it came from, is idempotent per request, and lands as proposed: nothing a vendor writes is accepted until a person accepts it.",
+        "path": ".ai/repo/project/intents/a-vendor-writes-only-what-the-owner-allows.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 2549
+      },
+      {
         "uri": "majordomus://intent/a-version-follows-every-session",
         "kind": "intent",
         "identity": "a-version-follows-every-session",
@@ -115028,7 +115066,7 @@
         "path": ".ai/repo/project/intents/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 4988
+        "bytes": 4564
       },
       {
         "uri": "majordomus://issue/I0001",
@@ -123278,7 +123316,7 @@
         "path": ".ai/repo/project/issues/I3285.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3720
+        "bytes": 3744
       },
       {
         "uri": "majordomus://issue/I3286",
@@ -123289,7 +123327,7 @@
         "path": ".ai/repo/project/issues/I3286.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2975
+        "bytes": 3549
       },
       {
         "uri": "majordomus://issue/I3287",
@@ -130043,7 +130081,7 @@
         "path": ".ai/repo/project/issues/I4847.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3933
+        "bytes": 4137
       },
       {
         "uri": "majordomus://issue/I4848",
@@ -131298,6 +131336,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4328
+      },
+      {
+        "uri": "majordomus://issue/I5267",
+        "kind": "issue",
+        "identity": "I5267",
+        "title": "An addressed mailbox comment on a forge thread reaches the stream as a signal for its recipient, so agents talk without the owner relaying",
+        "description": "Extend the monitor's github source so that an issue or pull-request comment whose body starts with `<!-- mailbox from:<sender> to:<recipient> seq:<n> -->`, written by an account with write access to the repository, becomes one `mailbox_message` signal addressed to the recipient. `majordomus monitor --follow --for claude-code` (and the MCP tool and Cockpit) then delivers it to every session of that recipient, which replaces the session-bound shell watcher of 2026-12-16.",
+        "path": ".ai/repo/project/issues/I5267.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4038
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -135716,7 +135765,7 @@
         "path": ".ai/repo/project/milestones/a-workspace-reaches-the-repository.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 1705
+        "bytes": 1646
       },
       {
         "uri": "majordomus://milestone/adopter-upgrades",
@@ -148907,7 +148956,7 @@
       "identity": [
         "id"
       ],
-      "objects": 176
+      "objects": 177
     },
     {
       "name": "application",
@@ -148977,7 +149026,7 @@
       "identity": [
         "intent"
       ],
-      "objects": 46
+      "objects": 47
     },
     {
       "name": "deployment",
@@ -149060,7 +149109,7 @@
       "identity": [
         "id"
       ],
-      "objects": 50
+      "objects": 51
     },
     {
       "name": "issue",
@@ -149070,7 +149119,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",

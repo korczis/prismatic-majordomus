@@ -9,7 +9,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 176,
+      "count": 177,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -38,7 +38,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 176
+      "count": 177
     },
     {
       "kind": "application",
@@ -94,7 +94,7 @@
       "route": null,
       "title": null,
       "reason": "A critique is the adversarial pass over one intent's plan, written by a worker, and work started under the intent without it or with a blocking finding open fails intent validation (ADR 0073). It is planning state of this repository; what the plan became is published on /plan/.",
-      "count": 46
+      "count": 47
     },
     {
       "kind": "deployment",
@@ -166,7 +166,7 @@
       "route": null,
       "title": null,
       "reason": "An intent's stage and criteria are derived on every read from the plan and the evidence ledger (ADR 0070); a static page would freeze a derivation at the commit the site was built from. The milestones that realise an intent are published on /plan/, and `majordomus intent show` and the Cockpit's /cockpit/intents answer for the intent itself.",
-      "count": 50
+      "count": 51
     },
     {
       "kind": "issue",
@@ -174,7 +174,7 @@
       "route": "/plan/",
       "title": null,
       "reason": null,
-      "count": 1479
+      "count": 1480
     },
     {
       "kind": "knowledge",
@@ -7710,6 +7710,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0251/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0258",
+          "kind": "adr",
+          "route": "/adrs/adr-0258/",
+          "external": false
         }
       ]
     },
@@ -13085,6 +13092,13 @@
           "kind": "adr",
           "route": "/adrs/adr-0251/",
           "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0258",
+          "kind": "adr",
+          "route": "/adrs/adr-0258/",
+          "external": false
         }
       ]
     },
@@ -13755,7 +13769,7 @@
       "slug": "adr-0212",
       "cockpit": "/cockpit/objects/adr/adr-0212",
       "title": "A workspace is read in the operator's own signed-in browser or from the vendor's export, never through a launched automation profile or another tool's credential",
-      "status": "proposed",
+      "status": "superseded",
       "tags": [
         "providers-economics",
         "chatgpt-project"
@@ -13819,7 +13833,22 @@
           "external": false
         }
       ],
-      "referenced_by": []
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0258",
+          "kind": "adr",
+          "route": "/adrs/adr-0258/",
+          "external": false
+        },
+        {
+          "edge": "supersedes",
+          "label": "adr-0258",
+          "kind": "adr",
+          "route": "/adrs/adr-0258/",
+          "external": false
+        }
+      ]
     },
     {
       "kind": "adr",
@@ -15742,6 +15771,115 @@
           "label": "automation",
           "kind": "milestone",
           "route": "/plan/",
+          "external": false
+        }
+      ],
+      "referenced_by": []
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0258",
+      "identity": "adr-0258",
+      "slug": "adr-0258",
+      "cockpit": "/cockpit/objects/adr/adr-0258",
+      "title": "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own",
+      "status": "accepted",
+      "tags": [
+        "chatgpt-project",
+        "remote-callers",
+        "governance"
+      ],
+      "source": ".ai/repo/adrs/0258-chatgpt-reaches-majordomus-only-through-supported-mechanisms.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0126",
+          "kind": "adr",
+          "route": "/adrs/adr-0126/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0204",
+          "kind": "adr",
+          "route": "/adrs/adr-0204/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0212",
+          "kind": "adr",
+          "route": "/adrs/adr-0212/",
+          "external": false
+        },
+        {
+          "edge": "supersedes",
+          "label": "adr-0212",
+          "kind": "adr",
+          "route": "/adrs/adr-0212/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "a-vendor-writes-only-what-the-owner-allows",
+          "kind": "intent",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "what-a-workspace-decides-reaches-the-repository-with-its-source",
+          "kind": "intent",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I3196",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I3285",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I3286",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I4481",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I4847",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "s-20261018084357-7bca-0373844f873a",
+          "kind": "knowledge",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "s-20261018084357-7bca-3ea48508170d",
+          "kind": "knowledge",
+          "route": null,
           "external": false
         }
       ],

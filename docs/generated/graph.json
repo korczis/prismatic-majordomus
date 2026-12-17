@@ -9582,7 +9582,7 @@
         "summary": "A workspace is read in the operator's own signed-in browser or from the vendor's export, never through a launched automation profile or another tool's credential",
         "route": "/cockpit/objects/adr/adr-0212",
         "source": ".ai/repo/adrs/0212-a-workspace-is-read-in-the-operator-s-own-signed-in-browser-or-f.md",
-        "status": "proposed",
+        "status": "superseded",
         "facts": {
           "date": "2026-10-18",
           "related": [
@@ -9595,6 +9595,7 @@
             "file:.ai/repo/project/intents/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml",
             "file:.ai/repo/adrs/0211-a-record-promoted-from-a-workspace-cites-the-message-it-came-fro.md"
           ],
+          "superseded_by": "adr-0258",
           "tags": [
             "providers-economics",
             "chatgpt-project"
@@ -10213,6 +10214,40 @@
             "capabilities",
             "verification",
             "architecture"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0258",
+        "kind": "adr",
+        "label": "adr-0258",
+        "summary": "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own",
+        "route": "/cockpit/objects/adr/adr-0258",
+        "source": ".ai/repo/adrs/0258-chatgpt-reaches-majordomus-only-through-supported-mechanisms.md",
+        "status": "accepted",
+        "facts": {
+          "date": "2026-12-16",
+          "related": [
+            "file:.ai/repo/adrs/0212-a-workspace-is-read-in-the-operator-s-own-signed-in-browser-or-f.md",
+            "file:.ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
+            "file:.ai/repo/adrs/0204-the-hub-is-reached-privately-over-the-tailnet-first-a-public-ing.md",
+            "file:.ai/repo/project/intents/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml",
+            "file:.ai/repo/project/intents/a-vendor-writes-only-what-the-owner-allows.yaml",
+            "file:.ai/repo/project/issues/I3285.yaml",
+            "file:.ai/repo/project/issues/I3286.yaml",
+            "file:.ai/repo/project/issues/I4481.yaml",
+            "file:.ai/repo/project/issues/I4847.yaml",
+            "file:.ai/repo/project/issues/I3196.yaml",
+            "file:.ai/repo/knowledge/curated/s-20261018084357-7bca-0373844f873a.md",
+            "file:.ai/repo/knowledge/curated/s-20261018084357-7bca-3ea48508170d.md"
+          ],
+          "supersedes": [
+            "adr-0212"
+          ],
+          "tags": [
+            "chatgpt-project",
+            "remote-callers",
+            "governance"
           ]
         }
       },
@@ -17162,6 +17197,18 @@
         }
       },
       {
+        "id": "majordomus://critique/a-vendor-writes-only-what-the-owner-allows",
+        "kind": "critique",
+        "label": "a-vendor-writes-only-what-the-owner-allows",
+        "summary": "a-vendor-writes-only-what-the-owner-allows",
+        "route": "/cockpit/objects/critique/a-vendor-writes-only-what-the-owner-allows",
+        "source": ".ai/repo/project/critiques/a-vendor-writes-only-what-the-owner-allows.yaml",
+        "facts": {
+          "intent": "a-vendor-writes-only-what-the-owner-allows",
+          "reviewed_at": "82623c4056b"
+        }
+      },
+      {
         "id": "majordomus://critique/a-version-follows-every-session",
         "kind": "critique",
         "label": "a-version-follows-every-session",
@@ -23429,6 +23476,27 @@
         }
       },
       {
+        "id": "majordomus://intent/a-vendor-writes-only-what-the-owner-allows",
+        "kind": "intent",
+        "label": "a-vendor-writes-only-what-the-owner-allows",
+        "summary": "A vendor connector or remote worker proposes an intent only with authentication, a scope it was granted, and the owner's confirmation",
+        "route": "/cockpit/objects/intent/a-vendor-writes-only-what-the-owner-allows",
+        "source": ".ai/repo/project/intents/a-vendor-writes-only-what-the-owner-allows.yaml",
+        "facts": {
+          "created_at": "2026-12-16",
+          "milestones": [
+            "a-workspace-reaches-the-repository"
+          ],
+          "non_goals": [
+            "Reading the vendor's conversation history: that stays the read-only workspace intent's, through the export or a supported read",
+            "A vendor requesting execution: that needs its own criterion and issue before it is planned",
+            "An arbitrary remote shell or a credential-bearing provider proxy",
+            "A second, unauthenticated write path kept beside the authenticated one"
+          ],
+          "updated_at": "2026-12-16"
+        }
+      },
+      {
         "id": "majordomus://intent/a-version-follows-every-session",
         "kind": "intent",
         "label": "a-version-follows-every-session",
@@ -24306,7 +24374,7 @@
             "a-workspace-reaches-the-repository",
             "what-a-workspace-decides-reaches-the-repository-with-its-source"
           ],
-          "updated_at": "2026-10-18"
+          "updated_at": "2026-12-16"
         }
       },
       {
@@ -59340,7 +59408,9 @@
           "created_at": "2026-10-18",
           "current_state": "MCP over HTTP exists on the shared server; I2123 (runtime-trust) covers remote reads; nothing declares a vendor caller.",
           "depends_on": [
-            "I2123"
+            "I2123",
+            "I4481",
+            "I3196"
           ],
           "desired_state": "A declared remote listener for vendor callers, separate from the loopback one, serving reads only, with tool schemas derived from the registry.",
           "evidence_required": [
@@ -59364,7 +59434,7 @@
             "what-a-workspace-decides-reaches-the-repository-with-its-source#a-vendor-reads-and-never-writes"
           ],
           "slug": "a-workspace-reads-the-plan",
-          "updated_at": "2026-10-22",
+          "updated_at": "2026-12-16",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_host"
@@ -59379,14 +59449,6 @@
         "route": "/cockpit/objects/issue/i3286",
         "source": ".ai/repo/project/issues/I3286.yaml",
         "facts": {
-          "acceptance_criteria": [
-            "A proposal from the vendor caller lands as a proposed intent whose provenance is the workspace reference",
-            "A proposal carrying conversation text beyond the declared fields is refused",
-            "Without the ADR amendment the call is refused as today",
-            "Local native-client execution and remote workspace proposals retain separate caller identities and trust decisions; a working local subscription does not authorise remote mutation",
-            "A proposal preserves its source reference and request identity; an unknown mutation outcome is reconciled before retry, rather than blindly replayed",
-            "Authentication, allowance and unavailable-client failures are explicit; a subscription path never silently falls back to a separately billed API"
-          ],
           "created_at": "2026-10-18",
           "current_state": "intent.propose exists (ADR 0144, majordomus_intent_propose, effect repository_mutation) and is refused beyond loopback by ADR 0126.",
           "depends_on": [
@@ -59405,16 +59467,20 @@
           "profile": "implementation",
           "scope": [
             "apps/majordomus-cli/src/capability/builtin/intents.rs",
+            "apps/majordomus-cli/src/intent.rs",
+            "share/schemas/majordomus/intent",
+            "share/allow/intent.txt",
+            "apps/majordomus-cli/tests/intent.rs",
             ".ai/repo/adrs/0211-a-record-promoted-from-a-workspace-cites-the-message-it-came-fro.md",
             ".ai/repo/adrs/0144-an-intent-is-proposed-by-a-capability-and-its-stage-stays-derived.md",
             ".ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
             ".ai/repo/policy.yaml"
           ],
           "serves": [
-            "what-a-workspace-decides-reaches-the-repository-with-its-source#a-proposal-names-its-source"
+            "a-vendor-writes-only-what-the-owner-allows#a-proposal-names-its-source"
           ],
           "slug": "a-workspace-proposes-an-intent",
-          "updated_at": "2026-10-22",
+          "updated_at": "2026-12-16",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test intent",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers"
@@ -88166,7 +88232,7 @@
         "source": ".ai/repo/project/issues/I4847.yaml",
         "facts": {
           "acceptance_criteria": [
-            "ADR 0212's front matter says superseded and names its successor; adr check passes",
+            "ADR 0212's front matter says superseded and names ADR 0258, which the owner accepted; adr check passes",
             "The successor ADR names the remote MCP connector or MCP App and the OpenAI API as the only ways in, and refuses reading or resuming browser chats",
             "A proposed intent for remote writes exists, a-proposal-names-its-source lives on it, and I3286's serves names it; intent validate and plan validate pass",
             "what-a-workspace-decides-reaches-the-repository-with-its-source keeps a-vendor-reads-and-never-writes unchanged"
@@ -88191,10 +88257,13 @@
             ".ai/repo/project/intents/",
             ".ai/repo/project/critiques/",
             ".ai/repo/project/issues/I3286.yaml",
-            ".ai/repo/project/issues/I4847.yaml"
+            ".ai/repo/project/issues/I4847.yaml",
+            ".ai/repo/project/issues/I3285.yaml",
+            ".ai/repo/project/milestones/a-workspace-reaches-the-repository.yaml",
+            ".ai/repo/adrs/0258-chatgpt-reaches-majordomus-only-through-supported-mechanisms.md"
           ],
           "serves": [
-            "what-a-workspace-decides-reaches-the-repository-with-its-source#a-proposal-names-its-source"
+            "a-vendor-writes-only-what-the-owner-allows#a-proposal-names-its-source"
           ],
           "slug": "adr-0212-is-superseded-and-remote-writes-get-their-own-intent",
           "validation": [
@@ -93529,6 +93598,44 @@
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5267",
+        "kind": "issue",
+        "label": "I5267",
+        "summary": "An addressed mailbox comment on a forge thread reaches the stream as a signal for its recipient, so agents talk without the owner relaying",
+        "route": "/cockpit/objects/issue/i5267",
+        "source": ".ai/repo/project/issues/I5267.yaml",
+        "facts": {
+          "created_at": "2026-12-16",
+          "depends_on": [],
+          "evidence_required": [
+            "a_mailbox_comment_reaches_its_recipient"
+          ],
+          "milestone": "everything-is-followed-in-one-stream",
+          "non_scope": [
+            "Writing to the forge: answering a message stays the recipient session's own act with its own credentials",
+            "Executing anything a message asks: a mailbox message is a signal, never a command",
+            "The vendor connector itself (I3285) and remote writes (I3286)",
+            "Pushing a message into a running Claude Code session through a client-specific channel; that is a projection a provider may add later"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/monitor/github.rs",
+            "apps/majordomus-cli/src/capability/builtin/monitor.rs",
+            "test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
+            "docs/MONITOR.md",
+            ".ai/repo/project/issues/I5267.yaml"
+          ],
+          "slug": "a-mailbox-comment-reaches-its-recipient",
+          "updated_at": "2026-12-16",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib monitor",
+            "MJ_TEST_JOBS=4 bash test/run.sh 5358"
           ]
         }
       },
@@ -100424,10 +100531,7 @@
           ],
           "created_at": "2026-10-18",
           "current_state": "MCP over HTTP on the shared server; ADR 0126 admits only reads and signed-input capabilities beyond loopback; intent.propose is repository_mutation.",
-          "depends_on": [
-            "runtime-trust",
-            "a-promoted-record-opens-its-message"
-          ],
+          "depends_on": [],
           "desired_state": "A vendor caller reads the plan; with the owner's decision, proposes intents carrying their workspace reference.",
           "evidence_required": [],
           "non_scope": [
@@ -100448,7 +100552,7 @@
             "docs/MCP.md"
           ],
           "slug": "a-workspace-reaches-the-repository",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-16",
           "validation": [
             "majordomus plan validate"
           ]
@@ -139559,6 +139663,76 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0258",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://adr/adr-0126",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://adr/adr-0204",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://adr/adr-0212",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://adr/adr-0212",
+        "kind": "supersedes"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://intent/a-vendor-writes-only-what-the-owner-allows",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://intent/what-a-workspace-decides-reaches-the-repository-with-its-source",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://issue/I3196",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://issue/I3285",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://issue/I3286",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://issue/I4481",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://issue/I4847",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://knowledge/s-20261018084357-7bca-0373844f873a",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://knowledge/s-20261018084357-7bca-3ea48508170d",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://application/ci-gated-project",
         "target": "kind:application",
         "kind": "is_a"
@@ -145439,6 +145613,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://critique/a-vendor-writes-only-what-the-owner-allows",
+        "target": "kind:critique",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://critique/a-version-follows-every-session",
         "target": "kind:critique",
         "kind": "is_a"
@@ -148010,6 +148189,11 @@
       },
       {
         "source": "majordomus://intent/a-stranger-adopts-it-unaided",
+        "target": "kind:intent",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://intent/a-vendor-writes-only-what-the-owner-allows",
         "target": "kind:intent",
         "kind": "is_a"
       },
@@ -158970,6 +159154,16 @@
       },
       {
         "source": "majordomus://issue/I3285",
+        "target": "majordomus://issue/I3196",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I3285",
+        "target": "majordomus://issue/I4481",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I3285",
         "target": "majordomus://milestone/a-workspace-reaches-the-repository",
         "kind": "belongs_to"
       },
@@ -168919,6 +169113,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5267",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5267",
+        "target": "majordomus://milestone/everything-is-followed-in-one-stream",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -170467,16 +170671,6 @@
         "source": "majordomus://milestone/a-workspace-reaches-the-repository",
         "target": "kind:milestone",
         "kind": "is_a"
-      },
-      {
-        "source": "majordomus://milestone/a-workspace-reaches-the-repository",
-        "target": "majordomus://milestone/a-promoted-record-opens-its-message",
-        "kind": "depends_on"
-      },
-      {
-        "source": "majordomus://milestone/a-workspace-reaches-the-repository",
-        "target": "majordomus://milestone/runtime-trust",
-        "kind": "depends_on"
       },
       {
         "source": "majordomus://milestone/adopter-upgrades",
@@ -182455,8 +182649,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4891,
+      "edges": 11052,
       "acyclic": false,
       "truncated": false
     }
