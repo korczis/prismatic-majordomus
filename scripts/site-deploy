@@ -9,6 +9,7 @@
 #   scripts/site-deploy                 gate, build, check, publish
 #   scripts/site-deploy --dry-run       everything but the push; prints what would be pushed
 #   scripts/site-deploy --probe         also run the browser probe before publishing
+#   scripts/site-deploy --no-trends     publish /trends/ without its series (the forge cannot be read)
 #   scripts/site-deploy --skip-build    publish site/public as it is (CI: already built and checked)
 #   scripts/site-deploy --any-ref       publish a commit that is not on origin/master (a preview of
 #                                       unmerged work; the footer names the commit, so it is visible)
@@ -36,15 +37,15 @@
 # names a newer version than the build does.
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DRY=0; PROBE=0; SKIP_BUILD=0; ANY_REF=0; ALLOW_DIRTY=0; CONFIGURE=0; RELEASE_TAG=""
+DRY=0; PROBE=0; TRENDS=1; SKIP_BUILD=0; ANY_REF=0; ALLOW_DIRTY=0; CONFIGURE=0; RELEASE_TAG=""
 while [ $# -gt 0 ]; do
   case "$1" in
-    --dry-run) DRY=1 ;; --probe) PROBE=1 ;; --skip-build) SKIP_BUILD=1 ;;
+    --dry-run) DRY=1 ;; --probe) PROBE=1 ;; --no-trends) TRENDS=0 ;; --skip-build) SKIP_BUILD=1 ;;
     --any-ref) ANY_REF=1 ;; --allow-dirty) ALLOW_DIRTY=1 ;; --configure-pages) CONFIGURE=1 ;;
     --release-metadata)
       [ $# -ge 2 ] && [ -n "$2" ] || { echo "site-deploy: --release-metadata needs a tag" >&2; exit 2; }
       RELEASE_TAG="$2"; shift ;;
-    -h|--help) sed -n '2,35p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,37p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "site-deploy: unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -186,6 +187,17 @@ if [ "$SKIP_BUILD" != 1 ]; then
   # refs (site/data/generated/delivery.json observes the trunk's commits), left the tree
   # dirty, and made the check below fail hundreds of source links, which fall back to
   # `master` on a dirty tree: 374 failures on master ced305d on 2026-12-17 (I5274).
+  # A hand deploy publishes what the Pages workflow publishes. /trends/ draws the series that
+  # `scripts/pages trends` reads from the forge (the trends step of pages.yml) into the ignored
+  # site/data/trends.json, so the tree stays clean. Without that step the hand deploy of ced305d
+  # on 2026-12-17 served "No series reached this build" on production (I5275). A forge that
+  # cannot be read refuses the deploy; --no-trends publishes anyway, and says so.
+  if [ "$TRENDS" = 1 ]; then
+    step "trends"
+    scripts/pages trends || refuse "scripts/pages trends could not read the forge (exit $?): /trends/ would publish without a series; pass --no-trends to publish without it"
+  else
+    echo "     (--no-trends: /trends/ is published without a series)"
+  fi
   step "build"; scripts/site-build --no-data --previous-deploy "$REMOTE/$BRANCH"
   step "check"; scripts/site-check
   if [ "$PROBE" = 1 ]; then step "probe"; scripts/site-probe; fi
