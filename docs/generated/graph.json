@@ -93533,6 +93533,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I5272",
+        "kind": "issue",
+        "label": "I5272",
+        "summary": "A scheduled full-plan validate that ends red or cancelled is raised the day it happens, naming its failing jobs",
+        "route": "/cockpit/objects/issue/i5272",
+        "source": ".ai/repo/project/issues/I5272.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A scheduled validate run that ends red or cancelled produces, the same day, a visible record naming the run, its commit and its failing or cancelled jobs",
+            "The record is written once per run, however often the alarm runs",
+            "majordomus brief shows the last full-plan verdict and how old it is",
+            "A case feeds a fixture run summary that is red, one that is cancelled and one that is green, and only the first two raise a record"
+          ],
+          "created_at": "2026-12-17",
+          "current_state": "No mechanism. A scheduled validate run's verdict is visible only on its Actions page. Project rule never-reported-is-not-green is review-only.",
+          "depends_on": [],
+          "evidence_required": [
+            "full_plan_alarm"
+          ],
+          "milestone": "a-claim-stands-only-on-its-evidence",
+          "non_scope": [
+            "Raising pull-request runs: only the scheduled full plan selects every gate",
+            "Making the scheduled run green, which is its own work"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5272.yaml",
+            ".github/workflows/validate.yml",
+            "scripts/ci",
+            "test/cases"
+          ],
+          "serves": [],
+          "slug": "a-red-full-plan-is-raised",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -100757,17 +100798,13 @@
         "source": ".ai/repo/project/milestones/architecture-is-enforced.yaml",
         "facts": {
           "acceptance_criteria": [
-            "A scheduled run that ends red or cancelled produces a visible record naming the failing jobs",
-            "rule-proof reports each rule from recorded runs, and the not-run count of blocking rules is printed",
             "A credential-shaped value sent to the server never appears in a response, an MCP error or server.log",
             "CI installs a release archive, starts its shared server in a fresh foreign repository and reads its readiness"
           ],
           "created_at": "2026-10-09",
           "depends_on": [],
-          "desired_state": "Each row of the audit's enforcement table (plan/RUNTIME_BASELINE.md) is gated in CI with a fixture that makes the gate fail, and the session briefing shows the last full-plan verdict.",
+          "desired_state": "Each row of the audit's enforcement table (plan/RUNTIME_BASELINE.md) this milestone keeps is gated in CI with a fixture that makes the gate fail; the briefing's last full-plan verdict is I5272.",
           "evidence_required": [
-            "full_plan_alarm",
-            "rule_proof_from_runs",
             "secret_never_echoed",
             "installed_release_dogfood"
           ],
@@ -100799,7 +100836,7 @@
             "docs/DISTRIBUTION.md"
           ],
           "slug": "architecture-is-enforced",
-          "updated_at": "2026-10-09",
+          "updated_at": "2026-12-17T17:54:33Z",
           "validation": [
             "bin/majordomus plan validate",
             "scripts/ci/core-check",
@@ -168919,6 +168956,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5272",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5272",
+        "target": "majordomus://milestone/a-claim-stands-only-on-its-evidence",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182455,8 +182502,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4888,
+      "edges": 11036,
       "acyclic": false,
       "truncated": false
     }

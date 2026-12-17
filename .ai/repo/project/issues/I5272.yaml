@@ -1,0 +1,31 @@
+id: I5272
+milestone: a-claim-stands-only-on-its-evidence
+title: "A scheduled full-plan validate that ends red or cancelled is raised the day it happens, naming its failing jobs"
+slug: a-red-full-plan-is-raised
+priority: p1
+profile: implementation
+parallel_safe: true
+serves: []
+objective: "When a scheduled validate run, the only run whose plan selects every gate, ends red or cancelled, a visible record names the run, its commit and its failing or cancelled jobs on the same day, and the session briefing shows the last full-plan verdict."
+why: "architecture-is-enforced (2026-10-09) required this as full_plan_alarm: the full scheduled plan had not produced a green verdict in its last 10 runs while push runs on master stayed green, and nothing alarmed. On 2026-12-17 it still holds no mechanism: validate.yml has no step that raises a red or cancelled scheduled run, scripts/ci has release-verdict, carried-verdict and verdict but no alarm, and the scheduled run of 82623c4 (2026-12-17 10:57Z) ended cancelled with nothing recording it. The milestone was narrowed to what it delivered and this criterion moved here."
+current_state: "No mechanism. A scheduled validate run's verdict is visible only on its Actions page. Project rule never-reported-is-not-green is review-only."
+desired_state: "A red or cancelled scheduled validate run leaves a record (through scripts/github-sync, idempotent, or a committed evidence entry) naming the run, its head commit and each failing or cancelled job, and `majordomus brief` prints the last full-plan verdict and its age."
+scope:
+  - ".ai/repo/project/issues/I5272.yaml"
+  - ".github/workflows/validate.yml"
+  - "scripts/ci"
+  - "test/cases"
+non_scope:
+  - "Raising pull-request runs: only the scheduled full plan selects every gate"
+  - "Making the scheduled run green, which is its own work"
+acceptance_criteria:
+  - "A scheduled validate run that ends red or cancelled produces, the same day, a visible record naming the run, its commit and its failing or cancelled jobs"
+  - "The record is written once per run, however often the alarm runs"
+  - "majordomus brief shows the last full-plan verdict and how old it is"
+  - "A case feeds a fixture run summary that is red, one that is cancelled and one that is green, and only the first two raise a record"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "full_plan_alarm"
+depends_on: []
+created_at: 2026-12-17
