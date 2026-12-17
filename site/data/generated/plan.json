@@ -95065,6 +95065,7 @@
       "scope": [
         "scripts/ci/release-path",
         "test/cases/3027_the_release_path_goes_first.sh",
+        "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
         ".ai/repo/project/issues/I5270.yaml"
       ],
       "non_scope": [
@@ -95080,7 +95081,8 @@
         "resume says the run's passed jobs are kept"
       ],
       "validation": [
-        "bash test/run.sh 3027_the_release_path_goes_first"
+        "bash test/run.sh 3027_the_release_path_goes_first",
+        "bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing"
       ],
       "evidence_required": [
         "case_3027_the_release_path_goes_first"
