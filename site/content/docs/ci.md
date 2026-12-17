@@ -267,6 +267,35 @@ the `evidence` job joins them. Every binary's record starts at a `Running` line 
 `Doc-tests` line, which the recorder treats as a boundary, so joining the files cannot credit
 one lane's result to another lane's binary.
 
+## Where the jobs run
+
+Four repository variables move jobs from GitHub's hosted runners to the repository's own
+runners. Each one names a runner label. Each one is unset by default, and then its jobs run on
+`ubuntu-latest`:
+
+<div class="overflow-x-auto" tabindex="0">
+
+| variable | jobs |
+|---|---|
+| `MJ_PLAN_RUNNER` | validate's `plan`, which every other job of the run needs |
+| `MJ_SHARD_RUNNER` | the five Linux matrices: `suite-shard`, `rust`, `site-probe-shard`, `interaction-probe-shard`, `ui-shard` |
+| `MJ_AGGREGATE_RUNNER` | the `ci` verdict |
+| `MJ_PAGES_RUNNER` | pages.yml's `owed`, `rustdoc`, `ui-snapshot` and `deploy` |
+
+</div>
+
+
+A pull request from a fork always runs validate on `ubuntu-latest`, so its code never reaches
+the repository's machines. pages.yml has no `pull_request` trigger and needs no such guard.
+Case 5057 holds each expression and refuses a copy without its guard or with another fallback.
+
+`gh variable list` shows where they point now. A job takes its label when it is queued, so a
+change applies to runs started after it, and a run already queued keeps its label until it is
+cancelled and run again. Count the runners that carry a label before routing to it: sixteen
+shards on two runners of one host starved master's validate for 18 hours on 2026-12-15. A
+runner named for the shards must carry what the hosted image gives them: passwordless
+`sudo apt-get` and `google-chrome`.
+
 ## The suite in shards
 
 On CI the suite runs as four shards on four runners (`suite-shard`, a matrix), each four

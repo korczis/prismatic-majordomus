@@ -93533,6 +93533,48 @@
         }
       },
       {
+        "id": "majordomus://issue/I5271",
+        "kind": "issue",
+        "label": "I5271",
+        "summary": "The plan job runs where a repository variable says, so a validate run never waits for a hosted slot before its first step",
+        "route": "/cockpit/objects/issue/i5271",
+        "source": ".ai/repo/project/issues/I5271.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "plan runs on the fork guard, then vars.MJ_PLAN_RUNNER, then 'ubuntu-latest'; with the variable unset it resolves to ubuntu-latest as before",
+            "Case 5057 refuses the plan job without its fork guard, with a self-hosted fallback, and another job reading vars.MJ_PLAN_RUNNER, each on a mutated copy named by MJ_5057_VALIDATE_YML",
+            "docs/CI.md names MJ_PLAN_RUNNER, MJ_SHARD_RUNNER, MJ_AGGREGATE_RUNNER and MJ_PAGES_RUNNER with the jobs each moves"
+          ],
+          "created_at": "2026-12-17",
+          "depends_on": [],
+          "desired_state": "Setting vars.MJ_PLAN_RUNNER to a runner label moves every non-fork validate run's plan there, unsetting it brings it back to ubuntu-latest, and no other job reads that variable.",
+          "evidence_required": [
+            "plan_runner_is_a_variable_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Setting vars.MJ_PLAN_RUNNER: the owner's routing decision",
+            "Moving the other single jobs (build, structure, site, coverage, ui-checks and the rest): several call sudo apt-get or docker, and together they would bury two runners"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5271.yaml",
+            ".github/workflows/validate.yml",
+            "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
+            "docs/CI.md",
+            "site/content/plan/I5271.md"
+          ],
+          "serves": [],
+          "slug": "plan-runs-where-a-variable-says",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5057_the_shard_matrices_run_where_a_variable_says 26_ci_wiring",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -168919,6 +168961,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5271",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5271",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182455,8 +182507,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4888,
+      "edges": 11036,
       "acyclic": false,
       "truncated": false
     }

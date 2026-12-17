@@ -107,7 +107,12 @@ jobs:
   # pull request labelled ci:full, runs the full plan. The plan is the artifact ci-plan.
   plan:
     timeout-minutes: 10
-    runs-on: ubuntu-latest
+    # Every other job needs this one, so a plan waiting for a hosted slot holds the whole run:
+    # on 2026-12-17 master's validate queued for its ten-minute plan while the shards' own
+    # runners stood idle. It runs where vars.MJ_PLAN_RUNNER points (a runner label), behind
+    # the ci job's fork guard; unset, it runs on ubuntu-latest as before (I5271, case 5057).
+    # It needs only bash, git, jq and gh (scripts/ci-plan is bash), which the Linux runners carry.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_PLAN_RUNNER || 'ubuntu-latest' }}
     outputs:
       mode: ${{ steps.plan.outputs.mode }}
       selected: ${{ steps.plan.outputs.selected }}

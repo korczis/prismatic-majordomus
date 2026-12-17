@@ -1,0 +1,32 @@
+id: I5271
+milestone: ci-critical-path
+title: "The plan job runs where a repository variable says, so a validate run never waits for a hosted slot before its first step"
+slug: plan-runs-where-a-variable-says
+priority: p1
+profile: implementation
+parallel_safe: true
+serves: []
+objective: "Let validate.yml's plan job, which every other job of the run needs, run where the repository variable MJ_PLAN_RUNNER points, behind the ci job's fork guard: a fork's pull request always on ubuntu-latest, otherwise vars.MJ_PLAN_RUNNER, otherwise ubuntu-latest, so that with the variable unset nothing moves."
+why: "On 2026-12-17 master's validate 50087502987 (ced305d) was cancelled and run again after the owner routed the shards to self-hosted runners (MJ_SHARD_RUNNER=shards, on proton-ci and lundra-3). Its second attempt queued for its ten-minute plan on ubuntu-latest behind 21 other runs, while both shard runners stood idle. The hosted runners finished 28 jobs in the six hours before (about 5 an hour, 4 at a time), so a run's first step waited hours, and its shards could not start until it did. plan was the one job of the run the owner could not move by a variable."
+current_state: "Done in this change. validate.yml's plan job runs on the ci job's fork guard, then vars.MJ_PLAN_RUNNER, then 'ubuntu-latest'. It runs bash scripts (scripts/ci-plan, scripts/ci/carried-verdict, scripts/ci/release-path, scripts/ci/record-run-approve), git, jq and gh, which the Linux runners carry. Case 5057 holds the expression, refuses a copy without the fork guard, a copy falling back to a self-hosted label and another job reading the variable. docs/CI.md has a section, 'Where the jobs run', that names all four runner variables, the fork guard, the queued-label behaviour and the sizing rule. The variable is not set by this change."
+desired_state: "Setting vars.MJ_PLAN_RUNNER to a runner label moves every non-fork validate run's plan there, unsetting it brings it back to ubuntu-latest, and no other job reads that variable."
+scope:
+  - ".ai/repo/project/issues/I5271.yaml"
+  - ".github/workflows/validate.yml"
+  - "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh"
+  - "docs/CI.md"
+  - "site/content/plan/I5271.md"
+non_scope:
+  - "Setting vars.MJ_PLAN_RUNNER: the owner's routing decision"
+  - "Moving the other single jobs (build, structure, site, coverage, ui-checks and the rest): several call sudo apt-get or docker, and together they would bury two runners"
+acceptance_criteria:
+  - "plan runs on the fork guard, then vars.MJ_PLAN_RUNNER, then 'ubuntu-latest'; with the variable unset it resolves to ubuntu-latest as before"
+  - "Case 5057 refuses the plan job without its fork guard, with a self-hosted fallback, and another job reading vars.MJ_PLAN_RUNNER, each on a mutated copy named by MJ_5057_VALIDATE_YML"
+  - "docs/CI.md names MJ_PLAN_RUNNER, MJ_SHARD_RUNNER, MJ_AGGREGATE_RUNNER and MJ_PAGES_RUNNER with the jobs each moves"
+validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5057_the_shard_matrices_run_where_a_variable_says 26_ci_wiring"
+  - "majordomus plan validate"
+evidence_required:
+  - "plan_runner_is_a_variable_case"
+depends_on: []
+created_at: 2026-12-17
