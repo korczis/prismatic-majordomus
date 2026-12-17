@@ -455,7 +455,7 @@ derived from the English build.
 
 | piece | what it is |
 |---|---|
-| `site/i18n/languages.json` | the source language, the languages offered, each named in itself |
+| `site/i18n/languages.json` | the source language, the languages offered, each named in itself, and under `complete` the routes of a language that must carry no English: the pass exits 10 naming each untranslated segment of such a route, so a new homepage sentence cannot ship in English (I3753; the Czech homepage `/` is declared) |
 | `site/i18n/<lang>/memory/*.jsonl` | the translation memory: one line per English segment, keyed by its hash |
 | `site/i18n/<lang>/guide.json` | the style and glossary every translator of that language is given |
 | `site/i18n/<lang>/edition.toml` | the language the directory declares, which `english-only-check` holds to its declaration |
