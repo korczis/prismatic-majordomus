@@ -123,7 +123,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4329; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4331; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4333; they may not run concurrently |
-| WARN | `scope_conflict` | `I2148` | shares lib/update.sh with I4336; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4337; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4349; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4357; they may not run concurrently |
@@ -153,7 +152,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4513; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4521; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4522; they may not run concurrently |
-| WARN | `scope_conflict` | `I2148` | shares test/cases with I4524; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4533; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4569; they may not run concurrently |
