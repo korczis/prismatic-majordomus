@@ -24688,7 +24688,7 @@
       "non_scope": [],
       "objective": "When `rules vendor update` brings in rules that read policy keys or knowledge source classes the adopter's layer lacks, report each missing key with its skeleton default, or apply it, and have doctor name the gap.",
       "why": "OSCILLA vendored the 0.12 rules (34f967a), including candidates-reviewed and the knowledge rules, but its .ai/repo/knowledge/sources.yaml still lacks the candidates, gap, critique, intent, domain and claim_page classes, and its policy lacks knowledge.candidates_max_files and candidate_max_age_minutes, all of which share/skeleton carries.",
-      "current_state": "rules vendor update copies the package and its manifest only.",
+      "current_state": "rules vendor update copies the package and its manifest only. Data point 2026-12-17, from the owner's global evolve: two of eight adopters vendored a blocking rule keyed by `publication_current` without selecting that key in their policy, and doctor reported nothing about the unselected key.",
       "desired_state": "The update names every skeleton key the new rules read and the adopter lacks, and doctor reports the same list until it is resolved.",
       "acceptance_criteria": [
         "Vendoring a newer package into a fixture with an older skeleton prints the missing keys with their defaults",

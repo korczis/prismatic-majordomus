@@ -19,6 +19,12 @@ A decision that exists only in a transcript is re-litigated by the next worker. 
 
 Record every choice between real alternatives with its reason, and every blocker that waits on a person, in the stores the commands read; never leave either in prose only you can find.
 
+An answer the owner gives to a question is recorded in the repository in the same session, quoted verbatim with the question, never from memory or as a paraphrase. A record that cites the owner cites those words.
+
+A blocker that waits on the person is raised when only the person can act, and then once, early, and with the exact command. A new repository asks on day one for every input its first deploy needs that only the owner can give: secrets, licence evidence, a runner choice. A remedy only the owner can apply is asked the moment it is found, never left as a line in a status report.
+
+While the owner is choosing between options, a change that makes one of them possible is that option. It goes to the owner inside the same decision. An approval given in one context does not extend to the next action. When a guard refuses, the refusal goes back to the person as it is, and nothing routes around it.
+
 # Failure behaviour
 
 Nothing decides this rule directly, so a violation is reported by nobody; it is the rules that depend on it that decide what a machine can decide and stop or warn accordingly.
