@@ -26,11 +26,13 @@ evidence_required:
 serves:
   - "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
 created_at: 2026-12-03
-updated_at: 2026-12-09T15:14:23Z
-started_at: 2026-12-09T15:11:23Z
-started_event: sha256:3c357170f6f5d5d28b0c297eed18bb8ba46c341f50dff85e886bb51d79d3a036
-completed_at: 2026-12-09T15:14:23Z
-completed_event: sha256:569189783e30f3bd00c595a69ab06bcbd2fece220548577e30c4ad3910ff03a1
+updated_at: 2026-12-17T00:13:49Z
+started_at: 2026-12-17T00:12:02Z
+started_event: sha256:132f8aff3416c32033b3890a0ff93ff3be8757a56d09272d7c9ad1360e7ea77f
+verified_at: 2026-12-17T00:12:45Z
+verified_event: sha256:80236eafec01697aae4d0e9d2ff6792525f362813014796ff9708021c78b7bae
+completed_at: 2026-12-17T00:13:49Z
+completed_event: sha256:dd4e76294bacd9b6cc833aba0a1a17e4fa2e0d83704e60d3211237f2ac56f4db
 evidence:
   - covers: "heading_named_by_its_text"
     type: ci
@@ -38,4 +40,4 @@ evidence:
     result: "case 4942 passed in master's validate run 47760271416 on 207ceb4ef61 (suite and site-probe shards green); fix 5a4e72dd9e0 and test 426972ade48 (#3429) are ancestors of origin/master"
     artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47760271416"
     commit: 207ceb4ef6163288614ffccd195453123a6d128e
-    recorded_at: 2026-12-09T15:13:25Z
+    recorded_at: 2026-12-17T00:13:29Z
