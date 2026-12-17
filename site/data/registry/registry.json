@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "019895a9669b3dcb3eac5860b974f28681dbb3a790d06d6baf5633fec0ab2994",
+    "fingerprint": "5b1f01ae8c81d7f3380551f738995fc8027bae6aedbc30a7c80211e8204f5d08",
     "summary": {
-      "total": 4402,
+      "total": 4403,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4162,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4162
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4172
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4220,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "35a693a2fa13e6db81b83ce9b70c50702a572e1971ead402490af444b7a43013",
+    "fingerprint": "9314af8f04c143eccb16dccbe0fc52737e7058edd08e34830556aad9732a7490",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 56989
+        "bytes": 58357
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158765
+        "bytes": 159031
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131300,6 +131300,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5271",
+        "kind": "issue",
+        "identity": "I5271",
+        "title": "The plan job runs where a repository variable says, so a validate run never waits for a hosted slot before its first step",
+        "description": "Let validate.yml's plan job, which every other job of the run needs, run where the repository variable MJ_PLAN_RUNNER points, behind the ci job's fork guard: a fork's pull request always on ubuntu-latest, otherwise vars.MJ_PLAN_RUNNER, otherwise ubuntu-latest, so that with the variable unset nothing moves.",
+        "path": ".ai/repo/project/issues/I5271.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3228
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146670,7 +146681,7 @@
         "identity": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "path": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "source_class": "case",
-        "bytes": 8297
+        "bytes": 10134
       },
       {
         "uri": "majordomus://test/test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
@@ -149070,7 +149081,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",

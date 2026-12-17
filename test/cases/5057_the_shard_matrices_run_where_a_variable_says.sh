@@ -26,12 +26,18 @@
 #      vars.MJ_PAGES_RUNNER, otherwise ubuntu-latest, with no fork guard because the
 #      workflow has no pull_request trigger (owner decision 2026-12-09, "Deploys and PR
 #      shards"); one of them back on a plain runner, or a pull_request trigger added, is refused
+#   6  the plan job, which every other job of validate.yml needs, runs on the fork guard, then
+#      vars.MJ_PLAN_RUNNER, then ubuntu-latest (I5271, evidence plan_runner_is_a_variable_case):
+#      on 2026-12-17 master's validate waited in the hosted queue for its ten-minute plan
+#      while the shards' own runners stood idle. Its guard removed, or its fallback moved off
+#      ubuntu-latest, is refused, and no other job reads that variable
 . "$ROOT/test/lib.sh"
 
 SHARDS="suite-shard rust site-probe-shard interaction-probe-shard ui-shard"
 GUARD="github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest'"
 SHARD_EXPR="\${{ $GUARD || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}"
 AGG_EXPR="\${{ $GUARD || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest' }}"
+PLAN_EXPR="\${{ $GUARD || vars.MJ_PLAN_RUNNER || 'ubuntu-latest' }}"
 
 # job name, matrix (1 or 0) and runs-on of every job, one tab-separated line each
 jobs_of() {
@@ -75,6 +81,12 @@ holds() {
   # 3. the aggregate keeps its own variable and guard
   r="$(awk -F'\t' '$1 == "ci" { print $3 }' <<<"$rows")"
   [ "$r" = "$AGG_EXPR" ] || { echo "    the ci job runs on '$r', not on '$AGG_EXPR'"; return 1; }
+  # 6. the plan job reads its own variable behind the same guard, and nothing else reads it
+  r="$(awk -F'\t' '$1 == "plan" { print $3 }' <<<"$rows")"
+  [ "$r" = "$PLAN_EXPR" ] || { echo "    the plan job runs on '$r', not on '$PLAN_EXPR'"; return 1; }
+  if awk -F'\t' '$1 != "plan" && $3 ~ /MJ_PLAN_RUNNER/' <<<"$rows" | grep -q .; then
+    echo "    a job other than plan reads vars.MJ_PLAN_RUNNER"; return 1
+  fi
   return 0
 }
 
@@ -104,6 +116,14 @@ refused "the macos job reading the shard variable" "$T/macos.yml"
 awk '/^  ci:$/{f=1} f && /^    runs-on: /{sub(/MJ_AGGREGATE_RUNNER/, "MJ_SHARD_RUNNER"); f=0} {print}' "$V" > "$T/ci.yml"
 cmp -s "$V" "$T/ci.yml" && { echo "    the ci mutation changed nothing"; exit 1; }
 refused "the ci job on the shard variable" "$T/ci.yml"
+# the plan job without its fork guard, and with a self-hosted fallback
+awk '/^  plan:$/{f=1} f && /^    runs-on: /{print "    runs-on: ${{ vars.MJ_PLAN_RUNNER || '"'"'ubuntu-latest'"'"' }}"; f=0; next} {print}' "$V" > "$T/plan-guard.yml"
+refused "the plan job's fork guard removed" "$T/plan-guard.yml"
+awk '/^  plan:$/{f=1} f && /^    runs-on: /{sub(/vars.MJ_PLAN_RUNNER \|\| .ubuntu-latest./, "vars.MJ_PLAN_RUNNER || '"'"'shards'"'"'"); f=0} {print}' "$V" > "$T/plan-fallback.yml"
+cmp -s "$V" "$T/plan-fallback.yml" && { echo "    the plan fallback mutation changed nothing"; exit 1; }
+refused "the plan job falling back to a self-hosted label" "$T/plan-fallback.yml"
+awk '/^  build:$/{f=1} f && /^    runs-on: /{print "    runs-on: ${{ vars.MJ_PLAN_RUNNER || '"'"'ubuntu-latest'"'"' }}"; f=0; next} {print}' "$V" > "$T/plan-other.yml"
+refused "another job reading the plan variable" "$T/plan-other.yml"
 # 5. the publication jobs of pages.yml run where vars.MJ_PAGES_RUNNER says. pages.yml runs on
 # a push to master, the schedule and a dispatch, never on a pull request, so it runs no
 # pull request's code and needs no fork guard; a pull_request trigger would end that.
