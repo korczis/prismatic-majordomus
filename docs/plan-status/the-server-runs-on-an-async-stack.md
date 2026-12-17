@@ -33,4 +33,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 ## Findings
 
-None about this milestone or its issues.
+| level | code | subject | message |
+|---|---|---|---|
+| WARN | `scope_conflict` | `I5059` | shares .github/workflows/validate.yml with I5288; they may not run concurrently |

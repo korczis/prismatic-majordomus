@@ -707,7 +707,13 @@ jobs:
     # already carries one of its own (test/run.sh, `majordomus-timeout:`); it stays the
     # number .ai/repo/ci/suite.yaml declares (case 417) and bounds every shard below too.
     timeout-minutes: 225
-    runs-on: ubuntu-latest
+    # Where the fan-ins run (I5288). This union and the other four — site-probe, interactions,
+    # ui and evidence — only join what their shards uploaded and judge it, yet each waited for
+    # a hosted slot after its shards had finished: on 2026-12-17 the last two jobs of #3596 and
+    # #3701 queued 15-37 minutes behind sixteen validate runs while four self-hosted runners
+    # were idle. They run where the owner points vars.MJ_FANIN_RUNNER (a runner label), with
+    # the shards' fork guard; unset, they are hosted exactly as before. Case 5057 holds the five.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_FANIN_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
@@ -1175,7 +1181,7 @@ jobs:
     needs: [plan, suite, rust, coverage, build]
     if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.plan.outputs.shell_suite == 'true' || needs.plan.outputs.rust_check == 'true' || needs.plan.outputs.rust_integration == 'true') }}
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_FANIN_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: read
       # `gh workflow run pages.yml`, and nothing else of Actions
@@ -1541,7 +1547,7 @@ jobs:
     needs: [plan, site-probe-shard]
     if: ${{ !cancelled() && needs.plan.outputs.site_probe == 'true' }}
     timeout-minutes: 10
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_FANIN_RUNNER || 'ubuntu-latest' }}
     env:
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
     steps:
@@ -1644,7 +1650,7 @@ jobs:
     needs: [plan, interaction-probe-shard]
     if: ${{ !cancelled() && needs.plan.outputs.interaction_probe == 'true' }}
     timeout-minutes: 10
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_FANIN_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
@@ -1847,7 +1853,7 @@ jobs:
     if: ${{ !cancelled() && needs.plan.outputs.ui_audit == 'true' }}
     # the join is seconds; the report needs the executable, which the Rust cache restores
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_FANIN_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
