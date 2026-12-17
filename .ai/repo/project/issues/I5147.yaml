@@ -32,4 +32,18 @@ evidence_required:
 serves:
   - "a-claim-stands-only-on-its-evidence#unproven-never-reads-pass"
 created_at: 2026-12-10
-updated_at: 2026-12-10
+updated_at: 2026-12-17T00:22:56Z
+started_at: 2026-12-17T00:20:55Z
+started_event: sha256:6ebf2746464b45596e68155da2ccc9558f02b9f67decc0c4d5b1ce48d2e2b407
+verified_at: 2026-12-17T00:21:49Z
+verified_event: sha256:34c43aac712287ed9f9a89c0345e2644492af231271a0b271800ad994d25e3d5
+completed_at: 2026-12-17T00:22:56Z
+completed_event: sha256:afe5767ca5232f3603d034c659af03843e2cbcc9cc3f685f0c2ceab104c21159
+evidence:
+  - covers: "case 391 and tests/skills.rs passing with the skill named"
+    type: ci
+    command: "validate run 49187015730: test/run.sh 391_skills_are_proven_capabilities; cargo test --test skills"
+    result: "delivered by #3598 in combined top #3620 (merged 2026-12-12, 3332d7b19e3). progress-report is on the marker lines of test/cases/391_skills_are_proven_capabilities.sh:3 and apps/majordomus-cli/tests/skills.rs:6 at 653ef6d6637; validate run 49187015730 (success): 391_skills_are_proven_capabilities ok (suite-shard 4), tests/skills.rs ran green in rust (3) and coverage"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/49187015730"
+    commit: 653ef6d6637d2ba08e1ea06312f93aef7a8d27fa
+    recorded_at: 2026-12-17T00:22:34Z
