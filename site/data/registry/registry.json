@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "919a4597b2b5725d7be0911b511e8b0c948ebbe7eb3d285049f6d1b06f7f6467",
+    "fingerprint": "b51e592327f2371204402e5d0ca1cca60ae68b2bcf0a07bbff8de243b9ec02e8",
     "summary": {
-      "total": 4402,
+      "total": 4403,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4162,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4162
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4172
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4220,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1480,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d883b222eb381be924d044bf206f12f039ed1a095e3554d11cec7f45609bc554",
+    "fingerprint": "14e7fb75a6cea8bf0bf15b8a1529a5fc337bdd5b200ff03336790e3b01f0a6e4",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1480,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110846,7 +110846,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 21746
+        "bytes": 22840
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160100
+        "bytes": 160396
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131300,6 +131300,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5261",
+        "kind": "issue",
+        "identity": "I5261",
+        "title": "An offload worktree never outlives its run: the host's cleanup reports what it did, removes a locked or foreign-registered worktree, runs on every path of a derive that finished, and the next derive reaps what a dead caller left",
+        "description": "The host cleanup script verifies that the worktree is gone: it unlocks a locked one, retries with a second force, falls back to removing the directory and pruning, prints `removed`, `kept` or `failed <reason>` and exits non-zero on failure, so the caller reports it instead of swallowing it. A derive whose result could not be downloaded cleans the host up like any other finished derive. Every derive on a host first reaps the `offload-*` worktrees its run records do not name as live and that are older than a grace (default 24 h, MJ_OFFLOAD_REAP_GRACE seconds), after pinning their HEAD, and a dirty tree's stash commit, under refs/rescue/offload-<tag>, and removes the spool's bundles and logs of tags with neither a worktree nor a live run.",
+        "path": ".ai/repo/project/issues/I5261.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3716
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -149070,7 +149081,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1480
     },
     {
       "name": "knowledge",
