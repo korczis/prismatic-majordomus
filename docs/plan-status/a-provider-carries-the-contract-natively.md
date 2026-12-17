@@ -72,7 +72,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3307` | shares apps/majordomus-cli/src/capability/builtin/mcp.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I3307` | shares apps/majordomus-cli/src/mcp with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3307` | shares docs/MCP.md with I5089; they may not run concurrently |
-| WARN | `scope_conflict` | `I3307` | shares apps/majordomus-cli/tests/mcp_conformance.rs with I5267; they may not run concurrently |
 | WARN | `scope_conflict` | `I3322` | shares docs/MESH.md with I3444; they may not run concurrently |
 | WARN | `scope_conflict` | `I3322` | shares docs/MESH.md with I3606; they may not run concurrently |
 | WARN | `scope_conflict` | `I3322` | shares docs/MESH.md with I3607; they may not run concurrently |

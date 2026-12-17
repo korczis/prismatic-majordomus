@@ -10,8 +10,8 @@ why: "On 2026-12-16 the owner asked that ChatGPT and Claude Code talk without th
 current_state: "Measured at 82623c4056b on 2026-12-16: apps/majordomus-cli/src/monitor/github.rs reads pull requests and workflow runs only, emitting pr_opened, pr_merged, pr_closed, run_failed, run_cancelled (docs/MONITOR.md:65); no code under apps/majordomus-cli/src reads issue comments; the mailbox protocol exists only in #3318 comment 7788437511."
 desired_state: "The github source also reads the newest issue and pull-request comments within its existing fetch bound and emits mailbox_message signals with sender, recipient, seq, thread and URL, never the comment body beyond its first line. Only comments whose author_association is OWNER, MEMBER or COLLABORATOR (write access, as GitHub reports it) and that carry a well-formed marker become signals, so no list of logins is kept by hand. The recipient is the signal's `for`. docs/MONITOR.md documents the marker and who may send."
 scope:
-  - "apps/majordomus-cli/src/monitor"
-  - "apps/majordomus-cli/tests"
+  - "apps/majordomus-cli/src/monitor/github.rs"
+  - "apps/majordomus-cli/src/capability/builtin/monitor.rs"
   - "test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh"
   - "docs/MONITOR.md"
   - ".ai/repo/project/issues/I5267.yaml"

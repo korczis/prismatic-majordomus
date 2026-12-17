@@ -94994,8 +94994,8 @@
       "blocked_by": [],
       "dependents": [],
       "scope": [
-        "apps/majordomus-cli/src/monitor",
-        "apps/majordomus-cli/tests",
+        "apps/majordomus-cli/src/monitor/github.rs",
+        "apps/majordomus-cli/src/capability/builtin/monitor.rs",
         "test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
         "docs/MONITOR.md",
         ".ai/repo/project/issues/I5267.yaml"
@@ -112713,7 +112713,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2148",
-      "message": "shares apps/majordomus-cli/tests/providers_projection.rs with I5267; they may not run concurrently"
+      "message": "shares test/cases with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -116122,6 +116122,12 @@
       "code": "scope_conflict",
       "subject": "I2690",
       "message": "shares apps/majordomus-cli/src/capability/builtin/ with I5142; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2690",
+      "message": "shares apps/majordomus-cli/src/capability/builtin/ with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -120136,12 +120142,6 @@
       "code": "scope_conflict",
       "subject": "I2840",
       "message": "shares docs/MCP.md with I5089; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I2840",
-      "message": "shares apps/majordomus-cli/tests/mcp_conformance.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -148544,6 +148544,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I3040",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I5267; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I3061",
       "message": "shares lib/capture.sh with I3083; they may not run concurrently"
     },
@@ -149356,12 +149362,6 @@
       "code": "scope_conflict",
       "subject": "I3110",
       "message": "shares .ai/repo/project/intents with I4895; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3110",
-      "message": "shares apps/majordomus-cli/tests/rules.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -153867,7 +153867,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3246",
-      "message": "shares apps/majordomus-cli/tests/intent.rs with I5267; they may not run concurrently"
+      "message": "shares .ai/repo/project/issues with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -153992,12 +153992,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3251",
-      "message": "shares apps/majordomus-cli/tests/intent.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3255",
       "message": "shares apps/majordomus-cli/src/intent.rs with I3258; they may not run concurrently"
     },
@@ -154042,12 +154036,6 @@
       "code": "scope_conflict",
       "subject": "I3255",
       "message": "shares apps/majordomus-cli/src/intent.rs with I4895; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3255",
-      "message": "shares apps/majordomus-cli/tests/intent.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -154132,12 +154120,6 @@
       "code": "scope_conflict",
       "subject": "I3258",
       "message": "shares apps/majordomus-cli/src/intent.rs with I4895; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3258",
-      "message": "shares apps/majordomus-cli/tests/intent.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -154610,12 +154592,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3298",
-      "message": "shares apps/majordomus-cli/tests/economics.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3299",
       "message": "shares .ai/repo/benchmarks/rust/policy.yaml with I3304; they may not run concurrently"
     },
@@ -154834,12 +154810,6 @@
       "code": "scope_conflict",
       "subject": "I3299",
       "message": "shares docs/generated/benchmarks.json with I5079; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3299",
-      "message": "shares apps/majordomus-cli/tests/bench.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -155086,12 +155056,6 @@
       "code": "scope_conflict",
       "subject": "I3307",
       "message": "shares docs/MCP.md with I5089; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3307",
-      "message": "shares apps/majordomus-cli/tests/mcp_conformance.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -155566,12 +155530,6 @@
       "code": "scope_conflict",
       "subject": "I3314",
       "message": "shares apps/majordomus-cli/src/cockpit/pages.rs with I5142; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3314",
-      "message": "shares apps/majordomus-cli/tests/objects.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -156783,7 +156741,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3318",
-      "message": "shares apps/majordomus-cli/tests/ui_links.rs with I5267; they may not run concurrently"
+      "message": "shares test/cases with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -158642,12 +158600,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3400",
-      "message": "shares apps/majordomus-cli/tests/skills.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3440",
       "message": "shares apps/majordomus-cli/src/ui/view.rs with I3447; they may not run concurrently"
     },
@@ -158708,12 +158660,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3440",
-      "message": "shares apps/majordomus-cli/tests/dashboard.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3441",
       "message": "shares apps/majordomus-cli/tests/ui_roadmap.rs with I3442; they may not run concurrently"
     },
@@ -158752,12 +158698,6 @@
       "code": "scope_conflict",
       "subject": "I3441",
       "message": "shares apps/majordomus-cli/src/ui/roadmap.rs with I4896; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3441",
-      "message": "shares apps/majordomus-cli/tests/ui_roadmap.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -158984,12 +158924,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3442",
-      "message": "shares apps/majordomus-cli/tests/ui_roadmap.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3443",
       "message": "shares apps/majordomus-cli/src/capability/builtin/product.rs with I3607; they may not run concurrently"
     },
@@ -159118,12 +159052,6 @@
       "code": "scope_conflict",
       "subject": "I3443",
       "message": "shares docs/generated/capabilities.md with I5079; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3443",
-      "message": "shares apps/majordomus-cli/tests/ui_roadmap.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -160568,12 +160496,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3606",
-      "message": "shares apps/majordomus-cli/tests/mesh_cooperation.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3607",
       "message": "shares docs/MESH.md with I3608; they may not run concurrently"
     },
@@ -161673,7 +161595,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3607",
-      "message": "shares test/cases with I5267; they may not run concurrently"
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -162088,12 +162010,6 @@
       "code": "scope_conflict",
       "subject": "I3756",
       "message": "shares apps/majordomus-cli/src/ui/roadmap.rs with I4896; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3756",
-      "message": "shares apps/majordomus-cli/tests/ui_roadmap.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -163274,12 +163190,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3770",
-      "message": "shares apps/majordomus-cli/tests/mesh_lease_retirement.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3771",
       "message": "shares apps/majordomus-cli/src/mesh/cooperation.rs with I3772; they may not run concurrently"
     },
@@ -163460,12 +163370,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3771",
-      "message": "shares apps/majordomus-cli/tests/mesh_cooperation.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3772",
       "message": "shares apps/majordomus-cli/src/mesh/cooperation.rs with I3774; they may not run concurrently"
     },
@@ -163612,12 +163516,6 @@
       "code": "scope_conflict",
       "subject": "I3772",
       "message": "shares apps/majordomus-cli/src/mesh/cooperation.rs with I5142; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3772",
-      "message": "shares apps/majordomus-cli/tests/mesh_cooperation.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -164234,12 +164132,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I3810",
-      "message": "shares apps/majordomus-cli/src/monitor/testing.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I3825",
       "message": "shares test/cases with I3837; they may not run concurrently"
     },
@@ -164830,12 +164722,6 @@
       "code": "scope_conflict",
       "subject": "I3911",
       "message": "shares apps/majordomus-cli/src/integration/drain.rs with I4754; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I3911",
-      "message": "shares apps/majordomus-cli/tests/integration_executor.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -165632,6 +165518,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4002",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I5267; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4006",
       "message": "shares apps/majordomus-cli/src/commands with I4007; they may not run concurrently"
     },
@@ -166006,6 +165898,12 @@
       "code": "scope_conflict",
       "subject": "I4006",
       "message": "shares apps/majordomus-cli/src/commands with I5208; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4006",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -167408,12 +167306,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4321",
-      "message": "shares apps/majordomus-cli/tests/intent_plan.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4322",
       "message": "shares apps/majordomus-cli/src/intent.rs with I4325; they may not run concurrently"
     },
@@ -168118,6 +168010,12 @@
       "code": "scope_conflict",
       "subject": "I4327",
       "message": "shares apps/majordomus-cli/src/mesh/journal.rs with I5142; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4327",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -171434,12 +171332,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4466",
-      "message": "shares apps/majordomus-cli/src/monitor/mesh.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4467",
       "message": "shares lib/handover.sh with I4468; they may not run concurrently"
     },
@@ -172076,6 +171968,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4468",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I5267; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4481",
       "message": "shares apps/majordomus-cli/tests with I4483; they may not run concurrently"
     },
@@ -172262,12 +172160,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4481",
-      "message": "shares apps/majordomus-cli/tests with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4483",
       "message": "shares apps/majordomus-cli/src/ui/mod.rs with I4485; they may not run concurrently"
     },
@@ -172298,12 +172190,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4483",
-      "message": "shares apps/majordomus-cli/tests/ui_surface.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4485",
       "message": "shares apps/majordomus-cli/src/ui/view.rs with I4494; they may not run concurrently"
     },
@@ -172324,12 +172210,6 @@
       "code": "scope_conflict",
       "subject": "I4485",
       "message": "shares apps/majordomus-cli/src/ui/mod.rs with I4896; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4485",
-      "message": "shares apps/majordomus-cli/tests/ui_surface.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -172539,7 +172419,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4486",
-      "message": "shares apps/majordomus-cli/tests/executions.rs with I5267; they may not run concurrently"
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -172618,12 +172498,6 @@
       "code": "scope_conflict",
       "subject": "I4488",
       "message": "shares .ai/repo/ci with I4976; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4488",
-      "message": "shares apps/majordomus-cli/tests/common with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -173774,12 +173648,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4612",
-      "message": "shares apps/majordomus-cli/tests/skills.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4615",
       "message": "shares lib/gates.sh with I4628; they may not run concurrently"
     },
@@ -174092,6 +173960,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4622",
+      "message": "shares apps/majordomus-cli/src/capability/builtin with I5267; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4628",
       "message": "shares lib/finish.sh with I4632; they may not run concurrently"
     },
@@ -174327,7 +174201,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4633",
-      "message": "shares apps/majordomus-cli/src/monitor/steps.rs with I5267; they may not run concurrently"
+      "message": "shares docs/MONITOR.md with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -175358,12 +175232,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4684",
-      "message": "shares apps/majordomus-cli/tests/worktree.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4702",
       "message": "shares docs/PLANNING.md with I4704; they may not run concurrently"
     },
@@ -175402,12 +175270,6 @@
       "code": "scope_conflict",
       "subject": "I4702",
       "message": "shares apps/majordomus-cli/src/plan/delivery.rs with I5049; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4702",
-      "message": "shares apps/majordomus-cli/tests/plan_drift.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -175526,12 +175388,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4704",
-      "message": "shares apps/majordomus-cli/tests/plan_findings.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4706",
       "message": "shares lib/doctor.sh with I4781; they may not run concurrently"
     },
@@ -175624,12 +175480,6 @@
       "code": "scope_conflict",
       "subject": "I4706",
       "message": "shares share/schemas/majordomus/policy/policy.v1.schema.json with I5022; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4706",
-      "message": "shares apps/majordomus-cli/tests/commit_consumed.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -176216,12 +176066,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4848",
-      "message": "shares apps/majordomus-cli/tests/cli.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4849",
       "message": "shares apps/majordomus-cli/src/commands/mesh.rs with I4854; they may not run concurrently"
     },
@@ -176254,12 +176098,6 @@
       "code": "scope_conflict",
       "subject": "I4849",
       "message": "shares docs/MESH.md with I5142; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4849",
-      "message": "shares apps/majordomus-cli/tests/mcp_initialize_mesh.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -176312,12 +176150,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I4854",
-      "message": "shares apps/majordomus-cli/tests/brief.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I4856",
       "message": "shares apps/majordomus-cli/src/http/follow.rs with I4893; they may not run concurrently"
     },
@@ -176350,12 +176182,6 @@
       "code": "scope_conflict",
       "subject": "I4863",
       "message": "shares apps/majordomus-cli/tests/skills.rs with I5147; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I4863",
-      "message": "shares apps/majordomus-cli/tests/skills.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -176582,18 +176408,6 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I5048",
-      "message": "shares apps/majordomus-cli/tests/plan_delivery.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5049",
-      "message": "shares apps/majordomus-cli/tests/plan_delivery.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I5053",
       "message": "shares site/templates/index.html with I5079; they may not run concurrently"
     },
@@ -176602,12 +176416,6 @@
       "code": "scope_conflict",
       "subject": "I5059",
       "message": "shares docs/generated/cli.md with I5079; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5059",
-      "message": "shares apps/majordomus-cli/tests/http_stacks.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -176624,26 +176432,8 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "subject": "I5089",
-      "message": "shares apps/majordomus-cli/tests/peer_claims.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
       "subject": "I5090",
       "message": "shares docs/MESH.md with I5142; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5142",
-      "message": "shares apps/majordomus-cli/tests/mesh_cooperation.rs with I5267; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5147",
-      "message": "shares apps/majordomus-cli/tests/skills.rs with I5267; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -176662,19 +176452,13 @@
       "code": "scope_conflict",
       "subject": "I5194",
       "message": "shares docs/OFFLOAD.md with I5208; they may not run concurrently"
-    },
-    {
-      "level": "WARN",
-      "code": "scope_conflict",
-      "subject": "I5208",
-      "message": "shares apps/majordomus-cli/tests/offload.rs with I5267; they may not run concurrently"
     }
   ],
   "findings_by_code": [
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "count": 12517,
+      "count": 12481,
       "examples": [
         {
           "level": "WARN",
