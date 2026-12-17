@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [mesh-journal-converges](https://majordomus.dev/plan/mesh-journal-converges/) | ACTIVE | 6/15 | 8 | 1 | 0 | 0 | 0 | An event the runtime accepted survives a crash or is reported lost; replicas with the same authenticated event set produce the same digest after any delivery order; a claim that expired never returns to beat a claim admitted while it was gone, and every claim conflict is announced; every page of the journal returns every event once. |
+| [mesh-journal-converges](https://majordomus.dev/plan/mesh-journal-converges/) | ACTIVE | 6/16 | 9 | 1 | 0 | 0 | 0 | An event the runtime accepted survives a crash or is reported lost; replicas with the same authenticated event set produce the same digest after any delivery order; a claim that expired never returns to beat a claim admitted while it was gone, and every claim conflict is announced; every page of the journal returns every event once. |
 
 ## Issues
 
@@ -30,6 +30,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3798](https://majordomus.dev/plan/i3798/) | BLOCKED | 1 | I3810 | A session's mesh claims outlive a lease takeover of the server it made them on |
 | [I3810](https://majordomus.dev/plan/i3810/) | READY | 0 | — | A mesh session whose client process has ended is closed by the runtime that holds it |
 | [I5142](https://majordomus.dev/plan/i5142/) | READY | 0 | — | What the mesh transfers is measured as unique events per peer and machine, each duplicate is attributed to its cause, and the owner's transfer goal is a declared bound |
+| [I5244](https://majordomus.dev/plan/i5244/) | READY | 1 | I2825 | A run a restart replaced is compacted at the expiry, and a capacity refusal compacts at once |
 
 ## Findings
 
