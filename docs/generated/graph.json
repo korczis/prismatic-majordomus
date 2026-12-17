@@ -84778,6 +84778,8 @@
             "A start refused over the caller's own task exits 15 and advises finish or handover --close, without calling the task another session's",
             "A start refused over a task whose opener is unknown exits 15 and names both ways forward"
           ],
+          "completed_at": "2026-12-17T00:05:37Z",
+          "completed_event": "sha256:fed94113a5f9f786be176fc802e119e34dc3b7779e28964a3b2b4f6176d7103c",
           "created_at": "2026-11-17",
           "depends_on": [],
           "evidence_required": [
@@ -84799,9 +84801,14 @@
           ],
           "serves": [],
           "slug": "start-refusal-names-the-active-task-owner",
+          "started_at": "2026-12-17T00:03:18Z",
+          "started_event": "sha256:2cdbd182831e4995c6823aef69325aa03585d67a0a9a86acdf9f93a5158cd1d3",
+          "updated_at": "2026-12-17T00:05:37Z",
           "validation": [
             "bin/majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-17T00:04:04Z",
+          "verified_event": "sha256:4a3d9227b703d111add6d68db6a2ce04e02f38060978222c15788f3a9f937dde"
         }
       },
       {
@@ -88274,6 +88281,8 @@
         "route": "/cockpit/objects/issue/i4848",
         "source": ".ai/repo/project/issues/I4848.yaml",
         "facts": {
+          "completed_at": "2026-12-17T00:08:25Z",
+          "completed_event": "sha256:784f4433f8a308d74517ae9496a67ca4d522d211141976496ea832af24287867",
           "created_at": "2026-11-29",
           "depends_on": [],
           "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
@@ -88319,10 +88328,15 @@
             "intent-bound-work#resume-detects-drift"
           ],
           "slug": "four-finished-branches-of-10-10-land-or-retire",
+          "started_at": "2026-12-17T00:06:14Z",
+          "started_event": "sha256:aa90656e22b2888ed90148e8a2938489139486ee602c2235afafb4593853cdb0",
+          "updated_at": "2026-12-17T00:08:25Z",
           "validation": [
             "bin/majordomus plan validate",
             "gh pr list --state all --search \\\"I4848\\\""
-          ]
+          ],
+          "verified_at": "2026-12-17T00:06:55Z",
+          "verified_event": "sha256:cc01c543981633d59d4b27a888dda196d645668e4260e0e1cdfb8a47fa372c1a"
         }
       },
       {
@@ -88438,6 +88452,8 @@
         "route": "/cockpit/objects/issue/i4851",
         "source": ".ai/repo/project/issues/I4851.yaml",
         "facts": {
+          "completed_at": "2026-12-17T00:11:21Z",
+          "completed_event": "sha256:d2f6660cce50570041472158724e0e5ae7d17c1dc4017d94c5c28413a7be4a13",
           "created_at": "2026-11-29",
           "depends_on": [],
           "desired_state": "Nothing this handover owes lives only on a branch or a session's memory: the work is on master, in an open pull request, or retired with its reason and its bytes kept.",
@@ -88463,10 +88479,15 @@
           ],
           "serves": [],
           "slug": "the-release-follow-up-records-land-or-retire",
+          "started_at": "2026-12-17T00:09:06Z",
+          "started_event": "sha256:a5f3e78ba9eed409410194673b8c95e8aa4d159cac9889c7fb78a1908256cadf",
+          "updated_at": "2026-12-17T00:11:21Z",
           "validation": [
             "bin/majordomus plan validate",
             "gh pr list --state all --search \\\"I4851\\\""
-          ]
+          ],
+          "verified_at": "2026-12-17T00:09:55Z",
+          "verified_event": "sha256:d1c8d34d53ac87fe4bfbaf5248eaf03798344b3801c324aef088247dc1312b40"
         }
       },
       {
@@ -90585,6 +90606,8 @@
             "A heading of the published site is found by its role and visible text",
             "The heading still links to its own anchor"
           ],
+          "completed_at": "2026-12-17T00:13:49Z",
+          "completed_event": "sha256:dd4e76294bacd9b6cc833aba0a1a17e4fa2e0d83704e60d3211237f2ac56f4db",
           "created_at": "2026-12-03",
           "current_state": "site/config.toml: insert_anchor_links = \\\"heading\\\"; every rendered h1-h6 of a Markdown page carries an aria-label of the form \\\"Anchor link for: <slug>\\\".",
           "evidence_required": [
@@ -90605,11 +90628,15 @@
             "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
           ],
           "slug": "a-heading-is-named-by-its-text",
-          "updated_at": "2026-12-03",
+          "started_at": "2026-12-17T00:12:02Z",
+          "started_event": "sha256:132f8aff3416c32033b3890a0ff93ff3be8757a56d09272d7c9ad1360e7ea77f",
+          "updated_at": "2026-12-17T00:13:49Z",
           "validation": [
             "test/run.sh 4942_a_heading_is_named_by_its_text",
             "scripts/pages verify against the published copy"
-          ]
+          ],
+          "verified_at": "2026-12-17T00:12:45Z",
+          "verified_event": "sha256:80236eafec01697aae4d0e9d2ff6792525f362813014796ff9708021c78b7bae"
         }
       },
       {
@@ -91889,6 +91916,8 @@
             "scripts/site-check passes within its budgets",
             "The Czech homepage renders the section translated"
           ],
+          "completed_at": "2026-12-17T00:20:08Z",
+          "completed_event": "sha256:fcd73201244667b7c34f0cdf459c626a5a5096503e20978b0bb6230dd5447ebb",
           "created_at": "2026-12-05",
           "current_state": "site/data/homepage.toml declares nine sections; none mentions the mesh, the hub or self-update.",
           "depends_on": [],
@@ -91914,11 +91943,15 @@
             "a-visitor-understands-and-checks-majordomus#the-copy-says-only-what-is-proved"
           ],
           "slug": "the-homepage-tells-the-mesh",
-          "updated_at": "2026-12-05",
+          "started_at": "2026-12-17T00:18:29Z",
+          "started_event": "sha256:edf600bbcb8b6fa5c72932c2b2c9e25178e699e01f28eda2656dc509cda3355c",
+          "updated_at": "2026-12-17T00:20:08Z",
           "validation": [
             "scripts/site-check",
             "scripts/ci/homepage-check"
-          ]
+          ],
+          "verified_at": "2026-12-17T00:19:08Z",
+          "verified_event": "sha256:4e6f6a301163bbabdb4efe8b89900de1541338c1e58b707e74888953bfc71631"
         }
       },
       {
@@ -92963,6 +92996,8 @@
             "/cs/features/mesh/ links /cs/ routes for the situations and the procedure, never the English ones",
             "Both homepages stay within html_bytes, and scripts/site-check, scripts/ci/homepage-check and scripts/ci/link-check pass"
           ],
+          "completed_at": "2026-12-17T00:16:49Z",
+          "completed_event": "sha256:8ad8b7aa614c23a1b14877abf09588492b927c021ad663195bc34cf03755ef0e",
           "created_at": "2026-12-05",
           "depends_on": [],
           "evidence_required": [
@@ -92993,14 +93028,18 @@
             "a-visitor-understands-and-checks-majordomus#every-node-leads-to-evidence"
           ],
           "slug": "a-visitor-checks-another-machine",
-          "updated_at": "2026-12-05",
+          "started_at": "2026-12-17T00:14:28Z",
+          "started_event": "sha256:f205a2004a9e37e51611bd0372479795fa6879e3e92216c5f2b07087af2dade5",
+          "updated_at": "2026-12-17T00:16:49Z",
           "validation": [
             "bash test/run.sh 5060_a_visitor_checks_another_machine",
             "scripts/site-check",
             "scripts/ci/homepage-check",
             "bin/majordomus plan validate",
             "bin/majordomus intent validate"
-          ]
+          ],
+          "verified_at": "2026-12-17T00:15:09Z",
+          "verified_event": "sha256:1c9513b6ef1b4e53fd84a33b332339d3bdfdd5d0906e0276da2e9655b8548e20"
         }
       },
       {
@@ -93349,6 +93388,8 @@
             "Case 391 and apps/majordomus-cli/tests/skills.rs pass with progress-report on their marker lines",
             "The generated .claude and .agents projections of the skill exist and `majordomus generate --check` reports them current"
           ],
+          "completed_at": "2026-12-17T00:22:56Z",
+          "completed_event": "sha256:afe5767ca5232f3603d034c659af03843e2cbcc9cc3f685f0c2ceab104c21159",
           "created_at": "2026-12-10",
           "depends_on": [],
           "evidence_required": [
@@ -93374,11 +93415,15 @@
             "a-claim-stands-only-on-its-evidence#unproven-never-reads-pass"
           ],
           "slug": "the-progress-report-is-drawn-from-live-answers",
-          "updated_at": "2026-12-10",
+          "started_at": "2026-12-17T00:20:55Z",
+          "started_event": "sha256:6ebf2746464b45596e68155da2ccc9558f02b9f67decc0c4d5b1ce48d2e2b407",
+          "updated_at": "2026-12-17T00:22:56Z",
           "validation": [
             "bin/majordomus plan validate",
             "bin/majordomus skills verify"
-          ]
+          ],
+          "verified_at": "2026-12-17T00:21:49Z",
+          "verified_event": "sha256:34c43aac712287ed9f9a89c0345e2644492af231271a0b271800ad994d25e3d5"
         }
       },
       {
