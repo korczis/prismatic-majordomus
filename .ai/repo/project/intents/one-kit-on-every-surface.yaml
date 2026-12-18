@@ -8,7 +8,7 @@ invariants:
   - "No Flowbite Pro source file is published verbatim; Pro markup is adapted onto the --mj-* tokens (ADR 0230)"
   - "A gate lands before the work it judges, as a ratchet over a committed baseline that only shrinks, and the last slice holds it at zero"
 non_goals:
-  - "Chart.js: rejected by the owner's rule of 2026-11-14 (Visuals, derivation and links), 'no Chart.js or Cytoscape'; ECharts is the one chart and graph library"
+  - "Chart.js: rejected by the owner's rule of 2026-11-14 (Visuals, derivation and links), 'no Chart.js or Cytoscape'; ECharts is the one chart library, and network graphs are Cytoscape.js laid out by ELK in homenet's look (the owner's order of 2026-12-18, mesh decision r-86a1d12574a4)"
   - "A new screen family or a new route: this intent makes the existing pages one kit"
   - "A single-page application or client-side routing: pages stay server-rendered and are enhanced on the client"
 milestones:
@@ -27,7 +27,7 @@ satisfaction:
     evidence: command
     ref: "majordomus design kit --check"
   - id: one-library-per-job
-    criterion: "Charts and graphs are ECharts (a graph is an ECharts graph series), bespoke layouts and force physics (the trains view, the milestone DAG, the mesh topology) are D3, generative art (the observatory kiosk's scenes) is p5, and behaviour is Alpine (the CSP build, Alpine.data components), each constructed through one shared ESM module per job under share/design/js that all three surfaces load; Cytoscape and Chart.js are absent from package.json and the tree, as the owner's rule of 2026-11-14 (Visuals, derivation and links) requires; three.js stays only where I4541's recorded measurement names a reading the D3 view cannot give (planned proof: a case that fails on a construction of ECharts, D3, p5 or Alpine outside share/design/js and on any Cytoscape or Chart.js import, started as a ratchet by I4534 and held at zero by I4546)"
+    criterion: "Charts are ECharts, network graphs (the trains view, the milestone DAG, the mesh, the site's figures) are Cytoscape.js at positions ELK computed, in homenet's look (the owner's order of 2026-12-18, mesh decision r-86a1d12574a4), generative art (the observatory kiosk's scenes) is p5, and behaviour is Alpine (the CSP build, Alpine.data components), each constructed through one shared ESM module per job under share/design/js that all three surfaces load; Chart.js is absent from package.json and the tree, as the owner's rule of 2026-11-14 (Visuals, derivation and links) requires; three.js stays only where I4541's recorded measurement names a reading the Cytoscape view cannot give (planned proof: a case that fails on a construction of ECharts, Cytoscape, p5 or Alpine outside share/design/js and on any Chart.js import, started as a ratchet by I4534 and held at zero by I4546)"
     evidence: command
     ref: "majordomus intent explain one-kit-on-every-surface"
   - id: one-client-core

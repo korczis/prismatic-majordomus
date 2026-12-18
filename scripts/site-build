@@ -449,7 +449,8 @@ if [ "$NOCSS" = 0 ]; then
   [ -d "$ROOT/node_modules/tailwindcss" ] || { echo "site-build: node_modules absent; run: npm ci" >&2; exit 12; }
   cp "$ROOT/node_modules/alpinejs/dist/cdn.min.js" "$SITE/static/js/alpine.min.js"
   cp "$ROOT/node_modules/mermaid/dist/mermaid.min.js" "$SITE/static/js/mermaid.min.js"
-  # loaded on demand by graph.js, never by the base layout: it is the largest asset on the site
+  # loaded on demand by graph.js, never by the base layout: it is the largest asset on the site.
+  # It draws at the positions ELK computed at build time (the graph layout step below, I5292).
   cp "$ROOT/node_modules/cytoscape/dist/cytoscape.min.js" "$SITE/static/js/cytoscape.min.js"
   # Apache ECharts, for the charts drawn from the site's own tables (site/charts.js, ADR 0152):
   # the `common` build, which holds the bar and line series the component draws and is two
@@ -628,6 +629,13 @@ if [ -n "$OUT" ]; then case "$OUT" in /*) PUBLIC="$OUT" ;; *) PUBLIC="$ROOT/$OUT
   [ "$PUBLIC" = "$SITE/public" ] || set -- "$@" --output-dir "$PUBLIC"
   zola "$@"
 )
+# Where every node of every figure stands, computed by ELK from the graph each page carries and
+# written beside the pages as graphs/layout/<graph id>.json (share/design/js/graph/layout.mjs):
+# the browser downloads positions, never a layout engine. A Node step like the copy above.
+if [ "$NOCSS" = 0 ]; then
+  echo "== graph layout"
+  ( cd "$ROOT" && node share/design/js/graph/layout.mjs "$PUBLIC" )
+fi
 echo "== source refs"
 pin_source_refs "$PUBLIC" "$SITE/data/build.json"
 # a forge reference the component made and the build cannot prove (a commit outside the history,

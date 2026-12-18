@@ -2,21 +2,18 @@
     `graph_id` (unique per page) and `graph_label` before including this.
 
     Progressive enhancement in the strict sense: the list at the bottom IS the graph, rendered
-    here by Zola from the same data. Without JavaScript, with Cytoscape blocked, or in a
-    crawler, that list is what remains and nothing is lost. site/graph.js only adds a canvas
-    over the top of it, and loads its 400 kB library the first time the figure scrolls into
-    view — never on a page without one. -#}
-{#- Routes in the generated data are site-root paths ("/guarantees/<id>/"); the site is served
-    under a deployment prefix, so both this template and graph.js join them to base_url rather
-    than baking the prefix into the data, which must stay independent of where it is deployed. -#}
-{#- A caller may also set `graph_src` (a published path of the same JSON) and `graph_page` (the
-    route where the full text list lives). Then the drawing fetches its data when it scrolls into
-    view instead of the page carrying it, and the text fallback is a link to that page: the list
-    stays one click away and a page that only summarises the graph does not ship it twice. -#}
+    here by Zola from the same data. Without JavaScript, with the drawing blocked, or in a
+    crawler, that list is what remains and nothing is lost. site/graph.js only adds a drawing
+    over the top of it in homenet's "The network, live" look (Cytoscape.js, I5292), and loads
+    the library the first time the figure scrolls into view — never on a page without one. Where each node
+    stands was computed by ELK when the site was built (share/design/js/graph/layout.mjs writes
+    graphs/layout/<graph_id>.json beside the pages); `graph_rings`, an order of kinds, makes
+    each kind one band of the layout in that order. -#}
 {%- set base = config.base_url | trim_end(pat="/") -%}
 {%- set gsrc = graph_src or "" -%}
-<figure class="not-format my-8" data-graph="{{ graph_id }}-data" data-graph-base="{{ base }}"{% if gsrc %} data-graph-src="{{ get_url(path=gsrc) }}"{% endif %}{% if graph_rings %} data-graph-rings="{{ graph_rings }}"{% endif %}>
-  <div class="overflow-hidden rounded-base border border-default bg-neutral-primary-soft">
+{%- set gmethod = graph_method | default(value="") -%}
+<figure class="not-format my-8" data-graph="{{ graph_id }}-data" data-graph-base="{{ base }}" data-graph-layout="{{ get_url(path="graphs/layout/" ~ graph_id ~ ".json") }}"{% if gsrc %} data-graph-src="{{ get_url(path=gsrc) }}"{% endif %}{% if graph_rings %} data-graph-rings="{{ graph_rings }}"{% endif %}{% if gmethod %} data-graph-method="{{ gmethod }}"{% endif %}>
+  <div class="overflow-hidden rounded-base border border-default bg-neutral-primary-soft" data-graph-frame>
     {#- The toolbar of a Pro chart card: what the drawing is of on the left, then finding,
         zooming and resetting, then one chip per edge kind. The controls that only act on the
         drawing are written hidden and shown by graph.js once there is a drawing to act on:
@@ -39,6 +36,12 @@
           <button type="button" data-graph-fit title="Fit the whole graph (0)" class="-ms-px rounded-e-base border border-default bg-neutral-primary-soft px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:z-10 focus:outline-none focus:ring-2 focus:ring-brand">Fit</button>
         </div>
         <button type="button" data-graph-reset class="rounded-base border border-default px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:outline-none focus:ring-2 focus:ring-brand">Reset</button>
+        {#- the next arrangement ELK computed (network, left to right, top to bottom): graph.js opens the one the frame reads best -#}
+        <button type="button" data-graph-dir data-graph-tool hidden title="Draw the graph another way" class="rounded-base border border-default px-2.5 py-1 text-xs font-medium text-body hover:bg-neutral-secondary-medium hover:text-heading focus:outline-none focus:ring-2 focus:ring-brand">Arrangement</button>
+        {#- the frame fills the viewport and Escape restores it; ?max=<graph_id> links that view -#}
+        <button type="button" data-graph-max data-graph-tool hidden aria-pressed="false" aria-label="Maximize {{ graph_label | truncate(length=60) }}" title="Maximize (Escape restores)" class="rounded-base border border-default px-2 py-1 text-body hover:bg-neutral-secondary-medium hover:text-heading focus:outline-none focus:ring-2 focus:ring-brand">
+          <svg class="h-3.5 w-3.5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 4H4v4m12-4h4v4M8 20H4v-4m12 4h4v-4"/></svg>
+        </button>
       </div>
       {#- One chip per edge kind: a sample of how that kind is drawn (a dash, a weight), its
           name, how many edges it has, and a checkbox that takes it out of the picture.
@@ -58,7 +61,9 @@
     </div>
     <div class="grid md:grid-cols-[minmax(0,1fr)_17rem]">
       <div class="relative min-w-0">
-        <div class="h-80 min-w-0 sm:h-96 lg:h-[34rem]" data-graph-canvas aria-hidden="true"></div>
+        {#- touch-pan-y: one finger scrolls the page; two fingers, Ctrl or Cmd with the wheel and a drag move the drawing -#}
+        <div class="h-96 min-w-0 touch-pan-y lg:h-[40rem]" data-graph-canvas aria-hidden="true"></div>
+        <p class="pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 rounded-base bg-neutral-primary-strong px-3 py-1.5 text-sm text-heading shadow" data-graph-hint hidden>Ctrl or Cmd with the wheel, or two fingers, zoom the graph</p>
       </div>
       <div class="min-w-0 border-t border-default p-4 md:border-s md:border-t-0" data-graph-detail aria-live="polite"
            data-empty="&lt;p class=&quot;text-sm text-body-subtle&quot;&gt;Select a node to see what it is and what it touches.&lt;/p&gt;">
@@ -68,7 +73,8 @@
     <p class="sr-only" id="{{ graph_id }}-keys" data-graph-keys>
       Arrow keys move the selection to the nearest node that way; Shift with an arrow pans.
       Plus and minus zoom, 0 fits the whole graph, Home and End go to the first and last node.
-      Enter opens the selected node's page and Escape clears. Ctrl or Cmd with the wheel, or a pinch, zooms.
+      Enter opens the selected node's page and Escape clears. Ctrl or Cmd with the wheel, or two
+      fingers, zoom; a drag pans. A plain wheel and one finger scroll the page.
     </p>
     <p class="border-t border-default px-4 py-2 text-xs text-body-subtle" data-graph-note hidden>
       The interactive view could not load. The list below is the same graph.
@@ -95,7 +101,7 @@
           <span class="font-mono text-xs uppercase tracking-wide text-body-subtle">{{ n.kind }}{% if n.status %} · {{ n.status }}{% endif %}</span>
         </p>
         {%- if n.summary %}<p class="mt-1 text-sm text-body">{{ n.summary }}</p>{% endif -%}
-        {#- An edge reads "source kind target", as graph.js draws it and as edge_kinds defines it:
+        {#- An edge reads "source kind target", as the drawing draws it and as edge_kinds defines it:
             under its source as "kind → target", under its target as "source kind → this", so
             the list says the same thing from both ends and never inverts it (I3750). -#}
         {%- set out = [e for e in graph.edges if e.source == n.id] -%}

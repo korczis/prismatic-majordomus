@@ -1,27 +1,35 @@
-// Interactive graph rendering for the derived graph data (architecture.json, claims-graph.json).
+// The site's network view (I5292): every graph figure drawn by Cytoscape.js in homenet's "The
+// network, live" look, at the positions ELK computed when the site was built (the owner's orders
+// of 2026-12-18, mesh r-86a1d12574a4; the approach is grand-finale's gf-graph.js, its ADR 0012).
 //
 // Progressive enhancement, in the strict sense: the page ships the whole graph as a rendered
-// list of nodes and their edges, which is what a reader without JavaScript, a crawler, and a
-// screen reader get. This script only adds a second view of the same data. If Cytoscape fails
-// to load, the list stays and nothing is lost. Where a page links to the list instead of
-// carrying it (partials/graph.html's graph_src), the link is what stays.
+// list of nodes and their edges, which is what a reader without JavaScript, a crawler and a
+// screen reader get. This script only adds a second view of the same data. If the drawing cannot
+// be made, the list stays, a note says so, and nothing is lost. Where a page links to the list
+// instead of carrying it (partials/graph.html's graph_src), the link is what stays.
 //
-// The library is 400 kB, so it is not in the base layout: it is fetched the first time a graph
-// scrolls into view, once per page, and never on a page without one.
+// Cytoscape is 400 kB, so it is not in the base layout: it is fetched the first time a graph
+// scrolls into view, once per page, never on a page without one; so are the positions, ELK's
+// graphs/layout/<id>.json (share/design/js/graph/layout.mjs), applied as a preset with ELK's own
+// bend points, never through cytoscape-elk. The browser runs no layout engine.
 //
-// What a reader can do with the drawing, all of it reachable from the keyboard as well:
-//   - point at a node: it and its neighbours stay lit, everything else steps back, a card
-//     names it, and its edges are drawn in the accent and say what they are
-//   - select a node (a tap, a name in the list, the arrow keys): the panel beside the drawing
-//     describes it, in its own aria-live region
-//   - find a node by name, kind or summary; zoom with the buttons, a pinch, or Ctrl/Cmd and the
-//     wheel (a plain wheel scrolls the page, as it does over a diagram); Fit and Reset
-//   - point at or focus an edge kind's chip to see that kind alone, and hide it with its box
-// Seen whole, the drawing reads as a map: strokes keep their weight however far out the view
-// stands, a node too small to carry its name is filled with its role instead, and Fit always
-// takes in the whole graph. Selecting a node closes in until its name can be read.
-// Interaction has one colour, the accent. Every colour is a token of the page read back from
-// the page, and every size and duration a step of the declared scale.
+// What the reader sees and can do, all of it from the keyboard as well:
+//   - cards: the icon of a node's kind, its name, its kind and a status dot; a card is a link,
+//     the first click selects it (the panel beside the drawing describes it), the next opens it;
+//   - edges in a colour and a line per kind; pointing at a node lights it and its edges and
+//     steps the rest back, and so does selecting it;
+//   - the drawing opens at a reading scale (READABLE or more), centred on the most connected
+//     node; Fit takes in the whole graph, however small that makes it;
+//   - placed by its links where the page asks for a network (/map/, /evidence/), otherwise left
+//     to right where the frame reads it at full size and top to bottom where that is narrower;
+//     a switch walks every arrangement ELK made;
+//   - the page keeps a plain wheel and one finger; Ctrl or Cmd with the wheel, two fingers, a
+//     drag, the buttons and the keys zoom and pan; maximized, every gesture is the graph's, and
+//     Escape restores it;
+//   - find a node; point at or focus an edge kind's chip to see that kind alone, hide it with its
+//     box; Reset.
+// Every colour is a token of the page read back as sRGB (the tokens are OKLCH, which Cytoscape's
+// parser rejects), and the theme toggle restyles the drawing in place.
 (function () {
   var containers = document.querySelectorAll('[data-graph]');
   if (!containers.length) { return; }
@@ -29,11 +37,16 @@
   var root = document.documentElement;
   function media(q) { return Boolean(window.matchMedia && window.matchMedia(q).matches); }
   var reduced = media('(prefers-reduced-motion: reduce)');
-  // a card that follows the pointer is no use under a finger, and covers what was touched
-  var coarse = media('(pointer: coarse)');
   // past this many nodes a transition per element costs more than it shows, and a pan draws
   // a picture of the graph rather than every edge
   var LARGE = 400;
+  // The scale a card reads at: the drawing never opens below it. A frame this wide or wider
+  // draws the layered graph left to right, a narrower one top to bottom.
+  var READABLE = 0.75;
+  var WIDE = 768;
+  // a finger that moved further than this was scrolling the page, not tapping a card
+  var SLOP = 8;
+  var SERIES = 8;
   var loading = null;
 
   function loadCytoscape(src) {
@@ -43,7 +56,7 @@
       var s = document.createElement('script');
       s.src = src;
       s.onload = function () { resolve(window.cytoscape); };
-      s.onerror = function () { reject(new Error('cytoscape did not load')); };
+      s.onerror = function () { loading = null; reject(new Error('cytoscape did not load')); };
       document.head.appendChild(s);
     });
     return loading;
@@ -51,12 +64,9 @@
 
   function isDark() { return root.classList.contains(root.dataset.themeClass); }
 
-  // A colour as six-digit sRGB hex, whatever notation the stylesheet declared it in: the
-  // browser resolves it and one painted pixel is read back. The same reading site/charts.js
-  // and site/diagrams.js take, for the same reason: the declared values are OKLCH, which
-  // Cytoscape's own parser rejects (it logs the property invalid and paints its default, the
-  // defect share/cockpit/graph.js documents), so the library is handed a colour it can parse,
-  // and no colour is written in this file.
+  // A colour as six-digit sRGB hex, whatever notation the stylesheet declared it in: the browser
+  // resolves it and one painted pixel is read back (the oklch fix site/charts.js and gf-graph.js
+  // share), so the library is handed a colour it can parse and no colour is written here.
   var probe = document.createElement('span');
   var pixel = document.createElement('canvas');
   pixel.width = pixel.height = 1;
@@ -72,7 +82,6 @@
     return '#' + [px[0], px[1], px[2]].map(function (c) { return (c < 16 ? '0' : '') + c.toString(16); }).join('');
   }
   function declared(name) { return Boolean(getComputedStyle(root).getPropertyValue(name).trim()); }
-  // any CSS colour expression, resolved by the browser: a token, or a mix of tokens
   function resolve(expr) {
     probe.style.color = '';
     probe.style.color = expr;
@@ -83,16 +92,11 @@
     return hex(resolved);
   }
   function token(name) { return declared(name) ? resolve('var(' + name + ')') : ''; }
-  // A derived colour: `pct` of a colour over a ground token, opaque, resolved by the browser.
-  // The colour is a token's name or a colour already read back from the page; never a literal.
+  // `pct` of a colour over a ground token, opaque, resolved by the browser
   function mix(colour, pct, ground) {
-    var named = colour.indexOf('--') === 0;
-    if (!declared(ground) || (named && !declared(colour))) { return named ? token(colour) : colour; }
-    return resolve('color-mix(in oklch, ' + (named ? 'var(' + colour + ')' : colour) + ' ' + pct + '%, var(' + ground + '))');
+    if (!declared(ground)) { return colour; }
+    return resolve('color-mix(in oklch, ' + colour + ' ' + pct + '%, var(' + ground + '))') || colour;
   }
-
-  // Type and time, from the declaration, never a number written here: a size is a step of the
-  // scale, a duration a multiple of the one motion token.
   function font(name) {
     return getComputedStyle(root).getPropertyValue(name).trim() || getComputedStyle(document.body).fontFamily;
   }
@@ -102,11 +106,6 @@
     if (!isFinite(n)) { return NaN; }
     return /rem$/.test(raw) ? n * parseFloat(getComputedStyle(root).fontSize) : n;
   }
-  function size(name) {
-    var n = length(name);
-    if (!isFinite(n)) { n = length('--text-small'); }
-    return isFinite(n) ? n : parseFloat(getComputedStyle(document.body).fontSize);
-  }
   function motion() {
     if (reduced) { return 0; }
     var raw = getComputedStyle(root).getPropertyValue('--mj-motion-fast').trim();
@@ -115,54 +114,39 @@
     return /ms$/.test(raw) ? n : n * 1000;
   }
 
-  // Palette read from the page, not duplicated here: the graph uses the same tokens as the
-  // rest of the site, so the theme toggle moves it without a second colour table. The
-  // fallback is the page's own computed text colour, never a table.
+  // The palette read from the page: the series for kinds, the roles for the frame, the accent
+  // for interaction. The fallback is the page's own text colour, never a table.
   function palette() {
     var fallback = hex(getComputedStyle(document.body).color);
     function v(name) { return token(name) || fallback; }
     var p = {
-      dark: isDark(),
-      text: v('--mj-fg'),
-      muted: v('--mj-muted'),
-      line: v('--mj-line'),
-      surface: v('--mj-raised'),
-      ground: v('--mj-bg'),
-      accent: v('--mj-accent'),
-      warn: v('--mj-warn'),
-      good: v('--mj-ok'),
-      // an edge is recessive but must still be seen on the lightest ground, where the line
-      // role alone (a hairline grey) all but vanishes: two fifths of the way to the muted ink
-      edge: mix('--mj-muted', 40, '--mj-line') || v('--mj-line'),
-      fills: {},
-      states: {}
+      text: v('--mj-fg'), muted: v('--mj-muted'), line: v('--mj-line'), surface: v('--mj-raised'),
+      ground: v('--mj-bg'), accent: v('--mj-accent'), series: [], soft: {}, rim: {}, states: {}
     };
-    // a node's ground: its role at 14% over the raised surface, so the ring carries the role
-    // and the label stands on a ground the contrast derivation already measured
-    p.soft = function (colour) {
-      if (!p.fills[colour]) { p.fills[colour] = mix(colour, 14, '--mj-raised') || p.surface; }
-      return p.fills[colour];
+    for (var i = 1; i <= SERIES; i += 1) { p.series.push(token('--mj-series-' + i) || p.muted); }
+    // a card's ground: its kind at 10 % over the raised surface; its rim at 55 % over the line
+    p.card = function (colour) {
+      if (!p.soft[colour]) { p.soft[colour] = mix(colour, 10, '--mj-raised'); }
+      return p.soft[colour];
     };
-    // a node's fill when its label is too small to draw: the role itself, softened a fifth
-    // toward the ground, since a status's badge ink is the theme's darkest step of it
-    p.solid = function (colour) {
-      var key = 'solid ' + colour;
-      if (!p.fills[key]) { p.fills[key] = mix(colour, 80, '--mj-bg') || colour; }
-      return p.fills[key];
+    // an edge at rest: its kind's colour faded into the ground, opaque, so a trunk where ELK merged
+    // many edges stays as quiet as one edge (opacity would stack)
+    p.faint = {};
+    p.quiet = function (colour, pct) {
+      var k = colour + pct;
+      if (!p.faint[k]) { p.faint[k] = mix(colour, pct, '--mj-bg'); }
+      return p.faint[k];
+    };
+    p.border = function (colour) {
+      if (!p.rim[colour]) { p.rim[colour] = mix(colour, 55, '--mj-line'); }
+      return p.rim[colour];
     };
     return p;
   }
 
-  var KIND_COLOUR = {
-    entry: 'accent', module: 'text', artifact: 'good',
-    claim: 'accent', source: 'text', implementation: 'muted', test: 'good'
-  };
-
   function badgeClass(status) { return 'mj-badge--' + String(status).toLowerCase().replace(/[^a-z0-9-]+/g, '-'); }
-
-  // A status is the colour the design files that word under, read from the badge the page
-  // would draw for it, so nothing here maps a state to a colour. A word filed under no status
-  // answers the badge's neutral ink, which is no status colour at all.
+  // A status is the colour the design files that word under, read from the badge the page would
+  // draw for it; a word filed under no status has the muted dot.
   function statusInk(p, host, status) {
     var key = badgeClass(status);
     if (Object.prototype.hasOwnProperty.call(p.states, key)) { return p.states[key]; }
@@ -172,234 +156,413 @@
     host.appendChild(badge);
     var ink = hex(getComputedStyle(badge).color);
     badge.remove();
-    p.states[key] = ink && ink !== p.text ? ink : '';
+    p.states[key] = ink && ink !== p.text ? ink : p.muted;
     return p.states[key];
   }
 
-  // A label smaller than this on screen is not drawn at all (Cytoscape's min-zoomed-font-size):
-  // a word that small is a smudge, not a word.
-  var LEGIBLE = 7;
+  // The icon of a node, from the name of its kind: the first rule a kind's name meets wins.
+  var ICONS = [
+    [/claim|guarantee/, 'M12 3l2.4 1.8 3 .1.9 2.9 2.4 1.8-.9 2.9.9 2.9-2.4 1.8-.9 2.9-3 .1L12 21l-2.4-1.8-3-.1-.9-2.9-2.4-1.8.9-2.9-.9-2.9 2.4-1.8.9-2.9 3-.1L12 3Zm-3 9 2 2 4-4'],
+    [/test|proof/, 'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3M7.5 14h9'],
+    [/rule|principle|validator|policy/, 'M12 4v16M6 20h12M5 8h14M5 8l-2.5 6a3 3 0 0 0 5 0L5 8Zm14 0-2.5 6a3 3 0 0 0 5 0L19 8Z'],
+    [/command|entry|enforcer/, 'M4 5h16v14H4V5Zm3 4 3 3-3 3m5 0h5'],
+    [/module|implementation/, 'M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Zm0 9v9m0-9L4 7.5m8 4.5 8-4.5'],
+    [/artifact|source|file|kind/, 'M7 3h7l5 5v13H7V3Zm7 0v5h5'],
+    [/milestone/, 'M5 21V4m0 0h11l-2 4 2 4H5'],
+    [/feature/, 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z'],
+    [/surface/, 'M3 5h18v14H3V5Zm0 4h18'],
+    [/capability/, 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm0-6v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1'],
+    [/moment/, 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 2']
+  ];
+  var DOT = 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z';
+  function iconOf(kind) {
+    var k = String(kind || '').toLowerCase();
+    for (var i = 0; i < ICONS.length; i += 1) { if (ICONS[i][0].test(k)) { return ICONS[i][1]; } }
+    return DOT;
+  }
+  function svg(body) { return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' + body + '</svg>'); }
+  function iconImage(kind, colour) {
+    return svg('<path d="' + iconOf(kind) + '" fill="none" stroke="' + colour + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>');
+  }
+  function dotImage(colour, ring) { return svg('<circle cx="12" cy="12" r="9" fill="' + colour + '" stroke="' + ring + '" stroke-width="4"/>'); }
+  // the thin bar of the kind's colour down a card's left side
+  function accentImage(colour) {
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3 24" preserveAspectRatio="none"><rect width="3" height="24" fill="' + colour + '"/></svg>');
+  }
+  // the noun under a card's name: a line of muted text the label (one weight) cannot carry
+  function nounImage(text, w, colour, family, size) {
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="14" viewBox="0 0 ' + w + ' 14">' +
+      '<text x="0" y="11" fill="' + colour + '" font-family="' + esc(family) + '" font-size="' + size + '">' + esc(text) + '</text></svg>');
+  }
+  // a name too long for its card is cut; the panel, the list and the title carry it whole
+  function cut(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1) + '\u2026' : s; }
 
-  // `view` is how far out the reader stands: `k` multiplies every stroke so that a line keeps
-  // the weight it has at full size however far out the fit or the reader goes (at a fitted 0.2
-  // a hairline is a fifth of a pixel and the edges vanish), and `far` is true once the labels
-  // are too small to draw, when a node is filled with its role outright so the picture still
-  // reads as a map of colours and words come back as the reader closes in.
-  function stylesheet(p, host, large, view) {
-    var mono = font('--font-mono');
+  // Cytoscape's segment weights and distances for ELK's bend points, relative to the line
+  // between the edge's two ends (gf-graph.js's segments()).
+  function segments(s, t, points) {
+    var dx = t[0] - s[0], dy = t[1] - s[1];
+    var len2 = dx * dx + dy * dy || 1, len = Math.sqrt(len2);
+    var weights = [], distances = [];
+    points.forEach(function (q) {
+      weights.push(((q[0] - s[0]) * dx + (q[1] - s[1]) * dy) / len2);
+      distances.push(((q[1] - s[1]) * dx - (q[0] - s[0]) * dy) / len);
+    });
+    return { weights: weights, distances: distances };
+  }
+  // where a node's centre stands, and where an edge leaves and meets its nodes, in one arrangement
+  function centre(at, id) { var b = at.nodes[id]; return [b.x + b.w / 2, b.y + b.h / 2]; }
+  function geometry(at, e) {
+    var pts = at.edges[e.id];
+    var s = pts[0], t = pts[pts.length - 1], a = centre(at, e.source), b = centre(at, e.target);
+    var bends = pts.slice(1, -1), seg = segments(s, t, bends);
+    return {
+      bent: bends.length > 0, weights: seg.weights, distances: seg.distances,
+      se: (s[0] - a[0]) + 'px ' + (s[1] - a[1]) + 'px', te: (t[0] - b[0]) + 'px ' + (t[1] - b[1]) + 'px'
+    };
+  }
+
+  function stylesheet(p, view, large) {
+    var sans = font('--font-sans'), mono = font('--font-mono');
     var corner = length('--radius-md');
+    var label = length('--text-label') || 11;
     function stroke(w) { return function () { return w * view.k; }; }
-    // a state change eases at the motion token's pace, and not at all for a large graph or a
-    // reader who asked for stillness
     var t = large ? 0 : motion();
     function eased(style) {
       style['transition-property'] = 'opacity, border-color, border-width, underlay-opacity, line-color, width';
       style['transition-duration'] = t;
       return style;
     }
-    // The role is the datum's when it carries one: a graph that invents a class of node
-    // should not also have to be taught its colour here. Then its status, when the design
-    // files the word under one, and KIND_COLOUR for the graphs that predate both fields.
-    function ink(n) {
-      var role = n.data('role');
-      if (role && p[role]) { return p[role]; }
-      var status = n.data('status') ? statusInk(p, host, n.data('status')) : '';
-      return status || p[KIND_COLOUR[n.data('kind')] || 'muted'];
+    function ink(n) { return p.series[n.data('slot') - 1]; }
+    // a card: a neutral surface, the kind's colour only in its left bar and its icon, the name in
+    // bold, the noun under it and a status dot where the data has one (homenet's "The network, live")
+    var meta = length('--text-meta') || 10;
+    function images(n) {
+      var list = [accentImage(ink(n)), iconImage(n.data('kind'), ink(n)), nounImage(n.data('noun'), n.data('w') - 76, p.muted, sans, meta)];
+      if (n.data('status')) { list.push(dotImage(n.data('dot'), p.surface)); }
+      return list;
     }
+    function each(n, list) { return n.data('status') ? list : list.slice(0, 3); }
+    function kindInk(e) { return p.series[e.data('slot') - 1]; }
+    function quiet(e) { return p.quiet(kindInk(e), e.data('kind') === 'uses' || e.data('kind') === 'depends_on' ? 16 : 26); }
     return [
       { selector: 'node', style: eased({
-        'background-color': function (n) { return view.far ? p.solid(ink(n)) : p.soft(ink(n)); },
-        'border-width': stroke(1.5),
-        'border-color': ink,
-        'label': 'data(label)',
-        'color': p.text,
-        'font-size': size('--text-label'),
-        'font-family': mono,
-        'font-weight': 500,
-        'min-zoomed-font-size': LEGIBLE,
-        'text-valign': 'center',
-        'text-halign': 'center',
-        'text-wrap': 'wrap',
-        'text-max-width': 110,
-        'padding': 8,
-        'shape': 'round-rectangle',
-        'corner-radius': isFinite(corner) ? corner : 'auto',
-        'width': 'label',
-        'height': 'label',
-        'underlay-color': p.accent,
-        'underlay-opacity': 0,
-        'underlay-padding': stroke(6),
+        'shape': 'round-rectangle', 'corner-radius': isFinite(corner) ? corner : 'auto',
+        'width': 'data(w)', 'height': 'data(h)',
+        'background-color': p.surface,
+        'border-width': stroke(1), 'border-color': p.line,
+        'label': 'data(text)', 'color': p.text, 'font-family': sans, 'font-size': label + 1, 'font-weight': 700,
+        // one line: a name is cut to what the card holds (cut()), never wrapped over its noun
+        'text-wrap': 'none', 'text-max-width': function (n) { return (n.data('w') - 76) + 'px'; },
+        // the name stands left aligned above the noun, after the icon: a label set to the right of
+        // the card starts at its right side, and is pulled back to 48 px from its left
+        'text-halign': 'right', 'text-valign': 'center', 'text-justification': 'left',
+        'text-margin-x': function (n) { return 48 - n.data('w'); }, 'text-margin-y': -7,
+        'min-zoomed-font-size': 6,
+        'background-image': images, 'background-clip': 'none', 'background-image-containment': 'over',
+        'background-fit': 'none',
+        'background-width': function (n) { return each(n, ['3px', 20, n.data('w') - 76, 10]); },
+        'background-height': function (n) { return each(n, [n.data('h') + 'px', 20, 14, 10]); },
+        'background-position-x': function (n) { return each(n, ['0px', '12px', '48px', (n.data('w') - 18) + 'px']); },
+        'background-position-y': function (n) { return each(n, ['0px', '50%', (n.data('h') / 2 + 1) + 'px', '50%']); },
+        'underlay-color': p.accent, 'underlay-opacity': 0, 'underlay-padding': stroke(5),
         'underlay-shape': 'round-rectangle'
       }) },
+      // at rest an edge is a quiet line of its kind's colour, under the cards; a card's own edges
+      // light up at full colour when it is pointed at, focused or selected
       { selector: 'edge', style: eased({
-        'width': stroke(1.2),
-        'line-color': p.edge,
-        'target-arrow-color': p.edge,
-        'target-arrow-shape': 'triangle',
-        'arrow-scale': 0.75,
-        'curve-style': 'bezier',
-        'opacity': 0.7,
-        'font-family': mono,
-        'font-size': size('--text-meta'),
-        'color': p.text,
-        'text-rotation': 'autorotate',
-        'text-background-color': p.ground,
-        'text-background-opacity': 0.9,
-        'text-background-shape': 'roundrectangle',
-        'text-background-padding': 2,
-        'min-zoomed-font-size': 6
+        'width': stroke(1), 'line-color': quiet, 'target-arrow-color': quiet,
+        'target-arrow-shape': 'triangle', 'arrow-scale': 0.7,
+        'curve-style': 'straight', 'source-endpoint': 'data(se)', 'target-endpoint': 'data(te)',
+        'font-family': mono, 'font-size': meta, 'color': p.text,
+        'text-background-color': p.ground, 'text-background-opacity': 0.9, 'text-background-padding': 2,
+        'text-background-shape': 'roundrectangle', 'min-zoomed-font-size': 6, 'z-index': 0
       }) },
-      // a relation keeps the encoding that is not its colour: a dash, a dot, a weight
-      { selector: 'edge[kind = "writes"]', style: { 'line-color': p.warn, 'target-arrow-color': p.warn, 'width': stroke(1.8) } },
-      { selector: 'edge[kind = "uses"], edge[kind = "depends_on"]', style: { 'line-style': 'dashed' } },
-      { selector: 'edge[kind = "satisfied"], edge[kind = "merged"]', style: { 'line-style': 'dotted' } },
-      // a search's match is lit in the one interaction colour
-      { selector: 'node[?match]', style: { 'border-color': p.accent, 'border-width': stroke(2) } },
-      // stepping back: a node keeps its shape and loses its words, so what is lit reads alone
-      { selector: 'node[?dimmed], node[?faded]', style: { 'opacity': 0.15, 'text-opacity': 0 } },
-      { selector: 'edge[?dimmed], edge[?faded]', style: { 'opacity': 0.15, 'text-opacity': 0 } },
-      // under the pointer the neighbourhood is lit, over any dim, and the node itself glows
-      { selector: 'node[?hot]', style: { 'opacity': 1, 'text-opacity': 1 } },
-      { selector: 'node[?pointed]', style: { 'underlay-opacity': 0.14 } },
-      { selector: 'edge[?hot], edge[?focus]', style: {
-        'opacity': 1, 'width': stroke(2.2), 'line-color': p.accent, 'target-arrow-color': p.accent,
-        'label': 'data(kind)', 'z-index': 2
+      { selector: 'edge[?bent]', style: {
+        'curve-style': 'segments', 'edge-distances': 'endpoints',
+        'segment-weights': 'data(weights)', 'segment-distances': 'data(distances)', 'segment-radius': 6
       } },
-      // a selection outranks all of it: a ring and a held glow in the accent
-      { selector: 'node:selected', style: {
-        'opacity': 1, 'text-opacity': 1, 'border-width': stroke(2.5), 'border-color': p.accent, 'underlay-opacity': 0.22
+      // a relation keeps the encoding that is not its colour: a dash, a dot
+      { selector: 'edge[kind = "uses"], edge[kind = "depends_on"]', style: { 'line-style': 'dashed', 'line-dash-pattern': [6, 4] } },
+      { selector: 'edge[kind = "satisfied"], edge[kind = "merged"]', style: { 'line-style': 'dotted' } },
+      { selector: 'edge[?off]', style: { 'display': 'none' } },
+      { selector: 'node[?match]', style: { 'border-color': p.accent, 'border-width': stroke(2) } },
+      { selector: 'node[?dimmed], node[?faded]', style: { 'opacity': 0.3, 'text-opacity': 0.4 } },
+      { selector: 'edge[?dimmed], edge[?faded]', style: { 'opacity': 0.35 } },
+      { selector: 'node[?pointed]', style: { 'underlay-opacity': 0.12, 'border-color': p.accent } },
+      { selector: 'edge[?hot], edge[?focus]', style: {
+        'opacity': 1, 'width': stroke(2), 'line-color': kindInk, 'target-arrow-color': kindInk,
+        // the kind, on a lit edge only, along its line: an edge sits under every card, and so
+        // does its label, which no card is ever drawn under
+        'label': 'data(kind)', 'text-rotation': 'autorotate', 'z-index': 2
+      } },
+      { selector: 'node[?sel]', style: {
+        'opacity': 1, 'text-opacity': 1, 'border-width': stroke(2), 'border-color': p.accent, 'underlay-opacity': 0.18
       } }
     ];
   }
 
+  function json(url) {
+    if (!url || !window.fetch) { return Promise.reject(new Error('nothing to fetch')); }
+    return fetch(url).then(function (r) {
+      if (!r.ok) { throw new Error(url + ' answered ' + r.status); }
+      return r.json();
+    });
+  }
   // The data is the page's own <script type="application/json"> when it carries one, and the
-  // published JSON named by data-graph-src when it does not: a page that only summarises a graph
-  // (the homepage) fetches it on first sight rather than shipping it inline to every visitor.
+  // published JSON named by data-graph-src when it does not.
   function graphData(el) {
     var payload = document.getElementById(el.getAttribute('data-graph'));
     if (payload) {
       try { return Promise.resolve(JSON.parse(payload.textContent)); } catch (e) { return Promise.reject(e); }
     }
-    var url = el.getAttribute('data-graph-src');
-    if (!url || !window.fetch) { return Promise.reject(new Error('no graph data')); }
-    return fetch(url).then(function (r) {
-      if (!r.ok) { throw new Error('graph data ' + r.status); }
-      return r.json();
-    });
+    return json(el.getAttribute('data-graph-src'));
   }
 
-  function mount(el, cytoscape, data) {
-    if (!data || !data.nodes || !data.nodes.length) { return; }
-
-    var base = (el.getAttribute('data-graph-base') || '').replace(/\/$/, '');
+  function mount(el, cytoscape, data, layout) {
     var canvas = el.querySelector('[data-graph-canvas]');
-    var detail = el.querySelector('[data-graph-detail]');
-    // the empty description is what the page was built with, in the page's own language: a
-    // copy's translation pass rewrites the text a reader sees, not an attribute beside it
-    var empty = detail ? detail.innerHTML : '';
-    if (!canvas) { return; }
-
-    var byId = {};
-    data.nodes.forEach(function (n) { byId[n.id] = n; });
-    var elements = data.nodes.map(function (n) { return { group: 'nodes', data: n }; })
-      .concat(data.edges.filter(function (e) { return byId[e.source] && byId[e.target]; })
-        .map(function (e) { return { group: 'edges', data: { id: e.source + '|' + e.target + '|' + e.kind, source: e.source, target: e.target, kind: e.kind } }; }));
-
-    var large = data.nodes.length > LARGE;
-    var theme = isDark();
-    var p = palette();
-    var view = { k: 1, far: false };
-    var cy = cytoscape({
-      container: canvas,
-      elements: elements,
-      style: stylesheet(p, el, large, view),
-      layout: { name: 'preset' },   // the real layout is run below, once roots can be resolved
-      // out far enough to see the whole of the largest graph, in close enough to read a label
-      minZoom: 0.15,
-      maxZoom: 3,
-      wheelSensitivity: 0.2,
-      autoungrabify: false,
-      // a large graph pans as a picture of itself and draws its edges again when the hand stops
-      hideEdgesOnViewport: large,
-      textureOnViewport: large
-    });
-
-    // Where the data has a natural depth — entry, then modules, then the artifacts they name —
-    // rings read far better in a wide short box than a three-row tree, which degenerates into
-    // one long line. Everything else gets a force layout. Neither animates: deterministic and
-    // cheap, and already what reduced motion asks for.
-    var order = (el.getAttribute('data-graph-rings') || '').split(',').filter(Boolean);
-    var opts = order.length
-      ? { name: 'concentric', animate: false, padding: 12, avoidOverlap: true,
-          minNodeSpacing: 14, equidistant: false, startAngle: -Math.PI / 2, fit: true,
-          concentric: function (n) { var i = order.indexOf(n.data('kind')); return i === -1 ? 0 : order.length - i; },
-          levelWidth: function () { return 1; } }
-      : { name: 'cose', animate: false, randomize: false, idealEdgeLength: 120,
-          nodeRepulsion: 9000, edgeElasticity: 60, nodeOverlap: 20, padding: 16,
-          componentSpacing: 110, gravity: 0.3, numIter: reduced ? 500 : 1500, fit: true };
-    cy.layout(opts).run();
-
-    // Fitted until the reader zooms or pans: a resize of the responsive grid refits the drawing
-    // while it is, and keeps the reader's own view once they have chosen one.
-    var fitted = true;
-    // A fit frames what it is given and comes no closer than half again the drawing's own
-    // size: one search match, or a graph of three nodes, is shown at a reading size rather than
-    // blown up to the zoom ceiling.
-    var CLOSEST = 1.5;
-    function settle(eles, padding, animated) {
-      if (!eles.length) { return; }               // nothing to frame: the view stays where it is
-      var bb = eles.boundingBox();
-      var z = Math.min((cy.width() - 2 * padding) / bb.w, (cy.height() - 2 * padding) / bb.h);
-      z = Math.max(cy.minZoom(), Math.min(CLOSEST, cy.maxZoom(), isFinite(z) ? z : CLOSEST));
-      var to = { zoom: z, pan: { x: (cy.width() - z * (bb.x1 + bb.x2)) / 2, y: (cy.height() - z * (bb.y1 + bb.y2)) / 2 } };
-      var t = animated ? motion() * 2 : 0;
-      cy.stop(true, true);
-      if (t) { cy.animate(to, { duration: t, easing: 'ease-out-cubic' }); } else { cy.viewport(to); }
+    if (!canvas || !data || !data.nodes || !data.nodes.length || !layout || !layout.right) {
+      throw new Error('the graph has nothing to draw');
     }
-    // The floor is 0.15 unless the whole graph does not fit the frame at it (the claims graph's
-    // 586 nodes need about 0.06): then it is as far out as fitting takes, so Fit always shows
-    // everything and is never a view of one corner.
-    var FLOOR = cy.minZoom();
+    var id = (el.getAttribute('data-graph') || 'graph').replace(/-data$/, '');
+    var base = (el.getAttribute('data-graph-base') || '').replace(/\/$/, '');
+    var detail = el.querySelector('[data-graph-detail]');
+    var empty = detail ? detail.innerHTML : '';
+    var frame = el.querySelector('[data-graph-frame]') || el;
+    var hint = el.querySelector('[data-graph-hint]');
+    var dirButton = el.querySelector('[data-graph-dir]');
+    var maxButton = el.querySelector('[data-graph-max]');
+
+    // the nodes the layout placed, the edges between them once each, a series slot per kind of
+    // node (the page's order of kinds first) and per kind of edge (the order the page lists them)
+    var nodes = data.nodes.filter(function (n) { return layout.right.nodes[n.id]; });
+    var have = {};
+    nodes.forEach(function (n) { have[n.id] = true; });
+    var seen = {}, edges = [];
+    (data.edges || []).forEach(function (e) {
+      var key = e.source + '|' + e.target + '|' + e.kind;
+      if (!have[e.source] || !have[e.target] || seen[key] || !layout.right.edges[key]) { return; }
+      seen[key] = true;
+      edges.push({ id: key, source: e.source, target: e.target, kind: e.kind });
+    });
+    function order(list) { var out = []; list.forEach(function (k) { if (out.indexOf(k) === -1) { out.push(k); } }); return out; }
+    var nodeKinds = order((layout.order || []).concat(nodes.map(function (n) { return n.kind; })));
+    var edgeKinds = order(Object.keys(data.edge_kinds || {}).concat(edges.map(function (e) { return e.kind; })));
+    function slot(list, kind) { return (list.indexOf(kind) % SERIES) + 1; }
+
+    var p = palette();
+    var theme = isDark();
+    var view = { k: 1 };
+    var large = nodes.length > LARGE;
+    var forced = '';
+    // the arrangements ELK made for this figure, in the order the switch walks them
+    var NAMES = { network: 'Network', right: 'Left to right', down: 'Top to bottom' };
+    // the layered drawing first (homenet's "Tree"), the network second
+    var ways = ['right', 'down', 'network'].filter(function (k) { return layout[k]; });
+    // The frame-sized window, at scale z, of one arrangement that holds the most whole cards, the
+    // earliest in the flow (top, then left) among equals: every card's padded top-left corner is
+    // a candidate corner. Model coordinates are the arrangement's own.
+    function window_(arr, z) {
+      var cw = canvas.clientWidth || 320, ch = canvas.clientHeight || 320;
+      var pad = 16 / z, w = cw / z, h = ch / z;
+      var boxes = nodes.map(function (n) { var b = arr.nodes[n.id]; return { x1: b.x, y1: b.y, x2: b.x + b.w, y2: b.y + b.h }; });
+      var best = null;
+      boxes.forEach(function (c) {
+        var x = c.x1 - pad, y = c.y1 - pad, held = [];
+        boxes.forEach(function (b) { if (b.x1 >= x && b.y1 >= y && b.x2 <= x + w && b.y2 <= y + h) { held.push(b); } });
+        if (!best || held.length > best.held.length || (held.length === best.held.length && (y < best.y - 1 || (Math.abs(y - best.y) <= 1 && x < best.x)))) {
+          best = { x: x, y: y, held: held };
+        }
+      });
+      return best || { x: 0, y: 0, held: [] };
+    }
+    // The layered drawing that opens fuller: of left to right and top to bottom, the one whose
+    // fullest frame-sized window at READABLE holds more whole cards; on a tie, left to right on a
+    // wide frame and top to bottom on a narrow one.
+    function choose() {
+      if (forced) { return forced; }
+      var wide = (canvas.clientWidth || 320) >= WIDE;
+      if (!layout.down) { return 'right'; }
+      var r = window_(layout.right, READABLE).held.length, d = window_(layout.down, READABLE).held.length;
+      return r > d || (r === d && wide) ? 'right' : 'down';
+    }
+    var dir = choose();
+    var at = layout[dir];
+
+    var elements = nodes.map(function (n) {
+      var b = at.nodes[n.id];
+      return {
+        group: 'nodes', position: { x: b.x + b.w / 2, y: b.y + b.h / 2 },
+        data: {
+          id: n.id, label: n.label, kind: n.kind, status: n.status || '', summary: n.summary, note: n.note,
+          route: n.route, external: n.external, w: b.w, h: b.h, slot: slot(nodeKinds, n.kind),
+          text: cut(n.label, 20), noun: cut(n.kind + (n.status ? ' \u00b7 ' + n.status : ''), 30),
+          dot: n.status ? statusInk(p, el, n.status) : ''
+        }
+      };
+    }).concat(edges.map(function (e) {
+      var g = geometry(at, e);
+      return { group: 'edges', data: { id: e.id, source: e.source, target: e.target, kind: e.kind, slot: slot(edgeKinds, e.kind),
+        bent: g.bent, weights: g.weights, distances: g.distances, se: g.se, te: g.te } };
+    }));
+
+    var cy = cytoscape({
+      container: canvas, elements: elements, style: stylesheet(p, view, large), layout: { name: 'preset' },
+      // the selection is the viewer's own (a node's sel flag), set only by a tap that was a tap:
+      // Cytoscape's would select under a finger that was scrolling the page
+      minZoom: 0.05, maxZoom: 3, autoungrabify: true, autounselectify: true, boxSelectionEnabled: false,
+      // the page keeps the wheel and one finger; the gestures below are the graph's
+      userZoomingEnabled: false, userPanningEnabled: false,
+      hideEdgesOnViewport: large, textureOnViewport: large
+    });
+    // kept out of any framework's reactivity: a proxied instance is never the one events carry
+    cy.__v_skip = true;
+
+    // ------------------------------------------------------------ the view
+    var home = true;      // at the opening view until the reader moves it
+    var opened = 0;
+    var FLOOR = 0.15;
     function floor() {
       var bb = cy.elements().boundingBox(), pad = 16;
       var need = Math.min((cy.width() - 2 * pad) / bb.w, (cy.height() - 2 * pad) / bb.h);
       cy.minZoom(isFinite(need) && need > 0 ? Math.min(FLOOR, need * 0.95) : FLOOR);
     }
-    function fit(animated) { floor(); settle(cy.elements(':visible'), 16, animated); fitted = true; }
+    function to(target, animated) {
+      var t = animated ? motion() * 2 : 0;
+      cy.stop(true, true);
+      if (t) { cy.animate(target, { duration: t, easing: 'ease-out-cubic' }); } else { cy.viewport(target); }
+    }
+    function framing(eles, padding, closest) {
+      var bb = eles.boundingBox();
+      var z = Math.min((cy.width() - 2 * padding) / bb.w, (cy.height() - 2 * padding) / bb.h);
+      z = Math.max(cy.minZoom(), Math.min(closest, cy.maxZoom(), isFinite(z) ? z : closest));
+      return { zoom: z, pan: { x: (cy.width() - z * (bb.x1 + bb.x2)) / 2, y: (cy.height() - z * (bb.y1 + bb.y2)) / 2 } };
+    }
+    function centreOn(node, z) {
+      var q = node.position();
+      return { zoom: z, pan: { x: cy.width() / 2 - q.x * z, y: cy.height() / 2 - q.y * z } };
+    }
+    // Where a graph too big to read whole opens: the frame-sized window, at scale z, that holds
+    // the most whole cards, the earliest in the flow (top, then left) among equals, framed on
+    // the cards it holds. Every card's top-left corner, padded, is a candidate corner.
+    function fullest(z) {
+      var best = window_(at, z);
+      if (!best || !best.held.length) { return framing(cy.elements(), 16, READABLE); }
+      var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+      best.held.forEach(function (b) { x1 = Math.min(x1, b.x1); y1 = Math.min(y1, b.y1); x2 = Math.max(x2, b.x2); y2 = Math.max(y2, b.y2); });
+      // Within the room the held cards leave, the window slides to where the least of it is empty:
+      // a 12 by 12 grid over it, a cell inked by a card or by an edge's route
+      var w = cy.width() / z, h = cy.height() / z, pad = 16 / z;
+      var lines = [];
+      Object.keys(at.edges).forEach(function (k) {
+        if (cy.getElementById(k).data('off')) { return; }
+        var pts = at.edges[k];
+        for (var i = 1; i < pts.length; i += 1) { lines.push([pts[i - 1], pts[i]]); }
+      });
+      var boxes = nodes.map(function (n) { var b = at.nodes[n.id]; return [b.x, b.y, b.x + b.w, b.y + b.h]; });
+      function empty(wx, wy) {
+        var cw = w / 12, ch = h / 12, ink = {};
+        function mark(ax, ay, bx, by) {
+          var i0 = Math.max(0, Math.floor((Math.min(ax, bx) - wx) / cw)), i1 = Math.min(11, Math.floor((Math.max(ax, bx) - wx) / cw));
+          var j0 = Math.max(0, Math.floor((Math.min(ay, by) - wy) / ch)), j1 = Math.min(11, Math.floor((Math.max(ay, by) - wy) / ch));
+          for (var i = i0; i <= i1; i += 1) { for (var j = j0; j <= j1; j += 1) { ink[i * 12 + j] = true; } }
+        }
+        boxes.forEach(function (b) { if (b[2] > wx && b[0] < wx + w && b[3] > wy && b[1] < wy + h) { mark(b[0], b[1], b[2], b[3]); } });
+        // a route is orthogonal: a segment's box is the segment
+        lines.forEach(function (l) {
+          var a = l[0], b = l[1];
+          if (Math.max(a[0], b[0]) > wx && Math.min(a[0], b[0]) < wx + w && Math.max(a[1], b[1]) > wy && Math.min(a[1], b[1]) < wy + h) { mark(a[0], a[1], b[0], b[1]); }
+        });
+        return 144 - Object.keys(ink).length;
+      }
+      var sx0 = x2 + pad - w, sx1 = x1 - pad, sy0 = y2 + pad - h, sy1 = y1 - pad;
+      var place = { x: (x1 + x2 - w) / 2, y: (y1 + y2 - h) / 2 }, least = empty(place.x, place.y);
+      for (var a = 0; a <= 8; a += 1) {
+        for (var b = 0; b <= 8; b += 1) {
+          var wx = sx0 + (sx1 - sx0) * a / 8, wy = sy0 + (sy1 - sy0) * b / 8;
+          var e = empty(wx, wy);
+          if (e < least) { least = e; place = { x: wx, y: wy }; }
+        }
+      }
+      return { zoom: z, pan: { x: -place.x * z, y: -place.y * z } };
+    }
+    // The opening view: the whole graph when it reads at READABLE or closer, and otherwise
+    // READABLE itself on the fullest window of cards. Fit is one click away.
+    function open(animated) {
+      floor();
+      var whole = framing(cy.elements(), 16, 1);
+      var target = whole.zoom >= READABLE ? whole : fullest(READABLE);
+      to(target, animated);
+      opened = target.zoom;
+      home = true;
+      el.setAttribute('data-graph-dir', dir);
+      el.setAttribute('data-graph-scale', opened.toFixed(2));
+    }
+    function fit(animated) {
+      floor();
+      to(framing(cy.elements(), 16, 1.5), animated);
+      home = false;
+    }
+    function zoomAt(factor, point) {
+      cy.stop(true, true);
+      var level = Math.max(cy.minZoom(), Math.min(cy.maxZoom(), cy.zoom() * factor));
+      cy.zoom({ level: level, renderedPosition: point || { x: cy.width() / 2, y: cy.height() / 2 } });
+      home = false;
+    }
+    function pan(dx, dy) { cy.panBy({ x: dx, y: dy }); home = false; }
 
-    // Strokes and fills follow the distance the reader stands at (see stylesheet()). Restyled
-    // once the zoom has come to rest, and only when the weight moved by a tenth or the labels
-    // came or went: a pinch is not a restyle per frame.
-    var labelPx = size('--text-label');
+    // strokes keep their weight however far out the reader stands
     var restyle = 0;
     function scale() {
       restyle = 0;
-      var z = cy.zoom();
-      // three quarters of full weight far out: a dense graph's edges stay lines, not a mesh
-      var k = Math.max(1, 0.75 / z), far = z * labelPx < LEGIBLE;
-      if (far === view.far && Math.abs(k - view.k) < view.k / 10) { return; }
+      var k = Math.max(1, 0.6 / cy.zoom());
+      if (Math.abs(k - view.k) < view.k / 10) { return; }
       view.k = k;
-      view.far = far;
       cy.style().update();
     }
     cy.on('zoom', function () { clearTimeout(restyle); restyle = setTimeout(scale, 120); });
 
-    fit(false);
+    // the other orientation, or the one the frame's width chooses: every node moves to ELK's
+    // place for it, every edge takes ELK's route, the selection and the state stay
+    function arrange(next) {
+      dir = next;
+      at = layout[dir];
+      cy.batch(function () {
+        cy.nodes().forEach(function (n) { var b = at.nodes[n.id()]; n.position({ x: b.x + b.w / 2, y: b.y + b.h / 2 }); });
+        cy.edges().forEach(function (e) { e.data(geometry(at, e.data())); });
+      });
+      if (dirButton) {
+        var next = ways[(ways.indexOf(dir) + 1) % ways.length];
+        dirButton.textContent = NAMES[dir];
+        dirButton.setAttribute('aria-label', 'Drawn as: ' + NAMES[dir] + '. Draw it ' + NAMES[next].toLowerCase());
+        dirButton.title = 'Draw it ' + NAMES[next].toLowerCase();
+      }
+    }
+    if (dirButton && ways.length < 2) { dirButton.remove(); dirButton = null; }
+    if (dirButton) {
+      dirButton.addEventListener('click', function () {
+        forced = ways[(ways.indexOf(dir) + 1) % ways.length];
+        arrange(forced);
+        open(false);
+      });
+    }
+    arrange(dir);
+    open(false);
     scale();
-    cy.on('scrollzoom pinchzoom dragpan', function () { fitted = false; });
     if (window.ResizeObserver) {
-      var ro = new ResizeObserver(function () { cy.resize(); floor(); if (fitted) { settle(cy.elements(':visible'), 16, false); } });
-      ro.observe(canvas);
+      new ResizeObserver(function () {
+        cy.resize();
+        var next = choose();
+        if (next !== dir) { arrange(next); open(false); return; }
+        floor();
+        if (home) { open(false); }
+      }).observe(canvas);
     }
 
     function href(d) { return d.external ? d.route : base + d.route; }
-
-    // a node's kind and state, as the page's own tag and badge: the word, never colour alone
     function marks(d) {
       return '<span class="mj-tag">' + esc(d.kind) + '</span>' +
         (d.status ? '<span class="mj-badge ' + badgeClass(d.status) + '"><span class="mj-badge-dot"></span>' + esc(d.status) + '</span>' : '');
     }
-
     function describe(node) {
       if (!detail) { return; }
       var d = node.data();
@@ -414,146 +577,91 @@
         inc.forEach(function (e) { parts.push('<li>' + esc(e.source().data('label')) + ' <span class="font-mono text-heading">' + esc(e.data('kind')) + '</span> → this</li>'); });
         parts.push('</ul>');
       }
-      if (d.route) {
-        parts.push('<a class="mt-3 inline-block text-sm font-medium text-fg-brand underline" href="' + esc(href(d)) + '">Open the page for this</a>');
-      }
+      if (d.route) { parts.push('<a class="mt-3 inline-block text-sm font-medium text-fg-brand underline" href="' + esc(href(d)) + '">Open the page for this</a>'); }
       detail.innerHTML = parts.join('');
     }
 
-    // A state flag is set false, never removed: Cytoscape's removeData() does not restyle (3.33
-    // ignores its updateStyle option), so a removed flag left the drawing dimmed or lit after
-    // the state it drew had gone. data() restyles; the selectors read false as unset.
+    // A state flag is set false, never removed: Cytoscape's removeData() does not restyle.
+    var held = null;
     function clearFocus() {
+      held = null;
+      cy.nodes().data('sel', false);
       cy.elements().data({ dimmed: false, focus: false });
       if (detail) { detail.innerHTML = empty; }
     }
-
     function focus(node) {
       var keep = node.closedNeighborhood();
+      held = node.id();
       cy.batch(function () {
-        // the previous selection's edges must lose their focus first: edge[?focus] outranks
-        // edge[?dimmed] in the stylesheet, so an edge that kept both stayed lit under the new one
-        cy.elements().data({ focus: false, match: false, dimmed: true });
+        cy.elements().data({ focus: false, match: false, dimmed: true, hot: false, faded: false, sel: false });
+        node.data('sel', true);
         keep.data('dimmed', false);
-        keep.edges().data('focus', true);
+        node.connectedEdges().data('focus', true);
       });
-      // a selection ends a search: the query and its count go with the matches it lit, so the
-      // box never reports a result the drawing no longer shows
+      // a selection ends a search: the query and its count go with the matches it lit
       clearTimeout(timer);
       if (search) { search.value = ''; }
       if (count) { count.textContent = ''; }
       describe(node);
     }
-
-    // A selection the reader can see and read: brought to the centre when it is out of view,
-    // and closed in on, just far enough for its name to be drawn, when the view stands so far
-    // out that the labels are not. A view already close enough is never zoomed out.
+    // a selection the reader can see and read: brought in when out of view or too far out
     function bring(node) {
       var e = cy.extent(), b = node.boundingBox();
-      var seen = b.x1 >= e.x1 && b.x2 <= e.x2 && b.y1 >= e.y1 && b.y2 <= e.y2;
-      var legible = cy.zoom() * labelPx >= LEGIBLE;
-      if (seen && legible) { return; }
-      var z = legible ? cy.zoom() : Math.min(cy.maxZoom(), (LEGIBLE + 2) / labelPx);
-      var at = node.position();
-      var to = { zoom: z, pan: { x: cy.width() / 2 - at.x * z, y: cy.height() / 2 - at.y * z } };
-      var t = motion() * 2;
-      cy.stop(true, true);
-      if (t) { cy.animate(to, { duration: t, easing: 'ease-out-cubic' }); } else { cy.viewport(to); }
-      fitted = false;
+      var inside = b.x1 >= e.x1 && b.x2 <= e.x2 && b.y1 >= e.y1 && b.y2 <= e.y2;
+      if (inside && cy.zoom() >= READABLE) { return; }
+      to(centreOn(node, Math.max(cy.zoom(), READABLE)), true);
+      home = false;
     }
+    function pick(node) { focus(node); bring(node); }
 
-    // every selection goes through here, so the aria-live panel announces each one
-    function pick(node) {
-      cy.elements().unselect();
-      node.select();
-      focus(node);
-      bring(node);
-    }
-
-    // ------------------------------------------------------------------ the pointer and its card
-    var tip = null;
-    if (!coarse) {
-      tip = document.createElement('div');
-      tip.className = 'mj-graph-tip';
-      tip.hidden = true;
-      tip.setAttribute('aria-hidden', 'true');   // the panel is what is announced; this previews it
-      canvas.parentNode.appendChild(tip);
-    }
-    function hideTip() { if (tip) { tip.hidden = true; } }
-    function showTip(node) {
-      if (!tip) { return; }
-      var d = node.data();
-      var links = node.connectedEdges(':visible').length;
-      tip.innerHTML = '<p class="mj-graph-tip-title">' + esc(d.label) + '</p>' +
-        '<p class="mj-graph-tip-row">' + marks(d) +
-        '<span class="mj-graph-tip-value">' + links + (links === 1 ? ' link' : ' links') + '</span></p>' +
-        (d.route ? '<p class="mj-graph-tip-foot">Click to select · Enter opens</p>' : '');
-      tip.hidden = false;
-      // one read of the card's box per pointing, then one write: no layout loop
-      var w = tip.offsetWidth, h = tip.offsetHeight;
-      var rp = node.renderedPosition(), nh = node.renderedOuterHeight();
-      var fw = canvas.clientWidth, fh = canvas.clientHeight, gap = 8;
-      var x = Math.max(gap, Math.min(fw - w - gap, rp.x - w / 2));
-      var y = rp.y - nh / 2 - h - gap;
-      if (y < gap) { y = Math.max(gap, Math.min(fh - h - gap, rp.y + nh / 2 + gap)); }
-      tip.style.transform = 'translate(' + Math.round(canvas.offsetLeft + x) + 'px, ' + Math.round(canvas.offsetTop + y) + 'px)';
-    }
-
+    // ------------------------------------------------------------ the pointer
     cy.on('mouseover', 'node', function (evt) {
-      var node = evt.target;
-      // Cytoscape follows the pointer by its container's rectangle, not by what is on top: a
-      // pointer on the sticky header over a scrolled frame is not pointing into the drawing
       if (!canvas.matches(':hover')) { return; }
-      canvas.classList.add('is-pointing');
+      var node = evt.target;
+      canvas.style.cursor = 'pointer';
       cy.batch(function () {
         node.data('pointed', true);
-        // a selection outranks the pointer: what is held stays the picture
-        if (!cy.$('node:selected').length) {
+        if (!held) {
           cy.elements().data('faded', true);
-          node.closedNeighborhood().data({ faded: false, hot: true });
+          node.closedNeighborhood().data('faded', false);
+          node.connectedEdges().data('hot', true);
         }
       });
-      showTip(node);
     });
     function unpoint() {
-      canvas.classList.remove('is-pointing');
+      canvas.style.cursor = '';
       cy.batch(function () { cy.elements().data({ pointed: false, hot: false, faded: false }); });
-      hideTip();
     }
     cy.on('mouseout', 'node', unpoint);
-    // a pointer that leaves the frame in one jump is never seen leaving the node by Cytoscape,
-    // which only follows a pointer inside its container: the frame says so instead
-    canvas.addEventListener('mouseleave', function () { if (canvas.classList.contains('is-pointing')) { unpoint(); } });
-    cy.on('viewport grab', hideTip);
+    canvas.addEventListener('mouseleave', unpoint);
 
+    // A card is a link: the first click selects it, a click on the selected card opens its page.
+    // A tap at the end of a finger that scrolled the page, or a drag that panned, is no tap.
+    var moved = false;
     cy.on('tap', 'node', function (evt) {
-      focus(evt.target);
-      // the keyboard carries on from what the pointer chose
+      if (moved) { return; }
+      var node = evt.target;
+      if (held === node.id() && node.data('route')) { window.location.href = href(node.data()); return; }
+      focus(node);
       if (document.activeElement !== canvas) { canvas.focus({ preventScroll: true }); }
     });
-    // the ground lets go of everything: the selection, the search and what either had lit
-    cy.on('tap', function (evt) { if (evt.target === cy) { cy.elements().unselect(); clearSearch(); clearFocus(); } });
+    cy.on('tap', function (evt) { if (evt.target === cy && !moved) { clearSearch(); clearFocus(); } });
 
-    // filters: one checkbox per edge kind present, rendered by the template from the data
+    // ------------------------------------------------------------ filters and the legend
     el.querySelectorAll('[data-graph-filter]').forEach(function (input) {
       input.addEventListener('change', function () {
         var off = [];
         el.querySelectorAll('[data-graph-filter]').forEach(function (i) { if (!i.checked) { off.push(i.getAttribute('data-graph-filter')); } });
-        cy.edges().forEach(function (e) { e.style('display', off.indexOf(e.data('kind')) === -1 ? 'element' : 'none'); });
+        cy.batch(function () { cy.edges().forEach(function (e) { e.data('off', off.indexOf(e.data('kind')) !== -1); }); });
       });
     });
-    // The legend is a preview as well as a filter, as a chart's is: pointing at a chip, or
-    // focusing its box, steps every edge of the other kinds back with the hover's own flag.
-    // A selection outranks it, as it outranks the pointer, and leaving always restores.
     el.querySelectorAll('.mj-graph-kind').forEach(function (chip) {
       var input = chip.querySelector('[data-graph-filter]');
       if (!input) { return; }
       var kind = input.getAttribute('data-graph-filter');
       function preview() {
-        if (!input.checked || cy.$('node:selected').length) { return; }
-        cy.batch(function () {
-          cy.edges().forEach(function (e) { e.data('faded', e.data('kind') !== kind); });
-        });
+        if (!input.checked || held) { return; }
+        cy.batch(function () { cy.edges().forEach(function (e) { e.data('faded', e.data('kind') !== kind); }); });
       }
       function restore() { cy.batch(function () { cy.edges().data('faded', false); }); }
       chip.addEventListener('pointerenter', preview);
@@ -562,7 +670,7 @@
       chip.addEventListener('focusout', restore);
     });
 
-    // ------------------------------------------------------------------ find a node
+    // ------------------------------------------------------------ find a node
     var search = el.querySelector('[data-graph-search]');
     var count = el.querySelector('[data-graph-count]');
     var timer = 0;
@@ -570,12 +678,9 @@
       clearTimeout(timer);
       if (search) { search.value = ''; }
       if (count) { count.textContent = ''; }
-      var held = cy.$('node:selected');
-      if (held.length) { focus(held[0]); return; }
+      if (held) { focus(cy.getElementById(held)); return; }
       cy.batch(function () { cy.elements().data({ dimmed: false, match: false }); });
     }
-    // Matches stay lit and are fitted into view; everything else steps back. A query that
-    // matches nothing says so and keeps the view: there is nothing to fit to.
     function find(move) {
       var q = search ? search.value.trim().toLowerCase() : '';
       if (!q) { clearSearch(); return cy.collection(); }
@@ -583,19 +688,18 @@
         var d = n.data();
         return [d.label, d.kind, d.summary].some(function (s) { return s != null && String(s).toLowerCase().indexOf(q) !== -1; });
       });
+      held = null;
       cy.batch(function () {
-        cy.elements().data({ focus: false, match: false, dimmed: true });
+        cy.elements().data({ focus: false, match: false, dimmed: true, sel: false });
         hits.data({ dimmed: false, match: true });
       });
+      if (detail) { detail.innerHTML = empty; }
       if (count) { count.textContent = hits.length ? hits.length + ' of ' + cy.nodes().length : 'Nothing matches'; }
-      if (hits.length && move !== false) { settle(hits, 32, true); fitted = false; }
+      if (hits.length && move !== false) { to(framing(hits, 32, 1), true); home = false; }
       return hits;
     }
     if (search) {
-      search.addEventListener('input', function () {
-        clearTimeout(timer);
-        timer = setTimeout(find, 120);
-      });
+      search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(find, 120); });
       search.addEventListener('keydown', function (ev) {
         if (ev.key === 'Escape') { ev.preventDefault(); clearSearch(); }
         else if (ev.key === 'Enter') {
@@ -607,32 +711,24 @@
       });
     }
 
-    // ------------------------------------------------------------------ zoom, fit, reset
-    // around the centre of the frame, within the bounds the drawing was made with
-    function zoomBy(factor) {
-      cy.stop(true, true);
-      var level = Math.max(cy.minZoom(), Math.min(cy.maxZoom(), cy.zoom() * factor));
-      cy.zoom({ level: level, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
-      fitted = false;
-    }
+    // ------------------------------------------------------------ zoom, fit, reset
     el.querySelectorAll('[data-graph-zoom]').forEach(function (b) {
-      b.addEventListener('click', function () { zoomBy(b.getAttribute('data-graph-zoom') === 'out' ? 0.8 : 1.25); });
+      b.addEventListener('click', function () { zoomAt(b.getAttribute('data-graph-zoom') === 'out' ? 0.8 : 1.25); });
     });
     var fitButton = el.querySelector('[data-graph-fit]');
     if (fitButton) { fitButton.addEventListener('click', function () { fit(true); }); }
-
-    function resetAll() {
-      clearTimeout(timer);
-      if (search) { search.value = ''; }
-      if (count) { count.textContent = ''; }
-      cy.batch(function () { cy.elements().unselect().data('match', false); });
-      clearFocus();
-      fit(true);
-    }
     var reset = el.querySelector('[data-graph-reset]');
-    if (reset) { reset.addEventListener('click', resetAll); }
-
-    // the fallback list and the canvas are the same graph: clicking a name selects the node
+    if (reset) {
+      reset.addEventListener('click', function () {
+        clearTimeout(timer);
+        if (search) { search.value = ''; }
+        if (count) { count.textContent = ''; }
+        cy.elements().data('match', false);
+        clearFocus();
+        open(true);
+      });
+    }
+    // the list and the drawing are one graph: a name in the list selects its node
     el.querySelectorAll('[data-graph-node]').forEach(function (a) {
       a.addEventListener('click', function (ev) {
         var n = cy.getElementById(a.getAttribute('data-graph-node'));
@@ -643,63 +739,145 @@
       });
     });
 
-    // ------------------------------------------------------------------ the keyboard
-    // One map with site/diagrams.js and the Cockpit's trains: an arrow moves the selection to
-    // the nearest node that way, Shift with an arrow pans, + and - zoom, 0 fits, Home and End
-    // go to the ends, Enter opens, Escape clears. `/` stays the site search's.
+    // ------------------------------------------------------------ maximize
+    // The frame fills the viewport, every gesture becomes the graph's, and Escape (or the button
+    // again) restores it. ?max=<id> in the address opens the page maximized.
+    var max = false;
+    function maximize(on) {
+      max = on;
+      frame.style.cssText = on ? 'position:fixed;inset:0;z-index:60;overflow:auto;border-radius:0;background:var(--mj-bg)' : '';
+      if (on) { frame.setAttribute('data-graph-maximized', ''); } else { frame.removeAttribute('data-graph-maximized'); }
+      document.body.classList.toggle('overflow-hidden', on);
+      canvas.style.height = '';
+      if (on) { canvas.style.height = Math.max(240, window.innerHeight - canvas.getBoundingClientRect().top) + 'px'; }
+      canvas.style.touchAction = on ? 'none' : '';
+      cy.userPanningEnabled(on);
+      if (maxButton) { maxButton.setAttribute('aria-pressed', String(on)); }
+      var url = new URL(window.location.href);
+      if (on) { url.searchParams.set('max', id); } else if (url.searchParams.get('max') === id) { url.searchParams.delete('max'); }
+      window.history.replaceState(window.history.state, '', url);
+      cy.resize();
+      if (home) { open(false); } else { floor(); }
+    }
+    if (maxButton) { maxButton.addEventListener('click', function () { maximize(!max); }); }
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && max) { ev.preventDefault(); maximize(false); } });
+
+    // ------------------------------------------------------------ gestures, the map convention
+    // A plain wheel scrolls the page and says how to zoom; Ctrl or Cmd with the wheel, and a
+    // trackpad pinch (a wheel with ctrlKey), zoom at the pointer. Maximized, the wheel zooms.
+    var hintTimer = 0;
+    el.addEventListener('wheel', function (ev) {
+      if (!canvas.contains(ev.target)) { return; }
+      ev.stopPropagation();
+      if (!(ev.ctrlKey || ev.metaKey || max)) {
+        if (hint) {
+          hint.hidden = false;
+          clearTimeout(hintTimer);
+          hintTimer = setTimeout(function () { hint.hidden = true; }, 1400);
+        }
+        return;
+      }
+      ev.preventDefault();
+      var r = canvas.getBoundingClientRect();
+      zoomAt(Math.exp(-ev.deltaY / 300), { x: ev.clientX - r.left, y: ev.clientY - r.top });
+    }, { capture: true, passive: false });
+    // Two fingers pinch and pan. One finger is the page's (touch-pan-y) unless maximized: its
+    // move is kept from Cytoscape, which would otherwise hold the page still under a card, and a
+    // finger that moved past SLOP lifts as no tap.
+    var pinch = null, start = null;
+    function touch(ev) {
+      var t = ev.touches;
+      if (ev.type === 'touchstart') { moved = false; start = t.length === 1 ? { x: t[0].clientX, y: t[0].clientY } : null; }
+      if (t.length === 1 && ev.type === 'touchmove') {
+        if (start && Math.hypot(t[0].clientX - start.x, t[0].clientY - start.y) > SLOP) { moved = true; }
+        if (!max) { ev.stopPropagation(); }
+        return;
+      }
+      if (t.length !== 2) { pinch = null; return; }
+      ev.preventDefault();
+      moved = true;
+      var r = canvas.getBoundingClientRect();
+      var mid = { x: (t[0].clientX + t[1].clientX) / 2 - r.left, y: (t[0].clientY + t[1].clientY) / 2 - r.top };
+      var dist = Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+      if (ev.type === 'touchmove' && pinch) {
+        pan(mid.x - pinch.mid.x, mid.y - pinch.mid.y);
+        zoomAt(dist / pinch.dist, mid);
+      }
+      pinch = { mid: mid, dist: dist };
+    }
+    ['touchstart', 'touchmove', 'touchend'].forEach(function (type) { canvas.addEventListener(type, touch, { passive: false }); });
+    // a mouse or pen drag pans, and a drag that moved past SLOP is no click; a touch is touch()'s
+    var from = null, origin = null;
+    function drag(ev) {
+      if (ev.pointerType === 'touch') { return; }
+      // a mouse or pen press is a new gesture: a finger that swiped before it (a touch laptop)
+      // never swallows its click
+      if (ev.type === 'pointerdown') {
+        from = ev.button === 0 ? { x: ev.clientX, y: ev.clientY } : null;
+        origin = from;
+        moved = false;
+        return;
+      }
+      if (ev.type === 'pointermove' && from) {
+        if (ev.buttons !== 1) { from = null; return; }
+        if (Math.hypot(ev.clientX - origin.x, ev.clientY - origin.y) > SLOP) { moved = true; }
+        if (moved || max) {
+          pan(ev.clientX - from.x, ev.clientY - from.y);
+          from = { x: ev.clientX, y: ev.clientY };
+        }
+        return;
+      }
+      from = null;
+    }
+    ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (type) { canvas.addEventListener(type, drag); });
+
+    // ------------------------------------------------------------ the keyboard
+    // One map with site/diagrams.js: an arrow moves the selection to the nearest node that way,
+    // Shift with an arrow pans, + and - zoom, 0 fits, Home and End go to the ends, Enter opens,
+    // Escape clears.
     var DIRECTION = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-    function nearest(from, dir) {
-      var o = from.position(), best = null, score = Infinity;
-      cy.nodes(':visible').forEach(function (n) {
-        if (n.same(from)) { return; }
-        var q = n.position(), dx = q.x - o.x, dy = q.y - o.y, dist = Math.sqrt(dx * dx + dy * dy);
+    function nearest(o, d) {
+      var q0 = o.position(), best = null, score = Infinity;
+      cy.nodes().forEach(function (n) {
+        if (n.same(o)) { return; }
+        var q = n.position(), dx = q.x - q0.x, dy = q.y - q0.y, dist = Math.sqrt(dx * dx + dy * dy);
         if (!dist) { return; }
-        var cos = (dx * dir[0] + dy * dir[1]) / dist;
-        if (cos < 0.5) { return; }                       // within 60 degrees of the direction
-        var s = dist * (2 - cos);                        // nearer, and straighter, wins
+        var cos = (dx * d[0] + dy * d[1]) / dist;
+        if (cos < 0.5) { return; }
+        var s = dist * (2 - cos);
         if (s < score) { score = s; best = n; }
       });
       return best;
     }
     canvas.addEventListener('keydown', function (ev) {
       if (ev.altKey || ev.ctrlKey || ev.metaKey) { return; }
-      var visible = cy.nodes(':visible');
-      var held = cy.$('node:selected');
-      var dir = DIRECTION[ev.key];
-      if (dir && ev.shiftKey) { cy.panBy({ x: -dir[0] * 48, y: -dir[1] * 48 }); fitted = false; }
-      else if (dir) {
-        var next = held.length ? nearest(held[0], dir) : visible[0];
+      var all = cy.nodes();
+      var sel = held ? cy.getElementById(held) : null;
+      var d = DIRECTION[ev.key];
+      if (d && ev.shiftKey) { pan(-d[0] * 48, -d[1] * 48); }
+      else if (d) {
+        var next = sel ? nearest(sel, d) : all[0];
         if (next) { pick(next); }
-      } else if (ev.key === 'Home' || ev.key === 'End') {
-        if (visible.length) { pick(ev.key === 'Home' ? visible[0] : visible[visible.length - 1]); }
-      } else if (ev.key === '+' || ev.key === '=') { zoomBy(1.25); }
-      else if (ev.key === '-' || ev.key === '_') { zoomBy(0.8); }
+      } else if (ev.key === 'Home' || ev.key === 'End') { pick(ev.key === 'Home' ? all[0] : all[all.length - 1]); }
+      else if (ev.key === '+' || ev.key === '=') { zoomAt(1.25); }
+      else if (ev.key === '-' || ev.key === '_') { zoomAt(0.8); }
       else if (ev.key === '0') { fit(true); }
       else if (ev.key === 'Enter') {
-        if (held.length && held[0].data('route')) { window.location.href = href(held[0].data()); }
-        else if (!held.length && visible.length) { pick(visible[0]); }
+        if (sel && sel.data('route')) { window.location.href = href(sel.data()); }
+        else if (!sel) { pick(all[0]); }
       } else if (ev.key === 'Escape') {
-        // Escape lets go and leaves the view where the reader put it: only Reset and 0 refit
-        cy.elements().unselect(); clearSearch(); clearFocus();
-      }
-      else { return; }
+        if (max) { return; }
+        clearSearch(); clearFocus();
+      } else { return; }
       ev.preventDefault();
     });
 
-    // A plain wheel over the drawing scrolls the page, as it does over a diagram: the event is
-    // stopped on its way down to Cytoscape and its default, the scroll, is left alone. A pinch
-    // arrives as a wheel with ctrlKey, so it still zooms, and so do Ctrl and Cmd with the wheel.
-    el.addEventListener('wheel', function (ev) {
-      if (!ev.ctrlKey && !ev.metaKey) { ev.stopPropagation(); }
-    }, { capture: true, passive: true });
-
-    // Draw again in the other palette when the theme changes: the charts.js idiom, the class
-    // read from the page. Restyled in place; the layout and the reader's view stay put.
     new MutationObserver(function () {
       if (isDark() === theme) { return; }
       theme = isDark();
       p = palette();
-      cy.style(stylesheet(p, el, large, view));
+      cy.batch(function () { cy.nodes().forEach(function (n) { if (n.data('status')) { n.data('dot', statusInk(p, el, n.data('status'))); } }); });
+      cy.style(stylesheet(p, view, large));
     }).observe(root, { attributes: true, attributeFilter: ['class'] });
 
     // the drawing is a control now: reachable, named after its caption, and its keys described
@@ -711,15 +889,62 @@
     canvas.setAttribute('aria-roledescription', 'graph');
     if (caption) { canvas.setAttribute('aria-label', caption.textContent.trim()); }
     if (keys && keys.id) { canvas.setAttribute('aria-describedby', keys.id); }
-    // the controls the build wrote hidden are shown once there is a drawing to control
     el.querySelectorAll('[data-graph-tool]').forEach(function (t) { t.hidden = false; });
 
+    // The renderer-neutral handle the interaction spec reads (scripts/lib/interaction-specs/
+    // graph.mjs): what the drawing shows, never the library's own objects.
+    var handle = {
+      library: 'cytoscape',
+      layout: 'elk-layered',
+      readable: READABLE,
+      get direction() { return dir; },
+      arrangements: ways.slice(),
+      get opened() { return opened; },
+      nodes: function () {
+        return cy.nodes().map(function (n) {
+          return { id: n.id(), label: n.data('label'), kind: n.data('kind'), summary: n.data('summary') == null ? null : n.data('summary'),
+            selected: Boolean(n.data('sel')), match: Boolean(n.data('match')), dimmed: Boolean(n.data('dimmed')), faded: Boolean(n.data('faded')) };
+        });
+      },
+      edges: function () {
+        return cy.edges().map(function (e) {
+          return { id: e.id(), source: e.data('source'), target: e.data('target'), kind: e.data('kind'),
+            hidden: Boolean(e.data('off')), focus: Boolean(e.data('focus')), hot: Boolean(e.data('hot')), faded: Boolean(e.data('faded')) };
+        });
+      },
+      position: function (nid) { var q = cy.getElementById(nid).position(); return { x: q.x, y: q.y }; },
+      // a card's box on the canvas, in px from its top-left corner
+      box: function (nid) {
+        var b = cy.getElementById(nid).renderedBoundingBox({ includeLabels: false, includeOverlays: false, includeUnderlays: false });
+        return { x1: b.x1, y1: b.y1, x2: b.x2, y2: b.y2 };
+      },
+      // where a node stands on the screen, for a real pointer or finger
+      point: function (nid) {
+        var q = cy.getElementById(nid).renderedPosition(), r = canvas.getBoundingClientRect();
+        return { x: r.left + q.x, y: r.top + q.y };
+      },
+      select: function (nid) { var n = cy.getElementById(nid); if (n.length) { pick(n); } },
+      zoom: function () { return cy.zoom(); },
+      pan: function () { var q = cy.pan(); return { x: q.x, y: q.y }; },
+      minZoom: function () { return cy.minZoom(); },
+      maxZoom: function () { return cy.maxZoom(); },
+      zoomTo: function (z) { zoomAt(z / cy.zoom()); },
+      animated: function () { return cy.animated(); },
+      outside: function () {
+        var w = cy.width(), h = cy.height(), tol = 1;
+        return cy.nodes().filter(function (n) {
+          var b = n.renderedBoundingBox();
+          return b.x1 < -tol || b.y1 < -tol || b.x2 > w + tol || b.y2 > h + tol;
+        }).length;
+      },
+      maximize: maximize
+    };
+    window.__graphs = window.__graphs || {};
+    window.__graphs[id] = handle;
+    el.mjGraph = handle;
     canvas.setAttribute('data-graph-ready', '1');
-    // the drawing, reachable from its own figure and nowhere else: scripts/lib/interaction-specs/graph.mjs
-    // asserts that a filter hides the edges of its kind and that a name in the list focuses its node,
-    // which only the drawing itself can answer
-    el.mjGraph = cy;
-    return cy;
+    if (new URLSearchParams(window.location.search).get('max') === id) { maximize(true); }
+    return handle;
   }
 
   function esc(s) {
@@ -731,24 +956,26 @@
   var src = document.body.getAttribute('data-cytoscape-src');
   if (!src) { return; }
 
-  function start(el) {
-    Promise.all([loadCytoscape(src), graphData(el)]).then(function (r) { mount(el, r[0], r[1]); }).catch(function (err) {
+  function begin(el) {
+    Promise.all([loadCytoscape(src), graphData(el), json(el.getAttribute('data-graph-layout'))]).then(function (r) {
+      mount(el, r[0], r[1], r[2]);
+    }).catch(function (err) {
       // said in the console for whoever looks, and on the page for the reader
       if (window.console) { console.warn('graph: the drawing could not be made:', err); }
       var note = el.querySelector('[data-graph-note]');
-      if (note) { note.hidden = false; }         // the list below is the graph; say so and stop
+      if (note) { note.hidden = false; }
     });
   }
 
   if (!('IntersectionObserver' in window)) {
-    containers.forEach(start);
+    containers.forEach(begin);
     return;
   }
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
       if (!e.isIntersecting) { return; }
       io.unobserve(e.target);
-      start(e.target);
+      begin(e.target);
     });
   }, { rootMargin: '200px' });
   containers.forEach(function (el) { io.observe(el); });

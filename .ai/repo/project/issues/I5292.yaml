@@ -1,0 +1,50 @@
+id: I5292
+milestone: one-frame-one-kit-one-library-per-job
+title: "The site's network views are drawn by Cytoscape.js over an ELK layout computed at build time, in the look of homenet's \"The network, live\", and open at a scale a reader can read"
+slug: graphs-are-drawn-by-react-flow
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Draw the six network figures of the public site (/map/, /method/, /roadmap/, /evidence/, /why/graph/ and the product graph of /features/) in the look of homenet's \"The network, live\": cards on a neutral surface with the kind's colour only in a thin left bar and the icon, the name in bold, the noun under it and a status dot where the data has one, each card a link (a click selects, a second click opens); quiet edges coloured and dashed by kind; a node's own edges lit at full colour on hover, focus and selection while the rest dim; and a maximizable frame. ELK lays every figure out when the site is built. share/design/js/graph/layout.mjs reads each figure from the built pages and writes graphs/layout/<id>.json with ELK Layered arrangements, left to right and top to bottom, whose orthogonal routes and bend points the drawing applies; nodes are grouped into ELK partitions by the page's order of kinds, or by the kinds the data holds. The drawing opens layered (homenet's \"Tree\"), left to right or top to bottom, whichever fills the frame with more whole cards at the reading scale (left to right on a frame 768 px wide or wider when they tie), on the window of the flow that holds the most cards, slid to where the least of the frame is empty. Edge labels appear only on the lit edges of a hovered or selected card, under the cards; every edge has its own lane. A figure that asks for the network method (/map/, /evidence/) also gets ELK stress, stretched to a box, then ELK sporeOverlap, as the switch's other way; its edges are routed orthogonally round the cards. No edge of any arrangement passes through a card that is not one of its ends. site/graph.js applies these positions and ELK's bend points as a Cytoscape preset, never through cytoscape-elk, and switches between the arrangements. The drawing never opens below its reading scale (0.75), and Fit is one click away. Gestures follow the map convention (grand-finale's gf-graph.js): a plain wheel and one finger scroll the page, a finger that scrolled lifts as no tap, and Ctrl or Cmd with the wheel, two fingers, a drag, the buttons and the keys zoom and pan; maximized, every gesture is the graph's and Escape restores it. The renderer-neutral handle window.__graphs[id] (library 'cytoscape') replaces the Cytoscape instance the interaction spec read. The slug keeps the branch name it was opened under."
+why: "Owner order of 2026-12-18 (mesh decision r-1a2c19432750), verbatim: \"tyto network live style / lib - https://korczis.github.io/homenet-public/index.html - charts preferuji from now on\". The owner then answered in session e06c4d48: \"Majordomus teď, lokálně (Recommended)\" (r-57f0af528781), and, asked which library draws network graphs, \"Cytoscape + ELK, vzhled homenet (Recommended)\" (r-86a1d12574a4), which replaced the React Flow island of r-d7e57e3aec22 before anything landed. Measured on a build of 178d68a with the whole graph fitted: /map/ opened at scale 0.14 on a desktop and 0.08 on a phone, where no name can be read."
+current_state: "Measured at origin/master 178d68a38081. site/graph.js draws every figure with Cytoscape 3.33, laid out in the browser (concentric when the page names an order of kinds, cose otherwise) and fitted whole, so a large graph opens unreadably small. Its nodes are rounded labels without icon or status dot, and one finger or a plain wheel over the drawing pans and zooms it. scripts/lib/interaction-specs/graph.mjs reads the Cytoscape instance from the figure's mjGraph. I4541, the intent criterion one-kit-on-every-surface#one-library-per-job and the milestone still say Cytoscape leaves the tree."
+desired_state: "Every network figure of the site stands at positions ELK computed at build time, drawn as homenet's cards by Cytoscape.js. It opens at scale 0.75 or more at 390 and at 1440 px. The page keeps one finger and the plain wheel. A page without a figure loads neither graph.js nor Cytoscape nor a layout. The records name Cytoscape.js and ELK as the network-graph library."
+scope:
+  - ".ai/repo/project/issues/I5292.yaml"
+  - ".ai/repo/project/issues/I4541.yaml"
+  - ".ai/repo/project/issues/I4542.yaml"
+  - ".ai/repo/project/issues/I4535.yaml"
+  - ".ai/repo/project/issues/I4546.yaml"
+  - ".ai/repo/project/intents/one-kit-on-every-surface.yaml"
+  - ".ai/repo/project/milestones/one-frame-one-kit-one-library-per-job.yaml"
+  - "share/design/js/graph/layout.mjs"
+  - "site/graph.js"
+  - "site/templates/partials/graph.html"
+  - "site/templates/partials/graph-scripts.html"
+  - "site/templates/map.html"
+  - "site/templates/evidence.html"
+  - "scripts/site-build"
+  - "scripts/lib/interaction-specs/graph.mjs"
+  - "package.json"
+  - "package-lock.json"
+  - "test/cases/12_site_build.sh"
+  - "test/cases/5363_the_site_graph_is_drawn_over_an_elk_layout.sh"
+non_scope:
+  - "The /ui graphs (share/ui/ui.js: mesh, roadmap, prs, idd) and the Cockpit's (share/cockpit/graph.js, trains.js), which I4541 moves onto the same component after ADR 0259 folds the Cockpit into /ui"
+  - "Moving site/graph.js under share/design/js/graph: I4541's"
+  - "The ECharts charts of the site (site/charts.js) and the Mermaid diagrams (site/diagrams.js)"
+depends_on: []
+serves:
+  - "one-kit-on-every-surface#one-library-per-job"
+acceptance_criteria:
+  - "The built /map/ carries data-graph-layout naming graphs/layout/architecture.json and data-graph-method=\"network\", and the build holds that file with right, down and network arrangements placing every node of the page's graph"
+  - "Each figure's order of kinds (data-graph-rings) places every node of an earlier kind in a band left of every node of a later kind in the right arrangement, and no two cards of a network arrangement cover each other"
+  - "No edge segment of any arrangement of any figure of the build passes through a card other than its two ends: `node share/design/js/graph/layout.mjs --check <built site>` exits 0 on the build (case 12) and 1 on a fixture whose edge crosses a card (case 5363)"
+  - "The interaction probe of every graph page passes: at 390 and 1440 px the graph opens layered at its reading scale or closer, on at least 5 and 12 whole cards (or all of them) with at most 25 % of its frame empty, a plain wheel and one finger on a card scroll the page and select nothing, Ctrl with the wheel and two fingers zoom, a drag pans, a click selects a card and a second click opens its page; a filter hides exactly its edge kind, a name in the list selects and describes its node, reset clears it, the search lights its matches, zoom stays within its bounds, Fit brings every node into view, the switch walks every arrangement and back, and maximize fills the viewport until Escape"
+  - "The homepage loads neither js/graph.js nor js/cytoscape.min.js"
+validation:
+  - "bash test/run.sh 5363_the_site_graph_is_drawn_over_an_elk_layout"
+  - "scripts/interaction-probe --only '/map/ /method/ /roadmap/ /evidence/ /why/graph/ /features/' --spec graph"
+evidence_required:
+  - "the_site_graph_is_drawn_over_an_elk_layout"
+created_at: 2026-12-18

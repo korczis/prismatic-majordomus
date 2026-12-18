@@ -65,12 +65,19 @@ expect_grep "v$(jq -r .version "$ROOT/site/data/generated/project.json")" "$P/in
 for p in $(jq -r '.profiles[].slug' "$ROOT/site/data/generated/profiles.json"); do expect_grep "$p" "$P/profiles/index.html"; done
 expect_grep "$(jq -r '.principles[0]' "$ROOT/site/data/generated/lifecycle.json" | cut -d' ' -f1-3)" "$P/supervises/index.html"
 # the derived product graph lives on /features/, and the list under it is the same graph
-# without a script: the page is readable with Cytoscape blocked. The homepage carries no
-# graph runtime; its map is the domains, as disclosures.
+# without a script: the page is readable with the drawing blocked. Its positions are ELK's,
+# computed at build time beside the page (I5292). The homepage carries no graph runtime; its
+# map is the domains, as disclosures.
 expect_grep 'data-graph="product-data"' "$P/features/index.html"
 expect_grep 'js/graph.js' "$P/features/index.html"
+expect_grep 'js/cytoscape.min.js' "$P/features/index.html"
+expect_grep 'graphs/layout/product.json' "$P/features/index.html"
+[ -s "$P/graphs/layout/product.json" ] || { echo "    the product graph has no build-time layout"; exit 1; }
+# no edge of any figure, in any of its arrangements, passes through a card that is not its end
+crossed="$(node "$ROOT/share/design/js/graph/layout.mjs" --check "$P" 2>&1)" || { echo "    an edge passes through a card:"; printf '%s\n' "$crossed" | tail -12 | sed 's/^/    | /'; exit 1; }
 expect_grep 'data-graph-fallback' "$P/features/index.html"
 expect_no_grep 'js/graph.js' "$P/index.html"
+expect_no_grep 'cytoscape' "$P/index.html"
 expect_grep 'class="mermaid' "$P/getting-started/index.html"; expect_grep 'js/mermaid.min.js' "$P/getting-started/index.html"
 expect_grep 'stateDiagram-v2' "$P/getting-started/index.html"
 # docs pages: typography container, syntax classes, anchors, wrapped tables, footnote, callout, fenced mermaid

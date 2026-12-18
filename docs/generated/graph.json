@@ -23958,11 +23958,6 @@
           "milestones": [
             "one-frame-one-kit-one-library-per-job"
           ],
-          "non_goals": [
-            "Chart.js: rejected by the owner's rule of 2026-11-14 (Visuals, derivation and links), 'no Chart.js or Cytoscape'; ECharts is the one chart and graph library",
-            "A new screen family or a new route: this intent makes the existing pages one kit",
-            "A single-page application or client-side routing: pages stay server-rendered and are enhanced on the client"
-          ],
           "updated_at": "2026-11-28"
         }
       },
@@ -82436,7 +82431,7 @@
         "id": "majordomus://issue/I4541",
         "kind": "issue",
         "label": "I4541",
-        "summary": "Graphs are ECharts graph series and bespoke layouts are D3, through one share/design/js/graph module, the duplicated PR and milestone dependency graphs become one each, and Cytoscape leaves",
+        "summary": "Graphs are Cytoscape.js laid out by ELK in homenet's look, through one share/design/js/graph module, and the duplicated PR and milestone dependency graphs become one each",
         "route": "/cockpit/objects/issue/i4541",
         "source": ".ai/repo/project/issues/I4541.yaml",
         "facts": {
@@ -93529,6 +93524,59 @@
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5292",
+        "kind": "issue",
+        "label": "I5292",
+        "summary": "The site's network views are drawn by Cytoscape.js over an ELK layout computed at build time, in the look of homenet's \\\"The network, live\\\", and open at a scale a reader can read",
+        "route": "/cockpit/objects/issue/i5292",
+        "source": ".ai/repo/project/issues/I5292.yaml",
+        "facts": {
+          "created_at": "2026-12-18",
+          "depends_on": [],
+          "evidence_required": [
+            "the_site_graph_is_drawn_over_an_elk_layout"
+          ],
+          "milestone": "one-frame-one-kit-one-library-per-job",
+          "non_scope": [
+            "The /ui graphs (share/ui/ui.js: mesh, roadmap, prs, idd) and the Cockpit's (share/cockpit/graph.js, trains.js), which I4541 moves onto the same component after ADR 0259 folds the Cockpit into /ui",
+            "Moving site/graph.js under share/design/js/graph: I4541's",
+            "The ECharts charts of the site (site/charts.js) and the Mermaid diagrams (site/diagrams.js)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5292.yaml",
+            ".ai/repo/project/issues/I4541.yaml",
+            ".ai/repo/project/issues/I4542.yaml",
+            ".ai/repo/project/issues/I4535.yaml",
+            ".ai/repo/project/issues/I4546.yaml",
+            ".ai/repo/project/intents/one-kit-on-every-surface.yaml",
+            ".ai/repo/project/milestones/one-frame-one-kit-one-library-per-job.yaml",
+            "share/design/js/graph/layout.mjs",
+            "site/graph.js",
+            "site/templates/partials/graph.html",
+            "site/templates/partials/graph-scripts.html",
+            "site/templates/map.html",
+            "site/templates/evidence.html",
+            "scripts/site-build",
+            "scripts/lib/interaction-specs/graph.mjs",
+            "package.json",
+            "package-lock.json",
+            "test/cases/12_site_build.sh",
+            "test/cases/5363_the_site_graph_is_drawn_over_an_elk_layout.sh"
+          ],
+          "serves": [
+            "one-kit-on-every-surface#one-library-per-job"
+          ],
+          "slug": "graphs-are-drawn-by-react-flow",
+          "validation": [
+            "bash test/run.sh 5363_the_site_graph_is_drawn_over_an_elk_layout",
+            "scripts/interaction-probe --only '/map/ /method/ /roadmap/ /evidence/ /why/graph/ /features/' --spec graph"
           ]
         }
       },
@@ -123422,6 +123470,13 @@
         "label": "test/cases/535_content_links_name_the_built_commit.sh",
         "route": "/cockpit/objects/test/test-cases-535-content-links-name-the-built-commit-sh",
         "source": "test/cases/535_content_links_name_the_built_commit.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5363_the_site_graph_is_drawn_over_an_elk_layout.sh",
+        "kind": "test",
+        "label": "test/cases/5363_the_site_graph_is_drawn_over_an_elk_layout.sh",
+        "route": "/cockpit/objects/test/test-cases-5363-the-site-graph-is-drawn-over-an-elk-layout-sh",
+        "source": "test/cases/5363_the_site_graph_is_drawn_over_an_elk_layout.sh"
       },
       {
         "id": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -168919,6 +168974,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5292",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5292",
+        "target": "majordomus://milestone/one-frame-one-kit-one-library-per-job",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177409,6 +177474,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5363_the_site_graph_is_drawn_over_an_elk_layout.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182455,8 +182525,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4889,
+      "edges": 11037,
       "acyclic": false,
       "truncated": false
     }
