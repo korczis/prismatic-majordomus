@@ -33,4 +33,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 ## Findings
 
-None about this milestone or its issues.
+| level | code | subject | message |
+|---|---|---|---|
+| WARN | `scope_conflict` | `I5059` | shares test/cases/360_the_crate_boundary_is_measured.sh with I5298; they may not run concurrently |
