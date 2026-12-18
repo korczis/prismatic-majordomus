@@ -70,10 +70,10 @@ mkdir -p "$T/src" && ( cd "$T/src" && git init -q && echo one > a && git add a \
   && git -c user.name=t -c user.email=t@t commit -qm one ) || { echo "    git fixture"; exit 1; }
 git clone -q "$T/src" "$T/healthy"
 mkdir -p "$T/healthy/.git/objects/info" && : > "$T/healthy/.git/objects/info/packs"
-( cd "$T/healthy" && find . -type f -print0 | sort -z | xargs -0 shasum ) > "$T/before"
+cp -R "$T/healthy" "$T/kept"
 run_guard "$T/healthy" || { echo "    the guard failed on a healthy checkout:"; cat "$T/out"; exit 1; }
-( cd "$T/healthy" && find . -type f -print0 | sort -z | xargs -0 shasum ) > "$T/after"
-cmp -s "$T/before" "$T/after" || { echo "    the guard changed a healthy checkout"; exit 1; }
+diff -r "$T/kept" "$T/healthy" > "$T/changed" 2>&1 \
+  || { echo "    the guard changed a healthy checkout:"; cat "$T/changed"; exit 1; }
 [ ! -s "$T/out" ] || { echo "    the guard spoke on a healthy checkout:"; cat "$T/out"; exit 1; }
 
 # --- an empty loose object: the checkout goes, the workspace stays, the warning names the count
