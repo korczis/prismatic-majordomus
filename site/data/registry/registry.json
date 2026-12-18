@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "ef3766c9a0c417b19af3410b5833b112b6d225976b7d54b7b772dd2df227e62e",
+    "fingerprint": "f40c9dc547140b3bfb38c50f02d42ccfd958bc468a8134857d85439cfa9f1770",
     "summary": {
-      "total": 4403,
+      "total": 4404,
       "builtin": 241,
-      "declarative": 4162,
+      "declarative": 4163,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4162
+        "resource": 4163
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4172
+        "implemented": 4173
       },
       "mcp_tools": 220,
-      "mcp_resources": 4220,
+      "mcp_resources": 4221,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1480,
+        "capabilities": 1481,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "310086a91791d70cf5712805e8b5c4d473a11ced015ed44e6e4c3fdd64f51aa6",
+    "fingerprint": "98f6abf4fda53abfc3af3bfac7c2c1663aeaad7c2696565d2d69e672307a3e68",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1480,
+      "issue": 1481,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158973
+        "bytes": 159214
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114398,7 +114398,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 124909
+        "bytes": 125285
       },
       {
         "uri": "majordomus://implementation/lib/scope.sh",
@@ -131311,6 +131311,17 @@
         "bytes": 3614
       },
       {
+        "uri": "majordomus://issue/I5295",
+        "kind": "issue",
+        "identity": "I5295",
+        "title": "A UI audit drives the server it started, and a shared build's eviction reads lsof's warnings as warnings",
+        "description": "Two jobs on one self-hosted host neither share a server nor keep each other's shared build from its bound: each UI audit binds a free port and drives the server it started, and the eviction of a shared build directory is not failed closed by lsof's warnings.",
+        "path": ".ai/repo/project/issues/I5295.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2728
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -144601,7 +144612,7 @@
         "identity": "test/cases/3196_stale_crate_artifacts_are_pruned_under_cargos_lock.sh",
         "path": "test/cases/3196_stale_crate_artifacts_are_pruned_under_cargos_lock.sh",
         "source_class": "case",
-        "bytes": 8951
+        "bytes": 10873
       },
       {
         "uri": "majordomus://test/test/cases/3197_idle_private_build_dirs_are_reclaimed.sh",
@@ -145665,7 +145676,7 @@
         "identity": "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh",
         "path": "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh",
         "source_class": "case",
-        "bytes": 11535
+        "bytes": 15910
       },
       {
         "uri": "majordomus://test/test/cases/3943_a_second_gate_list_is_found.sh",
@@ -149081,7 +149092,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1480
+      "objects": 1481
     },
     {
       "name": "knowledge",
