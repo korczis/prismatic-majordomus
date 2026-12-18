@@ -31937,6 +31937,13 @@
             },
             "description": "Candidates refused, by endpoint."
           },
+          "unlinked": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnlinkedView"
+            },
+            "description": "Every trusted, present runtime of this repository that this runtime holds no link to,\neach with the reason the link is absent (I3835)."
+          },
           "counters": {
             "$ref": "#/components/schemas/CooperationCounters",
             "description": "Counters."
@@ -52815,6 +52822,20 @@
               "$ref": "#/components/schemas/NodeRecord"
             },
             "description": "The nodes, in node-id order — the one canonical order every surface shows."
+          },
+          "linked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The runtime keys (`<node>-<runtime>`) among them this runtime holds a live link to."
+          },
+          "unlinked": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnlinkedView"
+            },
+            "description": "The trusted, present runtimes of this repository among them that this runtime holds\nno link to, each with the reason (I3835): discovery and linking read together."
           }
         },
         "required": [
@@ -54820,6 +54841,13 @@
               "$ref": "#/components/schemas/RefusedView"
             },
             "description": "Candidates refused, with the rule."
+          },
+          "unlinked": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnlinkedView"
+            },
+            "description": "Trusted, present runtimes of this repository with no link from here, each with the\nreason (I3835): the runtimes discovery promises and the link table does not hold."
           },
           "digest": {
             "type": [
@@ -72637,6 +72665,117 @@
           "active"
         ],
         "description": "One unit file, as found."
+      },
+      "UnlinkedReason": {
+        "oneOf": [
+          {
+            "type": "string",
+            "const": "link_expired",
+            "description": "There was a link, and no exchange within the expiry ended it."
+          },
+          {
+            "type": "string",
+            "const": "hello_refused",
+            "description": "This runtime refused the peer's hello: the refusal names the rule."
+          },
+          {
+            "type": "string",
+            "const": "dial_refused",
+            "description": "A dial reached the peer and one side refused the welcome: the refusal names the rule."
+          },
+          {
+            "type": "string",
+            "const": "unreachable",
+            "description": "A dial was made and no endpoint answered."
+          },
+          {
+            "type": "string",
+            "const": "no_reachable_endpoint",
+            "description": "The record advertises no endpoint this runtime could reach: none at all, or\nloopback alone on another machine."
+          },
+          {
+            "type": "string",
+            "const": "no_runtime_slot",
+            "description": "A version-1 advertisement: it names no runtime slot, so there is nothing to link."
+          },
+          {
+            "type": "string",
+            "const": "not_a_target",
+            "description": "The runtime is beyond the number of one node's runtimes this runtime dials."
+          },
+          {
+            "type": "string",
+            "const": "waiting_for_its_dial",
+            "description": "Its key sorts below this runtime's, so it is the one that dials; nothing has arrived."
+          },
+          {
+            "type": "string",
+            "const": "never_dialed",
+            "description": "Discovered, and the dialer has not reached it yet."
+          }
+        ],
+        "description": "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason."
+      },
+      "UnlinkedView": {
+        "type": "object",
+        "properties": {
+          "runtime": {
+            "type": "string",
+            "description": "`<node>-<runtime>`: the runtime's durable identity."
+          },
+          "node": {
+            "type": "string",
+            "description": "The node (machine key digest)."
+          },
+          "name": {
+            "type": "string",
+            "description": "The node's display name, as it advertised."
+          },
+          "version": {
+            "type": "string",
+            "description": "The executable version it advertised."
+          },
+          "trust": {
+            "$ref": "#/components/schemas/TrustState",
+            "description": "The trust verdict the registry holds for its key: always trusted here, by definition."
+          },
+          "presence": {
+            "$ref": "#/components/schemas/Presence",
+            "description": "Whether it is answering now: always present here, by definition."
+          },
+          "endpoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The endpoints it advertised."
+          },
+          "last_seen": {
+            "type": "string",
+            "description": "When discovery last saw it, RFC 3339."
+          },
+          "reason": {
+            "$ref": "#/components/schemas/UnlinkedReason",
+            "description": "Why there is no link."
+          },
+          "detail": {
+            "type": "string",
+            "description": "The reason, in words a person reads: what was tried, when, and what answered."
+          }
+        },
+        "required": [
+          "runtime",
+          "node",
+          "name",
+          "version",
+          "trust",
+          "presence",
+          "endpoints",
+          "last_seen",
+          "reason",
+          "detail"
+        ],
+        "description": "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with."
       },
       "UnreadSource": {
         "type": "object",

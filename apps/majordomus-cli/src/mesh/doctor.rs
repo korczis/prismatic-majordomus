@@ -250,6 +250,78 @@ pub fn build_host_check(
     )
 }
 
+/// The `unlinked` check: every trusted, present runtime of this repository that this runtime
+/// holds no link to, with the reason (I3835). It passes with nobody unlinked, and holds while
+/// the only reasons are a dial that is due or a peer whose turn it is to dial — those are a
+/// heartbeat away from a link, and a report that failed on them would fail on every fresh
+/// discovery. Any other reason fails it: discovery promises a peer the link does not deliver,
+/// which is exactly what a bare `not_found` used to hide.
+///
+/// ```
+/// use majordomus_cli::mesh::doctor::unlinked_check;
+/// use majordomus_cli::mesh::registry::Presence;
+/// use majordomus_cli::mesh::trust::TrustState;
+/// use majordomus_cli::mesh::unlinked::{UnlinkedReason, UnlinkedView};
+///
+/// assert!(unlinked_check(&[]).ok);
+/// let view = |reason, detail: &str| UnlinkedView {
+///     runtime: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-0000000000000002".into(),
+///     node: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".into(), name: "mbp".into(), version: "1.5.0".into(),
+///     trust: TrustState::Trusted("allowlist".into()), presence: Presence::Present,
+///     endpoints: vec![], last_seen: "2026-10-21T21:49:55Z".into(), reason, detail: detail.into(),
+/// };
+/// let due = unlinked_check(&[view(UnlinkedReason::NeverDialed, "the dial is due")]);
+/// assert!(due.ok && due.detail.contains("never_dialed"), "{}", due.detail);
+/// let refused = unlinked_check(&[view(UnlinkedReason::DialRefused, "untrusted: not trusted there")]);
+/// assert!(!refused.ok && refused.detail.contains("mbp") && refused.detail.contains("untrusted"));
+/// assert!(refused.remediation.unwrap().contains("trust.allow"));
+/// ```
+pub fn unlinked_check(unlinked: &[super::unlinked::UnlinkedView]) -> DoctorCheck {
+    if unlinked.is_empty() {
+        return DoctorCheck::pass(
+            "unlinked",
+            "every trusted, present runtime of this repository that discovery lists is linked",
+        );
+    }
+    let lines: Vec<String> = unlinked
+        .iter()
+        .map(|u| {
+            format!(
+                "{} ({}) — {}: {}",
+                u.runtime,
+                u.name,
+                u.reason.as_str(),
+                u.detail
+            )
+        })
+        .collect();
+    let detail = format!(
+        "{} trusted, present runtime(s) of this repository with no link from here: {}",
+        unlinked.len(),
+        lines.join("; ")
+    );
+    let faults: Vec<&super::unlinked::UnlinkedView> = unlinked
+        .iter()
+        .filter(|u| !u.reason.is_transient())
+        .collect();
+    if faults.is_empty() {
+        return DoctorCheck::pass("unlinked", format!("{detail} — a dial is due within a heartbeat"));
+    }
+    let mut remedies: Vec<&str> = Vec::new();
+    for fault in &faults {
+        let remedy = fault.reason.remedy();
+        if !remedies.contains(&remedy) {
+            remedies.push(remedy);
+        }
+    }
+    DoctorCheck::fail(
+        "unlinked",
+        detail,
+        "discovery lists a peer the link table does not hold: a claim, handover or review aimed at that runtime is refused with this reason, and whatever it holds exclusively cannot be reached from here",
+        &remedies.join("; "),
+    )
+}
+
 /// The `transport` check: how each declared rendezvous endpoint and seed would be reached —
 /// over TLS (`https://`), or in cleartext to an address that is loopback, private or an
 /// overlay's — and every one the client refuses to dial, because it would carry the mesh in

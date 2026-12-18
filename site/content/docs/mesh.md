@@ -325,6 +325,21 @@ Three layers, deliberately separate:
   A failed round backs off exponentially, capped at the expiry, so a returning peer is dialed
   again within one expiry; an unknown link id (the peer restarted) re-handshakes at once, into
   the same table row.
+- **Unlinked** is the judgement that joins discovery to the links (I3835). A runtime the
+  registry lists as trusted and present, of this repository, that this runtime holds no link
+  to is listed by `mesh nodes` (`UNLINKED <reason>`), `mesh peers` (`unlinked` lines),
+  `mesh peer` and `mesh doctor` (the `unlinked` check) with the reason the link is absent,
+  and a review request aimed at it is refused with the same words, never with a bare
+  `not_found`. The reasons, in the order they are judged: `link_expired` (there was a link
+  and no exchange within the expiry ended it), `hello_refused` (this runtime refused its
+  hello: the code says which rule), `dial_refused` (a dial reached it and a side refused the
+  welcome), `unreachable` (a dial was made and no endpoint answered), `no_reachable_endpoint`
+  (it advertises no endpoint, or loopback alone from another machine), `no_runtime_slot` (a
+  protocol-1 advertisement), `not_a_target` (beyond the eight runtimes of one node this
+  runtime dials), `waiting_for_its_dial` (its key sorts below this runtime's, so it dials
+  here) and `never_dialed` (the dial is due within a heartbeat). The last two are a moment,
+  not a fault, and `mesh doctor` lists them without failing; every other reason fails the
+  check with its remedy. A link that forms removes the runtime from every listing at once.
 - **Streams** are alive while their beat rises. Each runtime raises its own beat every
   heartbeat; sync rounds carry every stream's beat with how long ago the sender saw it rise,
   so a runtime reached only through a relay is alive, and a crashed runtime stops beating for
@@ -1503,6 +1518,14 @@ the same capabilities from their Capabilities pages.
    identity — compare `mesh doctor`'s repository line on both. `untrusted`: add the key to
    `trust.allow`. `protocol_unsupported`: upgrade the older executable. A link stuck in
    `connecting` with a `last_error` of "connection refused": the peer listens on loopback.
+   A node `mesh nodes` lists as trusted and present that `mesh peers` holds no link to is
+   printed by both as unlinked with the reason ([Presence, heartbeats and
+   expiry](#presence-heartbeats-and-expiry)): `dial_refused … untrusted` means this
+   machine's key is not in the peer's `trust.allow` (`majordomus mesh enrol` there and
+   commit; its server retrusts without a restart); `no_reachable_endpoint` means the peer
+   advertises loopback alone — serve it beyond loopback or declare it in `cooperation.seeds`;
+   `unreachable` means a firewall or a route. A review, claim or handover aimed at the
+   runtime is refused with the same sentence.
 4. **`mesh verify`** — a live round with every dialed peer, and whether both hold the same
    marks afterwards. `NOT converged` right after a burst of events is one round of lag; a
    persistent one with `journal pending > 0` is a peer relaying a partial stream. Two

@@ -714,6 +714,13 @@ fn render_nodes(v: &Value) -> String {
     if nodes.is_empty() {
         return "mesh       0 node(s) observed".into();
     }
+    let linked: Vec<&str> = v["linked"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    let unlinked: Vec<&Value> = v["unlinked"].as_array().into_iter().flatten().collect();
     let mut out = format!("mesh       {} node(s)\n", nodes.len());
     for n in &nodes {
         let sources: Vec<&str> = n["sources"]
@@ -722,10 +729,22 @@ fn render_nodes(v: &Value) -> String {
             .flatten()
             .filter_map(|s| s["source"].as_str())
             .collect();
-        out.push_str(&format!(
-            "{}-{}  {}  trust {}  {}  [{}]  last seen {}\n",
+        let key = format!(
+            "{}-{}",
             n["node_id"].as_str().unwrap_or("?"),
-            n["runtime"].as_str().unwrap_or(""),
+            n["runtime"].as_str().unwrap_or("")
+        );
+        // discovery and the link, side by side: a node the registry promises and the link
+        // table does not hold says why, in the words every surface uses (I3835)
+        let link = if linked.contains(&key.as_str()) {
+            "  linked".to_string()
+        } else if let Some(u) = unlinked.iter().find(|u| u["runtime"] == json!(key)) {
+            format!("  UNLINKED {}: {}", s(u, "reason"), s(u, "detail"))
+        } else {
+            String::new()
+        };
+        out.push_str(&format!(
+            "{key}  {}  trust {}  {}  [{}]  last seen {}{link}\n",
             n["display_name"].as_str().unwrap_or(""),
             n["trust"]["state"].as_str().unwrap_or("?"),
             n["presence"].as_str().unwrap_or("?"),
@@ -1286,8 +1305,24 @@ fn render_peers(v: &Value) -> String {
             s(&r["refusal"], "detail")
         ));
     }
+    render_unlinked(v, &mut out);
     out.push_str(&format!("digest     {}", s(v, "digest")));
     out
+}
+
+/// The runtimes discovery lists as trusted and present that this runtime holds no link to,
+/// one line each with the reason (I3835): the same words `mesh nodes`, `mesh doctor` and a
+/// refused request use.
+fn render_unlinked(v: &Value, out: &mut String) {
+    for u in v["unlinked"].as_array().into_iter().flatten() {
+        out.push_str(&format!(
+            "unlinked   {} {} present, trusted — {}: {}\n",
+            short(s(u, "runtime")),
+            s(u, "name"),
+            s(u, "reason"),
+            s(u, "detail")
+        ));
+    }
 }
 
 fn render_peer(v: &Value) -> String {
@@ -2656,6 +2691,51 @@ mod tests {
         assert!(
             text.contains("n1-0000000000000001  laptop  trust trusted  present  [lan,seed]  last seen 2026-09-17T10:00:00Z"),
             "two sources that saw one node are both named:\n{text}"
+        );
+    }
+
+    /// A node the registry lists and the link table holds is `linked`; one it does not hold
+    /// says why, in the words every surface uses; one that is neither says nothing (I3835).
+    #[test]
+    fn the_node_list_says_which_nodes_are_linked_and_why_the_others_are_not() {
+        let node = |runtime: &str| {
+            json!({
+                "node_id": "n1", "runtime": runtime, "display_name": "laptop",
+                "trust": { "state": "trusted" }, "presence": "present",
+                "sources": [{ "source": "lan" }], "last_seen": "2026-10-21T21:49:55Z",
+            })
+        };
+        let text = render_nodes(&json!({
+            "active": true,
+            "nodes": [node("0000000000000001"), node("0000000000000002"), node("0000000000000003")],
+            "linked": ["n1-0000000000000001"],
+            "unlinked": [{
+                "runtime": "n1-0000000000000002", "name": "laptop",
+                "reason": "dial_refused", "detail": "the dial at t was refused: untrusted: not trusted there",
+            }],
+        }));
+        let lines: Vec<&str> = text.lines().collect();
+        assert!(lines[1].ends_with("last seen 2026-10-21T21:49:55Z  linked"), "{text}");
+        assert!(
+            lines[2].ends_with("  UNLINKED dial_refused: the dial at t was refused: untrusted: not trusted there"),
+            "{text}"
+        );
+        assert!(lines[3].ends_with("last seen 2026-10-21T21:49:55Z"), "{text}");
+    }
+
+    #[test]
+    fn the_peer_tree_lists_every_unlinked_runtime_with_its_reason() {
+        let text = render_peers(&json!({
+            "active": true, "runtime": "r", "repository": "x", "machines": [], "refused": [],
+            "unlinked": [{
+                "runtime": runtime_key(NODE_B, "0000000000000002"), "name": "mbp",
+                "reason": "no_reachable_endpoint", "detail": "it advertises loopback alone",
+            }],
+            "digest": "d",
+        }));
+        assert!(
+            text.contains("unlinked   bbbbbbbb…-0000000000000002 mbp present, trusted — no_reachable_endpoint: it advertises loopback alone\n"),
+            "{text}"
         );
     }
 

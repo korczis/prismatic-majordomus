@@ -28,8 +28,8 @@ use crate::capability::model::{
 use crate::capability::module::ModuleDescriptor;
 use crate::mesh::address::interfaces;
 use crate::mesh::cooperation::{
-    Cooperation, CooperationError, CooperationStatus, MeshVerifyReport, PeerView, RefusedView,
-    Written,
+    Cooperation, CooperationError, CooperationStatus, LinkState, MeshVerifyReport, PeerView,
+    RefusedView, Written,
 };
 use crate::mesh::firewall::{FirewallApplyReport, FirewallReport};
 use crate::mesh::hub_service::{HubServiceReport, HubStatusReport, HubUpdateReport};
@@ -70,13 +70,33 @@ pub struct NodeList {
     pub count: usize,
     /// The nodes, in node-id order — the one canonical order every surface shows.
     pub nodes: Vec<NodeRecord>,
+    /// The runtime keys (`<node>-<runtime>`) among them this runtime holds a live link to.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub linked: Vec<String>,
+    /// The trusted, present runtimes of this repository among them that this runtime holds
+    /// no link to, each with the reason (I3835): discovery and linking read together.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unlinked: Vec<crate::mesh::unlinked::UnlinkedView>,
 }
 
 fn mesh_nodes(ctx: &Context, _: Empty) -> Result<NodeList, CapabilityError> {
     let nodes = ctx.mesh.nodes();
+    let (linked, unlinked) = match ctx.mesh.cooperation() {
+        Some(c) => (
+            c.peers()
+                .into_iter()
+                .filter(|p| p.state != LinkState::Expired)
+                .map(|p| p.runtime)
+                .collect(),
+            c.unlinked(),
+        ),
+        None => (Vec::new(), Vec::new()),
+    };
     Ok(NodeList {
         count: nodes.len(),
         nodes,
+        linked,
+        unlinked,
     })
 }
 
@@ -305,6 +325,11 @@ fn mesh_doctor_on(
         report.checks.push(crate::mesh::doctor::session_beats_check(
             &cooperation.session_beat_tally(),
         ));
+        // a node discovery lists as trusted and present and the link table does not hold is
+        // a finding, with the reason (I3835)
+        report
+            .checks
+            .push(crate::mesh::doctor::unlinked_check(&cooperation.unlinked()));
     }
     if input.build_host {
         let policy = crate::mesh::cache_provision::Policy::declared();
@@ -849,6 +874,10 @@ pub struct PeerTree {
     pub machines: Vec<MachineNode>,
     /// Candidates refused, with the rule.
     pub refused: Vec<RefusedView>,
+    /// Trusted, present runtimes of this repository with no link from here, each with the
+    /// reason (I3835): the runtimes discovery promises and the link table does not hold.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unlinked: Vec<crate::mesh::unlinked::UnlinkedView>,
     /// The digest of the cooperation state: equal digests, equal state.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub digest: Option<String>,
@@ -1026,6 +1055,7 @@ pub fn peer_tree(c: &Cooperation, query: &Query) -> PeerTree {
         repository: status.repository.map(|r| r.id),
         machines,
         refused: status.refused,
+        unlinked: status.unlinked,
         digest: Some(whole.digest),
     }
 }
@@ -1041,6 +1071,7 @@ fn mesh_peers(ctx: &Context, query: Query) -> Result<PeerTree, CapabilityError> 
             repository: None,
             machines: Vec::new(),
             refused: Vec::new(),
+            unlinked: Vec::new(),
             digest: None,
         },
     })
@@ -1120,9 +1151,14 @@ fn mesh_peer(ctx: &Context, input: PeerInput) -> Result<PeerDetail, CapabilityEr
             runtime: Some(runtime),
             refused,
         },
+        // a runtime discovery lists as trusted and present answers with the reason its link
+        // is absent, in the words every other surface uses (I3835)
         None => PeerDetail {
             found: false,
-            reason: Some(format!("no runtime {wanted} is linked or heard here")),
+            reason: Some(match c.why_unlinked(wanted) {
+                Some(unlinked) => unlinked.refusal(),
+                None => format!("no runtime {wanted} is linked or heard here"),
+            }),
             machine: None,
             runtime: None,
             refused,
@@ -3210,6 +3246,89 @@ mod tests {
             linked.follow, advertised,
             "its card carries the same process's word"
         );
+    }
+
+    /// A runtime discovery lists as trusted and present, and this runtime has no link to,
+    /// is named with the reason on every surface: the peer tree, the node list, the one-peer
+    /// answer and the doctor — and once it links, it is reported nowhere (I3835).
+    #[test]
+    fn a_present_unlinked_node_says_why_on_every_surface() {
+        use crate::mesh::protocol::advertise_as;
+        use crate::mesh::registry::MeshSource;
+        use crate::mesh::trust::TrustState;
+        use crate::mesh::unlinked::UnlinkedReason;
+
+        let net = std::sync::Arc::new(crate::mesh::testing::Net::default());
+        let here = crate::mesh::testing::runtime(&net, "here:1");
+        let there = crate::mesh::testing::runtime(&net, "there:1");
+        // `there` is discovered: its advertisement names its runtime slot, this repository
+        // and an endpoint, and under tofu the first sighting is trusted
+        let repository = here.status().repository.expect("a repository identity").id;
+        let heard = advertise_as(
+            there.identity(),
+            there.runtime_key().split_once('-').expect("<node>-<runtime>").1,
+            1,
+            &["there:1".into()],
+            &["http".into()],
+            &[repository],
+            "test",
+        );
+        assert!(here.registry().observe(
+            &heard.adv,
+            there.identity().public.node_id.clone(),
+            TrustState::Observed,
+            MeshSource::Synthetic,
+            "test",
+            serde_json::Value::Null,
+        ));
+        let key = there.runtime_key().to_string();
+        // a server's cooperation dials from the one registry its runtime holds; the fixture
+        // runtime has one of its own, so the context's registry hears the same advertisement
+        let (_repo, ctx) = context(false);
+        assert!(ctx.mesh.registry().observe(
+            &heard.adv,
+            there.identity().public.node_id.clone(),
+            TrustState::Observed,
+            MeshSource::Synthetic,
+            "test",
+            serde_json::Value::Null,
+        ));
+
+        let tree = peer_tree(&here, &Query::default());
+        assert_eq!(tree.unlinked.len(), 1, "{:?}", tree.unlinked);
+        assert_eq!(tree.unlinked[0].runtime, key);
+        assert_eq!(tree.unlinked[0].reason, UnlinkedReason::NeverDialed);
+
+        crate::mesh::testing::attach(&ctx, std::sync::Arc::clone(&here));
+        let nodes = mesh_nodes(&ctx, Empty::default()).unwrap();
+        assert_eq!(nodes.count, 1);
+        assert!(nodes.linked.is_empty());
+        assert_eq!(nodes.unlinked[0].runtime, key, "the node list joins discovery and the link");
+        let peer = mesh_peer(&ctx, PeerInput { runtime: key.clone() }).unwrap();
+        assert!(!peer.found);
+        let reason = peer.reason.expect("a reason");
+        assert!(
+            reason.contains(&key) && reason.contains("present and trusted but unlinked") && reason.contains("never_dialed"),
+            "{reason}"
+        );
+        let doctor = mesh_doctor_on(&ctx, DoctorInput::default(), &BuildHost::live()).unwrap();
+        let check = doctor.checks.iter().find(|c| c.check == "unlinked").expect("the unlinked check");
+        assert!(check.detail.contains(&key), "{}", check.detail);
+
+        // a review aimed at it is refused with the same words, not with a bare not_found
+        here.open_session(SessionInfo::named("s1", "test")).unwrap();
+        let refused = here
+            .request_review("s1", "feature/x".into(), vec![], None, Some(key.clone()), None)
+            .expect_err("unlinked");
+        assert!(refused.to_string().contains("present and trusted but unlinked"), "{refused}");
+
+        // and once the link forms, nothing reports it, without a restart
+        here.dial(&["there:1".into()]).expect("linked");
+        assert!(peer_tree(&here, &Query::default()).unlinked.is_empty());
+        let nodes = mesh_nodes(&ctx, Empty::default()).unwrap();
+        assert_eq!(nodes.linked, vec![key.clone()]);
+        assert!(nodes.unlinked.is_empty());
+        assert!(mesh_peer(&ctx, PeerInput { runtime: key }).unwrap().found);
     }
 
     #[test]

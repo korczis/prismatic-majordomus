@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.1",
-  "source_hash": "84e2d59e193d866b0ea149ed07b96bf40b20745fbfc296188ffffc3f2df3f703",
+  "source_hash": "2592f2c16a627751d2317ff1b7a3e6e31fb73a60305c8cdc78d379ae5ed0d50d",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -850,6 +850,7 @@
     "test/cases/3829_a_provider_declares_its_browser_bridge.sh",
     "test/cases/3831_a_hook_never_starts_a_cold_build.sh",
     "test/cases/3834_a_case_run_removes_its_own_dir.sh",
+    "test/cases/3835_a_present_node_that_cannot_be_linked_says_why.sh",
     "test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh",
     "test/cases/3837_a_derive_does_not_run_mid_merge.sh",
     "test/cases/383_convergence_is_enforced.sh",
