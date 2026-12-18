@@ -67,7 +67,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3083` | shares lib/capture.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I3083` | shares docs/WORKTREES.md with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I3083` | shares docs/WORKTREES.md with I5022; they may not run concurrently |
-| WARN | `scope_conflict` | `I3083` | shares .ai/repo/project/issues/I3083.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares docs/EVIDENCE.md with I3116; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares .ai/repo/project/issues/I3087.yaml with I3246; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares docs/EVIDENCE.md with I3255; they may not run concurrently |
@@ -101,13 +100,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3087` | shares docs/EVIDENCE.md with I4863; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares docs/CLI.md with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares docs/SURFACES.md with I5059; they may not run concurrently |
-| WARN | `scope_conflict` | `I3087` | shares .ai/repo/project/issues/I3087.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I3089` | shares .ai/repo/automation/README.md with I3155; they may not run concurrently |
 | WARN | `scope_conflict` | `I3089` | shares .ai/repo/project/issues/I3089.yaml with I3246; they may not run concurrently |
 | WARN | `scope_conflict` | `I3089` | shares .ai/repo/project/issues/I3089.yaml with I3373; they may not run concurrently |
 | WARN | `scope_conflict` | `I3089` | shares .ai/repo/adrs/0069-a-capability-may-be-scripted.md with I4307; they may not run concurrently |
 | WARN | `scope_conflict` | `I3089` | shares .ai/repo/adrs/0069-a-capability-may-be-scripted.md with I4481; they may not run concurrently |
-| WARN | `scope_conflict` | `I3089` | shares .ai/repo/project/issues/I3089.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares .ai/repo/project/intents with I3113; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares apps/majordomus-cli/src/rules with I3115; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares scripts/generate-site-data with I3116; they may not run concurrently |
@@ -139,7 +136,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3110` | shares lib/commands.sh with I4803; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares scripts/ci/rule-proof-check with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
-| WARN | `scope_conflict` | `I3110` | shares test/cases/125_rule_proof.sh with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I3113` | shares docs/CLAIMS.yaml with I3118; they may not run concurrently |
 | WARN | `scope_conflict` | `I3113` | shares .github/workflows/github.yml with I3120; they may not run concurrently |
 | WARN | `scope_conflict` | `I3113` | shares .ai/repo/project/intents with I3162; they may not run concurrently |
@@ -156,7 +152,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3113` | shares scripts/ci/github-check with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I3113` | shares scripts/ci/github-check with I4813; they may not run concurrently |
 | WARN | `scope_conflict` | `I3113` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares .ai/repo/project/intents with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I3115` | shares scripts/generate-site-data with I3116; they may not run concurrently |
 | WARN | `scope_conflict` | `I3115` | shares lib/adr.sh with I3312; they may not run concurrently |
 | WARN | `scope_conflict` | `I3115` | shares scripts/generate-site-data with I3750; they may not run concurrently |
@@ -220,7 +215,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3116` | shares lib/doctor.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I3116` | shares docs/EVIDENCE.md with I4863; they may not run concurrently |
 | WARN | `scope_conflict` | `I3116` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
-| WARN | `scope_conflict` | `I3116` | shares test/cases/10_site_data.sh with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I3117` | shares .ai/repo/project/intents with I3119; they may not run concurrently |
 | WARN | `scope_conflict` | `I3117` | shares .ai/repo/project/intents with I3229; they may not run concurrently |
 | WARN | `scope_conflict` | `I3118` | shares docs/CLAIMS.yaml with I3120; they may not run concurrently |
@@ -275,16 +269,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3126` | shares apps/majordomus-cli/src/economics with I4976; they may not run concurrently |
 | WARN | `scope_conflict` | `I3861` | shares .ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md with I4307; they may not run concurrently |
 | WARN | `scope_conflict` | `I3861` | shares .ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md with I4481; they may not run concurrently |
-| WARN | `scope_conflict` | `I3861` | shares .ai/repo/project/issues/I3861.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4583` | shares apps/majordomus-cli/src/capability/builtin/evidence.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4583` | shares docs/EVIDENCE.md with I4863; they may not run concurrently |
-| WARN | `scope_conflict` | `I4583` | shares .ai/repo/project/issues/I4583.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4585` | shares lib/knowledge.sh with I4791; they may not run concurrently |
 | WARN | `scope_conflict` | `I4585` | shares lib/knowledge.sh with I4987; they may not run concurrently |
 | WARN | `scope_conflict` | `I4585` | shares lib/knowledge.sh with I5019; they may not run concurrently |
-| WARN | `scope_conflict` | `I4585` | shares .ai/repo/project/issues/I4585.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4682` | shares lib/plan.sh with I4702; they may not run concurrently |
 | WARN | `scope_conflict` | `I4682` | shares lib/plan.sh with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I4682` | shares lib/plan.sh with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4682` | shares lib/plan.sh with I4792; they may not run concurrently |
-| WARN | `scope_conflict` | `I4682` | shares .ai/repo/project/issues/I4682.yaml with I5298; they may not run concurrently |

@@ -35,8 +35,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I4778` | shares .ai/repo/project/issues/I4778.yaml with I5298; they may not run concurrently |
-| WARN | `scope_conflict` | `I4780` | shares .ai/repo/project/issues/I4780.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares lib/doctor.sh with I4783; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares share/skeleton/policy.yaml with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares share/skeleton/policy.yaml with I4789; they may not run concurrently |
@@ -45,11 +43,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4781` | shares scripts/ci/rule-proof-check with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares lib/doctor.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares share/skeleton/ai/repo/rules/README.md with I4892; they may not run concurrently |
-| WARN | `scope_conflict` | `I4781` | shares .ai/repo/project/issues/I4781.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4783` | shares .ai/repo/project/issues/I4783.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares share/skeleton/policy.yaml with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares lib/plan.sh with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares share/skeleton/policy.yaml with I4793; they may not run concurrently |
@@ -58,7 +54,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4788` | shares .githooks/pre-commit with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares docs/PLANNING.md with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares docs/PLANNING.md with I5049; they may not run concurrently |
-| WARN | `scope_conflict` | `I4788` | shares .ai/repo/project/issues/I4788.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares share/skeleton/policy.yaml with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares lib/finish.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares lib/finish.sh with I4849; they may not run concurrently |
@@ -66,15 +61,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4789` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares lib/common.sh with I4914; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares lib/check.sh with I5021; they may not run concurrently |
-| WARN | `scope_conflict` | `I4789` | shares .ai/repo/project/issues/I4789.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4791` | shares lib/knowledge.sh with I4987; they may not run concurrently |
 | WARN | `scope_conflict` | `I4791` | shares lib/knowledge.sh with I5019; they may not run concurrently |
-| WARN | `scope_conflict` | `I4791` | shares .ai/repo/project/issues/I4791.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4792` | shares docs/PLANNING.md with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I4792` | shares docs/PLANNING.md with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I4792` | shares docs/PLANNING.md with I5049; they may not run concurrently |
-| WARN | `scope_conflict` | `I4792` | shares .ai/repo/project/issues/I4792.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4793` | shares lib/doctor.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4793` | shares lib/doctor.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4793` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
-| WARN | `scope_conflict` | `I4793` | shares .ai/repo/project/issues/I4793.yaml with I5298; they may not run concurrently |

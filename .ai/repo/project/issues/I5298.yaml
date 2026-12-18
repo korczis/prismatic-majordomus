@@ -12,8 +12,8 @@ desired_state: "probe_port answers the first port of 8791-8796 this process can 
 serves: []
 scope:
   - "scripts/site-probe"
-  - "test/cases"
-  - ".ai/repo/project"
+  - "test/cases/5366_the_site_probe_binds_the_port_it_takes.sh"
+  - ".ai/repo/project/issues/I5298.yaml"
 depends_on: []
 acceptance_criteria:
   - "With another process listening on the port the picker would take, and an lsof that cannot see it, probe_port answers a different port"

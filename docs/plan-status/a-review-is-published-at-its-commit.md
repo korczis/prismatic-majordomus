@@ -37,15 +37,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4297` | shares apps/majordomus-cli/src/capability/builtin/quality.rs with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4297` | shares apps/majordomus-cli/src/capability/builtin/quality.rs with I4486; they may not run concurrently |
 | WARN | `scope_conflict` | `I4297` | shares apps/majordomus-cli/src/capability/builtin/quality.rs with I4622; they may not run concurrently |
-| WARN | `scope_conflict` | `I4297` | shares .ai/repo/project/issues/I4297.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares scripts/ci/link-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares scripts/ci/link-check with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares docs/UI.md with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares docs/UI.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares scripts/site-build with I4896; they may not run concurrently |
-| WARN | `scope_conflict` | `I4298` | shares .ai/repo/project/issues/I4298.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4302` | shares apps/majordomus-cli/Cargo.toml with I5059; they may not run concurrently |
-| WARN | `scope_conflict` | `I4302` | shares .ai/repo/project/issues/I4302.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares scripts/ci/design-check with I4316; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4321; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I4322; they may not run concurrently |
@@ -109,10 +106,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4306` | shares docs/MCP.md with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5142; they may not run concurrently |
-| WARN | `scope_conflict` | `I4306` | shares .ai/repo/project/issues/I4306.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4309` | shares apps/majordomus-cli/src/intent_review.rs with I4321; they may not run concurrently |
-| WARN | `scope_conflict` | `I4309` | shares .ai/repo/project/issues/I4309.yaml with I5298; they may not run concurrently |
 | WARN | `scope_conflict` | `I4316` | shares scripts/ci/design-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I4316` | shares .ai/repo/adrs/0036-the-design-system-is-a-typed-declaration-and-every-first-party-surface-consumes-its-projections.md with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I4316` | shares scripts/ci/design-check with I4812; they may not run concurrently |
-| WARN | `scope_conflict` | `I4316` | shares .ai/repo/project/issues/I4316.yaml with I5298; they may not run concurrently |

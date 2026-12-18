@@ -23,7 +23,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 ## Findings
 
-| level | code | subject | message |
-|---|---|---|---|
-| WARN | `scope_conflict` | `I4914` | shares .ai/repo/project/issues/I4914.yaml with I5298; they may not run concurrently |
-| WARN | `scope_conflict` | `I4965` | shares test/cases/4941_a_foreign_share_is_refused_at_commit.sh with I5298; they may not run concurrently |
+None about this milestone or its issues.
