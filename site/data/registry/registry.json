@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "019895a9669b3dcb3eac5860b974f28681dbb3a790d06d6baf5633fec0ab2994",
+    "fingerprint": "ab0c0ef05d5a53220fe4ce541d78616d436a89f1f7db836344c95d794c7279d6",
     "summary": {
-      "total": 4402,
+      "total": 4406,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4165,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4165
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4175
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4223,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 267,
+        "capabilities": 271,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "35a693a2fa13e6db81b83ce9b70c50702a572e1971ead402490af444b7a43013",
+    "fingerprint": "215d38a0125a87ef93561e70b86ce0818568fc0893571d06eecf5b7a0ecca7bb",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1479,
-      "knowledge": 267,
+      "knowledge": 271,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -135131,6 +135131,66 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261217234148-80ba-4a2c4383c6a1",
+        "kind": "knowledge",
+        "identity": "s-20261217234148-80ba-4a2c4383c6a1",
+        "title": "Under a static-export-only rule (no route handlers, no dynamic or force-static flags), a file a framework route would serve (the web manifest, icons, humans.txt, .well-known/security.txt) is written by the build script after the export and linked from the page metadata. A Next.js app/manifest.ts route failed the static export without force-static, which the rule forbids; moving it into the post-build step kept the rule and gave one tested function that writes every such file.",
+        "description": "Observed as workaround about docs/GITHUB_PAGES_ARCHITECTURE.md in episode s-20261217234148-80ba.",
+        "path": ".ai/repo/knowledge/curated/s-20261217234148-80ba-4a2c4383c6a1.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2115,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217234148-80ba-6b00d892447e",
+        "kind": "knowledge",
+        "identity": "s-20261217234148-80ba-6b00d892447e",
+        "title": "A browser suite with a fixed server port collides when two worktrees verify at once: the second run fails at startup with 'already used', which reads as a failed gate. The port comes from an environment variable (E2E_PORT, default 4173) read by the suite's config for both its web server and its base URL, so parallel slices verify side by side; a collision is rerun on another port, never by stopping the other run.",
+        "description": "Observed as friction about docs/GITHUB_PAGES_ARCHITECTURE.md in episode s-20261217234148-80ba.",
+        "path": ".ai/repo/knowledge/curated/s-20261217234148-80ba-6b00d892447e.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1888,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217234148-80ba-873df99c5c52",
+        "kind": "knowledge",
+        "identity": "s-20261217234148-80ba-873df99c5c52",
+        "title": "Append-only logs (a changelog, an owner-decisions table) take merge=union in .gitattributes: every small parallel branch adds lines at the top of the same section, so each merge after the first conflicts on those lines; the union driver keeps both sides. It acts only once the attribute is on the trunk, so the branch that introduces it still conflicts once. Measured in an adopter on 2026-12-17: four branches rebased five times on the changelog alone before it landed; the next branch merged clean.",
+        "description": "Observed as repetition about .gitattributes in episode s-20261217234148-80ba.",
+        "path": ".ai/repo/knowledge/curated/s-20261217234148-80ba-873df99c5c52.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2126,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217234148-80ba-d66f6c789533",
+        "kind": "knowledge",
+        "identity": "s-20261217234148-80ba-d66f6c789533",
+        "title": "With a Pages concurrency group and cancel-in-progress false, a newer push replaces the older pending run by itself, so publishing the newest trunk is how a stale queued run is retired; a run that already holds a runner is never cancelled to speed a deploy, since that returns the runner and the next run waits again. An owner's answer that arrives after the run started is recorded verbatim with why it was not acted on. Observed 2026-12-18: hosted runners were saturated account-wide (2 running, 26 queued) and a publish waited over an hour.",
+        "description": "Observed as repetition about .github/workflows/pages.yml in episode s-20261217234148-80ba.",
+        "path": ".ai/repo/knowledge/curated/s-20261217234148-80ba-d66f6c789533.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2323,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "identity": "six-open-design-questions-reasoned-2026-11-28",
@@ -149080,7 +149140,7 @@
       "identity": [
         "id"
       ],
-      "objects": 267
+      "objects": 271
     },
     {
       "name": "mesh-declaration",
