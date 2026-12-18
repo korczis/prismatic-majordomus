@@ -1,0 +1,50 @@
+id: I5325
+milestone: one-frame-one-kit-one-library-per-job
+title: "The site's flowcharts are drawn by the one graph component, and a blocking rule refuses a second graph library"
+slug: flowcharts-are-drawn-by-the-one-graph-library
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Every flowchart the site publishes is drawn by the graph component of I5292 (Cytoscape.js at positions ELK computed) from its mermaid block, which stays the source; and a blocking rule with its gate refuses a graph drawn by any other library or outside the component."
+why: "The owner's request of 2026-12-18, given with https://korczis.github.io/grand-finale/pravidla/vedome-potvrzeni/ as the reference, verbatim: \"muzes laskave pro flowcharts/charts in gerenarl pouzit stejnou lib jako zde ... a enforce it via .ai/ rule / policy? port existing graphs?\" I5292 ports the network views and leaves the Mermaid diagrams out of its scope; no rule of this repository names the graph library."
+current_state: "Measured at 178d68a38081: site/diagrams.js draws every published diagram with Mermaid in the browser, among them 80 flowcharts. Cytoscape.js is constructed in site/graph.js, share/ui/ui.js, share/cockpit/graph.js and share/cockpit/trains.js, an ECharts graph series twice in the handbook, and three.js in share/cockpit/topology.js. scripts/lib/diagrams.mjs reads the nodes of a flowchart and none of its edges."
+desired_state: "A flowchart opens as the component's drawing, readable at 390 and 1440 px, with its groups, its edge labels and its decision shapes; its ADR 0152 addresses (#diagram-<name> and #diagram-<name>:<node>) still resolve; Mermaid is fetched only by a page with a state or sequence diagram; and the gate's exception for site/diagrams.js covers those kinds alone."
+scope:
+  - ".ai/repo/project/issues/I5325.yaml"
+  - ".ai/repo/rules/project/a-graph-is-drawn-by-the-one-library.v1.md"
+  - ".ai/repo/graph-library.json"
+  - ".ai/repo/ci/gates.yaml"
+  - ".ai/repo/ci/structure-durations.tsv"
+  - "scripts/lib/flowchart.mjs"
+  - "scripts/lib/flowchart.test.mjs"
+  - "scripts/lib/graph-library.mjs"
+  - "scripts/lib/graph-library.test.mjs"
+  - "scripts/lib/diagrams.mjs"
+  - "scripts/lib/diagrams.test.mjs"
+  - "scripts/lib/interaction-specs/diagram.mjs"
+  - "site/diagrams.js"
+  - "site/templates/partials/mermaid.html"
+  - "share/ui/graph"
+  - "share/design/js/graph"
+  - "docs/DIAGRAMS.md"
+  - "test/cases/5375_a_graph_is_drawn_by_the_one_library.sh"
+non_scope:
+  - "The network views of the site and /ui (I5292), their overview (I5293) and the Cockpit's graphs (I4541)"
+  - "Charts of numbers, which stay on ECharts (I4542)"
+  - "State and sequence diagrams, which stay on Mermaid until an issue takes them"
+depends_on: []
+serves:
+  - "one-kit-on-every-surface#one-library-per-job"
+acceptance_criteria:
+  - "The graph-library gate runs in the structure job and refuses a graph constructed outside the component, an exception that counts more than is there, another graph library in package.json and a published flowchart it cannot read whole; case 5375 plants each"
+  - "scripts/lib/flowchart.mjs reads the same nodes, edges, labels, line kinds and groups as Mermaid's own parser on every published flowchart"
+  - "Every flowchart of the built site is drawn by the component: at 390 and 1440 px the page does not scroll sideways, no card covers another, no edge passes through a card, every edge label is shown, and a plain wheel and one finger scroll the page"
+  - "Every #diagram-<name> and #diagram-<name>:<node> address that resolved before resolves after, read by scripts/ci/link-check"
+  - "A page whose diagrams are all flowcharts fetches no Mermaid build"
+validation:
+  - "bash test/run.sh 5375_a_graph_is_drawn_by_the_one_library"
+  - "bash test/run.sh 3006_diagrams_are_interactive_and_linkable"
+  - "node scripts/lib/graph-library.mjs"
+evidence_required:
+  - "a_graph_is_drawn_by_the_one_library"
+created_at: 2026-12-18

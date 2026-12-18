@@ -93533,6 +93533,59 @@
         }
       },
       {
+        "id": "majordomus://issue/I5325",
+        "kind": "issue",
+        "label": "I5325",
+        "summary": "The site's flowcharts are drawn by the one graph component, and a blocking rule refuses a second graph library",
+        "route": "/cockpit/objects/issue/i5325",
+        "source": ".ai/repo/project/issues/I5325.yaml",
+        "facts": {
+          "created_at": "2026-12-18",
+          "depends_on": [],
+          "evidence_required": [
+            "a_graph_is_drawn_by_the_one_library"
+          ],
+          "milestone": "one-frame-one-kit-one-library-per-job",
+          "non_scope": [
+            "The network views of the site and /ui (I5292), their overview (I5293) and the Cockpit's graphs (I4541)",
+            "Charts of numbers, which stay on ECharts (I4542)",
+            "State and sequence diagrams, which stay on Mermaid until an issue takes them"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5325.yaml",
+            ".ai/repo/rules/project/a-graph-is-drawn-by-the-one-library.v1.md",
+            ".ai/repo/graph-library.json",
+            ".ai/repo/ci/gates.yaml",
+            ".ai/repo/ci/structure-durations.tsv",
+            "scripts/lib/flowchart.mjs",
+            "scripts/lib/flowchart.test.mjs",
+            "scripts/lib/graph-library.mjs",
+            "scripts/lib/graph-library.test.mjs",
+            "scripts/lib/diagrams.mjs",
+            "scripts/lib/diagrams.test.mjs",
+            "scripts/lib/interaction-specs/diagram.mjs",
+            "site/diagrams.js",
+            "site/templates/partials/mermaid.html",
+            "share/ui/graph",
+            "share/design/js/graph",
+            "docs/DIAGRAMS.md",
+            "test/cases/5375_a_graph_is_drawn_by_the_one_library.sh"
+          ],
+          "serves": [
+            "one-kit-on-every-surface#one-library-per-job"
+          ],
+          "slug": "flowcharts-are-drawn-by-the-one-graph-library",
+          "validation": [
+            "bash test/run.sh 5375_a_graph_is_drawn_by_the_one_library",
+            "bash test/run.sh 3006_diagrams_are_interactive_and_linkable",
+            "node scripts/lib/graph-library.mjs"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -110157,6 +110210,28 @@
         }
       },
       {
+        "id": "majordomus://rule/project.a-graph-is-drawn-by-the-one-library@1",
+        "kind": "rule",
+        "label": "project.a-graph-is-drawn-by-the-one-library@1",
+        "summary": "Every graph of nodes and edges, a flowchart included, is drawn by the one graph component",
+        "route": "/cockpit/objects/rule/project-a-graph-is-drawn-by-the-one-library-1",
+        "source": ".ai/repo/rules/project/a-graph-is-drawn-by-the-one-library.v1.md",
+        "status": "active",
+        "facts": {
+          "class": "blocking",
+          "depends_on": [
+            "project.a-diagram-is-drawn-not-typed@2",
+            "project.derived-once@1"
+          ],
+          "tags": [
+            "visualisation",
+            "web",
+            "accessibility",
+            "design"
+          ]
+        }
+      },
+      {
         "id": "majordomus://rule/project.a-number-names-one-case@1",
         "kind": "rule",
         "label": "project.a-number-names-one-case@1",
@@ -123429,6 +123504,13 @@
         "label": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "route": "/cockpit/objects/test/test-cases-536-the-coverage-gate-names-the-failing-test-sh",
         "source": "test/cases/536_the_coverage_gate_names_the_failing_test.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5375_a_graph_is_drawn_by_the_one_library.sh",
+        "kind": "test",
+        "label": "test/cases/5375_a_graph_is_drawn_by_the_one_library.sh",
+        "route": "/cockpit/objects/test/test-cases-5375-a-graph-is-drawn-by-the-one-library-sh",
+        "source": "test/cases/5375_a_graph_is_drawn_by_the_one_library.sh"
       },
       {
         "id": "majordomus://test/test/cases/53_status_vocabulary.sh",
@@ -168919,6 +169001,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5325",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5325",
+        "target": "majordomus://milestone/one-frame-one-kit-one-library-per-job",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -172256,6 +172348,21 @@
       {
         "source": "majordomus://rule/project.a-failed-read-is-not-an-empty-answer@1",
         "target": "majordomus://rule/project.no-claim-without-test@1",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-graph-is-drawn-by-the-one-library@1",
+        "target": "kind:rule",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://rule/project.a-graph-is-drawn-by-the-one-library@1",
+        "target": "majordomus://rule/project.a-diagram-is-drawn-not-typed@2",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://rule/project.a-graph-is-drawn-by-the-one-library@1",
+        "target": "majordomus://rule/project.derived-once@1",
         "kind": "depends_on"
       },
       {
@@ -177414,6 +177521,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5375_a_graph_is_drawn_by_the_one_library.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182455,8 +182567,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4890,
+      "edges": 11040,
       "acyclic": false,
       "truncated": false
     }

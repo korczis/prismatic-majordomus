@@ -37,6 +37,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { parse } from './flowchart.mjs';
+
 /** What a diagram's anchor starts with. `#diagram-<name>` and `#diagram-<name>:<node>`. */
 export const PREFIX = 'diagram-';
 
@@ -56,16 +58,6 @@ export function unescapeHtml(text) {
 export function escapeHtml(text) {
   return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
-
-// A flowchart's statements that declare no node.
-const FLOW_SKIP = /^(classDef|class|style|linkStyle|click|direction|accTitle|accDescr|subgraph|end)\b/;
-// What opens a node's shape, longest first, with what closes it.
-const SHAPES = [
-  ['(((', ')))'], ['((', '))'], ['([', '])'], ['[[', ']]'], ['[(', ')]'], ['{{', '}}'],
-  ['[/', ']'], ['[\\', ']'], ['[', ']'], ['(', ')'], ['{', '}'], ['>', ']'],
-];
-// `a-b` and `a.b` are ids; `A-->B` is the id `A` and a link
-const ID = /[A-Za-z0-9_]+(?:[.-][A-Za-z0-9_]+)*/y;
 
 /**
  * A label as a reader sees it: breaks become spaces, tags and Markdown marks are dropped, and
@@ -103,11 +95,9 @@ export function nodes(source) {
     else if (label != null && found.get(id).label === id) found.get(id).label = label;
   };
   if (kind === 'flowchart' || kind === 'graph') {
-    for (const line of lines.slice(1)) {
-      if (FLOW_SKIP.test(line)) continue;
-      flowLine(line, add);
-    }
-  } else if (kind === 'stateDiagram' || kind === 'stateDiagram-v2') {
+    return parse(source).nodes.map(({ id, label }) => ({ id, label }));
+  }
+  if (kind === 'stateDiagram' || kind === 'stateDiagram-v2') {
     for (const line of lines.slice(1)) {
       const named = /^state\s+"([^"]*)"\s+as\s+([A-Za-z0-9_]+)/.exec(line);
       if (named) { add(named[2], named[1]); continue; }
@@ -118,52 +108,6 @@ export function nodes(source) {
     }
   }
   return [...found.values()];
-}
-
-// One flowchart statement: ids, each optionally followed by a shape, joined by links whose
-// text (`-- text -->`, `-->|text|`, `-. "text" .->`) is not a node.
-function flowLine(line, add) {
-  let i = 0;
-  const n = line.length;
-  while (i < n) {
-    const c = line[i];
-    if (c === '|') { const j = line.indexOf('|', i + 1); i = j < 0 ? n : j + 1; continue; }
-    if (c === '"') { const j = line.indexOf('"', i + 1); i = j < 0 ? n : j + 1; continue; }
-    if (c === '@' && line[i + 1] === '{') { const j = line.indexOf('}', i); i = j < 0 ? n : j + 1; continue; }
-    if (c === '-' || c === '=' || c === '.' || c === '~') {
-      const rest = line.slice(i);
-      // `-- text -->`, `-. text .->`, `== text ==>`: an opener with no head, text, a closer
-      const worded = /^(?:--|-\.|==)(?![-=.>]|[ox]\s)\s*(?:"[^"]*"|[^"]*?)\s*(?:--+[>ox]?|\.-+[>ox]?|==+[>ox]?)/.exec(rest);
-      const arrow = worded || /^[-=.~]+(?:>|[ox](?=\s|$))?/.exec(rest);
-      i += Math.max(arrow[0].length, 1);
-      continue;
-    }
-    ID.lastIndex = i;
-    const m = ID.exec(line);
-    if (!m) { i++; continue; }
-    const id = m[0];
-    i = ID.lastIndex;
-    // `A o--o B`, `A x--x B`: a link's tail, not a node
-    if ((id === 'o' || id === 'x') && /[-=.]/.test(line[i] || '')) continue;
-    let label = null;
-    for (const [open, close] of SHAPES) {
-      if (!line.startsWith(open, i)) continue;
-      const from = i + open.length;
-      let to;
-      if (line[from] === '"') {
-        const q = line.indexOf('"', from + 1);
-        to = q < 0 ? -1 : line.indexOf(close, q + 1);
-      } else {
-        to = line.indexOf(close, from);
-      }
-      if (to < 0) break;
-      label = line.slice(from, to).trim().replace(/^"|"$/g, '');
-      i = to + close.length;
-      break;
-    }
-    if (line.startsWith(':::', i)) { i += 3; ID.lastIndex = i; if (ID.exec(line)) i = ID.lastIndex; }
-    add(id, label);
-  }
 }
 
 // The shapes an identity takes inside a longer label, and whether the shape is strict: a

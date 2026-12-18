@@ -911,6 +911,16 @@ gates:
     runs: scripts/ci/diagram-check
     summary: no architectural relationship in a published document (docs, the site's pages and templates, the decisions, the rules, the handbook, the markdown majordomus ui renders) is typed in box art — every one is a mermaid block, with literal terminal output, file listings, quoted file content and the verbatim campaign packs exempt by declaration
 
+  # One library draws every graph of nodes and edges, through one component. A drawing can be
+  # added under share/, site/, handbook/ or the crate, a package in package.json and a flowchart
+  # in any published document, so every plan runs it; it reads files for under a second.
+  - id: graph-library
+    job: structure
+    lane: feedback
+    always: true
+    runs: node scripts/lib/graph-library.mjs
+    summary: every graph of nodes and edges is drawn by the one graph component (.ai/repo/graph-library.json names its paths) — no graph library constructed outside it beyond the counted exceptions, which can only shrink, no other graph library in package.json, and every published flowchart read whole
+
   # The site's navigation is one declaration — site/data/nav.toml — and the navbar and the
   # footer are projections of it. Both halves of that have failed here: the footer rendered
   # five links it typed itself while the file's own header said otherwise, and two routes sat

@@ -25813,6 +25813,27 @@
       "mechanisms": [],
       "findings": []
     },
+    "rule:project.a-graph-is-drawn-by-the-one-library": {
+      "kind": "rule",
+      "id": "project.a-graph-is-drawn-by-the-one-library",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:5375_a_graph_is_drawn_by_the_one_library",
+          "path": "test/cases/5375_a_graph_is_drawn_by_the_one_library.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5375_a_graph_is_drawn_by_the_one_library.sh",
+            ".ai/repo/rules/project/a-graph-is-drawn-by-the-one-library.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "rule:project.a-number-names-one-case": {
       "kind": "rule",
       "id": "project.a-number-names-one-case",

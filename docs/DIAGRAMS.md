@@ -9,6 +9,25 @@ derived at build time from what the repository already knows. The decision is
 the rule that a diagram is drawn and never typed is
 [`project.a-diagram-is-drawn-not-typed`](../.ai/repo/rules/project/a-diagram-is-drawn-not-typed.v2.md).
 
+## One library draws every graph
+
+A graph of nodes and edges, on any surface of this repository, is drawn by one component:
+Cytoscape.js at positions ELK computed. The rule is
+[`project.a-graph-is-drawn-by-the-one-library`](../.ai/repo/rules/project/a-graph-is-drawn-by-the-one-library.v1.md),
+and `.ai/repo/graph-library.json` is its declaration: the component's paths, how each engine is
+recognised where it draws, the packages that may not be installed, and the drawings that predate
+the rule. Each of those carries its count, its reason and the issue that ends it, and the list
+can only shrink. Charts of numbers are not graphs and stay on ECharts.
+
+The viewer described below still draws flowcharts with Mermaid: it is one of those exceptions,
+and issue I5325 ends it. The mermaid fence stays the source either way. `scripts/lib/flowchart.mjs`
+reads it into nodes, edges and groups, and the `graph-library` gate refuses a published flowchart
+with a statement it cannot read, so no edge is ever left out of a drawing unseen.
+
+```bash
+node scripts/lib/graph-library.mjs    # what draws a graph outside the component, and the verdict
+```
+
 ## The path of one diagram
 
 ```mermaid
@@ -205,6 +224,7 @@ Four charts are drawn this way today:
 | every link the pass wrote resolves | `scripts/ci/link-check`, on every build |
 | the toolbar, the keys, the address and the linked nodes behave in a browser | the `diagram` spec of `scripts/interaction-probe` |
 | no relationship is typed as box art | `scripts/ci/diagram-check` |
+| one library draws every graph, and every published flowchart is read whole | `node scripts/lib/graph-library.mjs`, `bash test/run.sh 5375_a_graph_is_drawn_by_the_one_library` |
 
 The charts have no behaviour spec yet: their legend, keys and readout are claimed above and
 held by no probe, and what a chart read from its table (`window.mjCharts.state(id)`) is

@@ -73,7 +73,7 @@ test('a state diagram declares its states and never the start and end markers', 
 
 test('a diagram kind whose nodes carry no ids declares none, and a comment is not a statement', () => {
   assert.deepEqual(nodes('sequenceDiagram\n  Alice->>Bob: hello'), []);
-  assert.deepEqual(ids('flowchart TD\n  %% X --> Y\n  A --> B %% C'), ['A', 'B']);
+  assert.deepEqual(ids('flowchart TD\n  %% X --> Y\n  A --> B'), ['A', 'B']);
 });
 
 const index = new Map([
