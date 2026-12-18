@@ -1050,13 +1050,30 @@ mod tests {
             m.jobs = jobs;
             m
         };
-        let waiting = || run(1, V, "pull_request", "a", "a", "queued", "18:00:00", Some(7));
+        let waiting = || {
+            run(
+                1,
+                V,
+                "pull_request",
+                "a",
+                "a",
+                "queued",
+                "18:00:00",
+                Some(7),
+            )
+        };
         let red = master(vec![
             job("completed", "failure", "17:00:00"),
             job("queued", "", "17:10:00"),
         ]);
-        let d = decide(&snapshot(vec![waiting(), red], vec![pull(7, "a", "a", &[])]));
-        assert!(d.trunk.is_none(), "a red trunk run is not waiting for a verdict");
+        let d = decide(&snapshot(
+            vec![waiting(), red],
+            vec![pull(7, "a", "a", &[])],
+        ));
+        assert!(
+            d.trunk.is_none(),
+            "a red trunk run is not waiting for a verdict"
+        );
         assert!(!d.trunk_starved);
         assert_eq!(act(&d, 1), None, "nothing yields to a decided verdict");
         let green_so_far = master(vec![
@@ -1068,7 +1085,10 @@ mod tests {
             vec![waiting(), green_so_far],
             vec![pull(7, "a", "a", &[])],
         ));
-        assert!(d.trunk_starved, "without a failure the same wait starves the trunk");
+        assert!(
+            d.trunk_starved,
+            "without a failure the same wait starves the trunk"
+        );
         assert_eq!(act(&d, 1), Some(JanitorActKind::Yield));
     }
 
