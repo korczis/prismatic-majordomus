@@ -93544,7 +93544,8 @@
           "non_scope": [
             "The /ui graphs (share/ui/ui.js: mesh, roadmap, prs, idd) and the Cockpit's (share/cockpit/graph.js, trains.js), which I4541 moves onto the same component after ADR 0259 folds the Cockpit into /ui",
             "Moving site/graph.js under share/design/js/graph: I4541's",
-            "The ECharts charts of the site (site/charts.js) and the Mermaid diagrams (site/diagrams.js)"
+            "The ECharts charts of the site (site/charts.js) and the Mermaid diagrams (site/diagrams.js)",
+            "The overview a large figure opens on (compound groups by kind or area, expanded on click): I5293, this issue's remainder"
           ],
           "parallel_safe": true,
           "priority": "p1",
@@ -93577,6 +93578,50 @@
           "validation": [
             "bash test/run.sh 5363_the_site_graph_is_drawn_over_an_elk_layout",
             "scripts/interaction-probe --only '/map/ /method/ /roadmap/ /evidence/ /why/graph/ /features/' --spec graph"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5293",
+        "kind": "issue",
+        "label": "I5293",
+        "summary": "A large network figure opens on an overview: its nodes collapsed into compound groups by kind or area, each a card with its count, expanded on click",
+        "route": "/cockpit/objects/issue/i5293",
+        "source": ".ai/repo/project/issues/I5293.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "At 390 and 1440 px /map/, /why/graph/ and /evidence/ open on their groups: every group card whole in the frame, each carrying its member count, and a click on a group shows its members inside it",
+            "No edge segment of the overview or an expanded group passes through a card (layout.mjs --check)"
+          ],
+          "created_at": "2026-12-18",
+          "current_state": "I5292 draws one card per node and opens at the start of the flow where that window holds 12 cards (5 on a phone), on the fullest window elsewhere; edges with no card in view are drawn quiet.",
+          "depends_on": [
+            "I5292"
+          ],
+          "evidence_required": [
+            "the_site_graph_is_drawn_over_an_elk_layout"
+          ],
+          "milestone": "one-frame-one-kit-one-library-per-job",
+          "non_scope": [
+            "The layout of a figure under the threshold, which stays I5292's"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "share/ui/graph/arrange.mjs",
+            "share/ui/graph/viewer.js",
+            "share/design/js/graph/layout.mjs",
+            "scripts/lib/interaction-specs/graph.mjs",
+            "test/cases/5363_the_site_graph_is_drawn_over_an_elk_layout.sh"
+          ],
+          "serves": [
+            "one-kit-on-every-surface#one-library-per-job"
+          ],
+          "slug": "a-large-graph-opens-on-an-overview",
+          "validation": [
+            "bash test/run.sh 5363_the_site_graph_is_drawn_over_an_elk_layout",
+            "scripts/interaction-probe --only '/map/ /why/graph/ /evidence/' --spec graph"
           ]
         }
       },
@@ -168984,6 +169029,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5293",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5293",
+        "target": "majordomus://issue/I5292",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5293",
+        "target": "majordomus://milestone/one-frame-one-kit-one-library-per-job",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182525,8 +182585,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4889,
-      "edges": 11037,
+      "nodes": 4890,
+      "edges": 11040,
       "acyclic": false,
       "truncated": false
     }

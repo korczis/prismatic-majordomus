@@ -169,4 +169,9 @@ echo "    site/graph.js is $viewer_gz bytes gzipped"
 # no layout engine reaches the browser: the viewer places nodes where ELK put them
 expect_no_grep "cytoscape-elk['\"]|elkjs|new ELK|name: 'elk'" "$VIEWER"
 expect_grep "name: 'preset'" "$VIEWER"
+# The opening rule (the owner's decision of 2026-12-18): a layered drawing opens at the start of
+# its flow only when that window holds the fill (12 cards, 5 on a phone), on the fullest window
+# otherwise; the interaction spec measures it on the real build at 390 and 1440 px
+expect_grep 'if \(a.held.length >= enough\(\)\) \{ return a; \}' "$VIEWER"
+expect_grep 'var f = window_\(arr, z\);' "$VIEWER"
 echo "    every claim held"

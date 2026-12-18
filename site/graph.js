@@ -289,6 +289,9 @@
       { selector: 'node[?dimmed], node[?faded]', style: { 'opacity': 0.3, 'text-opacity': 0.4 } },
       { selector: 'edge[?dimmed], edge[?faded]', style: { 'opacity': 0.35 } },
       { selector: 'node[?pointed]', style: { 'underlay-opacity': 0.12, 'border-color': p.accent } },
+      // an edge with a card in view is drawn at its kind's full colour; one between two cards out
+      // of view stays quiet, so lines running off the frame do not outweigh what is in it
+      { selector: 'edge[?near]', style: { 'line-color': kindInk, 'target-arrow-color': kindInk } },
       { selector: 'edge[?hot], edge[?focus]', style: {
         'opacity': 1, 'width': stroke(2), 'line-color': kindInk, 'target-arrow-color': kindInk,
         // the kind, on a lit edge only, along its line: an edge sits under every card, and so
@@ -397,11 +400,27 @@
     // The layered drawing that opens fuller: of left to right and top to bottom, the one whose
     // fullest frame-sized window at READABLE holds more whole cards; on a tie, left to right on a
     // wide frame and top to bottom on a narrow one.
+    // How many whole cards an opening holds at least: 12 on a wide frame, 5 on a narrow one, or
+    // every card when there are fewer
+    function enough() { return Math.min((canvas.clientWidth || 320) >= WIDE ? 12 : 5, nodes.length); }
+    // The opening window of an arrangement (the owner's decision of 2026-12-18): a layered drawing
+    // opens at the start of its flow when that window holds enough() cards; where the start is
+    // sparse (a first band of a few cards spread to meet their edges), it opens on the fullest
+    // window anywhere instead, and a network always does. `anchored` says which it was.
+    function opening(arr, way, z) {
+      if (way !== 'network') {
+        var a = anchored(arr, z, way === 'right' ? 'x' : 'y');
+        if (a.held.length >= enough()) { return a; }
+      }
+      var f = window_(arr, z);
+      f.along = '';
+      return f;
+    }
     function choose() {
       if (forced) { return forced; }
       var wide = (canvas.clientWidth || 320) >= WIDE;
       if (!layout.down) { return 'right'; }
-      var r = anchored(layout.right, READABLE, 'x').held.length, d = anchored(layout.down, READABLE, 'y').held.length;
+      var r = opening(layout.right, 'right', READABLE).held.length, d = opening(layout.down, 'down', READABLE).held.length;
       return r > d || (r === d && wide) ? 'right' : 'down';
     }
     var dir = choose();
@@ -438,7 +457,7 @@
 
     // ------------------------------------------------------------ the view
     var home = true;      // at the opening view until the reader moves it
-    var opened = 0, held = 0;
+    var opened = 0, filled = 0, start = false;
     var FLOOR = 0.15;
     function floor() {
       var bb = cy.elements().boundingBox(), pad = 16;
@@ -464,7 +483,7 @@
     // the most whole cards, the earliest in the flow (top, then left) among equals, framed on
     // the cards it holds. Every card's top-left corner, padded, is a candidate corner.
     function fullest(z) {
-      var best = dir === 'network' ? window_(at, z) : anchored(at, z, dir === 'right' ? 'x' : 'y');
+      var best = opening(at, dir, z);
       if (!best || !best.held.length) { return framing(cy.elements(), 16, READABLE); }
       var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
       best.held.forEach(function (b) { x1 = Math.min(x1, b.x1); y1 = Math.min(y1, b.y1); x2 = Math.max(x2, b.x2); y2 = Math.max(y2, b.y2); });
@@ -514,7 +533,9 @@
       var whole = framing(cy.elements(), 16, 1);
       var target = whole.zoom >= READABLE ? whole : fullest(READABLE);
       // how many whole cards the opening window was chosen to hold, for the interaction spec
-      held = whole.zoom >= READABLE ? nodes.length : (dir === 'network' ? window_(at, READABLE) : anchored(at, READABLE, dir === 'right' ? 'x' : 'y')).held.length;
+      var o = whole.zoom >= READABLE ? null : opening(at, dir, READABLE);
+      filled = o ? o.held.length : nodes.length;
+      start = Boolean(o && o.along);
       to(target, animated);
       opened = target.zoom;
       home = true;
@@ -544,6 +565,25 @@
       cy.style().update();
     }
     cy.on('zoom', function () { clearTimeout(restyle); restyle = setTimeout(scale, 120); });
+    // which edges have a card in view, again once the view settles
+    var nearing = 0;
+    function near() {
+      nearing = 0;
+      var ext = cy.extent();
+      function inView(n) {
+        var b = n.boundingBox({ includeLabels: false });
+        return b.x2 > ext.x1 && b.x1 < ext.x2 && b.y2 > ext.y1 && b.y1 < ext.y2;
+      }
+      var seen = {};
+      cy.nodes().forEach(function (n) { seen[n.id()] = inView(n); });
+      cy.batch(function () {
+        cy.edges().forEach(function (e) {
+          var on = Boolean(seen[e.data('source')] || seen[e.data('target')]);
+          if (Boolean(e.data('near')) !== on) { e.data('near', on); }
+        });
+      });
+    }
+    cy.on('viewport', function () { clearTimeout(nearing); nearing = setTimeout(near, 150); });
 
     // the other orientation, or the one the frame's width chooses: every node moves to ELK's
     // place for it, every edge takes ELK's route, the selection and the state stay
@@ -571,6 +611,7 @@
     }
     arrange(dir);
     open(false);
+    near();
     scale();
     if (window.ResizeObserver) {
       new ResizeObserver(function () {
@@ -924,7 +965,9 @@
       get direction() { return dir; },
       arrangements: ways.slice(),
       get opened() { return opened; },
-      get held() { return held; },
+      get held() { return filled; },
+      // whether the drawing opened at the start of its flow
+      get anchored() { return start; },
       nodes: function () {
         return cy.nodes().map(function (n) {
           return { id: n.id(), label: n.data('label'), kind: n.data('kind'), summary: n.data('summary') == null ? null : n.data('summary'),
@@ -934,7 +977,7 @@
       edges: function () {
         return cy.edges().map(function (e) {
           return { id: e.id(), source: e.data('source'), target: e.data('target'), kind: e.data('kind'),
-            hidden: Boolean(e.data('off')), focus: Boolean(e.data('focus')), hot: Boolean(e.data('hot')), faded: Boolean(e.data('faded')) };
+            hidden: Boolean(e.data('off')), focus: Boolean(e.data('focus')), hot: Boolean(e.data('hot')), faded: Boolean(e.data('faded')), near: Boolean(e.data('near')) };
         });
       },
       position: function (nid) { var q = cy.getElementById(nid).position(); return { x: q.x, y: q.y }; },

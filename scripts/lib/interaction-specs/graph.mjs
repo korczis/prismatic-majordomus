@@ -62,25 +62,29 @@ async function gestures(page, width, fail) {
         }
       }
       return { shown: shown.length, total: boxes.length, empty: empty / 144, layers: layers.length, direction: h.direction,
-        left: Math.min(...boxes.map((b) => b.x1)), top: Math.min(...boxes.map((b) => b.y1)), held: h.held };
+        left: Math.min(...boxes.map((b) => b.x1)), top: Math.min(...boxes.map((b) => b.y1)), held: h.held, anchored: h.anchored,
+        // an edge between two cards out of view is quiet; one with a card in view is not
+        near: h.edges().filter((e) => !e.hidden).map((e) => {
+          const a = h.box(e.source), b = h.box(e.target);
+          const seen = (q) => q.x2 > 0 && q.x1 < r.width && q.y2 > 0 && q.y1 < r.height;
+          return { want: seen(a) || seen(b), near: e.near };
+        }) };
     });
-    // the opening view starts where the flow starts: no card of the first band is cut off, so no
-    // edge arrives from outside the frame (left to right: the leftmost card's x is at least 0;
-    // top to bottom: the topmost card's y)
-    if (fill.direction === 'right' && fill.left < -1) fail(`${at}: the graph opens with its first column off the frame (leftmost card at x ${Math.round(fill.left)})`);
-    if (fill.direction === 'down' && fill.top < -1) fail(`${at}: the graph opens with its first row off the frame (topmost card at y ${Math.round(fill.top)})`);
+    // The opening view (the owner's decision of 2026-12-18): a layered drawing opens at the start
+    // of its flow when that window holds the fill below, and then no card of its first band is
+    // cut off (left to right: the leftmost card's x is at least 0; top to bottom: the topmost
+    // card's y); where the start is sparse it opens on the fullest window instead.
+    if (fill.anchored && fill.direction === 'right' && fill.left < -1) fail(`${at}: the graph opens at the start of its flow with its first column off the frame (leftmost card at x ${Math.round(fill.left)})`);
+    if (fill.anchored && fill.direction === 'down' && fill.top < -1) fail(`${at}: the graph opens at the start of its flow with its first row off the frame (topmost card at y ${Math.round(fill.top)})`);
     if (fill.direction !== 'right' && fill.direction !== 'down') fail(`${at}: the graph opens on the ${fill.direction} arrangement, not a layered one`);
-    // The start of the flow comes first: where the graph's first band is sparse (its cards spread
-    // to meet their edges), the window at the start holds fewer cards than the fill asks, and the
-    // spec then holds the drawing to the window it chose: every card that window holds is shown,
-    // and no other start offset holds more (the handle's `held`, from the layout itself).
+    // Every opening fills its frame: at least 12 whole cards at a desktop width and 5 at a phone's
+    // (or every card), and no more than 25 % of the frame empty
     const least = Math.min(width < 600 ? 5 : 12, fill.total);
-    const due = Math.min(least, fill.held);
-    if (fill.shown < due) fail(`${at}: the graph opens showing ${fill.shown} whole card(s), fewer than ${due}`);
+    if (fill.shown < least) fail(`${at}: the graph opens showing ${fill.shown} whole card(s), fewer than ${least}`);
     if (!fill.layers) fail(`${at}: the drawing has no canvas to read`);
-    // a layered opening is held to its start, not to its ink: how much of the first bands is
-    // empty is the layout's, and the window already slides across the flow to the least of it
-    else if (fill.direction === 'network' && fill.shown < fill.total && fill.empty > 0.25) fail(`${at}: ${Math.round(fill.empty * 100)} % of the frame the graph opens on is empty, over 25 %`);
+    else if (fill.shown < fill.total && fill.empty > 0.25) fail(`${at}: ${Math.round(fill.empty * 100)} % of the frame the graph opens on is empty, over 25 %`);
+    const wrong = fill.near.filter((e) => e.want !== e.near).length;
+    if (wrong) fail(`${at}: ${wrong} edge(s) drawn at the wrong contrast for whether a card of theirs is in view`);
     const axeFindings = width < 600 ? [] : await p.evaluate(readFileSync(new URL('../../../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8'))
       .then(() => p.evaluate(async () => {
         // eslint-disable-next-line no-undef

@@ -33,6 +33,7 @@ non_scope:
   - "The /ui graphs (share/ui/ui.js: mesh, roadmap, prs, idd) and the Cockpit's (share/cockpit/graph.js, trains.js), which I4541 moves onto the same component after ADR 0259 folds the Cockpit into /ui"
   - "Moving site/graph.js under share/design/js/graph: I4541's"
   - "The ECharts charts of the site (site/charts.js) and the Mermaid diagrams (site/diagrams.js)"
+  - "The overview a large figure opens on (compound groups by kind or area, expanded on click): I5293, this issue's remainder"
 depends_on: []
 serves:
   - "one-kit-on-every-surface#one-library-per-job"
@@ -40,7 +41,7 @@ acceptance_criteria:
   - "The built /map/ carries data-graph-layout naming graphs/layout/architecture.json and data-graph-method=\"network\", and the build holds that file with right, down and network arrangements placing every node of the page's graph"
   - "Each figure's order of kinds (data-graph-rings) places every node of an earlier kind in a band left of every node of a later kind in the right arrangement, and no two cards of a network arrangement cover each other"
   - "No edge segment of any arrangement of any figure of the build passes through a card other than its two ends: `node share/design/js/graph/layout.mjs --check <built site>` exits 0 on the build (case 12) and 1 on a fixture whose edge crosses a card (case 5363)"
-  - "The interaction probe of every graph page passes: at 390 and 1440 px the graph opens layered at its reading scale or closer, on at least 5 and 12 whole cards (or all of them) with at most 25 % of its frame empty, a plain wheel and one finger on a card scroll the page and select nothing, Ctrl with the wheel and two fingers zoom, a drag pans, a click selects a card and a second click opens its page; a filter hides exactly its edge kind, a name in the list selects and describes its node, reset clears it, the search lights its matches, zoom stays within its bounds, Fit brings every node into view, the switch walks every arrangement and back, and maximize fills the viewport until Escape"
+  - "The interaction probe of every graph page passes: at 390 and 1440 px the graph opens layered at its reading scale or closer, on at least 5 and 12 whole cards (or all of them) with at most 25 % of its frame empty, at the start of its flow when that window holds them and on the fullest window otherwise, its edges with a card in view at full colour and the rest quiet, a plain wheel and one finger on a card scroll the page and select nothing, Ctrl with the wheel and two fingers zoom, a drag pans, a click selects a card and a second click opens its page; a filter hides exactly its edge kind, a name in the list selects and describes its node, reset clears it, the search lights its matches, zoom stays within its bounds, Fit brings every node into view, the switch walks every arrangement and back, and maximize fills the viewport until Escape"
   - "The homepage loads neither js/graph.js nor js/cytoscape.min.js"
 validation:
   - "bash test/run.sh 5363_the_site_graph_is_drawn_over_an_elk_layout"

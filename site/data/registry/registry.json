@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "c27c6a12a58dca9432dee53f4704646bfcc4587c8fece1a3566dc3e2914e5df8",
+    "fingerprint": "779f594b566e605c7b98a9467bbb1eebdb1183051ce32c2d93235e7b8f4341d6",
     "summary": {
-      "total": 4404,
+      "total": 4405,
       "builtin": 241,
-      "declarative": 4163,
+      "declarative": 4164,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4163
+        "resource": 4164
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4173
+        "implemented": 4174
       },
       "mcp_tools": 220,
-      "mcp_resources": 4221,
+      "mcp_resources": 4222,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1480,
+        "capabilities": 1481,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f7cbad21ad93af63a5e99a16fdc9d0f2cd9a833cd62726646401efbbd8d643c1",
+    "fingerprint": "afe8787f2d1ac0162a7794e0739feab9c9111259a8c633a27d667a7edc588d5b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1480,
+      "issue": 1481,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159014
+        "bytes": 159021
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131308,7 +131308,18 @@
         "path": ".ai/repo/project/issues/I5292.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 7395
+        "bytes": 7677
+      },
+      {
+        "uri": "majordomus://issue/I5293",
+        "kind": "issue",
+        "identity": "I5293",
+        "title": "A large network figure opens on an overview: its nodes collapsed into compound groups by kind or area, each a card with its count, expanded on click",
+        "description": "Open every network figure whose graph is too large to read card by card (the 98-node /map/, the 266-node /why/graph/, the 596-node /evidence/) on an overview: the nodes collapsed into compound groups by kind or by area, each group one card in homenet's look carrying its count, the edges between groups bundled into one per pair and kind with their count, and a click on a group expanding it in place. Groups are Cytoscape compound nodes laid out by ELK with hierarchyHandling INCLUDE_CHILDREN, at build time on the site and in the layout worker on /ui, by share/ui/graph/arrange.mjs.",
+        "path": ".ai/repo/project/issues/I5293.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2907
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -146817,7 +146828,7 @@
         "identity": "test/cases/5363_the_site_graph_is_drawn_over_an_elk_layout.sh",
         "path": "test/cases/5363_the_site_graph_is_drawn_over_an_elk_layout.sh",
         "source_class": "case",
-        "bytes": 11308
+        "bytes": 11710
       },
       {
         "uri": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -149089,7 +149100,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1480
+      "objects": 1481
     },
     {
       "name": "knowledge",
