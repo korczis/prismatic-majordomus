@@ -123,14 +123,14 @@ grep -q 'data-release="{{ offered.version }}" data-version-role="stable"' "$N" \
   || { echo "    the navbar's badge does not name the stable release as stable"; exit 1; }
 grep -q 'data-prerelease="{{ offered.prerelease.version }}" data-version-role="prerelease"' "$N" \
   || { echo "    the navbar does not name the pre-release, as the pre-release, beside the stable release"; exit 1; }
-grep -q '>pre-release v{{ offered.prerelease.version }}<' "$N" \
+grep -q '>pre-release <span>v{{ offered.prerelease.version }}</span><' "$N" \
   || { echo "    the navbar's pre-release badge does not say it is the pre-release"; exit 1; }
 # a source ahead of every release is named in a strip just above the bar, outside <nav>, so the
 # bar keeps its one row (at 1440 px it has about 25 px to spare; a badge in the brand wrapped the
 # menu there and the brand at 320 px) and the UI's copy of the bar never carries it (I5296); it
 # reads as one line at every width, 44 px high to be tapped (min-h-11): the version alone below
 # sm, the sentence from sm up
-grep -q '^<a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="flex min-h-11 [^"]*" data-source-version="{{ source.source_version }}" data-version-role="source"[^>]*><span class="sm:hidden">v{{ source.source_version }} &middot; unreleased</span><span class="hidden sm:inline">This site is built from v{{ source.source_version }}, not released yet[^<]*</span></a>$' "$N" \
+grep -q '^<a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="flex min-h-11 [^"]*" data-source-version="{{ source.source_version }}" data-version-role="source"[^>]*><span class="sm:hidden"><span>v{{ source.source_version }}</span> &middot; unreleased</span><span class="hidden sm:inline">This site is built from <span>v{{ source.source_version }}</span>, not released yet[^<]*</span></a>$' "$N" \
   || { echo "    the unreleased source is not named in one 44 px line, the version alone below sm"; exit 1; }
 strip_at="$(grep -n 'data-version-role="source"' "$N" | head -1 | cut -d: -f1)"
 nav_at="$(grep -n '^<nav ' "$N" | head -1 | cut -d: -f1)"
@@ -141,6 +141,10 @@ nav_at="$(grep -n '^<nav ' "$N" | head -1 | cut -d: -f1)"
 # the home hero and the product card name it too, each as the source
 [ "$(grep -c 'data-source-version="{{ source.source_version }}" data-version-role="source"' "$T")" = 2 ] \
   || { echo "    the homepage's hero and product card do not both name the unreleased source"; exit 1; }
+# the hero's status line grew with that source, so it wraps and its dot keeps its size; what it looks
+# like at each width is judged in a browser, by the mark it carries (scripts/lib/site-i18n-probe.mjs)
+grep -q '<p data-hero-status class="[^"]*flex-wrap' "$T" && grep -A1 '<p data-hero-status ' "$T" | grep -q 'shrink-0 rounded-full' \
+  || { echo "    the homepage's status line does not wrap, or its dot can shrink"; exit 1; }
 F="$ROOT/site/templates/partials/footer.html"
 grep -q 'Built from the source of {{ project.name }} <span[^>]*data-version-role="source" data-source-version="{{ source.source_version }}"' "$F" \
   || { echo "    the footer does not name its version as the source the build was made from"; exit 1; }

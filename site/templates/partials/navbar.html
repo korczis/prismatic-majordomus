@@ -43,7 +43,7 @@
     from sm up. #}
 {%- set source_ahead = offered and source.source_version != offered.version and not (offered.prerelease and offered.prerelease.version == source.source_version) %}
 {%- if source_ahead %}
-<a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="flex min-h-11 items-center justify-center border-b border-default bg-neutral-secondary-soft px-3 text-center font-mono text-xs text-fg-brand hover:underline" data-source-version="{{ source.source_version }}" data-version-role="source" title="The source this site was built from, ahead of the stable release and not released yet: what changed since"><span class="sm:hidden">v{{ source.source_version }} &middot; unreleased</span><span class="hidden sm:inline">This site is built from v{{ source.source_version }}, not released yet: what changed since the last release</span></a>
+<a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="flex min-h-11 items-center justify-center border-b border-default bg-neutral-secondary-soft px-3 text-center font-mono text-xs text-fg-brand hover:underline" data-source-version="{{ source.source_version }}" data-version-role="source" title="The source this site was built from, ahead of the stable release and not released yet: what changed since"><span class="sm:hidden"><span>v{{ source.source_version }}</span> &middot; unreleased</span><span class="hidden sm:inline">This site is built from <span>v{{ source.source_version }}</span>, not released yet: what changed since the last release</span></a>
 {%- endif %}
 <nav class="sticky top-0 z-20 w-full border-b border-default bg-neutral-primary text-base" aria-label="Main">
   <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-3 sm:p-4">
@@ -79,7 +79,7 @@
          <nav>. #}
       {% if offered %}
       <span class="inline rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading" data-release="{{ offered.version }}" data-version-role="stable" title="The stable release the installer gives you">v{{ offered.version }}</span>
-      {% if offered.prerelease %}<span class="hidden rounded border border-default px-1.5 py-0.5 font-mono text-xs text-body md:inline" data-prerelease="{{ offered.prerelease.version }}" data-version-role="prerelease" title="The newest pre-release, installed only when asked for by name">pre-release v{{ offered.prerelease.version }}</span>{% endif %}
+      {% if offered.prerelease %}<span class="hidden rounded border border-default px-1.5 py-0.5 font-mono text-xs text-body md:inline" data-prerelease="{{ offered.prerelease.version }}" data-version-role="prerelease" title="The newest pre-release, installed only when asked for by name">pre-release <span>v{{ offered.prerelease.version }}</span></span>{% endif %}
       {% endif %}
     </a>
     <div class="flex items-center gap-1 sm:gap-2 md:order-2">

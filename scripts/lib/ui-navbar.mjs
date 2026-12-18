@@ -67,7 +67,7 @@ export function fragment(html, origin) {
     .replace(/<!--[\s\S]*?-->\n?/g, '')
     .replace(badge, `data-release="${VERSION_SLOT}" data-version-role="build" `
       + `title="The version of the executable serving this page">v${VERSION_SLOT}<`)
-    .replace(/<span [^>]*\bdata-prerelease="[^"]*"[^>]*>[^<]*<\/span>/g, '')
+    .replace(/<span [^>]*\bdata-prerelease="[^"]*"[^>]*>(?:[^<]|<span>[^<]*<\/span>)*<\/span>/g, '')
     .replace(/href="#(site-map-[^"]*)"/g, `href="${origin}/#$1"`)
     // the language switch of the not-found page leads to that page in each language; a UI page
     // has no copy in another language yet, so each language leads to the site's front page in
