@@ -58,11 +58,11 @@
     "branch": 0,
     "deployed": 0,
     "merged": 32,
-    "none": 1160,
+    "none": 1161,
     "pr_open": 0,
     "released": 289
   },
-  "unsettled": 1449,
+  "unsettled": 1450,
   "issues": [
     {
       "issue": "I0001",
@@ -23889,6 +23889,18 @@
     {
       "issue": "I5295",
       "title": "A UI audit drives the server it started, and a shared build's eviction reads lsof's warnings as warnings",
+      "milestone": "ci-critical-path",
+      "status": "READY",
+      "stage": "none",
+      "settled": false,
+      "unread": [
+        "branches",
+        "forge"
+      ]
+    },
+    {
+      "issue": "I5296",
+      "title": "Every page names the source it serves beside the stable release while no release carries it, so a stalled release never reads as a frozen site",
       "milestone": "ci-critical-path",
       "status": "READY",
       "stage": "none",

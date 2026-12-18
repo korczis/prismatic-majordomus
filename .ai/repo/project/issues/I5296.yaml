@@ -1,0 +1,37 @@
+id: I5296
+milestone: ci-critical-path
+title: "Every page names the source it serves beside the stable release while no release carries it, so a stalled release never reads as a frozen site"
+slug: the-site-names-the-version-it-serves
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "When the source a build was made from is ahead of every release the site offers, every page's bar names that source, labelled unreleased, beside the stable release, and so do the home hero and the product card; scripts/site-check refuses a build whose bars name the release alone."
+why: "On 2026-12-18 the owner sent a screenshot of https://majordomus.dev/?v=178d68a with the words 'still fucking obsolete outdated hardcoded versions'. Every bar, the hero badge and the product card said v1.5.0, published 2026-12-04, while the site served source 1.5.1 at 178d68a with 237 commits on master past v1.5.0; Cargo.toml had declared 1.5.1 since 30d0a105 (2026-12-10) and no release followed, because master had been red since 2026-12-14. The version was derived, not typed: the bar names the stable release the installer gives, as I3449 decided. But a bar that names the release alone reads as frozen whenever releases stall, though the page is current. The owner's answer to the question that followed (recorded in the owner-answers record of 2026-12-17, eleventh question) was 'Obojí, web hned': the site names what it serves now, and 1.5.1 is released once master is green."
+current_state: "Measured at 178d68a. site/templates/partials/navbar.html shows one badge, data-version-role=stable, naming the offered release, and the pre-release beside it when one is ahead. The footer names the source (data-version-role=source). The home hero names the stable release and the pre-release; the product card's badge names the stable release with no role. scripts/site-check's version scan (17c) judges every element against its role and never asks whether a bar names the source when no release carries it."
+desired_state: "navbar.html sets source_ahead (offered, and source.source_version is neither the stable release nor the pre-release) and then puts a source badge, 'v<source> · unreleased', data-version-role=source, right after the stable badge with no whitespace between, so scripts/lib/ui-navbar.mjs, which removes it from the UI's copy, cuts the same bytes it cut before. The hero leads with the source, '(unreleased)', linked to /changelog/, then 'stable' and the release; the product card's badge names the source while it is ahead and the stable release, with its role, otherwise. scripts/site-check refuses a build whose source is ahead and in which any page's first <nav> names no element of role source or build, counting the pages and naming the first five."
+scope:
+  - "site/templates/partials/navbar.html"
+  - "site/templates/index.html"
+  - "scripts/lib/ui-navbar.mjs"
+  - "scripts/lib/ui.test.mjs"
+  - "scripts/site-check"
+  - "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh"
+  - ".ai/repo/project/issues/I5296.yaml"
+non_scope:
+  - "Releasing 1.5.1: the release seat's act once master is green"
+  - "The installer, /releases/latest.json and the stable release the trust strip names: they stay the stable release"
+  - "Translating 'unreleased' into Czech: a segment the memory lacks stays English and is counted, and scripts/site-translate fills it"
+  - "A source behind a published release (a deploy of an older branch): it is labelled unreleased too, and is left until it is seen"
+depends_on: []
+acceptance_criteria:
+  - "With source 1.5.1 and stable 1.5.0, every page's bar names v1.5.1 · unreleased beside v1.5.0, and the hero and the product card name 1.5.1 as unreleased"
+  - "With the source released, the bar names the release alone, as before"
+  - "The UI's copy of the bar is the same bytes with and without the source badge"
+  - "site-check --versions refuses a build whose source is ahead and a bar that names the release alone, and passes one that names both"
+validation:
+  - "node scripts/lib/ui.test.mjs"
+  - "MJ_TEST_JOBS=1 bash test/run.sh 3727_the_pages_name_the_pre_release_beside_the_stable_one"
+evidence_required:
+  - "the_pages_name_the_pre_release_beside_the_stable_one"
+created_at: 2026-12-18
+updated_at: 2026-12-18

@@ -60,9 +60,17 @@
          release model /build.json carries, and scripts/site-check refuses a badge whose version
          is not that role's. The newest pre-release ahead of the stable one stands beside it on
          every page, labelled, from md up; the UI's copy of this bar names the executable's own
-         version instead and drops the pre-release (scripts/lib/ui-navbar.mjs). #}
+         version instead and drops the pre-release (scripts/lib/ui-navbar.mjs).
+
+         When the source this site was built from is ahead of every release it offers, the
+         source stands beside the stable badge, labelled unreleased (I5296). A bar that named
+         the release alone read as frozen whenever releases stalled: on 2026-12-18 every page
+         said v1.5.0, published 2026-12-04, while the site served source 1.5.1 with 237 commits
+         past it. The source badge follows the stable one with no whitespace between them, so
+         the UI's copy, which removes it, is the same bytes as before it existed. #}
+      {%- set source_ahead = offered and source.source_version != offered.version and not (offered.prerelease and offered.prerelease.version == source.source_version) %}
       {% if offered %}
-      <span class="inline rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading" data-release="{{ offered.version }}" data-version-role="stable" title="The stable release the installer gives you">v{{ offered.version }}</span>
+      <span class="inline rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading" data-release="{{ offered.version }}" data-version-role="stable" title="The stable release the installer gives you">v{{ offered.version }}</span>{% if source_ahead %}<span class="ms-1 inline rounded border border-brand-subtle px-1.5 py-0.5 font-mono text-xs text-fg-brand" data-source-version="{{ source.source_version }}" data-version-role="source" title="The source this site was built from, ahead of the stable release and not released yet">v{{ source.source_version }} &middot; unreleased</span>{% endif %}
       {% if offered.prerelease %}<span class="hidden rounded border border-default px-1.5 py-0.5 font-mono text-xs text-body md:inline" data-prerelease="{{ offered.prerelease.version }}" data-version-role="prerelease" title="The newest pre-release, installed only when asked for by name">pre-release v{{ offered.prerelease.version }}</span>{% endif %}
       {% endif %}
     </a>

@@ -412,6 +412,17 @@ test('the copy leaves the version to the executable, drops the build\'s comments
   assert.ok(!f.includes('href="#'), f);
 });
 
+test('the copy drops the unreleased source the site names beside its release, to the same bytes', () => {
+  // the site's bar names its source when it is ahead of the release (I5296), right after the
+  // stable badge; the executable's badge names its own build, so the copy carries no second one
+  const origin = 'https://example.test';
+  const ahead = builtPage(origin).replace('v0.27.0</span>', 'v0.27.0</span><span class="ms-1" '
+    + 'data-source-version="0.28.0" data-version-role="source" title="t">v0.28.0 &middot; unreleased</span>');
+  const f = fragment(ahead, origin);
+  assert.ok(!f.includes('0.28.0') && !f.includes('unreleased'), f);
+  assert.equal(f, fragment(builtPage(origin), origin));
+});
+
 test('a badge that does not say its role is refused rather than cut into a bar with no slot', () => {
   const page = '<html><body><nav aria-label="Main"><a href="https://example.test/">'
     + '<span data-release="0.27.0">v0.27.0</span></a></nav></body></html>';

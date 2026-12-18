@@ -93611,6 +93611,52 @@
         }
       },
       {
+        "id": "majordomus://issue/I5296",
+        "kind": "issue",
+        "label": "I5296",
+        "summary": "Every page names the source it serves beside the stable release while no release carries it, so a stalled release never reads as a frozen site",
+        "route": "/cockpit/objects/issue/i5296",
+        "source": ".ai/repo/project/issues/I5296.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "With source 1.5.1 and stable 1.5.0, every page's bar names v1.5.1 · unreleased beside v1.5.0, and the hero and the product card name 1.5.1 as unreleased",
+            "With the source released, the bar names the release alone, as before",
+            "The UI's copy of the bar is the same bytes with and without the source badge",
+            "site-check --versions refuses a build whose source is ahead and a bar that names the release alone, and passes one that names both"
+          ],
+          "created_at": "2026-12-18",
+          "depends_on": [],
+          "evidence_required": [
+            "the_pages_name_the_pre_release_beside_the_stable_one"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Releasing 1.5.1: the release seat's act once master is green",
+            "The installer, /releases/latest.json and the stable release the trust strip names: they stay the stable release",
+            "Translating 'unreleased' into Czech: a segment the memory lacks stays English and is counted, and scripts/site-translate fills it",
+            "A source behind a published release (a deploy of an older branch): it is labelled unreleased too, and is left until it is seen"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "site/templates/partials/navbar.html",
+            "site/templates/index.html",
+            "scripts/lib/ui-navbar.mjs",
+            "scripts/lib/ui.test.mjs",
+            "scripts/site-check",
+            "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh",
+            ".ai/repo/project/issues/I5296.yaml"
+          ],
+          "slug": "the-site-names-the-version-it-serves",
+          "updated_at": "2026-12-18",
+          "validation": [
+            "node scripts/lib/ui.test.mjs",
+            "MJ_TEST_JOBS=1 bash test/run.sh 3727_the_pages_name_the_pre_release_beside_the_stable_one"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -169017,6 +169063,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5296",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5296",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182553,8 +182609,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4889,
-      "edges": 11038,
+      "nodes": 4890,
+      "edges": 11040,
       "acyclic": false,
       "truncated": false
     }

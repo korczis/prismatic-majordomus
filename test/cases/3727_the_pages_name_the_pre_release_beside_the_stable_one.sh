@@ -125,6 +125,13 @@ grep -q 'data-prerelease="{{ offered.prerelease.version }}" data-version-role="p
   || { echo "    the navbar does not name the pre-release, as the pre-release, beside the stable release"; exit 1; }
 grep -q '>pre-release v{{ offered.prerelease.version }}<' "$N" \
   || { echo "    the navbar's pre-release badge does not say it is the pre-release"; exit 1; }
+# a source ahead of every release follows the stable badge with no whitespace between, so the
+# UI's copy that removes it is the bytes it was (I5296); the home hero and the product card
+# name it too, each as the source
+grep -q 'v{{ offered.version }}</span>{% if source_ahead %}<span [^>]*data-source-version="{{ source.source_version }}" data-version-role="source"[^>]*>v{{ source.source_version }} &middot; unreleased</span>{% endif %}' "$N" \
+  || { echo "    the navbar does not name the unreleased source right after the stable badge"; exit 1; }
+[ "$(grep -c 'data-source-version="{{ source.source_version }}" data-version-role="source"' "$T")" = 2 ] \
+  || { echo "    the homepage's hero and product card do not both name the unreleased source"; exit 1; }
 F="$ROOT/site/templates/partials/footer.html"
 grep -q 'Built from the source of {{ project.name }} <span[^>]*data-version-role="source" data-source-version="{{ source.source_version }}"' "$F" \
   || { echo "    the footer does not name its version as the source the build was made from"; exit 1; }
@@ -183,6 +190,31 @@ rm pub/docs/index.html
 page docs/index.html '<span data-release="0.30.2" data-version-role="latest">v0.30.2</span>'
 expect_exit 10 "$CHECK" --versions pub pub/build.json site
 expect_grep 'data-version-role="latest" is not a role of the release model'
+rm pub/docs/index.html
+
+# --- a source ahead of every release offered is named in each page's bar, beside the release
+# (I5296): on 2026-12-18 every bar said v1.5.0 over source 1.5.1, and the site read as frozen.
+# The model above is stable 0.30.2, no pre-release, source 0.30.3.
+stable_badge='<span data-release="0.30.2" data-version-role="stable">v0.30.2</span>'
+source_badge='<span data-source-version="0.30.3" data-version-role="source">v0.30.3 &middot; unreleased</span>'
+page index.html "<nav aria-label=\"Main\"><a href=\"/\">$stable_badge$source_badge</a></nav>"
+page docs/index.html "<nav aria-label=\"Main\"><a href=\"/\">$stable_badge$source_badge</a></nav>"
+# a /ui snapshot's bar names the executable's build, which is of this source
+page ui/index.html '<nav aria-label="Main"><span data-release="0.30.3" data-version-role="build">v0.30.3</span></nav>'
+# a page with no bar has none to judge
+page redirect/index.html '<meta http-equiv="refresh" content="0; url=/">'
+expect_exit 0 "$CHECK" --versions pub pub/build.json site
+# a bar that names the release alone is refused, counted and named, though the page names the
+# source elsewhere: the bar is what a reader of every page sees
+page docs/index.html "<nav aria-label=\"Main\"><a href=\"/\">$stable_badge</a></nav> $source_badge"
+expect_exit 10 "$CHECK" --versions pub pub/build.json site
+expect_grep 'FAIL versions +1 page\(s\) name the release 0.30.2 in their bar and not the source 0.30.3 they were built from, which no release carries yet: /docs/index.html \(I5296\)'
+# with the source released, the bar names the release alone and passes
+model 0.30.3 - 0.30.3
+page docs/index.html "<nav aria-label=\"Main\"><a href=\"/\"><span data-release=\"0.30.3\" data-version-role=\"stable\">v0.30.3</span></a></nav>"
+page index.html "<nav aria-label=\"Main\"><a href=\"/\"><span data-release=\"0.30.3\" data-version-role=\"stable\">v0.30.3</span></a></nav>"
+expect_exit 0 "$CHECK" --versions pub pub/build.json site
+rm -r pub/redirect pub/ui
 
 # --- the UI's bar, cut from the site's: the badge names the executable's build, and the
 # pre-release, which the executable is not told, is not carried
