@@ -739,6 +739,43 @@ Under `MAJORDOMUS_DOCTOR_CONTEXT=commit` only the committing checkout is read, a
 fix, the commit context, the checkout with no lockfile and the mix reading, and that none of
 it writes.
 
+## A test that writes into the repository of its hook
+
+Inside a hook git exports variables that name the repository: in a linked worktree an absolute
+`GIT_DIR`, in a commit hook of any checkout an absolute `GIT_INDEX_FILE`. `git init` and `git -C
+<tmp> commit` obey them before any path they are given. So a test that builds a scratch repository
+passes from a shell, and from a worktree's `pre-push` it writes into the real repository:
+`core.bare = true` in the shared configuration, its commits on the branch being pushed, its
+branches beside yours (I4602). Every worktree shares that configuration, so every session on the
+clone is hit at once.
+
+`majordomus doctor` reads both ends:
+
+<div class="overflow-x-auto" tabindex="0">
+
+| line | says | remedy |
+|---|---|---|
+| `WARN clone scratch` | which tracked scripts run `git init` and keep the variables, by file and line | in shell, `unset $(git rev-parse --local-env-vars)` before the first git; elsewhere, run git with an environment that has no `GIT_` variable |
+| `WARN clone bare` | which configuration file says `core.bare = true` although the repository has a checkout; `status`, `add` and `commit` then fail there, and Majordomus run there says why | `git config --file <that file> core.bare false` |
+
+</div>
+
+
+Files with a shell, JavaScript, TypeScript, Python or Ruby suffix are read, when they are tests or
+make a temporary directory. Tests of a compiled language and scripts without a suffix are not.
+The variables need dropping once, and all of them: `GIT_DIR` without `GIT_INDEX_FILE` still
+writes into the real index. These count for a test: a helper it sources or imports, a file that runs
+it by name or runs its directory, a `conftest.py` above it, and the tracked hooks themselves when
+every one of them drops the variables. A guarded test does not count for the test beside it. With
+every script in order the reading prints nothing.
+
+It reads text, so a script that takes another way (a list of names deleted in a loop elsewhere, a
+runner's configuration file) can be named although it is safe; the line is a warning.
+
+`test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh` holds both directions and
+shows the damage itself: the same test, run by a linked worktree's `pre-push`, makes the
+repository bare without the guard and leaves it untouched with it.
+
 ## A build behind another worktree's lock
 
 The worktrees share one build directory (ADR 0139), and cargo locks a build directory for

@@ -84067,12 +84067,19 @@
           "priority": "p2",
           "profile": "implementation",
           "scope": [
-            ".ai/repo/project/issues/I4602.yaml"
+            ".ai/repo/project/issues/I4602.yaml",
+            "lib/doctor.sh",
+            "lib/common.sh",
+            "docs/WORKTREES.md",
+            "examples/minimal/generate.sh",
+            "test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh"
           ],
           "serves": [],
           "slug": "a-test-repository-never-inherits-the-hooks-git",
+          "updated_at": "2026-12-18",
           "validation": [
-            "bin/majordomus plan validate"
+            "bin/majordomus plan validate",
+            "bash test/run.sh 5367_doctor_names_a_test_that_inherits_the_hooks_git"
           ]
         }
       },
@@ -123422,6 +123429,13 @@
         "label": "test/cases/535_content_links_name_the_built_commit.sh",
         "route": "/cockpit/objects/test/test-cases-535-content-links-name-the-built-commit-sh",
         "source": "test/cases/535_content_links_name_the_built_commit.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
+        "kind": "test",
+        "label": "test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
+        "route": "/cockpit/objects/test/test-cases-5367-doctor-names-a-test-that-inherits-the-hooks-git-sh",
+        "source": "test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh"
       },
       {
         "id": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -177409,6 +177423,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182455,8 +182474,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4888,
+      "edges": 11035,
       "acyclic": false,
       "truncated": false
     }

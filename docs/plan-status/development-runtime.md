@@ -316,6 +316,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4596; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4597; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4599; they may not run concurrently |
+| WARN | `scope_conflict` | `I1997` | shares test/cases with I4602; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4605; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4606; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I4615; they may not run concurrently |
@@ -517,6 +518,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4596; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4597; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4599; they may not run concurrently |
+| WARN | `scope_conflict` | `I2059` | shares test/cases with I4602; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4605; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4606; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I4615; they may not run concurrently |
@@ -884,6 +886,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4596; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4597; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4599; they may not run concurrently |
+| WARN | `scope_conflict` | `I2714` | shares test/cases with I4602; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4605; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4606; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I4615; they may not run concurrently |
@@ -976,6 +979,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3316` | shares apps/majordomus-cli/src/worktree/uncommitted.rs with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I3316` | shares apps/majordomus-cli/src/worktree/uncommitted.rs with I4333; they may not run concurrently |
 | WARN | `scope_conflict` | `I3316` | shares docs/WORKTREES.md with I4418; they may not run concurrently |
+| WARN | `scope_conflict` | `I3316` | shares docs/WORKTREES.md with I4602; they may not run concurrently |
 | WARN | `scope_conflict` | `I3316` | shares docs/WORKTREES.md with I4684; they may not run concurrently |
 | WARN | `scope_conflict` | `I3316` | shares docs/WORKTREES.md with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I3316` | shares docs/WORKTREES.md with I5022; they may not run concurrently |
@@ -1004,6 +1008,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3836` | shares docs/WORKTREES.md with I4333; they may not run concurrently |
 | WARN | `scope_conflict` | `I3836` | shares docs/WORKTREES.md with I4418; they may not run concurrently |
 | WARN | `scope_conflict` | `I3836` | shares apps/majordomus-cli/src/offload with I4577; they may not run concurrently |
+| WARN | `scope_conflict` | `I3836` | shares docs/WORKTREES.md with I4602; they may not run concurrently |
 | WARN | `scope_conflict` | `I3836` | shares docs/WORKTREES.md with I4684; they may not run concurrently |
 | WARN | `scope_conflict` | `I3836` | shares apps/majordomus-cli/src/offload with I4864; they may not run concurrently |
 | WARN | `scope_conflict` | `I3836` | shares docs/WORKTREES.md with I5021; they may not run concurrently |
