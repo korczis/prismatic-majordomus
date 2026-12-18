@@ -13,7 +13,7 @@
 . "$ROOT/test/lib.sh"
 
 PROBE="$ROOT/scripts/site-probe"
-command -v python3 >/dev/null 2>&1 || { echo "    skip: python3 is not available"; exit 0; }
+mj_runs python3 || skip "$(mj_runs_why python3)"
 if grep -nE 'lsof -ti' "$PROBE"; then echo "    site-probe still picks its port by asking lsof"; exit 1; fi
 [ "$(grep -c 'PORT="$(probe_port)"' "$PROBE")" = 2 ] \
   || { echo "    both the self-check and the run must take their port from probe_port"; exit 1; }
