@@ -98645,6 +98645,26 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261217183033-4ea1-e6a1c3f04d27",
+        "kind": "knowledge",
+        "label": "s-20261217183033-4ea1-e6a1c3f04d27",
+        "summary": "owner answers 2026-12-17: a session opens another pull request only when it has none unlanded, under a mesh-wide cap, and every conflicting pull request is saved under refs/rescue/ and closed; in the seven days before, 130 pull requests were opened, 21 merged and 27 closed unmerged, 282 stood open and 247 of them conflicted with master, so no CI ran on them",
+        "route": "/cockpit/objects/knowledge/s-20261217183033-4ea1-e6a1c3f04d27",
+        "source": ".ai/repo/knowledge/curated/s-20261217183033-4ea1-e6a1c3f04d27.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/validate.yml",
+          "class": "lesson",
+          "date": "2026-12-17",
+          "epistemics": "observed",
+          "route": "platform",
+          "tags": [
+            "owner-answer",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "label": "six-open-design-questions-reasoned-2026-11-28",
@@ -170368,6 +170388,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261217183033-4ea1-e6a1c3f04d27",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182639,8 +182664,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4894,
-      "edges": 11042,
+      "nodes": 4895,
+      "edges": 11043,
       "acyclic": false,
       "truncated": false
     }

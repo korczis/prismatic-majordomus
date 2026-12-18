@@ -6,23 +6,23 @@
     "version": "1.5.0"
   },
   "registry": {
-    "fingerprint": "ff42fcbfd470d4eda72e5faa64f389c4a4c0568077fed52e44dc36e2be389b1c",
+    "fingerprint": "7a5b78bfdf517f2528f6e6a96b36d7f4bff4d96b97900c21ae585d6770ae4d3d",
     "summary": {
-      "total": 4409,
+      "total": 4410,
       "builtin": 241,
-      "declarative": 4168,
+      "declarative": 4169,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4168
+        "resource": 4169
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4178
+        "implemented": 4179
       },
       "mcp_tools": 220,
-      "mcp_resources": 4226,
+      "mcp_resources": 4227,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 272,
+        "capabilities": 273,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5bded681b111bf5a943f6d98a621982de9cfc6412cf8236aeeb8230a428df831",
+    "fingerprint": "4892d1993609e7de87dad81bb52ab245d481cf2e50a4ef8a9ff9e9a0e1ea092d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1480,
-      "knowledge": 272,
+      "knowledge": 273,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -135217,6 +135217,21 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261217183033-4ea1-e6a1c3f04d27",
+        "kind": "knowledge",
+        "identity": "s-20261217183033-4ea1-e6a1c3f04d27",
+        "title": "owner answers 2026-12-17: a session opens another pull request only when it has none unlanded, under a mesh-wide cap, and every conflicting pull request is saved under refs/rescue/ and closed; in the seven days before, 130 pull requests were opened, 21 merged and 27 closed unmerged, 282 stood open and 247 of them conflicted with master, so no CI ran on them",
+        "description": "Two AskUserQuestion answers of session 0bc437c9 about the pull request backlog, recorded verbatim with the measurement that led to them.",
+        "path": ".ai/repo/knowledge/curated/s-20261217183033-4ea1-e6a1c3f04d27.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 17171,
+        "tags": [
+          "owner-answer",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "identity": "six-open-design-questions-reasoned-2026-11-28",
@@ -149174,7 +149189,7 @@
       "identity": [
         "id"
       ],
-      "objects": 272
+      "objects": 273
     },
     {
       "name": "mesh-declaration",
