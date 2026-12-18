@@ -375,6 +375,25 @@
       });
       return best || { x: 0, y: 0, held: [] };
     }
+    // The opening window of a layered drawing starts where its flow starts: at the left side of
+    // left to right, the top of top to bottom, so the first band is on screen and no edge arrives
+    // from outside the frame. Across the flow it takes the offset that holds the most cards.
+    function anchored(arr, z, along) {
+      var cw = canvas.clientWidth || 320, ch = canvas.clientHeight || 320;
+      var pad = 16 / z, w = cw / z, h = ch / z;
+      var boxes = nodes.map(function (n) { var b = arr.nodes[n.id]; return { x1: b.x, y1: b.y, x2: b.x + b.w, y2: b.y + b.h }; });
+      var flow = along === 'x' ? 'x1' : 'y1', cross = along === 'x' ? 'y1' : 'x1';
+      var start = Math.min.apply(null, boxes.map(function (b) { return b[flow]; }));
+      var best = null;
+      boxes.forEach(function (c) {
+        var x = along === 'x' ? start - pad : c.x1 - pad, y = along === 'x' ? c.y1 - pad : start - pad, held = [];
+        boxes.forEach(function (b) { if (b.x1 >= x && b.y1 >= y && b.x2 <= x + w && b.y2 <= y + h) { held.push(b); } });
+        if (!best || held.length > best.held.length || (held.length === best.held.length && c[cross] < best.at)) {
+          best = { x: x, y: y, held: held, at: c[cross], along: along };
+        }
+      });
+      return best || window_(arr, z);
+    }
     // The layered drawing that opens fuller: of left to right and top to bottom, the one whose
     // fullest frame-sized window at READABLE holds more whole cards; on a tie, left to right on a
     // wide frame and top to bottom on a narrow one.
@@ -382,7 +401,7 @@
       if (forced) { return forced; }
       var wide = (canvas.clientWidth || 320) >= WIDE;
       if (!layout.down) { return 'right'; }
-      var r = window_(layout.right, READABLE).held.length, d = window_(layout.down, READABLE).held.length;
+      var r = anchored(layout.right, READABLE, 'x').held.length, d = anchored(layout.down, READABLE, 'y').held.length;
       return r > d || (r === d && wide) ? 'right' : 'down';
     }
     var dir = choose();
@@ -419,7 +438,7 @@
 
     // ------------------------------------------------------------ the view
     var home = true;      // at the opening view until the reader moves it
-    var opened = 0;
+    var opened = 0, held = 0;
     var FLOOR = 0.15;
     function floor() {
       var bb = cy.elements().boundingBox(), pad = 16;
@@ -445,7 +464,7 @@
     // the most whole cards, the earliest in the flow (top, then left) among equals, framed on
     // the cards it holds. Every card's top-left corner, padded, is a candidate corner.
     function fullest(z) {
-      var best = window_(at, z);
+      var best = dir === 'network' ? window_(at, z) : anchored(at, z, dir === 'right' ? 'x' : 'y');
       if (!best || !best.held.length) { return framing(cy.elements(), 16, READABLE); }
       var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
       best.held.forEach(function (b) { x1 = Math.min(x1, b.x1); y1 = Math.min(y1, b.y1); x2 = Math.max(x2, b.x2); y2 = Math.max(y2, b.y2); });
@@ -475,7 +494,10 @@
         return 144 - Object.keys(ink).length;
       }
       var sx0 = x2 + pad - w, sx1 = x1 - pad, sy0 = y2 + pad - h, sy1 = y1 - pad;
-      var place = { x: (x1 + x2 - w) / 2, y: (y1 + y2 - h) / 2 }, least = empty(place.x, place.y);
+      // an anchored window keeps its start along the flow and slides only across it
+      if (best.along === 'x') { sx0 = sx1 = best.x; } else if (best.along === 'y') { sy0 = sy1 = best.y; }
+      var place = { x: best.along === 'x' ? best.x : (x1 + x2 - w) / 2, y: best.along === 'y' ? best.y : (y1 + y2 - h) / 2 };
+      var least = empty(place.x, place.y);
       for (var a = 0; a <= 8; a += 1) {
         for (var b = 0; b <= 8; b += 1) {
           var wx = sx0 + (sx1 - sx0) * a / 8, wy = sy0 + (sy1 - sy0) * b / 8;
@@ -491,6 +513,8 @@
       floor();
       var whole = framing(cy.elements(), 16, 1);
       var target = whole.zoom >= READABLE ? whole : fullest(READABLE);
+      // how many whole cards the opening window was chosen to hold, for the interaction spec
+      held = whole.zoom >= READABLE ? nodes.length : (dir === 'network' ? window_(at, READABLE) : anchored(at, READABLE, dir === 'right' ? 'x' : 'y')).held.length;
       to(target, animated);
       opened = target.zoom;
       home = true;
@@ -900,6 +924,7 @@
       get direction() { return dir; },
       arrangements: ways.slice(),
       get opened() { return opened; },
+      get held() { return held; },
       nodes: function () {
         return cy.nodes().map(function (n) {
           return { id: n.id(), label: n.data('label'), kind: n.data('kind'), summary: n.data('summary') == null ? null : n.data('summary'),
