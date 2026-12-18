@@ -171,6 +171,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4596; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares share/skeleton with I4597; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares share/skeleton with I4599; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I4602; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4605; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4606; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4615; they may not run concurrently |

@@ -7,10 +7,15 @@ profile: implementation
 parallel_safe: true
 objective: "An adopter is told, before a push does the damage, when a test script it runs from a hook builds its own git repository without first dropping the variables git names as repository-local (`git rev-parse --local-env-vars`)."
 why: "Inside a hook of a linked worktree, git exports an absolute GIT_DIR (a primary checkout exports none, so the defect never shows there). A test that then runs `git init`, `git commit` or `git -C <tmp>` in a scratch directory writes into the real repository instead. Majordomus met this on 2026-10-10: a pre-push run renamed a feature branch to master, made about eighty commits and wrote core.bare into the shared config (3c415b1468c). It guards its own runner since then (test/run.sh drops every local variable; case 1030 proves it; scripts/ci/run-plan does the same). On 2026-11-15 an adopter hit the identical class. sonic-playground's pre-push verify ran its cases 65 and 66, which re-initialised the repository: core.bare=true, core.hooksPath into a deleted temp directory so no hook ran anywhere, and local main on a fixture commit. Its runner had been modelled on Majordomus's and had lost the guard. A peer session restored it within 80 s, and nothing reached the forge. The fix there (sonic-playground a6e76bf2, case 67) is the same unset plus a decoy-GIT_DIR proof. The class recurs because the guard lives only in Majordomus's own tree, and nothing the tool ships checks it in an adopter."
-current_state: "Measured at origin/master 3fcaafac355: the guard exists in test/run.sh and scripts/ci/run-plan, for this tree only. `shell check` judges Majordomus's own shell inventory, not an adopter's test scripts, and doctor's wiring checks confirm that a hook calls verify, not what that call inherits."
-desired_state: "Candidate, to be decided before it is built. Either is enough, and the first is cheaper: (a) a vendored rule with a validator. A script under the repository's declared test directories that runs `git init`, or git with `-C` or `--git-dir` against a temporary path, must drop `$(git rev-parse --local-env-vars)` (or run under `env -u GIT_DIR ...`) first, and doctor names the file and line. (b) Doctor's verify-on-push wiring check runs the hook's verify command once with a decoy GIT_DIR and fails if the decoy's config, HEAD or refs changed. That is the proof sonic-playground's case 67 makes, generalised."
+current_state: "Measured at origin/master 3fcaafac355: the guard exists in test/run.sh and scripts/ci/run-plan, for this tree only. `shell check` judges Majordomus's own shell inventory, not an adopter's test scripts, and doctor's wiring checks confirm that a hook calls verify, not what that call inherits. Measured 2026-12-18 at 178d68a3: a third repository met the class that day (core.bare = true in the shared configuration, two fixture commits on the branch being pushed, 42 worktrees affected), and the reading this issue adds names 30 unguarded scripts in 12 of 15 adopters read; none of them had been reported."
+desired_state: "Decided 2026-12-18: (a), narrowed to scripts that run git init, as a reading of doctor rather than a vendored validator, because it names the file and line before any hook has run, costs under a second and needs nothing of the adopter; (b) runs the whole verify command a second time and reports only once the trap is sprung. Doctor also reads the damage, core.bare = true on a repository that has a checkout, and the refusal in such a checkout says why. The candidates were: (a) a vendored rule with a validator. A script under the repository's declared test directories that runs `git init`, or git with `-C` or `--git-dir` against a temporary path, must drop `$(git rev-parse --local-env-vars)` (or run under `env -u GIT_DIR ...`) first, and doctor names the file and line. (b) Doctor's verify-on-push wiring check runs the hook's verify command once with a decoy GIT_DIR and fails if the decoy's config, HEAD or refs changed. That is the proof sonic-playground's case 67 makes, generalised."
 scope:
   - ".ai/repo/project/issues/I4602.yaml"
+  - "lib/doctor.sh"
+  - "lib/common.sh"
+  - "docs/WORKTREES.md"
+  - "examples/minimal/generate.sh"
+  - "test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh"
 non_scope:
   - "Majordomus's own runner, which is guarded (3c415b1468c, case 1030)"
   - "Wrapping every hook in a cleared environment: a hook's own git commands need the repository git hands them"
@@ -20,8 +25,10 @@ acceptance_criteria:
   - "Negative: the report fires on sonic-playground's cases 65 and 66 as they were before a6e76bf2"
 validation:
   - "bin/majordomus plan validate"
+  - "bash test/run.sh 5367_doctor_names_a_test_that_inherits_the_hooks_git"
 evidence_required:
   - "test_repository_never_inherits_the_hooks_git"
 depends_on: []
 serves: []
 created_at: 2026-11-15
+updated_at: 2026-12-18

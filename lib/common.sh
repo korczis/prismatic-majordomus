@@ -104,8 +104,31 @@ mj_repo_root() {
   fi
   printf '%s' "$root"
 }
+# mj_bare_checkout GITDIR: prints the configuration file that says core.bare = true for a
+# repository that has a checkout, and fails when there is none. Git's own answer for that git
+# directory is asked, so a per-worktree configuration counts. The index says there was a checkout:
+# a clone made bare never had one.
+mj_bare_checkout() {
+  local said
+  [ -f "$1/index" ] || return 1
+  said="$(git --git-dir="$1" config --type=bool --show-origin --get core.bare 2>/dev/null)" || return 1
+  case "$said" in file:*true) ;; *) return 1 ;; esac
+  said="${said#file:}"; printf '%s' "${said%"$(printf '\t')"true}"
+}
+# Why no repository was found. A checkout whose configuration says core.bare is there, and git
+# still answers that it is not in a work tree: `git init` run by a test under a hook leaves that
+# behind (I4602), and "not inside a git repository" sends the reader looking elsewhere.
+mj_no_repo_why() {
+  local common file
+  if common="$(cd "${MJ_REPO:-.}" 2>/dev/null && cd "$(git rev-parse --git-common-dir 2>/dev/null || echo /nonexistent)" 2>/dev/null && pwd -P)" \
+      && file="$(mj_bare_checkout "$common")"; then
+    printf "%s says core.bare = true, so git finds no work tree here; if that was not meant: git config --file '%s' core.bare false" "$file" "$file"
+  else
+    printf 'not inside a git repository (use --repo <path>)'
+  fi
+}
 mj_require_repo() {
-  MJ_ROOT="$(mj_repo_root)" || mj_die "$MJ_EX_USAGE" "not inside a git repository (use --repo <path>)"
+  MJ_ROOT="$(mj_repo_root)" || mj_die "$MJ_EX_USAGE" "$(mj_no_repo_why)"
   export MJ_ROOT
   # hooks inherited from a parent process must never redirect our git calls
   unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX

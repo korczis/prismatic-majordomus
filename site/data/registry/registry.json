@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "8c46b61eca361d270de145f4217330cffb3895ddc854138835a9fcaa291cd93d",
+    "fingerprint": "068730bb74d82239a014a57098771ecf71490f56aad0bab0be575730f0721a13",
     "summary": {
-      "total": 4402,
+      "total": 4403,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4162,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4162
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4172
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4220,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 739,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "92fcf1889b36bbb773ac26f51423b80a63aa101c3b7a6fed937b1266ffe8aacc",
+    "fingerprint": "75b8ddc7b0128e20f9971459df4248615b0c04d0a248f18dd02c468fd2536e95",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 739,
       "use-case": 50,
       "workspace": 1
     },
@@ -111098,7 +111098,7 @@
         "title": "Worktrees",
         "path": "docs/WORKTREES.md",
         "source_class": "document",
-        "bytes": 63372
+        "bytes": 65660
       },
       {
         "uri": "majordomus://document/docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
@@ -114142,7 +114142,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124362
+        "bytes": 125684
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -114190,7 +114190,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121811
+        "bytes": 131214
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -129042,7 +129042,7 @@
         "path": ".ai/repo/project/issues/I4602.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3393
+        "bytes": 4363
       },
       {
         "uri": "majordomus://issue/I4604",
@@ -146801,6 +146801,14 @@
         "bytes": 11086
       },
       {
+        "uri": "majordomus://test/test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
+        "kind": "test",
+        "identity": "test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
+        "path": "test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
+        "source_class": "case",
+        "bytes": 11500
+      },
+      {
         "uri": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "kind": "test",
         "identity": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -149232,7 +149240,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 739
     },
     {
       "name": "use-case",
