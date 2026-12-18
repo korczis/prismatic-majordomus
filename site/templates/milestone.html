@@ -83,8 +83,11 @@
   </div>
   {%- endif %}
 
+  {#- a milestone no issue serves yet has no graph, and an empty frame would say nothing #}
+  {%- if ms.issues | length > 0 %}
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">The graph</h2>
   {{ <plan_graph mermaid={ms.mermaid} caption={ms.id ~ " dependency graph"} name={ms.id} /> }}
+  {%- endif %}
 
   <p class="mt-8 text-sm text-body">Canonical record: {{ <source_file path={".ai/repo/project/milestones/" ~ ms.id ~ ".yaml"} class="break-all font-mono text-fg-brand underline inline-block py-1" /> }}. Read it back with <code class="font-mono text-heading">majordomus plan show {{ ms.id }}</code>.</p>
 </div>

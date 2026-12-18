@@ -25,9 +25,11 @@ export default {
         const pre = el.tagName === 'PRE' ? el : document.getElementById(el.closest('[data-diagram-bar]').getAttribute('data-diagram-bar'));
         for (let d = pre.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
         return { name: pre.getAttribute('data-diagram'), id: pre.id, error: pre.getAttribute('data-diagram-error'),
-                 svg: !!pre.querySelector('svg'), framed: !!pre.closest('.mj-diagram') };
+                 // a flowchart is cards over a canvas, any other kind Mermaid's SVG
+                 svg: !!pre.querySelector('svg, .mj-diagram-host canvas'), mermaid: pre.hasAttribute('data-diagram-layout') && !!pre.querySelector('svg'), framed: !!pre.closest('.mj-diagram') };
       });
       if (where.error || !where.svg) { fail(`diagram ${where.name} was not drawn${where.error ? `: ${where.error.slice(0, 120)}` : ''}`); continue; }
+      if (where.mermaid) { fail(`diagram ${where.name} is a flowchart and was drawn by Mermaid`); continue; }
       if (!where.framed) { fail(`diagram ${where.name} was drawn outside a viewer frame`); continue; }
       await c.locator.scrollIntoViewIfNeeded();
       // a frame inside a disclosure this spec just opened is fitted when it gets its width
@@ -71,6 +73,15 @@ export default {
         } else fail(`diagram ${where.name} carries a control this spec does not know: ${action}`);
         continue;
       }
+      // a flowchart's cards lie on the drawing's, so a reader clicks what they see
+      const off = await page.evaluate((id) => {
+        const pre = document.getElementById(id);
+        if (!pre.hasAttribute('data-diagram-layout')) return '';
+        const drawn = window.mjDiagrams.state(pre.getAttribute('data-diagram')).drawn;
+        const cards = pre.querySelectorAll('.mj-diagram-card').length;
+        return drawn && drawn.cards.length === cards ? '' : `${cards} card(s) over a drawing of ${drawn ? drawn.cards.length : 0}`;
+      }, where.id);
+      if (off) fail(`diagram ${where.name} has ${off}`);
       // the frame itself, from the keyboard
       await c.locator.focus();
       if (!(await c.locator.evaluate((el) => document.activeElement === el))) { fail(`the frame of diagram ${where.name} does not take focus`); continue; }
@@ -86,7 +97,7 @@ export default {
       // what the build linked beside the diagram is linked in the drawing, to the same page
       const links = await page.evaluate((id) => {
         const listed = [...document.querySelectorAll(`[data-diagram-links="${id}"] a[data-node]`)].map((a) => [a.getAttribute('data-node'), a.href]);
-        const drawn = Object.fromEntries([...document.getElementById(id).querySelectorAll('svg a [data-node]')]
+        const drawn = Object.fromEntries([...document.getElementById(id).querySelectorAll('svg a [data-node], a[data-node]')]
           .map((g) => [g.getAttribute('data-node'), g.closest('a').href.baseVal || g.closest('a').getAttribute('href')]));
         return { listed, drawn };
       }, where.id);

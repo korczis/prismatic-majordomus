@@ -142,7 +142,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares scripts/site-build with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I5059; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I5325; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares scripts/site-build with I5325; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3757; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3810; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3760; they may not run concurrently |

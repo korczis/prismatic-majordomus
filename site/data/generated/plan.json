@@ -95072,13 +95072,21 @@
         "scripts/lib/flowchart.test.mjs",
         "scripts/lib/graph-library.mjs",
         "scripts/lib/graph-library.test.mjs",
+        "scripts/lib/flowchart-layout.mjs",
+        "scripts/lib/flowchart-layout.test.mjs",
         "scripts/lib/diagrams.mjs",
         "scripts/lib/diagrams.test.mjs",
         "scripts/lib/interaction-specs/diagram.mjs",
         "site/diagrams.js",
         "site/templates/partials/mermaid.html",
+        "site/templates/milestone.html",
+        "package.json",
+        "package-lock.json",
         "share/ui/graph",
         "share/design/js/graph",
+        "share/design/figure.css",
+        "scripts/site-build",
+        "scripts/site-check",
         "docs/DIAGRAMS.md",
         "test/cases/5375_a_graph_is_drawn_by_the_one_library.sh"
       ],
@@ -95089,7 +95097,7 @@
       ],
       "objective": "Every flowchart the site publishes is drawn by the graph component of I5292 (Cytoscape.js at positions ELK computed) from its mermaid block, which stays the source; and a blocking rule with its gate refuses a graph drawn by any other library or outside the component.",
       "why": "The owner's request of 2026-12-18, given with https://korczis.github.io/grand-finale/pravidla/vedome-potvrzeni/ as the reference, verbatim: \\\"muzes laskave pro flowcharts/charts in gerenarl pouzit stejnou lib jako zde ... a enforce it via .ai/ rule / policy? port existing graphs?\\\" I5292 ports the network views and leaves the Mermaid diagrams out of its scope; no rule of this repository names the graph library.",
-      "current_state": "Measured at 178d68a38081: site/diagrams.js draws every published diagram with Mermaid in the browser, among them 80 flowcharts. Cytoscape.js is constructed in site/graph.js, share/ui/ui.js, share/cockpit/graph.js and share/cockpit/trains.js, an ECharts graph series twice in the handbook, and three.js in share/cockpit/topology.js. scripts/lib/diagrams.mjs reads the nodes of a flowchart and none of its edges.",
+      "current_state": "Measured at 178d68a38081, before this change: site/diagrams.js draws every published diagram with Mermaid in the browser, among them 80 flowcharts. Cytoscape.js is constructed in site/graph.js, share/ui/ui.js, share/cockpit/graph.js and share/cockpit/trains.js, an ECharts graph series twice in the handbook, and three.js in share/cockpit/topology.js. scripts/lib/diagrams.mjs reads the nodes of a flowchart and none of its edges.",
       "desired_state": "A flowchart opens as the component's drawing, readable at 390 and 1440 px, with its groups, its edge labels and its decision shapes; its ADR 0152 addresses (#diagram-<name> and #diagram-<name>:<node>) still resolve; Mermaid is fetched only by a page with a state or sequence diagram; and the gate's exception for site/diagrams.js covers those kinds alone.",
       "acceptance_criteria": [
         "The graph-library gate runs in the structure job and refuses a graph constructed outside the component, an exception that counts more than is there, another graph library in package.json and a published flowchart it cannot read whole; case 5375 plants each",
@@ -114337,7 +114345,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2374",
-      "message": "shares .ai/repo/ci/gates.yaml with I5325; they may not run concurrently"
+      "message": "shares scripts/site-build with I5325; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -158208,6 +158216,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I3447",
+      "message": "shares scripts/site-check with I5325; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I3448",
       "message": "shares test/cases with I3607; they may not run concurrently"
     },
@@ -163272,6 +163286,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I3841",
+      "message": "shares scripts/site-check with I5325; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I3861",
       "message": "shares .ai/repo/adrs/0082-token-economics-are-measured-from-matched-runs-and-published-only-past-a-declared-rule.md with I4307; they may not run concurrently"
     },
@@ -165350,6 +165370,12 @@
       "code": "scope_conflict",
       "subject": "I4298",
       "message": "shares scripts/site-build with I4896; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4298",
+      "message": "shares scripts/site-build with I5325; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -171222,6 +171248,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4533",
+      "message": "shares scripts/site-check with I5325; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4534",
       "message": "shares .github/workflows/validate.yml with I4569; they may not run concurrently"
     },
@@ -174648,6 +174680,12 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I4896",
+      "message": "shares scripts/site-build with I5325; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I4931",
       "message": "shares apps/majordomus-cli/src/shared.rs with I4935; they may not run concurrently"
     },
@@ -174698,7 +174736,7 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "count": 12173,
+      "count": 12178,
       "examples": [
         {
           "level": "WARN",

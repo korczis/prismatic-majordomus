@@ -1,7 +1,8 @@
-{#- The diagram viewer (site/diagrams.js, ADR 0152). Mermaid itself is pinned via npm and vendored to
-    static/js at build; it is the heaviest file on the site, so no page loads it with a script tag:
-    the viewer is deferred and fetches the build named here once the page has been parsed.
+{#- The diagram viewer (site/diagrams.js, ADR 0152). A flowchart is drawn by Cytoscape.js, the site's
+    one graph library (I5325); Mermaid draws the kinds that are no graph of cards, a state or a
+    sequence diagram. Both are pinned via npm and vendored to static/js at build, and no page loads
+    either with a script tag: the viewer is deferred and fetches what the page's diagrams need.
     Progressive: without JS the <pre class="mermaid"> shows its source and the links the build
     inferred beside it. securityLevel strict; the theme follows the page's and the diagrams are
     drawn again on toggle. Included only by pages that carry diagrams. -#}
-<script defer src="{{ get_url(path="js/diagrams.js") }}" data-mermaid-src="{{ get_url(path="js/mermaid.min.js") }}"></script>
+<script defer src="{{ get_url(path="js/diagrams.js") }}" data-mermaid-src="{{ get_url(path="js/mermaid.min.js") }}" data-cytoscape-src="{{ get_url(path="js/cytoscape.min.js") }}" data-flowchart-src="{{ get_url(path="js/flowchart.js") }}"></script>

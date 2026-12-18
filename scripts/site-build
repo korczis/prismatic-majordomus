@@ -449,7 +449,8 @@ if [ "$NOCSS" = 0 ]; then
   [ -d "$ROOT/node_modules/tailwindcss" ] || { echo "site-build: node_modules absent; run: npm ci" >&2; exit 12; }
   cp "$ROOT/node_modules/alpinejs/dist/cdn.min.js" "$SITE/static/js/alpine.min.js"
   cp "$ROOT/node_modules/mermaid/dist/mermaid.min.js" "$SITE/static/js/mermaid.min.js"
-  # loaded on demand by graph.js, never by the base layout: it is the largest asset on the site
+  # loaded on demand by graph.js and diagrams.js, never by the base layout; a flowchart is drawn at
+  # positions the build computed
   cp "$ROOT/node_modules/cytoscape/dist/cytoscape.min.js" "$SITE/static/js/cytoscape.min.js"
   # Apache ECharts, for the charts drawn from the site's own tables (site/charts.js, ADR 0152):
   # the `common` build, which holds the bar and line series the component draws and is two
@@ -571,6 +572,7 @@ else
 fi
 cp "$SITE/theme.js" "$SITE/static/js/theme.js"
 cp "$SITE/diagrams.js" "$SITE/static/js/diagrams.js"
+cp "$ROOT/share/ui/graph/flowchart.js" "$SITE/static/js/flowchart.js"
 cp "$SITE/charts.js" "$SITE/static/js/charts.js"
 cp "$SITE/graph.js" "$SITE/static/js/graph.js"
 # a published copy of the composed product graph, fetched by graph.js where a page links to the
@@ -725,6 +727,9 @@ if [ -d "$PUBLIC" ]; then
   DIAGRAM_BASE="$BASE"
   [ -n "$DIAGRAM_BASE" ] || DIAGRAM_BASE="$(sed -n 's/^base_url = "\(.*\)"/\1/p' "$SITE/config.toml")"
   node "$ROOT/scripts/lib/diagrams.mjs" "$PUBLIC" "$SITE/data/generated" "$DIAGRAM_BASE"
+  # where every card of a flowchart stands, computed here by ELK so that no reader downloads a
+  # layout engine (I5325). Before the language copies below, which carry the address with the page.
+  [ "$NOCSS" = 1 ] || ( cd "$ROOT" && node scripts/lib/flowchart-layout.mjs "$PUBLIC" "$DIAGRAM_BASE" )
 fi
 # Every language the site declares, derived from the English pages just written (ADR 0218):
 # site/i18n/languages.json names them, site/i18n/<lang>/memory holds what is translated, and

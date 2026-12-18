@@ -19,14 +19,13 @@ recognised where it draws, the packages that may not be installed, and the drawi
 the rule. Each of those carries its count, its reason and the issue that ends it, and the list
 can only shrink. Charts of numbers are not graphs and stay on ECharts.
 
-The viewer described below still draws flowcharts with Mermaid: it is one of those exceptions,
-and issue I5325 ends it. The mermaid fence stays the source either way. `scripts/lib/flowchart.mjs`
-reads it into nodes, edges and groups, and the `graph-library` gate refuses a published flowchart
-with a statement it cannot read, so no edge is ever left out of a drawing unseen.
-
-```bash
-node scripts/lib/graph-library.mjs    # what draws a graph outside the component, and the verdict
-```
+A flowchart is such a graph, and its mermaid fence stays the source, so GitHub renders the same
+block. `scripts/lib/flowchart.mjs` reads the fence into nodes, edges and groups, and the
+`graph-library` gate refuses a published flowchart with a statement it cannot read, so no edge is
+ever left out of a drawing unseen. `scripts/lib/flowchart-layout.mjs` has ELK place it when the
+site is built: left to right, top to bottom, and an arrangement of narrower cards for a phone.
+`share/ui/graph/flowchart.js` draws it, and `scripts/site-check` refuses a flowchart without a
+layout. Mermaid draws only state and sequence diagrams, and only a page with one fetches it.
 
 ## The path of one diagram
 
@@ -92,9 +91,14 @@ the object does.
 
 ## The viewer
 
-`site/diagrams.js` is loaded only by pages that carry a diagram, and fetches the vendored
-Mermaid build after the page has been parsed. It draws each diagram in the page's own
-colours, read from the design tokens, and draws them again when the theme changes.
+`site/diagrams.js` is loaded only by pages that carry a diagram. Once the page has been parsed it
+fetches the library the page's diagrams need: Cytoscape.js for a flowchart, the vendored Mermaid
+build for a state or a sequence diagram. It draws each diagram in the page's own colours, read
+from the design tokens, and draws them again when the theme changes. On a narrow frame a
+flowchart turns to its phone arrangement. Over each drawn card stands an element of the same
+size, a real link where the build linked the node, so the keyboard and a screen reader reach it.
+A card whose class is a status word the design files (`:::blocked`, `:::done`) has its border in
+that word's colour and the word in its name; a colour written in a `classDef` is not used.
 
 | To | Do |
 |---|---|

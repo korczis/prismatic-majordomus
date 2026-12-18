@@ -6,8 +6,11 @@
 // (`data-nodes`) and written beside it the links it inferred from the identities the
 // generated data carries. This file adds what only a browser can:
 //
-//   - it fetches the vendored Mermaid build after the page has been parsed, never before,
-//     and draws each diagram in the page's own colours, again when the theme changes;
+//   - a flowchart is drawn by the site's one graph library, Cytoscape.js, at the positions ELK
+//     computed when the site was built (data-diagram-layout, share/ui/graph/flowchart.js,
+//     I5325); any other kind, a state or a sequence diagram, by the vendored Mermaid build.
+//     Each library is fetched after the page has been parsed, and only by a page that draws
+//     with it; everything is in the page's own colours, again when the theme changes;
 //   - zoom (the toolbar, + and -, Ctrl or Cmd with the wheel, a pinch), pan (drag, the arrow
 //     keys), fit (0, a double click), full screen (F) and the drawing as an SVG file;
 //   - a node's edges and neighbours traced while the pointer or the focus is on it;
@@ -34,9 +37,15 @@
   var STATUS_FOR_MS = 2400;
   // the smallest scale a diagram opens at: below it a label is a smudge
   var READABLE = 0.4;
+  // and a flowchart, whose cards are set smaller than Mermaid's; what viewer.js calls the same
+  var CARD_READABLE = 0.75;
+  // a frame narrower than this is offered the arrangement made for a phone
+  var NARROW = 640;
 
   var script = document.currentScript;
   var mermaidSrc = script ? script.getAttribute('data-mermaid-src') : null;
+  var cytoscapeSrc = script ? script.getAttribute('data-cytoscape-src') : null;
+  var flowchartSrc = script ? script.getAttribute('data-flowchart-src') : null;
   var root = document.documentElement;
   var loading = null;
   var queue = Promise.resolve();
@@ -70,6 +79,9 @@
     document.body.appendChild(probe);
     var resolved = getComputedStyle(probe).color;
     probe.remove();
+    return painted(resolved);
+  }
+  function painted(resolved) {
     // a computed colour is always a valid one, so nothing needs resetting between tokens;
     // save/restore keeps one token's paint from leaking into the next
     paint.save();
@@ -113,6 +125,91 @@
       document.head.appendChild(s);
     });
     return loading;
+  }
+
+  // ---------------------------------------------------------------- flowcharts: the graph library
+
+  var scripts = {};
+  function loadScript(src) {
+    if (!src) { return Promise.reject(new Error('the page names no graph library')); }
+    if (!scripts[src]) {
+      scripts[src] = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = function () { reject(new Error(src + ' did not load')); };
+        document.head.appendChild(s);
+      });
+    }
+    return scripts[src];
+  }
+
+  // a heading called "Cytoscape" is a property of the window too, so it is known by its type
+  function loadCytoscape() {
+    return (typeof window.cytoscape === 'function' ? Promise.resolve() : loadScript(cytoscapeSrc)).then(function () { return window.cytoscape; });
+  }
+
+  // The colour the design files a status word under, read from the badge the page would draw for
+  // it; '' for a word filed under none, whose badge is in the text's own colour.
+  function statusInk(word) {
+    var badge = document.createElement('span');
+    badge.className = 'mj-badge mj-badge--' + word;
+    document.body.appendChild(badge);
+    var ink = painted(getComputedStyle(badge).color);
+    badge.className = 'mj-badge';
+    var plain = painted(getComputedStyle(badge).color);
+    badge.remove();
+    return ink === plain ? '' : ink;
+  }
+
+  function layoutOf(state) {
+    if (state.layout) { return Promise.resolve(state.layout); }
+    return fetch(state.layoutSrc).then(function (answer) {
+      if (!answer.ok) { throw new Error(state.layoutSrc + ' answered ' + answer.status); }
+      return answer.json();
+    }).then(function (data) { state.layout = data; return data; });
+  }
+
+  // The arrangement a frame of this width reads best: the source's own direction where it is
+  // readable whole, then the other one, on a narrow frame the phone's before both; where none
+  // is readable whole, the one that comes closest.
+  function wayFor(state, available) {
+    var own = /^(right|left)$/.test(state.layout.direction) ? 'right' : 'down';
+    var ways = available < NARROW ? ['phone'] : [own, own === 'right' ? 'down' : 'right'];
+    var scales = ways.map(function (way) { return Math.min(1, available / state.layout[way].width); });
+    for (var i = 0; i < ways.length; i++) { if (scales[i] >= CARD_READABLE) { return ways[i]; } }
+    return ways[scales.indexOf(Math.max.apply(null, scales))];
+  }
+
+  function place(state, way) {
+    if (state.drawing) { state.drawing.destroy(); }
+    state.drawing = window.mjFlowchart.mount(state.stage, state.host, window.cytoscape, state.layout, {
+      way: way, links: state.links, font: tok('--font-sans'), status: statusInk,
+      ink: {
+        text: colour('--mj-fg'), muted: colour('--mj-muted'), line: colour('--mj-line'), edge: colour('--mj-muted'), card: colour('--mj-raised'),
+        group: colour('--mj-sunken'), ground: colour('--mj-bg'), accent: colour('--mj-accent')
+      }
+    });
+    state.nodes = state.drawing.nodes;
+    state.edges = state.drawing.edges;
+    state.width = state.drawing.width;
+    state.height = state.drawing.height;
+    if (state.selected) { select(state, state.selected, {}); }
+  }
+
+  function drawFlowchart(state) {
+    return Promise.all([layoutOf(state), loadCytoscape(), loadScript(flowchartSrc)]).then(function () {
+      frame(state);
+      if (state.drawing) { state.drawing.destroy(); state.drawing = null; }
+      state.pre.textContent = '';
+      state.host = document.createElement('div');
+      state.host.className = 'mj-diagram-host';
+      state.stage = document.createElement('div');
+      state.stage.className = 'mj-diagram-stage';
+      state.pre.appendChild(state.host);
+      state.pre.appendChild(state.stage);
+      place(state, wayFor(state, state.pre.clientWidth || NARROW));
+    });
   }
 
   function configure(mermaid) {
@@ -174,10 +271,14 @@
     var available = frame.clientWidth;
     // inside a closed disclosure the frame has no width yet; it is fitted when it gets one
     if (!available) { return; }
+    if (state.drawing) {
+      var way = wayFor(state, available);
+      if (way !== state.drawing.way) { place(state, way); }
+    }
     if (expanded(state)) { frame.style.height = ''; fit(state, false); return; }
     var tallest = Math.max(240, window.innerHeight * 0.75);
     var whole = Math.min(1, available / state.width, tallest / state.height);
-    var scale = Math.max(whole, Math.min(READABLE, 1));
+    var scale = Math.max(whole, state.drawing ? CARD_READABLE : READABLE);
     frame.style.height = Math.max(96, Math.ceil(Math.min(tallest, state.height * scale))) + 'px';
     state.fit = Math.min(1, available / state.width, frame.clientHeight / state.height);
     state.scale = scale;
@@ -202,8 +303,10 @@
   }
 
   function apply(state, animate) {
-    state.stage.classList.toggle('is-animated', Boolean(animate));
+    // the canvas under the cards does not ease, so the cards over it do not either
+    state.stage.classList.toggle('is-animated', Boolean(animate) && !state.drawing);
     state.stage.style.transform = 'translate(' + state.x + 'px, ' + state.y + 'px) scale(' + state.scale + ')';
+    if (state.drawing) { state.drawing.view(state.x, state.y, state.scale); }
     state.pre.setAttribute('data-diagram-scale', String(Math.round(state.scale * 1000) / 1000));
   }
 
@@ -263,13 +366,17 @@
   }
 
   function download(state) {
-    var svg = state.stage.querySelector('svg');
-    if (!svg) { return; }
-    var copy = svg.cloneNode(true);
-    copy.setAttribute('xmlns', SVG_NS);
-    // the page's ground, so the file reads the same opened on its own
-    copy.style.background = colour('--mj-bg');
-    var blob = new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' });
+    var text = '';
+    if (state.drawing) { text = state.drawing.svg(); } else {
+      var svg = state.stage.querySelector('svg');
+      if (!svg) { return; }
+      var copy = svg.cloneNode(true);
+      copy.setAttribute('xmlns', SVG_NS);
+      // the page's ground, so the file reads the same opened on its own
+      copy.style.background = colour('--mj-bg');
+      text = new XMLSerializer().serializeToString(copy);
+    }
+    var blob = new Blob([text], { type: 'image/svg+xml' });
     var url = URL.createObjectURL(blob);
     var link = document.createElement('a');
     link.href = url;
@@ -357,12 +464,14 @@
     hot.forEach(function (el) { if (el) { el.classList.add('is-hot'); } });
     state.hot = hot;
     state.pre.classList.add('is-tracing');
+    if (state.drawing) { state.drawing.trace(key); }
   }
 
   function untrace(state) {
     (state.hot || []).forEach(function (el) { if (el) { el.classList.remove('is-hot'); } });
     state.hot = null;
     state.pre.classList.remove('is-tracing');
+    if (state.drawing) { state.drawing.trace(null); }
   }
 
   // What the frame shows when nothing is hovered: the selected node's neighbourhood, or all.
@@ -374,6 +483,7 @@
     var options = opts || {};
     Object.keys(state.nodes).forEach(function (k) { state.nodes[k].classList.remove('is-selected'); });
     state.selected = key && state.nodes[key] ? key : null;
+    if (state.drawing) { state.drawing.choose(state.selected); }
     if (state.selected) {
       state.nodes[state.selected].classList.add('is-selected');
       if (options.centre) { centreOn(state, state.nodes[state.selected]); }
@@ -593,30 +703,35 @@
 
   // ---------------------------------------------------------------- drawing
 
+  function drawMermaid(state) {
+    return loadMermaid().then(function (mermaid) {
+      configure(mermaid);
+      seq += 1;
+      return mermaid.render('mjd-' + seq, state.source);
+    }).then(function (result) {
+      var stage = document.createElement('div');
+      stage.className = 'mj-diagram-stage';
+      stage.innerHTML = result.svg;
+      var svg = stage.querySelector('svg');
+      if (!svg) { throw new Error('Mermaid returned no drawing'); }
+      frame(state);
+      state.pre.textContent = '';
+      state.pre.appendChild(stage);
+      state.stage = stage;
+      var box = svg.viewBox && svg.viewBox.baseVal;
+      var measured = box && box.width ? box : svg.getBBox();
+      state.width = measured.width;
+      state.height = measured.height;
+      svg.setAttribute('width', String(state.width));
+      svg.setAttribute('height', String(state.height));
+      svg.style.maxWidth = 'none';
+      index(state);
+    });
+  }
+
   function draw(state) {
     queue = queue.then(function () {
-      return loadMermaid().then(function (mermaid) {
-        configure(mermaid);
-        seq += 1;
-        return mermaid.render('mjd-' + seq, state.source);
-      }).then(function (result) {
-        var stage = document.createElement('div');
-        stage.className = 'mj-diagram-stage';
-        stage.innerHTML = result.svg;
-        var svg = stage.querySelector('svg');
-        if (!svg) { throw new Error('Mermaid returned no drawing'); }
-        frame(state);
-        state.pre.textContent = '';
-        state.pre.appendChild(stage);
-        state.stage = stage;
-        var box = svg.viewBox && svg.viewBox.baseVal;
-        var measured = box && box.width ? box : svg.getBBox();
-        state.width = measured.width;
-        state.height = measured.height;
-        svg.setAttribute('width', String(state.width));
-        svg.setAttribute('height', String(state.height));
-        svg.style.maxWidth = 'none';
-        index(state);
+      return (state.layoutSrc ? drawFlowchart(state) : drawMermaid(state)).then(function () {
         state.hot = null;
         state.rendered = true;
         state.pre.setAttribute('data-diagram-rendered', isDark() ? 'dark' : 'light');
@@ -646,7 +761,7 @@
       });
     }
     states.push({
-      pre: pre, name: name, id: pre.id, source: pre.textContent, declared: declared, list: list, links: links,
+      pre: pre, name: name, id: pre.id, source: pre.textContent, declared: declared, layoutSrc: pre.getAttribute('data-diagram-layout'), layout: null, drawing: null, host: null, list: list, links: links,
       wrap: null, bar: bar, status: bar ? bar.querySelector('.mj-diagram-status') : null, stage: null, nodes: {}, edges: [], hot: null, selected: null,
       rest: '', statusTimer: 0, rendered: false, width: 0, height: 0, scale: 1, fit: 1, x: 0, y: 0
     });
@@ -731,7 +846,8 @@
         var s = states[i];
         if (s.name === name) {
           return { name: s.name, rendered: s.rendered, scale: s.scale, fit: s.fit, x: s.x, y: s.y, selected: s.selected,
-                   nodes: Object.keys(s.nodes), links: Object.keys(s.links), edges: s.edges.length };
+                   nodes: Object.keys(s.nodes), links: Object.keys(s.links), edges: s.edges.length,
+                   way: s.drawing ? s.drawing.way : null, drawn: s.drawing ? s.drawing.drawn() : null };
         }
       }
       return null;

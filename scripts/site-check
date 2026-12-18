@@ -1133,7 +1133,7 @@ relay_check link "$ROOT/scripts/ci/link-check" "OK   links        " "FAIL "
 # markup alone. What each spec asserts is exercised in a browser by scripts/interaction-probe.
 relay_check controls "$ROOT/scripts/ci/interaction-check" "OK   controls     " "FAIL control       "
 # 7. assets present
-for a in app.css js/nav.js js/search.js js/alpine.min.js js/theme.js js/mermaid.min.js js/diagrams.js js/charts.js js/echarts.min.js js/graph.js js/cytoscape.min.js images/logo-mark.svg images/logo.svg images/social-card.png favicon.svg giallo-light.css giallo-dark.css; do
+for a in app.css js/nav.js js/search.js js/alpine.min.js js/theme.js js/mermaid.min.js js/diagrams.js js/flowchart.js js/charts.js js/echarts.min.js js/graph.js js/cytoscape.min.js images/logo-mark.svg images/logo.svg images/social-card.png favicon.svg giallo-light.css giallo-dark.css; do
   [ -f "$PUB/$a" ] || bad asset "$a missing from site/public"
 done; ok asset "css, nav, search, alpine, mermaid, echarts, cytoscape, theme, diagrams, charts, graph, images, highlighting present"
 grep -qE '^[[:space:]]*\.dark ' "$PUB/giallo-dark.css" && ok darkcss "giallo-dark.css scoped under .dark" || bad darkcss "giallo-dark.css not scoped under .dark (site-build post-step)"
@@ -1194,6 +1194,10 @@ grep -q 'data-collapse-toggle="navbar-main"' "$PUB/index.html" && grep -q 'x-dat
 rows mermaid | cut -f1 > "$PAGEROWS.10"
 while IFS= read -r p; do bad mermaid "$p: has diagrams but no mermaid runtime"; done < "$PAGEROWS.10"; rm -f "$PAGEROWS.10"
 ok mermaid "every page with <pre class=\"mermaid\"> loads the runtime"
+# 10b. every flowchart has the layout the graph library draws it at: one without it would be drawn
+# by Mermaid, the second graph library project.a-graph-is-drawn-by-the-one-library refuses
+if flowcharts="$(node "$ROOT/scripts/lib/flowchart-layout.mjs" --check "$PUB" 2>&1)"; then ok flowchart "$flowcharts"
+else bad flowchart "$(printf '%s\n' "$flowcharts" | head -n 5)"; fi
 # 11. responsive lint (structural causes of horizontal overflow)
 # every <pre> is judged by scripts/lib/pre-coverage.awk, the rule case 09 applies: one pass over
 # every page, and a page is named when any <pre> on it neither scrolls nor wraps

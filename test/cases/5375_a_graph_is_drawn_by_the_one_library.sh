@@ -9,7 +9,10 @@
 . "$ROOT/test/lib.sh"
 mj_runs node || skip "$(mj_runs_why node)"
 
-for unit in flowchart graph-library; do
+# the layout's tests run ELK itself
+units='flowchart graph-library'
+[ -d "$ROOT/node_modules/elkjs" ] && units="$units flowchart-layout" || echo "    node_modules/elkjs is absent: the layout's tests run where it is installed"
+for unit in $units; do
   node --test --experimental-test-coverage --test-coverage-include="scripts/lib/$unit.mjs" \
     --test-coverage-lines=100 --test-reporter=tap "$ROOT/scripts/lib/$unit.test.mjs" > "$unit.txt" 2>&1 || {
     echo "    the tests of scripts/lib/$unit.mjs fail, or leave a line of it unrun"

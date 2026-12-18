@@ -17,7 +17,7 @@
     { "file": "share/cockpit/graph.js", "engine": "cytoscape", "count": 1, "why": "the Cockpit's graphs, which move when the Cockpit folds into /ui", "ends": "I4541" },
     { "file": "share/cockpit/trains.js", "engine": "cytoscape", "count": 1, "why": "the pull request trains, which move with the Cockpit", "ends": "I4541" },
     { "file": "share/cockpit/topology.js", "engine": "three", "count": 1, "why": "the mesh topology in three dimensions, measured against a flat view by its issue", "ends": "I4541" },
-    { "file": "site/diagrams.js", "engine": "mermaid", "count": 1, "why": "the site's diagrams: flowcharts until the component draws them, state and sequence diagrams after", "ends": "I5325" },
+    { "file": "site/diagrams.js", "engine": "mermaid", "count": 1, "why": "state and sequence diagrams, which are not graphs of cards; a flowchart is drawn by share/ui/graph/flowchart.js", "ends": "I5325" },
     { "file": "handbook/cs/extras10.js", "engine": "mermaid", "count": 1, "why": "the handbook is one HTML file with no served tree, so it cannot load the component", "ends": "I4545" },
     { "file": "handbook/cs/extras10.js", "engine": "echarts-graph", "count": 1, "why": "the handbook is one HTML file with no served tree, so it cannot load the component", "ends": "I4545" },
     { "file": "handbook/cs/extras12.js", "engine": "echarts-graph", "count": 1, "why": "the handbook is one HTML file with no served tree, so it cannot load the component", "ends": "I4545" }

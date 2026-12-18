@@ -13,8 +13,8 @@ source = ".ai/repo/rules/project/a-graph-is-drawn-by-the-one-library.v1.md"
 
 ## Rationale
 
-The owner, on 2026-12-18, about the flowchart of
-<https://korczis.github.io/grand-finale/pravidla/vedome-potvrzeni/> (translated from Czech):
+The owner, on 2026-12-18, about the flowchart on the grand-finale site's page
+`pravidla/vedome-potvrzeni` (translated from Czech):
 "could you please use the same library as here for flowcharts and charts in general, and enforce
 it through a rule or policy in `.ai/`? And port the existing graphs?" On that day this
 repository drew graphs with four libraries: Cytoscape.js, set up separately in four files,
