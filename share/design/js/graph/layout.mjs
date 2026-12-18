@@ -401,7 +401,7 @@ export function figures(root) {
       seen.graph.edges.push(...(graph.edges || []));
     }
   }
-  return [...byId.values()].sort((a, b) => a.id.localeCompare(b.id));
+  return [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
 // The command: lay out every figure of the build at `root`; returns what it wrote.
