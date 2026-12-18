@@ -93614,16 +93614,10 @@
         "id": "majordomus://issue/I5296",
         "kind": "issue",
         "label": "I5296",
-        "summary": "Every page names the source it serves beside the stable release while no release carries it, so a stalled release never reads as a frozen site",
+        "summary": "Every page names the source it serves above its bar while no release carries it, so a stalled release never reads as a frozen site",
         "route": "/cockpit/objects/issue/i5296",
         "source": ".ai/repo/project/issues/I5296.yaml",
         "facts": {
-          "acceptance_criteria": [
-            "With source 1.5.1 and stable 1.5.0, every page's bar names v1.5.1 · unreleased beside v1.5.0, and the hero and the product card name 1.5.1 as unreleased",
-            "With the source released, the bar names the release alone, as before",
-            "The UI's copy of the bar is the same bytes with and without the source badge",
-            "site-check --versions refuses a build whose source is ahead and a bar that names the release alone, and passes one that names both"
-          ],
           "created_at": "2026-12-18",
           "depends_on": [],
           "evidence_required": [
@@ -93651,7 +93645,6 @@
           "slug": "the-site-names-the-version-it-serves",
           "updated_at": "2026-12-18",
           "validation": [
-            "node scripts/lib/ui.test.mjs",
             "MJ_TEST_JOBS=1 bash test/run.sh 3727_the_pages_name_the_pre_release_beside_the_stable_one"
           ]
         }

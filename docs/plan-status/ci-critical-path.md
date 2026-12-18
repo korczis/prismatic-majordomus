@@ -76,7 +76,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I5074](https://majordomus.dev/plan/i5074/) | DONE | 0 | — | The shard matrices run where a repository variable says |
 | [I5294](https://majordomus.dev/plan/i5294/) | READY | 0 | — | The mesh doctor test that is not asked for the build host holds on every machine, the build host included, so master's rust shard does not fail on lundra alone |
 | [I5295](https://majordomus.dev/plan/i5295/) | READY | 0 | — | A UI audit drives the server it started, and a shared build's eviction reads lsof's warnings as warnings |
-| [I5296](https://majordomus.dev/plan/i5296/) | READY | 0 | — | Every page names the source it serves beside the stable release while no release carries it, so a stalled release never reads as a frozen site |
+| [I5296](https://majordomus.dev/plan/i5296/) | READY | 0 | — | Every page names the source it serves above its bar while no release carries it, so a stalled release never reads as a frozen site |
 
 ## Findings
 

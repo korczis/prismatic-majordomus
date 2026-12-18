@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `dc097450df5e`.
+Generated from canonical inputs `1370cededace`.
 
 ## Milestones
 
@@ -588,7 +588,7 @@ Generated from canonical inputs `dc097450df5e`.
 - `I5208` (a-session-proceeds-through-the-mesh, wave 0) — An offload host is chosen only under its load ceiling: the probe reads each host's load per core and skips one above the declared ceiling, naming the measured load
 - `I5294` (ci-critical-path, wave 0) — The mesh doctor test that is not asked for the build host holds on every machine, the build host included, so master's rust shard does not fail on lundra alone
 - `I5295` (ci-critical-path, wave 0) — A UI audit drives the server it started, and a shared build's eviction reads lsof's warnings as warnings
-- `I5296` (ci-critical-path, wave 0) — Every page names the source it serves beside the stable release while no release carries it, so a stalled release never reads as a frozen site
+- `I5296` (ci-critical-path, wave 0) — Every page names the source it serves above its bar while no release carries it, so a stalled release never reads as a frozen site
 
 
 ## Findings

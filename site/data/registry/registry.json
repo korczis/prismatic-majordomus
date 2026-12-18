@@ -6,7 +6,7 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "4635616a7eda8a7cd8ba436555eaa90ce4b1969f0108e8def10be49c672b5138",
+    "fingerprint": "415a0068eb80d3285294fcb89e45f489d174d621d547b2da59a12c9ddfd32692",
     "summary": {
       "total": 4405,
       "builtin": 241,
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "eea2d3fd950798e28aa772e481d92a4c1227a42384aa3209b94555db4a1a1885",
+    "fingerprint": "0c43c0c7be8b9f257e7dce9381f135599016d0a706f67a6e7428e0e183d7eb5f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159405
+        "bytes": 159393
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131325,12 +131325,12 @@
         "uri": "majordomus://issue/I5296",
         "kind": "issue",
         "identity": "I5296",
-        "title": "Every page names the source it serves beside the stable release while no release carries it, so a stalled release never reads as a frozen site",
-        "description": "When the source a build was made from is ahead of every release the site offers, every page's bar names that source, labelled unreleased, beside the stable release, and so do the home hero and the product card; scripts/site-check refuses a build whose bars name the release alone.",
+        "title": "Every page names the source it serves above its bar while no release carries it, so a stalled release never reads as a frozen site",
+        "description": "When the source a build was made from is ahead of every release the site offers, a strip just above every page's bar names that source, labelled unreleased, in one line at every width, and so do the home hero and the product card; scripts/site-check refuses a build whose pages name the release alone at their top.",
         "path": ".ai/repo/project/issues/I5296.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4281
+        "bytes": 5010
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -145367,7 +145367,7 @@
         "identity": "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh",
         "path": "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh",
         "source_class": "case",
-        "bytes": 18369
+        "bytes": 19443
       },
       {
         "uri": "majordomus://test/test/cases/3728_an_unkeyed_memory_entry_is_refused.sh",

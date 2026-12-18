@@ -461,11 +461,13 @@ attr = re.compile(r'([a-z-]+)="([^"]*)"')
 tag = re.compile(r'<[a-zA-Z][^>]*\bdata-(?:release|prerelease|source-version|version-role)="[^>]*>')
 value_of = {"stable": "data-release", "prerelease": "data-prerelease",
             "source": "data-source-version", "build": "data-release"}
-# A source ahead of every release offered is named in each page's bar, beside the release
-# (I5296): a bar that named the release alone read as frozen while releases stalled, and on
-# 2026-12-18 every page said v1.5.0, published 2026-12-04, over source 1.5.1. The bar is the
+# A source ahead of every release offered is named at the top of each page, above its bar or
+# in it (I5296): a bar that named the release alone read as frozen while releases stalled, and
+# on 2026-12-18 every page said v1.5.0, published 2026-12-04, over source 1.5.1. The bar is the
 # page's first <nav>, found by its place as scripts/lib/ui-navbar.mjs finds it, because a
-# translated page renames the landmark; a page with no <nav> has no bar to judge.
+# translated page renames the landmark; the source is named before that bar ends (the site's
+# strip stands just above it, where the bar's full row has no room). A page with no <nav> has
+# no bar to judge.
 ahead = model["source"] is not None and model["source"] not in (model["stable"], model["prerelease"])
 first_nav = re.compile(r'<nav\b[^>]*>.*?</nav>', re.S)
 silent_bars = []
@@ -503,11 +505,11 @@ for dirpath, _, files in os.walk(pub):
             elif shown != want:
                 findings.append(f"{rel}: names {shown} as the {role} version and {build_json} holds {want}")
         bar = first_nav.search(html) if ahead else None
-        if bar and not any(bar.start() <= at < bar.end() for at in source_at):
+        if bar and not any(at < bar.end() for at in source_at):
             silent_bars.append(rel)
 if silent_bars:
     some = ", ".join(silent_bars[:5]) + (f" and {len(silent_bars) - 5} more" if len(silent_bars) > 5 else "")
-    findings.append(f"{len(silent_bars)} page(s) name the release {model['stable']} in their bar and not the source {model['source']} they were built from, which no release carries yet: {some} (I5296)")
+    findings.append(f"{len(silent_bars)} page(s) name the release {model['stable']} at their top and not the source {model['source']} they were built from, which no release carries yet: {some} (I5296)")
 literal = re.compile(r'(?<![\w.\-/@])v?\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?(?![\w.])')
 def sources():
     for sub, exts in (("templates", (".html",)), ("data", (".toml", ".json", ".yaml", ".yml"))):

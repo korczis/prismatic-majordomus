@@ -58,8 +58,6 @@ export function fragment(html, origin) {
   // page of the executable the executable's own version, so the UI's badge says it is the
   // build's. The pre-release beside the site's badge is the site's to know; the executable is
   // not told it, and its badge is removed rather than left naming a version nothing fills in.
-  // So is the unreleased source beside it (I5296): the executable's own badge already names
-  // the version it was built from.
   const badge = /data-release="[^"]*" data-version-role="stable" title="[^"]*">v[^<]*</g;
   if (/data-release="/.test(bar) && !new RegExp(badge.source).test(bar)) {
     throw new Error('the bar\'s release badge does not carry data-version-role="stable" and its '
@@ -70,7 +68,6 @@ export function fragment(html, origin) {
     .replace(badge, `data-release="${VERSION_SLOT}" data-version-role="build" `
       + `title="The version of the executable serving this page">v${VERSION_SLOT}<`)
     .replace(/<span [^>]*\bdata-prerelease="[^"]*"[^>]*>[^<]*<\/span>/g, '')
-    .replace(/<span [^>]*\bdata-version-role="source"[^>]*>[^<]*<\/span>/g, '')
     .replace(/href="#(site-map-[^"]*)"/g, `href="${origin}/#$1"`)
     // the language switch of the not-found page leads to that page in each language; a UI page
     // has no copy in another language yet, so each language leads to the site's front page in
