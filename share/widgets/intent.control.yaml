@@ -20,13 +20,28 @@ sources:
       checkouts: this
   - name: runs
     capability: executions.list
+# The mesh takes a record only from a session that holds a live claim on its paths, so the
+# claim comes first. It is advisory: it tells the others and keeps nobody out.
 actions:
+  - id: claim
+    title: Say that you work on this
+    capability: mesh.claim
+    input:
+      mode: advisory
+      task: "{subject}"
+      scope: [".ai/repo/project/intents/{subject}.yaml"]
+    fields:
+      - name: intent
+        label: What are you going to do?
+        max_length: 200
+    identity: session
   - id: observe
     title: Record an observation
     capability: mesh.record.write
     input:
       kind: observation
       task: "{subject}"
+      scope: [".ai/repo/project/intents/{subject}.yaml"]
     fields:
       - name: title
         label: What did you observe?

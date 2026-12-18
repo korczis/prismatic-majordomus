@@ -53,7 +53,8 @@ pub(crate) const READ: &str = "widgets.read";
 /// It carries answers and submits; it draws nothing.
 pub(crate) const SCRIPT: &str = "widget.js";
 
-/// The placeholder an action's fixed input uses for the subject being shown.
+/// The placeholder an action's fixed input uses for the subject being shown, as a whole value
+/// or inside one: `.ai/repo/project/intents/{subject}.yaml`.
 const SUBJECT: &str = "{subject}";
 
 /// A declaration as it is written.
@@ -461,11 +462,7 @@ pub(crate) fn read(
         .map_err(|e| CapabilityError::Internal(format!("{DIR}/{id}.rhai: {e}")))?;
     let shown = view.subject.clone().unwrap_or_default();
     for action in &mut widget.actions {
-        for value in action.input.values_mut() {
-            if value.as_str() == Some(SUBJECT) {
-                *value = Value::String(shown.clone());
-            }
-        }
+        action.input.values_mut().for_each(|v| about(v, &shown));
     }
     let revision = revision(&widget, &view);
     let text = plain(&widget, &view);
@@ -480,6 +477,16 @@ pub(crate) fn read(
         answer.html = Some(crate::ui::widgets::draw(&answer).render());
     }
     Ok(answer)
+}
+
+/// Put the subject being shown in the place of its placeholder, however deep it stands.
+fn about(value: &mut Value, subject: &str) {
+    match value {
+        Value::String(s) => *s = s.replace(SUBJECT, subject),
+        Value::Array(items) => items.iter_mut().for_each(|v| about(v, subject)),
+        Value::Object(fields) => fields.values_mut().for_each(|v| about(v, subject)),
+        _ => {}
+    }
 }
 
 /// Run one script's `project(data, subject)` in the sandbox and read what it answered as the

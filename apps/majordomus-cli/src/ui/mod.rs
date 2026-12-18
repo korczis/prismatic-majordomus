@@ -393,7 +393,11 @@ impl Ui {
         let path = if kiosk { observatory::ROUTE } else { path };
         // one widget has an address of its own below the gallery's, and is the same screen
         let (path, query) = match widgets::address(path) {
-            Some(id) => (widgets::ROUTE, vec![(widgets::WIDGET.to_string(), id)]),
+            Some(id) => {
+                let named = (widgets::WIDGET.to_string(), id);
+                let rest = req.query.iter().cloned();
+                (widgets::ROUTE, std::iter::once(named).chain(rest).collect())
+            }
             None => (path, req.query.clone()),
         };
         let mut screen = self.view(&ctx, path, &query, kiosk);

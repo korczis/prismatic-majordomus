@@ -25,6 +25,9 @@ pub const WIDGET: &str = "widget";
 /// The route of `widgets.read`, which the script asks for a newer drawing.
 const READ_PATH: &str = "/api/v1/widgets/read";
 
+/// The query parameter that narrows one widget, so that its address is the view that is shown.
+const SUBJECT: &str = "subject";
+
 const WIDGETS: Source = Source::of("widgets.list");
 
 /// The id a path below the gallery's names, when it is one.
@@ -35,10 +38,31 @@ pub fn address(path: &str) -> Option<String> {
         .map(String::from)
 }
 
+/// The list of widgets. The remembered one is shown at once and may be a minute old, and a
+/// widget is two files that can appear at any time: a name it does not hold is looked up again
+/// before the page says that there is no such widget.
+fn listed(ctx: &Context, named: Option<&String>) -> Answer {
+    let mut answer = ask(ctx, WIDGETS);
+    let absent = |id: &String| {
+        !list(&answer, "/widgets")
+            .iter()
+            .any(|w| text(w, "id") == *id)
+    };
+    if answer.ok().is_some() && named.is_some_and(absent) {
+        answer.value = ctx
+            .execute(WIDGETS.capability, json!({}))
+            .map(std::sync::Arc::new)
+            .map_err(|e| e.to_string());
+    }
+    answer
+}
+
 /// The gallery, or the one widget the query names; `lib` is the script's URL.
 pub fn screen(ctx: &Context, query: &[(String, String)], lib: &str) -> View {
-    let answer = ask(ctx, WIDGETS);
-    let named = query.iter().find(|(k, _)| k == WIDGET).map(|(_, v)| v);
+    let asked = |name: &str| query.iter().find(|(k, _)| k == name).map(|(_, v)| v);
+    let named = asked(WIDGET);
+    let answer = listed(ctx, named);
+    let subject = named.and(asked(SUBJECT));
     let all = list(&answer, "/widgets");
     let shown: Vec<&Value> = all
         .iter()
@@ -67,8 +91,15 @@ pub fn screen(ctx: &Context, query: &[(String, String)], lib: &str) -> View {
         grid = grid.child(wide(panel("Widgets", "", reason, &[&answer])));
     }
     for w in shown {
-        let card = one(ctx, w, &answer);
-        grid = grid.child(if named.is_some() { wide(card) } else { card });
+        grid = grid.child(match named {
+            Some(_) => wide(one(
+                ctx,
+                w,
+                &answer,
+                Some(subject.map_or("", String::as_str)),
+            )),
+            None => one(ctx, w, &answer, None),
+        });
     }
     let problems = list(&answer, "/problems");
     if !problems.is_empty() {
@@ -93,13 +124,23 @@ pub fn screen(ctx: &Context, query: &[(String, String)], lib: &str) -> View {
     )
 }
 
-/// One widget: its live view, and where everything it shows and does comes from.
-fn one(ctx: &Context, w: &Value, answer: &Answer) -> El {
+/// One widget: its live view, and where everything it shows and does comes from. `own` is there
+/// on the widget's own page, with the subject its address names or nothing in it.
+fn one(ctx: &Context, w: &Value, answer: &Answer, own: Option<&str>) -> El {
     let id = text(w, "id");
-    let reading = ctx.read(crate::widgets::READ, json!({ "widget": id, "draw": true }));
+    let mut input = json!({ "widget": id, "draw": true });
+    let subject = own.filter(|s| !s.is_empty());
+    if let Some(s) = subject {
+        input[SUBJECT] = json!(s);
+    }
+    let reading = ctx.read(crate::widgets::READ, input);
     let mut mount = el("mj-widget")
         .attr("data-widget", id.clone())
-        .attr("data-read", READ_PATH);
+        .attr("data-read", READ_PATH)
+        .when(own.is_some(), |m| m.flag("data-addressed"));
+    if let Some(s) = subject {
+        mount = mount.attr("data-subject", s);
+    }
     mount = match &reading.value {
         Ok(v) => mount
             .attr("data-revision", text(v, "revision"))

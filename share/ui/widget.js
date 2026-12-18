@@ -94,6 +94,13 @@
         };
       },
       resized() {},
+      /** On the widget's own page the address names what is shown, so a reload shows it again. */
+      chosen(subject) {
+        if (!('addressed' in element.dataset)) return;
+        const here = new URL(window.location.href);
+        here.searchParams.set('subject', subject);
+        window.history.replaceState(null, '', here);
+      },
     };
   }
 
@@ -188,6 +195,7 @@
           },
         });
       },
+      chosen() {}, // the frame has no address of its own
     };
   }
 
@@ -199,6 +207,7 @@
       if (this.started || 'snapshot' in document.body.dataset) return;
       this.started = true;
       this.style.display = 'block';
+      if (this.dataset.host === 'mcp') this.style.padding = '1rem'; // a frame has an edge
       this.transport = this.dataset.host === 'mcp' ? hostTransport(this) : browserTransport(this);
       this.begin();
     }
@@ -208,6 +217,7 @@
     }
 
     async begin() {
+      this.subject = this.dataset.subject;
       this.wire();
       try {
         // the call that opened a host's frame says which widget, narrowed to what
@@ -313,6 +323,7 @@
         select.wired = true;
         select.addEventListener('change', () => {
           this.subject = select.value;
+          this.transport.chosen(this.subject);
           this.refresh();
         });
       }

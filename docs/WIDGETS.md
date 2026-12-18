@@ -21,17 +21,23 @@ flowchart LR
 
 1. Start the server of the checkout: `majordomus serve ensure`.
 2. Open `/ui/widgets` at the address it prints. One widget has a page of its own, for example
-   `/ui/widgets/intent.control`.
+   `/ui/widgets/intent.control`. What you choose there stays in the address as `?subject=`.
 3. In an MCP Apps host, connect the server's `/mcp` and ask for the tool `majordomus_widget`.
+
+To record an observation about an intent, first use "Say that you work on this". The mesh takes a
+record only from a session that holds a live claim on its path, and this makes an advisory one:
+it tells the other sessions and keeps nobody out. Without it the widget says why it was refused.
 
 The same state as data is `GET /api/v1/widgets/read?widget=intent.control`. `draw=true` adds the
 drawing. `GET /api/v1/widgets` lists every widget, and every declaration that could not be read.
 
 ## Add one
 
-Add two files to `share/widgets/`. Nothing else is registered.
+Add two files to `share/widgets/`. Nothing else is registered, and a running server needs no
+restart. The gallery takes a new widget in within about a minute; its own page is there at once.
 
-- `<id>.yaml` names the title, the icon, the `sources` and the `actions`.
+- `<id>.yaml` names the title, the icon, the `sources` and the `actions`. `{subject}` in an
+  action's input is replaced by what is being shown.
 - `<id>.rhai` holds `fn project(data, subject)`. `data` has one entry per source. A source that
   did not answer is `()`, so the script can say "not read" and never show a zero instead.
 
@@ -53,6 +59,13 @@ listed was not tried.
 
 | Host | Shows live state | Carries an action | Seen on |
 | --- | --- | --- | --- |
+| Headless Chromium, `/ui/widgets` | yes, pushed | yes | 2026-12-18 |
+
+`test/widget/host.mjs` draws the widget in a stand-in for an MCP Apps host, written from the
+specification of 2026-01-26. It passed on 2026-12-18. It is a test of this server and no evidence
+about any real host, so it has no row.
+
+To see it again: `test/run.sh 5376_a_widget_is_live_in_a_browser_and_in_a_host`.
 
 ## What it does not do yet
 

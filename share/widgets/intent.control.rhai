@@ -10,18 +10,19 @@ fn counted(source, n) { if source == () { "not read" } else { `${n}` } }
 
 fn project(data, subject) {
     let checkout = "not read";
+    let branch = "not read";
     if data.repository != () {
         let git = data.repository.repository.git;
         let parts = data.repository.repository.root.split("/");
         checkout = parts[parts.len() - 1];
-        if git != () && git.branch != () { checkout += ` on ${git.branch}`; }
+        branch = if git != () && git.branch != () { git.branch } else { "none" };
     }
     if data.intents == () || data.intents.intents.is_empty() {
         return #{
             headline: if data.intents == () { "The intents could not be read." }
                       else { "This repository declares no intent yet." },
             state: if data.intents == () { "unknown" } else { "idle" },
-            facts: [#{ label: "Checkout", value: checkout }],
+            facts: [#{ label: "Checkout", value: checkout }, #{ label: "Branch", value: branch }],
         };
     }
     let all = ordered(data.intents.intents);
@@ -52,6 +53,7 @@ fn project(data, subject) {
         progress: #{ label: "Criteria met", done: met.len(), total: shown.satisfaction.len() },
         facts: [
             #{ label: "Checkout", value: checkout },
+            #{ label: "Branch", value: branch },
             #{ label: "Stage", value: shown.stage },
             #{ label: "Milestones", value: `${shown.milestones.len()}` },
             #{ label: "Workers here", value: counted(data.board, workers) },

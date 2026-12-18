@@ -176,6 +176,8 @@ fn the_intent_widget_shows_the_work_under_way_and_its_observations() {
         1,
         "this intent's observations and no other record"
     );
+    let facts: Vec<&str> = view.facts.iter().map(|f| f.value.as_str()).collect();
+    assert_eq!(facts[..2], ["r", "main"], "the checkout and its branch");
     assert_eq!(view.sections[1].items[1].state, "missing");
     assert_eq!(
         intent(records, Some("planned")).unwrap().subject.as_deref(),
@@ -308,4 +310,56 @@ fn a_remote_caller_reads_no_widget() {
         .build()
         .unwrap();
     assert!(!registry.get(READ).unwrap().execution.admits_remote());
+}
+
+#[test]
+fn the_subject_stands_wherever_its_placeholder_does() {
+    let mut value =
+        json!({ "task": "{subject}", "scope": ["a/{subject}.yaml", 1], "n": { "s": "x" } });
+    about(&mut value, "i1");
+    assert_eq!(
+        value,
+        json!({ "task": "i1", "scope": ["a/i1.yaml", 1], "n": { "s": "x" } })
+    );
+}
+
+/// The mesh takes a record only from a session whose live claim holds the record's paths, so a
+/// widget that offers the record offers a claim that is wide enough for it.
+#[test]
+fn the_claim_the_intent_widget_offers_covers_the_record_it_offers() {
+    let text = std::fs::read_to_string(shipped().join("widgets/intent.control.yaml")).unwrap();
+    let widget = declaration(&text, "intent.control.yaml").unwrap();
+    let scope = |capability: &str| {
+        let action = widget.actions.iter().find(|a| a.capability == capability);
+        action.and_then(|a| a.input.get("scope")).cloned()
+    };
+    let claimed = scope("mesh.claim").expect("a claim with a scope");
+    assert_eq!(Some(&claimed), scope("mesh.record.write").as_ref());
+    assert_eq!(claimed, json!([".ai/repo/project/intents/{subject}.yaml"]));
+}
+
+#[test]
+fn a_widget_has_a_page_whose_address_names_what_it_shows() {
+    let (_repo, ctx) = context();
+    let page = |query: &[(&str, &str)]| {
+        let query: Vec<(String, String)> = query
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.to_string()))
+            .collect();
+        let view = crate::ui::widgets::screen(&ctx, &query, "/widget.js");
+        (view.status, view.main.render())
+    };
+    let (status, html) = page(&[("widget", "mesh.status"), ("subject", "a\"b")]);
+    assert_eq!(status, 200);
+    assert!(html.contains("data-addressed") && html.contains("data-subject=\"a&quot;b\""));
+    let (_, plain) = page(&[("widget", "mesh.status")]);
+    assert!(plain.contains("data-addressed") && !plain.contains("data-subject=\"a"));
+    let (status, gallery) = page(&[]);
+    assert_eq!(status, 200);
+    assert!(!gallery.contains("data-addressed"));
+    for id in ["governance.status", "intent.control", "mesh.status"] {
+        assert!(gallery.contains(&format!("data-widget=\"{id}\"")), "{id}");
+    }
+    // a name the remembered list does not hold is looked up again before it is refused
+    assert_eq!(page(&[("widget", "none")]).0, 404);
 }

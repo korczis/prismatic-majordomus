@@ -6,7 +6,12 @@
 #            The frame allows scripts and no forms: a submit never fires there, and an action
 #            that waited for one did nothing at all (found 2026-12-18).
 #   server   /ui/widgets of a real server: live at two widths, a widget added as two files while
-#            the server runs, a refused action said as refused, an unknown widget 404.
+#            the server runs, a refused action said as refused, a chosen subject kept in the
+#            address, an unknown widget 404.
+#
+#   host     the document and the tool the same server's /mcp gives, in a sandboxed frame under
+#            the specification's default content policy. The host is a stand-in: it proves the
+#            server and the widget together, not Claude or any other real host.
 #
 # Needs a browser scripts/lib/browser.mjs can launch. Without one it skips locally and fails
 # under CI=true, as case 3042 does.
@@ -54,4 +59,5 @@ PIDS="$PIDS $!"
 ready() { [ -n "$(jq -r '.url // empty' "$R/.ai/local/state/mcp/server.json" 2>/dev/null)" ]; }
 i=0; until ready; do i=$((i + 1)); [ "$i" -lt 200 ] || { cat "$T/serve.log"; exit 1; }; sleep 0.2; done
 url="$(jq -r '.url' "$R/.ai/local/state/mcp/server.json")"
-walk server 12 node "$ROOT/test/widget/server.mjs" "$url" "$T/share"
+walk server 18 node "$ROOT/test/widget/server.mjs" "$url" "$T/share"
+walk host 11 node "$ROOT/test/widget/host.mjs" "$url" case.added - refused
