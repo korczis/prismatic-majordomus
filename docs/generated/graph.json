@@ -2167,6 +2167,24 @@
         "status": "query"
       },
       {
+        "id": "capability:widgets.list",
+        "kind": "capability",
+        "label": "widgets.list",
+        "summary": "Every widget there is",
+        "route": "/cockpit/capabilities/widgets.list",
+        "source": "apps/majordomus-cli/src/capability/builtin/widgets.rs",
+        "status": "query"
+      },
+      {
+        "id": "capability:widgets.read",
+        "kind": "capability",
+        "label": "widgets.read",
+        "summary": "Show one widget",
+        "route": "/cockpit/capabilities/widgets.read",
+        "source": "apps/majordomus-cli/src/capability/builtin/widgets.rs",
+        "status": "query"
+      },
+      {
         "id": "capability:worktree.create",
         "kind": "capability",
         "label": "worktree.create",
@@ -18454,6 +18472,14 @@
         "summary": "Why — the operational moments, as data",
         "route": "/cockpit/objects/document/docs-why-md",
         "source": "docs/WHY.md"
+      },
+      {
+        "id": "majordomus://document/docs/WIDGETS.md",
+        "kind": "document",
+        "label": "docs/WIDGETS.md",
+        "summary": "Widgets",
+        "route": "/cockpit/objects/document/docs-widgets-md",
+        "source": "docs/WIDGETS.md"
       },
       {
         "id": "majordomus://document/docs/WORKTREES.md",
@@ -93533,6 +93559,67 @@
         }
       },
       {
+        "id": "majordomus://issue/I5326",
+        "kind": "issue",
+        "label": "I5326",
+        "summary": "Widgets: one declared live view of existing capabilities, drawn once and shown by /ui/widgets and by every MCP Apps host",
+        "route": "/cockpit/objects/issue/i5326",
+        "source": ".ai/repo/project/issues/I5326.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Two files added to share/widgets appear in widgets.list and /ui/widgets with no change of the executable",
+            "An observation recorded in one browser appears in a second one without a reload",
+            "An MCP Apps host draws majordomus_widget from ui://majordomus/widget and carries the same action",
+            "A source that did not answer is named as not read and never shown as a zero",
+            "A caller of another machine is refused widgets.read"
+          ],
+          "created_at": "2026-12-18",
+          "current_state": "Measured at origin/master 178d68a3808: no ui:// resource, no mcp-app media type and no widget exist.",
+          "depends_on": [],
+          "desired_state": "A new widget is two files and no Rust change. The same intent shows the same state in a browser and in an MCP Apps host, and an observation recorded in one appears in the other.",
+          "evidence_required": [
+            "an_mcp_host_finds_the_tool_its_drawing_and_the_same_answer",
+            "a_remote_caller_reads_no_widget"
+          ],
+          "milestone": "one-frame-one-kit-one-library-per-job",
+          "non_scope": [
+            "The component kit the drawing is composed from: I4537 and #3592",
+            "Node graphs: I5292 and I5325",
+            "A public deployment of the widgets"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5326.yaml",
+            "apps/majordomus-cli/src/lib.rs",
+            "apps/majordomus-cli/src/widgets",
+            "apps/majordomus-cli/src/capability/builtin/mod.rs",
+            "apps/majordomus-cli/src/capability/builtin/widgets.rs",
+            "apps/majordomus-cli/src/mcp/protocol.rs",
+            "apps/majordomus-cli/src/mcp/surface.rs",
+            "apps/majordomus-cli/src/ui/mod.rs",
+            "apps/majordomus-cli/src/ui/widgets.rs",
+            "share/ui/ui.js",
+            "share/ui/widget.js",
+            "share/widgets",
+            "docs/README.md",
+            "docs/WIDGETS.md",
+            "test/cases/5376_a_widget_is_live_in_a_browser_and_in_a_host.sh",
+            "test/widget"
+          ],
+          "serves": [
+            "one-kit-on-every-surface#one-component-kit"
+          ],
+          "slug": "live-derived-widgets",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib widgets",
+            "bash test/run.sh 5376_a_widget_is_live_in_a_browser_and_in_a_host"
+          ],
+          "why": "The owner's mission of 2026-12-18: expose existing capabilities through one derived surface, consumed by the UI, by Claude through MCP Apps and by other hosts, with no second cockpit and no mock data."
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123431,6 +123518,13 @@
         "source": "test/cases/536_the_coverage_gate_names_the_failing_test.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5376_a_widget_is_live_in_a_browser_and_in_a_host.sh",
+        "kind": "test",
+        "label": "test/cases/5376_a_widget_is_live_in_a_browser_and_in_a_host.sh",
+        "route": "/cockpit/objects/test/test-cases-5376-a-widget-is-live-in-a-browser-and-in-a-host-sh",
+        "source": "test/cases/5376_a_widget_is_live_in_a_browser_and_in_a_host.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "kind": "test",
         "label": "test/cases/53_status_vocabulary.sh",
@@ -127187,6 +127281,11 @@
         "id": "module:why",
         "kind": "module",
         "label": "why"
+      },
+      {
+        "id": "module:widgets",
+        "kind": "module",
+        "label": "widgets"
       },
       {
         "id": "module:worktree",
@@ -131225,6 +131324,36 @@
       },
       {
         "source": "capability:why.validate",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:widgets.list",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:widgets.list",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:widgets.list",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:widgets.read",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:widgets.read",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:widgets.read",
         "target": "projection:mcp",
         "kind": "projects"
       },
@@ -146160,6 +146289,11 @@
       },
       {
         "source": "majordomus://document/docs/WHY.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/WIDGETS.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -168919,6 +169053,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5326",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5326",
+        "target": "majordomus://milestone/one-frame-one-kit-one-library-per-job",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177414,6 +177558,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5376_a_widget_is_live_in_a_browser_and_in_a_host.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182414,6 +182563,16 @@
         "kind": "composes"
       },
       {
+        "source": "module:widgets",
+        "target": "capability:widgets.list",
+        "kind": "composes"
+      },
+      {
+        "source": "module:widgets",
+        "target": "capability:widgets.read",
+        "kind": "composes"
+      },
+      {
         "source": "module:worktree",
         "target": "capability:worktree.create",
         "kind": "composes"
@@ -182455,8 +182614,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4893,
+      "edges": 11046,
       "acyclic": false,
       "truncated": false
     }

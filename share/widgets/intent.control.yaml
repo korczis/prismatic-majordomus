@@ -1,0 +1,35 @@
+# The intent being worked on: what must become true, how far it is, and what was observed.
+schema: majordomus-widget/v1
+id: intent.control
+title: Intent control
+description: One intent with its criteria, its milestones and what sessions observed about it, and a form that records an observation.
+icon: target
+subject: Intent
+sources:
+  - name: repository
+    capability: repository.info
+  - name: intents
+    capability: intents.list
+  - name: records
+    capability: mesh.records
+    input:
+      kind: observation
+  - name: board
+    capability: peers.list
+    input:
+      checkouts: this
+  - name: runs
+    capability: executions.list
+actions:
+  - id: observe
+    title: Record an observation
+    capability: mesh.record.write
+    input:
+      kind: observation
+      task: "{subject}"
+    fields:
+      - name: title
+        label: What did you observe?
+        max_length: 200
+    identity: session
+    retry_key: idempotency

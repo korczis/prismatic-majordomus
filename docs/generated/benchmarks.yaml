@@ -6,20 +6,20 @@ generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the benchmark proje
 generator: majordomus-cli 1.5.1
 coverage:
   - scope: direct
-    required: 241
-    covered: 189
+    required: 243
+    covered: 191
     missing: 0
     waived: 52
     inapplicable: 0
   - scope: http
-    required: 224
-    covered: 187
+    required: 226
+    covered: 189
     missing: 0
     waived: 37
     inapplicable: 0
   - scope: mcp
-    required: 220
-    covered: 184
+    required: 222
+    covered: 186
     missing: 0
     waived: 36
     inapplicable: 0
@@ -30,8 +30,8 @@ coverage:
     waived: 0
     inapplicable: 0
   - scope: total
-    required: 699
-    covered: 574
+    required: 705
+    covered: 580
     missing: 0
     waived: 125
     inapplicable: 0
@@ -2160,6 +2160,25 @@ capabilities:
     http: covered
     cases:
       - default
+  - id: widgets.list
+    module: widgets
+    kind: query
+    cache: "—"
+    direct: covered
+    mcp: covered
+    http: covered
+    cases:
+      - default
+  - id: widgets.read
+    module: widgets
+    kind: query
+    cache: "—"
+    direct: covered
+    mcp: covered
+    http: covered
+    cases:
+      - default
+      - drawn
   - id: worktree.create
     module: worktree
     kind: command
@@ -2355,6 +2374,10 @@ pages:
     route: /ui/observatory
     view: pinned
     deferred: false
+  - key: system.http.ui.widgets
+    route: /ui/widgets
+    view: pinned
+    deferred: false
   - key: system.http.live.ui.index
     route: /ui
     view: live
@@ -2429,6 +2452,10 @@ pages:
     deferred: false
   - key: system.http.live.ui.observatory
     route: /ui/observatory
+    view: live
+    deferred: false
+  - key: system.http.live.ui.widgets
+    route: /ui/widgets
     view: live
     deferred: false
   - key: system.http.ui.panels.pull_requests

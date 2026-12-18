@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 241 | 189 | 0 | 52 |
-| http | 224 | 187 | 0 | 37 |
-| mcp | 220 | 184 | 0 | 36 |
+| direct | 243 | 191 | 0 | 52 |
+| http | 226 | 189 | 0 | 37 |
+| mcp | 222 | 186 | 0 | 36 |
 | system | 14 | 14 | 0 | 0 |
-| total | 699 | 574 | 0 | 125 |
+| total | 705 | 580 | 0 | 125 |
 
 ## Capabilities
 
@@ -252,6 +252,8 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `why.list` | why | query | process, 32 entries | covered | covered | covered | `all`, `by-audience`, `search` |
 | `why.moment` | why | query | process, 64 entries | covered | covered | covered | `first-moment` |
 | `why.validate` | why | query | process, 2 entries | covered | covered | covered | `default` |
+| `widgets.list` | widgets | query | — | covered | covered | covered | `default` |
+| `widgets.read` | widgets | query | — | covered | covered | covered | `default`, `drawn` |
 | `worktree.create` | worktree | command | — | covered | covered | covered | `refused-name` |
 | `worktree.inspect` | worktree | query | — | covered | covered | covered | `feature-branch` |
 | `worktree.liveness` | worktree | query | — | covered | covered | covered | `absent-path` |
@@ -305,6 +307,7 @@ Every screen and panel of the UI's own route list, read with `GET` and `Accept: 
 | `system.http.ui.docs` | `/ui/docs` | pinned | — |
 | `system.http.ui.governance` | `/ui/governance` | pinned | — |
 | `system.http.ui.observatory` | `/ui/observatory` | pinned | — |
+| `system.http.ui.widgets` | `/ui/widgets` | pinned | — |
 | `system.http.live.ui.index` | `/ui` | live | — |
 | `system.http.live.ui.command` | `/ui/command` | live | — |
 | `system.http.live.ui.idd` | `/ui/idd` | live | — |
@@ -324,6 +327,7 @@ Every screen and panel of the UI's own route list, read with `GET` and `Accept: 
 | `system.http.live.ui.docs` | `/ui/docs` | live | — |
 | `system.http.live.ui.governance` | `/ui/governance` | live | — |
 | `system.http.live.ui.observatory` | `/ui/observatory` | live | — |
+| `system.http.live.ui.widgets` | `/ui/widgets` | live | — |
 | `system.http.ui.panels.pull_requests` | `/ui/panels/pull-requests` | pinned | yes |
 | `system.http.ui.panels.delivery` | `/ui/panels/delivery` | pinned | yes |
 | `system.http.ui.panels.drain` | `/ui/panels/drain` | pinned | yes |

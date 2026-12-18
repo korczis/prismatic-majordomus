@@ -278,6 +278,12 @@
       "route": "/docs/majordomus-ui/"
     },
     {
+      "path": "WIDGETS.md",
+      "audience": "everyone, integrators",
+      "summary": "widgets: live views of existing capabilities, declared as two files under `share/widgets/` and drawn once by the server for `/ui/widgets` and for an MCP Apps host, what protects them, and where each was seen working",
+      "route": "/docs/widgets/"
+    },
+    {
       "path": "WEB.md",
       "audience": "everyone, integrators",
       "summary": "the web surface: every surface discovered from its producer rather than registered, the two reserved namespaces (`/docs` is documentation, `/swagger` is Swagger UI), what a surface declares, how to add one, how the documentation is built for its mount and served safely, and what is enforced where",

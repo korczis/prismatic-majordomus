@@ -1,0 +1,15 @@
+# Who is here: the machines, what runs on them, and the workers of this repository.
+schema: majordomus-widget/v1
+id: mesh.status
+title: Mesh
+description: The machines of the mesh, the runtimes on each and the version they run, and who works on this repository now.
+icon: nodes
+sources:
+  - name: mesh
+    capability: mesh.status
+  - name: peers
+    capability: mesh.peers
+  - name: board
+    capability: peers.list
+    input:
+      checkouts: this

@@ -500,6 +500,14 @@
       "capabilities": 6
     },
     {
+      "id": "widgets",
+      "title": "Widgets",
+      "description": "Declared live views of other capabilities, drawn once, for the UI and for every MCP Apps host.",
+      "stability": "experimental",
+      "source": "builtin",
+      "capabilities": 2
+    },
+    {
       "id": "worktree",
       "title": "Worktree topology",
       "description": "Where every linked git worktree of this repository belongs and where each one is. The container is the primary checkout's sibling named with `-wt`, the path under it is the branch name with its hierarchy kept, and both are derived from git's own identity — the common directory, the registered worktrees, the branches — never from a registry, a configuration or the current directory. A worktree somewhere else is a typed diagnostic with a remedy; the migration that repairs it is a command-line operation of the same service.",
@@ -97663,6 +97671,789 @@
         "concurrency": "unrestricted"
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/why.rs"
+    },
+    {
+      "id": "widgets.list",
+      "module": "widgets",
+      "kind": "query",
+      "title": "Every widget there is",
+      "description": "Every widget the distribution declares, discovered from its files: what it answers, the capabilities it reads and offers, where the UI shows it and the MCP Apps resource that draws it; and every declaration that could not be read, with the reason.",
+      "input": {
+        "name": "Empty",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "No input.",
+          "title": "Empty"
+        }
+      },
+      "output": {
+        "name": "WidgetList",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "widgets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/WidgetSummary"
+              },
+              "description": "The widgets, by id."
+            },
+            "problems": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "What is wrong with a declaration that is not listed, the file named."
+            }
+          },
+          "required": [
+            "widgets",
+            "problems"
+          ],
+          "description": "Every widget there is, and every declaration that could not be read.",
+          "title": "WidgetList",
+          "$defs": {
+            "WidgetSummary": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Its id."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "Its title."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "What it answers."
+                },
+                "icon": {
+                  "type": "string",
+                  "description": "The kit icon drawn beside the title."
+                },
+                "subject": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What it can be narrowed to, in one word."
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SourceView"
+                  },
+                  "description": "The capabilities it reads."
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ActionView"
+                  },
+                  "description": "The capabilities it offers."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Where the UI shows it."
+                },
+                "resource": {
+                  "type": "string",
+                  "description": "The MCP Apps resource that draws it."
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "description",
+                "icon",
+                "sources",
+                "actions",
+                "path",
+                "resource"
+              ],
+              "description": "One widget as the gallery lists it."
+            },
+            "SourceView": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name the script knows it by."
+                },
+                "capability": {
+                  "type": "string",
+                  "description": "The capability asked."
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The route that answers the same over HTTP, when it has one."
+                },
+                "error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Why it did not answer, when it did not."
+                }
+              },
+              "required": [
+                "name",
+                "capability"
+              ],
+              "description": "One source of a widget, with how its answer stands."
+            },
+            "ActionView": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The action's id within the widget."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "What the button says."
+                },
+                "capability": {
+                  "type": "string",
+                  "description": "The capability it calls."
+                },
+                "effect": {
+                  "$ref": "#/$defs/ExecutionEffect",
+                  "description": "What the call changes, as the capability declares it."
+                },
+                "tool": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The MCP tool an MCP host calls."
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The route a browser posts to."
+                },
+                "input": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "The input that is fixed, with the subject filled in."
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/WidgetField"
+                  },
+                  "description": "The values the person gives."
+                },
+                "identity": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The input field a host without a session names itself in."
+                },
+                "retry_key": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The input field that carries a retry key."
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "capability",
+                "effect",
+                "input",
+                "fields"
+              ],
+              "description": "One action, resolved against the registry: how each host calls the capability itself."
+            },
+            "ExecutionEffect": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "read",
+                  "description": "Nothing changes. Every query and every resource of this executable."
+                },
+                {
+                  "type": "string",
+                  "const": "process_state",
+                  "description": "This process's own memory changes, and nothing outside it."
+                },
+                {
+                  "type": "string",
+                  "const": "repository_mutation",
+                  "description": "The repository changes.\n\nFor most of this executable's life nothing classified to this, because no capability\nof any kind wrote to the repository. That day arrived with [ADR 0040]: development\nsemantics are capabilities of this runtime, and the first of them — `plan.transition`\n— stamps a field into an issue's own tracked record. The variant was put on the model\nin advance so that when one did, it would say so *here*, where a projection already\nreads it and a client already asks before running it, rather than in whichever page\nhappens to render its button.\n\nIt is not classified from the kind, because the kind cannot know it: a command that\nannounces a peer and a command that writes a tracked file are the same kind. A\nhandler that writes the repository says so with\n`ExecutionPolicy::writes_repository`, the way one that stops says so with\n`ExecutionPolicy::stoppable`.\n\n[ADR 0040]: https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0040-development-semantics-are-capabilities-of-one-runtime.md"
+                }
+              ],
+              "description": "What running a capability changes outside the caller.\n\nClassified, never declared: it follows from the kind, which is the field a declaration\nalready carries. A projection reads this to decide whether to ask before running\nsomething — the Cockpit's confirmation is derived from it — instead of naming\ncapabilities it must treat carefully, which is a list that goes stale the day after it\nis written."
+            },
+            "WidgetField": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The input field it fills."
+                },
+                "label": {
+                  "type": "string",
+                  "description": "What the person reads beside it."
+                },
+                "max_length": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0,
+                  "description": "The longest value accepted."
+                }
+              },
+              "required": [
+                "name",
+                "label",
+                "max_length"
+              ],
+              "description": "One value an action asks the person for."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::widgets"
+      },
+      "exposure": {
+        "mcp": {
+          "tool": "majordomus_widgets"
+        },
+        "http": {
+          "method": "GET",
+          "path": "/api/v1/widgets"
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "widgets",
+        "introspection"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": false,
+        "concurrency": "unrestricted"
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/widgets.rs"
+    },
+    {
+      "id": "widgets.read",
+      "module": "widgets",
+      "kind": "query",
+      "title": "Show one widget",
+      "description": "Show one live widget: `intent.control` (an intent, its criteria, milestones and observations), `mesh.status` (machines, runtimes and workers) or any other `widgets.list` names. An MCP Apps host draws it as an interactive view; any other client reads the same view as data and as text. Its actions are other capabilities, called by their own names.",
+      "input": {
+        "name": "WidgetReadInput",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "widget": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The widget's id, as `widgets.list` names it. Absent: `intent.control`."
+            },
+            "subject": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "What to narrow it to: the id of one of the `choices` it answered."
+            },
+            "draw": {
+              "type": "boolean",
+              "description": "Whether the answer also carries the widget drawn as HTML, which is what a host that\nshows it asks for. Absent: no."
+            }
+          },
+          "description": "The input of `widgets.read`.",
+          "title": "WidgetReadInput"
+        }
+      },
+      "output": {
+        "name": "WidgetView",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "widget": {
+              "$ref": "#/$defs/WidgetSummary",
+              "description": "The widget."
+            },
+            "view": {
+              "$ref": "#/$defs/WidgetProjection",
+              "description": "What it shows."
+            },
+            "revision": {
+              "type": "string",
+              "description": "The digest of everything shown: equal revisions are the same picture."
+            },
+            "text": {
+              "type": "string",
+              "description": "The same in plain text, for a host that draws nothing."
+            },
+            "html": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The same drawn with the UI's kit, when the caller asked for the drawing. Every text in\nit is escaped by the element builder; a host shows it and adds no markup of its own."
+            }
+          },
+          "required": [
+            "widget",
+            "view",
+            "revision",
+            "text"
+          ],
+          "description": "One widget, answered.",
+          "title": "WidgetView",
+          "$defs": {
+            "WidgetSummary": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Its id."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "Its title."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "What it answers."
+                },
+                "icon": {
+                  "type": "string",
+                  "description": "The kit icon drawn beside the title."
+                },
+                "subject": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What it can be narrowed to, in one word."
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SourceView"
+                  },
+                  "description": "The capabilities it reads."
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ActionView"
+                  },
+                  "description": "The capabilities it offers."
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Where the UI shows it."
+                },
+                "resource": {
+                  "type": "string",
+                  "description": "The MCP Apps resource that draws it."
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "description",
+                "icon",
+                "sources",
+                "actions",
+                "path",
+                "resource"
+              ],
+              "description": "One widget as the gallery lists it."
+            },
+            "SourceView": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The name the script knows it by."
+                },
+                "capability": {
+                  "type": "string",
+                  "description": "The capability asked."
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The route that answers the same over HTTP, when it has one."
+                },
+                "error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Why it did not answer, when it did not."
+                }
+              },
+              "required": [
+                "name",
+                "capability"
+              ],
+              "description": "One source of a widget, with how its answer stands."
+            },
+            "ActionView": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The action's id within the widget."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "What the button says."
+                },
+                "capability": {
+                  "type": "string",
+                  "description": "The capability it calls."
+                },
+                "effect": {
+                  "$ref": "#/$defs/ExecutionEffect",
+                  "description": "What the call changes, as the capability declares it."
+                },
+                "tool": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The MCP tool an MCP host calls."
+                },
+                "path": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The route a browser posts to."
+                },
+                "input": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "The input that is fixed, with the subject filled in."
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/WidgetField"
+                  },
+                  "description": "The values the person gives."
+                },
+                "identity": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The input field a host without a session names itself in."
+                },
+                "retry_key": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The input field that carries a retry key."
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "capability",
+                "effect",
+                "input",
+                "fields"
+              ],
+              "description": "One action, resolved against the registry: how each host calls the capability itself."
+            },
+            "ExecutionEffect": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "read",
+                  "description": "Nothing changes. Every query and every resource of this executable."
+                },
+                {
+                  "type": "string",
+                  "const": "process_state",
+                  "description": "This process's own memory changes, and nothing outside it."
+                },
+                {
+                  "type": "string",
+                  "const": "repository_mutation",
+                  "description": "The repository changes.\n\nFor most of this executable's life nothing classified to this, because no capability\nof any kind wrote to the repository. That day arrived with [ADR 0040]: development\nsemantics are capabilities of this runtime, and the first of them — `plan.transition`\n— stamps a field into an issue's own tracked record. The variant was put on the model\nin advance so that when one did, it would say so *here*, where a projection already\nreads it and a client already asks before running it, rather than in whichever page\nhappens to render its button.\n\nIt is not classified from the kind, because the kind cannot know it: a command that\nannounces a peer and a command that writes a tracked file are the same kind. A\nhandler that writes the repository says so with\n`ExecutionPolicy::writes_repository`, the way one that stops says so with\n`ExecutionPolicy::stoppable`.\n\n[ADR 0040]: https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0040-development-semantics-are-capabilities-of-one-runtime.md"
+                }
+              ],
+              "description": "What running a capability changes outside the caller.\n\nClassified, never declared: it follows from the kind, which is the field a declaration\nalready carries. A projection reads this to decide whether to ask before running\nsomething — the Cockpit's confirmation is derived from it — instead of naming\ncapabilities it must treat carefully, which is a list that goes stale the day after it\nis written."
+            },
+            "WidgetField": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The input field it fills."
+                },
+                "label": {
+                  "type": "string",
+                  "description": "What the person reads beside it."
+                },
+                "max_length": {
+                  "type": "integer",
+                  "format": "uint32",
+                  "minimum": 0,
+                  "description": "The longest value accepted."
+                }
+              },
+              "required": [
+                "name",
+                "label",
+                "max_length"
+              ],
+              "description": "One value an action asks the person for."
+            },
+            "WidgetProjection": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "headline": {
+                  "type": "string",
+                  "description": "One line: what the reader should know first."
+                },
+                "state": {
+                  "type": "string",
+                  "description": "The state in one word of the kit's status vocabulary (`ok`, `blocked`, `unknown`)."
+                },
+                "subject": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "What is shown, when the widget has a subject: the id of one of `choices`.",
+                  "default": null
+                },
+                "choices": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/WidgetChoice"
+                  },
+                  "description": "Everything the widget can be narrowed to.",
+                  "default": []
+                },
+                "progress": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/WidgetProgress"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "How far it is, when the sources say.",
+                  "default": null
+                },
+                "facts": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/WidgetFact"
+                  },
+                  "description": "Single values.",
+                  "default": []
+                },
+                "sections": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/WidgetSection"
+                  },
+                  "description": "Lists, each with the sentence that stands in for an empty one.",
+                  "default": []
+                }
+              },
+              "required": [
+                "headline",
+                "state"
+              ],
+              "description": "What a script answers: the whole of what a widget shows, as data."
+            },
+            "WidgetChoice": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Its id, sent back as `subject`."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "What a person reads."
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ],
+              "description": "One thing a widget can be narrowed to."
+            },
+            "WidgetProgress": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "What is counted."
+                },
+                "done": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "How many are done."
+                },
+                "total": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "How many there are."
+                }
+              },
+              "required": [
+                "label",
+                "done",
+                "total"
+              ],
+              "description": "A count of what is done out of what there is."
+            },
+            "WidgetFact": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "What it is."
+                },
+                "value": {
+                  "type": "string",
+                  "description": "The value, as it is read."
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "description": "One named value."
+            },
+            "WidgetSection": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "The heading."
+                },
+                "empty": {
+                  "type": "string",
+                  "description": "What is said when there is nothing in it."
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/WidgetItem"
+                  },
+                  "description": "The entries, in the order the script put them.",
+                  "default": []
+                }
+              },
+              "required": [
+                "title",
+                "empty"
+              ],
+              "description": "A list under a heading."
+            },
+            "WidgetItem": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "What it is."
+                },
+                "detail": {
+                  "type": "string",
+                  "description": "More about it.",
+                  "default": ""
+                },
+                "state": {
+                  "type": "string",
+                  "description": "Its state in one word, when it has one.",
+                  "default": ""
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "description": "One entry of a list."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::widgets"
+      },
+      "exposure": {
+        "mcp": {
+          "tool": "majordomus_widget"
+        },
+        "http": {
+          "method": "GET",
+          "path": "/api/v1/widgets/read"
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "widgets"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": false,
+        "concurrency": "unrestricted",
+        "local_only": true
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/widgets.rs"
     },
     {
       "id": "worktree.create",

@@ -1,0 +1,48 @@
+id: I5326
+milestone: one-frame-one-kit-one-library-per-job
+title: "Widgets: one declared live view of existing capabilities, drawn once and shown by /ui/widgets and by every MCP Apps host"
+slug: live-derived-widgets
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "widgets.list discovers every share/widgets/<id>.yaml; widgets.read asks the capabilities it names, runs the sandboxed <id>.rhai over the answers and returns a typed view, its text and, when asked, the one server drawing. /ui/widgets shows the drawing and follows the live channel. The MCP resource ui://majordomus/widget shows the same drawing in an MCP Apps host, and the tool majordomus_widget names it. An action is a call of an existing capability's own route or tool."
+why: "The owner's mission of 2026-12-18: expose existing capabilities through one derived surface, consumed by the UI, by Claude through MCP Apps and by other hosts, with no second cockpit and no mock data."
+current_state: "Measured at origin/master 178d68a3808: no ui:// resource, no mcp-app media type and no widget exist."
+desired_state: "A new widget is two files and no Rust change. The same intent shows the same state in a browser and in an MCP Apps host, and an observation recorded in one appears in the other."
+scope:
+  - ".ai/repo/project/issues/I5326.yaml"
+  - "apps/majordomus-cli/src/lib.rs"
+  - "apps/majordomus-cli/src/widgets"
+  - "apps/majordomus-cli/src/capability/builtin/mod.rs"
+  - "apps/majordomus-cli/src/capability/builtin/widgets.rs"
+  - "apps/majordomus-cli/src/mcp/protocol.rs"
+  - "apps/majordomus-cli/src/mcp/surface.rs"
+  - "apps/majordomus-cli/src/ui/mod.rs"
+  - "apps/majordomus-cli/src/ui/widgets.rs"
+  - "share/ui/ui.js"
+  - "share/ui/widget.js"
+  - "share/widgets"
+  - "docs/README.md"
+  - "docs/WIDGETS.md"
+  - "test/cases/5376_a_widget_is_live_in_a_browser_and_in_a_host.sh"
+  - "test/widget"
+non_scope:
+  - "The component kit the drawing is composed from: I4537 and #3592"
+  - "Node graphs: I5292 and I5325"
+  - "A public deployment of the widgets"
+depends_on: []
+serves:
+  - "one-kit-on-every-surface#one-component-kit"
+acceptance_criteria:
+  - "Two files added to share/widgets appear in widgets.list and /ui/widgets with no change of the executable"
+  - "An observation recorded in one browser appears in a second one without a reload"
+  - "An MCP Apps host draws majordomus_widget from ui://majordomus/widget and carries the same action"
+  - "A source that did not answer is named as not read and never shown as a zero"
+  - "A caller of another machine is refused widgets.read"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib widgets"
+  - "bash test/run.sh 5376_a_widget_is_live_in_a_browser_and_in_a_host"
+evidence_required:
+  - "an_mcp_host_finds_the_tool_its_drawing_and_the_same_answer"
+  - "a_remote_caller_reads_no_widget"
+created_at: 2026-12-18

@@ -1,0 +1,11 @@
+# Whether the work may be called done: what the task still owes and how the rules stand.
+schema: majordomus-widget/v1
+id: governance.status
+title: Definition of done
+description: What the active task still owes before it may be called done, and how the repository's rules are proven.
+icon: shield-check
+sources:
+  - name: closure
+    capability: obligations.closure
+  - name: rules
+    capability: rules.report

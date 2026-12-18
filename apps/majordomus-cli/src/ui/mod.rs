@@ -67,6 +67,7 @@ pub(crate) mod source;
 pub(crate) mod timings;
 pub(crate) mod trends;
 pub(crate) mod view;
+pub(crate) mod widgets;
 pub(crate) mod work;
 
 use std::sync::Arc;
@@ -252,6 +253,12 @@ pub(crate) const SCREENS: &[Screen] = &[
         icon: "eye",
         answers: "What the repository and its mesh are doing, drawn as rotating scenes for a wall display.",
     },
+    Screen {
+        route: widgets::ROUTE,
+        title: "Widgets",
+        icon: "puzzle",
+        answers: "The live views that this UI and an MCP host such as Claude both draw.",
+    },
 ];
 
 /// The routes that answer one panel of a screen, each also a page of its own for a reader
@@ -384,7 +391,12 @@ impl Ui {
         // the kiosk is the Observatory's screen under a second name, never a second screen
         let kiosk = path == observatory::KIOSK;
         let path = if kiosk { observatory::ROUTE } else { path };
-        let mut screen = self.view(&ctx, path, &req.query, kiosk);
+        // one widget has an address of its own below the gallery's, and is the same screen
+        let (path, query) = match widgets::address(path) {
+            Some(id) => (widgets::ROUTE, vec![(widgets::WIDGET.to_string(), id)]),
+            None => (path, req.query.clone()),
+        };
+        let mut screen = self.view(&ctx, path, &query, kiosk);
         // A snapshot has no script to fetch a slow panel after the screen has painted, so the
         // panel is read now and stands where its placeholder stood, as the script would have
         // put it: a published screen carries what the live one shows (ADR 0141).
@@ -496,6 +508,7 @@ impl Ui {
                 };
                 observatory::screen(ctx, query, &libs, kiosk)
             }
+            widgets::ROUTE => widgets::screen(ctx, query, &self.assets.url(crate::widgets::SCRIPT)),
             dashboard::PULL_REQUESTS_PANEL => dashboard::pull_requests_panel(ctx, query),
             deployments::DELIVERY_PANEL => deployments::delivery_panel(ctx),
             prs::PANEL => prs::panel_view(ctx, query),

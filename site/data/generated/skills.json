@@ -1070,6 +1070,13 @@
       "description": "Majordomus why: Operational areas; Audiences; Diagnose a selection; The catalogue; One moment; Validate the catalogue."
     },
     {
+      "name": "mj-widgets",
+      "path": ".claude/skills/mj-widgets/SKILL.md",
+      "kind": "domain",
+      "source": "module:widgets",
+      "description": "Majordomus widgets: Every widget there is; Show one widget."
+    },
+    {
       "name": "mj-worktree",
       "path": ".claude/skills/mj-worktree/SKILL.md",
       "kind": "domain",
@@ -1156,7 +1163,7 @@
   ],
   "claude_by_kind": {
     "command": 2,
-    "domain": 62,
+    "domain": 63,
     "skill": 11
   }
 }

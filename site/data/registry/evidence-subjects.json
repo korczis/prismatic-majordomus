@@ -1209,6 +1209,16 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:widgets.list",
+      "path": "/evidence/capabilities/widgets-list/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:widgets.read",
+      "path": "/evidence/capabilities/widgets-read/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:worktree.create",
       "path": "/evidence/capabilities/worktree-create/"
     },
@@ -7050,6 +7060,26 @@
       "members": [
         "command:why validate"
       ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:widgets.list": {
+      "kind": "capability",
+      "id": "widgets.list",
+      "page": "/evidence/capabilities/widgets-list/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:widgets.read": {
+      "kind": "capability",
+      "id": "widgets.read",
+      "page": "/evidence/capabilities/widgets-read/",
+      "programs": [],
+      "members": [],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -24194,6 +24224,30 @@
       "mechanisms": [],
       "findings": []
     },
+    "mcp:majordomus_widget": {
+      "kind": "mcp",
+      "id": "majordomus_widget",
+      "alias_of": "capability:widgets.read",
+      "programs": [],
+      "members": [
+        "capability:widgets.read"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_widgets": {
+      "kind": "mcp",
+      "id": "majordomus_widgets",
+      "alias_of": "capability:widgets.list",
+      "programs": [],
+      "members": [
+        "capability:widgets.list"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "mcp:majordomus_worktree_create": {
       "kind": "mcp",
       "id": "majordomus_worktree_create",
@@ -31469,6 +31523,7 @@
     "suite:534_the_overview_answers_four_questions",
     "suite:535_content_links_name_the_built_commit",
     "suite:536_the_coverage_gate_names_the_failing_test",
+    "suite:5376_a_widget_is_live_in_a_browser_and_in_a_host",
     "suite:53_status_vocabulary",
     "suite:540_the_cockpit_says_only_what_it_knows",
     "suite:543_a_declared_guarantee_is_not_coloured_as_proven",

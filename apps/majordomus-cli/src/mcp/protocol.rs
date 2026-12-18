@@ -508,7 +508,7 @@ pub(crate) fn resource_json(r: &super::surface::Resource) -> Value {
 }
 
 pub(crate) fn tool_json(t: &super::surface::Tool) -> Value {
-    json!({
+    let mut v = json!({
         "name": t.name, "title": t.title, "description": t.description,
         "inputSchema": t.input_schema,
         "outputSchema": t.output_schema,
@@ -517,7 +517,13 @@ pub(crate) fn tool_json(t: &super::surface::Tool) -> Value {
             "readOnlyHint": t.hints.read_only, "destructiveHint": t.hints.destructive,
             "idempotentHint": t.hints.idempotent, "openWorldHint": t.hints.open_world
         }
-    })
+    });
+    // MCP Apps (2026-01-26): the tool names the UI resource its result is drawn by. A client
+    // without the extension ignores the key and reads the result as data.
+    if t.id == crate::widgets::READ {
+        v["_meta"]["ui"] = json!({ "resourceUri": crate::widgets::APP_URI });
+    }
+    v
 }
 
 fn error(id: Value, code: i64, message: &str) -> Value {

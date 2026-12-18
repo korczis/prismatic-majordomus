@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.1",
-  "source_hash": "84e2d59e193d866b0ea149ed07b96bf40b20745fbfc296188ffffc3f2df3f703",
+  "source_hash": "3ec3f9dd7d8d79fe1238d8f7beef7728bc9a75f515ae9bd6f7fa92caedd53cd4",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -173,6 +173,7 @@
     "docs/USE_CASES.md",
     "docs/WEB.md",
     "docs/WHY.md",
+    "docs/WIDGETS.md",
     "docs/WORKTREES.md",
     "docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
     "docs/claims/a-diagram-is-named-linked-and-addressable.md",
@@ -1014,6 +1015,7 @@
     "test/cases/534_the_overview_answers_four_questions.sh",
     "test/cases/535_content_links_name_the_built_commit.sh",
     "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
+    "test/cases/5376_a_widget_is_live_in_a_browser_and_in_a_host.sh",
     "test/cases/53_status_vocabulary.sh",
     "test/cases/540_the_cockpit_says_only_what_it_knows.sh",
     "test/cases/543_a_declared_guarantee_is_not_coloured_as_proven.sh",
@@ -3128,6 +3130,7 @@
     ".ai/repo/project/issues/I5153.yaml",
     ".ai/repo/project/issues/I5193.yaml",
     ".ai/repo/project/issues/I5194.yaml",
-    ".ai/repo/project/issues/I5208.yaml"
+    ".ai/repo/project/issues/I5208.yaml",
+    ".ai/repo/project/issues/I5326.yaml"
   ]
 }

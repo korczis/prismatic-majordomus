@@ -97,6 +97,7 @@ pub mod skills;
 pub mod trace;
 mod views;
 pub mod web;
+pub mod widgets;
 pub(crate) mod worktree;
 
 use crate::compose_modules;
@@ -240,6 +241,7 @@ pub fn modules() -> Vec<ModuleDescriptor> {
         intent_realization,
         skills,
         web,
+        widgets,
         design,
         devtask,
         worktree,

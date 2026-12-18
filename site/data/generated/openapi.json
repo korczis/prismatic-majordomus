@@ -216,6 +216,8 @@
     "op-why-list": "docs/api/why/",
     "op-why-moment": "docs/api/why/",
     "op-why-validate": "docs/api/why/",
+    "op-widgets-list": "docs/api/widgets/",
+    "op-widgets-read": "docs/api/widgets/",
     "op-worktree-create": "docs/api/worktree/",
     "op-worktree-inspect": "docs/api/worktree/",
     "op-worktree-liveness": "docs/api/worktree/",
@@ -224,6 +226,7 @@
     "op-worktree-topology": "docs/api/worktree/",
     "op-worktree-trunk": "docs/api/worktree/",
     "op-worktree-uncommitted": "docs/api/worktree/",
+    "schema-ActionView": "docs/api/widgets/",
     "schema-ActiveTask": "docs/api/shared/",
     "schema-Actor": "docs/api/shared/",
     "schema-ActorKind": "docs/api/shared/",
@@ -1247,6 +1250,7 @@
     "schema-SourceCoverage": "docs/api/devcontext/",
     "schema-SourceFile": "docs/api/devcontext/",
     "schema-SourceRelation": "docs/api/continuity/",
+    "schema-SourceView": "docs/api/widgets/",
     "schema-Spelling": "docs/api/session-domain/",
     "schema-Stability": "docs/api/shared/",
     "schema-StageDecl": "docs/api/gates/",
@@ -1375,6 +1379,16 @@
     "schema-WhoEvidence": "docs/api/mesh/",
     "schema-WhoOwner": "docs/api/mesh/",
     "schema-WhoReport": "docs/api/mesh/",
+    "schema-WidgetChoice": "docs/api/widgets/",
+    "schema-WidgetFact": "docs/api/widgets/",
+    "schema-WidgetField": "docs/api/widgets/",
+    "schema-WidgetItem": "docs/api/widgets/",
+    "schema-WidgetList": "docs/api/widgets/",
+    "schema-WidgetProgress": "docs/api/widgets/",
+    "schema-WidgetProjection": "docs/api/widgets/",
+    "schema-WidgetSection": "docs/api/widgets/",
+    "schema-WidgetSummary": "docs/api/widgets/",
+    "schema-WidgetView": "docs/api/widgets/",
     "schema-WorkItem": "docs/api/proceed/",
     "schema-WorkOrder": "docs/api/proceed/",
     "schema-WorkStanding": "docs/api/worktree/",
@@ -1449,13 +1463,14 @@
     "tag-trace": "docs/api/trace/",
     "tag-web": "docs/api/web/",
     "tag-why": "docs/api/why/",
+    "tag-widgets": "docs/api/widgets/",
     "tag-worktree": "docs/api/worktree/"
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 224,
-    "schemas": 1164,
-    "tags": 62
+    "operations": 226,
+    "schemas": 1176,
+    "tags": 63
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
   "errors": [
@@ -1767,6 +1782,8 @@
     "why.list": "why",
     "why.moment": "why",
     "why.validate": "why",
+    "widgets.list": "widgets",
+    "widgets.read": "widgets",
     "worktree.create": "worktree",
     "worktree.inspect": "worktree",
     "worktree.liveness": "worktree",
@@ -1779,6 +1796,7 @@
   "openapi": "3.1.0",
   "schema": 1,
   "schema_homes": {
+    "ActionView": "widgets",
     "ActiveTask": "shared",
     "Actor": "shared",
     "ActorKind": "shared",
@@ -2802,6 +2820,7 @@
     "SourceCoverage": "devcontext",
     "SourceFile": "devcontext",
     "SourceRelation": "continuity",
+    "SourceView": "widgets",
     "Spelling": "session-domain",
     "Stability": "shared",
     "StageDecl": "gates",
@@ -2930,6 +2949,16 @@
     "WhoEvidence": "mesh",
     "WhoOwner": "mesh",
     "WhoReport": "mesh",
+    "WidgetChoice": "widgets",
+    "WidgetFact": "widgets",
+    "WidgetField": "widgets",
+    "WidgetItem": "widgets",
+    "WidgetList": "widgets",
+    "WidgetProgress": "widgets",
+    "WidgetProjection": "widgets",
+    "WidgetSection": "widgets",
+    "WidgetSummary": "widgets",
+    "WidgetView": "widgets",
     "WorkItem": "proceed",
     "WorkOrder": "proceed",
     "WorkStanding": "worktree",
@@ -2945,6 +2974,95 @@
     "Written": "mesh"
   },
   "schemas": [
+    {
+      "description": "One action, resolved against the registry: how each host calls the capability itself.",
+      "home": "widgets",
+      "is_enum": false,
+      "name": "ActionView",
+      "properties": [
+        {
+          "description": "The action's id within the widget.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What the button says.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The capability it calls.",
+          "name": "capability",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What the call changes, as the capability declares it.",
+          "name": "effect",
+          "refs": [
+            "ExecutionEffect"
+          ],
+          "required": true,
+          "type": "ExecutionEffect"
+        },
+        {
+          "description": "The MCP tool an MCP host calls.",
+          "name": "tool",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The route a browser posts to.",
+          "name": "path",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The input that is fixed, with the subject filled in.",
+          "name": "input",
+          "refs": [],
+          "required": true,
+          "type": "object"
+        },
+        {
+          "description": "The values the person gives.",
+          "name": "fields",
+          "refs": [
+            "WidgetField"
+          ],
+          "required": true,
+          "type": "array of WidgetField"
+        },
+        {
+          "description": "The input field a host without a session names itself in.",
+          "name": "identity",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The input field that carries a retry key.",
+          "name": "retry_key",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WidgetSummary"
+      ],
+      "values": [],
+      "variants": []
+    },
     {
       "description": "The active task of this checkout, when there is one.",
       "home": "shared",
@@ -22670,6 +22788,8 @@
         "why.diagnose",
         "why.moment",
         "why.validate",
+        "widgets.list",
+        "widgets.read",
         "worktree.topology",
         "worktree.create",
         "worktree.inspect",
@@ -24078,6 +24198,7 @@
         "mcp.projection"
       ],
       "used_by_schemas": [
+        "ActionView",
         "ExecutionPolicy",
         "McpEffectCount",
         "McpToolEntry",
@@ -60704,6 +60825,49 @@
       "variants": []
     },
     {
+      "description": "One source of a widget, with how its answer stands.",
+      "home": "widgets",
+      "is_enum": false,
+      "name": "SourceView",
+      "properties": [
+        {
+          "description": "The name the script knows it by.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The capability asked.",
+          "name": "capability",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The route that answers the same over HTTP, when it has one.",
+          "name": "path",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Why it did not answer, when it did not.",
+          "name": "error",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WidgetSummary"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "Which store a recorded identity was read from, kept beside the value.\n\nThe point is not to choose between `mj_git_repo_id` and `mj_repository_id`, or between\n`worktree:` and `worktree_id:`. It is to stop pretending they are one value. A reader\nthat knows a string is the *local* spelling can compare it with other local spellings\nand can refuse to compare it with a shared one, which is precisely the comparison that\nproduced \"these two records are about different repositories\" for records of the same\nrepository written four minutes apart.\n\n```\nuse majordomus_cli::session::Spelling;\n// the two halves are different answers to one question, and are never compared\nassert_ne!(Spelling::Local, Spelling::Shared);\nassert_eq!(Spelling::Canonical.as_str(), \"canonical\");\n```",
       "home": "session-domain",
       "is_enum": true,
@@ -67542,6 +67706,450 @@
       "type": "object",
       "used_by": [
         "mesh.who"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One thing a widget can be narrowed to.",
+      "home": "widgets",
+      "is_enum": false,
+      "name": "WidgetChoice",
+      "properties": [
+        {
+          "description": "Its id, sent back as `subject`.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What a person reads.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WidgetProjection"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One named value.",
+      "home": "widgets",
+      "is_enum": false,
+      "name": "WidgetFact",
+      "properties": [
+        {
+          "description": "What it is.",
+          "name": "label",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The value, as it is read.",
+          "name": "value",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WidgetProjection"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One value an action asks the person for.",
+      "home": "widgets",
+      "is_enum": false,
+      "name": "WidgetField",
+      "properties": [
+        {
+          "description": "The input field it fills.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What the person reads beside it.",
+          "name": "label",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The longest value accepted.",
+          "name": "max_length",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint32)"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ActionView"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One entry of a list.",
+      "home": "widgets",
+      "is_enum": false,
+      "name": "WidgetItem",
+      "properties": [
+        {
+          "description": "What it is.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "More about it.",
+          "name": "detail",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Its state in one word, when it has one.",
+          "name": "state",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WidgetSection"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Every widget there is, and every declaration that could not be read.",
+      "home": "widgets",
+      "is_enum": false,
+      "name": "WidgetList",
+      "properties": [
+        {
+          "description": "The widgets, by id.",
+          "name": "widgets",
+          "refs": [
+            "WidgetSummary"
+          ],
+          "required": true,
+          "type": "array of WidgetSummary"
+        },
+        {
+          "description": "What is wrong with a declaration that is not listed, the file named.",
+          "name": "problems",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "widgets.list"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "A count of what is done out of what there is.",
+      "home": "widgets",
+      "is_enum": false,
+      "name": "WidgetProgress",
+      "properties": [
+        {
+          "description": "What is counted.",
+          "name": "label",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How many are done.",
+          "name": "done",
+          "refs": [],
+          "required": true,
+          "type": "integer (int64)"
+        },
+        {
+          "description": "How many there are.",
+          "name": "total",
+          "refs": [],
+          "required": true,
+          "type": "integer (int64)"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WidgetProjection"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "What a script answers: the whole of what a widget shows, as data.",
+      "home": "widgets",
+      "is_enum": false,
+      "name": "WidgetProjection",
+      "properties": [
+        {
+          "description": "One line: what the reader should know first.",
+          "name": "headline",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The state in one word of the kit's status vocabulary (`ok`, `blocked`, `unknown`).",
+          "name": "state",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What is shown, when the widget has a subject: the id of one of `choices`.",
+          "name": "subject",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Everything the widget can be narrowed to.",
+          "name": "choices",
+          "refs": [
+            "WidgetChoice"
+          ],
+          "required": false,
+          "type": "array of WidgetChoice"
+        },
+        {
+          "description": "How far it is, when the sources say.",
+          "name": "progress",
+          "refs": [
+            "WidgetProgress"
+          ],
+          "required": false,
+          "type": "WidgetProgress | null"
+        },
+        {
+          "description": "Single values.",
+          "name": "facts",
+          "refs": [
+            "WidgetFact"
+          ],
+          "required": false,
+          "type": "array of WidgetFact"
+        },
+        {
+          "description": "Lists, each with the sentence that stands in for an empty one.",
+          "name": "sections",
+          "refs": [
+            "WidgetSection"
+          ],
+          "required": false,
+          "type": "array of WidgetSection"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WidgetView"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "A list under a heading.",
+      "home": "widgets",
+      "is_enum": false,
+      "name": "WidgetSection",
+      "properties": [
+        {
+          "description": "The heading.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What is said when there is nothing in it.",
+          "name": "empty",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The entries, in the order the script put them.",
+          "name": "items",
+          "refs": [
+            "WidgetItem"
+          ],
+          "required": false,
+          "type": "array of WidgetItem"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WidgetProjection"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One widget as the gallery lists it.",
+      "home": "widgets",
+      "is_enum": false,
+      "name": "WidgetSummary",
+      "properties": [
+        {
+          "description": "Its id.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its title.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What it answers.",
+          "name": "description",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The kit icon drawn beside the title.",
+          "name": "icon",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What it can be narrowed to, in one word.",
+          "name": "subject",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The capabilities it reads.",
+          "name": "sources",
+          "refs": [
+            "SourceView"
+          ],
+          "required": true,
+          "type": "array of SourceView"
+        },
+        {
+          "description": "The capabilities it offers.",
+          "name": "actions",
+          "refs": [
+            "ActionView"
+          ],
+          "required": true,
+          "type": "array of ActionView"
+        },
+        {
+          "description": "Where the UI shows it.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The MCP Apps resource that draws it.",
+          "name": "resource",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "WidgetList",
+        "WidgetView"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One widget, answered.",
+      "home": "widgets",
+      "is_enum": false,
+      "name": "WidgetView",
+      "properties": [
+        {
+          "description": "The widget.",
+          "name": "widget",
+          "refs": [
+            "WidgetSummary"
+          ],
+          "required": true,
+          "type": "WidgetSummary"
+        },
+        {
+          "description": "What it shows.",
+          "name": "view",
+          "refs": [
+            "WidgetProjection"
+          ],
+          "required": true,
+          "type": "WidgetProjection"
+        },
+        {
+          "description": "The digest of everything shown: equal revisions are the same picture.",
+          "name": "revision",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The same in plain text, for a host that draws nothing.",
+          "name": "text",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The same drawn with the UI's kit, when the caller asked for the drawing. Every text in\nit is escaped by the element builder; a host shows it and adds no markup of its own.",
+          "name": "html",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "widgets.read"
       ],
       "used_by_schemas": [],
       "values": [],
@@ -83866,6 +84474,148 @@
         }
       ],
       "slug": "why"
+    },
+    {
+      "description": "Declared live views of other capabilities, drawn once, for the UI and for every MCP Apps host.",
+      "name": "widgets",
+      "operations": [
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/widgets\"",
+          "description": "Every widget the distribution declares, discovered from its files: what it answers, the capabilities it reads and offers, where the UI shows it and the MCP Apps resource that draws it; and every declaration that could not be read, with the reason.",
+          "home": "widgets",
+          "id": "widgets.list",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_widgets",
+          "method": "GET",
+          "parameters": [],
+          "path": "/api/v1/widgets",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::widgets",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Every widget there is: the result.",
+              "schema": "WidgetList",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "WidgetList",
+          "stability": "experimental",
+          "summary": "Every widget there is"
+        },
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/widgets/read?draw=true\"",
+          "description": "Show one live widget: `intent.control` (an intent, its criteria, milestones and observations), `mesh.status` (machines, runtimes and workers) or any other `widgets.list` names. An MCP Apps host draws it as an interactive view; any other client reads the same view as data and as text. Its actions are other capabilities, called by their own names.",
+          "home": "widgets",
+          "id": "widgets.read",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_widget",
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "The widget's id, as `widgets.list` names it. Absent: `intent.control`.",
+              "examples": [],
+              "name": "widget",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "What to narrow it to: the id of one of the `choices` it answered.",
+              "examples": [],
+              "name": "subject",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "Whether the answer also carries the widget drawn as HTML, which is what a host that\nshows it asks for. Absent: no.",
+              "examples": [
+                {
+                  "case": "drawn",
+                  "value": "true"
+                }
+              ],
+              "name": "draw",
+              "required": false,
+              "type": "boolean"
+            }
+          ],
+          "path": "/api/v1/widgets/read",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::widgets",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Show one widget: the result.",
+              "schema": "WidgetView",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "WidgetView",
+          "stability": "experimental",
+          "summary": "Show one widget"
+        }
+      ],
+      "slug": "widgets"
     },
     {
       "description": "Where every linked git worktree of this repository belongs and where each one is. The container is the primary checkout's sibling named with `-wt`, the path under it is the branch name with its hierarchy kept, and both are derived from git's own identity — the common directory, the registered worktrees, the branches — never from a registry, a configuration or the current directory. A worktree somewhere else is a typed diagnostic with a remedy; the migration that repairs it is a command-line operation of the same service.",

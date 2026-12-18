@@ -343,6 +343,23 @@ impl Surface {
                 },
             ));
         }
+        // the one document that draws a widget in an MCP Apps host, listed with the tool it
+        // belongs to and only when the distribution holds it
+        if crate::widgets::app(&ctx).is_ok() {
+            out.push((
+                0,
+                Resource {
+                    uri: crate::widgets::APP_URI.into(),
+                    name: "widget".into(),
+                    title: Some("Majordomus widget".into()),
+                    description: Some(
+                        "Draws any widget `majordomus_widget` answers, in an MCP Apps host.".into(),
+                    ),
+                    media_type: crate::widgets::APP_MEDIA_TYPE.into(),
+                    meta: json!({ "id": crate::widgets::READ, "kind": "ui" }),
+                },
+            ));
+        }
         out.sort_by_key(|(rank, _)| *rank);
         out.into_iter().map(|(_, r)| r).collect()
     }
@@ -352,6 +369,13 @@ impl Surface {
     /// HTTP route and this read answer one URI alike.
     pub fn read(&self, uri: &str) -> Result<ResourceContent, SurfaceError> {
         let ctx = self.context();
+        if uri == crate::widgets::APP_URI {
+            return Ok(ResourceContent {
+                uri: uri.to_string(),
+                media_type: crate::widgets::APP_MEDIA_TYPE.into(),
+                text: crate::widgets::app(&ctx).map_err(SurfaceError::Internal)?,
+            });
+        }
         let resolved = builtin::resolve(&ctx, uri).map_err(|e| match e {
             CapabilityError::NotFound(_) => SurfaceError::UnknownResource(uri.to_string()),
             other => SurfaceError::Internal(other.to_string()),

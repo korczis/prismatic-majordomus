@@ -570,6 +570,13 @@
     {
       "document": "editors/domain",
       "format": "markdown",
+      "path": ".claude/skills/mj-widgets/SKILL.md",
+      "schema": null,
+      "source": "module:widgets"
+    },
+    {
+      "document": "editors/domain",
+      "format": "markdown",
       "path": ".claude/skills/mj-worktree/SKILL.md",
       "schema": null,
       "source": "module:worktree"
@@ -1322,6 +1329,13 @@
       "path": "docs/generated/modules/why.md",
       "schema": null,
       "source": "the `why` module of the canonical Majordomus capability registry"
+    },
+    {
+      "document": "modules/widgets",
+      "format": "markdown",
+      "path": "docs/generated/modules/widgets.md",
+      "schema": null,
+      "source": "the `widgets` module of the canonical Majordomus capability registry"
     },
     {
       "document": "modules/worktree",
@@ -3037,6 +3051,13 @@
       ],
       "id": "modules/why",
       "source": "the `why` module of the canonical Majordomus capability registry"
+    },
+    {
+      "formats": [
+        "markdown"
+      ],
+      "id": "modules/widgets",
+      "source": "the `widgets` module of the canonical Majordomus capability registry"
     },
     {
       "formats": [

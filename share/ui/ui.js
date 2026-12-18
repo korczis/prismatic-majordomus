@@ -912,6 +912,8 @@ async function readScreen() {
   const main = document.getElementById('main');
   if (!main || main.querySelector('[aria-busy="true"]')) return;
   if (main.querySelector('[data-observatory]')) return;
+  // a widget follows the live channel by itself, and a reader may be writing in its form
+  if (main.querySelector('mj-widget')) return;
   // the screen as it is shown, filters included: the query is the reader's, not this script's
   const query = window.location.search ? `${window.location.search}&` : '?';
   const controller = new AbortController();
