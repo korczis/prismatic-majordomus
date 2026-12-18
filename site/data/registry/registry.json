@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "f40c9dc547140b3bfb38c50f02d42ccfd958bc468a8134857d85439cfa9f1770",
+    "fingerprint": "c264499814a72bdaa0119fe077b461a78b9940dddbd35b415943a0d2737a4e40",
     "summary": {
-      "total": 4404,
+      "total": 4406,
       "builtin": 241,
-      "declarative": 4163,
+      "declarative": 4165,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4163
+        "resource": 4165
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4173
+        "implemented": 4175
       },
       "mcp_tools": 220,
-      "mcp_resources": 4221,
+      "mcp_resources": 4223,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1481,
+        "capabilities": 1482,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 739,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "98f6abf4fda53abfc3af3bfac7c2c1663aeaad7c2696565d2d69e672307a3e68",
+    "fingerprint": "90fc2590e0be6d2470a340473a4d6b9c0ea1f4fcf840c607e3a32846fdd25e46",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1481,
+      "issue": 1482,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 739,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159214
+        "bytes": 159421
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131300,6 +131300,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5274",
+        "kind": "issue",
+        "identity": "I5274",
+        "title": "The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes",
+        "description": "Case 12_site_build and scripts/site-deploy build with `scripts/site-build --no-data`, as scripts/pages does in the Pages workflow, so on a trunk merge commit neither rewrites site/data/generated/delivery.json, neither dirties the tree, and site-check judges source links pinned to the commit.",
+        "path": ".ai/repo/project/issues/I5274.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3868
+      },
+      {
         "uri": "majordomus://issue/I5294",
         "kind": "issue",
         "identity": "I5294",
@@ -143204,7 +143215,7 @@
         "identity": "test/cases/12_site_build.sh",
         "path": "test/cases/12_site_build.sh",
         "source_class": "case",
-        "bytes": 11969
+        "bytes": 12550
       },
       {
         "uri": "majordomus://test/test/cases/12b_site_data_transactional.sh",
@@ -146823,6 +146834,14 @@
         "bytes": 11086
       },
       {
+        "uri": "majordomus://test/test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "kind": "test",
+        "identity": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "path": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "source_class": "case",
+        "bytes": 2082
+      },
+      {
         "uri": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "kind": "test",
         "identity": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -149092,7 +149111,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1481
+      "objects": 1482
     },
     {
       "name": "knowledge",
@@ -149254,7 +149273,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 739
     },
     {
       "name": "use-case",
