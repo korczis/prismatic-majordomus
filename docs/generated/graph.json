@@ -93533,6 +93533,48 @@
         }
       },
       {
+        "id": "majordomus://issue/I5290",
+        "kind": "issue",
+        "label": "I5290",
+        "summary": "A red trunk run starves nothing",
+        "route": "/cockpit/objects/issue/i5290",
+        "source": ".ai/repo/project/issues/I5290.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A trunk validate run in progress with a failed job and a long-waiting job makes nothing yield, and the decision's trunk is None",
+            "The same run with only success and cancelled jobs still starves the trunk and makes a waiting pull-request validate yield",
+            "release-path janitor's snapshot carries each job's conclusion"
+          ],
+          "created_at": "2026-12-18",
+          "current_state": "A trunk validate run counts as starved by how long its oldest job has waited, whatever its finished jobs concluded.",
+          "depends_on": [],
+          "evidence_required": [
+            "a_red_trunk_run_starves_nothing_test"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Repairing proton-ci's runner work tree (the runner user's; needs the owner)",
+            "Which runner labels or variables the jobs use (the owner's decision)",
+            "Re-requesting the runs already yielded: release-path resume does that once the trunk is not starved"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/integration/janitor.rs",
+            "scripts/ci/release-path",
+            ".ai/repo/project/issues/I5290.yaml",
+            "site/content/plan/I5290.md"
+          ],
+          "serves": [],
+          "slug": "a-red-trunk-run-starves-nothing",
+          "validation": [
+            "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml integration::janitor",
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing 3027_the_release_path_goes_first"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -168919,6 +168961,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5290",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5290",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182455,8 +182507,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4887,
-      "edges": 11034,
+      "nodes": 4888,
+      "edges": 11036,
       "acyclic": false,
       "truncated": false
     }
