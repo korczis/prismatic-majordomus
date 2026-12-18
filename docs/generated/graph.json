@@ -93533,6 +93533,46 @@
         }
       },
       {
+        "id": "majordomus://issue/I5274",
+        "kind": "issue",
+        "label": "I5274",
+        "summary": "The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes",
+        "route": "/cockpit/objects/issue/i5274",
+        "source": ".ai/repo/project/issues/I5274.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "site-deploy's build step runs scripts/site-build --no-data, after scripts/generate-site-data --check",
+            "Case 5360 fails on the script as it was at ced305d and passes on the fix",
+            "Case 12_site_build fails at master ced305d as it was (site-check 374 failures) and passes there with the fix"
+          ],
+          "created_at": "2026-12-17",
+          "depends_on": [],
+          "evidence_required": [
+            "a_hand_deploy_builds_from_the_committed_data"
+          ],
+          "milestone": "surfaces-never-disagree",
+          "non_scope": [
+            "Why generate-site-data --check accepts a delivery.json that a full generation rewrites",
+            "The Pages workflow, which already builds this way"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/site-deploy",
+            "test/cases/12_site_build.sh",
+            "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+            ".ai/repo/project/issues/I5274.yaml"
+          ],
+          "serves": [],
+          "slug": "a-hand-deploy-builds-from-the-committed-data",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "MJ_TEST_JOBS=4 bash test/run.sh 5360_a_hand_deploy_builds_from_the_committed_data 12_site_build 96_site_deploy"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5294",
         "kind": "issue",
         "label": "I5294",
@@ -123539,6 +123579,13 @@
         "label": "test/cases/535_content_links_name_the_built_commit.sh",
         "route": "/cockpit/objects/test/test-cases-535-content-links-name-the-built-commit-sh",
         "source": "test/cases/535_content_links_name_the_built_commit.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "kind": "test",
+        "label": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "route": "/cockpit/objects/test/test-cases-5360-a-hand-deploy-builds-from-the-committed-data-sh",
+        "source": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh"
       },
       {
         "id": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -169036,6 +169083,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5274",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5274",
+        "target": "majordomus://milestone/surfaces-never-disagree",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5294",
         "target": "kind:issue",
         "kind": "is_a"
@@ -177556,6 +177613,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182602,8 +182664,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4890,
-      "edges": 11040,
+      "nodes": 4892,
+      "edges": 11043,
       "acyclic": false,
       "truncated": false
     }
