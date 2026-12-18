@@ -466,8 +466,9 @@ value_of = {"stable": "data-release", "prerelease": "data-prerelease",
 # on 2026-12-18 every page said v1.5.0, published 2026-12-04, over source 1.5.1. The bar is the
 # page's first <nav>, found by its place as scripts/lib/ui-navbar.mjs finds it, because a
 # translated page renames the landmark; the source is named before that bar ends (the site's
-# strip stands just above it, where the bar's full row has no room). A page with no <nav> has
-# no bar to judge.
+# strip stands just above it, where the bar's full row has no room). Only a page that names a
+# release there is judged: rustdoc's pages open with a sidebar <nav> that names no version, and a
+# page with no <nav> has no bar.
 ahead = model["source"] is not None and model["source"] not in (model["stable"], model["prerelease"])
 first_nav = re.compile(r'<nav\b[^>]*>.*?</nav>', re.S)
 silent_bars = []
@@ -483,7 +484,7 @@ for dirpath, _, files in os.walk(pub):
         except OSError:
             continue
         pages += 1
-        source_at = []
+        source_at, release_at = [], []
         for m in tag.finditer(html):
             a = dict(attr.findall(m.group(0)))
             role = a.get("data-version-role")
@@ -499,13 +500,15 @@ for dirpath, _, files in os.walk(pub):
             elements += 1
             if role in ("source", "build"):
                 source_at.append(m.start())
+            else:
+                release_at.append(m.start())
             want = model[role]
             if want is None:
                 findings.append(f"{rel}: names {shown} as the {role} version and {build_json} holds no {role} version")
             elif shown != want:
                 findings.append(f"{rel}: names {shown} as the {role} version and {build_json} holds {want}")
         bar = first_nav.search(html) if ahead else None
-        if bar and not any(at < bar.end() for at in source_at):
+        if bar and any(at < bar.end() for at in release_at) and not any(at < bar.end() for at in source_at):
             silent_bars.append(rel)
 if silent_bars:
     some = ", ".join(silent_bars[:5]) + (f" and {len(silent_bars) - 5} more" if len(silent_bars) > 5 else "")

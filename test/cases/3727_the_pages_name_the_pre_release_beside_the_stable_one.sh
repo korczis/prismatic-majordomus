@@ -212,6 +212,9 @@ page docs/index.html "<a href=\"/changelog/\" data-source-version=\"0.30.3\" dat
 page ui/index.html '<nav aria-label="Main"><span data-release="0.30.3" data-version-role="build">v0.30.3</span></nav>'
 # a page with no bar has none to judge
 page redirect/index.html '<meta http-equiv="refresh" content="0; url=/">'
+# rustdoc's first <nav> is its sidebar, which names no version: 3980 such pages were refused as
+# bars that name the release alone (validate 50314454817)
+page rustdoc/index.html '<nav class="sidebar"><a href="all.html">All Items</a></nav>'
 expect_exit 0 "$CHECK" --versions pub pub/build.json site
 # a top that names the release alone is refused, counted and named, though the page names the
 # source further down: the top of the page is what a reader of every page sees
@@ -223,7 +226,7 @@ model 0.30.3 - 0.30.3
 page docs/index.html "<nav aria-label=\"Main\"><a href=\"/\"><span data-release=\"0.30.3\" data-version-role=\"stable\">v0.30.3</span></a></nav>"
 page index.html "<nav aria-label=\"Main\"><a href=\"/\"><span data-release=\"0.30.3\" data-version-role=\"stable\">v0.30.3</span></a></nav>"
 expect_exit 0 "$CHECK" --versions pub pub/build.json site
-rm -r pub/redirect pub/ui
+rm -r pub/redirect pub/rustdoc pub/ui
 
 # --- the UI's bar, cut from the site's: the badge names the executable's build, and the
 # pre-release, which the executable is not told, is not carried
