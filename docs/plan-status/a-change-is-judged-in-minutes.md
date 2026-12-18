@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-change-is-judged-in-minutes](https://majordomus.dev/plan/a-change-is-judged-in-minutes/) | ACTIVE | 3/18 | 6 | 9 | 0 | 0 | 0 | The owner should never wait on the toolchain for a change that touched little. An ordinary derive finishes in under a second. A pull request's required verdict arrives within five minutes. Both are measured and enforced, and the speed comes from not repeating work whose inputs did not move, never from weakening a gate. |
+| [a-change-is-judged-in-minutes](https://majordomus.dev/plan/a-change-is-judged-in-minutes/) | ACTIVE | 3/19 | 7 | 9 | 0 | 0 | 0 | The owner should never wait on the toolchain for a change that touched little. An ordinary derive finishes in under a second. A pull request's required verdict arrives within five minutes. Both are measured and enforced, and the speed comes from not repeating work whose inputs did not move, never from weakening a gate. |
 
 ## Issues
 
@@ -33,11 +33,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4524](https://majordomus.dev/plan/i4524/) | READY | 0 | — | Telemetry does not run for a validate run that was cancelled |
 | [I4671](https://majordomus.dev/plan/i4671/) | READY | 0 | — | A push hook judges every cheap precondition before its first heavy gate, runs each heavy gate within a declared budget, and reuses a commit's review verdict unless the commit changed |
 | [I5100](https://majordomus.dev/plan/i5100/) | READY | 0 | — | The mesh lab's cli_verify waits for verify after b's restart, and a red names the check that failed |
+| [I5252](https://majordomus.dev/plan/i5252/) | READY | 2 | I2787 | A sweep reads lsof's warnings as warnings, so a host that runs containers still reclaims idle build state |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
+| WARN | `no_evidence_required` | `I5252` | requires no evidence; nothing gates its completion |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/project/issues/I2848.yaml with I2901; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/project/issues/I2848.yaml with I2902; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/project/issues/I2848.yaml with I2903; they may not run concurrently |
