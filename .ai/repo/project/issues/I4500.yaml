@@ -35,6 +35,29 @@ evidence_required:
   - "profile_resolver_decision_record"
   - "profile_read_baseline"
 created_at: 2026-10-30
-updated_at: 2026-11-07T15:37:00Z
+updated_at: 2026-12-15T12:23:29Z
 started_at: 2026-11-07T15:37:00Z
 started_event: sha256:091ffd6cbd060a8f960e166b92527068f6135b42f153654ac1991d51e786b788
+verified_at: 2026-12-15T12:22:36Z
+verified_event: sha256:880cfd86e2cc27e0b2cb5303cbd197ef4e243eadfa76a5624104f46a9b643f05
+completed_at: 2026-12-15T12:23:29Z
+completed_event: sha256:52736fcd0b8bee20d7711f0631e183ee2172a63b5bde8ceb10dc4324610207fe
+evidence:
+  - covers: "profile_trace_audit"
+    type: test
+    command: "bin/majordomus plan validate && bin/majordomus generate --check && MJ_TEST_JOBS=2 bash test/run.sh 16_profiles"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #None (v1.2.0)"
+    commit: ac24ab96a616288ac91506c1547bf5d2a11ff818
+    recorded_at: 2026-12-15T12:21:50Z
+  - covers: "profile_resolver_decision_record"
+    type: test
+    command: "bin/majordomus plan validate && bin/majordomus generate --check && MJ_TEST_JOBS=2 bash test/run.sh 16_profiles"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #None (v1.2.0)"
+    commit: ac24ab96a616288ac91506c1547bf5d2a11ff818
+    recorded_at: 2026-12-15T12:22:05Z
+  - covers: "profile_read_baseline"
+    type: test
+    command: "bin/majordomus plan validate && bin/majordomus generate --check && MJ_TEST_JOBS=2 bash test/run.sh 16_profiles"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #None (v1.2.0)"
+    commit: ac24ab96a616288ac91506c1547bf5d2a11ff818
+    recorded_at: 2026-12-15T12:22:19Z

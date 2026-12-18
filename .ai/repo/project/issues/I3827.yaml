@@ -34,4 +34,17 @@ depends_on:
 serves:
   - "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
 created_at: 2026-10-21
-updated_at: 2026-12-01
+updated_at: 2026-12-15T12:17:28Z
+started_at: 2026-12-15T12:16:18Z
+started_event: sha256:7baa0178f94e93c6324b4a8cdb3c8900df9a0324c4c70377e3295773ba01d932
+verified_at: 2026-12-15T12:16:50Z
+verified_event: sha256:0040de45dee196b9007da56ae510b468661d4c6b3e97e1f0aade88b6e8a10dbe
+completed_at: 2026-12-15T12:17:28Z
+completed_event: sha256:3a21dfab397371db6a9bc917b37524e811df70e77de36f20cf729c6cef251173
+evidence:
+  - covers: "hub_relays_a_claim"
+    type: test
+    command: "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 491_the_mesh_is_on_here"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3344 (v1.5.0)"
+    commit: c18a071e44b378ab05ff20a330b6275ac499b47a
+    recorded_at: 2026-12-15T12:16:02Z
