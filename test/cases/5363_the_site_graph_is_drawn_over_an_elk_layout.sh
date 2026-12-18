@@ -55,6 +55,12 @@ cat > "$S/site/b/index.html" <<'HTML'
 <figure data-graph="road-data" data-graph-src="https://example.org/prefix/data/road.json?v=1"></figure>
 <figure data-graph="lost-data" data-graph-src="/data/absent.json"></figure>
 HTML
+# a hub: one card with fourteen edges of two kinds, laid out both ways, where a comb would form
+node -e '
+const n=[{id:"h",label:"hub",kind:"entry"}], e=[];
+for (let i=0;i<14;i+=1){ n.push({id:"l"+i,label:"leaf "+i,kind:i%2?"module":"artifact"}); e.push({source:"h",target:"l"+i,kind:i%2?"uses":"writes"}); }
+process.stdout.write(`<figure data-graph="hub-data" data-graph-method="network"></figure>\n<script type="application/json" id="hub-data">${JSON.stringify({nodes:n,edges:e})}</script>\n`);
+' > "$S/site/b/hub.html"
 echo '{"nodes":[{"id":"r1","label":"one","kind":"milestone"},{"id":"r2","label":"two","kind":"milestone"}],"edges":[{"source":"r1","target":"r2","kind":"depends_on"}]}' > "$S/site/data/road.json"
 node "$LAYOUT" "$S/site" > "$S/out.txt" 2> "$S/err.txt" || { echo "    layout.mjs failed:"; sed 's/^/    | /' "$S/err.txt"; exit 1; }
 expect_grep 'arch: 5 node\(s\) laid out in the order entry,module,artifact, and as a network' "$S/out.txt"
@@ -101,6 +107,38 @@ NODE
 echo "  no edge passes through a card, in any arrangement, and the check refuses one that does"
 node "$LAYOUT" --check "$S/site" > "$S/cross.txt" 2>&1 || { echo "    an edge passes through a card:"; sed 's/^/    | /' "$S/cross.txt"; exit 1; }
 expect_grep '0 edge segment\(s\) pass through a card' "$S/cross.txt"
+[ -s "$S/site/graphs/layout/hub.json" ] || { echo "    the hub figure was not laid out"; exit 1; }
+
+echo "  a hub's edges leave it as trunks, never as a comb, and the check refuses a comb"
+expect_grep '0 pair\(s\) of one card.s edges run closer than 4 px for over 40 px' "$S/cross.txt"
+# the fourteen edges leave the hub by one port per kind in the layered drawings
+node --input-type=module - "$S/site/graphs/layout/hub.json" > "$S/ports.txt" 2>&1 <<'NODE' || { echo "    the hub's edges do not leave by one port per kind:"; sed 's/^/    | /' "$S/ports.txt"; exit 1; }
+import { readFileSync } from 'node:fs';
+const all = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+for (const way of ['right', 'down']) {
+  const starts = new Map();
+  for (const [key, pts] of Object.entries(all[way].edges)) {
+    const kind = key.split('|')[2];
+    if (!starts.has(kind)) starts.set(kind, new Set());
+    starts.get(kind).add(pts[0].join(','));
+  }
+  for (const [kind, at] of starts) if (at.size !== 1) throw new Error(`${way}: ${kind} leaves the hub at ${at.size} points`);
+  if (starts.size !== 2) throw new Error(`${way}: ${starts.size} kinds, not 2`);
+}
+NODE
+mkdir -p "$S/comb/graphs/layout"
+cat > "$S/comb/graphs/layout/k.json" <<'JSON'
+{"order":[],"right":{"dir":"right","width":600,"height":200,"nodes":{"a":{"x":0,"y":0,"w":100,"h":52},
+"b":{"x":400,"y":0,"w":100,"h":52},"c":{"x":400,"y":120,"w":100,"h":52}},
+"edges":{"a|b|uses":[[100,26],[400,26]],"a|c|uses":[[100,28],[300,28],[300,146],[400,146]],"a|c|writes":[[100,26],[350,26],[350,146],[400,146]]}}}
+JSON
+rc=0; node "$LAYOUT" --check "$S/comb" > "$S/comb.txt" 2>&1 || rc=$?
+[ "$rc" = 1 ] || { echo "    a comb passed the check (exit $rc)"; exit 1; }
+expect_grep 'k right: a\|b\|uses beside a\|c\|uses at a' "$S/comb.txt"
+expect_grep 'k right: a\|c\|uses beside a\|c\|writes at a' "$S/comb.txt"
+# a|b and a|c|writes share their first segment exactly: one trunk, not a comb
+expect_no_grep 'a\|b\|uses beside a\|c\|writes' "$S/comb.txt"
+expect_grep '2 pair\(s\) of one card' "$S/comb.txt"
 mkdir -p "$S/bad/graphs/layout"
 cat > "$S/bad/graphs/layout/g.json" <<'JSON'
 {"order":[],"right":{"dir":"right","width":600,"height":52,"nodes":{"a":{"x":0,"y":0,"w":100,"h":52},

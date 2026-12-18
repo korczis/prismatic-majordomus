@@ -76,6 +76,19 @@ async function arrange(elk, graph, order, dir) {
   const [w, h] = CARD;
   const banded = order.length > 0;
   const band = (kind) => { const i = order.indexOf(kind); return i === -1 ? order.length : i; };
+  // One port per card, side and kind of edge: every edge of a kind that leaves a card leaves by
+  // one port and runs as one trunk until it branches, and every kind has its own port, spread
+  // along the side, so a hub's thirty edges are a few trunks, not a comb of thirty stubs.
+  const [outSide, inSide] = dir === 'right' ? ['EAST', 'WEST'] : ['SOUTH', 'NORTH'];
+  const ports = new Map(graph.nodes.map((n) => [n.id, new Map()]));
+  const port = (node, way, kind) => {
+    const id = `${node}\u0000${way}\u0000${kind}`;
+    if (!ports.get(node).has(id)) {
+      ports.get(node).set(id, { id, width: 1, height: 1, layoutOptions: { 'elk.port.side': way === 'out' ? outSide : inSide } });
+    }
+    return id;
+  };
+  const wires = graph.edges.map((e) => ({ id: e.key, sources: [port(e.source, 'out', e.kind)], targets: [port(e.target, 'in', e.kind)] }));
   const g = await elk.layout({
     id: 'graph',
     // A band holds across the whole drawing only when ELK lays it out as one: a node with no edges
@@ -83,9 +96,13 @@ async function arrange(elk, graph, order, dir) {
     layoutOptions: { ...OPTIONS[dir], ...(banded ? { 'elk.partitioning.activate': 'true', 'elk.separateConnectedComponents': 'false' } : {}) },
     children: graph.nodes.map((n) => ({
       id: n.id, width: w, height: h,
-      ...(banded ? { layoutOptions: { 'elk.partitioning.partition': String(band(n.kind)) } } : {}),
+      ports: [...ports.get(n.id).values()],
+      layoutOptions: {
+        'elk.portConstraints': 'FIXED_SIDE',
+        ...(banded ? { 'elk.partitioning.partition': String(band(n.kind)) } : {}),
+      },
     })),
-    edges: graph.edges.map((e) => ({ id: e.key, sources: [e.source], targets: [e.target] })),
+    edges: wires,
   });
   const nodes = {};
   for (const c of g.children) nodes[c.id] = { x: Math.round(c.x), y: Math.round(c.y), w, h };
@@ -219,16 +236,21 @@ class Heap {
 // BEND, that enters no card but its two ends, cut where it leaves its source and meets its target.
 export function route(nodes, edges) {
   const boxes = Object.entries(nodes);
-  const lines = (pick) => {
-    const all = [];
-    for (const [, b] of boxes) all.push(...pick(b));
-    all.sort((a, b) => a - b);
-    return all.filter((v, i) => i === 0 || v - all[i - 1] > 0.5);
+  // The grid a route runs on: every card's centre lines, where routes start and end, and the
+  // corridor lines GAP outside its sides. A corridor line closer than COMB_GAP to a line already
+  // kept is dropped, so no two routes can run side by side closer than that.
+  // Centre lines closer than that are one line, which the cards share: a route starts within
+  // COMB_GAP of its card's centre and is cut at the card's side.
+  const lines = (centre, sides) => {
+    const kept = [];
+    const near = (v) => kept.some((k) => Math.abs(k - v) < COMB_GAP);
+    for (const v of boxes.map(([, b]) => centre(b)).sort((p, q) => p - q)) if (!near(v)) kept.push(v);
+    for (const v of boxes.flatMap(([, b]) => sides(b)).sort((p, q) => p - q)) if (!near(v)) kept.push(v);
+    return kept.sort((p, q) => p - q);
   };
-  const xs = lines((b) => [b.x - GAP, b.x + b.w / 2, b.x + b.w + GAP]);
-  const ys = lines((b) => [b.y - GAP, b.y + b.h / 2, b.y + b.h + GAP]);
-  const ix = new Map(xs.map((v, i) => [v, i]));
-  const iy = new Map(ys.map((v, i) => [v, i]));
+  const nearest = (all, v) => all.reduce((best, k, i) => (Math.abs(k - v) < Math.abs(all[best] - v) ? i : best), 0);
+  const xs = lines((b) => b.x + b.w / 2, (b) => [b.x - GAP, b.x + b.w + GAP]);
+  const ys = lines((b) => b.y + b.h / 2, (b) => [b.y - GAP, b.y + b.h + GAP]);
   // the cards a segment might meet, by a 256 px bucket of the plane
   const SIZE = 256, buckets = new Map();
   for (const [id, b] of boxes) {
@@ -259,8 +281,8 @@ export function route(nodes, edges) {
   for (const e of edges) {
     const sb = nodes[e.source], tb = nodes[e.target];
     const [sx, sy] = centre(sb), [tx, ty] = centre(tb);
-    const start = [ix.get(xs.find((v) => Math.abs(v - sx) <= 0.5)), iy.get(ys.find((v) => Math.abs(v - sy) <= 0.5))];
-    const goal = [ix.get(xs.find((v) => Math.abs(v - tx) <= 0.5)), iy.get(ys.find((v) => Math.abs(v - ty) <= 0.5))];
+    const start = [nearest(xs, sx), nearest(ys, sy)];
+    const goal = [nearest(xs, tx), nearest(ys, ty)];
     const key = (i, j, d) => (i * ys.length + j) * 4 + d;
     const h = (i, j) => Math.abs(xs[i] - xs[goal[0]]) + Math.abs(ys[j] - ys[goal[1]]);
     const cost = new Map(), back = new Map(), heap = new Heap();
@@ -420,6 +442,59 @@ export function crossings(root) {
   return found;
 }
 
+// A comb: two edges of one card whose segments run side by side closer than COMB_GAP for longer
+// than COMB_RUN, so the eye reads a block of stripes instead of lines. Edges that share a segment
+// exactly are one trunk, not a comb.
+export const COMB_GAP = 4;
+export const COMB_RUN = 40;
+export function combed(a, b) {
+  const flat = (p, q) => (p[1] === q[1] ? 'h' : p[0] === q[0] ? 'v' : '');
+  for (let i = 1; i < a.length; i += 1) {
+    const ka = flat(a[i - 1], a[i]);
+    if (!ka) continue;
+    for (let j = 1; j < b.length; j += 1) {
+      if (flat(b[j - 1], b[j]) !== ka) continue;
+      const [u, v] = ka === 'h' ? [0, 1] : [1, 0];
+      const gap = Math.abs(a[i][v] - b[j][v]);
+      if (gap === 0 || gap >= COMB_GAP) continue;
+      const lo = Math.max(Math.min(a[i - 1][u], a[i][u]), Math.min(b[j - 1][u], b[j][u]));
+      const hi = Math.min(Math.max(a[i - 1][u], a[i][u]), Math.max(b[j - 1][u], b[j][u]));
+      if (hi - lo > COMB_RUN) return true;
+    }
+  }
+  return false;
+}
+export function combs(root) {
+  const dir = join(root, 'graphs', 'layout');
+  const found = [];
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
+    const all = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    for (const way of ['right', 'down', 'network']) {
+      const at = all[way];
+      if (!at) continue;
+      const by = new Map(), judged = new Set();
+      for (const key of Object.keys(at.edges)) {
+        for (const end of new Set(key.split('|').slice(0, 2))) {
+          if (!by.has(end)) by.set(end, []);
+          by.get(end).push(key);
+        }
+      }
+      for (const [card, keys] of by) {
+        for (let i = 0; i < keys.length; i += 1) {
+          for (let j = i + 1; j < keys.length; j += 1) {
+            // two edges between the same two cards are one pair, judged once
+            const pair = `${keys[i]}\u0000${keys[j]}`;
+            if (judged.has(pair)) continue;
+            judged.add(pair);
+            if (combed(at.edges[keys[i]], at.edges[keys[j]])) found.push(`${f.replace(/\.json$/, '')} ${way}: ${keys[i]} beside ${keys[j]} at ${card}`);
+          }
+        }
+      }
+    }
+  }
+  return found;
+}
+
 // the command line; test/cases/5363 runs it, and scripts/site-build
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv[2] === '--check') {
@@ -431,7 +506,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const found = crossings(root);
     for (const line of found) process.stdout.write(`  ${line}\n`);
     process.stdout.write(`layout.mjs: ${found.length} edge segment(s) pass through a card\n`);
-    process.exit(found.length ? 1 : 0);
+    const comb = combs(root);
+    for (const line of comb) process.stdout.write(`  ${line}\n`);
+    process.stdout.write(`layout.mjs: ${comb.length} pair(s) of one card's edges run closer than ${COMB_GAP} px for over ${COMB_RUN} px\n`);
+    process.exit(found.length || comb.length ? 1 : 0);
   }
   const root = process.argv[2];
   if (!root || !existsSync(root)) {
