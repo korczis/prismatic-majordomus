@@ -1,0 +1,32 @@
+id: I5293
+milestone: one-frame-one-kit-one-library-per-job
+title: "A large network figure opens on an overview: its nodes collapsed into compound groups by kind or area, each a card with its count, expanded on click"
+slug: a-large-graph-opens-on-an-overview
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Open every network figure whose graph is too large to read card by card (the 98-node /map/, the 266-node /why/graph/, the 596-node /evidence/) on an overview: the nodes collapsed into compound groups by kind or by area, each group one card in homenet's look carrying its count, the edges between groups bundled into one per pair and kind with their count, and a click on a group expanding it in place. Groups are Cytoscape compound nodes laid out by ELK with hierarchyHandling INCLUDE_CHILDREN, at build time on the site and in the layout worker on /ui, by share/ui/graph/arrange.mjs."
+why: "Owner's coordinator decision of 2026-12-18 on I5292's screenshots: why/graph at 390 px opened on 3 cards with about 25 lines running to cards off the frame, and /map/ at 1440 px on 7 cards. A graph of 98 or 266 nodes drawn one card per node cannot read at open like homenet's network of about 20 nodes. Placement options do not fix it (measured in I5292: NETWORK_SIMPLEX with compaction routed 40 edge segments through cards, a model order by median target left the first band at 2 to 3 cards on a phone); the overview is the remedy, and it is I5292's remainder, not its first slice."
+current_state: "I5292 draws one card per node and opens at the start of the flow where that window holds 12 cards (5 on a phone), on the fullest window elsewhere; edges with no card in view are drawn quiet."
+desired_state: "A figure over its overview threshold opens on its groups, at most about 20 cards, every group readable at scale 0.75 or more at 390 and 1440 px, and expands a group on click with its members laid out inside it."
+scope:
+  - "share/ui/graph/arrange.mjs"
+  - "share/ui/graph/viewer.js"
+  - "share/design/js/graph/layout.mjs"
+  - "scripts/lib/interaction-specs/graph.mjs"
+  - "test/cases/5363_the_site_graph_is_drawn_over_an_elk_layout.sh"
+non_scope:
+  - "The layout of a figure under the threshold, which stays I5292's"
+depends_on:
+  - I5292
+serves:
+  - "one-kit-on-every-surface#one-library-per-job"
+acceptance_criteria:
+  - "At 390 and 1440 px /map/, /why/graph/ and /evidence/ open on their groups: every group card whole in the frame, each carrying its member count, and a click on a group shows its members inside it"
+  - "No edge segment of the overview or an expanded group passes through a card (layout.mjs --check)"
+validation:
+  - "bash test/run.sh 5363_the_site_graph_is_drawn_over_an_elk_layout"
+  - "scripts/interaction-probe --only '/map/ /why/graph/ /evidence/' --spec graph"
+evidence_required:
+  - "the_site_graph_is_drawn_over_an_elk_layout"
+created_at: 2026-12-18

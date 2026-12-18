@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "8c46b61eca361d270de145f4217330cffb3895ddc854138835a9fcaa291cd93d",
+    "fingerprint": "7cc7f896c6b1612d6f7ad3c7d18e1e12e5eb7c77799be73fd6a8403f13a6c621",
     "summary": {
-      "total": 4402,
+      "total": 4405,
       "builtin": 241,
-      "declarative": 4161,
+      "declarative": 4164,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4161
+        "resource": 4164
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4171
+        "implemented": 4174
       },
       "mcp_tools": 220,
-      "mcp_resources": 4219,
+      "mcp_resources": 4222,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1481,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 739,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "92fcf1889b36bbb773ac26f51423b80a63aa101c3b7a6fed937b1266ffe8aacc",
+    "fingerprint": "721a74a76b0113c298c5370bfea14da853ca99530c3bcf13a7768167db25ab22",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1481,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 739,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158765
+        "bytes": 159021
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114885,7 +114885,7 @@
         "path": ".ai/repo/project/intents/one-kit-on-every-surface.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 9751
+        "bytes": 9925
       },
       {
         "uri": "majordomus://intent/operation-convergence",
@@ -128565,11 +128565,11 @@
         "kind": "issue",
         "identity": "I4535",
         "title": "One share/design/js/core module set, served from its own asset root, holds every shared client helper, and every byte copy and hand-kept near-duplicate is gone",
-        "description": "Slice S1 of milestone one-frame-one-kit-one-library-per-job, landed as ordered pull requests, one step each. Step 0, the asset root: serve share/design as an asset root of its own (Assets::under(share, 'design', '/design/assets/'), routed in cockpit/mod.rs and ui/mod.rs) and extend rewrite_imports to version /design/assets specifiers, because cockpit/assets.rs resolve_relative refuses a '..' past the surface root and canonicalize refuses a symlink, so neither /ui nor /cockpit can import share/design/js/core today; the cases of this step join the ratchet gate I4534 started. Step 1, socket: socket.js moves to the core; executions, monitor, peers, live.js and SOCKET_LIB are repointed, cases 100_execution_plane, 3382, 3383, 3386 and 3409 are repathed, both copies and the socket line of scripts/cockpit-assets COPIES are deleted, which also ends one tab loading two socket.js module instances. Step 2, the bar: nav.js and theme.js move to the core and load as type=module on all three surfaces at once (BAR_SCRIPTS of ui/shell.rs and cockpit/view.rs to the /design/assets URLs; scripts/site-build, site/templates/base.html, scripts/site-check and scripts/lib/site-pages.awk follow), and the six copies and the COPIES machinery are deleted; rule project.the-ui-wears-the-sites-navbar, whose required behaviour 3 asks for those byte copies, is amended in the same pull request to name share/design/js/core as the one served source. Step 3, the near-duplicates, one consumer per pull request: tokens.js (declared, resolve, hex, token, mix, measure, motionMs, motionAllowed, palette), load.js, clipboard.js and tip.js; clipboard.js is the home of I3793's one copy control, moved and not reimplemented. It absorbs #1178 (the Observatory hears executions as they happen), whose socket client lands on the core in step 1, as I4534's verdict proposes. The two Cytoscape setups are not deduplicated here: they are about 3 % similar and are rewritten onto ECharts and D3 by I4541.",
+        "description": "Slice S1 of milestone one-frame-one-kit-one-library-per-job, landed as ordered pull requests, one step each. Step 0, the asset root: serve share/design as an asset root of its own (Assets::under(share, 'design', '/design/assets/'), routed in cockpit/mod.rs and ui/mod.rs) and extend rewrite_imports to version /design/assets specifiers, because cockpit/assets.rs resolve_relative refuses a '..' past the surface root and canonicalize refuses a symlink, so neither /ui nor /cockpit can import share/design/js/core today; the cases of this step join the ratchet gate I4534 started. Step 1, socket: socket.js moves to the core; executions, monitor, peers, live.js and SOCKET_LIB are repointed, cases 100_execution_plane, 3382, 3383, 3386 and 3409 are repathed, both copies and the socket line of scripts/cockpit-assets COPIES are deleted, which also ends one tab loading two socket.js module instances. Step 2, the bar: nav.js and theme.js move to the core and load as type=module on all three surfaces at once (BAR_SCRIPTS of ui/shell.rs and cockpit/view.rs to the /design/assets URLs; scripts/site-build, site/templates/base.html, scripts/site-check and scripts/lib/site-pages.awk follow), and the six copies and the COPIES machinery are deleted; rule project.the-ui-wears-the-sites-navbar, whose required behaviour 3 asks for those byte copies, is amended in the same pull request to name share/design/js/core as the one served source. Step 3, the near-duplicates, one consumer per pull request: tokens.js (declared, resolve, hex, token, mix, measure, motionMs, motionAllowed, palette), load.js, clipboard.js and tip.js; clipboard.js is the home of I3793's one copy control, moved and not reimplemented. It absorbs #1178 (the Observatory hears executions as they happen), whose socket client lands on the core in step 1, as I4534's verdict proposes. The two Cytoscape setups are not deduplicated here: they are about 3 % similar and are rewritten onto one Cytoscape.js and ELK graph module by I4541 (the owner's order of 2026-12-18, mesh decision r-86a1d12574a4).",
         "path": ".ai/repo/project/issues/I4535.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 8171
+        "bytes": 8258
       },
       {
         "uri": "majordomus://issue/I4536",
@@ -128630,23 +128630,23 @@
         "uri": "majordomus://issue/I4541",
         "kind": "issue",
         "identity": "I4541",
-        "title": "Graphs are ECharts graph series and bespoke layouts are D3, through one share/design/js/graph module, the duplicated PR and milestone dependency graphs become one each, and Cytoscape leaves",
-        "description": "Slice S7 of milestone one-frame-one-kit-one-library-per-job, re-scoped on 2026-11-17 by the owner's rule of 2026-11-14 (Visuals, derivation and links): 'ECharts for charts and graphs, D3 for bespoke layouts and force physics ... no Chart.js or Cytoscape'. Add share/design/js/graph: it draws a graph as an ECharts graph series, constructed through I4542's chart module (this module gives it graph data, token styling through the core, one keyboard model and a Flowbite drawer for a node's details), and draws the bespoke layouts, the trains view and the milestone dependency DAG, with D3 (d3-force for force physics), vendored from npm at the version package.json pins. Every graph is mounted through I4828's visual wrapper, and every node and edge that stands for an entity takes its href from I4540's resolver. share/cockpit/graph.js, share/cockpit/trains.js, the graph part of share/ui/ui.js and site/graph.js become callers of it; Cytoscape leaves package.json, share/cockpit/vendor and share/ui/vendor. This is a rewrite and not a deduplication: the two Cockpit Cytoscape setups are about 3 % similar (peer spike of 2026-11-17). The PR dependency graph (/ui/prs and /cockpit/trains) and the milestone dependency graph (/ui/roadmap, /roadmap/ and the Mermaid of /plan/ and /dag/) are drawn once each. three.js is measured against ECharts and D3 for the mesh topology page (/cockpit/graphs/topology): on the same data, the frame time, the node count drawn and the reading each view gives are recorded; three.js stays only when the record names a reading the D3 view cannot give, and otherwise the topology page moves to D3 and three leaves package.json. It absorbs I2656 (the diagram viewer serves the Cockpit and /ui, milestone surfaces-never-disagree): a Mermaid diagram on /ui and /cockpit is drawn through the site's one diagram viewer (site/diagrams.js, moved under share/design/js), and I2656 is closed by this slice naming its delivering commit. It builds on I4494's bounded neighbourhood, on which it depends.",
+        "title": "Graphs are Cytoscape.js laid out by ELK in homenet's look, through one share/design/js/graph module, and the duplicated PR and milestone dependency graphs become one each",
+        "description": "Slice S7 of milestone one-frame-one-kit-one-library-per-job, re-scoped on 2026-12-18 by the owner's order of 2026-12-18, mesh decision r-86a1d12574a4: network graphs are Cytoscape.js laid out by ELK, in the look of homenet's \"The network, live\" (card nodes with a role icon, a name and a status dot, edges coloured and dashed by kind), replacing the rule of 2026-11-14 ('ECharts for charts and graphs, D3 for bespoke layouts ... no Chart.js or Cytoscape') for graphs; ECharts stays the chart library. Add share/design/js/graph: it draws every graph, the trains view and the milestone dependency DAG included, with Cytoscape.js at the positions and bend points ELK computed (applied as a preset, never through cytoscape-elk), with token styling through the core, one keyboard model, the map convention for gestures and a Flowbite drawer for a node's details. I5292 did it first for the site's figures (site/graph.js, share/design/js/graph/layout.mjs); this slice moves that component under share/design/js/graph and makes /ui and /cockpit its callers. Every graph is mounted through I4828's visual wrapper, and every node and edge that stands for an entity takes its href from I4540's resolver. share/cockpit/graph.js, share/cockpit/trains.js, the graph part of share/ui/ui.js and site/graph.js become callers of it; Cytoscape is vendored once rather than into share/cockpit/vendor and share/ui/vendor. This is a rewrite and not a deduplication: the two Cockpit Cytoscape setups are about 3 % similar (peer spike of 2026-11-17). The PR dependency graph (/ui/prs and /cockpit/trains) and the milestone dependency graph (/ui/roadmap, /roadmap/ and the Mermaid of /plan/ and /dag/) are drawn once each. three.js is measured against the Cytoscape and ELK view for the mesh topology page (/cockpit/graphs/topology): on the same data, the frame time, the node count drawn and the reading each view gives are recorded; three.js stays only when the record names a reading the Cytoscape view cannot give, and otherwise the topology page moves to it and three leaves package.json. It absorbs I2656 (the diagram viewer serves the Cockpit and /ui, milestone surfaces-never-disagree): a Mermaid diagram on /ui and /cockpit is drawn through the site's one diagram viewer (site/diagrams.js, moved under share/design/js), and I2656 is closed by this slice naming its delivering commit. It builds on I4494's bounded neighbourhood, on which it depends.",
         "path": ".ai/repo/project/issues/I4541.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6807
+        "bytes": 7433
       },
       {
         "uri": "majordomus://issue/I4542",
         "kind": "issue",
         "identity": "I4542",
         "title": "ECharts draws every chart of the three surfaces through share/design/js/chart, the activity time series leaves p5, p5 keeps the kiosk's generative scenes through share/design/js/scene, and /ui/trends and /trends/ share one definition",
-        "description": "Slice S8 of milestone one-frame-one-kit-one-library-per-job. Move site/charts.js's ECharts 6.0.0 integration into share/design/js/chart, the one place ECharts is constructed (for charts and for the graph series of I4541), and load it on /ui and /cockpit as on the site. /ui/trends and the site's /trends/ draw site/data/trends.json through it. The Rust SVG lines of apps/majordomus-cli/src/ui/trends.rs, the Rust SVG donut, the Tera SVG sparkline and the p5 time series of share/cockpit/activity.js become ECharts charts, or a static fallback declared with its reason and drawn from the page's table. Every chart is mounted through I4828's visual wrapper, and every mark that stands for an entity takes its href from I4540's resolver. p5 stays for generative art only, as the owner's rule of 2026-11-14 (Visuals, derivation and links) sets ('p5 for generative art'): the observatory kiosk's scenes (share/ui/observatory-kiosk.js, ADR 0160) construct p5 only through share/design/js/scene, which this slice adds, and p5 is vendored once rather than into both share/cockpit/vendor and share/ui/vendor. The Chart.js question is answered by the owner's rule of 2026-11-14: 'no Chart.js or Cytoscape'; Chart.js is rejected, the intent's non-goal cites that rule, and this slice is not gated on a further answer. ADR 0152 (a diagram and a chart on the site are one viewer each) stays proposed; its status is the owner's act. It absorbs I2654 (a chart is held to its table by a gate) and I3792 (every chart on every surface is drawn from a table on its page), each closed by this slice naming its delivering commit.",
+        "description": "Slice S8 of milestone one-frame-one-kit-one-library-per-job. Move site/charts.js's ECharts 6.0.0 integration into share/design/js/chart, the one place ECharts is constructed (for charts and for the graph series of I4541), and load it on /ui and /cockpit as on the site. /ui/trends and the site's /trends/ draw site/data/trends.json through it. The Rust SVG lines of apps/majordomus-cli/src/ui/trends.rs, the Rust SVG donut, the Tera SVG sparkline and the p5 time series of share/cockpit/activity.js become ECharts charts, or a static fallback declared with its reason and drawn from the page's table. Every chart is mounted through I4828's visual wrapper, and every mark that stands for an entity takes its href from I4540's resolver. p5 stays for generative art only, as the owner's rule of 2026-11-14 (Visuals, derivation and links) sets ('p5 for generative art'): the observatory kiosk's scenes (share/ui/observatory-kiosk.js, ADR 0160) construct p5 only through share/design/js/scene, which this slice adds, and p5 is vendored once rather than into both share/cockpit/vendor and share/ui/vendor. The Chart.js question is answered by the owner's rule of 2026-11-14: 'no Chart.js or Cytoscape'; Chart.js is rejected (Cytoscape is the network-graph library again by the owner's order of 2026-12-18, mesh decision r-86a1d12574a4, I5292 and I4541), the intent's non-goal cites that rule, and this slice is not gated on a further answer. ADR 0152 (a diagram and a chart on the site are one viewer each) stays proposed; its status is the owner's act. It absorbs I2654 (a chart is held to its table by a gate) and I3792 (every chart on every surface is drawn from a table on its page), each closed by this slice naming its delivering commit.",
         "path": ".ai/repo/project/issues/I4542.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6008
+        "bytes": 6137
       },
       {
         "uri": "majordomus://issue/I4543",
@@ -128686,11 +128686,11 @@
         "kind": "issue",
         "identity": "I4546",
         "title": "Every route, kit component and share/design/js module is covered by a probe or a case, the published copy is probed after the deploy, and every gate of the plan is held at zero",
-        "description": "Slice S12 of milestone one-frame-one-kit-one-library-per-job, the last one: it tightens the gates that I4534 and I4828 started as ratchets to zero, and closes the coverage the owner found missing on 2026-11-17 ('nema 100 % coveratge'). Every route of I4534's route inventory is visited by a ui-shard probe, every kit component and every share/design/js module (core, chart, graph, scene, behaviour, table, links, visual) is driven by an interaction spec or a case on every surface it appears on, and a case fails on a route, component or module none covers. The design kit --check ratchet and the baselines of I4534's ratchet case (frame mark, component class, library construction) and of I4828's two gates are empty, and the gates run without a baseline from here on; the library case fails on any import of cytoscape or chart.js anywhere in the tree and on a construction of ECharts, D3, p5 or Alpine outside share/design/js. The probes cover the mesh topology page (three.js or its D3 successor, by I4541's verdict), the activity chart and the observatory kiosk's p5 scenes. After the pages deploy, a browser probe of the published copy (the site and the /ui and /cockpit snapshot) finds every page of the route inventory served with the frame mark and its visuals drawn. It absorbs #933 (seven widths, a reduced-motion pass and a rendering budget), whose widths, reduced-motion pass and budget become this slice's site probe, as I4534's verdict proposes; #933 stays open until this slice merges and is closed naming the delivering commit.",
+        "description": "Slice S12 of milestone one-frame-one-kit-one-library-per-job, the last one: it tightens the gates that I4534 and I4828 started as ratchets to zero, and closes the coverage the owner found missing on 2026-11-17 ('nema 100 % coveratge'). Every route of I4534's route inventory is visited by a ui-shard probe, every kit component and every share/design/js module (core, chart, graph, scene, behaviour, table, links, visual) is driven by an interaction spec or a case on every surface it appears on, and a case fails on a route, component or module none covers. The design kit --check ratchet and the baselines of I4534's ratchet case (frame mark, component class, library construction) and of I4828's two gates are empty, and the gates run without a baseline from here on; the library case fails on any import of chart.js anywhere in the tree and on a construction of ECharts, Cytoscape, D3, p5 or Alpine outside share/design/js (Cytoscape laid out by ELK is the network-graph library by the owner's order of 2026-12-18, mesh decision r-86a1d12574a4). The probes cover the mesh topology page (three.js or its Cytoscape successor, by I4541's verdict), the activity chart and the observatory kiosk's p5 scenes. After the pages deploy, a browser probe of the published copy (the site and the /ui and /cockpit snapshot) finds every page of the route inventory served with the frame mark and its visuals drawn. It absorbs #933 (seven widths, a reduced-motion pass and a rendering budget), whose widths, reduced-motion pass and budget become this slice's site probe, as I4534's verdict proposes; #933 stays open until this slice merges and is closed naming the delivering commit.",
         "path": ".ai/repo/project/issues/I4546.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6296
+        "bytes": 6423
       },
       {
         "uri": "majordomus://issue/I4565",
@@ -131298,6 +131298,28 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4328
+      },
+      {
+        "uri": "majordomus://issue/I5292",
+        "kind": "issue",
+        "identity": "I5292",
+        "title": "The site's network views are drawn by Cytoscape.js over an ELK layout computed at build time, in the look of homenet's \\\"The network, live\\\", and open at a scale a reader can read",
+        "description": "Draw the six network figures of the public site (/map/, /method/, /roadmap/, /evidence/, /why/graph/ and the product graph of /features/) in the look of homenet's \\\"The network, live\\\": cards on a neutral surface with the kind's colour only in a thin left bar and the icon, the name in bold, the noun under it and a status dot where the data has one, each card a link (a click selects, a second click opens); quiet edges coloured and dashed by kind; a node's own edges lit at full colour on hover, focus and selection while the rest dim; and a maximizable frame. ELK lays every figure out when the site is built. share/design/js/graph/layout.mjs reads each figure from the built pages and writes graphs/layout/<id>.json with ELK Layered arrangements, left to right and top to bottom, whose orthogonal routes and bend points the drawing applies; nodes are grouped into ELK partitions by the page's order of kinds, or by the kinds the data holds. The drawing opens layered (homenet's \\\"Tree\\\"), left to right or top to bottom, whichever fills the frame with more whole cards at the reading scale (left to right on a frame 768 px wide or wider when they tie), on the window of the flow that holds the most cards, slid to where the least of the frame is empty. Edge labels appear only on the lit edges of a hovered or selected card, under the cards; every edge has its own lane. A figure that asks for the network method (/map/, /evidence/) also gets ELK stress, stretched to a box, then ELK sporeOverlap, as the switch's other way; its edges are routed orthogonally round the cards. No edge of any arrangement passes through a card that is not one of its ends. site/graph.js applies these positions and ELK's bend points as a Cytoscape preset, never through cytoscape-elk, and switches between the arrangements. The drawing never opens below its reading scale (0.75), and Fit is one click away. Gestures follow the map convention (grand-finale's gf-graph.js): a plain wheel and one finger scroll the page, a finger that scrolled lifts as no tap, and Ctrl or Cmd with the wheel, two fingers, a drag, the buttons and the keys zoom and pan; maximized, every gesture is the graph's and Escape restores it. The renderer-neutral handle window.__graphs[id] (library 'cytoscape') replaces the Cytoscape instance the interaction spec read. The slug keeps the branch name it was opened under.",
+        "path": ".ai/repo/project/issues/I5292.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 7707
+      },
+      {
+        "uri": "majordomus://issue/I5293",
+        "kind": "issue",
+        "identity": "I5293",
+        "title": "A large network figure opens on an overview: its nodes collapsed into compound groups by kind or area, each a card with its count, expanded on click",
+        "description": "Open every network figure whose graph is too large to read card by card (the 98-node /map/, the 266-node /why/graph/, the 596-node /evidence/) on an overview: the nodes collapsed into compound groups by kind or by area, each group one card in homenet's look carrying its count, the edges between groups bundled into one per pair and kind with their count, and a click on a group expanding it in place. Groups are Cytoscape compound nodes laid out by ELK with hierarchyHandling INCLUDE_CHILDREN, at build time on the site and in the layout worker on /ui, by share/ui/graph/arrange.mjs.",
+        "path": ".ai/repo/project/issues/I5293.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2907
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -136277,7 +136299,7 @@
         "path": ".ai/repo/project/milestones/one-frame-one-kit-one-library-per-job.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 11307
+        "bytes": 11493
       },
       {
         "uri": "majordomus://milestone/one-kit-on-every-surface",
@@ -143182,7 +143204,7 @@
         "identity": "test/cases/12_site_build.sh",
         "path": "test/cases/12_site_build.sh",
         "source_class": "case",
-        "bytes": 11969
+        "bytes": 12610
       },
       {
         "uri": "majordomus://test/test/cases/12b_site_data_transactional.sh",
@@ -146801,6 +146823,14 @@
         "bytes": 11086
       },
       {
+        "uri": "majordomus://test/test/cases/5363_the_site_graph_is_drawn_over_an_elk_layout.sh",
+        "kind": "test",
+        "identity": "test/cases/5363_the_site_graph_is_drawn_over_an_elk_layout.sh",
+        "path": "test/cases/5363_the_site_graph_is_drawn_over_an_elk_layout.sh",
+        "source_class": "case",
+        "bytes": 11710
+      },
+      {
         "uri": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "kind": "test",
         "identity": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -149070,7 +149100,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1481
     },
     {
       "name": "knowledge",
@@ -149232,7 +149262,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 739
     },
     {
       "name": "use-case",

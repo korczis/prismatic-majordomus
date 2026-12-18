@@ -5,6 +5,8 @@
 {%- set project = load_data(path="data/generated/project.json") -%}
 {%- set graph_id = "architecture" -%}
 {%- set graph_rings = "entry,module,artifact" -%}
+{#- placed by its links (ELK stress, then overlap removal) and opened that way: share/design/js/graph/layout.mjs -#}
+{%- set graph_method = "network" -%}
 {%- set graph_label = "Modules of the CLI and the files under .ai/ they touch. Solid arrows are reads and writes the scan could place; dashed arrows are references it would not claim a direction for." -%}
 <article class="format break-words [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal max-w-none dark:format-invert lg:format-lg [&_.zola-anchor]:text-inherit [&_.zola-anchor]:no-underline [&_.zola-anchor:hover]:underline">{{ page.content | safe }}</article>
 {% include "partials/graph.html" %}
