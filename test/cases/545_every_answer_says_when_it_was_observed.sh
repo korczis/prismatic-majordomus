@@ -106,15 +106,18 @@ grep -q "${H2:0:12}" "$S/o2.html" \
 # health.report is cached for five seconds under a key the commit above does not change (the
 # registry fingerprint), so for up to that long the page may show the previous picture. What
 # it must never do is show that picture as current: whatever time it shows is the time its
-# answer carries, and once the entry has expired it is the new one.
+# answer carries, and once the entry has expired it is the new one or a later one: the server
+# may re-read git again after the answer that carried G2 (I5262: master's validate 49553197892
+# showed 13:39:29Z against a G2 of 13:39:28Z), and that read is current too. Only a page that
+# shows no git read fails here; one that still shows a read before G2 is waited for.
 i=0
 while :; do
   get /cockpit/health > "$S/p2.html"
   get /api/v1/health > "$S/h2.json"
   grep -q "git read as of $G2" "$S/p2.html" && break
   SHOWN="$(grep -o 'git read as of [0-9TZ:-]*' "$S/p2.html" | head -n 1 | sed 's/git read as of //')"
-  [ -n "$SHOWN" ] && [[ ! "$SHOWN" > "$G2" ]] \
-    || { echo "    the Health page shows a git read ($SHOWN) that is neither the old one nor the new one ($G2)"; exit 1; }
+  [ -n "$SHOWN" ] || { echo "    the Health page shows no git read at all"; exit 1; }
+  [[ "$SHOWN" > "$G2" ]] && break
   i=$((i+1))
   [ "$i" -lt 20 ] || { echo "    the Health page still shows the git read of $SHOWN, not $G2, 10 s after the commit"; exit 1; }
   sleep 0.5
