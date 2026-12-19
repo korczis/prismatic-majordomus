@@ -455,6 +455,21 @@ if [ "$NOCSS" = 0 ]; then
   # the `common` build, which holds the bar and line series the component draws and is two
   # thirds the size of the full one. Fetched by charts.js when a chart nears the viewport.
   cp "$ROOT/node_modules/echarts/dist/echarts.common.min.js" "$SITE/static/js/echarts.min.js"
+  # Flowbite's own carousel for the homepage's product screens (data-carousel), at the version
+  # package.json pins: its two ESM modules (the component and the instance registry it imports)
+  # joined into one deferred script of about 15 kB, because the site dropped Flowbite's 134 kB
+  # bundle (see site/nav.js) and the modules' extensionless import does not load in a browser.
+  # The code is Flowbite's, byte for byte, between the wrapper's lines; loaded by index.html alone.
+  fb="$ROOT/node_modules/flowbite/lib/esm"
+  {
+    printf '/* Flowbite %s carousel: lib/esm/dom/instances.js + lib/esm/components/carousel/index.js, joined by scripts/site-build */\n(function () {\n' \
+      "$(node -p "require('$ROOT/node_modules/flowbite/package.json').version")"
+    sed -e 's/^export default instances;$//' -e '/sourceMappingURL=/d' "$fb/dom/instances.js"
+    printf '\n'
+    sed -e '/sourceMappingURL=/d' -e "/^import instances from '..\/..\/dom\/instances';$/d" -e 's/^export function initCarousels/function initCarousels/' \
+        -e 's/^export default Carousel;$//' "$fb/components/carousel/index.js"
+    printf '\nif (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", initCarousels); } else { initCarousels(); }\n})();\n'
+  } > "$SITE/static/js/flowbite-carousel.js"
 fi
 # the OpenAPI document the executable generated, served raw at /openapi.json: byte for byte the
 # committed file, so what the site offers is what `majordomus generate --check` verified

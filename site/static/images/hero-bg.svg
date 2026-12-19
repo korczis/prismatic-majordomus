@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Majordomus hero backdrop: soft aurora fields under a faint mesh of routed links.
+       Decorative only (aria-hidden where used); drawn here, no third-party artwork. -->
+  <defs>
+    <radialGradient id="a" cx="18%" cy="20%" r="55%"><stop offset="0" stop-color="#6366f1" stop-opacity=".55"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b" cx="82%" cy="12%" r="50%"><stop offset="0" stop-color="#06b6d4" stop-opacity=".45"/><stop offset="1" stop-color="#06b6d4" stop-opacity="0"/></radialGradient>
+    <radialGradient id="c" cx="60%" cy="95%" r="60%"><stop offset="0" stop-color="#a855f7" stop-opacity=".40"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient>
+    <linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#818cf8" stop-opacity="0"/><stop offset=".5" stop-color="#818cf8" stop-opacity=".55"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#a)"/>
+  <rect width="1600" height="900" fill="url(#b)"/>
+  <rect width="1600" height="900" fill="url(#c)"/>
+  <g fill="none" stroke="url(#l)" stroke-width="1.4">
+    <path d="M120 640 C 420 520, 640 700, 900 560 S 1380 420, 1520 520"/>
+    <path d="M80 300 C 360 220, 560 380, 820 300 S 1260 160, 1560 240"/>
+    <path d="M220 820 C 520 700, 760 840, 1040 720 S 1400 640, 1580 700"/>
+  </g>
+  <g fill="#a5b4fc" fill-opacity=".7">
+    <circle cx="900" cy="560" r="4"/><circle cx="820" cy="300" r="4"/><circle cx="1040" cy="720" r="4"/>
+    <circle cx="420" cy="572" r="3"/><circle cx="1260" cy="196" r="3"/><circle cx="1380" cy="452" r="3"/>
+  </g>
+</svg>
