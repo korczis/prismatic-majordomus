@@ -93533,6 +93533,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I5270",
+        "kind": "issue",
+        "label": "I5270",
+        "summary": "The release path's resume re-runs only the jobs a yield cancelled",
+        "route": "/cockpit/objects/issue/i5270",
+        "source": ".ai/repo/project/issues/I5270.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "resume posts to actions/runs/{id}/rerun-failed-jobs, never to actions/runs/{id}/rerun",
+            "resume says the run's passed jobs are kept"
+          ],
+          "created_at": "2026-12-17",
+          "current_state": "resume re-requests the cancelled newest validate run of a labelled head with POST actions/runs/{id}/rerun, re-running its passed jobs too.",
+          "depends_on": [],
+          "desired_state": "resume re-requests it with POST actions/runs/{id}/rerun-failed-jobs and says the passed jobs are kept; case 3027 asserts that endpoint and that line.",
+          "evidence_required": [
+            "case_3027_the_release_path_goes_first"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The janitor's starvation and yield decision (integration::janitor)",
+            "Which runner a job runs on"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ci/release-path",
+            "test/cases/3027_the_release_path_goes_first.sh",
+            "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
+            ".ai/repo/project/issues/I5270.yaml"
+          ],
+          "serves": [],
+          "slug": "resume-keeps-the-passed-jobs",
+          "validation": [
+            "bash test/run.sh 3027_the_release_path_goes_first",
+            "bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5274",
         "kind": "issue",
         "label": "I5274",
@@ -169083,6 +169124,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5270",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5270",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5274",
         "target": "kind:issue",
         "kind": "is_a"
@@ -182664,8 +182715,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4892,
-      "edges": 11043,
+      "nodes": 4893,
+      "edges": 11045,
       "acyclic": false,
       "truncated": false
     }
