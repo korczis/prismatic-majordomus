@@ -123,8 +123,28 @@ grep -q 'data-release="{{ offered.version }}" data-version-role="stable"' "$N" \
   || { echo "    the navbar's badge does not name the stable release as stable"; exit 1; }
 grep -q 'data-prerelease="{{ offered.prerelease.version }}" data-version-role="prerelease"' "$N" \
   || { echo "    the navbar does not name the pre-release, as the pre-release, beside the stable release"; exit 1; }
-grep -q '>pre-release v{{ offered.prerelease.version }}<' "$N" \
+grep -q '>pre-release <span>v{{ offered.prerelease.version }}</span><' "$N" \
   || { echo "    the navbar's pre-release badge does not say it is the pre-release"; exit 1; }
+# a source ahead of every release is named in a strip just above the bar, outside <nav>, so the
+# bar keeps its one row (at 1440 px it has about 25 px to spare; a badge in the brand wrapped the
+# menu there and the brand at 320 px) and the UI's copy of the bar never carries it (I5296); it
+# reads as one line at every width, 44 px high to be tapped (min-h-11): the version alone below
+# sm, the sentence from sm up
+grep -q '^<a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="flex min-h-11 [^"]*" data-source-version="{{ source.source_version }}" data-version-role="source"[^>]*><span class="sm:hidden"><span>v{{ source.source_version }}</span> &middot; unreleased</span><span class="hidden sm:inline">This site is built from <span>v{{ source.source_version }}</span>, not released yet[^<]*</span></a>$' "$N" \
+  || { echo "    the unreleased source is not named in one 44 px line, the version alone below sm"; exit 1; }
+strip_at="$(grep -n 'data-version-role="source"' "$N" | head -1 | cut -d: -f1)"
+nav_at="$(grep -n '^<nav ' "$N" | head -1 | cut -d: -f1)"
+[ -n "$strip_at" ] && [ -n "$nav_at" ] && [ "$strip_at" -lt "$nav_at" ] \
+  || { echo "    the unreleased source does not stand above the bar (line $strip_at, bar at $nav_at)"; exit 1; }
+! sed -n '/^<nav /,/^<\/nav>/p' "$N" | grep -q 'data-version-role="source"' \
+  || { echo "    the bar itself names the unreleased source, where it wraps the menu and the brand"; exit 1; }
+# the home hero and the product card name it too, each as the source
+[ "$(grep -c 'data-source-version="{{ source.source_version }}" data-version-role="source"' "$T")" = 2 ] \
+  || { echo "    the homepage's hero and product card do not both name the unreleased source"; exit 1; }
+# the hero's status line grew with that source, so it wraps and its dot keeps its size; what it looks
+# like at each width is judged in a browser, by the mark it carries (scripts/lib/site-i18n-probe.mjs)
+grep -q '<p data-hero-status class="[^"]*flex-wrap' "$T" && grep -A1 '<p data-hero-status ' "$T" | grep -q 'shrink-0 rounded-full' \
+  || { echo "    the homepage's status line does not wrap, or its dot can shrink"; exit 1; }
 F="$ROOT/site/templates/partials/footer.html"
 grep -q 'Built from the source of {{ project.name }} <span[^>]*data-version-role="source" data-source-version="{{ source.source_version }}"' "$F" \
   || { echo "    the footer does not name its version as the source the build was made from"; exit 1; }
@@ -183,6 +203,34 @@ rm pub/docs/index.html
 page docs/index.html '<span data-release="0.30.2" data-version-role="latest">v0.30.2</span>'
 expect_exit 10 "$CHECK" --versions pub pub/build.json site
 expect_grep 'data-version-role="latest" is not a role of the release model'
+rm pub/docs/index.html
+
+# --- a source ahead of every release offered is named at the top of each page, above its bar or in it
+# (I5296): on 2026-12-18 every bar said v1.5.0 over source 1.5.1, and the site read as frozen.
+# The model above is stable 0.30.2, no pre-release, source 0.30.3.
+stable_badge='<span data-release="0.30.2" data-version-role="stable">v0.30.2</span>'
+source_badge='<span data-source-version="0.30.3" data-version-role="source">v0.30.3 &middot; unreleased</span>'
+page index.html "<nav aria-label=\"Main\"><a href=\"/\">$stable_badge$source_badge</a></nav>"
+page docs/index.html "<a href=\"/changelog/\" data-source-version=\"0.30.3\" data-version-role=\"source\">v0.30.3 &middot; unreleased</a><nav aria-label=\"Main\"><a href=\"/\">$stable_badge</a></nav>"
+# a /ui snapshot's bar names the executable's build, which is of this source
+page ui/index.html '<nav aria-label="Main"><span data-release="0.30.3" data-version-role="build">v0.30.3</span></nav>'
+# a page with no bar has none to judge
+page redirect/index.html '<meta http-equiv="refresh" content="0; url=/">'
+# rustdoc's first <nav> is its sidebar, which names no version: 3980 such pages were refused as
+# bars that name the release alone (validate 50314454817)
+page rustdoc/index.html '<nav class="sidebar"><a href="all.html">All Items</a></nav>'
+expect_exit 0 "$CHECK" --versions pub pub/build.json site
+# a top that names the release alone is refused, counted and named, though the page names the
+# source further down: the top of the page is what a reader of every page sees
+page docs/index.html "<nav aria-label=\"Main\"><a href=\"/\">$stable_badge</a></nav> $source_badge"
+expect_exit 10 "$CHECK" --versions pub pub/build.json site
+expect_grep 'FAIL versions +1 page\(s\) name the release 0.30.2 at their top and not the source 0.30.3 they were built from, which no release carries yet: /docs/index.html \(I5296\)'
+# with the source released, the bar names the release alone and passes
+model 0.30.3 - 0.30.3
+page docs/index.html "<nav aria-label=\"Main\"><a href=\"/\"><span data-release=\"0.30.3\" data-version-role=\"stable\">v0.30.3</span></a></nav>"
+page index.html "<nav aria-label=\"Main\"><a href=\"/\"><span data-release=\"0.30.3\" data-version-role=\"stable\">v0.30.3</span></a></nav>"
+expect_exit 0 "$CHECK" --versions pub pub/build.json site
+rm -r pub/redirect pub/rustdoc pub/ui
 
 # --- the UI's bar, cut from the site's: the badge names the executable's build, and the
 # pre-release, which the executable is not told, is not carried
