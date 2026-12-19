@@ -70,6 +70,10 @@ pub struct JanitorJob {
     /// When the job was created, RFC 3339 UTC.
     #[serde(default)]
     pub created_at: String,
+    /// How a completed job ended (`success`, `failure`, `cancelled`, ...); empty while it has
+    /// not, or when the adapter did not read it.
+    #[serde(default)]
+    pub conclusion: String,
 }
 
 /// One unfinished run, as the forge lists it.
@@ -399,12 +403,16 @@ pub fn decide(s: &JanitorSnapshot) -> JanitorDecision {
         survivors.push(first);
     }
 
-    // The trunk's verdict, waiting longest.
+    // The trunk's verdict, waiting longest. A run with a failed job has its verdict already:
+    // red, whatever its waiting jobs do, so it starves nothing and nothing yields to it (I5290;
+    // on 2026-12-17 master's ced305d run, red on three rust lanes since 17:15, held the whole
+    // landing queue yielded for hours while its last shards waited for one runner).
     let trunk = s
         .runs
         .iter()
         .filter(|r| r.path == p.verdict && r.head_branch == p.trunk && r.event == "push")
         .filter(|r| Some(r.id) != s.self_run && UNFINISHED.contains(&r.status.as_str()))
+        .filter(|r| !r.jobs.iter().any(|j| j.conclusion == "failure"))
         .filter_map(|r| waiting_since(r).map(|(t, at)| (t, at, r.id)))
         .min_by_key(|(t, _, id)| (*t, *id))
         .and_then(|(t, at, id)| {
@@ -751,6 +759,7 @@ mod tests {
         let job = |status: &str| JanitorJob {
             status: status.into(),
             created_at: "2026-12-03T17:05:00Z".into(),
+            conclusion: String::new(),
         };
         let mut holding = run(
             1,
@@ -911,10 +920,12 @@ mod tests {
             JanitorJob {
                 status: "completed".into(),
                 created_at: "2026-12-03T17:00:00Z".into(),
+                conclusion: String::new(),
             },
             JanitorJob {
                 status: "in_progress".into(),
                 created_at: "2026-12-03T17:05:00Z".into(),
+                conclusion: String::new(),
             },
         ];
         let mut planned = run(
@@ -931,10 +942,12 @@ mod tests {
             JanitorJob {
                 status: "completed".into(),
                 created_at: "2026-12-03T17:00:00Z".into(),
+                conclusion: String::new(),
             },
             JanitorJob {
                 status: "queued".into(),
                 created_at: "2026-12-03T17:05:00Z".into(),
+                conclusion: String::new(),
             },
         ];
         let mut master = run(6, V, "push", "master", "m", "in_progress", "18:00:00", None);
@@ -942,14 +955,17 @@ mod tests {
             JanitorJob {
                 status: "completed".into(),
                 created_at: "2026-12-03T18:00:00Z".into(),
+                conclusion: String::new(),
             },
             JanitorJob {
                 status: "queued".into(),
                 created_at: "2026-12-03T18:40:00Z".into(),
+                conclusion: String::new(),
             },
             JanitorJob {
                 status: "queued".into(),
                 created_at: "2026-12-03T18:50:00Z".into(),
+                conclusion: String::new(),
             },
         ];
         let d = decide(&snapshot(
@@ -1019,6 +1035,63 @@ mod tests {
         assert_eq!(act(&d, 6), None, "master itself");
     }
 
+    /// A trunk run with a failed job has its verdict, red, so its waiting jobs starve nothing:
+    /// the waiting pull-request validates keep their place (I5290, master's ced305d run on
+    /// 2026-12-17). The same run with no failure is starved, so the failure is what decides.
+    #[test]
+    fn a_red_trunk_run_starves_nothing() {
+        let job = |status: &str, conclusion: &str, at: &str| JanitorJob {
+            status: status.into(),
+            created_at: format!("2026-12-03T{at}Z"),
+            conclusion: conclusion.into(),
+        };
+        let master = |jobs: Vec<JanitorJob>| {
+            let mut m = run(6, V, "push", "master", "m", "in_progress", "17:00:00", None);
+            m.jobs = jobs;
+            m
+        };
+        let waiting = || {
+            run(
+                1,
+                V,
+                "pull_request",
+                "a",
+                "a",
+                "queued",
+                "18:00:00",
+                Some(7),
+            )
+        };
+        let red = master(vec![
+            job("completed", "failure", "17:00:00"),
+            job("queued", "", "17:10:00"),
+        ]);
+        let d = decide(&snapshot(
+            vec![waiting(), red],
+            vec![pull(7, "a", "a", &[])],
+        ));
+        assert!(
+            d.trunk.is_none(),
+            "a red trunk run is not waiting for a verdict"
+        );
+        assert!(!d.trunk_starved);
+        assert_eq!(act(&d, 1), None, "nothing yields to a decided verdict");
+        let green_so_far = master(vec![
+            job("completed", "success", "17:00:00"),
+            job("completed", "cancelled", "17:05:00"),
+            job("queued", "", "17:10:00"),
+        ]);
+        let d = decide(&snapshot(
+            vec![waiting(), green_so_far],
+            vec![pull(7, "a", "a", &[])],
+        ));
+        assert!(
+            d.trunk_starved,
+            "without a failure the same wait starves the trunk"
+        );
+        assert_eq!(act(&d, 1), Some(JanitorActKind::Yield));
+    }
+
     /// No trunk validate waiting, or a clock that cannot be read, starves nothing.
     #[test]
     fn nothing_starves_without_a_waiting_trunk_or_a_clock() {
@@ -1060,6 +1133,7 @@ mod tests {
         m.jobs = vec![JanitorJob {
             status: "in_progress".into(),
             created_at: "2026-12-03T01:00:00Z".into(),
+            conclusion: String::new(),
         }];
         let d = decide(&snapshot(vec![m], vec![]));
         assert!(d.trunk.is_none());

@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "4350f3de41481296b398286650b930b1e29ee7b93d6d0915f3ef67c14935e667",
+    "fingerprint": "61d9c60be06cf65a1e00e56f36ad394a05b2bc066aed9eaf83926fb8b8f86674",
     "summary": {
-      "total": 4407,
+      "total": 4408,
       "builtin": 241,
-      "declarative": 4166,
+      "declarative": 4167,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4166
+        "resource": 4167
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4176
+        "implemented": 4177
       },
       "mcp_tools": 220,
-      "mcp_resources": 4224,
+      "mcp_resources": 4225,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1483,
+        "capabilities": 1484,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "81eed9584113ac45624c7566856a1c946b475422e31cbd7202ee8008920b131e",
+    "fingerprint": "25f0b2c8246b1c11e880286aa594e6de7b8665dd2ef86060dae3570546aca046",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1483,
+      "issue": 1484,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159600
+        "bytes": 159680
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131311,6 +131311,17 @@
         "bytes": 3868
       },
       {
+        "uri": "majordomus://issue/I5290",
+        "kind": "issue",
+        "identity": "I5290",
+        "title": "A red trunk run starves nothing",
+        "description": "The queue janitor reads a trunk validate run with a failed job as decided, not starved: no pull-request validate yields to it, and release-path resume is not held back by it. The adapter carries each job's conclusion into the janitor's snapshot.",
+        "path": ".ai/repo/project/issues/I5290.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2763
+      },
+      {
         "uri": "majordomus://issue/I5294",
         "kind": "issue",
         "identity": "I5294",
@@ -149122,7 +149133,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1483
+      "objects": 1484
     },
     {
       "name": "knowledge",
