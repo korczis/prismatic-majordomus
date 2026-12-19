@@ -812,6 +812,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I5194; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I5208; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I5262; they may not run concurrently |
+| WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I5268; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I5274; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I5294; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I5295; they may not run concurrently |

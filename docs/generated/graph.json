@@ -93571,6 +93571,43 @@
         }
       },
       {
+        "id": "majordomus://issue/I5268",
+        "kind": "issue",
+        "label": "I5268",
+        "summary": "Self update's hand-over starts a freshly written launcher through the busy retry",
+        "route": "/cockpit/objects/issue/i5268",
+        "source": ".ai/repo/project/issues/I5268.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "hand_over starts the launcher through crate::process::retrying_busy",
+            "The self_update tests still pass, a missing launcher still answering 'could not be run'"
+          ],
+          "created_at": "2026-12-17",
+          "current_state": "hand_over runs Command::output() once and turns ExecutableFileBusy into 'could not be run'.",
+          "depends_on": [],
+          "desired_state": "hand_over runs the same command through crate::process::retrying_busy; a launcher that stays busy past the retry's bound, or does not exist, still answers 'could not be run'.",
+          "evidence_required": [
+            "self_update_hand_over_tests"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The busy retry's attempts and pause (crate::process)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability/builtin/self_update.rs",
+            ".ai/repo/project/issues/I5268.yaml"
+          ],
+          "serves": [],
+          "slug": "the-hand-over-waits-for-a-busy-launcher",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib capability::builtin::self_update"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5274",
         "kind": "issue",
         "label": "I5274",
@@ -169131,6 +169168,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5268",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5268",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5274",
         "target": "kind:issue",
         "kind": "is_a"
@@ -182712,8 +182759,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4893,
-      "edges": 11045,
+      "nodes": 4894,
+      "edges": 11047,
       "acyclic": false,
       "truncated": false
     }

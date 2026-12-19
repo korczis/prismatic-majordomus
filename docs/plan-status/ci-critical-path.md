@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 35/63 | 19 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
+| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 35/64 | 20 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
 
 ## Issues
 
@@ -75,6 +75,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I5052](https://majordomus.dev/plan/i5052/) | DONE | 0 | — | The Pages deploy asks for the runs that yielded to it when its own run ends |
 | [I5074](https://majordomus.dev/plan/i5074/) | DONE | 0 | — | The shard matrices run where a repository variable says |
 | [I5262](https://majordomus.dev/plan/i5262/) | READY | 0 | — | Case 545 accepts a git read later than the one it waited for |
+| [I5268](https://majordomus.dev/plan/i5268/) | READY | 0 | — | Self update's hand-over starts a freshly written launcher through the busy retry |
 | [I5294](https://majordomus.dev/plan/i5294/) | READY | 0 | — | The mesh doctor test that is not asked for the build host holds on every machine, the build host included, so master's rust shard does not fail on lundra alone |
 | [I5295](https://majordomus.dev/plan/i5295/) | READY | 0 | — | A UI audit drives the server it started, and a shared build's eviction reads lsof's warnings as warnings |
 | [I5296](https://majordomus.dev/plan/i5296/) | READY | 0 | — | Every page names the source it serves above its bar while no release carries it, so a stalled release never reads as a frozen site |
