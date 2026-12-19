@@ -93690,6 +93690,46 @@
         }
       },
       {
+        "id": "majordomus://issue/I5327",
+        "kind": "issue",
+        "label": "I5327",
+        "summary": "A landing is judged by its age when GitHub was read, within a window the applies have measured",
+        "route": "/cockpit/objects/issue/i5327",
+        "source": ".ai/repo/project/issues/I5327.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A landing younger than the window when the gate starts is pending, however long the read of GitHub takes",
+            "A landing older than the window is refused, with the remedy named, as before",
+            "apply.window states the measurement it stands on"
+          ],
+          "created_at": "2026-12-19",
+          "depends_on": [],
+          "evidence_required": [
+            "a_head_is_judged_against_what_it_changes"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The time one read of GitHub takes (8 to 10 minutes in this run): scripts/github-sync is a subject of its own",
+            "A gate that asks whether the apply's own run is still under way: it needs the actions permission and a second remote read"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ci/github-check",
+            ".ai/repo/ci/github.yaml",
+            "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
+            ".ai/repo/rules/project/github-projection-gated.v1.md",
+            ".ai/repo/project/issues/I5327.yaml"
+          ],
+          "slug": "a-landing-is-judged-by-the-time-github-was-read",
+          "updated_at": "2026-12-19",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 1038_a_head_is_judged_against_what_it_changes"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -169123,6 +169163,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5327",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5327",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182664,8 +182714,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4892,
-      "edges": 11043,
+      "nodes": 4893,
+      "edges": 11045,
       "acyclic": false,
       "truncated": false
     }

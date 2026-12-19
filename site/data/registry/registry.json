@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "4350f3de41481296b398286650b930b1e29ee7b93d6d0915f3ef67c14935e667",
+    "fingerprint": "edb82be39c3098eb20d8eda5fb123d7597b78493c7445274245d83a81a1dafa0",
     "summary": {
-      "total": 4407,
+      "total": 4408,
       "builtin": 241,
-      "declarative": 4166,
+      "declarative": 4167,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4166
+        "resource": 4167
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4176
+        "implemented": 4177
       },
       "mcp_tools": 220,
-      "mcp_resources": 4224,
+      "mcp_resources": 4225,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1483,
+        "capabilities": 1484,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "81eed9584113ac45624c7566856a1c946b475422e31cbd7202ee8008920b131e",
+    "fingerprint": "595626375aa2cef4899fa65881dfa4bc70c9566fa86a25393e45612e5335c304",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1483,
+      "issue": 1484,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159600
+        "bytes": 159743
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131344,6 +131344,17 @@
         "bytes": 5091
       },
       {
+        "uri": "majordomus://issue/I5327",
+        "kind": "issue",
+        "identity": "I5327",
+        "title": "A landing is judged by its age when GitHub was read, within a window the applies have measured",
+        "description": "master is not refused for plan records whose apply is on its way: scripts/ci/github-check counts a landing's age to the moment it starts to read GitHub, and apply.window in .ai/repo/ci/github.yaml is the measured lateness of the applies, not an estimate.",
+        "path": ".ai/repo/project/issues/I5327.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2622
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -139838,7 +139849,7 @@
         "path": ".ai/repo/rules/project/github-projection-gated.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 8587,
+        "bytes": 8663,
         "tags": [
           "projection",
           "github",
@@ -142690,7 +142701,7 @@
         "identity": "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
         "path": "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
         "source_class": "case",
-        "bytes": 15840
+        "bytes": 17197
       },
       {
         "uri": "majordomus://test/test/cases/103_obligations.sh",
@@ -149122,7 +149133,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1483
+      "objects": 1484
     },
     {
       "name": "knowledge",
