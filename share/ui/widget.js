@@ -16,6 +16,8 @@
 
   const PROTOCOL = '2026-01-26';
   const READ_TOOL = 'majordomus_widget';
+  const ABOUT = '/api/v1/capability?id=widgets.read';
+  let offered = false;
   const CHANNEL = '/events?follow=blackboard&frames=snapshot';
   // a burst of changes is read once, and a host that streams nothing is asked this often
   const SETTLE_MS = 1000;
@@ -199,6 +201,36 @@
     };
   }
 
+  // ------------------------------------------------------------------ a browser's own agent
+
+  /**
+   * Offer the page's reading of a widget to an agent in the browser (WebMCP), where the browser
+   * has that. The name, the words and the schemas are the registry's own answer about the
+   * capability. Only the reading is offered: a write stays a click of the person at the page.
+   */
+  async function offer(read) {
+    // the specification of 2026-12-18 names it toolManager; Chrome 159 has it on the document
+    const tools = window.toolManager || document.modelContext;
+    if (offered || !tools || typeof tools.registerTool !== 'function') return;
+    offered = true;
+    const response = await fetch(ABOUT, { headers: { Accept: 'application/json' } });
+    const about = await response.json();
+    if (!response.ok || about.execution.effect !== 'read') return;
+    const words = {
+      title: about.title,
+      description: about.description,
+      inputSchema: about.input.schema,
+      outputSchema: about.output.schema,
+      annotations: { readOnlyHint: true, untrustedContentHint: true },
+    };
+    await tools.registerTool({
+      name: about.exposure.mcp.tool,
+      ...words, // where Chrome 159 reads them
+      naturalLanguageProperties: words, // where the specification puts them
+      execute: (input) => read(input || {}),
+    });
+  }
+
   // ------------------------------------------------------------------ the element
 
   class Widget extends HTMLElement {
@@ -232,6 +264,10 @@
       }
       if (!this.started) return;
       this.unfollow = this.transport.follow(() => this.soon(), (name) => this.say(name));
+      if (this.dataset.host !== 'mcp') {
+        // an agent that cannot be offered the reading changes nothing for the person here
+        offer((input) => this.transport.read(input)).catch(() => {});
+      }
     }
 
     stop() {
