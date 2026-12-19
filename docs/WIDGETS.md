@@ -31,6 +31,15 @@ it tells the other sessions and keeps nobody out. Without it the widget says why
 The same state as data is `GET /api/v1/widgets/read?widget=intent.control`. `draw=true` adds the
 drawing. `GET /api/v1/widgets` lists every widget, and every declaration that could not be read.
 
+## An agent in the browser
+
+Where the browser has WebMCP, a page with widgets offers its agent one tool, `majordomus_widget`,
+which only reads. Its description and its schemas are the registry's. An action is never offered:
+it stays a click of the person at the page. A browser without WebMCP is asked for nothing.
+
+WebMCP is a draft. It was tried in Chrome 159 on 2026-12-19 with its feature flag on: the tool was
+listed and answered. Without the flag that Chrome has no WebMCP.
+
 ## Add one
 
 Add two files to `share/widgets/`. Nothing else is registered, and a running server needs no

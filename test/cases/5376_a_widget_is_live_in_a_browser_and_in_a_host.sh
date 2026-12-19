@@ -9,6 +9,8 @@
 #            the server runs, a refused action said as refused, a chosen subject kept in the
 #            address, an unknown widget 404.
 #
+#   agent    what the page offers an agent in the browser (WebMCP): one tool that only reads,
+#            described by the registry, and nothing where the browser has no such interface.
 #   host     the document and the tool the same server's /mcp gives, in a sandboxed frame under
 #            the specification's default content policy. The host is a stand-in: it proves the
 #            server and the widget together, not Claude or any other real host.
@@ -60,4 +62,5 @@ ready() { [ -n "$(jq -r '.url // empty' "$R/.ai/local/state/mcp/server.json" 2>/
 i=0; until ready; do i=$((i + 1)); [ "$i" -lt 200 ] || { cat "$T/serve.log"; exit 1; }; sleep 0.2; done
 url="$(jq -r '.url' "$R/.ai/local/state/mcp/server.json")"
 walk server 18 node "$ROOT/test/widget/server.mjs" "$url" "$T/share"
+walk agent 15 node "$ROOT/test/widget/agent.mjs" "$url"
 walk host 11 node "$ROOT/test/widget/host.mjs" "$url" case.added - refused
