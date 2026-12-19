@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "edb82be39c3098eb20d8eda5fb123d7597b78493c7445274245d83a81a1dafa0",
+    "fingerprint": "8c5cda32223fa77a57c944d7322016ca4d4b8b49eeebbf76863dafea026ef14d",
     "summary": {
-      "total": 4408,
+      "total": 4409,
       "builtin": 241,
-      "declarative": 4167,
+      "declarative": 4168,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4167
+        "resource": 4168
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4177
+        "implemented": 4178
       },
       "mcp_tools": 220,
-      "mcp_resources": 4225,
+      "mcp_resources": 4226,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1484,
+        "capabilities": 1485,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "595626375aa2cef4899fa65881dfa4bc70c9566fa86a25393e45612e5335c304",
+    "fingerprint": "241f7c03b5cab14955a1d03603d8a33683ed8b45b21bf940102210388da6ecbe",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1484,
+      "issue": 1485,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159743
+        "bytes": 159852
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131300,6 +131300,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5262",
+        "kind": "issue",
+        "identity": "I5262",
+        "title": "Case 545 accepts a git read later than the one it waited for",
+        "description": "Case 545's Health page loop ends when the page shows the git read G2 the repository answer carried or any later one, waits while it shows an earlier one, and fails only when the page shows no git read.",
+        "path": ".ai/repo/project/issues/I5262.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1738
+      },
+      {
         "uri": "majordomus://issue/I5274",
         "kind": "issue",
         "identity": "I5274",
@@ -146909,7 +146920,7 @@
         "identity": "test/cases/545_every_answer_says_when_it_was_observed.sh",
         "path": "test/cases/545_every_answer_says_when_it_was_observed.sh",
         "source_class": "case",
-        "bytes": 6868
+        "bytes": 7117
       },
       {
         "uri": "majordomus://test/test/cases/546_a_statistic_names_the_capability_it_asked.sh",
@@ -149133,7 +149144,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1484
+      "objects": 1485
     },
     {
       "name": "knowledge",
