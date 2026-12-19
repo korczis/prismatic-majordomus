@@ -17,7 +17,8 @@
 #   --limit N          only the first N pages (the same)
 #   --out FILE         where the results document goes (default target/web/run-ui.json)
 #   --origin URL       audit an already-running server instead of starting one
-#   --port N           the port the audit's own server binds (default 8790)
+#   --port N           the port the audit's own server binds (default 0: a free one the
+#                      server picks and names in its log, so audits on one host never meet)
 #   --no-build         do not build the served documentation first
 #   --report           render the results into the tests surface afterwards (/tests/ui)
 #
@@ -75,7 +76,7 @@ MJ="${MAJORDOMUS_BIN:-$(mj_cargo_target_dir "$ROOT/apps/majordomus-cli" ask-carg
 usage() { sed -n '2,48p' "$0" | sed 's/^# \{0,1\}//'; }
 
 sub="${1:-pages}"; [ $# -gt 0 ] && shift || true
-json=0; only=""; limit=""; out="$ROOT/target/web/run-ui.json"; origin=""; render=0; port=8790; build=""; write=0; from=""
+json=0; only=""; limit=""; out="$ROOT/target/web/run-ui.json"; origin=""; render=0; port=0; build=""; write=0; from=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --json) json=1 ;;
@@ -275,8 +276,10 @@ cleanup() {
     echo "ui: the server exited before the run finished; the last of its log follows" >&2
     [ -n "$server_log" ] && tail -30 "$server_log" >&2
   fi
-  [ -n "$server_pid" ] && kill "$server_pid" 2>/dev/null
-  [ -n "$server_log" ] && rm -f "$server_log"
+  # never the last command of a list that can fail: under `set -e` a kill of a server that
+  # had already exited replaced the run's exit (12, cannot tell) with 1
+  if [ -n "$server_pid" ]; then kill "$server_pid" 2>/dev/null || true; fi
+  if [ -n "$server_log" ]; then rm -f "$server_log"; fi
   rm -f "${surf:-}"
   return 0
 }
@@ -284,24 +287,30 @@ trap 'cleanup' EXIT INT TERM
 
 start_server() {
   [ -n "$origin" ] && return 0
-  origin="http://127.0.0.1:$port"
   [ -x "$MJ" ] || { echo "ui: no executable at $MJ; run: cargo build --manifest-path apps/majordomus-cli/Cargo.toml" >&2; exit 12; }
   log="$(mktemp "${TMPDIR:-/tmp}/mj-ui-serve.XXXXXX")"
   "$MJ" serve --repo "$ROOT" --port "$port" >"$log" 2>&1 &
   server_pid=$!
-  # readiness is a request that answers, not a line in a log: the log names the origin
-  # while it is still taking over a stale lease, which is not the same as listening
+  # The origin is the one this server names, never a port assumed: two shards on one host
+  # (lundra-1 and lundra-3, 2026-12-18) both took 8790, one could not bind it, and its audit
+  # drove the other's server until that one's bound stopped it, failing both at one instant.
+  # Readiness is then a request that answers, not the line: the log names the origin while
+  # the server is still taking over a stale lease, which is not the same as listening.
   # The wait is a time, not a count of polls (I5256): 150 polls were about 30 s when the port
   # refuses at once, which a loaded self-hosted runner did not meet while its server was still
   # loading the repository.
-  ready=0 wait_s="${MJ_UI_READY_SECONDS:-180}"
+  ready=0; origin=""; wait_s="${MJ_UI_READY_SECONDS:-180}"
   deadline=$(( $(date +%s) + wait_s ))
   while [ "$(date +%s)" -lt "$deadline" ]; do
-    curl -fsS --max-time 5 -o /dev/null "$origin/" 2>/dev/null && { ready=1; break; }
-    kill -0 "$server_pid" 2>/dev/null || { cat "$log" >&2; echo "ui: the server exited before it answered on $origin" >&2; exit 12; }
+    if [ -z "$origin" ]; then
+      bound="$(sed -n 's/.*listening on http:\/\/[0-9.]*:\([0-9][0-9]*\).*/\1/p' "$log" | head -n 1)"
+      [ -n "$bound" ] && origin="http://127.0.0.1:$bound"
+    fi
+    [ -n "$origin" ] && curl -fsS --max-time 5 -o /dev/null "$origin/" 2>/dev/null && { ready=1; break; }
+    kill -0 "$server_pid" 2>/dev/null || { cat "$log" >&2; echo "ui: the server exited before it answered on ${origin:-the address it never named}" >&2; exit 12; }
     sleep 0.2
   done
-  [ "$ready" = 1 ] || { cat "$log" >&2; echo "ui: the server did not answer on $origin within $wait_s s" >&2; exit 12; }
+  [ "$ready" = 1 ] || { cat "$log" >&2; echo "ui: the server did not answer on ${origin:-the address it never named} within $wait_s s" >&2; exit 12; }
   echo "== serving $origin" >&2
   server_log="$log"                              # kept: a server that dies mid-run leaves evidence
 }

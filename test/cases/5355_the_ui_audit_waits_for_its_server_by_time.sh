@@ -39,7 +39,8 @@ wait_for() {
   [ "$status" = 12 ] || fail "MJ_UI_READY_SECONDS=$seconds: exit $status, expected 12: $(tail -3 err.txt)"
   [ $((ended - started)) -ge "$seconds" ] \
     || fail "MJ_UI_READY_SECONDS=$seconds: gave up after $((ended - started)) s"
-  grep -q "did not answer on http://127.0.0.1:$port within $seconds s" err.txt \
+  # the stand-in never names the port it listens on, so the refusal names no origin (I5295)
+  grep -q "did not answer on the address it never named within $seconds s" err.txt \
     || fail "MJ_UI_READY_SECONDS=$seconds: the refusal does not name the seconds: $(tail -1 err.txt)"
 }
 
