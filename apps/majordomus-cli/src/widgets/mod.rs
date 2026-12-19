@@ -21,7 +21,7 @@
 //!   reported, never shown as a zero.
 //! - carry out an action. It names the capability; the host calls that capability's own route
 //!   or tool, so its own validation and authorization are the only ones there are.
-//! - reach anything from its script. The engine is the sandbox of [`crate::script`]: no file,
+//! - reach anything from its script. The engine is the sandbox of `script`: no file,
 //!   process, network or clock, and bounded work.
 
 use std::collections::BTreeMap;

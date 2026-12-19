@@ -56,6 +56,26 @@ mkdir -p "$R" "$T/state"
   "$MJ" update >/dev/null
   git add -A && git commit -qm base
 )
+# both tools over MCP, as a client calls them: the list is the files, and the one that is
+# answered unasked is the one about the work
+call() { # tool arguments: the JSON-RPC response frame
+  { printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"case5376","version":"0"}}}\n'
+    printf '{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
+    printf '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"%s","arguments":%s}}\n' "$1" "$2"
+  } | "$RB" mcp --standalone --repo "$R" 2>"$T/mcp.err" | sed -n 2p
+}
+bad() { echo "    $1"; head -c 600 "$T/frame.json"; echo; tail -3 "$T/mcp.err"; exit 1; }
+call majordomus_widgets '{}' > "$T/frame.json"
+jq -r '.result.structuredContent.widgets[].id' "$T/frame.json" > "$T/listed"
+for f in "$MAJORDOMUS_SHARE"/widgets/*.yaml; do basename "$f" .yaml; done > "$T/files"
+[ -s "$T/files" ] && cmp -s "$T/files" "$T/listed" || bad "majordomus_widgets does not list the declared widgets"
+call majordomus_widget '{}' > "$T/frame.json"
+jq -e '.result.structuredContent | .widget.id == "intent.control" and (.view.headline | length) > 0 and .html == null' \
+  "$T/frame.json" >/dev/null || bad "majordomus_widget does not answer the intent unasked"
+call majordomus_widget '{"widget":"none"}' > "$T/frame.json"
+jq -e '.result.isError == true' "$T/frame.json" >/dev/null || bad "an unknown widget is not refused"
+echo "    ok: mcp, both tools answer"
+
 ( cd "$R" && XDG_STATE_HOME="$T/state" exec "$RB" serve --port 0 --idle 0 --discovery filesystem </dev/null >"$T/serve.log" 2>&1 ) &
 PIDS="$PIDS $!"
 ready() { [ -n "$(jq -r '.url // empty' "$R/.ai/local/state/mcp/server.json" 2>/dev/null)" ]; }

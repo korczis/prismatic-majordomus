@@ -92,3 +92,27 @@ pub fn module() -> ModuleDescriptor {
         ],
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::synthetic::{Shape, SyntheticRepository};
+    use serde_json::json;
+
+    #[test]
+    fn a_caller_that_names_no_widget_is_answered_the_one_about_the_work() {
+        let repo = SyntheticRepository::new(Shape::default()).expect("a synthetic repository");
+        let ctx = repo.context().expect("a context");
+        let read = |input| ctx.execute(crate::widgets::READ, input);
+        let unasked = read(json!({})).expect("an answer");
+        assert_eq!(unasked["widget"]["id"], DEFAULT);
+        assert_eq!(unasked, read(json!({ "widget": DEFAULT })).unwrap());
+        let listed = ctx.execute("widgets.list", json!({})).expect("a list");
+        let ids = listed["widgets"].as_array().expect("widgets");
+        assert!(ids.iter().any(|w| w["id"] == DEFAULT));
+        assert_eq!(
+            read(json!({ "colour": "red" })).unwrap_err().code(),
+            "invalid_input"
+        );
+    }
+}
