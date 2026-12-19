@@ -1163,7 +1163,11 @@ mj_rust_open_under() {
   mj_ou_rc=0
   # lsof names what is open by its physical path, so it is asked of the physical directory
   mj_ou_dir="$(mj_rust_physical "$1")" || { rm -f "$mj_ou_err"; return 1; }
-  mj_ou_out="$(lsof -n -P -F n +D "$mj_ou_dir" 2>"$mj_ou_err")" || mj_ou_rc=$?
+  # -w: no warnings. On a desktop Linux each FUSE mount lsof cannot stat (gvfs, the document
+  # portal) costs a WARNING line and an indented "Output information may be incomplete." that
+  # names no warning, which read as a hole on every call: lundra's runners never evicted, their
+  # shared builds reached 74 and 44 GB, and at 98 % a linker died of SIGBUS (2026-12-18).
+  mj_ou_out="$(lsof -w -n -P -F n +D "$mj_ou_dir" 2>"$mj_ou_err")" || mj_ou_rc=$?
   # lsof exits 1 when nothing is open; anything it says that is not a warning is a hole
   if [ "$mj_ou_rc" -gt 1 ] || grep -v 'WARNING' "$mj_ou_err" | grep -q .; then
     rm -f "$mj_ou_err"; return 1
