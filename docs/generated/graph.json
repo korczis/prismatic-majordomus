@@ -93533,6 +93533,50 @@
         }
       },
       {
+        "id": "majordomus://issue/I5257",
+        "kind": "issue",
+        "label": "I5257",
+        "summary": "A job on a self-hosted runner is bounded for the runner it runs on",
+        "route": "/cockpit/objects/issue/i5257",
+        "source": ".ai/repo/project/issues/I5257.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "scripts/ci/timed multiplies its bound by MJ_CI_BOUND_SCALE and refuses a factor that is not a positive whole number",
+            "ui-shard sets MJ_CI_BOUND_SCALE to 2 on a self-hosted label and 1 on a hosted runner",
+            "rust's timeout-minutes is 180 and ui-shard's 160, and step-bound-check holds validate.yml",
+            "Case 5356 fails if any of these does not hold"
+          ],
+          "created_at": "2026-12-16",
+          "current_state": "rust's timeout-minutes is 90 and ui-shard's 70, with its site-build step timed at 2400 s and its audit at 2100 s, whichever runner the job runs on; scripts/ci/timed knows no factor.",
+          "depends_on": [],
+          "evidence_required": [
+            "timed_bound_scales_with_its_runner_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Where the shards run (vars.MJ_SHARD_RUNNER), which is the owner's",
+            "The other timed jobs on the self-hosted label (site-probe-shard, interaction-probe-shard), which have not run out of time there",
+            "Pruning the self-hosted runners' shared build directories"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ci/timed",
+            ".github/workflows/validate.yml",
+            "test/cases/5356_a_timed_bound_scales_with_its_runner.sh",
+            ".ai/repo/project/issues/I5257.yaml"
+          ],
+          "serves": [],
+          "slug": "a-self-hosted-job-is-bounded-for-its-runner",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 5356_a_timed_bound_scales_with_its_runner",
+            "scripts/ci/step-bound-check",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5274",
         "kind": "issue",
         "label": "I5274",
@@ -123572,6 +123616,13 @@
         "label": "test/cases/534_the_overview_answers_four_questions.sh",
         "route": "/cockpit/objects/test/test-cases-534-the-overview-answers-four-questions-sh",
         "source": "test/cases/534_the_overview_answers_four_questions.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5356_a_timed_bound_scales_with_its_runner.sh",
+        "kind": "test",
+        "label": "test/cases/5356_a_timed_bound_scales_with_its_runner.sh",
+        "route": "/cockpit/objects/test/test-cases-5356-a-timed-bound-scales-with-its-runner-sh",
+        "source": "test/cases/5356_a_timed_bound_scales_with_its_runner.sh"
       },
       {
         "id": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
@@ -169083,6 +169134,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5257",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5257",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5274",
         "target": "kind:issue",
         "kind": "is_a"
@@ -177608,6 +177669,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5356_a_timed_bound_scales_with_its_runner.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182664,8 +182730,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4892,
-      "edges": 11043,
+      "nodes": 4894,
+      "edges": 11046,
       "acyclic": false,
       "truncated": false
     }
