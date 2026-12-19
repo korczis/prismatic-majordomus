@@ -690,8 +690,10 @@ jobs:
         with:
           name: pages-executable
           path: ${{ runner.temp }}/pages-executable
+      # The bound covers the one build that draws every share photo (about 6800, I4870); a later one
+      # takes them from gh-pages and draws what changed.
       - name: build
-        timeout-minutes: 11
+        timeout-minutes: 25
         env:
           MJ_SITE_SINCE_DEPLOY_RECORD: ${{ steps.since.outputs.record }}
           MJ_PAGES_EXECUTABLE: ${{ runner.temp }}/pages-executable/majordomus

@@ -1,0 +1,13 @@
+{
+  "schema": "page-head/v1",
+  "about": "What scripts/lib/page-head.mjs writes into the head of every finished page and scripts/lib/share-check.mjs holds it to. Lengths are in characters. A title and a share description are what an X card shows of them (70 and 200); a description is what a search result shows of it on one screen (160). A page's schema.org type is the one of the longest matching path, with the language prefix removed; a page that has pages below it is a CollectionPage, an authored page with an authored counterpart in another language is an essay, and everything else is the default.",
+  "limits": { "title": 70, "description": 160, "share_description": 200 },
+  "types": {
+    "default": "WebPage",
+    "collection": "CollectionPage",
+    "essay": "Article",
+    "paths": { "/docs/": "TechArticle", "/adrs/": "TechArticle" },
+    "articles": ["Article", "TechArticle"]
+  },
+  "icons": { "touch": 180, "manifest": [192, 512] }
+}

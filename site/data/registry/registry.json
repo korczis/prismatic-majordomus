@@ -6,7 +6,7 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "4350f3de41481296b398286650b930b1e29ee7b93d6d0915f3ef67c14935e667",
+    "fingerprint": "916529580c936579fce30d4f367ea6c85323d467a800c80d9e98f1da18e8c9a6",
     "summary": {
       "total": 4407,
       "builtin": 241,
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "81eed9584113ac45624c7566856a1c946b475422e31cbd7202ee8008920b131e",
+    "fingerprint": "9147dd122d942e61d4ce2b3c4988780a721366378c694a90bcf0bddb295eef76",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110711,7 +110711,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 69965
+        "bytes": 71578
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159600
+        "bytes": 159596
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -130258,23 +130258,23 @@
         "uri": "majordomus://issue/I4870",
         "kind": "issue",
         "identity": "I4870",
-        "title": "Each sharable landing page has its own share card and every other page its section's, rendered deterministically at build time",
-        "description": "A build-time renderer (Playwright, already a site dependency, with a vendored OFL font so no system fallback is used) draws a 1200x630 PNG card per sharable landing page (homepage, features, why, use cases, domains, method, essays, section indexes) and per section and language for every other page, each content-addressed from its title, summary, locale, design fingerprint and renderer version, never from the repository's commit. base.html names the card of the page or of its section; share-check (I4869) already refuses a card whose type or size is not the asset's. A gallery of every card and the parsed heads beside local LinkedIn, Facebook, X and search compositions, labelled as local simulations, is kept as a CI artifact.",
+        "title": "Every route has a photo of its own for a shared link, made at build time from the page's own words",
+        "description": "scripts/lib/share-cards.mjs prints each finished page's name and section, in the page's language, on the blank surface of a photorealistic scene from share/design/brand/scenes (a generated photo of an invented person of the house, chosen by the page's section and route), with a vendored OFL font. The photo is named by what is on it, never by the commit, and the page's head and structured data name it. An indexable page gets 1200x630, a noindex record 600x315, so that all of them fit in GitHub Pages' limit.",
         "path": ".ai/repo/project/issues/I4870.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2515
+        "bytes": 2944
       },
       {
         "uri": "majordomus://issue/I4871",
         "kind": "issue",
         "identity": "I4871",
-        "title": "Content pages carry JSON-LD derived from their head, in the page's own language",
-        "description": "base.html emits WebSite on the homepage and WebPage with a BreadcrumbList from the page's ancestors on every content page, every string escaped for a script element and taken from the same title, description and canonical the head carries; SoftwareSourceCode on the homepage from project.json (repository, licence, language). The i18n pass carries each string into the copy's language as it does the description; share-check refuses JSON that does not parse, a url other than the canonical, an inLanguage other than the page's, and any type the visible page does not support (no offers, ratings or reviews).",
+        "title": "Content pages carry JSON-LD and a complete head derived from what they are, in the page's own language",
+        "description": "scripts/lib/page-head.mjs, the last step of scripts/site-build, finishes every page and copy from its own finished head: JSON-LD (WebSite and SoftwareSourceCode on a homepage, a declared page type with a BreadcrumbList of the page's real ancestors elsewhere), every string escaped for a script element and equal to the Open Graph value beside it, so it is in the page's language without a translation; titles and descriptions no longer than site/data/page-head.json declares, never making two pages share a title; robots max-image-preview:large on indexable pages; theme-color per scheme, application-name, author, licence, web manifest and touch icon; og:type article with the dates the page's own record declares. share-check refuses a page lacking any of it, JSON that does not parse, a url other than the canonical, an inLanguage other than the page's, and any claim the visible page does not support (no offers, ratings or reviews).",
         "path": ".ai/repo/project/issues/I4871.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1859
+        "bytes": 3723
       },
       {
         "uri": "majordomus://issue/I4872",
@@ -139717,15 +139717,15 @@
         ]
       },
       {
-        "uri": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "uri": "majordomus://rule/project.every-page-carries-its-share-contract@2",
         "kind": "rule",
-        "identity": "project.every-page-carries-its-share-contract@1",
+        "identity": "project.every-page-carries-its-share-contract@2",
         "title": "Every page the build publishes is classified, and every content page carries the full share contract in its head",
-        "description": "Every HTML file of the built site is a content page, a redirect, an error page or a page of a mount another generator writes, by a rule derived from the tree and the declarations that compose it. A content page carries one title, description and canonical, the full Open Graph and Twitter set with an image whose declared type and size are the served asset's, and a locale agreeing with its language and its hreflang alternates; scripts/lib/share-check.mjs refuses one that does not, through scripts/site-check, before the site is published.",
-        "path": ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md",
+        "description": "Every HTML file of the built site is a content page, a redirect, an error page or a page of a mount another generator writes, by a rule derived from the tree and the declarations that compose it. A content page carries one title, description and canonical, the full Open Graph and Twitter set with an image whose declared type and size are the served asset's, a locale agreeing with its language and its hreflang alternates, a title and description no longer than a preview shows, JSON-LD that agrees with the head, and the site's identity (colours, author, licence, manifest, touch icon); scripts/lib/share-check.mjs refuses one that does not, through scripts/site-check, before the site is published.",
+        "path": ".ai/repo/rules/project/every-page-carries-its-share-contract.v2.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 6525,
+        "bytes": 9892,
         "tags": [
           "web",
           "seo",
@@ -146530,7 +146530,7 @@
         "identity": "test/cases/4864_every_page_carries_its_share_contract.sh",
         "path": "test/cases/4864_every_page_carries_its_share_contract.sh",
         "source_class": "case",
-        "bytes": 4820
+        "bytes": 5763
       },
       {
         "uri": "majordomus://test/test/cases/486_rustdoc_composition.sh",

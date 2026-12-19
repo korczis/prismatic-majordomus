@@ -4,15 +4,18 @@
 // nor by accepting everything.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { check, main, imageInfo, attributes, decode, parseHead, routeOf, foreignMounts,
-  IMAGE_BUDGET } from './share-check.mjs';
+  IMAGE_BUDGET, structuredData } from './share-check.mjs';
+import { finish } from './page-head.mjs';
 import { shareTags, sitemap } from './site-i18n.mjs';
 
 const BASE = 'https://example.dev';
 const LOCALES = { en: 'en_US', cs: 'cs_CZ' };
+const REPO = new URL('../../', import.meta.url).pathname;
+const DECLARED = JSON.parse(readFileSync(join(REPO, 'site', 'data', 'page-head.json'), 'utf8'));
 
 function png(width, height, pad = 0) {
   const b = Buffer.alloc(33 + pad);
@@ -24,7 +27,7 @@ function png(width, height, pad = 0) {
 
 /** A page's head as base.html and the i18n pass write it. */
 function page({ lang = 'en', route, title = 'Features — Example', description = 'What it does.',
-  canonical, alternates, extra = '', drop = [], robots = false, image = '/images/card.png',
+  canonical, alternates, extra = '', drop = [], robots = false, image = `/images${route}photo.png`,
   type = 'image/png', width = 1200, height = 630, body = '' }) {
   const self = `${BASE}${route}`;
   const canon = canonical ?? self;
@@ -56,7 +59,9 @@ function page({ lang = 'en', route, title = 'Features — Example', description 
   return shareTags(html, LOCALES);
 }
 
-function site(mutate = () => {}) {
+/** A repository with a built site, finished as scripts/site-build finishes it. `mutate` changes
+ *  the pages before that last step and `after` the published tree behind it. */
+function site(mutate = () => {}, after = () => {}) {
   const root = mkdtempSync(join(tmpdir(), 'share-check-'));
   const pub = join(root, 'site', 'public');
   const files = {
@@ -71,8 +76,12 @@ function site(mutate = () => {}) {
     'rustdoc/x/index.html': '<!doctype html><html><head><title>x</title></head></html>',
     'sitemap.xml': `<urlset><url><loc>${BASE}/</loc></url><url><loc>${BASE}/cs/</loc></url><url><loc>${BASE}/features/</loc></url><url><loc>${BASE}/cs/features/</loc></url></urlset>`,
   };
-  const assets = { 'images/card.png': png(1200, 630) };
+  const assets = { 'images/features/photo.png': png(1200, 630) };
   mutate(files, assets);
+  // every page's own photo, the pages a test adds included
+  for (const text of Object.values(files)) {
+    for (const [, photo] of (text ?? '').matchAll(/\/(images\/[^"]*photo\.png)"/g)) assets[photo] ??= png(1200, 630);
+  }
   for (const [rel, text] of Object.entries(files)) {
     if (text === null) continue;
     mkdirSync(dirname(join(pub, rel)), { recursive: true });
@@ -95,18 +104,29 @@ function site(mutate = () => {}) {
   mkdirSync(join(root, 'site', 'i18n'), { recursive: true });
   writeFileSync(join(root, 'site', 'i18n', 'languages.json'), JSON.stringify({ source: 'en', languages: ['en', 'cs'], locales: LOCALES }));
   writeFileSync(join(root, 'site', 'config.toml'), `base_url = "${BASE}"\n`);
+  const write = (rel, text) => { mkdirSync(dirname(join(root, rel)), { recursive: true }); writeFileSync(join(root, rel), text); };
+  write('site/data/generated/project.json', JSON.stringify({ name: 'Example', short_name: 'Ex', repository_url: 'https://forge.example/x', requirements: ['bash 3.2 or newer'] }));
+  write('LICENSE', 'MIT License\n\nCopyright (c) 2026 Ada Example\n');
+  write('site/content/adrs/adr-1.md', '+++\ntitle = "x"\n[extra]\nsource = "adrs/1.md"\n+++\n');
+  write('adrs/1.md', '---\nid: adr-1\ndate: 2026-09-05\nupdated_at: 2026-10-01T10:00:00Z\n---\n');
+  for (const rel of ['site/data/page-head.json', 'site/data/registry/design.json', 'share/design/brand/logo-mark.svg']) {
+    mkdirSync(dirname(join(root, rel)), { recursive: true });
+    copyFileSync(join(REPO, rel), join(root, rel));
+  }
+  finish({ publicDir: pub, root, base: BASE });
+  after((rel, change) => writeFileSync(join(pub, rel), change(readFileSync(join(pub, rel), 'utf8'))), pub);
   return { root, pub };
 }
 
-function judge(mutate) {
-  const { root, pub } = site(mutate);
+function judge(mutate, after) {
+  const { root, pub } = site(mutate, after);
   try {
-    return check({ publicDir: pub, base: BASE, locales: LOCALES, foreign: foreignMounts(root) });
+    return check({ publicDir: pub, base: BASE, locales: LOCALES, declared: DECLARED, foreign: foreignMounts(root) });
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
-function refused(mutate, pattern) {
-  const { findings } = judge(mutate);
+function refused(mutate, pattern, after) {
+  const { findings } = judge(mutate, after);
   assert.ok(findings.some((f) => pattern.test(f)),
     `expected a finding matching ${pattern}, got:\n${findings.join('\n') || '(none)'}`);
 }
@@ -121,7 +141,7 @@ test('a valid tree passes and its inventory is derived', () => {
   assert.equal(inventory.error, 1);
   assert.equal(inventory.foreign, 1);
   assert.deepEqual(inventory.foreign_by_mount, { '/rustdoc/': 1 });
-  assert.equal(inventory.share_assets, 1);
+  assert.equal(inventory.share_assets, 6);
   assert.equal(inventory.sitemap, 4);
 });
 
@@ -222,11 +242,11 @@ test('og:locale and og:locale:alternate must agree with the language and the alt
 
 test('a share image that is missing, not an image, mis-declared or too large is refused', () => {
   refused((f) => { f['features/index.html'] = page({ route: '/features/', image: '/images/none.png' }); }, /og:image .* resolves to no file/);
-  refused((f, a) => { a['images/card.png'] = Buffer.from('<!doctype html><html>404</html>'); }, /is not an image/);
+  refused((f, a) => { a['images/features/photo.png'] = Buffer.from('<!doctype html><html>404</html>'); }, /is not an image/);
   refused((f) => { f['features/index.html'] = page({ route: '/features/', type: 'image/jpeg' }); }, /og:image:type says image\/jpeg; the asset is image\/png/);
   refused((f) => { f['features/index.html'] = page({ route: '/features/', width: 1280 }); }, /og:image:width says 1280; the asset is 1200 wide/);
   refused((f) => { f['features/index.html'] = page({ route: '/features/', height: 640 }); }, /og:image:height says 640; the asset is 630 high/);
-  refused((f, a) => { a['images/card.png'] = png(1200, 630, IMAGE_BUDGET); }, /over the 512000-byte budget/);
+  refused((f, a) => { a['images/features/photo.png'] = png(1200, 630, IMAGE_BUDGET); }, /over the 512000-byte budget/);
   refused((f) => { f['features/index.html'] = page({ route: '/features/' }).replace(`og:image" content="${BASE}`, 'og:image" content="http://cdn.example.dev'); },
     /og:image http:\/\/cdn\.example\.dev.* is not an absolute https URL/);
 });
@@ -455,4 +475,123 @@ test('a void placeholder is unresolved; globs and slugs are not markup or creden
 test('a sitemap entry on the right host but over http is refused', () => {
   refused((f) => { f['sitemap.xml'] = f['sitemap.xml'].replace('</urlset>', '<url><loc>http://example.dev/features/</loc></url></urlset>'); },
     /lists http:\/\/example\.dev\/features\/, which is not on https:\/\/example\.dev/);
+});
+
+// I4871: what scripts/lib/page-head.mjs finishes a head with, each part refused when it is gone
+const ADR = (f) => {
+  for (const lang of ['en', 'cs']) {
+    const at = lang === 'en' ? '' : 'cs/';
+    f[`${at}adrs/index.html`] = page({ lang, route: `/${at}adrs/`, title: `${lang} decisions \u2014 Example` });
+    f[`${at}adrs/adr-1/index.html`] = page({ lang, route: `/${at}adrs/adr-1/`, title: `${lang} one \u2014 Example`,
+      description: `${lang}: what was decided.` });
+  }
+};
+const spoiled = (change, pattern, rel = 'adrs/adr-1/index.html') => refused(ADR, pattern, (edit) => edit(rel, (h) => {
+  const next = change(h);
+  assert.notEqual(next, h, 'the mutation changed nothing');
+  return next;
+}));
+
+test('a finished article and its copy pass, and carry their record\'s dates', () => {
+  let head = '';
+  const { findings } = judge(ADR, (edit) => edit('cs/adrs/adr-1/index.html', (h) => { head = h; return h; }));
+  assert.deepEqual(findings, []);
+  assert.match(head, /<meta property="og:type" content="article">/);
+  assert.match(head, /article:published_time" content="2026-09-05"/);
+  assert.match(head, /article:modified_time" content="2026-10-01T10:00:00Z"/);
+  const [main, crumbs] = JSON.parse(parseHead(head).data[0])['@graph'];
+  const said = (key) => new RegExp(`property="${key}" content="([^"]*)"`).exec(head)[1];
+  assert.equal(main.name, said('og:title'));
+  assert.equal(main.description, said('og:description'));
+  assert.equal(main.inLanguage, 'cs');
+  assert.deepEqual(crumbs.itemListElement.map((c) => c.name), ['Example', 'cs decisions', 'cs one']);
+});
+
+for (const [name, pattern] of [['application-name', /no application-name$/], ['author', /no author$/]]) {
+  test(`a content page without ${name} is refused`, () => {
+    spoiled((h) => h.replace(new RegExp(`<meta name="${name}"[^>]*>`), ''), pattern);
+  });
+}
+for (const [rel, gone, file, pattern] of [
+  ['license', /no license$/, '/nowhere.txt', /the licence .* resolves to no file/],
+  ['manifest', /no manifest$/, '/nowhere.webmanifest', /the manifest .* resolves to no file/],
+  ['apple-touch-icon', /no apple-touch-icon$/, '/images/features/photo.png', /the touch icon .* is not a 180x180 PNG/]]) {
+  test(`a content page whose ${rel} is missing or leads nowhere is refused`, () => {
+    spoiled((h) => h.replace(new RegExp(`<link rel="${rel}"[^>]*>`), ''), gone);
+    spoiled((h) => h.replace(new RegExp(`(<link rel="${rel}"[^>]*href=")[^"]*`), `$1${BASE}${file}`), pattern);
+  });
+}
+
+test('a manifest that does not parse, declares no name or names a false icon is refused', () => {
+  const manifest = (change, pattern) => refused(ADR, pattern, (edit) => edit('site.webmanifest', change));
+  manifest(() => '{', /the manifest .* does not parse/);
+  manifest((m) => m.replace('"name": "Example"', '"name": ""'), /the manifest .* declares no name/);
+  manifest((m) => m.replace('icon-192.png', 'icon-512.png'), /names the icon .*, which is not a 192x192 image\/png/);
+  manifest((m) => m.replace('icon-192.png', 'gone.png'), /names the icon .*gone\.png/);
+});
+
+test('an indexable page without large previews, or without a colour for a scheme, is refused', () => {
+  spoiled((h) => h.replace(/<meta name="robots"[^>]*>/, ''), /without robots max-image-preview:large/);
+  spoiled((h) => h.replace(/<meta name="theme-color" media="\(prefers-color-scheme: dark\)"[^>]*>/, ''), /no single dark theme-color/);
+  spoiled((h) => h.replace('content="#ffffff"', 'content="white"'), /no single light theme-color/);
+});
+
+test('a title or description longer than a preview shows is refused; the homepage\'s title is whole', () => {
+  const long = 'word '.repeat(60).trim();
+  for (const key of ['og:title', 'description', 'og:description']) {
+    spoiled((h) => h.replace(new RegExp(`((?:name|property)="${key}" content=")[^"]*`), `$1${long}`), new RegExp(`${key} is 299 characters, over the`));
+  }
+  spoiled((h) => h.replace(/<title>[^<]*/, `<title>${long}`), /: title is 299 characters, over the 70/);
+  const sentence = `The whole sentence ${'that says what it is '.repeat(5)}`.trim();
+  assert.deepEqual(judge((f) => { f['index.html'] = page({ route: '/', title: `Example \u2014 ${sentence}` }); }).findings, []);
+});
+
+test('two indexable pages with one title are refused', () => {
+  spoiled((h) => h.replace(/<title>[^<]*/, '<title>en decisions \u2014 Example'), /has the title of \/adrs\//);
+});
+
+test('structured data that is gone, broken, contradicts the head or claims what no page shows is refused', () => {
+  const data = (change, pattern, rel) => spoiled((h) => h.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/,
+    (all, a, json, b) => { const doc = JSON.parse(json); change(doc['@graph'], doc); return `${a}${JSON.stringify(doc)}${b}`; }), pattern, rel);
+  spoiled((h) => h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, ''), /0 JSON-LD scripts, not one/);
+  spoiled((h) => h.replace('{"@context"', '{"@context'), /JSON-LD that does not parse/);
+  data((g, doc) => { doc['@context'] = 'http://example.org'; }, /in the context "http:\/\/example\.org"/);
+  data((g, doc) => { delete doc['@graph']; }, /JSON-LD names no page type the site declares/);
+  data(([m]) => { m['@type'] = 'Product'; }, /JSON-LD names no page type the site declares/);
+  data(([m]) => { m['@type'] = 'WebPage'; }, /og:type is article; its JSON-LD type is WebPage/);
+  data(([m]) => { m.url = `${BASE}/`; }, /JSON-LD url .* is not the canonical/);
+  data(([m]) => { m.name = 'Other'; }, /JSON-LD name "Other" is not og:title/);
+  data(([m]) => { m.description = 'Other'; }, /JSON-LD description "Other" is not og:description/);
+  data(([m]) => { m.image = 'x'; }, /JSON-LD image "x" is not og:image/);
+  data(([m]) => { m.inLanguage = 'cs'; }, /JSON-LD inLanguage "cs" is not the page's language "en"/);
+  data(([m]) => { m.datePublished = 'yesterday'; }, /datePublished "yesterday" is not an ISO 8601 date/);
+  data(([m]) => { delete m.dateModified; }, /JSON-LD dateModified undefined is not article:modified_time/);
+  data(([m]) => { m.dateModified = '2026-09-01'; }, /dateModified 2026-09-01 precedes datePublished 2026-09-05/);
+  data(([m]) => { m.aggregateRating = { ratingValue: 5 }; }, /JSON-LD claims aggregateRating/);
+  data(([m]) => { m.isPartOf = [{ offers: [] }]; }, /JSON-LD claims offers/);
+  data((g) => { g.pop(); }, /the breadcrumb is \[\]; the pages above it are/);
+  data(([, b]) => { b.itemListElement.splice(1, 1); }, /the breadcrumb is \[/);
+  data(([, b]) => { b.itemListElement[1].name = ''; }, /a breadcrumb item with no name/);
+  data((g) => { g.shift(); }, /JSON-LD names no WebSite/, 'index.html');
+  data((g) => { g.pop(); }, /names no SoftwareSourceCode/, 'index.html');
+  data(([, code]) => { delete code.codeRepository; }, /SoftwareSourceCode without codeRepository/, 'index.html');
+});
+
+test('a page that is no article is not held to Open Graph dates, only to real ones', () => {
+  const want = { url: 'u', name: 'n', description: 'd', image: 'i', lang: 'en', ogType: 'website', trail: ['u'] };
+  const doc = (more) => [JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebPage', url: 'u', name: 'n', description: 'd', image: 'i', inLanguage: 'en', ...more },
+    { '@type': 'BreadcrumbList', itemListElement: [{ position: 1, name: 'n', item: 'u' }] }] })];
+  assert.deepEqual(structuredData(doc({ dateModified: '2026-09-05' }), want, DECLARED.types), []);
+  assert.deepEqual(structuredData(doc({ dateModified: '2026-13-45' }), want, DECLARED.types),
+    ['JSON-LD dateModified "2026-13-45" is not an ISO 8601 date']);
+});
+
+test('a page that shares another page\'s photo is refused; its copy and a duplicate are not', () => {
+  const as = (more) => (f) => { f['features/index.html'] = page({ route: '/features/', ...more }); };
+  refused(as({ image: '/images/photo.png' }), /^\/: shares the photo of \/features\/: .*\/images\/photo\.png$/);
+  // the copy of a page in another language may show the same words on the same photo
+  assert.deepEqual(judge(as({ image: '/images/cs/features/photo.png' })).findings, []);
+  // a page that names another page its original shows that page's photo
+  assert.ok(!judge(as({ image: '/images/photo.png', canonical: `${BASE}/` })).findings.some((x) => /shares the photo/.test(x)));
 });

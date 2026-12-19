@@ -89119,14 +89119,15 @@
         "id": "majordomus://issue/I4870",
         "kind": "issue",
         "label": "I4870",
-        "summary": "Each sharable landing page has its own share card and every other page its section's, rendered deterministically at build time",
+        "summary": "Every route has a photo of its own for a shared link, made at build time from the page's own words",
         "route": "/cockpit/objects/issue/i4870",
         "source": ".ai/repo/project/issues/I4870.yaml",
         "facts": {
           "acceptance_criteria": [
-            "Two builds of one tree write byte-identical cards",
-            "A card's text overflowing its box, a missing glyph or an unloaded font fails the build",
-            "Added cards stay under 20 MB in total and each under 300 kB"
+            "No two routes of one language name the same photo, and share-check refuses a content page that names the site-wide card",
+            "A second build of one tree draws nothing that target/share-cards holds, and a renamed page moves its own photo's address alone",
+            "A name that does not fit ends at a word, and a font that did not load fails the build",
+            "The photos together stay inside the budget share-cards.mjs declares, each under 300 kB"
           ],
           "created_at": "2026-11-29",
           "current_state": "Every page names /images/social-card.png, copied from share/design/brand/social-card.png, whose text lines are typed into share/design/brand/social-card.svg.",
@@ -89134,27 +89135,31 @@
             "I4869"
           ],
           "evidence_required": [
-            "cards_are_deterministic_and_tiered"
+            "every_route_has_its_own_photo"
           ],
           "milestone": "a-visitor-understands-and-checks-majordomus",
           "non_scope": [
-            "Cards for pages below the receipt sections (plan, registry, sessions), which keep their section's"
+            "Structured data and the other head tags, which are I4871",
+            "The mounts other generators write, which are I4872"
           ],
           "parallel_safe": true,
           "priority": "p1",
           "profile": "implementation",
           "scope": [
             "scripts/lib/share-cards.mjs",
+            "scripts/lib/share-cards.test.mjs",
+            "scripts/lib/share-check.mjs",
             "scripts/site-build",
             "site/templates/base.html",
             "share/design/brand",
-            "site/data/nav.toml"
+            ".ai/repo/rules/project/every-page-carries-its-share-contract.v2.md",
+            ".ai/repo/project/issues/I4870.yaml"
           ],
           "serves": [
             "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
           ],
           "slug": "tiered-share-cards",
-          "updated_at": "2026-11-29",
+          "updated_at": "2026-12-19",
           "validation": [
             "node --test scripts/lib/share-cards.test.mjs",
             "scripts/site-build && scripts/site-check"
@@ -89165,42 +89170,54 @@
         "id": "majordomus://issue/I4871",
         "kind": "issue",
         "label": "I4871",
-        "summary": "Content pages carry JSON-LD derived from their head, in the page's own language",
+        "summary": "Content pages carry JSON-LD and a complete head derived from what they are, in the page's own language",
         "route": "/cockpit/objects/issue/i4871",
         "source": ".ai/repo/project/issues/I4871.yaml",
         "facts": {
           "acceptance_criteria": [
             "A copy's JSON-LD name and description are the copy's og:title and og:description",
-            "A string carrying </script> cannot end the element"
+            "A string carrying </script> cannot end the element",
+            "No two indexable pages of one language that are their own canonical share a title",
+            "A date in a head is the one the page's record declares; a page whose record declares none carries none",
+            "A second run over a finished tree writes the same bytes"
           ],
           "created_at": "2026-11-29",
-          "current_state": "No page carries JSON-LD.",
           "depends_on": [
             "I4869"
           ],
-          "desired_state": "Every content page's JSON-LD parses, agrees with its head and is in its language.",
           "evidence_required": [
             "structured_data_agrees_with_the_head"
           ],
           "milestone": "a-visitor-understands-and-checks-majordomus",
           "non_scope": [
-            "Rich-result eligibility, which only Google decides"
+            "Rich-result eligibility, which only Google decides",
+            "The share image and its alt text, which I4870 chooses",
+            "twitter:site and fb:app_id, which need an account the owner declares"
           ],
           "parallel_safe": true,
           "priority": "p2",
           "profile": "implementation",
           "scope": [
-            "site/templates/base.html",
-            "scripts/lib/site-i18n.mjs",
-            "scripts/lib/share-check.mjs"
+            "scripts/lib/page-head.mjs",
+            "scripts/lib/page-head.test.mjs",
+            "scripts/lib/share-check.mjs",
+            "scripts/lib/share-check.test.mjs",
+            "scripts/site-build",
+            "site/data/page-head.json",
+            ".ai/repo/rules/project",
+            ".ai/repo/automation/inventory.jsonl",
+            ".ai/repo/project/issues/I4871.yaml",
+            "test/cases/4864_every_page_carries_its_share_contract.sh",
+            "docs/GITHUB_PAGES_ARCHITECTURE.md"
           ],
           "serves": [
             "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
           ],
           "slug": "pages-carry-structured-data",
-          "updated_at": "2026-11-29",
+          "updated_at": "2026-12-18",
           "validation": [
-            "node --test scripts/lib/share-check.test.mjs"
+            "node --test scripts/lib/share-check.test.mjs scripts/lib/page-head.test.mjs",
+            "bash test/run.sh 4864_every_page_carries_its_share_contract"
           ]
         }
       },
@@ -111204,12 +111221,12 @@
         }
       },
       {
-        "id": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "id": "majordomus://rule/project.every-page-carries-its-share-contract@2",
         "kind": "rule",
-        "label": "project.every-page-carries-its-share-contract@1",
+        "label": "project.every-page-carries-its-share-contract@2",
         "summary": "Every page the build publishes is classified, and every content page carries the full share contract in its head",
-        "route": "/cockpit/objects/rule/project-every-page-carries-its-share-contract-1",
-        "source": ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md",
+        "route": "/cockpit/objects/rule/project-every-page-carries-its-share-contract-2",
+        "source": ".ai/repo/rules/project/every-page-carries-its-share-contract.v2.md",
         "status": "active",
         "facts": {
           "class": "blocking",
@@ -173043,17 +173060,17 @@
         "kind": "depends_on"
       },
       {
-        "source": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "source": "majordomus://rule/project.every-page-carries-its-share-contract@2",
         "target": "kind:rule",
         "kind": "is_a"
       },
       {
-        "source": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "source": "majordomus://rule/project.every-page-carries-its-share-contract@2",
         "target": "majordomus://rule/project.derived-once@1",
         "kind": "depends_on"
       },
       {
-        "source": "majordomus://rule/project.every-page-carries-its-share-contract@1",
+        "source": "majordomus://rule/project.every-page-carries-its-share-contract@2",
         "target": "majordomus://rule/project.homepage-tells-a-declared-story@2",
         "kind": "depends_on"
       },

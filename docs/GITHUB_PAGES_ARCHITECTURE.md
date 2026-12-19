@@ -559,13 +559,15 @@ page back.
 ## How a page reads when it is shared
 
 Every page carries its search and share metadata in the head the server sends, and the built
-tree is held to it (rule `project.every-page-carries-its-share-contract`, issue I4869).
+tree is held to it (rule `project.every-page-carries-its-share-contract`, issues I4869, I4870 and I4871).
 
 | Where | What it writes |
 |---|---|
 | `site/templates/base.html` | robots, `<title>`, description, canonical, `og:type`, `og:site_name`, `og:locale` (the page's language through `site/i18n/languages.json` `locales`), `og:title`, `og:description`, `og:url`, `og:image` with `og:image:type`, `og:image:width` and `og:image:height` read from the asset by `get_image_metadata`, `og:image:alt`, `twitter:card`, `twitter:image`, `twitter:image:alt` |
 | a page template | its own `title`, `description`, `ogtitle` and `ogdescription` blocks; `404.html` overrides `robots`, `identity` and `ogurl` so the error page is noindex and names no canonical |
 | `scripts/lib/site-i18n.mjs` `shareTags` | after translation, on every page and copy: `og:locale`, one `og:locale:alternate` per other language its hreflang alternates name, `og:url` equal to the canonical, `twitter:title` and `twitter:description` from the finished Open Graph values |
+| `scripts/lib/share-cards.mjs` | after the languages: a photo of its own for every page and copy, `/images/share/<name>.jpg`, with the page's name and section printed on the card in it; the image tags that name it, its type, size and alt text. 1200x630, and 600x315 for a noindex record. The scenes are `share/design/brand/scenes`: generated photos of invented people, with the words each was made from in `scenes.json`. A photo is named by what is on it, so the build draws only what neither `target/share-cards` nor `gh-pages` holds |
+| `scripts/lib/page-head.mjs` | last in the build, on every page and copy: `<title>`, `og:title` and the descriptions shortened to `site/data/page-head.json` `limits`; robots `max-image-preview:large` on an indexable page; `theme-color` per scheme, `application-name`, `author`, `license`, `manifest` and `apple-touch-icon`; `og:type` `article` with its record's dates; JSON-LD. It also writes `/site.webmanifest` per language, `/license.txt` and the icons, drawn from `share/design/brand/logo-mark.svg` |
 | `scripts/lib/share-check.mjs` | judges the built tree (below); `scripts/site-check` section 13n relays it |
 
 `share-check` gives every HTML file one class, derived and never listed: **foreign** (below a
@@ -575,7 +577,10 @@ included). A content page owes one non-empty title, description and canonical an
 Graph and Twitter singleton; a canonical that resolves to a content page of the build which is
 its own canonical; an image whose decoded type and size are the declared ones, under 500 kB;
 locales that agree with the language and the alternates; alternates that answer back; and no
-tag, Markdown, template marker, loopback address or local path in any value. A sitemap entry
+tag, Markdown, template marker, loopback address or local path in any value. Its title and
+descriptions fit the declared limits and no two indexable pages share a title; its JSON-LD parses,
+equals the head it sits in, climbs the page's real ancestors and claims no offer, rating or
+review; and its licence, manifest and icons are files of the build. A sitemap entry
 is an indexable content page whose canonical is itself. It prints the derived inventory
 (published, content, indexable, noindex, redirect, error and foreign pages, and the share
 assets) on every run.
@@ -583,8 +588,11 @@ assets) on every run.
 **Adding a page** needs nothing here: a page that extends `base.html` (directly or through
 `page.html` or `screen.html`) inherits the head and the check, and its copy in every language
 inherits the locale and the alternates. Give it a specific `title` and `description` in its
-front matter or blocks; the check refuses an empty one, not a dull one. The tests are
-`scripts/lib/share-check.test.mjs` and `test/cases/4864_every_page_carries_its_share_contract.sh`.
+front matter or blocks; the check refuses an empty one, not a dull one. A long one is shortened
+for previews only: the page and the search index keep it whole. A title that another page already
+has names its section instead of the site, and the schema.org type follows the path
+(`site/data/page-head.json` `types`). The tests are `scripts/lib/share-check.test.mjs`,
+`scripts/lib/page-head.test.mjs` and `test/cases/4864_every_page_carries_its_share_contract.sh`.
 
 ## Responsive strategy
 

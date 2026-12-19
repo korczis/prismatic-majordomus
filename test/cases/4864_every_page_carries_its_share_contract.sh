@@ -9,7 +9,8 @@
 #     duplicated tag, a canonical to the homepage or to nothing, a noindex page in the sitemap,
 #     an alternate that does not answer, an image that is not one or is mis-declared, a raw tag
 #     or a local path in a value, a 404 with a canonical, a stray file) is refused with its own
-#     finding;
+#     finding; the step that finishes every head (scripts/lib/page-head.mjs, I4871) holds its own
+#     tests, and scripts/site-build runs it after every other pass over the pages;
 #   - scripts/site-check's relay of the validator, run as site-check runs it against a
 #     stand-in validator, fails on a FAIL line, fails on a non-zero exit that printed nothing
 #     (the swallowed status), and passes a clean run;
@@ -19,9 +20,19 @@
 . "$ROOT/test/lib.sh"
 mj_runs node || skip "$(mj_runs_why node)"
 
-node --test --test-reporter=tap "$ROOT/scripts/lib/share-check.test.mjs" > unit.txt 2>&1 \
+node --test --test-reporter=tap "$ROOT/scripts/lib/share-check.test.mjs" "$ROOT/scripts/lib/page-head.test.mjs" > unit.txt 2>&1 \
   || { echo "    the validator's tests fail"; grep -E '^not ok|error:' unit.txt | head -20; exit 1; }
 grep -q '^# fail 0$' unit.txt || { echo "    the validator's tests did not report"; tail -5 unit.txt; exit 1; }
+
+# The step that finishes the heads runs in the build, last: after the documentation index, which
+# keeps the full titles a visitor searches, and no later pass writes a page (I4871).
+heads_run_last() {
+  awk '/docs-index\.mjs" "\$PUBLIC"/{index_at=NR} /^[^#]*page-head\.mjs" "\$PUBLIC"/{head_at=NR} /^[^#]*(site-i18n|diagrams|docs-index)\.mjs" /{last=NR} END{exit !(index_at && head_at > index_at && head_at > last)}' "$1"
+}
+heads_run_last "$ROOT/scripts/site-build" \
+  || { echo "    scripts/site-build does not finish the heads after every other pass"; exit 1; }
+grep -v 'page-head\.mjs"' "$ROOT/scripts/site-build" > build-unplugged
+if heads_run_last build-unplugged; then echo "    the build assertion passed its mutant"; exit 1; fi
 
 # The relay, cut from scripts/site-check as it is, run against a stand-in validator.
 awk '/^# 13n\. /{on=1; print; next} on && /^# [0-9]+[a-z]?\. /{exit} on' "$ROOT/scripts/site-check" > relay.sh
@@ -64,6 +75,6 @@ sed 's|^\( *\)\(run: .*scripts/site-check --no-sync\)|\1# \2|' "$ROOT/.github/wo
 for m in validate-unplugged.yml validate-commented.yml; do
   if site_job_runs_site_check "$m"; then echo "    the site-job assertion passed its mutant $m"; exit 1; fi
 done
-grep -q 'scripts/lib/share-check.test.mjs' "$ROOT/.ai/repo/rules/project/every-page-carries-its-share-contract.v1.md" \
+grep -q 'scripts/lib/share-check.test.mjs' "$ROOT/.ai/repo/rules/project/every-page-carries-its-share-contract.v2.md" \
   || { echo "    the rule no longer names its tests"; exit 1; }
 echo "    the validator, its relay in site-check and the chain to publication hold"

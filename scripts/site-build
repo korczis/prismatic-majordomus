@@ -3,6 +3,8 @@
 #   scripts/site-build            build into site/public/
 #   scripts/site-build --no-css   skip the Node steps; the stylesheet is written empty and the
 #                                 vendored JS is absent, so the markup is the site's and the styling is not
+#   scripts/site-build --no-photos   leave out each page's photo for a shared link; only for a
+#                                 build that is looked at and never published, as the UI audits' is
 #   scripts/site-build --no-data  build from site/data/generated as committed, without regenerating
 #                                 it. Only for a caller that has already established the data is
 #                                 current — scripts/pages does, by fingerprint. Nothing else may.
@@ -58,7 +60,7 @@
 # published surface whose producer has not run refuses the build (exit 12) and names the
 # producer, because a site that silently lost a surface is the stale deployment nobody sees.
 set -eu
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"; SITE="$ROOT/site"; NOCSS=0; NODATA=0; BASE=""; OUT=""; SERVE=0
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"; SITE="$ROOT/site"; NOCSS=0; NOPHOTOS=0; NODATA=0; BASE=""; OUT=""; SERVE=0
 # shellcheck source=../lib/runnable.sh
 . "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" 2>/dev/null || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; mj_zola_ready() { command -v zola >/dev/null 2>&1; }; mj_zola_why() { printf 'zola is not available'; }; mj_node_env() { :; }; }
 mj_node_env "$(cd "$(dirname "$0")/.." && pwd)" || true
@@ -73,6 +75,7 @@ PREVIOUS=""; PREVIOUS_SET=0; PREVIOUS_DEPLOY="${MJ_SITE_PREVIOUS_DEPLOY:-}"
 SINCE_RECORD="${MJ_SITE_SINCE_DEPLOY_RECORD:-}"
 while [ $# -gt 0 ]; do case "$1" in
   --no-css) NOCSS=1; shift ;;
+  --no-photos) NOPHOTOS=1; shift ;;
   --no-data) NODATA=1; shift ;;
   --base-url) BASE="$2"; shift 2 ;;
   --output-dir) OUT="$2"; shift 2 ;;
@@ -738,6 +741,16 @@ if [ -d "$PUBLIC" ] && [ -f "$SITE/i18n/languages.json" ]; then
   node "$ROOT/scripts/lib/site-i18n.mjs" build "$PUBLIC" "$SITE/i18n" "$I18N_BASE" \
     "$ROOT/target/site-i18n/missing.json" || exit 10
 fi
+# Every route's own photo for a shared link (I4870): the page's name, in its language, printed on a
+# photographed scene. After the languages, because the words are the finished page's; before the
+# composition, because another producer's pages are not this site's to edit. A photo is named by
+# what is on it, so target/share-cards keeps every one that did not change, and one the published
+# branch already serves is taken from there instead of drawn again.
+if [ "$NOCSS" = 0 ] && [ "$NOPHOTOS" = 0 ] && [ -d "$PUBLIC" ]; then
+  echo "== share photos"
+  node "$ROOT/scripts/lib/share-cards.mjs" "$PUBLIC" "$ROOT/share/design/brand/scenes" \
+    --cache "$ROOT/target/share-cards" --published "$REL_REF"
+fi
 # the site's own routes, counted before another surface's pages join them
 routes="$(find "$PUBLIC" -name 'index.html' | wc -l | tr -d ' ')"
 # The composition. After Zola, which empties its output directory on every build, and after
@@ -762,12 +775,23 @@ $COMPOSED
 EOF
 # /docs/index.json: the machine-readable documentation index, read off the pages this build
 # just wrote rather than listed anywhere, so it names exactly the routes a visitor can open.
-# Written after every pass that edits a page and after the composition above, which adds
-# pages, because it records what the pages say.
+# Written after every pass that edits what a page says and after the composition above, which adds
+# pages, because it records what the pages say; before the heads are finished below, because a
+# visitor searches the full title and description, not the length a preview shows.
 if [ -d "$PUBLIC" ]; then
   echo "== docs index"
   node "$ROOT/scripts/lib/docs-index.mjs" "$PUBLIC" "$SITE/data/generated/entities.json" \
     "$SITE/data/registry/registry.json"
+fi
+# The last step of every head (I4871, rule project.every-page-carries-its-share-contract): titles
+# and descriptions the length a preview shows, JSON-LD from the finished head in the page's own
+# language, and the site's identity, for every page and copy. It needs the whole finished tree: the
+# pages above a page for its breadcrumb, every title to keep two from becoming one.
+if [ -d "$PUBLIC" ]; then
+  echo "== heads"
+  HEAD_BASE="$BASE"
+  [ -n "$HEAD_BASE" ] || HEAD_BASE="$(sed -n 's/^base_url = "\(.*\)"/\1/p' "$SITE/config.toml")"
+  node "$ROOT/scripts/lib/page-head.mjs" "$PUBLIC" --root "$ROOT" --base "$HEAD_BASE"
 fi
 # the declaration that makes the directory a surface: written by the producer, beside its
 # own output, and read back by discovery. Nothing else in the repository is told it exists.

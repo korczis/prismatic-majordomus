@@ -27079,11 +27079,12 @@
           "category": "e2e",
           "inputs": [
             "test/cases/4864_every_page_carries_its_share_contract.sh",
-            ".ai/repo/rules/project/every-page-carries-its-share-contract.v1.md"
+            ".ai/repo/rules/project/every-page-carries-its-share-contract.v2.md"
           ]
         }
       ],
       "mechanisms": [
+        "scripts/lib/page-head.test.mjs",
         "scripts/lib/share-check.test.mjs"
       ],
       "findings": []

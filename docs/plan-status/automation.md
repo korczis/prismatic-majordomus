@@ -84,6 +84,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1801` | shares share with I4787; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I4790; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares share with I4870; they may not run concurrently |
+| WARN | `scope_conflict` | `I1801` | shares .ai/repo with I4871; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I4872; they may not run concurrently |
 | WARN | `scope_conflict` | `I1801` | shares apps/majordomus-cli with I4880; they may not run concurrently |
 | WARN | `scope_conflict` | `I3160` | shares test/cases/821_a_session_moves_between_machines.sh with I3318; they may not run concurrently |

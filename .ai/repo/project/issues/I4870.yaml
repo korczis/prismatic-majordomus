@@ -1,34 +1,39 @@
 id: I4870
 milestone: a-visitor-understands-and-checks-majordomus
-title: "Each sharable landing page has its own share card and every other page its section's, rendered deterministically at build time"
+title: "Every route has a photo of its own for a shared link, made at build time from the page's own words"
 slug: tiered-share-cards
 priority: p1
 profile: implementation
 parallel_safe: true
-objective: "A build-time renderer (Playwright, already a site dependency, with a vendored OFL font so no system fallback is used) draws a 1200x630 PNG card per sharable landing page (homepage, features, why, use cases, domains, method, essays, section indexes) and per section and language for every other page, each content-addressed from its title, summary, locale, design fingerprint and renderer version, never from the repository's commit. base.html names the card of the page or of its section; share-check (I4869) already refuses a card whose type or size is not the asset's. A gallery of every card and the parsed heads beside local LinkedIn, Facebook, X and search compositions, labelled as local simulations, is kept as a CI artifact."
-why: "Owner answer of 2026-11-29 (recorded verbatim in I4869): 'Tiered (Recommended)'. gh-pages holds 850.5 MB of GitHub Pages' 1 GB limit, so a card for each of the 2,724 indexable pages does not fit; about 200 landing pages in two languages do (~15 MB)."
+objective: "scripts/lib/share-cards.mjs prints each finished page's name and section, in the page's language, on the blank surface of a photorealistic scene from share/design/brand/scenes (a generated photo of an invented person of the house, chosen by the page's section and route), with a vendored OFL font. The photo is named by what is on it, never by the commit, and the page's head and structured data name it. An indexable page gets 1200x630, a noindex record 600x315, so that all of them fit in GitHub Pages' limit."
+why: "Owner's order of 2026-12-18, verbatim: 'ja bych chtel aby kazda route mela vsechny mozne social, og tags, social tags, prviews, meta - ty chci aby byly ty real-like quality photos, unique per rpoute, seo ptimizmized; derived, linked, infered, generic, dgynamic, enforced via .ai/ for future'. It supersedes the owner's answer of 2026-11-29, 'Tiered (Recommended)', which gave most pages their section's card because gh-pages then held 850.5 MB of the 1 GB limit. On 2026-12-18 it holds 772 MB."
 current_state: "Every page names /images/social-card.png, copied from share/design/brand/social-card.png, whose text lines are typed into share/design/brand/social-card.svg."
-desired_state: "Shared links show a card naming the page or its section in the page's language; an unrelated commit changes no card's bytes or URL; a long Czech title wraps inside the safe area or the build refuses it."
+desired_state: "A link to any page, shared in a chat or on a social network, opens with a photo that shows that page's name in its language; a page added anywhere has one at the next build, and an unrelated commit changes no photo's bytes or address."
 scope:
   - "scripts/lib/share-cards.mjs"
+  - "scripts/lib/share-cards.test.mjs"
+  - "scripts/lib/share-check.mjs"
   - "scripts/site-build"
   - "site/templates/base.html"
   - "share/design/brand"
-  - "site/data/nav.toml"
+  - ".ai/repo/rules/project/every-page-carries-its-share-contract.v2.md"
+  - ".ai/repo/project/issues/I4870.yaml"
 non_scope:
-  - "Cards for pages below the receipt sections (plan, registry, sessions), which keep their section's"
+  - "Structured data and the other head tags, which are I4871"
+  - "The mounts other generators write, which are I4872"
 depends_on:
   - "I4869"
 acceptance_criteria:
-  - "Two builds of one tree write byte-identical cards"
-  - "A card's text overflowing its box, a missing glyph or an unloaded font fails the build"
-  - "Added cards stay under 20 MB in total and each under 300 kB"
+  - "No two routes of one language name the same photo, and share-check refuses a content page that names the site-wide card"
+  - "A second build of one tree draws nothing that target/share-cards holds, and a renamed page moves its own photo's address alone"
+  - "A name that does not fit ends at a word, and a font that did not load fails the build"
+  - "The photos together stay inside the budget share-cards.mjs declares, each under 300 kB"
 validation:
   - "node --test scripts/lib/share-cards.test.mjs"
   - "scripts/site-build && scripts/site-check"
 evidence_required:
-  - "cards_are_deterministic_and_tiered"
+  - "every_route_has_its_own_photo"
 serves:
   - "a-visitor-understands-and-checks-majordomus#every-page-carries-its-share-contract"
 created_at: 2026-11-29
-updated_at: 2026-11-29
+updated_at: 2026-12-19

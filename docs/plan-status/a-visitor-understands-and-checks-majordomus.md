@@ -24,8 +24,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3843](https://majordomus.dev/plan/i3843/) | DONE | 1 | I3134 | The homepage title says the product sentence as declared, and in Czech on the Czech homepage |
 | [I4530](https://majordomus.dev/plan/i4530/) | DONE | 0 | — | The live site is probed in a real browser after every deploy and release, and the deploy is held to what it shows |
 | [I4869](https://majordomus.dev/plan/i4869/) | DONE | 0 | — | Every published page carries a complete share contract in its head, and site-check refuses a page that does not |
-| [I4870](https://majordomus.dev/plan/i4870/) | READY | 1 | I4869 | Each sharable landing page has its own share card and every other page its section's, rendered deterministically at build time |
-| [I4871](https://majordomus.dev/plan/i4871/) | READY | 1 | I4869 | Content pages carry JSON-LD derived from their head, in the page's own language |
+| [I4870](https://majordomus.dev/plan/i4870/) | READY | 1 | I4869 | Every route has a photo of its own for a shared link, made at build time from the page's own words |
+| [I4871](https://majordomus.dev/plan/i4871/) | READY | 1 | I4869 | Content pages carry JSON-LD and a complete head derived from what they are, in the page's own language |
 | [I4872](https://majordomus.dev/plan/i4872/) | READY | 1 | I4869 | The mounts other generators write carry the site's share contract: rustdoc, the Cockpit and UI snapshots |
 | [I4873](https://majordomus.dev/plan/i4873/) | READY | 0 | — | The README and the homepage lead with the problem, the refusal and the first check, and say what Majordomus does not guarantee |
 | [I4879](https://majordomus.dev/plan/i4879/) | DONE | 1 | I4869 | The share gate refuses what a review of I4869 found it let through |
@@ -38,7 +38,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I4870` | shares site/templates/base.html with I4871; they may not run concurrently |
+| WARN | `scope_conflict` | `I4870` | shares scripts/lib/share-check.mjs with I4871; they may not run concurrently |
+| WARN | `scope_conflict` | `I4870` | shares scripts/lib/share-check.mjs with I4872; they may not run concurrently |
 | WARN | `scope_conflict` | `I4871` | shares scripts/lib/share-check.mjs with I4872; they may not run concurrently |
 | WARN | `scope_conflict` | `I4872` | shares apps/majordomus-cli/src/ui with I4880; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/data/marketing.toml with I4895; they may not run concurrently |

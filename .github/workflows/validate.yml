@@ -1737,7 +1737,7 @@ jobs:
           setup: "false"
           timings: timings.tsv
       - name: build the site
-        run: scripts/ci/timed --bound 2400 ui-audit site-build timings.tsv scripts/site-build --no-data
+        run: scripts/ci/timed --bound 2400 ui-audit site-build timings.tsv scripts/site-build --no-data --no-photos
       # A quarter of the visits: the single audit measured 3,420-4,800 s (57-80 minutes), a shard
       # about 855-1,200 s, plus the crawl of the Cockpit's routes and the server's start that each
       # shard repeats. 2,100 s is 1.75 times the slowest shard of the slowest run, as much
@@ -1796,7 +1796,7 @@ jobs:
           setup: "false"
           timings: timings.tsv
       - name: build the site
-        run: scripts/ci/timed --bound 2400 ui-audit site-build timings.tsv scripts/site-build --no-data
+        run: scripts/ci/timed --bound 2400 ui-audit site-build timings.tsv scripts/site-build --no-data --no-photos
       # before the browser: a screen that computes on the request is a failure the audit cannot
       # see, and this one is told in seconds (I2489, project.no-screen-waits-for-a-source). No
       # baseline exists for this platform, so only the policy's budgets are judged here.

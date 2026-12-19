@@ -28,6 +28,16 @@
 // placeholder such as &lt;id&gt; is text, and passes. A
 // sitemap entry is an indexable content page whose canonical is itself.
 //
+// And what scripts/lib/page-head.mjs finishes it with (I4871): titles and descriptions no longer
+// than site/data/page-head.json allows (a homepage's title, the product sentence, is whole), no
+// title on two indexable pages, robots previews on an indexable page, a theme-color per scheme,
+// application-name, author, and a licence, manifest and touch icon the build holds; and JSON-LD
+// that parses, whose url, name, description, image and language are the head's, whose type is one
+// the site declares and agrees with og:type, whose breadcrumb is the canonical's own ancestors
+// from the homepage down, and whose dates are the head's. It claims nothing a page does not show:
+// an offer, a rating or a review is refused. Each page that is its own canonical names a photo no
+// other page of its language names (scripts/lib/share-cards.mjs, I4870).
+//
 // Prints `OK share ...` and `FAIL share ...` lines and the derived inventory; exits 0 when clean,
 // 10 on any finding, 12 when the tree or a declaration cannot be read.
 
@@ -49,7 +59,12 @@ const SINGLETONS = [
   ['meta', 'name', 'twitter:card'], ['meta', 'name', 'twitter:title'],
   ['meta', 'name', 'twitter:description'], ['meta', 'name', 'twitter:image'],
   ['meta', 'name', 'twitter:image:alt'],
+  ['meta', 'name', 'application-name'], ['meta', 'name', 'author'],
+  ['link', 'rel', 'license'], ['link', 'rel', 'manifest'], ['link', 'rel', 'apple-touch-icon'],
 ];
+// what no page of this site shows, so no structured data may claim it
+const UNSUPPORTED = /^(?:offers|price|aggregateRating|ratingValue|review|reviews|reviewRating|reviewCount)$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))?$/;
 const TEXT_KEYS = ['description', 'og:title', 'og:description', 'og:site_name', 'og:image:alt',
   'twitter:title', 'twitter:description', 'twitter:image:alt'];
 const UNSAFE = [
@@ -106,7 +121,9 @@ export function parseHead(html) {
     const { attrs, malformed } = attributes(m[2]);
     tags.push({ tag: m[1].toLowerCase(), attrs, malformed, raw: m[0] });
   }
-  return { lang, titles, tags, closed: end >= 0 };
+  const data = [...head.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script\s*>/gi)]
+    .map((m) => m[1]);
+  return { lang, titles, tags, data, closed: end >= 0 };
 }
 
 /** The type and size an image's bytes say: PNG, JPEG, GIF or WebP; null when they are none. */
@@ -194,8 +211,58 @@ export function foreignMounts(root) {
   return mounts;
 }
 
+/** Every key of a JSON value, at any depth. */
+function keysOf(value) {
+  if (!value || typeof value !== 'object') return [];
+  return [...(Array.isArray(value) ? [] : Object.keys(value)), ...Object.values(value).flatMap(keysOf)];
+}
+
+/** What is wrong with a page's JSON-LD, as sentences. `want` is what its head says: url, name,
+ *  description, image, lang, ogType, published, modified, home, and `trail`, the URLs of the
+ *  pages above it from the homepage to itself. */
+export function structuredData(scripts, want, types) {
+  if (scripts.length !== 1) return [`${scripts.length} JSON-LD scripts, not one`];
+  let doc;
+  try { doc = JSON.parse(scripts[0]); } catch (e) { return [`JSON-LD that does not parse: ${e.message}`]; }
+  const out = [];
+  const graph = Array.isArray(doc['@graph']) ? doc['@graph'] : [];
+  if (doc['@context'] !== 'https://schema.org') out.push(`JSON-LD in the context ${JSON.stringify(doc['@context'])}, not https://schema.org`);
+  const claimed = keysOf(doc).find((k) => UNSUPPORTED.test(k));
+  if (claimed) out.push(`JSON-LD claims ${claimed}, which the page does not show`);
+  const known = [types.default, types.collection, types.essay, ...Object.values(types.paths)];
+  const main = graph.find((n) => (want.home ? n['@type'] === 'WebSite' : known.includes(n['@type'])));
+  if (!main) return [...out, `JSON-LD names no ${want.home ? 'WebSite' : `page type the site declares (${[...new Set(known)].join(', ')})`}`];
+  const agree = [['url', want.url, 'the canonical'], ['description', want.description, 'og:description'],
+    ['image', want.image, 'og:image'], ['inLanguage', want.lang, 'the page\'s language'],
+    ...(want.home ? [] : [['name', want.name, 'og:title'], ['datePublished', want.published, 'article:published_time'],
+      ['dateModified', want.modified, 'article:modified_time']])];
+  const article = types.articles.includes(main['@type']);
+  for (const [key, value, what] of agree) {
+    // a page that is no article has no Open Graph tag for its dates: they are judged as dates below
+    if (key.startsWith('date') && !article) continue;
+    if (main[key] !== value) out.push(`JSON-LD ${key} ${JSON.stringify(main[key])} is not ${what} ${JSON.stringify(value)}`);
+  }
+  for (const key of ['datePublished', 'dateModified']) {
+    if (main[key] !== undefined && (!ISO_DATE.test(main[key]) || Number.isNaN(Date.parse(main[key])))) out.push(`JSON-LD ${key} ${JSON.stringify(main[key])} is not an ISO 8601 date`);
+  }
+  if (Date.parse(main.dateModified) < Date.parse(main.datePublished)) out.push(`JSON-LD dateModified ${main.dateModified} precedes datePublished ${main.datePublished}`);
+  if (article !== (want.ogType === 'article')) out.push(`og:type is ${want.ogType}; its JSON-LD type is ${main['@type']}`);
+  if (want.home) {
+    const code = graph.find((n) => n['@type'] === 'SoftwareSourceCode');
+    if (!code) out.push('the homepage\'s JSON-LD names no SoftwareSourceCode');
+    else for (const key of ['name', 'codeRepository', 'license']) if (!code[key]) out.push(`SoftwareSourceCode without ${key}`);
+    return out;
+  }
+  const crumbs = graph.find((n) => n['@type'] === 'BreadcrumbList')?.itemListElement ?? [];
+  const urls = crumbs.map((c) => c.item);
+  if (urls.join(' ') !== want.trail.join(' ')) out.push(`the breadcrumb is [${urls.join(', ')}]; the pages above it are [${want.trail.join(', ')}]`);
+  if (crumbs.some((c, i) => c.position !== i + 1 || !c.name)) out.push('a breadcrumb item with no name or out of its position');
+  return out;
+}
+
 /** Judge a built tree. Returns { findings, inventory, pages }. */
-export function check({ publicDir, base, locales, source = Object.keys(locales)[0], foreign = new Map() }) {
+export function check({ publicDir, base, locales, declared: head, source = Object.keys(locales)[0], foreign = new Map() }) {
+  const { limits, types, icons } = head;
   const origin = new URL(base).origin;
   const baseUrl = base.replace(/\/$/, '');
   const findings = [];
@@ -276,6 +343,36 @@ export function check({ publicDir, base, locales, source = Object.keys(locales)[
   // when it is that homepage
   const homes = new Set(['/', ...Object.keys(locales).map((l) => `/${l}/`)]);
   const multilingual = Object.keys(locales).length > 1;
+  const titled = new Map();
+  const pictured = new Map();
+  const manifests = new Map();
+  // the pages above a page, as its path names them and the build holds them
+  const trailOf = (page) => {
+    const home = Object.keys(locales).map((l) => `/${l}/`).find((h) => page.route.startsWith(h)) ?? '/';
+    const parts = page.route.slice(home.length).split('/').filter(Boolean);
+    const up = [home, ...parts.slice(0, -1).map((_, i) => `${home}${parts.slice(0, i + 1).join('/')}/`)];
+    return [...up.filter((r) => pages.get(r)?.cls === 'content'), page.route].map((r) => `${baseUrl}${r}`);
+  };
+  const manifestAt = (url) => {
+    if (manifests.has(url)) return manifests.get(url);
+    const file = fileAt(url);
+    let wrong = '';
+    if (!file) wrong = 'resolves to no file of the build';
+    else {
+      try {
+        const m = JSON.parse(readFileSync(file, 'utf8'));
+        const missing = ['name', 'short_name', 'start_url', 'icons'].find((k) => !m[k] || !m[k].length);
+        if (missing) wrong = `declares no ${missing}`;
+        for (const i of wrong ? [] : m.icons) {
+          const at = fileAt(i.src);
+          const info = at && imageInfo(readFileSync(at));
+          if (!info || `${info.width}x${info.height}` !== i.sizes || info.mime !== i.type) wrong = `names the icon ${i.src}, which is not a ${i.sizes} ${i.type} of the build`;
+        }
+      } catch (e) { wrong = `does not parse: ${e.message}`; }
+    }
+    manifests.set(url, wrong);
+    return wrong;
+  };
   for (const page of pages.values()) {
     const { route, cls, head, value, one } = page;
     for (const t of head.tags) if (t.malformed) fail(route, `a malformed tag in the head: ${t.raw.slice(0, 120)}`);
@@ -312,6 +409,46 @@ export function check({ publicDir, base, locales, source = Object.keys(locales)[
       else if (!decode(value(tag, key, name)).trim()) fail(route, `an empty ${name}`);
     }
     if (one('meta', 'name', 'robots').length > 1) fail(route, 'more than one robots meta');
+    if (!page.noindex && !/\bmax-image-preview:large\b/.test(page.robots)) fail(route, 'an indexable page without robots max-image-preview:large');
+    const home = homes.has(route);
+    for (const [k, v, limit] of [['title', head.titles[0], limits.title],
+      ['og:title', value('meta', 'property', 'og:title'), limits.title],
+      ['description', value('meta', 'name', 'description'), limits.description],
+      ['og:description', value('meta', 'property', 'og:description'), limits.share_description]]) {
+      const n = [...decode(v ?? '')].length;
+      if (n > limit && !(home && k.endsWith('title'))) fail(route, `${k} is ${n} characters, over the ${limit} a preview shows`);
+    }
+    if (!page.noindex && page.canonical === `${baseUrl}${route}` && head.titles.length === 1) {
+      const key = `${page.lang} ${decode(head.titles[0])}`;
+      if (titled.has(key)) fail(route, `has the title of ${titled.get(key)}: ${JSON.stringify(decode(head.titles[0]))}`);
+      else titled.set(key, route);
+    }
+    // a photo shows its page's own name (I4870), so two pages of one language never share one
+    const photo = value('meta', 'property', 'og:image');
+    if (photo && page.canonical === `${baseUrl}${route}`) {
+      const key = `${page.lang} ${photo}`;
+      if (pictured.has(key)) fail(route, `shares the photo of ${pictured.get(key)}: ${photo}`);
+      else pictured.set(key, route);
+    }
+    for (const scheme of ['light', 'dark']) {
+      const colours = one('meta', 'name', 'theme-color').filter((t) => t.attrs.media === `(prefers-color-scheme: ${scheme})`);
+      if (colours.length !== 1 || !/^#[0-9a-f]{6}$/.test(colours[0].attrs.content)) fail(route, `no single ${scheme} theme-color in #rrggbb`);
+    }
+    const licence = value('link', 'rel', 'license');
+    if (licence && !fileAt(licence)) fail(route, `the licence ${licence} resolves to no file of the build`);
+    const manifest = value('link', 'rel', 'manifest');
+    if (manifest && manifestAt(manifest)) fail(route, `the manifest ${manifest} ${manifestAt(manifest)}`);
+    const touch = value('link', 'rel', 'apple-touch-icon');
+    if (touch) {
+      const at = fileAt(touch);
+      const info = at && imageInfo(readFileSync(at));
+      if (!info || info.mime !== 'image/png' || info.width !== icons.touch || info.height !== icons.touch) fail(route, `the touch icon ${touch} is not a ${icons.touch}x${icons.touch} PNG of the build`);
+    }
+    const said = (key) => { const v = value('meta', 'property', key); return v === undefined ? undefined : decode(v); };
+    for (const finding of structuredData(head.data, { home, lang: page.lang, url: page.canonical,
+      name: said('og:title'), description: said('og:description'), image: said('og:image'), ogType: said('og:type'),
+      published: said('article:published_time'), modified: said('article:modified_time'),
+      trail: trailOf(pageAt(page.canonical) ?? page) }, types)) fail(route, finding);
     for (const k of TEXT_KEYS) {
       const v = value('meta', k.includes(':') ? (k.startsWith('og:') ? 'property' : 'name') : 'name', k);
       if (v === undefined) continue;
@@ -450,7 +587,8 @@ export function main(argv) {
     if (!existsSync(publicDir)) throw new Error(`${publicDir} does not exist (run scripts/site-build)`);
     const languages = JSON.parse(readFileSync(join(args.root, 'site', 'i18n', 'languages.json'), 'utf8'));
     if (!languages.locales) throw new Error('site/i18n/languages.json declares no locales');
-    result = check({ publicDir, base: args.base ?? readBase(args.root), locales: languages.locales,
+    const declared = JSON.parse(readFileSync(join(args.root, 'site', 'data', 'page-head.json'), 'utf8'));
+    result = check({ publicDir, base: args.base ?? readBase(args.root), locales: languages.locales, declared,
       source: languages.source,
       foreign: foreignMounts(args.root) });
   } catch (e) {
