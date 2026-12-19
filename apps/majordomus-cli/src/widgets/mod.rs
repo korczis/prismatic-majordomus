@@ -308,19 +308,19 @@ fn directory(ctx: &Context) -> Result<PathBuf, String> {
         .map_err(|e| e.to_string())
 }
 
-/// Read every declaration of a directory, in order of file name. A distribution without the
-/// directory has no widgets, which is an answer.
+/// Read every declaration of a directory, in the canonical order of their file names. A
+/// distribution without the directory has no widgets, which is an answer.
 fn declarations(dir: &Path) -> (Vec<Declaration>, Vec<String>) {
-    let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
-        .map(|entries| entries.flatten().map(|e| e.path()).collect())
+    let mut names: Vec<String> = std::fs::read_dir(dir)
+        .map(|entries| entries.flatten().map(|e| e.file_name()))
+        .map(|names| names.map(|n| n.to_string_lossy().into_owned()).collect())
         .unwrap_or_default();
-    files.retain(|p| p.extension().is_some_and(|x| x == "yaml"));
-    files.sort();
+    names.retain(|n| n.ends_with(".yaml"));
+    crate::order::canonical_strings(&mut names);
     let mut found = Vec::new();
     let mut problems = Vec::new();
-    for file in files {
-        let name = file.file_name().unwrap_or_default().to_string_lossy();
-        let read = std::fs::read_to_string(&file)
+    for name in names {
+        let read = std::fs::read_to_string(dir.join(&name))
             .map_err(|e| e.to_string())
             .and_then(|text| declaration(&text, &name));
         match read {
