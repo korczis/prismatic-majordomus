@@ -93571,6 +93571,44 @@
         }
       },
       {
+        "id": "majordomus://issue/I5266",
+        "kind": "issue",
+        "label": "I5266",
+        "summary": "A trunk run of a superseded commit starves nothing",
+        "route": "/cockpit/objects/issue/i5266",
+        "source": ".ai/repo/project/issues/I5266.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A queued trunk validate of a superseded commit does not make the trunk starved",
+            "The newest commit's trunk validate past master_wait_minutes still makes waiting pull-request validates yield"
+          ],
+          "created_at": "2026-12-16",
+          "current_state": "integration::janitor::decide takes the longest-waiting unfinished push validate of the trunk, whatever commit it judges.",
+          "depends_on": [],
+          "evidence_required": [
+            "janitor_superseded_trunk_run_test"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Cancelling the superseded trunk run",
+            "master_wait_minutes and the rest of the janitor's policy"
+          ],
+          "objective": "The CI janitor judges the trunk's starvation only by the validate runs of the trunk's newest commit, so a run of a commit master has moved past never makes pull-request validates yield.",
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/integration/janitor.rs",
+            ".ai/repo/project/issues/I5266.yaml"
+          ],
+          "serves": [],
+          "slug": "a-superseded-trunk-run-starves-nothing",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::janitor"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5274",
         "kind": "issue",
         "label": "I5274",
@@ -169131,6 +169169,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5266",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5266",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5274",
         "target": "kind:issue",
         "kind": "is_a"
@@ -182712,8 +182760,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4893,
-      "edges": 11045,
+      "nodes": 4894,
+      "edges": 11047,
       "acyclic": false,
       "truncated": false
     }
