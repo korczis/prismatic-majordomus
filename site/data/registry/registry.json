@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "4350f3de41481296b398286650b930b1e29ee7b93d6d0915f3ef67c14935e667",
+    "fingerprint": "3892fe27f7eeb29f0f222a569000ad0ded6898c231220187b749b6590c707abd",
     "summary": {
-      "total": 4407,
+      "total": 4409,
       "builtin": 241,
-      "declarative": 4166,
+      "declarative": 4168,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4166
+        "resource": 4168
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4176
+        "implemented": 4178
       },
       "mcp_tools": 220,
-      "mcp_resources": 4224,
+      "mcp_resources": 4226,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1483,
+        "capabilities": 1484,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 739,
+        "capabilities": 740,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "81eed9584113ac45624c7566856a1c946b475422e31cbd7202ee8008920b131e",
+    "fingerprint": "c63960ed57f96b82950f65e79289de23cb661dd869a8aba5301852a27e3e5670",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1483,
+      "issue": 1484,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 739,
+      "test": 740,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159600
+        "bytes": 159752
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131344,6 +131344,17 @@
         "bytes": 5091
       },
       {
+        "uri": "majordomus://issue/I5298",
+        "kind": "issue",
+        "identity": "I5298",
+        "title": "The site probe takes a port it can bind, so another user's server on 8791 is never measured as the site",
+        "description": "scripts/site-probe chooses its local server's port by binding it on every interface, as python3 -m http.server does, instead of asking lsof. It also checks that the server it started is still running before it measures anything.",
+        "path": ".ai/repo/project/issues/I5298.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2053
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146853,6 +146864,14 @@
         "bytes": 2082
       },
       {
+        "uri": "majordomus://test/test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
+        "kind": "test",
+        "identity": "test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
+        "path": "test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
+        "source_class": "case",
+        "bytes": 2910
+      },
+      {
         "uri": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "kind": "test",
         "identity": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -149122,7 +149141,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1483
+      "objects": 1484
     },
     {
       "name": "knowledge",
@@ -149284,7 +149303,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 739
+      "objects": 740
     },
     {
       "name": "use-case",

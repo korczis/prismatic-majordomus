@@ -93690,6 +93690,41 @@
         }
       },
       {
+        "id": "majordomus://issue/I5298",
+        "kind": "issue",
+        "label": "I5298",
+        "summary": "The site probe takes a port it can bind, so another user's server on 8791 is never measured as the site",
+        "route": "/cockpit/objects/issue/i5298",
+        "source": ".ai/repo/project/issues/I5298.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "With another process listening on the port the picker would take, and an lsof that cannot see it, probe_port answers a different port",
+            "scripts/site-probe --self-check passes on a host whose 8791 is held by a mesh server"
+          ],
+          "created_at": "2026-12-18",
+          "current_state": "Both the self-check and the run pick the first port of 8791-8796 that 'lsof -ti :<port>' does not name, and send the server's errors to /dev/null.",
+          "depends_on": [],
+          "evidence_required": [],
+          "milestone": "ci-critical-path",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/site-probe",
+            "test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
+            ".ai/repo/project/issues/I5298.yaml"
+          ],
+          "serves": [],
+          "slug": "the-site-probe-binds-the-port-it-takes",
+          "updated_at": "2026-12-18",
+          "validation": [
+            "majordomus plan validate",
+            "bash test/run.sh 5366_the_site_probe_binds_the_port_it_takes",
+            "scripts/site-probe --self-check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123586,6 +123621,13 @@
         "label": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
         "route": "/cockpit/objects/test/test-cases-5360-a-hand-deploy-builds-from-the-committed-data-sh",
         "source": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
+        "kind": "test",
+        "label": "test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
+        "route": "/cockpit/objects/test/test-cases-5366-the-site-probe-binds-the-port-it-takes-sh",
+        "source": "test/cases/5366_the_site_probe_binds_the_port_it_takes.sh"
       },
       {
         "id": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -169123,6 +169165,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5298",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5298",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -177618,6 +177670,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182664,8 +182721,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4892,
-      "edges": 11043,
+      "nodes": 4894,
+      "edges": 11046,
       "acyclic": false,
       "truncated": false
     }
