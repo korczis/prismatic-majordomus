@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "e87d74242dd6b50f79f066fb04233dc481bcdfe156b1950cb2530f1b3124de1d",
+    "fingerprint": "7cda037be69bab07174b8cdb6db89d02ecefb5bfdd77326db177d39875838b00",
     "summary": {
-      "total": 4404,
+      "total": 4409,
       "builtin": 241,
-      "declarative": 4163,
+      "declarative": 4168,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4163
+        "resource": 4168
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4173
+        "implemented": 4178
       },
       "mcp_tools": 220,
-      "mcp_resources": 4221,
+      "mcp_resources": 4226,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1480,
+        "capabilities": 1484,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 739,
+        "capabilities": 740,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "0a9e74889f8d9404e9e894dfae31d83edaa284fbf635ae8f2308b36e9cfb9c0d",
+    "fingerprint": "6b1eed6271903f1314a0b386d1da0b04eaef97be72feecdcabf32d7b32ee7908",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1480,
+      "issue": 1484,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 739,
+      "test": 740,
       "use-case": 50,
       "workspace": 1
     },
@@ -110711,7 +110711,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 69682
+        "bytes": 69965
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158976
+        "bytes": 159811
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114398,7 +114398,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 124909
+        "bytes": 125285
       },
       {
         "uri": "majordomus://implementation/lib/scope.sh",
@@ -131311,6 +131311,50 @@
         "bytes": 2792
       },
       {
+        "uri": "majordomus://issue/I5274",
+        "kind": "issue",
+        "identity": "I5274",
+        "title": "The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes",
+        "description": "Case 12_site_build and scripts/site-deploy build with `scripts/site-build --no-data`, as scripts/pages does in the Pages workflow, so on a trunk merge commit neither rewrites site/data/generated/delivery.json, neither dirties the tree, and site-check judges source links pinned to the commit.",
+        "path": ".ai/repo/project/issues/I5274.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3868
+      },
+      {
+        "uri": "majordomus://issue/I5294",
+        "kind": "issue",
+        "identity": "I5294",
+        "title": "The mesh doctor test that is not asked for the build host holds on every machine, the build host included, so master's rust shard does not fail on lundra alone",
+        "description": "mesh.doctor observes the build host it is handed, its provisioning check included, so the test that is not asked for the build host proves the same thing on whichever machine runs it, and a CI runner on the build host itself passes it.",
+        "path": ".ai/repo/project/issues/I5294.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3614
+      },
+      {
+        "uri": "majordomus://issue/I5295",
+        "kind": "issue",
+        "identity": "I5295",
+        "title": "A UI audit drives the server it started, and a shared build's eviction reads lsof's warnings as warnings",
+        "description": "Two jobs on one self-hosted host neither share a server nor keep each other's shared build from its bound: each UI audit binds a free port and drives the server it started, and the eviction of a shared build directory is not failed closed by lsof's warnings.",
+        "path": ".ai/repo/project/issues/I5295.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2728
+      },
+      {
+        "uri": "majordomus://issue/I5296",
+        "kind": "issue",
+        "identity": "I5296",
+        "title": "Every page names the source it serves above its bar while no release carries it, so a stalled release never reads as a frozen site",
+        "description": "When the source a build was made from is ahead of every release the site offers, a strip just above every page's bar names that source, labelled unreleased, in one line at every width, and so do the home hero and the product card; scripts/site-check refuses a build whose pages name the release alone at their top.",
+        "path": ".ai/repo/project/issues/I5296.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5091
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -143193,7 +143237,7 @@
         "identity": "test/cases/12_site_build.sh",
         "path": "test/cases/12_site_build.sh",
         "source_class": "case",
-        "bytes": 11969
+        "bytes": 12550
       },
       {
         "uri": "majordomus://test/test/cases/12b_site_data_transactional.sh",
@@ -144177,7 +144221,7 @@
         "identity": "test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh",
         "path": "test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh",
         "source_class": "case",
-        "bytes": 15850
+        "bytes": 15871
       },
       {
         "uri": "majordomus://test/test/cases/3047_a_leak_finding_names_where_it_is.sh",
@@ -144601,7 +144645,7 @@
         "identity": "test/cases/3196_stale_crate_artifacts_are_pruned_under_cargos_lock.sh",
         "path": "test/cases/3196_stale_crate_artifacts_are_pruned_under_cargos_lock.sh",
         "source_class": "case",
-        "bytes": 8951
+        "bytes": 10873
       },
       {
         "uri": "majordomus://test/test/cases/3197_idle_private_build_dirs_are_reclaimed.sh",
@@ -145345,7 +145389,7 @@
         "identity": "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh",
         "path": "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh",
         "source_class": "case",
-        "bytes": 15604
+        "bytes": 20164
       },
       {
         "uri": "majordomus://test/test/cases/3728_an_unkeyed_memory_entry_is_refused.sh",
@@ -145665,7 +145709,7 @@
         "identity": "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh",
         "path": "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh",
         "source_class": "case",
-        "bytes": 11535
+        "bytes": 15910
       },
       {
         "uri": "majordomus://test/test/cases/3943_a_second_gate_list_is_found.sh",
@@ -146161,7 +146205,7 @@
         "identity": "test/cases/430_economics.sh",
         "path": "test/cases/430_economics.sh",
         "source_class": "case",
-        "bytes": 12505
+        "bytes": 12690
       },
       {
         "uri": "majordomus://test/test/cases/4318_the_homepage_rule_figure_agrees_with_its_link.sh",
@@ -146818,6 +146862,14 @@
         "path": "test/cases/535_content_links_name_the_built_commit.sh",
         "source_class": "case",
         "bytes": 11086
+      },
+      {
+        "uri": "majordomus://test/test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "kind": "test",
+        "identity": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "path": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "source_class": "case",
+        "bytes": 2082
       },
       {
         "uri": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -149089,7 +149141,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1480
+      "objects": 1484
     },
     {
       "name": "knowledge",
@@ -149251,7 +149303,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 739
+      "objects": 740
     },
     {
       "name": "use-case",
