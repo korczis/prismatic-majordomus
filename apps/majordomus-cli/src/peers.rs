@@ -49,12 +49,19 @@
 //! assert!(!board.list()[0].attached);
 //! ```
 
+mod activity;
+
+pub use activity::{
+    parse_ps, standing, tree_of, Proc, ProcessTable, PsTable, Standing, SAMPLE_EVERY,
+};
+use activity::{Activity, Probe};
+
 use std::collections::BTreeMap;
 use std::fmt;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -293,6 +300,21 @@ pub struct Peer {
     /// mesh claims live by.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub progress_seconds_ago: Option<u64>,
+    /// Seconds since the peer's client process tree last showed activity (I5055): CPU time
+    /// grew or a descendant started between two samples. The second signal beside
+    /// `progress_seconds_ago`, for a client that works through shell loops, a long
+    /// `git push` or subagents and makes no MCP call. Sampled on read, at most every
+    /// [`SAMPLE_EVERY`] per peer, and only for a peer on this host: absent means *not
+    /// observed* (another host, no pid, process gone), never zero. A tree sampled once and
+    /// quiet since is counted from that first sample and is not activity: see `standing`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub activity_seconds_ago: Option<u64>,
+    /// What the two signals say: `working` (progress recent), `busy_silent` (progress stale,
+    /// activity recent), `idle` (both stale) or `unobserved` (no activity reading and
+    /// progress stale). One stale bound, the mesh's session progress ttl
+    /// (`cooperation.session_ttl_seconds`, 600 s by default). Only `idle` is stalled.
+    #[serde(default)]
+    pub standing: Standing,
     /// Whether the session is still attached. A peer that announced something and then
     /// went away is kept and listed with `attached: false`: what it said it was working on
     /// outlives the connection that said it, because the work does.
@@ -597,6 +619,8 @@ struct Slot {
     last_seen: Instant,
     /// When it last did real work: see [`Peer::progress_seconds_ago`].
     last_progress: Option<Instant>,
+    /// What its client's process tree showed, sampled on read (I5055).
+    activity: Activity,
     departed: bool,
     /// Where the worker can be reached, once its client said so (I3956).
     address: Option<PeerAddress>,
@@ -633,6 +657,7 @@ const RETAINED: usize = 32;
 pub struct PeerBoard {
     next: AtomicU64,
     slots: Mutex<BTreeMap<u64, Slot>>,
+    probe: Probe,
 }
 
 impl fmt::Debug for PeerBoard {
@@ -727,6 +752,7 @@ impl PeerBoard {
                 connected_at: SystemTime::now(),
                 last_seen: Instant::now(),
                 last_progress: None,
+                activity: Activity::default(),
                 departed: false,
                 address: None,
                 claims: BTreeMap::new(),
@@ -926,7 +952,7 @@ impl PeerBoard {
             },
         );
         Some(Announced {
-            peer: peer(id.seq(), s),
+            peer: peer(id.seq(), s, self.probe.stale),
             overlaps,
             released,
         })
@@ -944,7 +970,9 @@ impl PeerBoard {
 
     /// One peer, as listed.
     pub fn get(&self, id: &PeerId) -> Option<Peer> {
-        self.lock().get(&id.seq()).map(|s| peer(id.seq(), s))
+        self.lock()
+            .get(&id.seq())
+            .map(|s| peer(id.seq(), s, self.probe.stale))
     }
 
     /// The session ended.
@@ -1026,9 +1054,80 @@ impl PeerBoard {
         });
     }
 
-    /// Every peer, in attachment order.
+    /// Every peer, in attachment order. Reading the board is where the activity of each
+    /// local peer's process tree is sampled (I5055), throttled per peer.
+    ///
+    /// ```
+    /// use majordomus_cli::peers::{PeerBoard, Standing, Transport};
+    /// let board = PeerBoard::new();
+    /// let p = board.attach(Transport::Http);
+    /// let listed = board.list();
+    /// assert_eq!(listed[0].activity_seconds_ago, None, "no address: not observed, not 0");
+    /// assert_eq!(listed[0].standing, Standing::Unobserved);
+    /// board.progress(&p);
+    /// assert_eq!(board.list()[0].standing, Standing::Working);
+    /// ```
     pub fn list(&self) -> Vec<Peer> {
-        self.lock().iter().map(|(seq, s)| peer(*seq, s)).collect()
+        self.sample();
+        self.lock()
+            .iter()
+            .map(|(seq, s)| peer(*seq, s, self.probe.stale))
+            .collect()
+    }
+
+    /// A board that probes through `table`, counts `host` as this machine, samples a peer at
+    /// most every `every` and calls progress older than `stale` stale.
+    ///
+    /// ```
+    /// use std::time::Duration;
+    /// use majordomus_cli::peers::{PeerBoard, PsTable};
+    /// let board = PeerBoard::with_probe(PsTable, "mac", Duration::from_secs(15), Duration::from_secs(600));
+    /// assert!(board.list().is_empty());
+    /// ```
+    pub fn with_probe(
+        table: impl ProcessTable + 'static,
+        host: &str,
+        every: Duration,
+        stale: Duration,
+    ) -> Self {
+        PeerBoard {
+            probe: Probe {
+                table: Box::new(table),
+                host: Some(host.to_string()),
+                every,
+                stale,
+            },
+            ..Self::default()
+        }
+    }
+
+    /// Sample every due local peer from one process-table snapshot, taken outside the lock.
+    fn sample(&self) {
+        let now = Instant::now();
+        let due: Vec<(u64, u32)> = self
+            .lock()
+            .iter()
+            .filter(|(_, s)| !s.remote && !s.departed)
+            .filter(|(_, s)| {
+                s.activity
+                    .sampled
+                    .is_none_or(|t| now.duration_since(t) >= self.probe.every)
+            })
+            .filter_map(|(seq, s)| {
+                let a = s.address.as_ref()?;
+                self.probe.is_local(&a.host).then_some((*seq, a.pid?))
+            })
+            .collect();
+        if due.is_empty() {
+            return;
+        }
+        let table = self.probe.table.snapshot();
+        let mut slots = self.lock();
+        for (seq, pid) in due {
+            if let (Some(s), Some(table)) = (slots.get_mut(&seq), &table) {
+                s.activity.observe(tree_of(table, pid), now);
+            }
+        }
     }
 
     /// How many peers are attached. A departed peer whose announcement the board kept is
@@ -1112,14 +1211,18 @@ impl PeerBoard {
     }
 }
 
-fn peer(seq: u64, s: &Slot) -> Peer {
+fn peer(seq: u64, s: &Slot, stale: Duration) -> Peer {
+    let progress = s.last_progress.map(|t| t.elapsed().as_secs());
+    let (activity, grew) = s.activity.reading();
     Peer {
         id: PeerId::new(seq),
         client: s.client.clone(),
         transport: s.transport,
         connected_at: rfc3339(s.connected_at),
         last_seen_seconds_ago: s.last_seen.elapsed().as_secs(),
-        progress_seconds_ago: s.last_progress.map(|t| t.elapsed().as_secs()),
+        progress_seconds_ago: progress,
+        activity_seconds_ago: activity,
+        standing: standing(progress, activity, grew, stale.as_secs()),
         attached: !s.departed,
         claims: s.claims(),
         announcement: s.latest(),
@@ -2060,5 +2163,168 @@ mod tests {
         let listed = board.list();
         assert_eq!(listed.len(), 1, "{listed:?}");
         assert!(!listed[0].attached, "{listed:?}");
+    }
+
+    /// A process table the test edits between reads, counting how often it was read.
+    #[derive(Clone, Default)]
+    struct Fake(std::sync::Arc<(Mutex<Vec<Proc>>, AtomicU64)>);
+
+    impl Fake {
+        fn set(&self, rows: &[(u32, u32, u64)]) {
+            *self.0 .0.lock().unwrap() = rows
+                .iter()
+                .map(|&(pid, ppid, cpu_ms)| Proc { pid, ppid, cpu_ms })
+                .collect();
+        }
+        fn reads(&self) -> u64 {
+            self.0 .1.load(Ordering::SeqCst)
+        }
+    }
+
+    impl ProcessTable for Fake {
+        fn snapshot(&self) -> Option<Vec<Proc>> {
+            self.0 .1.fetch_add(1, Ordering::SeqCst);
+            Some(self.0 .0.lock().unwrap().clone())
+        }
+    }
+
+    /// A board over `fake` with one local peer whose client is pid 10.
+    fn watched(fake: &Fake, host: &str, every: Duration) -> (PeerBoard, PeerId) {
+        let board = PeerBoard::with_probe(fake.clone(), "mac", every, Duration::from_secs(600));
+        let id = board.attach(Transport::Http);
+        board.locate(
+            &id,
+            PeerAddress::from_env(|_| None, Some(10), host).unwrap(),
+        );
+        (board, id)
+    }
+
+    /// A peer whose tree grows between samples, with stale progress, is busy and silent.
+    #[test]
+    fn a_growing_tree_with_no_progress_is_busy_silent() {
+        let fake = Fake::default();
+        fake.set(&[(10, 1, 100)]);
+        let (board, id) = watched(&fake, "mac", Duration::ZERO);
+        let first = board.list();
+        assert_eq!(
+            first[0].standing,
+            Standing::Idle,
+            "a baseline is not activity"
+        );
+        assert_eq!(first[0].activity_seconds_ago, Some(0));
+        fake.set(&[(10, 1, 100), (11, 10, 5)]); // a descendant started
+        let listed = board.list();
+        assert_eq!(listed[0].standing, Standing::BusySilent, "{listed:?}");
+        fake.set(&[(10, 1, 100), (11, 10, 900)]); // accumulated CPU grew
+        assert_eq!(board.list()[0].standing, Standing::BusySilent);
+        board.progress(&id);
+        assert_eq!(board.get(&id).unwrap().standing, Standing::Working);
+    }
+
+    /// Nothing moved since the baseline, and progress is stale or absent: idle, the only
+    /// standing that may be called stalled.
+    #[test]
+    fn a_quiet_tree_with_no_progress_is_idle() {
+        let fake = Fake::default();
+        fake.set(&[(10, 1, 100), (11, 10, 5)]);
+        let (board, _) = watched(&fake, "mac", Duration::ZERO);
+        board.list();
+        let listed = board.list();
+        assert_eq!(listed[0].standing, Standing::Idle, "{listed:?}");
+        assert!(listed[0].activity_seconds_ago.is_some());
+    }
+
+    /// Progress alone is working, whatever the tree does.
+    #[test]
+    fn recent_progress_is_working() {
+        let fake = Fake::default();
+        fake.set(&[(10, 1, 100)]);
+        let (board, id) = watched(&fake, "mac", Duration::ZERO);
+        board.progress(&id);
+        assert_eq!(board.list()[0].standing, Standing::Working);
+    }
+
+    /// A peer on another host is never probed: its pid means nothing here. The reading is
+    /// absent, not zero, and the table is not even read.
+    #[test]
+    fn a_remote_peer_is_unobserved() {
+        let fake = Fake::default();
+        fake.set(&[(10, 1, 100)]);
+        let (board, _) = watched(&fake, "lundra", Duration::ZERO);
+        let listed = board.list();
+        assert_eq!(listed[0].activity_seconds_ago, None);
+        assert_eq!(listed[0].standing, Standing::Unobserved);
+        assert_eq!(fake.reads(), 0);
+        let stranger = board.attach_remote(Transport::Http);
+        board.locate(
+            &stranger,
+            PeerAddress::from_env(|_| None, Some(10), "mac").unwrap(),
+        );
+        assert_eq!(
+            board.list()[1].standing,
+            Standing::Unobserved,
+            "a stranger's session"
+        );
+        assert_eq!(fake.reads(), 0);
+    }
+
+    /// A pid the table does not hold (the client exited) and a peer with no pid are not
+    /// observed; a recycled pid does not inherit the old baseline.
+    #[test]
+    fn a_vanished_process_or_no_pid_is_unobserved() {
+        let fake = Fake::default();
+        fake.set(&[(10, 1, 100)]);
+        let (board, _) = watched(&fake, "mac", Duration::ZERO);
+        let nopid = board.attach(Transport::Http);
+        let mut a = PeerAddress::from_env(|_| None, Some(1), "mac").unwrap();
+        a.pid = None;
+        board.locate(&nopid, a);
+        board.list();
+        fake.set(&[(1, 0, 1)]);
+        let listed = board.list();
+        assert_eq!(
+            listed[0].activity_seconds_ago, None,
+            "the process is gone: {listed:?}"
+        );
+        assert_eq!(listed[0].standing, Standing::Unobserved);
+        assert_eq!(listed[1].activity_seconds_ago, None);
+    }
+
+    /// One snapshot serves every due peer, and a peer sampled within the interval is not
+    /// sampled again: a listing is not a poll of the process table.
+    #[test]
+    fn sampling_is_throttled_and_shared() {
+        let fake = Fake::default();
+        fake.set(&[(10, 1, 100), (20, 1, 100)]);
+        let (board, _) = watched(&fake, "mac", Duration::from_secs(3600));
+        let second = board.attach(Transport::Http);
+        board.locate(
+            &second,
+            PeerAddress::from_env(|_| None, Some(20), "mac").unwrap(),
+        );
+        board.list();
+        assert_eq!(fake.reads(), 1, "two due peers, one snapshot");
+        board.list();
+        board.list();
+        assert_eq!(fake.reads(), 1, "inside the interval nothing is read");
+    }
+
+    /// `ps` output is parsed in every time format, and the table of this machine is real.
+    #[test]
+    fn the_real_table_lists_this_process() {
+        let rows = PsTable.snapshot().expect("ps runs");
+        let me = std::process::id();
+        assert!(rows.iter().any(|p| p.pid == me));
+        assert!(tree_of(&rows, me).is_some());
+        assert_eq!(
+            parse_ps(
+                "x y z
+12 3 4:05
+"
+            )
+            .len(),
+            1,
+            "a bad line is skipped"
+        );
     }
 }
