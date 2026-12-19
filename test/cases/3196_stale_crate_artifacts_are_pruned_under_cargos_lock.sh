@@ -19,7 +19,9 @@
 #     with no unit hash are never touched;
 #   - while a build holds cargo's lock on the profile, nothing in it is removed and that is
 #     said; while a process names the profile, nothing in it is removed and that is said;
-#   - an age of 0 removes nothing, and the test runner sets it to 0 for every other case.
+#   - an age of 0 removes nothing, and the test runner sets it to 0 for every other case;
+#   - lsof's warnings about FUSE mounts, and the line that continues each, are no hole in what
+#     is open, while an lsof error that is not a warning still keeps every unit.
 . "$ROOT/test/lib.sh"
 
 LIB="$ROOT/lib/rust_bin.sh"
@@ -186,3 +188,39 @@ cleanup_pids
 
 echo "    ok: stale generations are removed whole in every profile; recent, open, foreign and unhashed ones stay; nothing is removed under cargo's lock or while a process names the profile"
 fi
+
+# ------------------------------------------- lsof's warnings are no hole in what is open
+# On a desktop Linux every FUSE mount lsof cannot stat (gvfs, the document portal) costs a
+# WARNING line and an indented "Output information may be incomplete." that names no warning.
+# Read as a hole, it failed every eviction closed on lundra: the runners' shared builds reached
+# 74 and 44 GB against their 6 GB bound, and at 98 % a linker died of SIGBUS in master's
+# rust (3) (2026-12-18). lsof -w keeps the warnings out; an error that is not one still fails
+# closed. The lsof here prints what lundra's printed, and leaves it out under -w as lsof does.
+FAKE="$T/fake-lsof"
+mkdir -p "$FAKE" "$T/open-under"
+cat > "$FAKE/lsof" <<'SH'
+#!/bin/sh
+w=0
+for a in "$@"; do [ "$a" = -w ] && w=1; done
+if [ -n "${FAKE_LSOF_ERROR:-}" ]; then
+  echo "lsof: status error on $FAKE_LSOF_ERROR: Permission denied" >&2
+  exit 1
+fi
+if [ "$w" = 0 ]; then
+  printf '%s\n' "lsof: WARNING: can't stat() fuse.gvfsd-fuse file system /run/user/1000/gvfs" \
+    "      Output information may be incomplete." >&2
+fi
+exit 1
+SH
+chmod +x "$FAKE/lsof"
+open_under() {  # open_under [VAR=value ...] -- mj_rust_open_under over the fixture; sets RC and OUT
+  RC=0
+  OUT="$(env PATH="$FAKE:$PATH" "$@" sh -c '. "$1"; mj_rust_open_under "$2"' sh "$LIB" "$T/open-under" 2>&1)" \
+    || RC=$?
+}
+open_under
+[ "$RC" = 0 ] && [ -z "$OUT" ] \
+  || { echo "    lsof's FUSE warnings were read as a hole in what is open (exit $RC): $OUT"; exit 1; }
+open_under FAKE_LSOF_ERROR="$T/open-under"
+[ "$RC" != 0 ] || { echo "    an lsof error that is not a warning did not fail closed: $OUT"; exit 1; }
+echo "    ok: lsof's warnings and the line that continues each are no hole; an lsof error still is"

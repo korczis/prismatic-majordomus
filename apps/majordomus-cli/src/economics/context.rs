@@ -169,27 +169,37 @@ pub fn seeds(root: &Path, suite: &EconomicsSuite) -> Vec<String> {
 /// assert!(err.starts_with("I9999: "), "{err}");
 /// ```
 pub fn measure_seed(ctx: &Context, seed: &str) -> Result<EconomicsContextSeed, String> {
-    measure_seed_with(ctx, seed, &mut Counter::default())
+    measure_seed_with(
+        ctx,
+        seed,
+        &devcontext::Whole::of(ctx),
+        &mut Counter::default(),
+    )
 }
 
-/// [`measure_seed`] over a count the caller keeps. A file's bytes and tokens depend on the
-/// file alone, so one count serves every seed of a measurement. The plan's issues reach
-/// largely the same files: tokenizing each of them again for every seed spent nine tenths of
-/// a measurement of this repository's 238 issues in the tokenizer — 176 s in an unoptimised
-/// build, where counting each file once takes 12 s — and the cases that measure it were
-/// killed at their 600 s bound in CI. The record is the same either way.
+/// [`measure_seed`] over a count and a derivation of the whole repository the caller keeps.
+/// A file's bytes and tokens depend on the file alone, so one count serves every seed of a
+/// measurement. The plan's issues reach largely the same files: tokenizing each of them again
+/// for every seed spent nine tenths of a measurement of this repository's 238 issues in the
+/// tokenizer — 176 s in an unoptimised build, where counting each file once takes 12 s — and
+/// the cases that measure it were killed at their 600 s bound in CI. The composed graph and
+/// the dangling references depend on the index alone too: at 1416 issues, deriving them again
+/// for every seed was 82 % of an unoptimised measurement (I4976). The record is the same
+/// either way.
 fn measure_seed_with(
     ctx: &Context,
     seed: &str,
+    whole: &devcontext::Whole,
     counter: &mut Counter,
 ) -> Result<EconomicsContextSeed, String> {
     let root = Path::new(&ctx.index.repository.root);
-    let compiled = devcontext::compile(
+    let compiled = devcontext::compile_over(
         ctx,
         CompileInput {
             issue: Some(seed.to_string()),
             ..Default::default()
         },
+        Some(whole),
     )
     .map_err(|e| format!("{seed}: {e}"))?;
     let objects = &ctx.index.objects;
@@ -332,10 +342,12 @@ pub fn measure(
     let repository = super::revision(root)?;
     let mut out = Vec::new();
     let mut errors = Vec::new();
-    // one count of every file for the whole measurement, however many seeds reach it
+    // one count of every file and one derivation of the whole repository for the whole
+    // measurement, however many seeds reach them
+    let whole = devcontext::Whole::of(ctx);
     let mut counter = Counter::default();
     for seed in seeds(root, suite) {
-        match measure_seed_with(ctx, &seed, &mut counter) {
+        match measure_seed_with(ctx, &seed, &whole, &mut counter) {
             Ok(s) => out.push(s),
             Err(e) => errors.push(e),
         }
@@ -362,6 +374,73 @@ pub fn measure(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_derivation_of_the_whole_repository_measures_every_seed_as_it_measures_alone() {
+        use std::process::Command;
+        let repo = crate::synthetic::SyntheticRepository::planned();
+        std::fs::create_dir(repo.root().join("seeds")).unwrap();
+        for seed in ["I0001", "I0002", "I0021", "I9999"] {
+            std::fs::write(repo.root().join(format!("seeds/{seed}.yaml")), "").unwrap();
+        }
+        let git = |a: &[&str]| {
+            let ok = Command::new("git")
+                .arg("-C")
+                .arg(repo.root())
+                .args(["-c", "user.email=t@example.com", "-c", "user.name=t"])
+                .args(a)
+                .status()
+                .unwrap()
+                .success();
+            assert!(ok, "git {a:?}");
+        };
+        git(&["add", "-A"]);
+        git(&["commit", "-qm", "plan"]);
+        let methodology = serde_json::from_value(serde_json::json!({
+            "schema": "economics-methodology/v1", "version": 3, "title": "t", "question": "q",
+            "unit": "tokens", "primary_metric": "m", "classes": [], "variants": [], "success": [],
+            "pairing": { "key": [], "comparable": [], "valid": "v" },
+            "statistics": { "per_pair": "p", "location": "median", "interval": "bootstrap",
+                "confidence_bp": 9500, "resamples": 1000, "seed": 1, "min_pairs_for_interval": 5 },
+            "publication": { "min_valid_pairs": 1, "min_categories": 1,
+                "min_pairs_per_category": 1, "min_repetitions": 1, "min_valid_pair_rate_bp": 1,
+                "max_interval_width_bp": 1, "require_current": true },
+            "outliers": { "rule": "none" }
+        }))
+        .unwrap();
+        let decl = Declarations {
+            methodology,
+            suites: Default::default(),
+            tasks: Default::default(),
+        };
+        let suite: EconomicsSuite = serde_json::from_value(serde_json::json!({
+            "schema": "economics-suite/v1", "id": "context", "version": 1, "kind": "context",
+            "title": "Context selection", "seeds": "seeds", "freshness_inputs": []
+        }))
+        .unwrap();
+        let ctx = repo.context().unwrap();
+
+        // the whole repository is derived once for every seed, and each seed's record is the
+        // one it gets measured on its own, over a derivation of its own
+        let (run, errors) = measure(&ctx, &decl, &suite, "2026-12-05T00:00:00Z").unwrap();
+        let alone: Vec<EconomicsContextSeed> = ["I0001", "I0002", "I0021"]
+            .iter()
+            .map(|s| measure_seed(&ctx, s).unwrap())
+            .collect();
+        assert_eq!(
+            run.seeds, alone,
+            "a shared derivation changed a seed's record"
+        );
+        assert!(run
+            .seeds
+            .iter()
+            .all(|s| s.selected > 0 && s.selected_tokens > 0));
+        assert!(
+            errors.len() == 1 && errors[0].starts_with("I9999: "),
+            "the seed the plan does not hold is reported: {errors:?}"
+        );
+        assert_eq!(run.refused, errors);
+    }
 
     #[test]
     fn the_tokenizer_is_pinned_to_known_counts() {
