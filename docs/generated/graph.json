@@ -93533,6 +93533,46 @@
         }
       },
       {
+        "id": "majordomus://issue/I5274",
+        "kind": "issue",
+        "label": "I5274",
+        "summary": "The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes",
+        "route": "/cockpit/objects/issue/i5274",
+        "source": ".ai/repo/project/issues/I5274.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "site-deploy's build step runs scripts/site-build --no-data, after scripts/generate-site-data --check",
+            "Case 5360 fails on the script as it was at ced305d and passes on the fix",
+            "Case 12_site_build fails at master ced305d as it was (site-check 374 failures) and passes there with the fix"
+          ],
+          "created_at": "2026-12-17",
+          "depends_on": [],
+          "evidence_required": [
+            "a_hand_deploy_builds_from_the_committed_data"
+          ],
+          "milestone": "surfaces-never-disagree",
+          "non_scope": [
+            "Why generate-site-data --check accepts a delivery.json that a full generation rewrites",
+            "The Pages workflow, which already builds this way"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/site-deploy",
+            "test/cases/12_site_build.sh",
+            "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+            ".ai/repo/project/issues/I5274.yaml"
+          ],
+          "serves": [],
+          "slug": "a-hand-deploy-builds-from-the-committed-data",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "MJ_TEST_JOBS=4 bash test/run.sh 5360_a_hand_deploy_builds_from_the_committed_data 12_site_build 96_site_deploy"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5290",
         "kind": "issue",
         "label": "I5290",
@@ -93571,6 +93611,123 @@
           "validation": [
             "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml integration::janitor",
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing 3027_the_release_path_goes_first"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5294",
+        "kind": "issue",
+        "label": "I5294",
+        "summary": "The mesh doctor test that is not asked for the build host holds on every machine, the build host included, so master's rust shard does not fail on lundra alone",
+        "route": "/cockpit/objects/issue/i5294",
+        "source": ".ai/repo/project/issues/I5294.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "a_doctor_not_asked_for_the_build_host_observes_none passes on a host that is not the build host and on lundra, and never reads the guard of the host it is handed",
+            "With a provisioning check handed in and the build host not asked, the report carries exactly that one build_host check",
+            "a_doctor_asked_for_the_build_host_observes_records_and_publishes_it passes on every machine with no provisioning check handed in",
+            "mesh doctor on the live host still reports the provisioning check on the build host, through BuildHost::live()"
+          ],
+          "created_at": "2026-12-18",
+          "depends_on": [],
+          "evidence_required": [
+            "a_doctor_not_asked_for_the_build_host_observes_none"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The two checks sharing the name build_host (the guard of I4343 and the provisioning of I4352): renaming one changes the doctor's output contract and is its own change",
+            "process.rs's bounded-run tests that failed in the same shard at load ~50: they are bound by the load, not by the host, and are left until they recur at normal load",
+            "Routing of master's shards between lundra and hosted runners: the owner's recorded word"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+            ".ai/repo/project/issues/I5294.yaml"
+          ],
+          "slug": "a-doctor-test-holds-on-the-build-host",
+          "updated_at": "2026-12-18",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- capability::builtin::mesh::tests::a_doctor"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5295",
+        "kind": "issue",
+        "label": "I5295",
+        "summary": "A UI audit drives the server it started, and a shared build's eviction reads lsof's warnings as warnings",
+        "route": "/cockpit/objects/issue/i5295",
+        "source": ".ai/repo/project/issues/I5295.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Two UI audits started on one host each drive the server they started, and one whose server cannot bind exits 12 without driving another's",
+            "An eviction on a host whose lsof warns about FUSE mounts evicts stale units, and an lsof error still evicts nothing"
+          ],
+          "created_at": "2026-12-18",
+          "depends_on": [],
+          "evidence_required": [
+            "ci"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Which runners carry the shards label (docs/CI.md, the owner's routing word)",
+            "The build_host check name the doctor test expects (its own trunk repair)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5295.yaml",
+            "scripts/ui",
+            "lib/rust_bin.sh",
+            "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh",
+            "test/cases/3196_stale_crate_artifacts_are_pruned_under_cargos_lock.sh"
+          ],
+          "slug": "ui-audit-binds-its-own-port",
+          "validation": [
+            "test/run.sh 3940_every_ui_visit_is_driven_by_exactly_one_shard",
+            "test/run.sh 3196_stale_crate_artifacts_are_pruned_under_cargos_lock"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5296",
+        "kind": "issue",
+        "label": "I5296",
+        "summary": "Every page names the source it serves above its bar while no release carries it, so a stalled release never reads as a frozen site",
+        "route": "/cockpit/objects/issue/i5296",
+        "source": ".ai/repo/project/issues/I5296.yaml",
+        "facts": {
+          "created_at": "2026-12-18",
+          "depends_on": [],
+          "evidence_required": [
+            "the_pages_name_the_pre_release_beside_the_stable_one"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Releasing 1.5.1: the release seat's act once master is green",
+            "The installer, /releases/latest.json and the stable release the trust strip names: they stay the stable release",
+            "Translating 'unreleased' into Czech: a segment the memory lacks stays English and is counted, and scripts/site-translate fills it",
+            "A source behind a published release (a deploy of an older branch): it is labelled unreleased too, and is left until it is seen"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "site/templates/partials/navbar.html",
+            "site/templates/index.html",
+            "scripts/lib/ui-navbar.mjs",
+            "scripts/lib/ui.test.mjs",
+            "scripts/site-check",
+            "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh",
+            ".ai/repo/project/issues/I5296.yaml"
+          ],
+          "slug": "the-site-names-the-version-it-serves",
+          "updated_at": "2026-12-18",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 3727_the_pages_name_the_pre_release_beside_the_stable_one"
           ]
         }
       },
@@ -123464,6 +123621,13 @@
         "label": "test/cases/535_content_links_name_the_built_commit.sh",
         "route": "/cockpit/objects/test/test-cases-535-content-links-name-the-built-commit-sh",
         "source": "test/cases/535_content_links_name_the_built_commit.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "kind": "test",
+        "label": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "route": "/cockpit/objects/test/test-cases-5360-a-hand-deploy-builds-from-the-committed-data-sh",
+        "source": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh"
       },
       {
         "id": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -168961,12 +169125,52 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5274",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5274",
+        "target": "majordomus://milestone/surfaces-never-disagree",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5290",
         "target": "kind:issue",
         "kind": "is_a"
       },
       {
         "source": "majordomus://issue/I5290",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5294",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5294",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5295",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5295",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5296",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5296",
         "target": "majordomus://milestone/ci-critical-path",
         "kind": "belongs_to"
       },
@@ -177461,6 +177665,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182507,8 +182716,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4888,
-      "edges": 11036,
+      "nodes": 4893,
+      "edges": 11045,
       "acyclic": false,
       "truncated": false
     }
