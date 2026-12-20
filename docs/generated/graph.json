@@ -93728,6 +93728,40 @@
         }
       },
       {
+        "id": "majordomus://issue/I5330",
+        "kind": "issue",
+        "label": "I5330",
+        "summary": "The working-directory probe starts lsof through the busy retry, so a stand-in written a moment ago is waited for, not read as no answer",
+        "route": "/cockpit/objects/issue/i5330",
+        "source": ".ai/repo/project/issues/I5330.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Every Command start in apps/majordomus-cli/src/lease/host.rs goes through crate::process::retrying_busy",
+            "lease::host::tests::working_directories_from_proc_or_from_lsof passes"
+          ],
+          "created_at": "2026-12-20",
+          "current_state": "working_directories_from calls Command::new(lsof).output() directly and returns an empty map on any start error, ETXTBSY included.",
+          "depends_on": [],
+          "desired_state": "The lsof start goes through retrying_busy; a stand-in that is busy for a moment is run once it is free, and only a start that stays busy, or another error, gives the empty map.",
+          "evidence_required": [],
+          "milestone": "ci-critical-path",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/lease/host.rs",
+            ".ai/repo/project/issues/I5330.yaml"
+          ],
+          "serves": [],
+          "slug": "the-cwd-probe-starts-lsof-through-the-busy-retry",
+          "updated_at": "2026-12-20",
+          "validation": [
+            "majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib lease::host"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -169171,6 +169205,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5330",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5330",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -182712,8 +182756,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4893,
-      "edges": 11045,
+      "nodes": 4894,
+      "edges": 11047,
       "acyclic": false,
       "truncated": false
     }
