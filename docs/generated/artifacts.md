@@ -327,9 +327,9 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/artifacts.json` | `artifacts` | json | — | — (this file) |
 | `docs/generated/artifacts.md` | `artifacts` | markdown | — | — (this file) |
 | `docs/generated/artifacts.yaml` | `artifacts` | yaml | — | — (this file) |
-| `docs/generated/benchmarks.json` | `benchmarks` | json | 69149 | `1a87d20b34217acc` |
-| `docs/generated/benchmarks.md` | `benchmarks` | markdown | 29852 | `7f3f5fd135eebd21` |
-| `docs/generated/benchmarks.yaml` | `benchmarks` | yaml | 48427 | `0bc724e438eae7de` |
+| `docs/generated/benchmarks.json` | `benchmarks` | json | 69300 | `92814830def9de13` |
+| `docs/generated/benchmarks.md` | `benchmarks` | markdown | 29934 | `3334f491889208cc` |
+| `docs/generated/benchmarks.yaml` | `benchmarks` | yaml | 48540 | `9961977a007cd6e3` |
 | `docs/generated/capabilities.md` | `capabilities` | markdown | 52421 | `e05059291e262152` |
 | `docs/generated/changelog.json` | `changelog` | json | 2224798 | `7dced80fc2067948` |
 | `docs/generated/changelog.md` | `changelog` | markdown | 398526 | `2158f2f2a82bd18f` |
@@ -479,7 +479,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 916686 | `98b39e452249cfbc` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `03f436ca2aaf4418` |
 | `site/data/registry/product.json` | `site-product` | json | 800077 | `b38a837599b46b89` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9984166 | `69b8e01161d47a79` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9984386 | `17068d7705feb8f6` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `2c4e5dd755748039` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `db8f92ab0049cb67` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `e453b7c63bae3cf9` |

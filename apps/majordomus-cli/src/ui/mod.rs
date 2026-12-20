@@ -261,6 +261,7 @@ pub(crate) const PANELS: &[&str] = &[
     dashboard::PULL_REQUESTS_PANEL,
     deployments::DELIVERY_PANEL,
     prs::PANEL,
+    prs::TRACE_PANEL,
     idd::STANDING_PANEL,
     idd::SHARED_SCOPE_PANEL,
 ];
@@ -510,6 +511,7 @@ impl Ui {
             dashboard::PULL_REQUESTS_PANEL => dashboard::pull_requests_panel(ctx, query),
             deployments::DELIVERY_PANEL => deployments::delivery_panel(ctx),
             prs::PANEL => prs::panel_view(ctx, query),
+            prs::TRACE_PANEL => prs::trace_panel(ctx, query),
             idd::STANDING_PANEL => idd::standing_panel(ctx, query),
             idd::SHARED_SCOPE_PANEL => idd::shared_scope_panel(ctx, query),
             other => shell::not_found(other),

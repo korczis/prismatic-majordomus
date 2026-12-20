@@ -6,7 +6,7 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "5902da96ca8f0252f87fa5366624ca1e49aba12b3cb6c6510b1abc9addf50efa",
+    "fingerprint": "efe1b9175fe02c4d732d1882d75f24c3a0bcdc931724110a509bc5623760aa8b",
     "summary": {
       "total": 4432,
       "builtin": 250,
@@ -107402,7 +107402,7 @@
     ]
   },
   "index": {
-    "fingerprint": "8c1f33bde22034d955569a62336f1d7e8dc8f70174c35038eb2579f6f82d1b6d",
+    "fingerprint": "e13fc954a11f3609a7a8f7ea482a935df5152fc666d60981cff3eb3b3cd2a2ac",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -115229,7 +115229,7 @@
         "title": "`majordomus ui` — the product",
         "path": "docs/MAJORDOMUS_UI.md",
         "source_class": "document",
-        "bytes": 46470
+        "bytes": 46754
       },
       {
         "uri": "majordomus://document/docs/MCP.md",
@@ -147436,7 +147436,7 @@
         "identity": "test/cases/1080_the_issues_are_browsed.sh",
         "path": "test/cases/1080_the_issues_are_browsed.sh",
         "source_class": "case",
-        "bytes": 3060
+        "bytes": 4402
       },
       {
         "uri": "majordomus://test/test/cases/1081_an_intent_opens_what_serves_it.sh",
@@ -206353,6 +206353,14 @@
         "module": "system",
         "cached": true,
         "route": "GET /ui/panels/drain"
+      },
+      {
+        "key": "system.http.ui.panels.issue_trace",
+        "kind": "page",
+        "transport": "http",
+        "module": "system",
+        "cached": true,
+        "route": "GET /ui/panels/issue-trace"
       },
       {
         "key": "system.http.ui.panels.standing",
