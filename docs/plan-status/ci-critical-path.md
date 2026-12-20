@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 35/65 | 21 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
+| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 35/66 | 22 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
 
 ## Issues
 
@@ -80,12 +80,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I5295](https://majordomus.dev/plan/i5295/) | READY | 0 | — | A UI audit drives the server it started, and a shared build's eviction reads lsof's warnings as warnings |
 | [I5296](https://majordomus.dev/plan/i5296/) | READY | 0 | — | Every page names the source it serves above its bar while no release carries it, so a stalled release never reads as a frozen site |
 | [I5298](https://majordomus.dev/plan/i5298/) | READY | 0 | — | The site probe takes a port it can bind, so another user's server on 8791 is never measured as the site |
+| [I5330](https://majordomus.dev/plan/i5330/) | READY | 0 | — | The working-directory probe starts lsof through the busy retry, so a stand-in written a moment ago is waited for, not read as no answer |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `no_evidence_required` | `I5298` | requires no evidence; nothing gates its completion |
+| WARN | `no_evidence_required` | `I5330` | requires no evidence; nothing gates its completion |
 | WARN | `scope_conflict` | `I2115` | shares test/cases/95_executable_reference.sh with I2148; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases/95_executable_reference.sh with I2350; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I2374; they may not run concurrently |
