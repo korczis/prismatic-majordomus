@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-registry/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical capability registry; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.5.1",
   "modules": [
     {
       "id": "artifacts",
@@ -9,6 +9,13 @@
       "description": "What `majordomus generate` writes: every document with the encodings it is committed in — JSON for a program, YAML beside it, Markdown for a reader — each with its schema, its source and its hash, reconciled with the working tree. The declaration is the generator's own manifest; nothing here keeps a list.",
       "stability": "behaviorally_verified",
       "source": "builtin",
+      "capabilities": 1
+    },
+    {
+      "id": "attention",
+      "title": "attention",
+      "description": "Capabilities of the 'attention' namespace, each a definition and a script in files (docs/SCRIPTED_CAPABILITIES.md).",
+      "source": "scripted",
       "capabilities": 1
     },
     {
@@ -41,7 +48,7 @@
       "description": "The registry seen through itself: every capability with its kind, stability, provenance, exposures, benchmark and cache policy, and one capability in full.",
       "stability": "behaviorally_verified",
       "source": "builtin",
-      "capabilities": 3
+      "capabilities": 4
     },
     {
       "id": "commands",
@@ -426,6 +433,21 @@
       "stability": "behaviorally_verified",
       "source": "builtin",
       "capabilities": 3
+    },
+    {
+      "id": "saver",
+      "title": "The saver",
+      "description": "Generated ASCII art that draws only what the capabilities answered (docs/SAVER.md): a Rhai derivation (share/saver/derive.rhai) infers strands, bands, a wave, a mood and a tempo from dashboard.overview, any named capability and the bus, and the scenes — scripted capabilities that implement `saver.scene/v1`, shipped under share/capabilities or added by a repository under .ai/repo/capabilities — draw them, every colour the source's verdict and unknown never green. It stores nothing; `majordomus saver` animates it in a terminal and `/ui/saver` in a browser.",
+      "stability": "experimental",
+      "source": "builtin",
+      "capabilities": 2
+    },
+    {
+      "id": "saver-scene",
+      "title": "saver-scene",
+      "description": "Capabilities of the 'saver-scene' namespace, each a definition and a script in files (docs/SCRIPTED_CAPABILITIES.md).",
+      "source": "scripted",
+      "capabilities": 4
     },
     {
       "id": "self",
@@ -894,6 +916,118 @@
         "concurrency": "unrestricted"
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/artifacts.rs"
+    },
+    {
+      "id": "attention.list",
+      "module": "attention",
+      "kind": "query",
+      "title": "What needs attention",
+      "description": "Every item of the dashboard that is not fine, the worst first, with where it was read. A source that could not answer is listed as unknown, never left out. Reads only.",
+      "input": {
+        "name": "attention.list.input",
+        "schema": {
+          "properties": {
+            "most": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 50,
+              "description": "The most items listed."
+            }
+          },
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "output": {
+        "name": "attention.list.output",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "items",
+            "left_out"
+          ],
+          "properties": {
+            "items": {
+              "description": "The items, the worst first.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title",
+                  "verdict",
+                  "detail",
+                  "at"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "description": "What it is."
+                  },
+                  "verdict": {
+                    "type": "string",
+                    "enum": [
+                      "fail",
+                      "unknown",
+                      "warn"
+                    ],
+                    "description": "How it was judged."
+                  },
+                  "detail": {
+                    "type": "string",
+                    "description": "What its source says about it."
+                  },
+                  "at": {
+                    "type": "string",
+                    "description": "Its JSON pointer in the answer of dashboard.overview."
+                  }
+                }
+              }
+            },
+            "left_out": {
+              "type": "integer",
+              "description": "How many more there are."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "scripted",
+        "path": "share/capabilities/attention.list.yaml",
+        "script": "share/capabilities/attention.list.rhai",
+        "digest": "ea5ef9f41be5ddf2e55e6251c7407107483f27db49bf0605ad3b2c2ddfaabf66"
+      },
+      "exposure": {
+        "mcp": {
+          "tool": "majordomus_attention_list"
+        },
+        "http": {
+          "method": "GET",
+          "path": "/api/v1/attention/list"
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "dashboard",
+        "attention",
+        "scripted"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": true,
+        "concurrency": "unrestricted"
+      },
+      "source_path": "share/capabilities/attention.list.yaml"
     },
     {
       "id": "blackboard.snapshot",
@@ -3017,6 +3151,143 @@
       "source_path": "apps/majordomus-cli/src/capability/builtin/brief.rs"
     },
     {
+      "id": "capabilities.contracts",
+      "module": "capabilities",
+      "kind": "query",
+      "title": "What can be extended by a file",
+      "description": "Every contract a scripted capability can implement: what a member is, the function it defines, the schemas it is called with and answers by, its limits, the capability that runs it, and the members there are in this repository and this release.",
+      "input": {
+        "name": "ScriptContractsInput",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The input of `capabilities.contracts`: nothing.",
+          "title": "ScriptContractsInput"
+        }
+      },
+      "output": {
+        "name": "ScriptContracts",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "contracts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ScriptContract"
+              },
+              "description": "Every contract."
+            }
+          },
+          "required": [
+            "contracts"
+          ],
+          "description": "The answer of `capabilities.contracts`.",
+          "title": "ScriptContracts",
+          "$defs": {
+            "ScriptContract": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "What a definition names under `implements`."
+                },
+                "about": {
+                  "type": "string",
+                  "description": "What a member is."
+                },
+                "host": {
+                  "type": "string",
+                  "description": "The capability that runs the members."
+                },
+                "namespace": {
+                  "type": "string",
+                  "description": "The namespace of every member's id."
+                },
+                "entry": {
+                  "type": "string",
+                  "description": "The function a member defines, with the names of what it is given."
+                },
+                "arguments": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "The schema of each argument, by name."
+                },
+                "output": {
+                  "description": "The schema of the answer."
+                },
+                "operations": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "The interpreter's operations one call may take."
+                },
+                "words": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The words a member's description may hold in braces."
+                },
+                "members": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The members, by id."
+                }
+              },
+              "required": [
+                "id",
+                "about",
+                "host",
+                "namespace",
+                "entry",
+                "arguments",
+                "output",
+                "operations",
+                "words",
+                "members"
+              ],
+              "description": "One way this executable can be extended by a file: what a member is and who the members are."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::capabilities"
+      },
+      "exposure": {
+        "mcp": {
+          "tool": "majordomus_contracts"
+        },
+        "http": {
+          "method": "GET",
+          "path": "/api/v1/capabilities/contracts"
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "introspection",
+        "scripted"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "process",
+        "max_entries": 1
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": false,
+        "concurrency": "unrestricted"
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/capabilities.rs"
+    },
+    {
       "id": "capabilities.describe",
       "module": "capabilities",
       "kind": "query",
@@ -3257,6 +3528,41 @@
                     "media_type"
                   ],
                   "description": "Read from the repository's layer."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "description": "The definition: repository-relative, or `share/...` for one the tool ships."
+                    },
+                    "script": {
+                      "type": "string",
+                      "description": "The script."
+                    },
+                    "digest": {
+                      "type": "string",
+                      "description": "SHA-256 of the script that was compiled, hexadecimal."
+                    },
+                    "implements": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The contract it is a member of."
+                    },
+                    "source": {
+                      "type": "string",
+                      "const": "scripted"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "path",
+                    "script",
+                    "digest"
+                  ],
+                  "description": "Defined by a file and run by the script beside it (ADR 0069)."
                 }
               ],
               "description": "Where a capability came from. Never an absolute path."
@@ -3870,6 +4176,12 @@
                   "minimum": 0,
                   "description": "Read from the layer."
                 },
+                "scripted": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Defined by a file and run by a script."
+                },
                 "by_kind": {
                   "type": "object",
                   "additionalProperties": {
@@ -3941,6 +4253,7 @@
                 "total",
                 "builtin",
                 "declarative",
+                "scripted",
                 "by_kind",
                 "by_stability",
                 "mcp_tools",
@@ -4113,6 +4426,41 @@
                     "media_type"
                   ],
                   "description": "Read from the repository's layer."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "description": "The definition: repository-relative, or `share/...` for one the tool ships."
+                    },
+                    "script": {
+                      "type": "string",
+                      "description": "The script."
+                    },
+                    "digest": {
+                      "type": "string",
+                      "description": "SHA-256 of the script that was compiled, hexadecimal."
+                    },
+                    "implements": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The contract it is a member of."
+                    },
+                    "source": {
+                      "type": "string",
+                      "const": "scripted"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "path",
+                    "script",
+                    "digest"
+                  ],
+                  "description": "Defined by a file and run by the script beside it (ADR 0069)."
                 }
               ],
               "description": "Where a capability came from. Never an absolute path."
@@ -67667,6 +68015,41 @@
                     "media_type"
                   ],
                   "description": "Read from the repository's layer."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "description": "The definition: repository-relative, or `share/...` for one the tool ships."
+                    },
+                    "script": {
+                      "type": "string",
+                      "description": "The script."
+                    },
+                    "digest": {
+                      "type": "string",
+                      "description": "SHA-256 of the script that was compiled, hexadecimal."
+                    },
+                    "implements": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The contract it is a member of."
+                    },
+                    "source": {
+                      "type": "string",
+                      "const": "scripted"
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "path",
+                    "script",
+                    "digest"
+                  ],
+                  "description": "Defined by a file and run by the script beside it (ADR 0069)."
                 }
               ],
               "description": "Where a capability came from. Never an absolute path."
@@ -87564,6 +87947,12 @@
                   "minimum": 0,
                   "description": "Read from the layer."
                 },
+                "scripted": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Defined by a file and run by a script."
+                },
                 "by_kind": {
                   "type": "object",
                   "additionalProperties": {
@@ -87635,6 +88024,7 @@
                 "total",
                 "builtin",
                 "declarative",
+                "scripted",
                 "by_kind",
                 "by_stability",
                 "mcp_tools",
@@ -90383,6 +90773,2844 @@
         "concurrency": "unrestricted"
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/rules.rs"
+    },
+    {
+      "id": "saver-scene.plasma",
+      "module": "saver-scene",
+      "kind": "query",
+      "title": "Plasma",
+      "description": "The shape is decoration; each colour covers its verdict's share of {strands} answers: {shares}",
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "config",
+            "frame"
+          ],
+          "properties": {
+            "model": {
+              "type": "object",
+              "properties": {
+                "mood": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "The worst verdict there is."
+                },
+                "deck": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SaverSceneCard"
+                  },
+                  "description": "The answers' texts, dealt by weight: a thing that weighs twice as much is there twice as\noften, so any even choice from the deck is a fair one. At most 256."
+                },
+                "bands": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SaverSceneNumber"
+                  },
+                  "description": "The numbers, largest lists cut at 64."
+                },
+                "wave": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "description": "The series, each sample in `[0, 1]` of its range, oldest first."
+                },
+                "shares": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "description": "The part of the whole each verdict holds; only the ones that hold some."
+                },
+                "signals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SaverSceneSignal"
+                  },
+                  "description": "The news, newest first; what the bus already held at the start is not news."
+                }
+              },
+              "required": [
+                "mood",
+                "deck",
+                "bands",
+                "wave",
+                "shares",
+                "signals"
+              ],
+              "description": "The model as a scene sees it.",
+              "title": "SaverSceneModel"
+            },
+            "config": {
+              "type": "object",
+              "description": "The values of the definition's config."
+            },
+            "frame": {
+              "type": "object",
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Columns."
+                },
+                "height": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Rows."
+                },
+                "phase": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Seconds of the scene's own time; a busy bus makes them shorter."
+                },
+                "seed": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Where marks are placed: the same seed, the same places. For `noise(seed, n)`."
+                }
+              },
+              "required": [
+                "width",
+                "height",
+                "phase",
+                "seed"
+              ],
+              "description": "The frame a scene is asked for.",
+              "title": "SaverSceneFrame"
+            }
+          },
+          "$defs": {
+            "SaverVerdict": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "ok",
+                  "description": "The source says it holds."
+                },
+                {
+                  "type": "string",
+                  "const": "warn",
+                  "description": "The source names something worth looking at."
+                },
+                {
+                  "type": "string",
+                  "const": "fail",
+                  "description": "The source says something refuses."
+                },
+                {
+                  "type": "string",
+                  "const": "unknown",
+                  "description": "The source could not answer, or said nothing this projection recognises."
+                },
+                {
+                  "type": "string",
+                  "const": "signal",
+                  "description": "An event: it happened."
+                }
+              ],
+              "description": "The source's verdict on a thing, and so its colour. `Signal` is not a verdict at all: it\nis an event on the bus, which happened and is neither good nor bad."
+            },
+            "SaverSceneCard": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "description": "Its name, for a mark's `of`."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its source's verdict."
+                },
+                "length": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "How many characters its text has."
+                }
+              },
+              "required": [
+                "of",
+                "verdict",
+                "length"
+              ],
+              "description": "A thing a mark can be of."
+            },
+            "SaverSceneNumber": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "description": "Its name, for a mark's `of`."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its source's verdict."
+                },
+                "value": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The number."
+                },
+                "level": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Its height in `[0, 1]`: a logarithmic scale against the largest, so 3 and 500 are both seen."
+                },
+                "width": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "How many characters the number takes."
+                }
+              },
+              "required": [
+                "of",
+                "verdict",
+                "value",
+                "level",
+                "width"
+              ],
+              "description": "A number an answer carried."
+            },
+            "SaverSceneSignal": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "description": "Its name, for a mark's `of`."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its verdict."
+                },
+                "length": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "How many characters its text has."
+                },
+                "since": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The phase it arrived at."
+                }
+              },
+              "required": [
+                "of",
+                "verdict",
+                "length",
+                "since"
+              ],
+              "description": "An event that arrived while the saver was running."
+            }
+          }
+        }
+      },
+      "output": {
+        "name": "Array_of_SaverSceneMark",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SaverSceneMark"
+          },
+          "title": "Array_of_SaverSceneMark",
+          "$defs": {
+            "SaverSceneMark": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "description": "The thing."
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The column."
+                    },
+                    "y": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The head's row."
+                    },
+                    "tail": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Rows the tail takes to fade."
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "drop"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "of",
+                    "x",
+                    "y",
+                    "tail"
+                  ],
+                  "description": "A thing's text spelled down a column, brightest at its head and fading up its tail."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "description": "The number."
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The first column."
+                    },
+                    "width": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Columns."
+                    },
+                    "level": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How much of the height it fills, `[0, 1]`."
+                    },
+                    "cap": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where its cap floats, `[0, 1]`.",
+                      "default": 0.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "bar"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "of",
+                    "x",
+                    "width",
+                    "level"
+                  ],
+                  "description": "A number as a bar standing on the last row but two, its figure above and its label below."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "shift": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Samples it is scrolled by; nothing joins the newest sample to the oldest.",
+                      "default": 0.0
+                    },
+                    "beam": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where the beam is, `[0, 1]` of the width; behind it the trace fades."
+                    },
+                    "tail": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How much of the width is lit behind the beam.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "trace"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "beam"
+                  ],
+                  "description": "The model's series across the screen, in the mood's colour."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "waves": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/SaverSceneWave"
+                      },
+                      "description": "The waves; at most eight."
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "field"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "waves"
+                  ],
+                  "description": "The sum of some waves over the whole screen, each verdict colouring its own share of it."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The thing it is of; decoration when absent.",
+                      "default": null
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The column."
+                    },
+                    "y": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The row."
+                    },
+                    "ink": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1,
+                      "description": "The character: punctuation."
+                    },
+                    "light": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How bright, `[0, 1]`.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "glyph"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "x",
+                    "y",
+                    "ink"
+                  ],
+                  "description": "One character."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The thing it is of; decoration when absent.",
+                      "default": null
+                    },
+                    "x1": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it starts: the column."
+                    },
+                    "y1": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it starts: the row."
+                    },
+                    "x2": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it ends: the column."
+                    },
+                    "y2": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it ends: the row."
+                    },
+                    "ink": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1,
+                      "description": "The character: punctuation."
+                    },
+                    "light": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How bright, `[0, 1]`.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "line"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "x1",
+                    "y1",
+                    "x2",
+                    "y2",
+                    "ink"
+                  ],
+                  "description": "A straight run of one character."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "description": "The thing."
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The first column."
+                    },
+                    "y": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The row."
+                    },
+                    "light": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How bright, `[0, 1]`.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "word"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "of",
+                    "x",
+                    "y"
+                  ],
+                  "description": "What a thing says, written out: a number with its label, or a text."
+                }
+              ],
+              "description": "One mark. Positions are in cells from the top left and may be fractional."
+            },
+            "SaverSceneWave": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians a column.",
+                  "default": 0.0
+                },
+                "y": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians a column's width of height; a row is two of them.",
+                  "default": 0.0
+                },
+                "ring": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians a column's width away from the centre: a ring.",
+                  "default": 0.0
+                },
+                "cx": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The centre's column.",
+                  "default": 0.0
+                },
+                "cy": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The centre's row.",
+                  "default": 0.0
+                },
+                "phase": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians it is ahead.",
+                  "default": 0.0
+                }
+              },
+              "description": "One wave of a field."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "scripted",
+        "path": "share/capabilities/saver-scene.plasma.yaml",
+        "script": "share/capabilities/saver-scene.plasma.rhai",
+        "digest": "daf9a68cffcf1da9cdeafd0c5cb3ae09e28f468d7df72b21c9aeb0412d1b67cc",
+        "implements": "saver.scene/v1"
+      },
+      "exposure": {},
+      "availability": "runtime",
+      "visibility": "internal",
+      "stability": "experimental",
+      "tags": [
+        "saver",
+        "art"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": true,
+        "concurrency": "unrestricted"
+      },
+      "source_path": "share/capabilities/saver-scene.plasma.yaml"
+    },
+    {
+      "id": "saver-scene.rain",
+      "module": "saver-scene",
+      "kind": "query",
+      "title": "Rain",
+      "description": "Every column spells one of {strands} answers, top to bottom, in the colour of its source's verdict; a failure falls fastest, and news of the bus falls once, brightest",
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "config",
+            "frame"
+          ],
+          "properties": {
+            "model": {
+              "type": "object",
+              "properties": {
+                "mood": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "The worst verdict there is."
+                },
+                "deck": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SaverSceneCard"
+                  },
+                  "description": "The answers' texts, dealt by weight: a thing that weighs twice as much is there twice as\noften, so any even choice from the deck is a fair one. At most 256."
+                },
+                "bands": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SaverSceneNumber"
+                  },
+                  "description": "The numbers, largest lists cut at 64."
+                },
+                "wave": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "description": "The series, each sample in `[0, 1]` of its range, oldest first."
+                },
+                "shares": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "description": "The part of the whole each verdict holds; only the ones that hold some."
+                },
+                "signals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SaverSceneSignal"
+                  },
+                  "description": "The news, newest first; what the bus already held at the start is not news."
+                }
+              },
+              "required": [
+                "mood",
+                "deck",
+                "bands",
+                "wave",
+                "shares",
+                "signals"
+              ],
+              "description": "The model as a scene sees it.",
+              "title": "SaverSceneModel"
+            },
+            "config": {
+              "type": "object",
+              "description": "The values of the definition's config."
+            },
+            "frame": {
+              "type": "object",
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Columns."
+                },
+                "height": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Rows."
+                },
+                "phase": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Seconds of the scene's own time; a busy bus makes them shorter."
+                },
+                "seed": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Where marks are placed: the same seed, the same places. For `noise(seed, n)`."
+                }
+              },
+              "required": [
+                "width",
+                "height",
+                "phase",
+                "seed"
+              ],
+              "description": "The frame a scene is asked for.",
+              "title": "SaverSceneFrame"
+            }
+          },
+          "$defs": {
+            "SaverVerdict": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "ok",
+                  "description": "The source says it holds."
+                },
+                {
+                  "type": "string",
+                  "const": "warn",
+                  "description": "The source names something worth looking at."
+                },
+                {
+                  "type": "string",
+                  "const": "fail",
+                  "description": "The source says something refuses."
+                },
+                {
+                  "type": "string",
+                  "const": "unknown",
+                  "description": "The source could not answer, or said nothing this projection recognises."
+                },
+                {
+                  "type": "string",
+                  "const": "signal",
+                  "description": "An event: it happened."
+                }
+              ],
+              "description": "The source's verdict on a thing, and so its colour. `Signal` is not a verdict at all: it\nis an event on the bus, which happened and is neither good nor bad."
+            },
+            "SaverSceneCard": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "description": "Its name, for a mark's `of`."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its source's verdict."
+                },
+                "length": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "How many characters its text has."
+                }
+              },
+              "required": [
+                "of",
+                "verdict",
+                "length"
+              ],
+              "description": "A thing a mark can be of."
+            },
+            "SaverSceneNumber": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "description": "Its name, for a mark's `of`."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its source's verdict."
+                },
+                "value": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The number."
+                },
+                "level": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Its height in `[0, 1]`: a logarithmic scale against the largest, so 3 and 500 are both seen."
+                },
+                "width": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "How many characters the number takes."
+                }
+              },
+              "required": [
+                "of",
+                "verdict",
+                "value",
+                "level",
+                "width"
+              ],
+              "description": "A number an answer carried."
+            },
+            "SaverSceneSignal": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "description": "Its name, for a mark's `of`."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its verdict."
+                },
+                "length": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "How many characters its text has."
+                },
+                "since": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The phase it arrived at."
+                }
+              },
+              "required": [
+                "of",
+                "verdict",
+                "length",
+                "since"
+              ],
+              "description": "An event that arrived while the saver was running."
+            }
+          }
+        }
+      },
+      "output": {
+        "name": "Array_of_SaverSceneMark",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SaverSceneMark"
+          },
+          "title": "Array_of_SaverSceneMark",
+          "$defs": {
+            "SaverSceneMark": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "description": "The thing."
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The column."
+                    },
+                    "y": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The head's row."
+                    },
+                    "tail": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Rows the tail takes to fade."
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "drop"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "of",
+                    "x",
+                    "y",
+                    "tail"
+                  ],
+                  "description": "A thing's text spelled down a column, brightest at its head and fading up its tail."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "description": "The number."
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The first column."
+                    },
+                    "width": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Columns."
+                    },
+                    "level": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How much of the height it fills, `[0, 1]`."
+                    },
+                    "cap": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where its cap floats, `[0, 1]`.",
+                      "default": 0.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "bar"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "of",
+                    "x",
+                    "width",
+                    "level"
+                  ],
+                  "description": "A number as a bar standing on the last row but two, its figure above and its label below."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "shift": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Samples it is scrolled by; nothing joins the newest sample to the oldest.",
+                      "default": 0.0
+                    },
+                    "beam": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where the beam is, `[0, 1]` of the width; behind it the trace fades."
+                    },
+                    "tail": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How much of the width is lit behind the beam.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "trace"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "beam"
+                  ],
+                  "description": "The model's series across the screen, in the mood's colour."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "waves": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/SaverSceneWave"
+                      },
+                      "description": "The waves; at most eight."
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "field"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "waves"
+                  ],
+                  "description": "The sum of some waves over the whole screen, each verdict colouring its own share of it."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The thing it is of; decoration when absent.",
+                      "default": null
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The column."
+                    },
+                    "y": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The row."
+                    },
+                    "ink": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1,
+                      "description": "The character: punctuation."
+                    },
+                    "light": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How bright, `[0, 1]`.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "glyph"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "x",
+                    "y",
+                    "ink"
+                  ],
+                  "description": "One character."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The thing it is of; decoration when absent.",
+                      "default": null
+                    },
+                    "x1": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it starts: the column."
+                    },
+                    "y1": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it starts: the row."
+                    },
+                    "x2": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it ends: the column."
+                    },
+                    "y2": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it ends: the row."
+                    },
+                    "ink": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1,
+                      "description": "The character: punctuation."
+                    },
+                    "light": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How bright, `[0, 1]`.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "line"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "x1",
+                    "y1",
+                    "x2",
+                    "y2",
+                    "ink"
+                  ],
+                  "description": "A straight run of one character."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "description": "The thing."
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The first column."
+                    },
+                    "y": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The row."
+                    },
+                    "light": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How bright, `[0, 1]`.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "word"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "of",
+                    "x",
+                    "y"
+                  ],
+                  "description": "What a thing says, written out: a number with its label, or a text."
+                }
+              ],
+              "description": "One mark. Positions are in cells from the top left and may be fractional."
+            },
+            "SaverSceneWave": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians a column.",
+                  "default": 0.0
+                },
+                "y": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians a column's width of height; a row is two of them.",
+                  "default": 0.0
+                },
+                "ring": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians a column's width away from the centre: a ring.",
+                  "default": 0.0
+                },
+                "cx": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The centre's column.",
+                  "default": 0.0
+                },
+                "cy": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The centre's row.",
+                  "default": 0.0
+                },
+                "phase": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians it is ahead.",
+                  "default": 0.0
+                }
+              },
+              "description": "One wave of a field."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "scripted",
+        "path": "share/capabilities/saver-scene.rain.yaml",
+        "script": "share/capabilities/saver-scene.rain.rhai",
+        "digest": "2f33c6324bb62126e678eadbf630ef722c7df4f937d6e32b6e04f261c87c1981",
+        "implements": "saver.scene/v1"
+      },
+      "exposure": {},
+      "availability": "runtime",
+      "visibility": "internal",
+      "stability": "experimental",
+      "tags": [
+        "saver",
+        "art"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": true,
+        "concurrency": "unrestricted"
+      },
+      "source_path": "share/capabilities/saver-scene.rain.yaml"
+    },
+    {
+      "id": "saver-scene.scope",
+      "module": "saver-scene",
+      "kind": "query",
+      "title": "Scope",
+      "description": "{wave}; the grid is decoration",
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "config",
+            "frame"
+          ],
+          "properties": {
+            "model": {
+              "type": "object",
+              "properties": {
+                "mood": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "The worst verdict there is."
+                },
+                "deck": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SaverSceneCard"
+                  },
+                  "description": "The answers' texts, dealt by weight: a thing that weighs twice as much is there twice as\noften, so any even choice from the deck is a fair one. At most 256."
+                },
+                "bands": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SaverSceneNumber"
+                  },
+                  "description": "The numbers, largest lists cut at 64."
+                },
+                "wave": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "description": "The series, each sample in `[0, 1]` of its range, oldest first."
+                },
+                "shares": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "description": "The part of the whole each verdict holds; only the ones that hold some."
+                },
+                "signals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SaverSceneSignal"
+                  },
+                  "description": "The news, newest first; what the bus already held at the start is not news."
+                }
+              },
+              "required": [
+                "mood",
+                "deck",
+                "bands",
+                "wave",
+                "shares",
+                "signals"
+              ],
+              "description": "The model as a scene sees it.",
+              "title": "SaverSceneModel"
+            },
+            "config": {
+              "type": "object",
+              "description": "The values of the definition's config."
+            },
+            "frame": {
+              "type": "object",
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Columns."
+                },
+                "height": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Rows."
+                },
+                "phase": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Seconds of the scene's own time; a busy bus makes them shorter."
+                },
+                "seed": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Where marks are placed: the same seed, the same places. For `noise(seed, n)`."
+                }
+              },
+              "required": [
+                "width",
+                "height",
+                "phase",
+                "seed"
+              ],
+              "description": "The frame a scene is asked for.",
+              "title": "SaverSceneFrame"
+            }
+          },
+          "$defs": {
+            "SaverVerdict": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "ok",
+                  "description": "The source says it holds."
+                },
+                {
+                  "type": "string",
+                  "const": "warn",
+                  "description": "The source names something worth looking at."
+                },
+                {
+                  "type": "string",
+                  "const": "fail",
+                  "description": "The source says something refuses."
+                },
+                {
+                  "type": "string",
+                  "const": "unknown",
+                  "description": "The source could not answer, or said nothing this projection recognises."
+                },
+                {
+                  "type": "string",
+                  "const": "signal",
+                  "description": "An event: it happened."
+                }
+              ],
+              "description": "The source's verdict on a thing, and so its colour. `Signal` is not a verdict at all: it\nis an event on the bus, which happened and is neither good nor bad."
+            },
+            "SaverSceneCard": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "description": "Its name, for a mark's `of`."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its source's verdict."
+                },
+                "length": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "How many characters its text has."
+                }
+              },
+              "required": [
+                "of",
+                "verdict",
+                "length"
+              ],
+              "description": "A thing a mark can be of."
+            },
+            "SaverSceneNumber": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "description": "Its name, for a mark's `of`."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its source's verdict."
+                },
+                "value": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The number."
+                },
+                "level": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Its height in `[0, 1]`: a logarithmic scale against the largest, so 3 and 500 are both seen."
+                },
+                "width": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "How many characters the number takes."
+                }
+              },
+              "required": [
+                "of",
+                "verdict",
+                "value",
+                "level",
+                "width"
+              ],
+              "description": "A number an answer carried."
+            },
+            "SaverSceneSignal": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "description": "Its name, for a mark's `of`."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its verdict."
+                },
+                "length": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "How many characters its text has."
+                },
+                "since": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The phase it arrived at."
+                }
+              },
+              "required": [
+                "of",
+                "verdict",
+                "length",
+                "since"
+              ],
+              "description": "An event that arrived while the saver was running."
+            }
+          }
+        }
+      },
+      "output": {
+        "name": "Array_of_SaverSceneMark",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SaverSceneMark"
+          },
+          "title": "Array_of_SaverSceneMark",
+          "$defs": {
+            "SaverSceneMark": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "description": "The thing."
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The column."
+                    },
+                    "y": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The head's row."
+                    },
+                    "tail": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Rows the tail takes to fade."
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "drop"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "of",
+                    "x",
+                    "y",
+                    "tail"
+                  ],
+                  "description": "A thing's text spelled down a column, brightest at its head and fading up its tail."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "description": "The number."
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The first column."
+                    },
+                    "width": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Columns."
+                    },
+                    "level": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How much of the height it fills, `[0, 1]`."
+                    },
+                    "cap": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where its cap floats, `[0, 1]`.",
+                      "default": 0.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "bar"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "of",
+                    "x",
+                    "width",
+                    "level"
+                  ],
+                  "description": "A number as a bar standing on the last row but two, its figure above and its label below."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "shift": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Samples it is scrolled by; nothing joins the newest sample to the oldest.",
+                      "default": 0.0
+                    },
+                    "beam": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where the beam is, `[0, 1]` of the width; behind it the trace fades."
+                    },
+                    "tail": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How much of the width is lit behind the beam.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "trace"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "beam"
+                  ],
+                  "description": "The model's series across the screen, in the mood's colour."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "waves": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/SaverSceneWave"
+                      },
+                      "description": "The waves; at most eight."
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "field"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "waves"
+                  ],
+                  "description": "The sum of some waves over the whole screen, each verdict colouring its own share of it."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The thing it is of; decoration when absent.",
+                      "default": null
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The column."
+                    },
+                    "y": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The row."
+                    },
+                    "ink": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1,
+                      "description": "The character: punctuation."
+                    },
+                    "light": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How bright, `[0, 1]`.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "glyph"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "x",
+                    "y",
+                    "ink"
+                  ],
+                  "description": "One character."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The thing it is of; decoration when absent.",
+                      "default": null
+                    },
+                    "x1": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it starts: the column."
+                    },
+                    "y1": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it starts: the row."
+                    },
+                    "x2": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it ends: the column."
+                    },
+                    "y2": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it ends: the row."
+                    },
+                    "ink": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1,
+                      "description": "The character: punctuation."
+                    },
+                    "light": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How bright, `[0, 1]`.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "line"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "x1",
+                    "y1",
+                    "x2",
+                    "y2",
+                    "ink"
+                  ],
+                  "description": "A straight run of one character."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "description": "The thing."
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The first column."
+                    },
+                    "y": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The row."
+                    },
+                    "light": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How bright, `[0, 1]`.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "word"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "of",
+                    "x",
+                    "y"
+                  ],
+                  "description": "What a thing says, written out: a number with its label, or a text."
+                }
+              ],
+              "description": "One mark. Positions are in cells from the top left and may be fractional."
+            },
+            "SaverSceneWave": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians a column.",
+                  "default": 0.0
+                },
+                "y": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians a column's width of height; a row is two of them.",
+                  "default": 0.0
+                },
+                "ring": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians a column's width away from the centre: a ring.",
+                  "default": 0.0
+                },
+                "cx": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The centre's column.",
+                  "default": 0.0
+                },
+                "cy": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The centre's row.",
+                  "default": 0.0
+                },
+                "phase": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians it is ahead.",
+                  "default": 0.0
+                }
+              },
+              "description": "One wave of a field."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "scripted",
+        "path": "share/capabilities/saver-scene.scope.yaml",
+        "script": "share/capabilities/saver-scene.scope.rhai",
+        "digest": "9292112e1d8717f45b303856c3d3ecc9eb639ab7d1fd11b09a5157490ecfbde1",
+        "implements": "saver.scene/v1"
+      },
+      "exposure": {},
+      "availability": "runtime",
+      "visibility": "internal",
+      "stability": "experimental",
+      "tags": [
+        "saver",
+        "art"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": true,
+        "concurrency": "unrestricted"
+      },
+      "source_path": "share/capabilities/saver-scene.scope.yaml"
+    },
+    {
+      "id": "saver-scene.spectrum",
+      "module": "saver-scene",
+      "kind": "query",
+      "title": "Spectrum",
+      "description": "Each bar is a number the answers carried ({bands} of them), on a log scale, its value above and its label below; the swaying is decoration",
+      "input": {
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "config",
+            "frame"
+          ],
+          "properties": {
+            "model": {
+              "type": "object",
+              "properties": {
+                "mood": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "The worst verdict there is."
+                },
+                "deck": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SaverSceneCard"
+                  },
+                  "description": "The answers' texts, dealt by weight: a thing that weighs twice as much is there twice as\noften, so any even choice from the deck is a fair one. At most 256."
+                },
+                "bands": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SaverSceneNumber"
+                  },
+                  "description": "The numbers, largest lists cut at 64."
+                },
+                "wave": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "description": "The series, each sample in `[0, 1]` of its range, oldest first."
+                },
+                "shares": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "format": "double"
+                  },
+                  "description": "The part of the whole each verdict holds; only the ones that hold some."
+                },
+                "signals": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/SaverSceneSignal"
+                  },
+                  "description": "The news, newest first; what the bus already held at the start is not news."
+                }
+              },
+              "required": [
+                "mood",
+                "deck",
+                "bands",
+                "wave",
+                "shares",
+                "signals"
+              ],
+              "description": "The model as a scene sees it.",
+              "title": "SaverSceneModel"
+            },
+            "config": {
+              "type": "object",
+              "description": "The values of the definition's config."
+            },
+            "frame": {
+              "type": "object",
+              "properties": {
+                "width": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Columns."
+                },
+                "height": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "Rows."
+                },
+                "phase": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Seconds of the scene's own time; a busy bus makes them shorter."
+                },
+                "seed": {
+                  "type": "integer",
+                  "format": "int64",
+                  "description": "Where marks are placed: the same seed, the same places. For `noise(seed, n)`."
+                }
+              },
+              "required": [
+                "width",
+                "height",
+                "phase",
+                "seed"
+              ],
+              "description": "The frame a scene is asked for.",
+              "title": "SaverSceneFrame"
+            }
+          },
+          "$defs": {
+            "SaverVerdict": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "ok",
+                  "description": "The source says it holds."
+                },
+                {
+                  "type": "string",
+                  "const": "warn",
+                  "description": "The source names something worth looking at."
+                },
+                {
+                  "type": "string",
+                  "const": "fail",
+                  "description": "The source says something refuses."
+                },
+                {
+                  "type": "string",
+                  "const": "unknown",
+                  "description": "The source could not answer, or said nothing this projection recognises."
+                },
+                {
+                  "type": "string",
+                  "const": "signal",
+                  "description": "An event: it happened."
+                }
+              ],
+              "description": "The source's verdict on a thing, and so its colour. `Signal` is not a verdict at all: it\nis an event on the bus, which happened and is neither good nor bad."
+            },
+            "SaverSceneCard": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "description": "Its name, for a mark's `of`."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its source's verdict."
+                },
+                "length": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "How many characters its text has."
+                }
+              },
+              "required": [
+                "of",
+                "verdict",
+                "length"
+              ],
+              "description": "A thing a mark can be of."
+            },
+            "SaverSceneNumber": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "description": "Its name, for a mark's `of`."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its source's verdict."
+                },
+                "value": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The number."
+                },
+                "level": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Its height in `[0, 1]`: a logarithmic scale against the largest, so 3 and 500 are both seen."
+                },
+                "width": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "How many characters the number takes."
+                }
+              },
+              "required": [
+                "of",
+                "verdict",
+                "value",
+                "level",
+                "width"
+              ],
+              "description": "A number an answer carried."
+            },
+            "SaverSceneSignal": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "description": "Its name, for a mark's `of`."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its verdict."
+                },
+                "length": {
+                  "type": "integer",
+                  "format": "uint",
+                  "minimum": 0,
+                  "description": "How many characters its text has."
+                },
+                "since": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The phase it arrived at."
+                }
+              },
+              "required": [
+                "of",
+                "verdict",
+                "length",
+                "since"
+              ],
+              "description": "An event that arrived while the saver was running."
+            }
+          }
+        }
+      },
+      "output": {
+        "name": "Array_of_SaverSceneMark",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SaverSceneMark"
+          },
+          "title": "Array_of_SaverSceneMark",
+          "$defs": {
+            "SaverSceneMark": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "description": "The thing."
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The column."
+                    },
+                    "y": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The head's row."
+                    },
+                    "tail": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Rows the tail takes to fade."
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "drop"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "of",
+                    "x",
+                    "y",
+                    "tail"
+                  ],
+                  "description": "A thing's text spelled down a column, brightest at its head and fading up its tail."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "description": "The number."
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The first column."
+                    },
+                    "width": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Columns."
+                    },
+                    "level": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How much of the height it fills, `[0, 1]`."
+                    },
+                    "cap": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where its cap floats, `[0, 1]`.",
+                      "default": 0.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "bar"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "of",
+                    "x",
+                    "width",
+                    "level"
+                  ],
+                  "description": "A number as a bar standing on the last row but two, its figure above and its label below."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "shift": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Samples it is scrolled by; nothing joins the newest sample to the oldest.",
+                      "default": 0.0
+                    },
+                    "beam": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where the beam is, `[0, 1]` of the width; behind it the trace fades."
+                    },
+                    "tail": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How much of the width is lit behind the beam.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "trace"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "beam"
+                  ],
+                  "description": "The model's series across the screen, in the mood's colour."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "waves": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/SaverSceneWave"
+                      },
+                      "description": "The waves; at most eight."
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "field"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "waves"
+                  ],
+                  "description": "The sum of some waves over the whole screen, each verdict colouring its own share of it."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The thing it is of; decoration when absent.",
+                      "default": null
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The column."
+                    },
+                    "y": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The row."
+                    },
+                    "ink": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1,
+                      "description": "The character: punctuation."
+                    },
+                    "light": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How bright, `[0, 1]`.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "glyph"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "x",
+                    "y",
+                    "ink"
+                  ],
+                  "description": "One character."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The thing it is of; decoration when absent.",
+                      "default": null
+                    },
+                    "x1": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it starts: the column."
+                    },
+                    "y1": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it starts: the row."
+                    },
+                    "x2": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it ends: the column."
+                    },
+                    "y2": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "Where it ends: the row."
+                    },
+                    "ink": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1,
+                      "description": "The character: punctuation."
+                    },
+                    "light": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How bright, `[0, 1]`.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "line"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "x1",
+                    "y1",
+                    "x2",
+                    "y2",
+                    "ink"
+                  ],
+                  "description": "A straight run of one character."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "description": "The thing."
+                    },
+                    "x": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The first column."
+                    },
+                    "y": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "The row."
+                    },
+                    "light": {
+                      "type": "number",
+                      "format": "double",
+                      "description": "How bright, `[0, 1]`.",
+                      "default": 1.0
+                    },
+                    "mark": {
+                      "type": "string",
+                      "const": "word"
+                    }
+                  },
+                  "required": [
+                    "mark",
+                    "of",
+                    "x",
+                    "y"
+                  ],
+                  "description": "What a thing says, written out: a number with its label, or a text."
+                }
+              ],
+              "description": "One mark. Positions are in cells from the top left and may be fractional."
+            },
+            "SaverSceneWave": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "x": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians a column.",
+                  "default": 0.0
+                },
+                "y": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians a column's width of height; a row is two of them.",
+                  "default": 0.0
+                },
+                "ring": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians a column's width away from the centre: a ring.",
+                  "default": 0.0
+                },
+                "cx": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The centre's column.",
+                  "default": 0.0
+                },
+                "cy": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The centre's row.",
+                  "default": 0.0
+                },
+                "phase": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "Radians it is ahead.",
+                  "default": 0.0
+                }
+              },
+              "description": "One wave of a field."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "scripted",
+        "path": "share/capabilities/saver-scene.spectrum.yaml",
+        "script": "share/capabilities/saver-scene.spectrum.rhai",
+        "digest": "5278649ce42d2f210dbf09addc587ebfe60269c882429117cafe8c60d6d369f6",
+        "implements": "saver.scene/v1"
+      },
+      "exposure": {},
+      "availability": "runtime",
+      "visibility": "internal",
+      "stability": "experimental",
+      "tags": [
+        "saver",
+        "art"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": true,
+        "concurrency": "unrestricted"
+      },
+      "source_path": "share/capabilities/saver-scene.spectrum.yaml"
+    },
+    {
+      "id": "saver.frame",
+      "module": "saver",
+      "kind": "query",
+      "title": "One frame of the saver",
+      "description": "One still of a saver scene (a capability that implements `saver.scene/v1`) over `saver.model`, framed with the scene's caption, the mood, the bus's ticker and every source's provenance: as plain text and as rows of coloured runs (`#rrggbb`). The same seed and seconds over the same model are the same scene. The model is read at most every 20 seconds, and the provenance says when. Reads only.",
+      "input": {
+        "name": "SaverFrameInput",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "scene": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The scene, by its name without `saver-scene.` (default the first). An unknown one is\nrefused, naming the ones there are."
+            },
+            "width": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0,
+              "description": "Columns (default 120, kept within 40..320)."
+            },
+            "height": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0,
+              "description": "Rows (default 36, kept within 12..120)."
+            },
+            "set": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Settings of the scenes, comma-separated: `rain.density=1.5`."
+            },
+            "seed": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0,
+              "description": "Where marks are placed: the same seed and seconds over the same model are the same scene."
+            },
+            "seconds": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "format": "double",
+              "description": "Seconds of the scene's own time run before the still is taken (default 5, at most 20)."
+            },
+            "sources": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "As `saver.model`'s."
+            },
+            "bus": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "As `saver.model`'s."
+            }
+          },
+          "description": "One frame of one scene.",
+          "title": "SaverFrameInput"
+        }
+      },
+      "output": {
+        "name": "SaverStill",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "scene": {
+              "type": "string",
+              "description": "The scene drawn."
+            },
+            "caption": {
+              "type": "string",
+              "description": "What its marks are."
+            },
+            "width": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0,
+              "description": "Columns."
+            },
+            "height": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0,
+              "description": "Rows."
+            },
+            "text": {
+              "type": "string",
+              "description": "The rows as plain text, trailing blanks trimmed."
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/SaverRun"
+                }
+              },
+              "description": "The rows as coloured runs."
+            }
+          },
+          "required": [
+            "scene",
+            "caption",
+            "width",
+            "height",
+            "text",
+            "rows"
+          ],
+          "description": "A drawn frame.",
+          "title": "SaverStill",
+          "$defs": {
+            "SaverRun": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "The glyphs."
+                },
+                "colour": {
+                  "type": "string",
+                  "description": "Their colour, `#rrggbb`; empty for blank cells."
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "description": "A run of cells of one colour on a row: how a frame travels without a cell per object."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::saver"
+      },
+      "exposure": {
+        "mcp": {
+          "tool": "majordomus_saver_frame"
+        },
+        "http": {
+          "method": "GET",
+          "path": "/api/v1/saver/frame"
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "saver",
+        "art",
+        "dashboard",
+        "observability"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": false,
+        "concurrency": "unrestricted",
+        "local_only": true
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/saver.rs"
+    },
+    {
+      "id": "saver.model",
+      "module": "saver",
+      "kind": "query",
+      "title": "What the saver draws",
+      "description": "The model the saver's Rhai derivation inferred from dashboard.overview, the capabilities named in `sources` and the bus (monitor.stream, the last hour): strands of text with their source's verdict and JSON pointer, bands of numbers, a wave, the bus's newest signals, a mood (the worst verdict word), a tempo, and one provenance line per source saying when it was read or why it could not be. Read anew for every call. Reads only.",
+      "input": {
+        "name": "SaverModelInput",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "sources": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Further capabilities to read besides `dashboard.overview`, comma-separated, each asked\nwith an empty input. A `saver.` capability is refused: the saver does not draw itself."
+            },
+            "bus": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Whether the bus (`monitor.stream`, the last hour) is read; default true."
+            }
+          },
+          "description": "What the saver reads.",
+          "title": "SaverModelInput"
+        }
+      },
+      "output": {
+        "name": "SaverModel",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "mood": {
+              "$ref": "#/$defs/SaverVerdict",
+              "description": "The worst verdict the derivation found, in the sources' own order.",
+              "default": "unknown"
+            },
+            "tempo": {
+              "type": "number",
+              "format": "float",
+              "description": "How lively the bus is: `1.0` is quiet, more is busier. Every scene's speed scales by it.",
+              "default": 1.0
+            },
+            "strands": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SaverStrand"
+              },
+              "description": "Text with verdicts.",
+              "default": []
+            },
+            "bands": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SaverBand"
+              },
+              "description": "Numbers with labels.",
+              "default": []
+            },
+            "wave": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "format": "double"
+              },
+              "description": "A sampled series, and what it is.",
+              "default": []
+            },
+            "wave_label": {
+              "type": "string",
+              "description": "What the wave measures, in words.",
+              "default": ""
+            },
+            "ticker": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SaverLine"
+              },
+              "description": "The newest events first.",
+              "default": []
+            },
+            "provenance": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SaverLine"
+              },
+              "description": "One line per source: what was read, when, and how long it took, or why it was not.",
+              "default": []
+            }
+          },
+          "description": "Everything a scene may draw.",
+          "title": "SaverModel",
+          "$defs": {
+            "SaverVerdict": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "ok",
+                  "description": "The source says it holds."
+                },
+                {
+                  "type": "string",
+                  "const": "warn",
+                  "description": "The source names something worth looking at."
+                },
+                {
+                  "type": "string",
+                  "const": "fail",
+                  "description": "The source says something refuses."
+                },
+                {
+                  "type": "string",
+                  "const": "unknown",
+                  "description": "The source could not answer, or said nothing this projection recognises."
+                },
+                {
+                  "type": "string",
+                  "const": "signal",
+                  "description": "An event: it happened."
+                }
+              ],
+              "description": "The source's verdict on a thing, and so its colour. `Signal` is not a verdict at all: it\nis an event on the bus, which happened and is neither good nor bad."
+            },
+            "SaverStrand": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "The text, as the answer worded it."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its source's verdict.",
+                  "default": "unknown"
+                },
+                "weight": {
+                  "type": "number",
+                  "format": "float",
+                  "description": "How many columns it earns, relative to the others.",
+                  "default": 1.0
+                },
+                "origin": {
+                  "type": "string",
+                  "description": "Where it was read: a capability and a JSON pointer.",
+                  "default": ""
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "description": "A line of text from an answer, with the verdict it carries: the rain's columns spell it."
+            },
+            "SaverBand": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "description": "What was counted."
+                },
+                "value": {
+                  "type": "number",
+                  "format": "double",
+                  "description": "The number the answer carried."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its source's verdict.",
+                  "default": "unknown"
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "description": "A measured number with a label: the spectrum's bars."
+            },
+            "SaverLine": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "The text."
+                },
+                "verdict": {
+                  "$ref": "#/$defs/SaverVerdict",
+                  "description": "Its verdict.",
+                  "default": "unknown"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "description": "One line for the ticker: an event or a reading, with its verdict."
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::saver"
+      },
+      "exposure": {
+        "mcp": {
+          "tool": "majordomus_saver_model"
+        },
+        "http": {
+          "method": "GET",
+          "path": "/api/v1/saver/model"
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "saver",
+        "art",
+        "dashboard",
+        "observability"
+      ],
+      "benchmark": {
+        "policy": "required"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "read",
+        "cancellable": false,
+        "concurrency": "unrestricted",
+        "local_only": true
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/saver.rs"
     },
     {
       "id": "self.update",

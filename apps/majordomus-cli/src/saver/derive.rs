@@ -8,23 +8,24 @@
 //! no eval, no clock but `now`, no file, no network, and bounded work.
 
 use std::path::Path;
+use std::sync::Arc;
+use std::time::Duration;
 
-use rhai::{Engine, Scope, AST};
 use serde_json::Value;
 
 use super::model::Model;
-use crate::script::{engine, Limits};
+use crate::script::{Kept, Limits, Program};
 
 /// The script's path inside the share directory.
 pub(crate) const SCRIPT: &str = "saver/derive.rhai";
 
 /// A compiled derivation, ready to run as often as the sources change.
 pub(crate) struct Derivation {
-    engine: Engine,
-    ast: AST,
-    /// Where the script was read from, for the HUD and for errors.
-    pub(crate) origin: String,
+    kept: Kept,
 }
+
+/// How long one derivation may take.
+const DEADLINE: Duration = Duration::from_secs(20);
 
 impl Derivation {
     /// Compile the script at `path`.
@@ -41,23 +42,17 @@ impl Derivation {
             operations: 50_000_000,
             ..Limits::default()
         };
-        let engine = engine(&limits, || false);
-        let ast = engine.compile(text).map_err(|e| format!("{origin}: {e}"))?;
+        let program = Program::compile(origin, text, "derive", 2).map_err(|e| e.to_string())?;
         Ok(Derivation {
-            engine,
-            ast,
-            origin: origin.to_string(),
+            kept: Arc::new(program).keep(&limits, DEADLINE),
         })
     }
 
     /// Run `derive(sources, now)` and read its answer as a model.
     pub(crate) fn run(&self, sources: &Value, now: u64) -> Result<Model, String> {
         let input = rhai::serde::to_dynamic(sources).map_err(|e| e.to_string())?;
-        let mut scope = Scope::new();
-        let out: rhai::Dynamic = self
-            .engine
-            .call_fn(&mut scope, &self.ast, "derive", (input, now as i64))
-            .map_err(|e| format!("{}: {e}", self.origin))?;
+        let args = vec![input, rhai::Dynamic::from_int(now as i64)];
+        let out = self.kept.call("derive", args).map_err(|e| e.to_string())?;
         let value: Value = rhai::serde::from_dynamic(&out).map_err(|e| e.to_string())?;
         Model::from_value(value)
     }
@@ -177,8 +172,8 @@ mod tests {
 
     #[test]
     fn a_script_without_derive_is_an_error_not_a_blank_screen() {
-        let d = Derivation::compile("fn other() { 1 }", "test").unwrap();
-        assert!(d.run(&json!({}), 0).unwrap_err().contains("derive"));
+        let e = Derivation::compile("fn other() { 1 }", "test").err();
+        assert!(e.is_some_and(|e| e.contains("derive")));
         assert!(Derivation::compile("fn derive(", "test").is_err());
     }
 }

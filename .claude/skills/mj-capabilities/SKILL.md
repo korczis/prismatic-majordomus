@@ -1,11 +1,11 @@
 ---
 name: mj-capabilities
-description: "Majordomus capabilities: Describe one capability; List capabilities; Where each capability is projected."
+description: "Majordomus capabilities: What can be extended by a file; Describe one capability; List capabilities; Where each capability is projected."
 argument-hint: "[request]"
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: module:capabilities; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.5.1 -->
 
 # Majordomus `capabilities`
 
@@ -15,6 +15,7 @@ $ARGUMENTS
 
 | Capability | What it is | MCP tool | Command line | Effect |
 |---|---|---|---|---|
+| `capabilities.contracts` | What can be extended by a file | `majordomus_contracts` | — | reads |
 | `capabilities.describe` | Describe one capability | `majordomus_capability` | `majordomus capabilities describe` | reads |
 | `capabilities.list` | List capabilities | `majordomus_capabilities` | `majordomus capabilities list` | reads |
 | `capabilities.projections` | Where each capability is projected | `majordomus_projections` | `majordomus capabilities projections` | reads |

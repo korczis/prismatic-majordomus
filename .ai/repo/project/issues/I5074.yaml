@@ -31,4 +31,17 @@ evidence_required:
   - "shard_runner_is_a_variable_case"
 depends_on: []
 created_at: 2026-12-05
-updated_at: 2026-12-05
+updated_at: 2026-12-15T12:52:24Z
+started_at: 2026-12-15T12:51:23Z
+started_event: sha256:3c1e0a6db17bce3034eaa6563cbffc50c0ce75adb36d9624130d65e60700905e
+verified_at: 2026-12-15T12:51:53Z
+verified_event: sha256:1c625bfd4909b99338920869798fa442593a2b3a4309099f5f059a76c2f248e8
+completed_at: 2026-12-15T12:52:24Z
+completed_event: sha256:1c6e6ac6f3a0ab800cb25d761b34e563ce623c0783f46ae6fd233900444b2243
+evidence:
+  - covers: "shard_runner_is_a_variable_case"
+    type: test
+    command: "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5057_the_shard_matrices_run_where_a_variable_says 26_ci_wiring 3027_the_release_path_goes_first && bin/majordomus plan validate"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #None (merged)"
+    commit: d2118632424b595ccfa7a52b5317a20b81583b97
+    recorded_at: 2026-12-15T12:51:09Z

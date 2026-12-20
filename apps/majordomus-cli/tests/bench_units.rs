@@ -429,7 +429,7 @@ where
             skill: None,
         },
         handler: handler::<serde_json::Value, serde_json::Value, _>(|_, v| Ok(v)),
-        cases: <I as BenchmarkCases>::benchmark_cases_json,
+        cases: std::sync::Arc::new(<I as BenchmarkCases>::benchmark_cases_json),
     }
 }
 

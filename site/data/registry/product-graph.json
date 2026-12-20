@@ -404,6 +404,15 @@
       "status": "featured"
     },
     {
+      "id": "feature:extensions",
+      "kind": "feature",
+      "label": "Extensions",
+      "summary": "A definition under .ai/repo/capabilities/ and the Rhai script beside it become a capability of the one registry. Its route, its tool name, its effect and who may ask are derived; what it may reach is the list of reading capabilities its definition names, and it runs within limits on operations, time, size and nesting.",
+      "route": "/features/extensions/",
+      "source": ".ai/repo/features/extensions.md",
+      "status": "stable"
+    },
+    {
       "id": "feature:finish-contract",
       "kind": "feature",
       "label": "Finish contract",
@@ -503,6 +512,15 @@
       "status": "featured"
     },
     {
+      "id": "feature:saver",
+      "kind": "feature",
+      "label": "Saver",
+      "summary": "majordomus saver draws scenes over the dashboard, the newest events and the machines of the mesh. Each scene is a script in a file, a repository adds its own without compiling, and the same frames are drawn in a terminal, at /ui/saver and on a window XScreenSaver owns.",
+      "route": "/features/saver/",
+      "source": ".ai/repo/features/saver.md",
+      "status": "stable"
+    },
+    {
       "id": "feature:skills",
       "kind": "feature",
       "label": "Skills",
@@ -551,7 +569,7 @@
       "id": "kind:adr",
       "kind": "kind",
       "label": "adr",
-      "summary": "176 object(s) of the layer",
+      "summary": "177 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -579,7 +597,7 @@
       "id": "kind:claim",
       "kind": "kind",
       "label": "claim",
-      "summary": "258 object(s) of the layer",
+      "summary": "261 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -628,7 +646,7 @@
       "id": "kind:document",
       "kind": "kind",
       "label": "document",
-      "summary": "370 object(s) of the layer",
+      "summary": "375 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -642,7 +660,7 @@
       "id": "kind:feature",
       "kind": "kind",
       "label": "feature",
-      "summary": "29 object(s) of the layer",
+      "summary": "31 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -663,14 +681,14 @@
       "id": "kind:issue",
       "kind": "kind",
       "label": "issue",
-      "summary": "1476 object(s) of the layer",
+      "summary": "1484 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
       "id": "kind:knowledge",
       "kind": "kind",
       "label": "knowledge",
-      "summary": "256 object(s) of the layer",
+      "summary": "267 object(s) of the layer",
       "source": "share/kinds.yaml"
     },
     {
@@ -1220,6 +1238,15 @@
       "route": "/registry/modules/rules/",
       "source": "apps/majordomus-cli/src/capability/builtin/rules.rs",
       "status": "behaviorally_verified"
+    },
+    {
+      "id": "module:saver",
+      "kind": "module",
+      "label": "saver",
+      "summary": "The saver",
+      "route": "/registry/modules/saver/",
+      "source": "apps/majordomus-cli/src/capability/builtin/saver.rs",
+      "status": "experimental"
     },
     {
       "id": "module:served",
@@ -2005,6 +2032,31 @@
       "kind": "exposed_through"
     },
     {
+      "source": "feature:extensions",
+      "target": "feature:declare-once",
+      "kind": "related_to"
+    },
+    {
+      "source": "feature:extensions",
+      "target": "feature:interfaces",
+      "kind": "related_to"
+    },
+    {
+      "source": "feature:extensions",
+      "target": "feature:saver",
+      "kind": "related_to"
+    },
+    {
+      "source": "feature:extensions",
+      "target": "module:capabilities",
+      "kind": "made_of"
+    },
+    {
+      "source": "feature:extensions",
+      "target": "surface:docs",
+      "kind": "exposed_through"
+    },
+    {
       "source": "feature:finish-contract",
       "target": "command:check",
       "kind": "made_of"
@@ -2506,6 +2558,36 @@
     },
     {
       "source": "feature:reasoning",
+      "target": "surface:docs",
+      "kind": "exposed_through"
+    },
+    {
+      "source": "feature:saver",
+      "target": "feature:extensions",
+      "kind": "related_to"
+    },
+    {
+      "source": "feature:saver",
+      "target": "feature:observatory",
+      "kind": "related_to"
+    },
+    {
+      "source": "feature:saver",
+      "target": "module:dashboard",
+      "kind": "made_of"
+    },
+    {
+      "source": "feature:saver",
+      "target": "module:mesh",
+      "kind": "made_of"
+    },
+    {
+      "source": "feature:saver",
+      "target": "module:saver",
+      "kind": "made_of"
+    },
+    {
+      "source": "feature:saver",
       "target": "surface:docs",
       "kind": "exposed_through"
     },
@@ -3960,6 +4042,21 @@
       "kind": "exposed_through"
     },
     {
+      "source": "module:saver",
+      "target": "surface:api",
+      "kind": "exposed_through"
+    },
+    {
+      "source": "module:saver",
+      "target": "surface:cockpit",
+      "kind": "exposed_through"
+    },
+    {
+      "source": "module:saver",
+      "target": "surface:mcp",
+      "kind": "exposed_through"
+    },
+    {
       "source": "module:served",
       "target": "surface:api",
       "kind": "exposed_through"
@@ -4126,14 +4223,14 @@
     }
   ],
   "metadata": {
-    "nodes": 155,
-    "edges": 558,
+    "nodes": 158,
+    "edges": 572,
     "acyclic": false,
     "truncated": false
   },
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the features, what they are made of, and the interfaces that follow, as the derived `product` graph; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.5.1"
   }
 }

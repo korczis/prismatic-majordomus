@@ -403,6 +403,18 @@ kinds:
       field: schema
       supported: [workspace/v1]
 
+  # A capability defined by a file: the definition beside its script (ADR 0264). The schema is
+  # generated from the type the executable reads it into, so the two cannot disagree.
+  capability:
+    format: yaml
+    schema: majordomus.capability/v1
+    identity: [id]
+    title: title
+    description: description
+    schema_version:
+      field: schema
+      supported: [capability/v1]
+
   distribution-model:
     format: yaml
     schema: majordomus.distribution/v1

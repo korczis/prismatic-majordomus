@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.5.1 -->
 # Capability reference
 
 Every capability this executable ships, as the registry holds it. MCP tools and resources, HTTP routes, the OpenAPI document (`openapi.json` beside this file, and `/openapi.json` when serving), Swagger UI, the command line's `capabilities` commands, the benchmark targets (`benchmarks.md`) and the registry manifest (`registry.json`) are projections of the same entries; nothing below is declared anywhere else.
@@ -10,10 +10,11 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | module | title | stability | capabilities | reference |
 |---|---|---|---|---|
 | `artifacts` | Generated artifacts | behaviorally_verified | 1 | [`modules/artifacts.md`](modules/artifacts.md) |
+| `attention` | attention |  | 1 | [`modules/attention.md`](modules/attention.md) |
 | `blackboard` | The peer blackboard | experimental | 1 | [`modules/blackboard.md`](modules/blackboard.md) |
 | `board` | The delivery board | experimental | 1 | [`modules/board.md`](modules/board.md) |
 | `brief` | The session brief | behaviorally_verified | 1 | [`modules/brief.md`](modules/brief.md) |
-| `capabilities` | Capabilities | behaviorally_verified | 3 | [`modules/capabilities.md`](modules/capabilities.md) |
+| `capabilities` | Capabilities | behaviorally_verified | 4 | [`modules/capabilities.md`](modules/capabilities.md) |
 | `commands` | Command graph | implemented | 3 | [`modules/commands.md`](modules/commands.md) |
 | `commit` | Commit | behaviorally_verified | 4 | [`modules/commit.md`](modules/commit.md) |
 | `continuity` | Continuity | behaviorally_verified | 8 | [`modules/continuity.md`](modules/continuity.md) |
@@ -62,6 +63,8 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `release` | Release | implemented | 5 | [`modules/release.md`](modules/release.md) |
 | `repository` | Repository | behaviorally_verified | 3 | [`modules/repository.md`](modules/repository.md) |
 | `rules` | Rules | behaviorally_verified | 3 | [`modules/rules.md`](modules/rules.md) |
+| `saver` | The saver | experimental | 2 | [`modules/saver.md`](modules/saver.md) |
+| `saver-scene` | saver-scene |  | 4 | [`modules/saver-scene.md`](modules/saver-scene.md) |
 | `self` | Self-update | behaviorally_verified | 1 | [`modules/self.md`](modules/self.md) |
 | `served` | Served deployments | behaviorally_verified | 3 | [`modules/served.md`](modules/served.md) |
 | `server` | Server | behaviorally_verified | 2 | [`modules/server.md`](modules/server.md) |
@@ -78,9 +81,11 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | id | module | kind | stability | MCP tool | MCP resource | HTTP | CLI | cache | benchmark |
 |---|---|---|---|---|---|---|---|---|---|
 | `artifacts.list` | `artifacts` | query | behaviorally_verified | `majordomus_artifacts` | `majordomus://artifacts` | `GET /api/v1/artifacts` | — | process, 8 entries, 5s | required |
+| `attention.list` | `attention` | query | experimental | `majordomus_attention_list` | — | `GET /api/v1/attention/list` | — | — | required |
 | `blackboard.snapshot` | `blackboard` | query | experimental | `majordomus_blackboard` | — | `GET /api/v1/blackboard` | `majordomus blackboard` | — | required |
 | `board.snapshot` | `board` | query | experimental | `majordomus_board_snapshot` | — | `GET /api/v1/board/snapshot` | `majordomus board snapshot` | — | waived (repository_declaration) |
 | `brief.session` | `brief` | query | behaviorally_verified | `majordomus_brief` | — | `GET /api/v1/brief` | `majordomus brief` | — | required |
+| `capabilities.contracts` | `capabilities` | query | experimental | `majordomus_contracts` | — | `GET /api/v1/capabilities/contracts` | — | process, 1 entries | required |
 | `capabilities.describe` | `capabilities` | query | behaviorally_verified | `majordomus_capability` | — | `GET /api/v1/capability` | `majordomus capabilities describe` | process, 512 entries | required |
 | `capabilities.list` | `capabilities` | query | behaviorally_verified | `majordomus_capabilities` | — | `GET /api/v1/capabilities` | `majordomus capabilities list` | process, 16 entries | required |
 | `capabilities.projections` | `capabilities` | query | behaviorally_verified | `majordomus_projections` | — | `GET /api/v1/capabilities/projections` | `majordomus capabilities projections` | process, 8 entries | required |
@@ -288,6 +293,12 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `rules.proves` | `rules` | query | behaviorally_verified | `majordomus_rule_proves` | — | `GET /api/v1/rules/proves` | `majordomus rules proves` | — | required |
 | `rules.report` | `rules` | query | behaviorally_verified | `majordomus_rules` | `majordomus://rules` | `GET /api/v1/rules` | `majordomus rules report` | process, 8 entries, per checkout state | required |
 | `rules.show` | `rules` | query | behaviorally_verified | `majordomus_rule` | — | `GET /api/v1/rules/rule` | `majordomus rules show` | process, 32 entries, per checkout state | required |
+| `saver-scene.plasma` | `saver-scene` | query | experimental | — | — | — | — | — | required |
+| `saver-scene.rain` | `saver-scene` | query | experimental | — | — | — | — | — | required |
+| `saver-scene.scope` | `saver-scene` | query | experimental | — | — | — | — | — | required |
+| `saver-scene.spectrum` | `saver-scene` | query | experimental | — | — | — | — | — | required |
+| `saver.frame` | `saver` | query | experimental | `majordomus_saver_frame` | — | `GET /api/v1/saver/frame` | — | — | required |
+| `saver.model` | `saver` | query | experimental | `majordomus_saver_model` | — | `GET /api/v1/saver/model` | — | — | required |
 | `self.update` | `self` | command | behaviorally_verified | — | — | — | `majordomus self update` | — | waived (external_dependency) |
 | `served.forge` | `served` | command | behaviorally_verified | — | — | — | `majordomus served forge` | — | waived (external_dependency) |
 | `served.observe` | `served` | command | behaviorally_verified | — | — | — | `majordomus served observe` | — | waived (external_dependency) |

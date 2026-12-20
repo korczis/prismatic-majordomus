@@ -2333,3 +2333,30 @@ claims:
     status: guaranteed
     responsibility: doctor
     note: The launcher in bin/ is shell and answers version without loading the executable, so it proves nothing about the C library. A glibc build that asks for a newer glibc than the host has (GLIBC_2.32 against Ubuntu 18.04's 2.27) is replaced by the musl build of the same release, downloaded and verified like the first, and the loader's error is named; a glibc build that runs is installed with no word about musl; when no build starts the existing installation is untouched (I2106).
+
+  - id: scripted-capability-is-on-every-surface
+    claim: A definition and a script committed under .ai/repo/capabilities/ are a capability on the command line, over HTTP, in OpenAPI and over MCP with no other file edited, and a definition that is not committed, was changed since, or does not hold is refused by name
+    source: docs/SCRIPTED_CAPABILITIES.md
+    implementation: apps/majordomus-cli/src/capability/scripted.rs
+    test: test/cases/5377_a_scripted_capability_is_on_every_surface.sh
+    status: guaranteed
+    responsibility: none      # a property of the executable's registry, not a supervised responsibility
+    note: the case commits a definition to a fixture repository and asks every surface for it; the limits on operations, time, size and nesting, and the effect a script may not exceed, are held by the unit tests of script/ and capability/scripted/.
+
+  - id: extension-models-are-proved
+    claim: The rule that admits a scripted capability's calls and the saver's limit of three flashes a second are modelled in Lean 4 and proved with no gap, and the code is tested against the tables the models print
+    source: proofs/README.md
+    implementation: proofs/Admission.lean
+    test: test/cases/5378_the_models_are_proved.sh
+    status: guaranteed
+    responsibility: none      # a property of the models, not a supervised responsibility
+    note: the proofs are about the models. That the Rust code agrees with them is tested on the printed tables, not proved; the case is skipped where Lean is not installed.
+
+  - id: saver-is-an-xscreensaver-mode
+    claim: The saver draws on the window XScreenSaver names, ends when it is told to, and refuses a name that is no window
+    source: docs/SAVER.md
+    implementation: apps/majordomus-cli/src/saver/x11.rs
+    test: test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh
+    status: guaranteed
+    responsibility: none      # a property of the command, not a supervised responsibility
+    note: the case draws on a window of a virtual X server and reads the picture back; it is skipped where Xvfb is not installed. The XScreenSaver daemon itself was run once by hand, not by the case.

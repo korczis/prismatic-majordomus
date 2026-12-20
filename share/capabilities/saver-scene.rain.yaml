@@ -1,0 +1,19 @@
+schema: capability/v1
+id: saver-scene.rain
+title: Rain
+description: "Every column spells one of {strands} answers, top to bottom, in the colour of its source's verdict; a failure falls fastest, and news of the bus falls once, brightest"
+implements: saver.scene/v1
+tags: [saver, art]
+config:
+  density:
+    title: Drops in a column
+    type: number
+    minimum: 0.1
+    maximum: 2
+    default: 0.8
+  tail:
+    title: Length of a tail
+    type: number
+    minimum: 0.1
+    maximum: 1
+    default: 0.45

@@ -229,6 +229,85 @@ fn capabilities_projections(
     Ok(m)
 }
 
+// ---------------------------------------------------------------- capabilities.contracts
+
+#[derive(Debug, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+/// The input of `capabilities.contracts`: nothing.
+pub struct ScriptContractsInput {}
+
+impl BenchmarkCases for ScriptContractsInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        vec![NamedCase::new("all", ScriptContractsInput::default())]
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+/// One way this executable can be extended by a file: what a member is and who the members are.
+pub struct ScriptContract {
+    /// What a definition names under `implements`.
+    pub id: String,
+    /// What a member is.
+    pub about: String,
+    /// The capability that runs the members.
+    pub host: String,
+    /// The namespace of every member's id.
+    pub namespace: String,
+    /// The function a member defines, with the names of what it is given.
+    pub entry: String,
+    /// The schema of each argument, by name.
+    pub arguments: std::collections::BTreeMap<String, serde_json::Value>,
+    /// The schema of the answer.
+    pub output: serde_json::Value,
+    /// The interpreter's operations one call may take.
+    pub operations: u64,
+    /// The words a member's description may hold in braces.
+    pub words: Vec<String>,
+    /// The members, by id.
+    pub members: Vec<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+/// The answer of `capabilities.contracts`.
+pub struct ScriptContracts {
+    /// Every contract.
+    pub contracts: Vec<ScriptContract>,
+}
+
+fn capabilities_contracts(
+    ctx: &Context,
+    _: ScriptContractsInput,
+) -> Result<ScriptContracts, CapabilityError> {
+    let view = |c: crate::capability::contract::Contract| {
+        let arguments = (c.arguments)();
+        let names: Vec<&str> = arguments.iter().map(|(name, _)| *name).collect();
+        ScriptContract {
+            id: c.id.into(),
+            about: c.about.into(),
+            host: c.host.into(),
+            namespace: c.namespace.into(),
+            entry: format!("fn {}({})", c.entry, names.join(", ")),
+            output: (c.output)().schema,
+            operations: c.limits.operations,
+            words: c.words.iter().map(ToString::to_string).collect(),
+            members: ctx
+                .registry
+                .members(c.id)
+                .iter()
+                .map(|m| m.definition.id.clone())
+                .collect(),
+            arguments: arguments
+                .into_iter()
+                .map(|(name, s)| (name.to_string(), s.schema))
+                .collect(),
+        }
+    };
+    let contracts = crate::capability::contract::all();
+    Ok(ScriptContracts {
+        contracts: contracts.into_iter().map(view).collect(),
+    })
+}
+
 /// The module.
 pub fn module() -> ModuleDescriptor {
     module! {
@@ -285,6 +364,22 @@ pub fn module() -> ModuleDescriptor {
                 cache: CachePolicy::Process { max_entries: 8, ttl_seconds: None },
                 handler: capabilities_projections,
             },
+            capability! {
+                id: "capabilities.contracts",
+                title: "What can be extended by a file",
+                description: "Every contract a scripted capability can implement: what a member is, the function it defines, the schemas it is called with and answers by, its limits, the capability that runs it, and the members there are in this repository and this release.",
+                input: ScriptContractsInput,
+                output: ScriptContracts,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: mcp("majordomus_contracts"),
+                    http: get("/api/v1/capabilities/contracts"),
+                    cli: None,
+                },
+                tags: ["introspection", "scripted"],
+                cache: CachePolicy::Process { max_entries: 1, ttl_seconds: None },
+                handler: capabilities_contracts,
+            },
         ],
     }
 }
@@ -317,6 +412,11 @@ mod tests {
                 "capabilities.projections",
                 "majordomus_projections",
                 "/api/v1/capabilities/projections",
+            ),
+            (
+                "capabilities.contracts",
+                "majordomus_contracts",
+                "/api/v1/capabilities/contracts",
             ),
         ];
         let ids: Vec<&str> = m

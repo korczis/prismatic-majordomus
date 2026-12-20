@@ -190,6 +190,17 @@ impl CapabilityExecutor {
     ) -> Result<Arc<Value>, CapabilityError> {
         Counters::bump(&COUNTERS.executions);
         let policy = policy.ok_or_else(|| CapabilityError::NotFound(format!("capability {id}")))?;
+        // the ceiling of the context, on the one path every call takes: a context narrowed to
+        // reading stays so however deep the call is made
+        if ctx
+            .registry
+            .get(id)
+            .is_some_and(|c| c.execution.effect > ctx.ceiling)
+        {
+            return Err(CapabilityError::Refused(format!(
+                "{id} changes something, and this call may only read"
+            )));
+        }
         let policy = if bypassed() {
             CachePolicy::Disabled
         } else {

@@ -106,6 +106,7 @@ getrandom             OS entropy for the node's signing key and instance ids
 regex                 applies the leak patterns as the grep gates do; already linked via jsonschema
 tiktoken-rs           the tokenizer economics counts with: o200k_base, embedded, no network
 rhai                  the sandboxed engine a scripted capability runs in (ADR 0069)
+x11rb                 the X11 protocol in Rust alone: the saver on a window XScreenSaver owns
 tempfile              tests and benches that need a scratch tree
 criterion             the benchmark harness
 proptest              the property-based harnesses

@@ -17,6 +17,7 @@ use super::model::{
     HttpMethod, McpResource, ModuleId, Provenance, Stability, Visibility, WaiverReason,
 };
 use super::module::ModuleDescriptor;
+use super::scripted::{Loaded, Scripted};
 
 /// A capability with, for an executable, its handler and its benchmark cases.
 pub struct Entry {
@@ -34,6 +35,8 @@ pub struct Entry {
 pub enum ModuleSource {
     /// Declared with `module!` and composed with `compose_modules!`.
     Builtin,
+    /// The namespace of capabilities that are files: a definition and a script beside it.
+    Scripted,
     /// Derived from the namespace of executables composed without a module descriptor.
     Derived,
     /// One kind of declarative objects of the repository's layer.
@@ -220,6 +223,7 @@ pub struct CapabilityRegistry {
     by_http: BTreeMap<(HttpMethod, String), CapabilityId>,
     by_cli: BTreeMap<Vec<String>, CapabilityId>,
     by_skill: BTreeMap<String, CapabilityId>,
+    scripted: Vec<Arc<Scripted>>,
 }
 
 /// The one composition point.
@@ -228,6 +232,7 @@ pub struct Builder {
     pending: Vec<Entry>,
     modules: Vec<ModuleInfo>,
     index_fingerprint: String,
+    scripted: Vec<Arc<Scripted>>,
 }
 
 impl Builder {
@@ -275,13 +280,23 @@ impl Builder {
         self
     }
 
+    /// Add the capabilities defined by files; each one's module is the namespace of its id.
+    pub fn with_scripted(mut self, loaded: Loaded) -> Self {
+        let executables = loaded.scripted.iter().map(Scripted::executable).collect();
+        self.scripted.extend(loaded.scripted);
+        self.with_builtin(executables)
+    }
+
     /// Validate every invariant and build. Errors are collected, not stopped at the first,
     /// and reported in a deterministic order.
     pub fn build(self) -> Result<CapabilityRegistry, Vec<RegistryError>> {
         let _phase = crate::perf::phase(crate::perf::Phase::RegistryBuild);
         crate::perf::Counters::bump(&crate::perf::COUNTERS.registry_builds);
         let mut errors = Vec::new();
-        let mut registry = CapabilityRegistry::default();
+        let mut registry = CapabilityRegistry {
+            scripted: self.scripted,
+            ..CapabilityRegistry::default()
+        };
         for m in self.modules {
             let id = m.id.as_str().to_string();
             if let Err(reason) = ModuleId::parse(&id) {
@@ -333,7 +348,7 @@ impl Builder {
                 entry.capability.module = ModuleId::unchecked(&namespace);
             }
             let c = &entry.capability;
-            let is_builtin = matches!(c.provenance, Provenance::Builtin { .. });
+            let is_builtin = c.provenance.callable();
             if is_builtin && c.module.as_str() != namespace {
                 errors.push(RegistryError::ModuleMismatch {
                     id: id.clone(),
@@ -362,7 +377,19 @@ impl Builder {
                         });
                         continue;
                     }
-                    let (source, title, description) = if is_builtin {
+                    let (source, title, description) = if matches!(
+                        c.provenance,
+                        Provenance::Scripted { .. }
+                    ) {
+                        (
+                            ModuleSource::Scripted,
+                            c.module.as_str().to_string(),
+                            format!(
+                                "Capabilities of the '{}' namespace, each a definition and a script in files (docs/SCRIPTED_CAPABILITIES.md).",
+                                c.module
+                            ),
+                        )
+                    } else if is_builtin {
                         (
                             ModuleSource::Derived,
                             c.module.as_str().to_string(),
@@ -733,7 +760,7 @@ fn fingerprint(index: &str, registry: &CapabilityRegistry) -> String {
         h.update(b"\0");
         // a declarative descriptor is a function of the object the index fingerprint
         // already covers; hashing its (large, shared) schema per object would only cost
-        if matches!(c.provenance, Provenance::Builtin { .. }) {
+        if c.provenance.callable() {
             h.update(serde_json::to_string(c).unwrap_or_default().as_bytes());
         }
         h.update(b"\n");
@@ -770,6 +797,15 @@ impl CapabilityRegistry {
         Builder::default()
     }
 
+    /// The scripted members of a contract, by id.
+    pub(crate) fn members(&self, contract: &str) -> Vec<Arc<Scripted>> {
+        let members = self.scripted.iter();
+        members
+            .filter(|s| s.implements() == Some(contract))
+            .cloned()
+            .collect()
+    }
+
     /// Every capability, by id.
     pub fn iter(&self) -> impl Iterator<Item = &Capability> {
         self.entries.values().map(|e| &e.capability)
@@ -799,7 +835,7 @@ impl CapabilityRegistry {
     pub fn cases(&self, id: &str) -> Option<CaseProvider> {
         self.entries
             .get(&CapabilityId::unchecked(id))
-            .and_then(|e| e.cases)
+            .and_then(|e| e.cases.clone())
     }
 
     /// A capability by canonical id.
@@ -952,6 +988,7 @@ impl CapabilityRegistry {
             match c.provenance {
                 Provenance::Builtin { .. } => s.builtin += 1,
                 Provenance::Declarative { .. } => s.declarative += 1,
+                Provenance::Scripted { .. } => s.scripted += 1,
             }
         }
         s.total = self.len();
@@ -970,6 +1007,8 @@ pub struct Summary {
     pub builtin: usize,
     /// Read from the layer.
     pub declarative: usize,
+    /// Defined by a file and run by a script.
+    pub scripted: usize,
     /// By kind (`query`, `resource`).
     pub by_kind: BTreeMap<String, usize>,
     /// By stability.

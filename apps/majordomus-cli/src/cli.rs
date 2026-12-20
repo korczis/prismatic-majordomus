@@ -93,7 +93,8 @@ pub enum Command {
     Mesh(MeshArgs),
     /// Everything that happens around this repository, followed in one stream: mesh sessions, claims, handovers and reviews on every linked machine, the executor's merges and failures, and GitHub's pull requests and runs, with what is addressed to you marked
     Monitor(MonitorArgs),
-    /// Generated ASCII art that draws only what the capabilities answered: rain, spectrum, scope and plasma over the dashboard and the bus, derived by a Rhai script, cross-faded, with where every mark came from on screen
+    /// Generated ASCII art that draws only what the capabilities answered: scenes over the dashboard and the bus, each a script in a file, with where every mark came from on screen
+    #[command(visible_alias = "screensaver")]
     Saver(SaverArgs),
     /// The model catalogue the distribution declares, and the explainable routing over it: vendors, canonical model references, typed capabilities, and which model a stated need selects — with why, for every candidate
     Models(ModelsArgs),
@@ -2417,9 +2418,12 @@ pub struct SaverArgs {
     #[command(flatten)]
     /// Where and how the repository is read.
     pub repo: RepoArgs,
-    /// The scene to start with: rain, spectrum, scope or plasma
-    #[arg(long, default_value = "rain")]
-    pub scene: String,
+    /// The scene to start with; `--list` names them
+    #[arg(long)]
+    pub scene: Option<String>,
+    /// Change a setting of a scene, as `rain.density=1.5`; `--list` shows them (repeatable)
+    #[arg(long, value_name = "SCENE.SETTING=VALUE")]
+    pub set: Vec<String>,
     /// Seconds a scene is held before the next fades in; 0 holds one scene
     #[arg(long, default_value_t = 30)]
     pub cycle: u64,
@@ -2432,7 +2436,7 @@ pub struct SaverArgs {
     /// Do not ask the running server for the bus (monitor.stream)
     #[arg(long)]
     pub no_bus: bool,
-    /// The Rhai derivation to run instead of share/saver/derive.rhai
+    /// A file with the Rhai derivation to run instead of share/saver/derive.rhai
     #[arg(long, value_name = "FILE")]
     pub script: Option<PathBuf>,
     /// Frames per second (1 to 60)
@@ -2441,13 +2445,22 @@ pub struct SaverArgs {
     /// Any key ends it, as a screensaver
     #[arg(long, short = 's')]
     pub screensaver: bool,
+    /// Draw on the window XScreenSaver names in $XSCREENSAVER_WINDOW, or on the root window
+    #[arg(long)]
+    pub root: bool,
+    /// Draw on this X11 window instead of the terminal
+    #[arg(long, value_name = "ID", value_parser = crate::saver::x11::window_id)]
+    pub window_id: Option<u32>,
+    /// Write what XScreenSaver and desktop screensavers need to offer the saver into this directory, and exit
+    #[arg(long, value_name = "DIR")]
+    pub xscreensaver: Option<PathBuf>,
     /// Draw one frame to standard output and exit
     #[arg(long)]
     pub once: bool,
     /// Print the model the derivation inferred, as JSON, and exit
     #[arg(long)]
     pub model: bool,
-    /// List the scenes and exit
+    /// List the scenes and their settings, and exit
     #[arg(long)]
     pub list: bool,
     /// Columns of the `--once` frame (default: the terminal's)
@@ -9393,6 +9406,27 @@ pub enum CommitCommand {
         #[arg(long, value_name = "REV", conflicts_with = "file")]
         rev: Option<String>,
     },
+}
+
+/// The arguments this process was started with, read as the command they mean: started under
+/// the name `majordomus-saver`, the executable is `majordomus saver`. A screensaver starts a
+/// program by one name, and this is that name without a second program behind it.
+///
+/// ```
+/// use majordomus_cli::cli::arguments;
+/// let of = |argv: &[&str]| arguments(argv.iter().map(Into::into));
+/// assert_eq!(of(&["/opt/majordomus-saver", "--root"]), ["/opt/majordomus-saver", "saver", "--root"]);
+/// assert_eq!(of(&["majordomus", "saver"]), ["majordomus", "saver"]);
+/// ```
+pub fn arguments(argv: impl Iterator<Item = std::ffi::OsString>) -> Vec<std::ffi::OsString> {
+    let mut argv: Vec<_> = argv.collect();
+    let name = argv
+        .first()
+        .and_then(|a| std::path::Path::new(a).file_name());
+    if name.is_some_and(|n| n == crate::saver::xscreensaver::PROGRAM) {
+        argv.insert(1, "saver".into());
+    }
+    argv
 }
 
 #[cfg(test)]

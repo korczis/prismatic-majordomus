@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Definition",
+  "description": "A capability defined by a file.",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "description": "The format: `capability/v1`.",
+      "type": "string"
+    },
+    "id": {
+      "description": "The id, `<namespace>.<name>`. The namespace is one no builtin module has.",
+      "type": "string"
+    },
+    "title": {
+      "description": "A short title.",
+      "type": "string"
+    },
+    "description": {
+      "description": "What it answers. For a saver scene, this is the caption: what its marks are.",
+      "type": "string"
+    },
+    "implements": {
+      "description": "The contract it is a member of, which then fixes its input, output and bounds.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "script": {
+      "description": "The script, a file beside this one; the definition's own name with `.rhai` by default.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "input": {
+      "description": "The JSON Schema of the input; absent, it takes none. Not with `implements`."
+    },
+    "output": {
+      "description": "The JSON Schema of the output. Required, but not with `implements`."
+    },
+    "config": {
+      "description": "The settings a member takes, as JSON Schema properties, each with its `default`.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "calls": {
+      "description": "The exact ids the script may call through `cap`.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "description": "Words to find it by.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cases": {
+      "description": "Inputs it is tested and benchmarked with; one empty input by default.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Case"
+      }
+    },
+    "origin": {
+      "description": "Where it was taken from, when it was written elsewhere.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Origin"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "title",
+    "description"
+  ],
+  "$defs": {
+    "Case": {
+      "description": "A named input.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "A short stable name.",
+          "type": "string"
+        },
+        "input": {
+          "description": "The input; absent, an empty one.",
+          "default": {}
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "Origin": {
+      "description": "Where a vendored definition came from, and which bytes its script had there.",
+      "type": "object",
+      "properties": {
+        "url": {
+          "description": "The repository.",
+          "type": "string"
+        },
+        "commit": {
+          "description": "The commit.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "SHA-256 of the script, hexadecimal; a script that differs is refused.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "commit",
+        "sha256"
+      ]
+    }
+  },
+  "$id": "https://majordomus.dev/schemas/majordomus/capability/capability.v1.schema.json",
+  "x-majordomus-schema": "majordomus.capability/v1",
+  "x-majordomus-generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the type `Definition` in apps/majordomus-cli/src/capability/scripted.rs; regenerate with `majordomus generate`",
+  "x-majordomus-generator": "majordomus-cli 1.5.1"
+}

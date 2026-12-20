@@ -12,7 +12,7 @@ fn main() -> ExitCode {
     // whether its code still exists compares against this, not against the file at that
     // path by then (I1502)
     let _ = majordomus_cli::lease::started_as();
-    let cli = match Cli::try_parse() {
+    let cli = match Cli::try_parse_from(majordomus_cli::cli::arguments(std::env::args_os())) {
         Ok(cli) => cli,
         Err(e) => {
             // clap prints help and version to stdout with status 0, and usage errors to

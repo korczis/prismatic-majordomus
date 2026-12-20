@@ -31,10 +31,13 @@ use crate::cli::{
 };
 use crate::error::{Error, Result};
 
-/// One bounded request to the running server. A verification runs a round with every
-/// dialed peer, each bounded by the link timeout, so it gets longer.
+/// One bounded request to the running server. Two get longer: a verification runs a round with
+/// every dialed peer, each bounded by the link timeout, and an allocation surveys every ref of the
+/// repository before it reserves, so a client that gave up on it would leave a number reserved
+/// that nobody was told.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
-const VERIFY_TIMEOUT: Duration = Duration::from_secs(60);
+const LONG_TIMEOUT: Duration = Duration::from_secs(180);
+const LONG: [&str; 2] = ["/verify", "/plan/allocate"];
 
 /// The exit code of an answered refusal or failed verdict.
 const EXIT_REFUSED: u8 = 10;
@@ -396,10 +399,10 @@ fn in_process(
 
 /// The server a mesh command asks.
 #[derive(Debug, PartialEq)]
-struct Serving {
-    url: String,
+pub(crate) struct Serving {
+    pub(crate) url: String,
     /// The other checkout whose server answers, when this one has none of its own.
-    borrowed_from: Option<String>,
+    pub(crate) borrowed_from: Option<String>,
 }
 
 /// The server of this repository that answers for this checkout, from `server.status`'s
@@ -408,7 +411,7 @@ struct Serving {
 /// same repository, and the mesh — the machine's identity, its links, its journal — is
 /// the repository's, so a worktree without a server of its own cooperates through the
 /// running one rather than reporting the mesh inactive or starting a second server.
-fn choose(servers: &[Value]) -> Option<Serving> {
+pub(crate) fn choose(servers: &[Value]) -> Option<Serving> {
     let ready = |s: &&Value| s["standing"] == json!("ready") && s["lease"]["url"].is_string();
     let url = |s: &Value| s["lease"]["url"].as_str().unwrap_or_default().to_string();
     if let Some(own) = servers
@@ -542,8 +545,8 @@ fn ask_at(
     render: fn(&Value) -> String,
     failed: fn(&Value) -> bool,
 ) -> Result<u8> {
-    let timeout = if target.ends_with("/verify") {
-        VERIFY_TIMEOUT
+    let timeout = if LONG.iter().any(|t| target.ends_with(t)) {
+        LONG_TIMEOUT
     } else {
         REQUEST_TIMEOUT
     };

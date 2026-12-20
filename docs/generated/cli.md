@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.5.1 -->
 # Command line of the Rust executable
 
 Majordomus control plane: a data-driven MCP server over the repository's .ai/ layer
@@ -193,7 +193,7 @@ Every command below is declared once, in [`apps/majordomus-cli/src/cli.rs`](../.
 | [`majordomus mesh build-cache provision`](#majordomus-mesh-build-cache-provision) | `/docs/cli/mesh/build-cache/provision/` | Plan what this host still owes as a cache provider, or with --apply bring it there as root; idempotent, no secret reported |
 | [`majordomus mesh who`](#majordomus-mesh-who) | `/docs/cli/mesh/who/` | Who runs this: the session, board peer, issue and address behind a pid, host:pid, run tag, issue or path; exits 10 when no evidence names one |
 | [`majordomus monitor`](#majordomus-monitor) | `/docs/cli/monitor/` | Everything that happens around this repository, followed in one stream: mesh sessions, claims, handovers and reviews on every linked machine, the executor's merges and failures, and GitHub's pull requests and runs, with what is addressed to you marked |
-| [`majordomus saver`](#majordomus-saver) | `/docs/cli/saver/` | Generated ASCII art that draws only what the capabilities answered: rain, spectrum, scope and plasma over the dashboard and the bus, derived by a Rhai script, cross-faded, with where every mark came from on screen |
+| [`majordomus saver`](#majordomus-saver) | `/docs/cli/saver/` | Generated ASCII art that draws only what the capabilities answered: scenes over the dashboard and the bus, each a script in a file, with where every mark came from on screen |
 | [`majordomus models`](#majordomus-models) | `/docs/cli/models/` | The model catalogue the distribution declares, and the explainable routing over it: vendors, canonical model references, typed capabilities, and which model a stated need selects — with why, for every candidate |
 | [`majordomus models list`](#majordomus-models-list) | `/docs/cli/models/list/` | Every declared vendor and model, optionally narrowed; the order is the declaration's, which is routing's preference order |
 | [`majordomus models route`](#majordomus-models-route) | `/docs/cli/models/route/` | Which model a stated need selects, the fallback chain behind it, and why every excluded model fell out |
@@ -5621,7 +5621,7 @@ Examples:
 <a id="majordomus-saver"></a>
 ## `majordomus saver`
 
-Generated ASCII art that draws only what the capabilities answered: rain, spectrum, scope and plasma over the dashboard and the bus, derived by a Rhai script, cross-faded, with where every mark came from on screen
+Generated ASCII art that draws only what the capabilities answered: scenes over the dashboard and the bus, each a script in a file, with where every mark came from on screen
 
 ```text
 majordomus saver [OPTIONS]
@@ -5633,17 +5633,21 @@ majordomus saver [OPTIONS]
 | `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
 | `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
 | `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
-| `--scene` | `<SCENE>` | `rain` | The scene to start with: rain, spectrum, scope or plasma |
+| `--scene` | `<SCENE>` | — | The scene to start with; `--list` names them |
+| `--set` | `<SCENE.SETTING=VALUE>` | — | Change a setting of a scene, as `rain.density=1.5`; `--list` shows them (repeatable) |
 | `--cycle` | `<CYCLE>` | `30` | Seconds a scene is held before the next fades in; 0 holds one scene |
 | `--interval` | `<INTERVAL>` | `60` | Seconds between readings of the capabilities (at least 5) |
 | `--source` | `<CAPABILITY>` | — | A further capability to read, with an empty input, besides dashboard.overview (repeatable) |
 | `--no-bus` | flag | — | Do not ask the running server for the bus (monitor.stream) |
-| `--script` | `<FILE>` | — | The Rhai derivation to run instead of share/saver/derive.rhai |
+| `--script` | `<FILE>` | — | A file with the Rhai derivation to run instead of share/saver/derive.rhai |
 | `--fps` | `<FPS>` | `24` | Frames per second (1 to 60) |
 | `-s`, `--screensaver` | flag | — | Any key ends it, as a screensaver |
+| `--root` | flag | — | Draw on the window XScreenSaver names in $XSCREENSAVER_WINDOW, or on the root window |
+| `--window-id` | `<ID>` | — | Draw on this X11 window instead of the terminal |
+| `--xscreensaver` | `<DIR>` | — | Write what XScreenSaver and desktop screensavers need to offer the saver into this directory, and exit |
 | `--once` | flag | — | Draw one frame to standard output and exit |
 | `--model` | flag | — | Print the model the derivation inferred, as JSON, and exit |
-| `--list` | flag | — | List the scenes and exit |
+| `--list` | flag | — | List the scenes and their settings, and exit |
 | `--width` | `<WIDTH>` | — | Columns of the `--once` frame (default: the terminal's) |
 | `--height` | `<HEIGHT>` | — | Rows of the `--once` frame (default: the terminal's) |
 | `--seed` | `<SEED>` | — | Seed the placement of marks, so a frame can be drawn again |

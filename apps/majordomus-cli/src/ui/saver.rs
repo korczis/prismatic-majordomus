@@ -1,0 +1,159 @@
+//! The saver as a screen of the UI (docs/SAVER.md): the same frames `majordomus saver` draws
+//! in a terminal, drawn by the server through `saver.frame` and shown as coloured ASCII.
+//!
+//! The page is whole without JavaScript: the server draws the first frame into it. With
+//! JavaScript, `saver.js` asks `saver.frame` for the next one every few seconds, cross-fades
+//! the two, and turns to the next scene on its own; nothing is drawn in the browser that the
+//! server did not draw. The query picks the first frame: `scene`, `width`, `height`, `seed`,
+//! `sources`, `set`.
+
+use serde_json::{json, Map, Value};
+
+use crate::capability::handler::Context;
+use crate::cockpit::html::{el, El};
+use crate::saver::scene;
+
+use super::shell::View;
+use super::view::hero;
+
+/// The route.
+pub const ROUTE: &str = "/ui/saver";
+
+/// The script that animates the screen, under the UI's assets.
+pub const LIB: &str = "saver.js";
+
+/// The query keys handed to `saver.frame`, and whether each is a number.
+const KEYS: &[(&str, bool)] = &[
+    ("scene", false),
+    ("width", true),
+    ("height", true),
+    ("seed", true),
+    ("sources", false),
+    ("set", false),
+];
+
+/// The input of the first frame, read from the query.
+fn input(query: &[(String, String)]) -> Value {
+    let mut map = Map::new();
+    for (key, numeric) in KEYS {
+        if let Some((_, v)) = query.iter().find(|(k, _)| k == key) {
+            let value = match numeric {
+                true => v.parse::<u64>().map(Value::from).unwrap_or(Value::Null),
+                false => Value::from(v.clone()),
+            };
+            if !value.is_null() {
+                map.insert((*key).to_string(), value);
+            }
+        }
+    }
+    map.entry("width").or_insert(json!(140));
+    map.entry("height").or_insert(json!(40));
+    Value::Object(map)
+}
+
+/// How a frame looks: the ink is the frame's, the stage is dark whatever the theme, because
+/// the colours are luminance on black. Inline, so the screen needs no stylesheet build.
+const STYLE: &str = "background:#05070a;color:#8a929e;font:12px/1.12 ui-monospace,SFMono-Regular,Menlo,monospace;padding:14px;margin:0;border-radius:10px;overflow:hidden;white-space:pre;transition:opacity 900ms ease";
+
+/// A frame's rows as a `<pre>` of coloured spans.
+pub fn pre(frame: &Value) -> El {
+    let mut pre = el("pre")
+        .attr("data-saver-frame", "")
+        .attr("aria-hidden", "true")
+        .attr("style", STYLE);
+    for row in frame["rows"].as_array().into_iter().flatten() {
+        for run in row.as_array().into_iter().flatten() {
+            let text = run["text"].as_str().unwrap_or_default();
+            pre = match run["colour"].as_str().filter(|c| !c.is_empty()) {
+                Some(colour) => pre.child(
+                    el("span")
+                        .attr("style", format!("color:{colour}"))
+                        .text(text),
+                ),
+                None => pre.child(el("span").text(text)),
+            };
+        }
+        pre = pre.child(el("span").text("\n"));
+    }
+    pre
+}
+
+/// The screen.
+pub fn screen(ctx: &Context, query: &[(String, String)], lib: &str) -> View {
+    let asked = input(query);
+    let drawn = ctx.execute("saver.frame", asked.clone());
+    let members = ctx.registry.members(scene::CONTRACT);
+    let names: Vec<&str> = members.iter().map(|s| s.name()).collect();
+    let stage = match &drawn {
+        Ok(frame) => el("div")
+            .attr("style", "position:relative")
+            .attr("data-saver", "")
+            .attr("data-saver-lib", lib)
+            .attr("data-saver-input", asked.to_string())
+            .attr("data-saver-scenes", names.join(","))
+            .child(pre(frame))
+            .child(
+                el("p")
+                    .class("mj-ui-dim")
+                    .attr("data-saver-caption", "")
+                    .text(frame["caption"].as_str().unwrap_or_default()),
+            )
+            .child(
+                el("pre")
+                    .attr("data-saver-text", "")
+                    .attr("hidden", "")
+                    .text(frame["text"].as_str().unwrap_or_default()),
+            ),
+        Err(e) => el("p")
+            .class("mj-ui-dim")
+            .text(format!("saver.frame could not draw here: {e}")),
+    };
+    let scenes = el("p").class("mj-ui-dim").text(format!(
+        "Scenes: {}. The motion and the shapes are decoration; every letter, number and colour is read out of a capability's answer, and unknown is grey, never green. `majordomus saver` draws the same frames in a terminal; the API is /api/v1/saver/frame and /api/v1/saver/model.",
+        names.join(", ")
+    ));
+    View::new(
+        "Saver",
+        el("div")
+            .class("mj-ui-stack")
+            .child(hero(
+                "sparkles",
+                "cyan",
+                "Saver",
+                "Generated ASCII art that draws only what the capabilities answered.",
+                "Scenes over the dashboard and the bus, each a script in a file, drawn by the server and cross-faded, with where every mark came from on the frame.",
+                vec![],
+            ))
+            .child(stage)
+            .child(scenes),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_query_picks_the_first_frame_and_a_bad_number_is_left_out() {
+        let q = |pairs: &[(&str, &str)]| {
+            pairs
+                .iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            input(&q(&[("scene", "scope"), ("width", "90"), ("seed", "x")])),
+            json!({ "scene": "scope", "width": 90, "height": 40 })
+        );
+    }
+
+    #[test]
+    fn a_frame_is_a_pre_of_coloured_spans() {
+        let frame = json!({ "rows": [[{ "text": "ab", "colour": "#ff0000" }, { "text": " " }]] });
+        let html = pre(&frame).render();
+        assert!(
+            html.contains(r#"<span style="color:#ff0000">ab</span>"#),
+            "{html}"
+        );
+    }
+}

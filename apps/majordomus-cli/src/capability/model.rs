@@ -890,6 +890,18 @@ pub enum Provenance {
         #[serde(skip_serializing_if = "Option::is_none")]
         member: Option<String>,
     },
+    /// Defined by a file and run by the script beside it (ADR 0069).
+    Scripted {
+        /// The definition: repository-relative, or `share/...` for one the tool ships.
+        path: String,
+        /// The script.
+        script: String,
+        /// SHA-256 of the script that was compiled, hexadecimal.
+        digest: String,
+        /// The contract it is a member of.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        implements: Option<String>,
+    },
 }
 
 /// Where this crate lives in the repository, so that a builtin descriptor's Rust module
@@ -916,8 +928,21 @@ impl Provenance {
                     .unwrap_or(module.as_str());
                 format!("{CRATE_DIR}/src/{}.rs", inner.replace("::", "/"))
             }
-            Provenance::Declarative { path, .. } => path.clone(),
+            Provenance::Declarative { path, .. } | Provenance::Scripted { path, .. } => {
+                path.clone()
+            }
         }
+    }
+
+    /// Whether the capability is one that runs — written in Rust or scripted — and not an
+    /// object of the layer that is read. What a projection of the callable surface asks.
+    ///
+    /// ```
+    /// use majordomus_cli::capability::Provenance;
+    /// assert!(Provenance::Builtin { module: "m".into() }.callable());
+    /// ```
+    pub fn callable(&self) -> bool {
+        !matches!(self, Provenance::Declarative { .. })
     }
 }
 
@@ -933,6 +958,7 @@ impl fmt::Display for Provenance {
             Provenance::Declarative {
                 path, member: None, ..
             } => write!(f, "{path}"),
+            Provenance::Scripted { path, .. } => write!(f, "{path}"),
         }
     }
 }

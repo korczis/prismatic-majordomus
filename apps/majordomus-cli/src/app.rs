@@ -153,15 +153,18 @@ impl App {
         if args.strict && errors > 0 {
             return Err(Error::StrictDiagnostics { count: errors });
         }
-        Self::compose(repository, share, schema, index)
+        let uncommitted = args.discovery == DiscoveryMode::Filesystem;
+        Self::compose(repository, share, schema, index, uncommitted)
     }
 
-    /// Compose the registry over an index already built (tests build their own).
+    /// Compose the registry over an index already built (tests build their own). `uncommitted`
+    /// also takes capability files that differ from the commit.
     pub fn compose(
         repository: Repository,
         share: Share,
         schema: KindSchema,
         index: Index,
+        uncommitted: bool,
     ) -> Result<Self> {
         let mut index = index;
         index.distribution = crate::distribution::Model::locate(&share)?;
@@ -169,8 +172,22 @@ impl App {
         // the distribution this process was run with, carried so that a handler reading a
         // file beside the kinds reads the same one rather than resolving its own
         index.share = Some(share.dir().to_path_buf());
+        let modules = builtin::modules();
+        let callable = modules.iter().flat_map(|m| &m.capabilities);
+        let mut loaded = crate::capability::scripted::load(
+            Some(share.dir()),
+            repository.root(),
+            callable.map(|e| &e.capability),
+            uncommitted,
+        );
+        for d in &loaded.diagnostics {
+            let path = d.path.as_deref().unwrap_or("-");
+            tracing::error!(code = %d.code, source_path = path, "{}", d.message);
+        }
+        index.diagnostics.append(&mut loaded.diagnostics);
         let registry = CapabilityRegistry::builder()
-            .with_modules(builtin::modules())
+            .with_modules(modules)
+            .with_scripted(loaded)
             .with_index(&index)
             .build()
             .map_err(|errors| Error::Registry { errors })?;

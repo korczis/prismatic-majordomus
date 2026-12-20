@@ -436,7 +436,8 @@ pub fn commands(registry: &crate::capability::CapabilityRegistry) -> Vec<Command
                     "{CRATE_SRC}/{}.rs",
                     module.split("::").skip(1).collect::<Vec<_>>().join("/")
                 ),
-                crate::capability::Provenance::Declarative { path, .. } => path.clone(),
+                crate::capability::Provenance::Declarative { path, .. }
+                | crate::capability::Provenance::Scripted { path, .. } => path.clone(),
             };
             let (_, required) = c.input.properties();
             Some(CommandRef {

@@ -912,6 +912,7 @@ async function readScreen() {
   const main = document.getElementById('main');
   if (!main || main.querySelector('[aria-busy="true"]')) return;
   if (main.querySelector('[data-observatory]')) return;
+  if (main.querySelector('[data-saver]')) return;
   // the screen as it is shown, filters included: the query is the reader's, not this script's
   const query = window.location.search ? `${window.location.search}&` : '?';
   const controller = new AbortController();
@@ -973,6 +974,21 @@ async function drawObservatory() {
   }
   observatory = window.mjObservatory.mount(holder, { snapshot: SNAPSHOT });
   holder.observatory = observatory;
+}
+
+// The saver (`data-saver`, docs/SAVER.md) asks the server for its frames by itself, from the
+// module the page names (`data-saver-lib`); this script's refresh leaves that screen alone.
+let saver = null;
+async function drawSaver() {
+  const holder = document.querySelector('#main [data-saver]');
+  if (!holder || saver || SNAPSHOT) return;
+  const lib = holder.dataset.saverLib;
+  if (!lib) return;
+  try {
+    saver = (await import(lib)).mount(holder);
+  } catch (e) {
+    /* the frame the server drew stands */
+  }
 }
 
 // A screen that follows a live channel (`data-follow`, ADR 0176) is read again when the server
@@ -1132,6 +1148,7 @@ function enhance() {
   }
   drawGraphs();
   drawObservatory();
+  drawSaver();
   followLive();
   sayFollowing();
 }

@@ -1,28 +1,28 @@
 {
   "schema": "majordomus/benchmark-matrix/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the benchmark projection of the canonical capability registry; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.5.1",
   "coverage": [
     {
       "scope": "direct",
-      "required": 241,
-      "covered": 189,
+      "required": 249,
+      "covered": 197,
       "missing": 0,
       "waived": 52,
       "inapplicable": 0
     },
     {
       "scope": "http",
-      "required": 224,
-      "covered": 187,
+      "required": 228,
+      "covered": 191,
       "missing": 0,
       "waived": 37,
       "inapplicable": 0
     },
     {
       "scope": "mcp",
-      "required": 220,
-      "covered": 184,
+      "required": 224,
+      "covered": 188,
       "missing": 0,
       "waived": 36,
       "inapplicable": 0
@@ -37,8 +37,8 @@
     },
     {
       "scope": "total",
-      "required": 699,
-      "covered": 574,
+      "required": 715,
+      "covered": 590,
       "missing": 0,
       "waived": 125,
       "inapplicable": 0
@@ -56,6 +56,19 @@
       "cases": [
         "all",
         "one-encoding"
+      ]
+    },
+    {
+      "id": "attention.list",
+      "module": "attention",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "covered",
+      "http": "covered",
+      "cases": [
+        "default",
+        "one"
       ]
     },
     {
@@ -91,6 +104,18 @@
       "http": "covered",
       "cases": [
         "default"
+      ]
+    },
+    {
+      "id": "capabilities.contracts",
+      "module": "capabilities",
+      "kind": "query",
+      "cache": "process, 1 entries",
+      "direct": "covered",
+      "mcp": "covered",
+      "http": "covered",
+      "cases": [
+        "all"
       ]
     },
     {
@@ -2554,6 +2579,90 @@
       ]
     },
     {
+      "id": "saver-scene.plasma",
+      "module": "saver-scene",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "none",
+      "http": "none",
+      "cases": [
+        "waiting",
+        "small",
+        "ordinary",
+        "large"
+      ]
+    },
+    {
+      "id": "saver-scene.rain",
+      "module": "saver-scene",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "none",
+      "http": "none",
+      "cases": [
+        "waiting",
+        "small",
+        "ordinary",
+        "large"
+      ]
+    },
+    {
+      "id": "saver-scene.scope",
+      "module": "saver-scene",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "none",
+      "http": "none",
+      "cases": [
+        "waiting",
+        "small",
+        "ordinary",
+        "large"
+      ]
+    },
+    {
+      "id": "saver-scene.spectrum",
+      "module": "saver-scene",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "none",
+      "http": "none",
+      "cases": [
+        "waiting",
+        "small",
+        "ordinary",
+        "large"
+      ]
+    },
+    {
+      "id": "saver.frame",
+      "module": "saver",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "covered",
+      "http": "covered",
+      "cases": [
+        "first-scene"
+      ]
+    },
+    {
+      "id": "saver.model",
+      "module": "saver",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "covered",
+      "http": "covered",
+      "cases": [
+        "overview-without-bus"
+      ]
+    },
+    {
       "id": "self.update",
       "module": "self",
       "kind": "command",
@@ -3104,6 +3213,12 @@
       "deferred": false
     },
     {
+      "key": "system.http.ui.saver",
+      "route": "/ui/saver",
+      "view": "pinned",
+      "deferred": false
+    },
+    {
       "key": "system.http.live.ui.index",
       "route": "/ui",
       "view": "live",
@@ -3214,6 +3329,12 @@
     {
       "key": "system.http.live.ui.observatory",
       "route": "/ui/observatory",
+      "view": "live",
+      "deferred": false
+    },
+    {
+      "key": "system.http.live.ui.saver",
+      "route": "/ui/saver",
       "view": "live",
       "deferred": false
     },

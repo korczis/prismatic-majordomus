@@ -5,6 +5,7 @@
 //! wants something the model does not carry has to ask the derivation for it, in Rhai, where
 //! a reader can see it.
 
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -12,9 +13,10 @@ use super::canvas::Rgb;
 
 /// The source's verdict on a thing, and so its colour. `Signal` is not a verdict at all: it
 /// is an event on the bus, which happened and is neither good nor bad.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default, JsonSchema)]
 #[serde(rename_all = "snake_case")]
-pub(crate) enum Verdict {
+#[schemars(rename = "SaverVerdict")]
+pub enum Verdict {
     /// The source says it holds.
     Ok,
     /// The source names something worth looking at.
@@ -74,8 +76,9 @@ impl Verdict {
 }
 
 /// A line of text from an answer, with the verdict it carries: the rain's columns spell it.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub(crate) struct Strand {
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[schemars(rename = "SaverStrand")]
+pub struct Strand {
     /// The text, as the answer worded it.
     pub(crate) text: String,
     /// Its source's verdict.
@@ -90,8 +93,9 @@ pub(crate) struct Strand {
 }
 
 /// A measured number with a label: the spectrum's bars.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub(crate) struct Band {
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[schemars(rename = "SaverBand")]
+pub struct Band {
     /// What was counted.
     pub(crate) label: String,
     /// The number the answer carried.
@@ -102,8 +106,9 @@ pub(crate) struct Band {
 }
 
 /// One line for the ticker: an event or a reading, with its verdict.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub(crate) struct Line {
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[schemars(rename = "SaverLine")]
+pub struct Line {
     /// The text.
     pub(crate) text: String,
     /// Its verdict.
@@ -112,8 +117,9 @@ pub(crate) struct Line {
 }
 
 /// Everything a scene may draw.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
-pub(crate) struct Model {
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default, JsonSchema)]
+#[schemars(rename = "SaverModel")]
+pub struct Model {
     /// The worst verdict the derivation found, in the sources' own order.
     #[serde(default)]
     pub(crate) mood: Verdict,
@@ -168,6 +174,38 @@ impl Model {
         model.ticker.truncate(MOST);
         model.provenance.truncate(32);
         Ok(model)
+    }
+
+    /// A made model of `n` things of every verdict: what scenes are tested and timed with.
+    pub(crate) fn sample(n: usize) -> Self {
+        let verdict = |i: usize| Verdict::ALL[i % 4];
+        let line = |i: usize| Line {
+            text: format!("event {i} on the bus"),
+            verdict: Verdict::Signal,
+        };
+        Model {
+            mood: Verdict::Warn,
+            tempo: 1.0,
+            strands: (0..n)
+                .map(|i| Strand {
+                    text: format!("thing {i}: measured {}", i * 37 % 101),
+                    verdict: verdict(i),
+                    weight: 1.0 + (i % 3) as f32,
+                    origin: String::new(),
+                })
+                .collect(),
+            bands: (0..n)
+                .map(|i| Band {
+                    label: format!("count {i}"),
+                    value: (i * i * 7 % 997) as f64,
+                    verdict: verdict(i),
+                })
+                .collect(),
+            wave: (0..60).map(|i| f64::from(i * i % 23)).collect(),
+            wave_label: "signals a minute".into(),
+            ticker: (0..n.min(20)).map(line).collect(),
+            provenance: vec![line(0)],
+        }
     }
 
     /// The model before anything was read: one grey strand that says so.

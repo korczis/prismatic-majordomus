@@ -5,6 +5,8 @@
 
 mod common;
 
+use std::sync::Arc;
+
 use majordomus_cli::capability::handler::handler;
 use majordomus_cli::capability::{
     Availability, BenchmarkPolicy, CachePolicy, CanonicalSchema, Capability, CapabilityId,
@@ -59,7 +61,7 @@ fn query(id: &str, exposure: Exposure, stability: Stability, module: &str) -> Ex
                 echo: v.to_string(),
             })
         }),
-        cases: |_| vec![],
+        cases: Arc::new(|_| vec![]),
     }
 }
 
@@ -574,8 +576,8 @@ fn benchmark_policy_follows_the_kind() {
     let s = app.registry().summary();
     assert_eq!(
         s.benchmark_required + s.benchmark_waived,
-        s.builtin,
-        "every builtin is a benchmark target or a typed waiver, and nothing is neither"
+        s.builtin + s.scripted,
+        "every callable one is a benchmark target or a typed waiver, and nothing is neither"
     );
     for c in app.registry().iter().filter(|c| c.kind.is_executable()) {
         if let BenchmarkPolicy::Waived { reason } = c.benchmark {

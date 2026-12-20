@@ -364,8 +364,14 @@
     {
       "path": "SAVER.md",
       "audience": "everyone, operators",
-      "summary": "the saver: generated ASCII art — rain, spectrum, scope, plasma — that draws only what the capabilities and the bus answered, derived by a Rhai script, with its doctrine (the art is free, the marks are not), its pipeline and its scenes",
+      "summary": "the saver: generated ASCII art that draws only what the capabilities and the bus answered, in a terminal, a browser and XScreenSaver, with its doctrine (the art is free, the marks are not), its pipeline and how to add a scene",
       "route": "/docs/saver/"
+    },
+    {
+      "path": "SCRIPTED_CAPABILITIES.md",
+      "audience": "everyone, contributors",
+      "summary": "extending Majordomus without compiling: a capability as a YAML definition and a Rhai script, what is derived from it, what a script may do, when it is trusted, and contracts",
+      "route": "/docs/scripted-capabilities/"
     },
     {
       "path": "BLACKBOARD.md",

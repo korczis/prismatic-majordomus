@@ -76,7 +76,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use crate::capability::{CapabilityRegistry, Context, Provenance};
+use crate::capability::{CapabilityRegistry, Context};
 use crate::evidence::freshness::{
     aggregate, compare, freshness, weakened_by, Comparison, Judgement, Presented, Recorded,
     Supplementary, TreeState, UNCOMMITTED_RUN,
@@ -911,7 +911,7 @@ pub(crate) fn declarations(
         .collect();
     let capabilities = registry
         .iter()
-        .filter(|c| matches!(c.provenance, Provenance::Builtin { .. }))
+        .filter(|c| c.provenance.callable())
         .map(|c| CapabilityDecl {
             id: c.id.as_str().to_string(),
             cli: c.exposure.cli.as_ref().map(|x| x.path.join(" ")),

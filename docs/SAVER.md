@@ -5,14 +5,32 @@ a screensaver, an oscilloscope and an equaliser for the repository, in a termina
 more projection of the registry, beside the HTTP routes, the MCP tools, the Cockpit and the
 kiosk: it owns no data, no store and no route, and it changes nothing it reads.
 
+`majordomus screensaver` is the same command.
+
 ```console
-$ majordomus saver                         # animate until q; n/p or 1-4 change the scene
+$ majordomus saver                         # animate until q; n/p or a digit change the scene
 $ majordomus saver -s --cycle 20           # a screensaver: any key ends it
 $ majordomus saver --source rules.report   # draw one more capability's answer as well
 $ majordomus saver --once --scene scope    # one frame to standard output
 $ majordomus saver --model                 # the data under the art, as JSON
-$ majordomus saver --list                  # the scenes
+$ majordomus saver --list                  # the scenes and their settings
+$ majordomus saver --set rain.density=1.5  # change one
 ```
+
+The same frames, everywhere the registry projects:
+
+| surface | how |
+|---|---|
+| terminal | `majordomus saver`, animated; `--once` and `--model` for one frame or the model |
+| HTTP | `GET /api/v1/saver/model`, `GET /api/v1/saver/frame?scene=scope&width=120&height=36&seed=7` |
+| MCP | `majordomus_saver_model`, `majordomus_saver_frame` |
+| X11 | `majordomus saver --root`: a display mode of XScreenSaver (below) |
+| UI | `/ui/saver`: the server draws the first frame into the page; `share/ui/saver.js` asks for the next every few seconds, cross-fades it in and turns the scene |
+
+Both capabilities read the bus, the mesh's working state, so they answer a loopback caller
+only, as `monitor.stream` does (ADR 0220). `saver.model` is always a new reading.
+The frames of a screen share one for up to 20 seconds, so a screen asking for a frame every few
+seconds reads the overview once, and the provenance line says when that was.
 
 ## Doctrine
 
@@ -55,10 +73,14 @@ monitor.stream ──server──▶  (wrapped     (inference,     (plain    (mo
 | sources | `apps/majordomus-cli/src/saver/sources.rs` | read each capability through the executor and the bus through the server, and wrap each reading with `state`, `read_at`, `took_ms`, and `answer`, `signals` or `error` |
 | derivation | `share/saver/derive.rhai`, run by `saver/derive.rs` | `fn derive(sources, now)` returns the model; no clock but `now`, no file, no network, bounded work |
 | model | `saver/model.rs` | strands, bands, wave, ticker, provenance, mood, tempo; an unknown verdict word is read as `unknown` |
-| scenes | `saver/scene/` | rain, spectrum, scope, plasma, and the director that holds each for `--cycle` seconds and cross-fades to the next |
+| scenes | `share/capabilities/saver-scene.*`, hosted by `saver/scene/` | say which marks stand where at a phase; the host looks up words and colours, paints them, holds each scene for `--cycle` seconds and cross-fades to the next |
+| flash limiter | `saver/flash.rs` | no part of the screen swings in brightness more than three times a second |
 | canvas | `saver/canvas.rs` | cells of glyph, hue and luminance; phosphor decay; cross-fade |
 | frame | `saver/hud.rs` | header, caption, ticker and the sources panel |
+| still | `saver/frame.rs` | one frame of a scene after a few seconds of its time, as text and coloured runs: what `--once`, `saver.frame` and `/ui/saver` all draw through |
+| capabilities | `apps/majordomus-cli/src/capability/builtin/saver.rs` | `saver.model` and `saver.frame`, declared once and projected to HTTP and MCP |
 | terminal | `apps/majordomus-cli/src/commands/saver.rs` | background readers, frame pacing, keys, raw mode, painting only the cells that changed |
+| screen | `apps/majordomus-cli/src/ui/saver.rs`, `share/ui/saver.js` | the first frame in the page, the next ones fetched and cross-faded |
 
 ## The model
 
@@ -74,18 +96,69 @@ monitor.stream ──server──▶  (wrapped     (inference,     (plain    (mo
 
 ## The scenes
 
-| scene | what is data | what is decoration |
-|---|---|---|
-| `rain` | each column spells one strand, top to bottom, in its verdict; a column is earned by weight (a `fail` three for an `ok`'s one); a new bus signal falls once, bright | where and when a drop starts |
-| `spectrum` | each bar is a band on a log scale against the largest, with its figure on it and its label under it; a zero is a floor | the bars breathe by a tenth around their height |
-| `scope` | the trace is the wave, stretched across the width, in the mood's colour; the caption gives its range | the sweep and the slow scroll |
-| `plasma` | each colour covers its verdict's share of the strands' weight | the shape of the field |
+A scene is a [scripted capability](SCRIPTED_CAPABILITIES.md) that implements `saver.scene/v1`: a
+YAML file and a Rhai script. The tool ships some under `share/capabilities/`; a repository adds its
+own under `.ai/repo/capabilities/`. Nothing else changes: `--list`, `--set`, the HTTP and MCP
+frames, the screen, XScreenSaver's dialog, the tests and the benchmarks all find it.
 
-A scene is one file in `saver/scene/` implementing `Scene`, and one entry in `scene::all()`.
+```yaml
+schema: capability/v1
+id: saver-scene.dot
+title: Dot
+description: One mark, in the colour of the worst of {strands} answers
+implements: saver.scene/v1
+config:
+  x:
+    title: Column
+    type: number
+    minimum: 0
+    maximum: 80
+    default: 3
+```
+
+```rhai
+fn draw(model, config, frame) {
+    [#{ mark: "glyph", of: "mood", x: config.x, y: frame.height / 2, ink: "*" }]
+}
+```
+
+`draw` is asked for every frame and remembers nothing: the same model, settings, size, seed and
+phase give the same marks. A setting that is a number with a `minimum` and a `maximum` becomes a
+slider in XScreenSaver's dialog. The description is the caption, and may hold `{strands}`,
+`{bands}`, `{shares}` and `{wave}`.
+
+A script never writes a word or picks a colour. Each thing it is given has a name, its `of`; a mark
+names the thing, and the host looks up its text, number and verdict. A mark of nothing is drawn in
+neutral ink and only in punctuation, so decoration cannot pass for data.
+
+| mark | what it is |
+|---|---|
+| `drop` | a thing's text spelled down a column, fading up its tail |
+| `bar` | a number as a bar, its figure above and its label below |
+| `trace` | the model's series across the screen, with a beam |
+| `field` | a sum of waves over the whole screen, each verdict colouring its own share |
+| `glyph`, `line` | one punctuation character, or a run of it |
+| `word` | what a thing says, written out |
+
+What each field means is in the schema the contract declares, which `majordomus capabilities`
+prints for any scene. A frame has at most 2048 marks and 60 ms; a scene that fails says why on the
+screen and the others go on.
+
+## XScreenSaver
+
+```console
+$ majordomus saver --xscreensaver ~/.local/share/majordomus-saver
+```
+
+writes three files there, all derived from the command and the scenes, and prints where each goes:
+the program `majordomus-saver`, the settings dialog's XML, and a desktop entry for MATE and Xfce.
+Run it again after adding a scene. It touches nothing outside that directory.
+
+The program draws on the window XScreenSaver names in `XSCREENSAVER_WINDOW` (or `--window-id`), and
+on nothing else. It maps no window and reads no input; it follows a resize and ends when the window
+does. Locking the screen is XScreenSaver's work, never the saver's. The X11 protocol is spoken in
+Rust alone, so the static builds have it too, with the X server's own fixed fonts.
 
 ## Not yet
 
-- A web adapter (`/ui/saver`) composing the same canvas into a `<pre>` over the server's
-  live channel, beside the kiosk (ADR 0160), which draws different scenes with p5.
-- Scenes written in Rhai as well as derived in it, once a per-frame script can be bounded
-  cheaply enough to run at 24 frames a second.
+- Pushing frames over the server's live channel instead of the screen asking for them.

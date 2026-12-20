@@ -150,6 +150,13 @@
     {
       "document": "editors/domain",
       "format": "markdown",
+      "path": ".claude/skills/mj-attention/SKILL.md",
+      "schema": null,
+      "source": "module:attention"
+    },
+    {
+      "document": "editors/domain",
+      "format": "markdown",
       "path": ".claude/skills/mj-blackboard/SKILL.md",
       "schema": null,
       "source": "module:blackboard"
@@ -510,6 +517,13 @@
       "path": ".claude/skills/mj-rules/SKILL.md",
       "schema": null,
       "source": "module:rules"
+    },
+    {
+      "document": "editors/domain",
+      "format": "markdown",
+      "path": ".claude/skills/mj-saver/SKILL.md",
+      "schema": null,
+      "source": "module:saver"
     },
     {
       "document": "editors/domain",
@@ -897,6 +911,13 @@
       "source": "the `artifacts` module of the canonical Majordomus capability registry"
     },
     {
+      "document": "modules/attention",
+      "format": "markdown",
+      "path": "docs/generated/modules/attention.md",
+      "schema": null,
+      "source": "the `attention` module of the canonical Majordomus capability registry"
+    },
+    {
       "document": "modules/blackboard",
       "format": "markdown",
       "path": "docs/generated/modules/blackboard.md",
@@ -1259,6 +1280,20 @@
       "path": "docs/generated/modules/rules.md",
       "schema": null,
       "source": "the `rules` module of the canonical Majordomus capability registry"
+    },
+    {
+      "document": "modules/saver-scene",
+      "format": "markdown",
+      "path": "docs/generated/modules/saver-scene.md",
+      "schema": null,
+      "source": "the `saver-scene` module of the canonical Majordomus capability registry"
+    },
+    {
+      "document": "modules/saver",
+      "format": "markdown",
+      "path": "docs/generated/modules/saver.md",
+      "schema": null,
+      "source": "the `saver` module of the canonical Majordomus capability registry"
     },
     {
       "document": "modules/self",
@@ -1651,6 +1686,13 @@
       "path": "share/schemas/majordomus/application/application.v1.schema.json",
       "schema": null,
       "source": "the document schema `share/schemas/majordomus/application/application.v1.proto`"
+    },
+    {
+      "document": "schemas/majordomus.capability/v1",
+      "format": "json",
+      "path": "share/schemas/majordomus/capability/capability.v1.schema.json",
+      "schema": null,
+      "source": "the type `Definition` in apps/majordomus-cli/src/capability/scripted.rs"
     },
     {
       "document": "schemas/majordomus.capture/v1",
@@ -2615,6 +2657,13 @@
       "formats": [
         "markdown"
       ],
+      "id": "modules/attention",
+      "source": "the `attention` module of the canonical Majordomus capability registry"
+    },
+    {
+      "formats": [
+        "markdown"
+      ],
       "id": "modules/blackboard",
       "source": "the `blackboard` module of the canonical Majordomus capability registry"
     },
@@ -2974,6 +3023,20 @@
       ],
       "id": "modules/rules",
       "source": "the `rules` module of the canonical Majordomus capability registry"
+    },
+    {
+      "formats": [
+        "markdown"
+      ],
+      "id": "modules/saver",
+      "source": "the `saver` module of the canonical Majordomus capability registry"
+    },
+    {
+      "formats": [
+        "markdown"
+      ],
+      "id": "modules/saver-scene",
+      "source": "the `saver-scene` module of the canonical Majordomus capability registry"
     },
     {
       "formats": [
@@ -3454,6 +3517,13 @@
       "formats": [
         "json"
       ],
+      "id": "schemas/majordomus.capability/v1",
+      "source": "the type `Definition` in apps/majordomus-cli/src/capability/scripted.rs"
+    },
+    {
+      "formats": [
+        "json"
+      ],
       "id": "schemas/majordomus.capture/v1",
       "source": "the document schema `share/schemas/majordomus/capture/capture.v1.proto`"
     },
@@ -3641,7 +3711,7 @@
     }
   ],
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the generation plan itself, over every other target; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.5.1",
   "manifest_schema": "majordomus/generated-artifacts/v1",
   "schema": 1
 }

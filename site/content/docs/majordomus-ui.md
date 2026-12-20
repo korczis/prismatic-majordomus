@@ -94,6 +94,7 @@ lists it), declared beside the Cockpit in `apps/majordomus-cli/src/web/discover.
 | Documentation | `/ui/docs` | `objects.list` (features, documents), `web.surfaces` |
 | Governance | `/ui/governance` | `rules.report`, each rule named and leading to its inspector; one rule (`?rule=`) from `rules.show`: what it states, how it is enforced, the tests that prove it, what is missing, and the rules around it |
 | Observatory | `/ui/observatory`, and `/ui/kiosk` as its preset | `mesh.peers`, `mesh.events`, `mesh.state`, `plan.roadmap`, `distribution.releases`, `release.version`, `health.report`, `economics.runs`, `repository.info`, `rules.report`, `evidence.report`, `quality.report`, `plan.waves`, `distribution.status`, `capabilities.list`: fifteen scenes, each drawn from what its sources answered or named as unavailable with the source's reason ([The Observatory](#the-observatory)) |
+| Saver | `/ui/saver` | `saver.frame` (over `saver.model`: `dashboard.overview`, any `?sources=` capability and `monitor.stream`): generated ASCII art, each scene a script in a file, drawn by the server, the first frame in the page and the next ones cross-faded in by `saver.js`, every mark read out of an answer ([docs/SAVER.md](@/docs/saver.md)) |
 
 </div>
 

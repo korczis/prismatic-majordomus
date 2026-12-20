@@ -204,6 +204,11 @@ pub struct Context {
     /// registry fingerprint covers what is declared and not the git state an index was read
     /// at.
     pub reading: u64,
+    /// The most a call made through this context may change. Everything, unless the context was
+    /// narrowed by [`Context::reading_only`]; the executor refuses a call above it.
+    pub(crate) ceiling: super::model::Effect,
+    /// The scripts waiting on this call, and when the first of them must be done.
+    pub(crate) nesting: crate::script::Nesting,
 }
 
 /// The number the next [`Context::new`] takes as its [`Context::reading`].
@@ -260,6 +265,8 @@ impl Context {
             web,
             mesh: Arc::new(crate::mesh::MeshRuntime::new()),
             reading: READINGS.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
+            ceiling: super::model::Effect::RepositoryMutation,
+            nesting: crate::script::Nesting::default(),
         }
     }
 
@@ -348,6 +355,64 @@ impl Context {
             web: Arc::clone(&self.web),
             mesh: Arc::clone(&self.mesh),
             reading: self.reading,
+            ceiling: self.ceiling,
+            nesting: self.nesting,
+        }
+    }
+
+    /// The same context, answering through `executor`: two contexts that share one share its
+    /// counters and its cache.
+    ///
+    /// ```
+    /// use majordomus_cli::synthetic::SyntheticRepository;
+    /// use serde_json::json;
+    /// use std::sync::Arc;
+    ///
+    /// let repo = SyntheticRepository::small().unwrap();
+    /// let one = repo.context().unwrap();
+    /// let other = repo.context().unwrap().with_executor(Arc::clone(&one.executor));
+    /// other.execute("repository.info", json!({})).unwrap();
+    /// assert_eq!(one.executor.handler_invocations(), 1);
+    /// ```
+    #[must_use]
+    pub fn with_executor(mut self, executor: Arc<CapabilityExecutor>) -> Self {
+        self.executor = executor;
+        self
+    }
+
+    /// The same context, for what a script calls.
+    pub(crate) fn nested(&self, nesting: crate::script::Nesting) -> Self {
+        Context {
+            nesting,
+            ..self.same()
+        }
+    }
+
+    /// The same context, through which nothing can be changed: the executor refuses any
+    /// capability whose effect is above `read`, before its cache and its handler.
+    ///
+    /// What a handler uses when the id it calls came from outside. Admission at the transport
+    /// judges the capability that was asked for, not the ones its handler goes on to call, so
+    /// a read that runs an id out of its own input would otherwise be a way to run a command.
+    /// The narrowing is kept by every context made from this one, so it holds for the whole
+    /// chain of calls.
+    ///
+    /// ```
+    /// use majordomus_cli::synthetic::SyntheticRepository;
+    /// use serde_json::json;
+    ///
+    /// let repo = SyntheticRepository::small().unwrap();
+    /// let ctx = repo.context().unwrap().reading_only();
+    /// assert!(ctx.execute("repository.info", json!({})).is_ok());
+    /// let ran = ctx.executor.handler_invocations();
+    /// let refused = ctx.execute("continuity.sync", json!({})).unwrap_err();
+    /// assert_eq!(refused.code(), "refused");
+    /// assert_eq!(ctx.executor.handler_invocations(), ran, "its handler never ran");
+    /// ```
+    pub fn reading_only(&self) -> Self {
+        Context {
+            ceiling: super::model::Effect::Read,
+            ..self.same()
         }
     }
 
@@ -728,7 +793,7 @@ macro_rules! capability {
                 skill: None,
             },
             handler: $crate::capability::handler::handler::<$input, $output, _>($handler),
-            cases: <$input as $crate::capability::BenchmarkCases>::benchmark_cases_json,
+            cases: ::std::sync::Arc::new(<$input as $crate::capability::BenchmarkCases>::benchmark_cases_json),
         }
     }};
     // ---- defaults: kind Query, cache Disabled, benchmark Required, in every combination

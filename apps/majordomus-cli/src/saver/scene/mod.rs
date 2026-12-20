@@ -1,48 +1,160 @@
 //! Scenes: the ways one model is drawn, and the director that cycles and cross-fades them.
 //!
-//! A scene is a small state machine over a [`Canvas`]: it is told when the model changes,
-//! advanced by the time that passed, and asked to draw. It draws marks from the model only;
-//! its randomness places them. Adding a scene is one file here and one entry in [`all`].
+//! A scene is a file, not code in this crate: a definition under `capabilities/` that implements
+//! [`contract`], with a script that answers one question — which marks stand where, at this
+//! phase. It is asked anew for every frame and remembers nothing, so a frame is a function of the
+//! model, the settings, the size, the seed and the phase, wherever it is drawn.
+//!
+//! The script places [`marks::Mark`]s and nothing more. The words, the numbers and the colours
+//! belong to the thing a mark says it is `of`, and this host looks them up: a scene can be wrong
+//! about where a failure is drawn, never about whether something failed.
+
+use std::sync::Arc;
+use std::time::Duration;
+
+use rhai::Dynamic;
+use serde_json::Value;
 
 use super::canvas::Canvas;
-use super::model::Model;
-use super::rng::Rng;
+use super::hud::INK;
+use super::model::{Model, Verdict};
+use crate::capability::contract::Contract;
+use crate::capability::scripted::Scripted;
+use crate::capability::CanonicalSchema;
+use crate::script::{Kept, Limits};
 
-mod plasma;
-mod rain;
-mod scope;
-mod spectrum;
+mod marks;
+mod view;
 
-/// One way of drawing the model.
-pub(crate) trait Scene {
-    /// The scene's name, as `--scene` takes it.
-    fn name(&self) -> &'static str;
-    /// One line saying what the marks are, drawn under the header: a reader can always tell
-    /// what is data and what is decoration.
-    fn caption(&self, model: &Model) -> String;
-    /// The area changed.
-    fn resize(&mut self, w: usize, h: usize);
-    /// The derivation answered anew.
-    fn model(&mut self, model: &Model, rng: &mut Rng);
-    /// `dt` seconds passed.
-    fn step(&mut self, model: &Model, dt: f32, rng: &mut Rng);
-    /// Draw onto a dark canvas of the scene's size.
-    fn draw(&self, model: &Model, out: &mut Canvas);
+use marks::Mark;
+use view::{Seen, View};
+
+/// The contract's id.
+pub(crate) const CONTRACT: &str = "saver.scene/v1";
+
+/// Wall-clock time one frame's script may take; a scene that needs more is shown as broken
+/// rather than as a stutter.
+const DEADLINE: Duration = Duration::from_millis(60);
+
+/// What a scene may do for one frame.
+const LIMITS: Limits = Limits {
+    operations: 250_000,
+    call_levels: 16,
+    expression_depth: 64,
+    function_expression_depth: 32,
+    // the engine counts everything inside a value, so these bound the whole model and the whole
+    // answer: a few hundred strands of a handful of fields, 2048 marks of eight
+    string_size: 1 << 18,
+    array_size: 1 << 14,
+    map_size: 1 << 16,
+};
+
+/// The frame a scene is asked for.
+#[derive(
+    Debug, Clone, Copy, PartialEq, serde::Serialize, serde::Deserialize, schemars::JsonSchema,
+)]
+#[schemars(rename = "SaverSceneFrame")]
+pub(crate) struct Ask {
+    /// Columns.
+    pub(crate) width: usize,
+    /// Rows.
+    pub(crate) height: usize,
+    /// Seconds of the scene's own time; a busy bus makes them shorter.
+    pub(crate) phase: f64,
+    /// Where marks are placed: the same seed, the same places. For `noise(seed, n)`.
+    pub(crate) seed: i64,
 }
 
-/// Every scene, in the order the director cycles them.
-pub(crate) fn all() -> Vec<Box<dyn Scene>> {
+/// What a scene is given, what it answers, and within what bounds.
+pub(crate) fn contract() -> Contract {
+    Contract {
+        id: CONTRACT,
+        about: "A way of drawing the saver's model: which marks stand where, frame by frame.",
+        namespace: "saver-scene",
+        host: "saver.frame",
+        entry: "draw",
+        arguments: || {
+            vec![
+                ("model", CanonicalSchema::of::<View>()),
+                ("config", settings()),
+                ("frame", CanonicalSchema::of::<Ask>()),
+            ]
+        },
+        output: CanonicalSchema::of::<Vec<Mark>>,
+        limits: LIMITS,
+        words: view::WORDS,
+        fixtures,
+    }
+}
+
+/// A scene's settings: whatever its definition declares.
+fn settings() -> CanonicalSchema {
+    CanonicalSchema {
+        name: None,
+        schema: serde_json::json!({ "type": "object", "description": "The values of the definition's config." }),
+    }
+}
+
+/// The models and sizes every scene is tested and timed with: nothing read yet, an ordinary
+/// answer, and more than a screen can hold.
+fn fixtures() -> Vec<(&'static str, Vec<Value>)> {
+    let of = |model: &Model, width, height, phase| {
+        let ask = Ask {
+            width,
+            height,
+            phase,
+            seed: 7,
+        };
+        vec![
+            serde_json::json!(View::of(model, &Seen::default(), 0.0)),
+            serde_json::json!({}),
+            serde_json::json!(ask),
+        ]
+    };
     vec![
-        Box::new(rain::Rain::default()),
-        Box::new(spectrum::Spectrum::default()),
-        Box::new(scope::Scope::default()),
-        Box::new(plasma::Plasma::default()),
+        ("waiting", of(&Model::waiting("reading"), 80, 20, 0.0)),
+        ("small", of(&Model::sample(6), 40, 8, 3.3)),
+        ("ordinary", of(&Model::sample(40), 120, 32, 12.5)),
+        ("large", of(&Model::sample(512), 320, 116, 1000.25)),
     ]
 }
 
-/// The names, for `--scene` and the help.
-pub(crate) fn names() -> Vec<&'static str> {
-    all().iter().map(|s| s.name()).collect()
+/// Scenes with their settings, in the order they are cycled.
+pub(crate) type Set = [(Arc<Scripted>, Value)];
+
+/// One scene, ready to draw.
+struct Scene {
+    scripted: Arc<Scripted>,
+    kept: Kept,
+    config: Dynamic,
+    /// Why it cannot draw; kept, so a broken scene is not run thirty times a second.
+    broken: Option<String>,
+}
+
+impl Scene {
+    fn new(scripted: &Arc<Scripted>, config: &Value) -> Self {
+        Scene {
+            kept: scripted.program.keep(&LIMITS, DEADLINE),
+            config: rhai::serde::to_dynamic(config).unwrap_or_default(),
+            scripted: Arc::clone(scripted),
+            broken: None,
+        }
+    }
+
+    fn marks(&mut self, view: &Dynamic, ask: &Ask) -> Result<Vec<Mark>, String> {
+        if let Some(reason) = &self.broken {
+            return Err(reason.clone());
+        }
+        let ask = rhai::serde::to_dynamic(ask).map_err(|e| e.to_string())?;
+        let args = vec![view.clone(), self.config.clone(), ask];
+        let file = &self.scripted.program.file;
+        let answer = self.kept.call("draw", args).map_err(|e| e.to_string());
+        let marks = answer.and_then(|value| {
+            rhai::serde::from_dynamic::<Vec<Mark>>(&value).map_err(|e| format!("{file}: {e}"))
+        });
+        self.broken = marks.as_ref().err().cloned();
+        marks
+    }
 }
 
 /// How long a cross-fade takes, in seconds.
@@ -50,7 +162,7 @@ const FADE: f32 = 2.5;
 
 /// Cycles the scenes, cross-fading from one to the next.
 pub(crate) struct Director {
-    scenes: Vec<Box<dyn Scene>>,
+    scenes: Vec<Scene>,
     current: usize,
     /// The scene fading in, and how far, in `[0, 1]`.
     next: Option<(usize, f32)>,
@@ -60,228 +172,216 @@ pub(crate) struct Director {
     pub(crate) cycle: f32,
     w: usize,
     h: usize,
+    /// Seconds of the scenes' own time.
+    pub(crate) phase: f64,
+    seed: i64,
+    model: Model,
+    seen: Seen,
+    view: Dynamic,
 }
 
 impl Director {
-    /// A director over every scene, starting at the named one (the first when unknown).
-    pub(crate) fn new(start: &str, cycle: f32, w: usize, h: usize) -> Self {
-        let mut scenes = all();
-        for s in &mut scenes {
-            s.resize(w, h);
+    /// A director over `scenes`, each with its settings, starting at the named one. An unknown name
+    /// is refused, naming the ones there are.
+    pub(crate) fn new(
+        scenes: &Set,
+        start: Option<&str>,
+        cycle: f32,
+        (w, h): (usize, usize),
+        seed: u64,
+    ) -> Result<Self, String> {
+        if scenes.is_empty() {
+            return Err(format!(
+                "no scene: nothing under capabilities/ implements {CONTRACT}"
+            ));
         }
-        let current = scenes.iter().position(|s| s.name() == start).unwrap_or(0);
-        Director {
-            scenes,
+        let current = match start {
+            None => 0,
+            Some(name) => scenes
+                .iter()
+                .position(|(s, _)| s.name() == name)
+                .ok_or_else(|| {
+                    let names: Vec<_> = scenes.iter().map(|(s, _)| s.name()).collect();
+                    format!("no scene {name:?}; there is {}", names.join(", "))
+                })?,
+        };
+        let mut director = Director {
+            scenes: scenes.iter().map(|(s, c)| Scene::new(s, c)).collect(),
             current,
             next: None,
             held: 0.0,
             cycle,
             w,
             h,
-        }
+            phase: 0.0,
+            seed: (seed >> 1) as i64,
+            model: Model::default(),
+            seen: Seen::default(),
+            view: Dynamic::UNIT,
+        };
+        director.look();
+        Ok(director)
     }
 
-    /// The scene being shown (the incoming one once it is more than half in), its position
-    /// and how many there are.
-    pub(crate) fn showing(&self) -> (&dyn Scene, usize, usize) {
+    /// The scene being shown (the incoming one once it is more than half in): its name, its
+    /// caption, its position and how many there are.
+    pub(crate) fn showing(&self) -> (&str, String, usize, usize) {
         let i = match self.next {
             Some((n, t)) if t >= 0.5 => n,
             _ => self.current,
         };
-        (self.scenes[i].as_ref(), i, self.scenes.len())
+        let s = &self.scenes[i].scripted;
+        let caption = format!(
+            "{}: {}",
+            s.name(),
+            view::caption(&s.definition.description, &self.model)
+        );
+        (s.name(), caption, i, self.scenes.len())
     }
 
-    /// Resize every scene.
     pub(crate) fn resize(&mut self, w: usize, h: usize) {
-        self.w = w;
-        self.h = h;
-        for s in &mut self.scenes {
-            s.resize(w, h);
-        }
+        (self.w, self.h) = (w, h);
     }
 
-    /// Tell every scene the model changed.
-    pub(crate) fn model(&mut self, model: &Model, rng: &mut Rng) {
+    /// The model the next frames draw.
+    pub(crate) fn model(&mut self, model: &Model) {
+        self.model = model.clone();
+        self.seen.model(model, self.phase);
         for s in &mut self.scenes {
-            s.model(model, rng);
+            s.broken = None;
         }
+        self.look();
+    }
+
+    fn look(&mut self) {
+        let view = View::of(&self.model, &self.seen, self.phase);
+        self.view = rhai::serde::to_dynamic(view).unwrap_or_default();
     }
 
     /// Fade to the scene `by` steps away (`1` the next, `-1` the previous).
     pub(crate) fn turn(&mut self, by: isize) {
         let n = self.scenes.len() as isize;
-        let to = (self.current as isize + by).rem_euclid(n) as usize;
-        self.go(to);
+        let from = self.next.map_or(self.current, |(i, _)| i);
+        self.go((from as isize + by).rem_euclid(n) as usize);
     }
 
     /// Fade to the scene at `index`, if there is one.
     pub(crate) fn go(&mut self, index: usize) {
-        if index < self.scenes.len() && index != self.current {
+        if index >= self.scenes.len() || self.next.is_some_and(|(i, _)| i == index) {
+            return;
+        }
+        // a turn during a fade goes on from the scene coming in
+        if let Some((incoming, _)) = self.next.take() {
+            self.current = incoming;
+        }
+        if index != self.current {
             self.next = Some((index, 0.0));
             self.held = 0.0;
         }
     }
 
-    /// Advance the shown scenes by `dt` seconds, and the cycle.
-    pub(crate) fn step(&mut self, model: &Model, dt: f32, rng: &mut Rng) {
-        self.scenes[self.current].step(model, dt, rng);
-        match self.next {
-            Some((n, t)) => {
-                self.scenes[n].step(model, dt, rng);
-                let t = t + dt / FADE;
-                if t >= 1.0 {
-                    self.current = n;
-                    self.next = None;
-                    self.held = 0.0;
-                } else {
-                    self.next = Some((n, t));
-                }
+    /// `dt` seconds passed.
+    pub(crate) fn step(&mut self, dt: f32) {
+        self.phase += f64::from(dt * self.model.tempo);
+        if self.seen.ageing(self.phase) {
+            self.look();
+        }
+        if let Some((n, t)) = self.next {
+            let t = t + dt / FADE;
+            self.next = (t < 1.0).then_some((n, t));
+            if self.next.is_none() {
+                self.current = n;
+                self.held = 0.0;
             }
-            None => {
-                self.held += dt;
-                if self.cycle > 0.0 && self.held >= self.cycle {
-                    self.turn(1);
-                }
+        } else {
+            self.held += dt;
+            if self.cycle > 0.0 && self.held >= self.cycle {
+                self.turn(1);
             }
         }
     }
 
     /// The frame: the current scene, cross-faded into the next while one comes in.
-    pub(crate) fn draw(&self, model: &Model) -> Canvas {
-        let mut a = Canvas::new(self.w, self.h);
-        self.scenes[self.current].draw(model, &mut a);
+    pub(crate) fn draw(&mut self) -> Canvas {
+        let a = self.one(self.current);
         match self.next {
-            Some((n, t)) => {
-                let mut b = Canvas::new(self.w, self.h);
-                self.scenes[n].draw(model, &mut b);
-                Canvas::blend(&a, &b, t)
-            }
+            Some((n, t)) => Canvas::blend(&a, &self.one(n), t),
             None => a,
         }
     }
+
+    fn one(&mut self, index: usize) -> Canvas {
+        let mut out = Canvas::new(self.w, self.h);
+        let ask = Ask {
+            width: self.w,
+            height: self.h,
+            phase: self.phase,
+            seed: self.seed,
+        };
+        let marks = self.scenes[index].marks(&self.view, &ask);
+        let painted = marks.and_then(|m| marks::paint(&m, &self.model, &mut out));
+        if let Err(reason) = painted {
+            let hue = Verdict::Unknown.rgb();
+            out.text(2, self.h / 2, "this scene cannot be drawn:", INK, 0.8);
+            out.text(2, self.h / 2 + 1, &reason, hue, 0.9);
+        }
+        out
+    }
 }
 
-/// The glyph ramp, from faint to dense: the ASCII the plasma and the scope shade with.
-pub(crate) const RAMP: &[char] = &[' ', '.', ',', ':', ';', '-', '=', '+', '*', '#', '%', '@'];
+/// The settings of a scene: its definition's defaults, with `changes` (`key=value`) over them, each
+/// judged by the setting's own schema.
+pub(crate) fn configure(scene: &Scripted, changes: &[(String, String)]) -> Result<Value, String> {
+    let mut config = scene.config.clone();
+    for (key, text) in changes {
+        let name = scene.name();
+        let Some(schema) = scene.definition.config.get(key) else {
+            let known: Vec<_> = scene.definition.config.keys().map(String::as_str).collect();
+            return Err(format!(
+                "{name} has no setting {key:?}; it has {}",
+                known.join(", ")
+            ));
+        };
+        let value = match schema.get("type").and_then(Value::as_str) {
+            Some("string") => Value::String(text.clone()),
+            _ => serde_json::from_str(text)
+                .map_err(|_| format!("{name}.{key}: {text:?} is not a value"))?,
+        };
+        jsonschema::validator_for(schema)
+            .map_err(|e| format!("{name}.{key}: {e}"))?
+            .validate(&value)
+            .map_err(|e| format!("{name}.{key}: {e}"))?;
+        config[key.as_str()] = value;
+    }
+    Ok(config)
+}
 
-/// The glyph of a density in `[0, 1]`.
-pub(crate) fn ramp(v: f32) -> char {
-    let i = (v.clamp(0.0, 1.0) * (RAMP.len() - 1) as f32).round() as usize;
-    RAMP[i]
+/// Every scene with its settings; `changes` are `<scene>.<key>=<value>`.
+pub(crate) fn configured(
+    scenes: &[Arc<Scripted>],
+    changes: &[String],
+) -> Result<Vec<(Arc<Scripted>, Value)>, String> {
+    let mut of: std::collections::BTreeMap<&str, Vec<(String, String)>> = Default::default();
+    for change in changes {
+        let parts = change
+            .split_once('=')
+            .and_then(|(k, v)| Some((k.split_once('.')?, v)));
+        let Some(((scene, key), value)) = parts else {
+            return Err(format!("{change:?} is not <scene>.<setting>=<value>"));
+        };
+        if !scenes.iter().any(|s| s.name() == scene) {
+            return Err(format!("{change:?}: no scene {scene:?}"));
+        }
+        of.entry(scene)
+            .or_default()
+            .push((key.into(), value.into()));
+    }
+    let each = scenes.iter().map(|s| {
+        let changes = of.remove(s.name()).unwrap_or_default();
+        Ok((Arc::clone(s), configure(s, &changes)?))
+    });
+    each.collect()
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::saver::model::{Band, Strand, Verdict};
-
-    fn sample() -> Model {
-        Model {
-            mood: Verdict::Warn,
-            tempo: 1.5,
-            strands: vec![
-                Strand {
-                    text: "Blocked issues: 524".into(),
-                    verdict: Verdict::Warn,
-                    weight: 2.0,
-                    origin: "dashboard.overview/questions/2/cards/0".into(),
-                },
-                Strand {
-                    text: "Health: unknown".into(),
-                    verdict: Verdict::Unknown,
-                    weight: 1.0,
-                    origin: "dashboard.overview/questions/0/cards/0".into(),
-                },
-            ],
-            bands: vec![
-                Band {
-                    label: "Blocked issues".into(),
-                    value: 524.0,
-                    verdict: Verdict::Warn,
-                },
-                Band {
-                    label: "merged".into(),
-                    value: 7.0,
-                    verdict: Verdict::Signal,
-                },
-            ],
-            wave: vec![0.0, 1.0, 3.0, 2.0, 0.0, 5.0],
-            wave_label: "test".into(),
-            ..Model::default()
-        }
-    }
-
-    /// Run every scene a while over the sample and hand back what it drew.
-    fn frames() -> Vec<(&'static str, Canvas)> {
-        let model = sample();
-        let mut rng = Rng::new(7);
-        all()
-            .into_iter()
-            .map(|mut s| {
-                s.resize(60, 20);
-                s.model(&model, &mut rng);
-                for _ in 0..90 {
-                    s.step(&model, 1.0 / 30.0, &mut rng);
-                }
-                let mut c = Canvas::new(60, 20);
-                s.draw(&model, &mut c);
-                (s.name(), c)
-            })
-            .collect()
-    }
-
-    #[test]
-    fn every_scene_draws_something_and_only_in_the_models_colours() {
-        let allowed: Vec<_> = Verdict::ALL.iter().map(|v| v.rgb()).collect();
-        for (name, canvas) in frames() {
-            let lit: Vec<_> = canvas.lit_cells().collect();
-            assert!(!lit.is_empty(), "{name} drew nothing");
-            for (x, y, c) in lit {
-                assert!(
-                    allowed.contains(&c.hue) || c.hue == super::super::hud::INK,
-                    "{name} painted ({x},{y}) a hue no verdict has: {:?}",
-                    c.hue
-                );
-            }
-        }
-    }
-
-    #[test]
-    fn no_scene_paints_green_when_nothing_is_ok() {
-        let ok = Verdict::Ok.rgb();
-        for (name, canvas) in frames() {
-            assert!(
-                canvas.lit_cells().all(|(_, _, c)| c.hue != ok),
-                "{name} painted green while no source said ok"
-            );
-        }
-    }
-
-    #[test]
-    fn the_rain_spells_the_strands() {
-        let (_, rain) = frames().into_iter().find(|(n, _)| *n == "rain").unwrap();
-        let letters: String = "Blocked issues: 524Health: unknown".chars().collect();
-        assert!(rain.lit_cells().all(|(_, _, c)| letters.contains(c.ch)));
-    }
-
-    #[test]
-    fn the_director_cycles_and_cross_fades() {
-        let model = sample();
-        let mut rng = Rng::new(1);
-        let mut d = Director::new("spectrum", 1.0, 40, 10);
-        assert_eq!(d.showing().0.name(), "spectrum");
-        for _ in 0..30 {
-            d.step(&model, 0.05, &mut rng);
-        }
-        assert!(d.next.is_some(), "a held scene gives way after its cycle");
-        d.cycle = 0.0;
-        for _ in 0..100 {
-            d.step(&model, 0.05, &mut rng);
-        }
-        assert_eq!(d.showing().0.name(), "scope");
-        d.turn(-2);
-        assert_eq!(d.next.map(|(n, _)| n), Some(0));
-        let _ = d.draw(&model);
-        assert_eq!(names(), ["rain", "spectrum", "scope", "plasma"]);
-    }
-}
+mod tests;

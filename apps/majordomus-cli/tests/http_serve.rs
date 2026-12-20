@@ -863,9 +863,11 @@ fn every_route_answers_its_benchmark_cases_and_the_document_shows_them() {
                                 panic!("{}: parameter {name} is in the document", c.id)
                             });
                         assert_eq!(
-                            param["examples"][case.name]["value"], *value,
+                            param["examples"][case.name.as_ref()]["value"],
+                            *value,
                             "{}/{}: the example of {name}",
-                            c.id, case.name
+                            c.id,
+                            case.name
                         );
                         assert!(
                             param["schema"]["type"] != json!(["string", "null"])
@@ -878,8 +880,8 @@ fn every_route_answers_its_benchmark_cases_and_the_document_shows_them() {
                 }
                 HttpMethod::Post => {
                     assert_eq!(
-                        op["requestBody"]["content"]["application/json"]["examples"][case.name]
-                            ["value"],
+                        op["requestBody"]["content"]["application/json"]["examples"]
+                            [case.name.as_ref()]["value"],
                         case.input,
                         "{}/{}: the request body example",
                         c.id,

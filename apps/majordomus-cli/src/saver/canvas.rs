@@ -1,10 +1,27 @@
 //! The canvas: a grid of ASCII cells, each a glyph, a hue and a luminance.
 //!
 //! Luminance is what makes ASCII look like light. A cell's colour is its hue scaled by its
-//! luminance, with the brightest cells bleached toward white like the head of a beam; decay
-//! lowers every cell's luminance a little each frame, so a mark leaves a phosphor trail; and
-//! a cross-fade keeps, cell by cell, whichever of two canvases is brighter at its weight. No
+//! luminance, with the brightest cells bleached toward white like the head of a beam; and a
+//! cross-fade keeps, cell by cell, whichever of two canvases is brighter at its weight. No
 //! cell ever changes its hue by blending: a fading `fail` is a darker red, never a brown.
+
+use crate::environment::text::{sanitise, width};
+
+/// The glyph a cell may hold: one printable column. Text comes out of answers and scripts and
+/// is not trusted, so a control character, an escape, a bidirectional override, a combining
+/// mark or a wide character becomes `?` rather than moving the cursor or the grid.
+fn glyph(ch: char) -> char {
+    if matches!(ch, ' '..='~') {
+        return ch;
+    }
+    let mut buf = [0u8; 4];
+    let text: &str = ch.encode_utf8(&mut buf);
+    if sanitise(text) == text && width(text) == 1 {
+        ch
+    } else {
+        '?'
+    }
+}
 
 /// A 24-bit colour.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -102,7 +119,11 @@ impl Canvas {
     /// Put a glyph; outside the grid it is dropped.
     pub(crate) fn put(&mut self, x: usize, y: usize, ch: char, hue: Rgb, lum: f32) {
         if x < self.w && y < self.h {
-            self.cells[y * self.w + x] = Cell { ch, hue, lum };
+            self.cells[y * self.w + x] = Cell {
+                ch: glyph(ch),
+                hue,
+                lum,
+            };
         }
     }
 
@@ -120,25 +141,6 @@ impl Canvas {
         }
     }
 
-    /// Lower every cell's luminance by `factor`; a cell that falls below visibility goes dark.
-    pub(crate) fn decay(&mut self, factor: f32) {
-        for c in &mut self.cells {
-            c.lum *= factor;
-            if c.lum < 0.02 {
-                *c = Cell::DARK;
-            }
-        }
-    }
-
-    /// Copy every lit cell of `other` over this one.
-    pub(crate) fn overlay(&mut self, other: &Canvas) {
-        for (mine, theirs) in self.cells.iter_mut().zip(&other.cells) {
-            if theirs.lit() {
-                *mine = *theirs;
-            }
-        }
-    }
-
     /// The cross-fade of `a` into `b` at `t`: per cell, the brighter of the two at its weight.
     pub(crate) fn blend(a: &Canvas, b: &Canvas, t: f32) -> Canvas {
         let t = t.clamp(0.0, 1.0);
@@ -146,7 +148,11 @@ impl Canvas {
         for y in 0..out.h {
             for x in 0..out.w {
                 let (ca, cb) = (a.get(x, y), b.get(x, y));
-                let (la, lb) = (ca.lum * (1.0 - t), cb.lum * t);
+                // each is whole at the middle, so the screen does not dip on the way
+                let (la, lb) = (
+                    ca.lum * (2.0 - 2.0 * t).min(1.0),
+                    cb.lum * (2.0 * t).min(1.0),
+                );
                 let (c, l) = if la >= lb { (ca, la) } else { (cb, lb) };
                 if c.lit() {
                     out.put(x, y, c.ch, c.hue, l);
@@ -199,14 +205,25 @@ mod tests {
         // fresh, it is bleached toward white, like a beam's head
         let fresh = c.get(1, 0).colour();
         assert!(fresh.0 > 200 && fresh.1 > 100);
-        c.decay(0.5);
+        c.put(1, 0, 'x', red, 0.5);
         let half = c.get(1, 0).colour();
         assert!(half.0 > 0 && half.1 == 0 && half.2 == 0);
-        for _ in 0..10 {
-            c.decay(0.5);
-        }
+        c.put(1, 0, 'x', red, 0.01);
         assert!(!c.get(1, 0).lit());
         assert_eq!(c.plain(), "\n");
+    }
+
+    #[test]
+    fn nothing_that_moves_the_cursor_reaches_a_cell() {
+        let mut c = Canvas::new(12, 1);
+        c.text(
+            0,
+            0,
+            "a\u{1b}[2J\u{7}\u{9b}\u{202e}\u{754c}\u{159}",
+            Rgb(9, 9, 9),
+            1.0,
+        );
+        assert_eq!(c.plain(), "a?[2J????\u{159}\n");
     }
 
     #[test]

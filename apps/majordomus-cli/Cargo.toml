@@ -1,6 +1,6 @@
 [package]
 name = "majordomus-cli"
-version = "1.5.0"
+version = "1.5.1"
 edition = "2021"
 rust-version = "1.85"
 description = "Majordomus control-plane CLI: a data-driven stdio MCP server over the repository's .ai/ layer"
@@ -70,6 +70,10 @@ regex = "1"
 # hashing is not seeded at random per run; `unchecked` stays off, because its limits are the
 # sandbox (src/script/mod.rs).
 rhai = { version = "1.26", default-features = false, features = ["std", "sync", "serde", "metadata", "no_time"] }
+# x11rb: the saver draws on a window XScreenSaver owns (docs/SAVER.md). The protocol in Rust
+# alone, over a socket: no libX11, so the static musl builds link it, and no feature beyond the
+# core protocol.
+x11rb = { version = "0.13", default-features = false }
 # tiktoken-rs: the economics subsystem counts context in tokens of a named, pinned
 # tokenizer (o200k_base, vocabulary embedded, no network) rather than dividing bytes by
 # four. It is not the tokenizer of every model, and every count it produces says which one
@@ -110,6 +114,10 @@ harness = false
 
 [[bench]]
 name = "scaling"
+harness = false
+
+[[bench]]
+name = "scripted"
 harness = false
 
 [[bench]]

@@ -18,6 +18,23 @@
       "tool": "majordomus_artifacts"
     },
     {
+      "api_anchor": "/docs/api/attention/#op-attention-list",
+      "claims": [],
+      "cli": null,
+      "id": "attention.list",
+      "kind": "query",
+      "module": "attention",
+      "module_route": "/registry/modules/attention/",
+      "resource": null,
+      "route": "/registry/capabilities/attention-list/",
+      "slug": "attention-list",
+      "source_path": "share/capabilities/attention.list.yaml",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/share/capabilities/attention.list.yaml",
+      "tests": [],
+      "title": "What needs attention",
+      "tool": "majordomus_attention_list"
+    },
+    {
       "api_anchor": "/docs/api/blackboard/#op-blackboard-snapshot",
       "claims": [],
       "cli": "majordomus blackboard",
@@ -67,6 +84,23 @@
       "tests": [],
       "title": "The session brief",
       "tool": "majordomus_brief"
+    },
+    {
+      "api_anchor": "/docs/api/capabilities/#op-capabilities-contracts",
+      "claims": [],
+      "cli": null,
+      "id": "capabilities.contracts",
+      "kind": "query",
+      "module": "capabilities",
+      "module_route": "/registry/modules/capabilities/",
+      "resource": null,
+      "route": "/registry/capabilities/capabilities-contracts/",
+      "slug": "capabilities-contracts",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/capabilities.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/capabilities.rs",
+      "tests": [],
+      "title": "What can be extended by a file",
+      "tool": "majordomus_contracts"
     },
     {
       "api_anchor": "/docs/api/capabilities/#op-capabilities-describe",
@@ -3760,6 +3794,108 @@
     {
       "api_anchor": null,
       "claims": [],
+      "cli": null,
+      "id": "saver-scene.plasma",
+      "kind": "query",
+      "module": "saver-scene",
+      "module_route": "/registry/modules/saver-scene/",
+      "resource": null,
+      "route": "/registry/capabilities/saver-scene-plasma/",
+      "slug": "saver-scene-plasma",
+      "source_path": "share/capabilities/saver-scene.plasma.yaml",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/share/capabilities/saver-scene.plasma.yaml",
+      "tests": [],
+      "title": "Plasma",
+      "tool": null
+    },
+    {
+      "api_anchor": null,
+      "claims": [],
+      "cli": null,
+      "id": "saver-scene.rain",
+      "kind": "query",
+      "module": "saver-scene",
+      "module_route": "/registry/modules/saver-scene/",
+      "resource": null,
+      "route": "/registry/capabilities/saver-scene-rain/",
+      "slug": "saver-scene-rain",
+      "source_path": "share/capabilities/saver-scene.rain.yaml",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/share/capabilities/saver-scene.rain.yaml",
+      "tests": [],
+      "title": "Rain",
+      "tool": null
+    },
+    {
+      "api_anchor": null,
+      "claims": [],
+      "cli": null,
+      "id": "saver-scene.scope",
+      "kind": "query",
+      "module": "saver-scene",
+      "module_route": "/registry/modules/saver-scene/",
+      "resource": null,
+      "route": "/registry/capabilities/saver-scene-scope/",
+      "slug": "saver-scene-scope",
+      "source_path": "share/capabilities/saver-scene.scope.yaml",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/share/capabilities/saver-scene.scope.yaml",
+      "tests": [],
+      "title": "Scope",
+      "tool": null
+    },
+    {
+      "api_anchor": null,
+      "claims": [],
+      "cli": null,
+      "id": "saver-scene.spectrum",
+      "kind": "query",
+      "module": "saver-scene",
+      "module_route": "/registry/modules/saver-scene/",
+      "resource": null,
+      "route": "/registry/capabilities/saver-scene-spectrum/",
+      "slug": "saver-scene-spectrum",
+      "source_path": "share/capabilities/saver-scene.spectrum.yaml",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/share/capabilities/saver-scene.spectrum.yaml",
+      "tests": [],
+      "title": "Spectrum",
+      "tool": null
+    },
+    {
+      "api_anchor": "/docs/api/saver/#op-saver-frame",
+      "claims": [],
+      "cli": null,
+      "id": "saver.frame",
+      "kind": "query",
+      "module": "saver",
+      "module_route": "/registry/modules/saver/",
+      "resource": null,
+      "route": "/registry/capabilities/saver-frame/",
+      "slug": "saver-frame",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/saver.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/saver.rs",
+      "tests": [],
+      "title": "One frame of the saver",
+      "tool": "majordomus_saver_frame"
+    },
+    {
+      "api_anchor": "/docs/api/saver/#op-saver-model",
+      "claims": [],
+      "cli": null,
+      "id": "saver.model",
+      "kind": "query",
+      "module": "saver",
+      "module_route": "/registry/modules/saver/",
+      "resource": null,
+      "route": "/registry/capabilities/saver-model/",
+      "slug": "saver-model",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/saver.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/saver.rs",
+      "tests": [],
+      "title": "What the saver draws",
+      "tool": "majordomus_saver_model"
+    },
+    {
+      "api_anchor": null,
+      "claims": [],
       "cli": "majordomus self update",
       "id": "self.update",
       "kind": "command",
@@ -4840,6 +4976,20 @@
         "route": "/guarantees/the-closing-question-is-measured/",
         "status": "guaranteed",
         "test": "test/cases/1037_the_closing_question_is_measured.sh"
+      },
+      {
+        "id": "scripted-capability-is-on-every-surface",
+        "implementation": "apps/majordomus-cli/src/capability/scripted.rs",
+        "route": "/guarantees/scripted-capability-is-on-every-surface/",
+        "status": "guaranteed",
+        "test": "test/cases/5377_a_scripted_capability_is_on_every_surface.sh"
+      },
+      {
+        "id": "saver-is-an-xscreensaver-mode",
+        "implementation": "apps/majordomus-cli/src/saver/x11.rs",
+        "route": "/guarantees/saver-is-an-xscreensaver-mode/",
+        "status": "guaranteed",
+        "test": "test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh"
       }
     ],
     "http": [
@@ -4904,11 +5054,11 @@
     ]
   },
   "counts": {
-    "capabilities": 241,
-    "claims": 93,
-    "modules": 63
+    "capabilities": 249,
+    "claims": 95,
+    "modules": 64
   },
-  "generator": "majordomus-cli 1.5.0",
+  "generator": "majordomus-cli 1.5.1",
   "modules": [
     {
       "capabilities": [
@@ -4976,6 +5126,11 @@
     },
     {
       "capabilities": [
+        {
+          "id": "capabilities.contracts",
+          "route": "/registry/capabilities/capabilities-contracts/",
+          "slug": "capabilities-contracts"
+        },
         {
           "id": "capabilities.describe",
           "route": "/registry/capabilities/capabilities-describe/",
@@ -6579,6 +6734,27 @@
       "source_path": "apps/majordomus-cli/src/capability/builtin/rules.rs",
       "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/rules.rs",
       "title": "Rules"
+    },
+    {
+      "capabilities": [
+        {
+          "id": "saver.frame",
+          "route": "/registry/capabilities/saver-frame/",
+          "slug": "saver-frame"
+        },
+        {
+          "id": "saver.model",
+          "route": "/registry/capabilities/saver-model/",
+          "slug": "saver-model"
+        }
+      ],
+      "claims": [],
+      "id": "saver",
+      "route": "/registry/modules/saver/",
+      "slug": "saver",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/saver.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/saver.rs",
+      "title": "The saver"
     },
     {
       "capabilities": [

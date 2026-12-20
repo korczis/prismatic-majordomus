@@ -217,7 +217,7 @@ fn a_command_that_asks_for_a_cache_is_refused_by_the_registry() {
                 skill: None,
             },
             handler: handler::<Value, Value, _>(|_, v| Ok(v)),
-            cases: |_| vec![],
+            cases: std::sync::Arc::new(|_| vec![]),
         }
     };
     let errs = CapabilityRegistry::builder()
@@ -300,14 +300,8 @@ fn the_registry_fingerprint_follows_the_repository_content_and_is_part_of_the_ke
     // the key carries it: the two contexts never see each other's entries even through
     // one executor
     let shared = Arc::new(majordomus_cli::capability::CapabilityExecutor::new());
-    let ctx_a = Context {
-        executor: Arc::clone(&shared),
-        ..(*a.context).clone()
-    };
-    let ctx_b = Context {
-        executor: Arc::clone(&shared),
-        ..(*b.context).clone()
-    };
+    let ctx_a = (*a.context).clone().with_executor(Arc::clone(&shared));
+    let ctx_b = (*b.context).clone().with_executor(Arc::clone(&shared));
     let input = json!({ "query": "alpha" });
     let from_a = ctx_a.execute("objects.search", input.clone()).unwrap();
     let before = snapshot();
@@ -448,7 +442,7 @@ fn fixture_query(
             skill: None,
         },
         handler,
-        cases: |_| vec![],
+        cases: std::sync::Arc::new(|_| vec![]),
     }
 }
 
@@ -598,10 +592,7 @@ fn a_generation_entry_is_kept_for_one_reading_of_the_repository() {
     // the same index and registry, read again, through the same executor
     let second = Context::new(first.index.clone(), first.registry.clone());
     assert_ne!(second.reading, first.reading);
-    let second = Context {
-        executor: Arc::clone(&first.executor),
-        ..second
-    };
+    let second = second.with_executor(Arc::clone(&first.executor));
     let b = second.execute("fixture.reading", json!({})).unwrap();
     assert_eq!(
         first.executor.handler_invocations(),
@@ -765,10 +756,7 @@ fn every_checkout_capability_answers_fresh_after_the_state_it_reads_changed() {
 fn moved(first: &Context) -> Context {
     let second = Context::new(first.index.clone(), first.registry.clone());
     assert_ne!(second.reading, first.reading);
-    Context {
-        executor: Arc::clone(&first.executor),
-        ..second
-    }
+    second.with_executor(Arc::clone(&first.executor))
 }
 
 /// Wait until `done` holds, for at most ten seconds: the bound of a worker of this file's
@@ -1110,4 +1098,57 @@ fn a_cached_answer_is_the_handlers_and_asking_for_it_runs_nothing() {
         ctx.executor.cached(&ctx, "no.such.capability", &json!({})),
         None
     );
+}
+
+/// The public `select` finds the layer's dangling references itself: the compiler hands them
+/// in once for many requests (I4976), and a caller that holds none of them still hears of the
+/// one a selected rule declares, and only of that one.
+#[test]
+fn a_selection_resolves_the_dangling_references_itself() {
+    use majordomus_cli::devcontext::select::{select, Request};
+    use majordomus_cli::devcontext::{DEFAULT_FLOOR, DEFAULT_MAX_DEPTH};
+
+    let _serial = serial();
+    let f = Fixture::new();
+    for (id, missing) in [
+        ("project.seeded", "project.imaginary"),
+        ("project.aside", "project.elsewhere"),
+    ] {
+        f.write(
+            &format!(".ai/repo/rules/project/{}.v1.md", &id["project.".len()..]),
+            &common::rule(id, 1, "Dangling")
+                .replace("depends_on: []", &format!("depends_on: [{missing}]")),
+        );
+    }
+    f.commit("two rules that depend on rules nobody wrote");
+    let app = common::load_app(&f);
+    let ctx = &app.context;
+    let graph = majordomus_cli::graph::composed_complete(&ctx.registry, ctx.index.as_ref());
+    let seed = ctx
+        .index
+        .objects
+        .iter()
+        .find(|o| o.provenance.path.ends_with("/seeded.v1.md"))
+        .map(|o| o.uri.clone())
+        .expect("the seeded rule is indexed");
+
+    let selection = select(
+        ctx,
+        &graph,
+        &Request {
+            seeds: vec![seed],
+            paths: Default::default(),
+            terms: Default::default(),
+            max_depth: DEFAULT_MAX_DEPTH,
+            floor: DEFAULT_FLOOR,
+            all_blocking_rules: false,
+            branch: None,
+        },
+    );
+    let missing: Vec<&str> = selection
+        .unresolved
+        .iter()
+        .map(|(reference, _)| reference.as_str())
+        .collect();
+    assert_eq!(missing, ["project.imaginary"], "{:?}", selection.unresolved);
 }

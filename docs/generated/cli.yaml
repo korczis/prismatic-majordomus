@@ -1,10 +1,10 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.5.0
+# Generator: majordomus-cli 1.5.1
 schema: majordomus/cli/v1
 generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it; regenerate with `majordomus generate`"
-generator: majordomus-cli 1.5.0
-version: "1.5.0"
+generator: majordomus-cli 1.5.1
+version: "1.5.1"
 source: apps/majordomus-cli/src/cli.rs
 route_prefix: /docs/cli
 cli:
@@ -18964,7 +18964,7 @@ cli:
       route: /docs/cli/saver/
       executable: true
       usage: "majordomus saver [OPTIONS]"
-      about: "Generated ASCII art that draws only what the capabilities answered: rain, spectrum, scope and plasma over the dashboard and the bus, derived by a Rhai script, cross-faded, with where every mark came from on screen"
+      about: "Generated ASCII art that draws only what the capabilities answered: scenes over the dashboard and the bus, each a script in a file, with where every mark came from on screen"
       args:
         - name: repo
           long: repo
@@ -19015,14 +19015,23 @@ cli:
         - name: scene
           long: scene
           positional: false
-          help: "The scene to start with: rain, spectrum, scope or plasma"
+          help: "The scene to start with; `--list` names them"
           value_name: SCENE
           takes_value: true
           required: false
           global: false
           possible_values: []
-          defaults:
-            - rain
+          defaults: []
+        - name: set
+          long: set
+          positional: false
+          help: "Change a setting of a scene, as `rain.density=1.5`; `--list` shows them (repeatable)"
+          value_name: SCENE.SETTING=VALUE
+          takes_value: true
+          required: false
+          global: false
+          possible_values: []
+          defaults: []
         - name: cycle
           long: cycle
           positional: false
@@ -19069,7 +19078,7 @@ cli:
         - name: script
           long: script
           positional: false
-          help: The Rhai derivation to run instead of share/saver/derive.rhai
+          help: A file with the Rhai derivation to run instead of share/saver/derive.rhai
           value_name: FILE
           takes_value: true
           required: false
@@ -19099,6 +19108,37 @@ cli:
           possible_values: []
           defaults:
             - "false"
+        - name: root
+          long: root
+          positional: false
+          help: "Draw on the window XScreenSaver names in $XSCREENSAVER_WINDOW, or on the root window"
+          value_name: ROOT
+          takes_value: false
+          required: false
+          global: false
+          possible_values: []
+          defaults:
+            - "false"
+        - name: window_id
+          long: window-id
+          positional: false
+          help: Draw on this X11 window instead of the terminal
+          value_name: ID
+          takes_value: true
+          required: false
+          global: false
+          possible_values: []
+          defaults: []
+        - name: xscreensaver
+          long: xscreensaver
+          positional: false
+          help: "Write what XScreenSaver and desktop screensavers need to offer the saver into this directory, and exit"
+          value_name: DIR
+          takes_value: true
+          required: false
+          global: false
+          possible_values: []
+          defaults: []
         - name: once
           long: once
           positional: false
@@ -19124,7 +19164,7 @@ cli:
         - name: list
           long: list
           positional: false
-          help: List the scenes and exit
+          help: "List the scenes and their settings, and exit"
           value_name: LIST
           takes_value: false
           required: false
@@ -19172,6 +19212,8 @@ cli:
           command: majordomus saver --list
           setup: []
           expectation: "exits 0; prints rain, spectrum, scope, plasma"
+      aliases:
+        - screensaver
       subcommands: []
     - path:
         - majordomus

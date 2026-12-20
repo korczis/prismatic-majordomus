@@ -738,6 +738,7 @@ pub fn capabilities(ctx: &Context, query: &[(String, String)]) -> Page {
             source.is_none_or(|s| match &c.provenance {
                 Provenance::Builtin { .. } => s == "builtin",
                 Provenance::Declarative { .. } => s == "declarative",
+                Provenance::Scripted { .. } => s == "scripted",
             })
         })
         .filter(|c| {
@@ -779,6 +780,7 @@ pub fn capabilities(ctx: &Context, query: &[(String, String)]) -> Page {
             source.is_none_or(|s| match &c.provenance {
                 Provenance::Builtin { .. } => s == "builtin",
                 Provenance::Declarative { .. } => s == "declarative",
+                Provenance::Scripted { .. } => s == "scripted",
             })
         })
         .filter(|c| {
@@ -958,6 +960,7 @@ fn provenance_badge(c: &Capability) -> El {
     let mut marks = el("span").class("mj-marks");
     match &c.provenance {
         Provenance::Builtin { .. } => marks = marks.child(badge("declared", "declared")),
+        Provenance::Scripted { .. } => marks = marks.child(badge("scripted", "declared")),
         Provenance::Declarative { path, .. } => {
             marks = marks.child(if path.starts_with(generate::OUT_DIR) {
                 badge("generated", "generated")
@@ -1134,7 +1137,7 @@ pub fn capability(ctx: &Context, id: &str) -> Page {
                         .iter()
                         .map(|case| {
                             details(
-                                case.name,
+                                case.name.clone(),
                                 el("div")
                                     .child(pre(
                                         serde_json::to_string_pretty(&case.input)

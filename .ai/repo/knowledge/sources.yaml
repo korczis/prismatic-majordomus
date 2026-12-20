@@ -207,6 +207,12 @@ sources:
     pathspec: ':(glob).ai/repo/workspaces/*.yaml'
     required: false
 
+  - id: capability
+    kind: capability
+    discovery: vcs
+    pathspec: ':(glob).ai/repo/capabilities/*.yaml'
+    required: false
+
   - id: mesh-declaration
     kind: mesh-declaration
     discovery: vcs

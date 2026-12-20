@@ -4,11 +4,13 @@
 // `sources` maps a source's name to what reading it came to:
 //   #{ state: "ok", answer: <the capability's answer>, read_at: <unix>, took_ms: <ms> }
 //   #{ state: "ok", signals: [<monitor signals>], ... }      for monitor.stream
+//   `via` beside either: the checkout whose running server was asked, when it is another one
 //   #{ state: "pending" | "unavailable" | "error", error: "<why>" }
 // `now` is the Unix time of the reading: this script has no clock of its own.
 //
 // What it infers, and nothing else:
-//   strands   every object of an answer that carries a verdict word (status, state, verdict),
+//   strands   every object of an answer that carries a verdict word (status, state, verdict,
+//             and the mesh's presence and liveness),
 //             worded by its own title, value and detail, with that verdict
 //   bands     every such object whose value is a number; every map whose values are all
 //             numbers (a tally: `{ ok: 6, warn: 2 }`), one band per key, coloured by the key
@@ -25,8 +27,9 @@
 
 fn verdict(word) {
     if type_of(word) != "string" { return "unknown"; }
-    if word in ["ok", "pass", "passed", "success", "succeeded", "healthy"] { return "ok"; }
-    if word in ["warn", "warning", "attention", "degraded"] { return "warn"; }
+    if word in ["ok", "pass", "passed", "success", "succeeded", "healthy",
+                "present", "own", "live", "active"] { return "ok"; }
+    if word in ["warn", "warning", "attention", "degraded", "absent", "expired"] { return "warn"; }
     if word in ["fail", "failed", "failure", "error", "action", "refused"] { return "fail"; }
     "unknown"
 }
@@ -57,11 +60,14 @@ fn word_of(node) {
     if "status" in node { return node["status"]; }
     if "state" in node { return node["state"]; }
     if "verdict" in node { return node["verdict"]; }
+    // the mesh's words for a machine and for a runtime
+    if "presence" in node { return node["presence"]; }
+    if "liveness" in node { return node["liveness"]; }
     ()
 }
 
 fn label_of(node) {
-    for key in ["title", "name", "label", "summary", "id", "kind"] {
+    for key in ["title", "display_name", "name", "label", "summary", "id", "runtime", "kind"] {
         if key in node && type_of(node[key]) == "string" { return node[key]; }
     }
     ()
@@ -179,7 +185,8 @@ fn derive(sources, now) {
         if state == "ok" {
             let took = if "took_ms" in s { " in " + s["took_ms"] + "ms" } else { "" };
             let at = if "read_at" in s { " read " + clock(s["read_at"]) } else { "" };
-            m.provenance.push(#{ text: name + at + took, verdict: "ok" });
+            let via = if "via" in s { " through " + s["via"] } else { "" };
+            m.provenance.push(#{ text: name + at + took + via, verdict: "ok" });
             if "signals" in s {
                 m = bus(m, s["signals"], now);
             } else if "answer" in s {

@@ -34,9 +34,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::capability::benchmark::{BenchmarkCases, CaseContext, NamedCase};
 use crate::capability::handler::{CapabilityError, Context};
-use crate::capability::model::{
-    Effect, Exposure, Hints, McpExposure, McpResource, Provenance, Stability,
-};
+use crate::capability::model::{Effect, Exposure, Hints, McpExposure, McpResource, Stability};
 use crate::capability::module::ModuleDescriptor;
 use crate::capability::{CachePolicy, CapabilityRegistry};
 use crate::{capability, module};
@@ -549,7 +547,7 @@ pub fn describe(ctx: &Context, input: McpProjectionInput) -> McpProjection {
     let builtin = ctx
         .registry
         .iter()
-        .filter(|c| matches!(c.provenance, Provenance::Builtin { .. }))
+        .filter(|c| c.provenance.callable())
         .filter(|c| {
             c.exposure
                 .mcp

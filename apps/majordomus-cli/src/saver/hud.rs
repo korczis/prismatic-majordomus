@@ -8,8 +8,9 @@ use super::model::{Model, Verdict};
 /// The neutral ink of the frame and the graticule: no verdict has it.
 pub(crate) const INK: Rgb = Rgb(176, 186, 200);
 
-/// Rows the frame takes from the screen: header and caption above, footer below.
-pub(crate) const ROWS: usize = 3;
+/// Rows the frame takes from the screen: a header and two of caption above, a
+/// footer below.
+pub(crate) const ROWS: usize = 4;
 
 /// What the frame needs besides the model.
 pub(crate) struct Frame<'a> {
@@ -19,8 +20,10 @@ pub(crate) struct Frame<'a> {
     pub(crate) index: (usize, usize),
     /// What the scene's marks are.
     pub(crate) caption: String,
-    /// Seconds since the Unix epoch, for the clock and the ticker's scroll.
+    /// Seconds since the Unix epoch, for the clock.
     pub(crate) now: f64,
+    /// Seconds the ticker has run.
+    pub(crate) scroll: f64,
     /// Whether the provenance panel is shown.
     pub(crate) panel: bool,
     /// Whether the motion is paused.
@@ -33,20 +36,46 @@ pub(crate) struct Frame<'a> {
 pub(crate) fn compose(w: usize, h: usize, scene: &Canvas, model: &Model, f: &Frame) -> Canvas {
     let mut out = Canvas::new(w, h);
     for (x, y, c) in scene.lit_cells() {
-        out.put(x, y + 2, c.ch, c.hue, c.lum);
+        out.put(x, y + ROWS - 1, c.ch, c.hue, c.lum);
     }
     if h < ROWS + 1 {
         return out;
     }
     header(&mut out, model, f);
-    let caption: String = f.caption.chars().take(w.saturating_sub(2)).collect();
-    blank(&mut out, 1);
-    out.text(1, 1, &caption, INK, 0.55);
+    for (i, line) in wrapped(&f.caption, w.saturating_sub(2)).iter().enumerate() {
+        blank(&mut out, i + 1);
+        out.text(1, i + 1, line, INK, 0.55);
+    }
     footer(&mut out, model, f);
     if f.panel {
         panel(&mut out, model);
     }
     out
+}
+
+/// `text` on two lines of at most `room` characters, broken between words; what does not fit is
+/// marked as missing.
+fn wrapped(text: &str, room: usize) -> [String; 2] {
+    let mut lines = [String::new(), String::new()];
+    let mut at = 0;
+    for word in text.split_whitespace() {
+        let fits = |l: &String| l.chars().count() + 1 + word.chars().count() <= room;
+        if at == 0 && !lines[0].is_empty() && !fits(&lines[0]) {
+            at = 1;
+        }
+        if at == 1 && !lines[1].is_empty() && !fits(&lines[1]) {
+            while !lines[1].is_empty() && lines[1].chars().count() + 4 > room {
+                lines[1].pop();
+            }
+            lines[1].push_str(" ...");
+            break;
+        }
+        if !lines[at].is_empty() {
+            lines[at].push(' ');
+        }
+        lines[at].push_str(word);
+    }
+    lines
 }
 
 fn blank(out: &mut Canvas, y: usize) {
@@ -93,16 +122,13 @@ fn footer(out: &mut Canvas, model: &Model, f: &Frame) {
     blank(out, y);
     let keys = f.keys;
     let room = out.w.saturating_sub(keys.len() + 3);
-    let lines: Vec<_> = if model.ticker.is_empty() {
-        model.provenance.iter().collect()
-    } else {
-        model.ticker.iter().collect()
-    };
+    // the news, then where everything was read: a screen without its panel still says it
+    let lines: Vec<_> = model.ticker.iter().chain(&model.provenance).collect();
     // the ticker scrolls one cell every 0.12 s across everything it holds
     let mut x = 1usize;
     let total: usize = lines.iter().map(|l| l.text.chars().count() + 5).sum();
     if total > 0 {
-        let shift = (f.now / 0.12) as usize % total.max(1);
+        let shift = (f.scroll / 0.12) as usize % total.max(1);
         let mut cells: Vec<(char, Rgb)> = Vec::with_capacity(total);
         for l in &lines {
             cells.extend(l.text.chars().map(|c| (c, l.verdict.rgb())));
@@ -184,6 +210,17 @@ mod tests {
     use crate::saver::model::Line;
 
     #[test]
+    fn a_caption_breaks_between_words_and_says_when_it_is_cut() {
+        assert_eq!(wrapped("a bc d", 4), ["a bc", "d"]);
+        let cut = wrapped("one two three four five six", 9);
+        assert_eq!(cut[0], "one two");
+        assert!(
+            cut[1].ends_with(" ...") && cut[1].chars().count() <= 9,
+            "{cut:?}"
+        );
+    }
+
+    #[test]
     fn the_frame_names_the_scene_the_mood_and_every_source() {
         let model = Model {
             mood: Verdict::Fail,
@@ -198,11 +235,12 @@ mod tests {
             index: (0, 4),
             caption: "rain: test".into(),
             now: 3661.0,
+            scroll: 0.0,
             panel: true,
             paused: false,
             keys: "q quit",
         };
-        let screen = compose(100, 20, &Canvas::new(100, 17), &model, &f).plain();
+        let screen = compose(100, 20, &Canvas::new(100, 16), &model, &f).plain();
         let first = screen.lines().next().unwrap();
         assert!(first.contains("majordomus::saver") && first.contains("[1/4] rain"));
         assert!(first.contains("mood fail") && first.ends_with("01:01:01Z"));

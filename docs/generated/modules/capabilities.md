@@ -1,11 +1,30 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `capabilities` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.5.1 -->
 # Module `capabilities` — Capabilities
 
 The registry seen through itself: every capability with its kind, stability, provenance, exposures, benchmark and cache policy, and one capability in full.
 
-Stability: behaviorally_verified. Capabilities: 3.
+Stability: behaviorally_verified. Capabilities: 4.
+
+## `capabilities.contracts` — What can be extended by a file
+
+Every contract a scripted capability can implement: what a member is, the function it defines, the schemas it is called with and answers by, its limits, the capability that runs it, and the members there are in this repository and this release.
+
+| | |
+|---|---|
+| kind | query |
+| stability | experimental |
+| MCP tool | `majordomus_contracts` |
+| HTTP | `GET /api/v1/capabilities/contracts` |
+| cache | process, 1 entries |
+| benchmark | required |
+| provenance | builtin majordomus_cli::capability::builtin::capabilities |
+| tags | introspection, scripted |
+
+Input: none.
+
+Output: `ScriptContracts`.
 
 ## `capabilities.describe` — Describe one capability
 

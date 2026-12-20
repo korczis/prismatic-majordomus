@@ -14,15 +14,18 @@ use crate::index::Index;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NamedCase<T> {
     /// A short stable name: `default`, `kind-rule`, `first-object`.
-    pub name: &'static str,
+    pub name: std::borrow::Cow<'static, str>,
     /// The input.
     pub input: T,
 }
 
 impl<T> NamedCase<T> {
     /// A named case.
-    pub fn new(name: &'static str, input: T) -> Self {
-        NamedCase { name, input }
+    pub fn new(name: impl Into<std::borrow::Cow<'static, str>>, input: T) -> Self {
+        NamedCase {
+            name: name.into(),
+            input,
+        }
     }
 }
 
@@ -89,4 +92,5 @@ pub trait BenchmarkCases: Sized + Serialize {
 }
 
 /// The type-erased case provider an executable carries.
-pub type CaseProvider = fn(&CaseContext<'_>) -> Vec<NamedCase<Value>>;
+pub type CaseProvider =
+    std::sync::Arc<dyn Fn(&CaseContext<'_>) -> Vec<NamedCase<Value>> + Send + Sync>;
