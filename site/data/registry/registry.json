@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "8bbded69d61ff433263ace5eb8ebb4986823be6e7471b3ed55e3a51e52b140ea",
+    "fingerprint": "ed456bb1d7622cd0fde3272c4b699bfc8a060932cad1645a8adc708149db7a8f",
     "summary": {
-      "total": 4411,
+      "total": 4412,
       "builtin": 241,
-      "declarative": 4170,
+      "declarative": 4171,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4170
+        "resource": 4171
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4180
+        "implemented": 4181
       },
       "mcp_tools": 220,
-      "mcp_resources": 4228,
+      "mcp_resources": 4229,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1486,
+        "capabilities": 1487,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "cf7bf61b0ba468aa063f7ceafb3fc70944c1578ffc1c7e4eeec1f470aa0e1855",
+    "fingerprint": "25776aa606686e1bf3d61790deb3ac4fbe4c0592fdcf43fe46fe5e223eab0b0a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1486,
+      "issue": 1487,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159994
+        "bytes": 160178
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131377,6 +131377,17 @@
         "bytes": 5091
       },
       {
+        "uri": "majordomus://issue/I5330",
+        "kind": "issue",
+        "identity": "I5330",
+        "title": "The working-directory probe starts lsof through the busy retry, so a stand-in written a moment ago is waited for, not read as no answer",
+        "description": "lease::host::working_directories_from starts its lsof through crate::process::retrying_busy, as the other two starts in lease/host.rs already do, so an ETXTBSY refusal is waited out instead of being returned as an empty map.",
+        "path": ".ai/repo/project/issues/I5330.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1958
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -149163,7 +149174,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1486
+      "objects": 1487
     },
     {
       "name": "knowledge",
