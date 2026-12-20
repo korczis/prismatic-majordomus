@@ -220,7 +220,9 @@ fn record_letters(records: &[String]) -> Vec<char> {
     letters
 }
 
-/// Judge one commit against `policy`.
+/// Judge one commit against `policy`: every finding the message earns, each at the severity the
+/// policy gives it, and passed when none of them is an error. A message git composed itself is
+/// exempt and has no finding. Nothing is read here: the subject carries what is known.
 ///
 /// ```
 /// use majordomus_cli::commit::{judge, CommitPolicy, CommitSubject};

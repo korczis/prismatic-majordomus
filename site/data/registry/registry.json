@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "0f9c40b8ed2d67ab3a565ce8d9f7a4ce7690e26331b2335fdc2bcd2cd4bf6c24",
+    "fingerprint": "10c4e05ae96773dbc5493d6a7ad75036fa3077d56cae298e37fdbb3caf93d30d",
     "summary": {
-      "total": 4429,
+      "total": 4431,
       "builtin": 250,
-      "declarative": 4179,
+      "declarative": 4181,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4179
+        "resource": 4181
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4189
+        "implemented": 4191
       },
       "mcp_tools": 227,
-      "mcp_resources": 4237,
+      "mcp_resources": 4239,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -106655,7 +106655,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1487,
+        "capabilities": 1488,
         "capability_ids": []
       },
       {
@@ -107294,7 +107294,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 745,
+        "capabilities": 746,
         "capability_ids": []
       },
       {
@@ -107402,7 +107402,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f210e8e0e9eb72b94dee7bb9a5f10f616c1c3056e9e567e159479bc6a7c3d233",
+    "fingerprint": "8547812ed6de1a7f93dd91a829f7604481c1c74a0f6989d07884680656037887",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -107442,7 +107442,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1487,
+      "issue": 1488,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -107456,7 +107456,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 745,
+      "test": 746,
       "use-case": 50,
       "workspace": 1
     },
@@ -115328,7 +115328,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159090
+        "bytes": 159246
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -118515,7 +118515,7 @@
         "identity": "lib/adr.sh",
         "path": "lib/adr.sh",
         "source_class": "library",
-        "bytes": 72591
+        "bytes": 74056
       },
       {
         "uri": "majordomus://implementation/lib/archive.sh",
@@ -135715,6 +135715,17 @@
         "bytes": 3669
       },
       {
+        "uri": "majordomus://issue/I5161",
+        "kind": "issue",
+        "identity": "I5161",
+        "title": "The adr identity lock holds on an O_EXCL owner file, so a mkdir that exits 0 on EEXIST lets one proposer in",
+        "description": "adr propose takes the identity lock .ai/repo/adrs/.id.lock and its .break only when this process created the owner file inside with bash's noclobber redirection (O_CREAT|O_EXCL), so of every proposer whose mkdir answered 0 exactly one goes in, whatever the mkdir binary says; case 99_adr's sixteen concurrent proposers all succeed on GitHub's ubuntu-latest.",
+        "path": ".ai/repo/project/issues/I5161.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4008
+      },
+      {
         "uri": "majordomus://issue/I5193",
         "kind": "issue",
         "identity": "I5193",
@@ -151321,6 +151332,14 @@
         "bytes": 5378
       },
       {
+        "uri": "majordomus://test/test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
+        "kind": "test",
+        "identity": "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
+        "path": "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
+        "source_class": "case",
+        "bytes": 5899
+      },
+      {
         "uri": "majordomus://test/test/cases/5252_lsof_warnings_are_not_holes.sh",
         "kind": "test",
         "identity": "test/cases/5252_lsof_warnings_are_not_holes.sh",
@@ -153670,7 +153689,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1487
+      "objects": 1488
     },
     {
       "name": "knowledge",
@@ -153832,7 +153851,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 745
+      "objects": 746
     },
     {
       "name": "use-case",
