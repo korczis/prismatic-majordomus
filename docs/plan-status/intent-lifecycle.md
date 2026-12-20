@@ -42,12 +42,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3258` | shares apps/majordomus-cli/src/intent.rs with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4812` | shares scripts/ci with I4813; they may not run concurrently |
 | WARN | `scope_conflict` | `I4812` | shares scripts/ci with I4838; they may not run concurrently |
-| WARN | `scope_conflict` | `I4812` | shares scripts/ci with I4848; they may not run concurrently |
 | WARN | `scope_conflict` | `I4812` | shares scripts/ci with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4812` | shares scripts/ci with I4862; they may not run concurrently |
 | WARN | `scope_conflict` | `I4812` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I4812` | shares scripts/ci with I5059; they may not run concurrently |
-| WARN | `scope_conflict` | `I4812` | shares .github/workflows/validate.yml with I5074; they may not run concurrently |
-| WARN | `scope_conflict` | `I4895` | shares site/data with I5053; they may not run concurrently |
 | WARN | `scope_conflict` | `I4895` | shares docs/generated with I5059; they may not run concurrently |
-| WARN | `scope_conflict` | `I4895` | shares docs/generated with I5079; they may not run concurrently |

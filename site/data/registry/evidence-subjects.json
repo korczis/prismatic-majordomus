@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.5.1"
   },
   "route": "/evidence/",
   "kinds": [
@@ -486,6 +486,11 @@
       "kind": "capability",
       "subject": "capability:health.report",
       "path": "/evidence/capabilities/health-report/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:integration.ci_janitor",
+      "path": "/evidence/capabilities/integration-ci-janitor/"
     },
     {
       "kind": "capability",
@@ -2149,6 +2154,36 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:proof-t1-external-onboarding",
+      "path": "/evidence/claims/proof-t1-external-onboarding/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t2-ab-workflow",
+      "path": "/evidence/claims/proof-t2-ab-workflow/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t3-delivery-economics",
+      "path": "/evidence/claims/proof-t3-delivery-economics/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t4-mesh-value",
+      "path": "/evidence/claims/proof-t4-mesh-value/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t5-resilience",
+      "path": "/evidence/claims/proof-t5-resilience/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t6-first-intent",
+      "path": "/evidence/claims/proof-t6-first-intent/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:provider-capability-evidence",
       "path": "/evidence/claims/provider-capability-evidence/"
     },
@@ -3381,6 +3416,11 @@
       "kind": "command",
       "subject": "command:prs explain",
       "path": "/evidence/commands/prs-explain/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:prs janitor",
+      "path": "/evidence/commands/prs-janitor/"
     },
     {
       "kind": "command",
@@ -5283,6 +5323,18 @@
       "page": "/evidence/capabilities/health-report/",
       "programs": [],
       "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:integration.ci_janitor": {
+      "kind": "capability",
+      "id": "integration.ci_janitor",
+      "page": "/evidence/capabilities/integration-ci-janitor/",
+      "programs": [],
+      "members": [
+        "command:prs janitor"
+      ],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -11235,6 +11287,114 @@
             "docs/DOCTRINE.md",
             "lib/capture.sh",
             "test/cases/140_prompt_continuity.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t1-external-onboarding": {
+      "kind": "claim",
+      "id": "proof-t1-external-onboarding",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t1-external-onboarding/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t2-ab-workflow": {
+      "kind": "claim",
+      "id": "proof-t2-ab-workflow",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t2-ab-workflow/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t3-delivery-economics": {
+      "kind": "claim",
+      "id": "proof-t3-delivery-economics",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t3-delivery-economics/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t4-mesh-value": {
+      "kind": "claim",
+      "id": "proof-t4-mesh-value",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t4-mesh-value/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t5-resilience": {
+      "kind": "claim",
+      "id": "proof-t5-resilience",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t5-resilience/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t6-first-intent": {
+      "kind": "claim",
+      "id": "proof-t6-first-intent",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t6-first-intent/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
           ]
         }
       ],
@@ -18236,6 +18396,25 @@
       "kind": "command",
       "id": "prs explain",
       "page": "/evidence/commands/prs-explain/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:prs janitor": {
+      "kind": "command",
+      "id": "prs janitor",
+      "page": "/evidence/commands/prs-janitor/",
       "programs": [
         "native"
       ],
@@ -28740,6 +28919,16 @@
       "routes": [
         {
           "via": "rule",
+          "test": "crate:integration_executor",
+          "path": "apps/majordomus-cli/tests/integration_executor.rs",
+          "category": "integration",
+          "inputs": [
+            "apps/majordomus-cli/tests/integration_executor.rs",
+            ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
+          ]
+        },
+        {
+          "via": "rule",
           "test": "suite:2999_delivery_is_expedited_only_where_the_rule_says",
           "path": "test/cases/2999_delivery_is_expedited_only_where_the_rule_says.sh",
           "category": "e2e",
@@ -30969,7 +31158,6 @@
     "crate:integration_across_machines",
     "crate:integration_cleanup_read",
     "crate:integration_dry_run_proof",
-    "crate:integration_executor",
     "crate:integration_merged_branches",
     "crate:integration_record_reopen",
     "crate:integration_refresh_trail",
@@ -31270,6 +31458,8 @@
     "suite:48_roadmap_graph",
     "suite:491_the_mesh_is_on_here",
     "suite:4942_a_heading_is_named_by_its_text",
+    "suite:5010_the_queue_janitor_cancels_what_decides_nothing",
+    "suite:5011_a_slow_runner_is_not_a_failing_case",
     "suite:501_verdict_words_are_status_words",
     "suite:503_every_use_case_has_a_feature",
     "suite:504_public_text_is_redacted_once",
@@ -31281,8 +31471,10 @@
     "suite:531_an_entity_names_its_public_page",
     "suite:532_the_mcp_reference_links_its_capabilities",
     "suite:533_source_links_name_the_built_commit",
+    "suite:5343_proton_is_an_offload_host",
     "suite:534_the_overview_answers_four_questions",
     "suite:535_content_links_name_the_built_commit",
+    "suite:5360_a_hand_deploy_builds_from_the_committed_data",
     "suite:536_the_coverage_gate_names_the_failing_test",
     "suite:53_status_vocabulary",
     "suite:540_the_cockpit_says_only_what_it_knows",

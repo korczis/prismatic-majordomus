@@ -242,8 +242,16 @@ mj_rust_same_generation() {
     MJ_RUST_GENERATION_WHY="its commit $MJ_RUST_BUILT is not in this repository"
   elif ! git -C "$mj_sg_root" diff --quiet "$MJ_RUST_BUILT" -- $MJ_RUST_CRATE_INPUTS 2>/dev/null; then
     MJ_RUST_GENERATION_WHY="the crate differs from $(printf '%.11s' "$MJ_RUST_BUILT")"
-  elif [ -n "$(git -C "$mj_sg_root" ls-files --others --exclude-standard -- $MJ_RUST_CRATE_INPUTS 2>/dev/null)" ]; then
-    MJ_RUST_GENERATION_WHY="the crate has untracked files"
+  else
+    # The untracked paths are named, at most three and their count: on 2026-12-11 case 582
+    # failed in CI on every pull request at one master with "the crate has untracked files"
+    # alone, and the runner's tree is gone by the time anyone reads the log (I5153).
+    mj_sg_untracked="$(git -C "$mj_sg_root" ls-files --others --exclude-standard -- $MJ_RUST_CRATE_INPUTS 2>/dev/null)"
+    if [ -n "$mj_sg_untracked" ]; then
+      mj_sg_count="$(printf '%s\n' "$mj_sg_untracked" | wc -l | tr -d ' ')"
+      mj_sg_named="$(printf '%s\n' "$mj_sg_untracked" | head -n 3 | paste -sd ',' - | sed 's/,/, /g')"
+      MJ_RUST_GENERATION_WHY="the crate has untracked files ($mj_sg_count: $mj_sg_named)"
+    fi
   fi
   [ -z "$MJ_RUST_GENERATION_WHY" ]
 }
@@ -1155,7 +1163,11 @@ mj_rust_open_under() {
   mj_ou_rc=0
   # lsof names what is open by its physical path, so it is asked of the physical directory
   mj_ou_dir="$(mj_rust_physical "$1")" || { rm -f "$mj_ou_err"; return 1; }
-  mj_ou_out="$(lsof -n -P -F n +D "$mj_ou_dir" 2>"$mj_ou_err")" || mj_ou_rc=$?
+  # -w: no warnings. On a desktop Linux each FUSE mount lsof cannot stat (gvfs, the document
+  # portal) costs a WARNING line and an indented "Output information may be incomplete." that
+  # names no warning, which read as a hole on every call: lundra's runners never evicted, their
+  # shared builds reached 74 and 44 GB, and at 98 % a linker died of SIGBUS (2026-12-18).
+  mj_ou_out="$(lsof -w -n -P -F n +D "$mj_ou_dir" 2>"$mj_ou_err")" || mj_ou_rc=$?
   # lsof exits 1 when nothing is open; anything it says that is not a warning is a hole
   if [ "$mj_ou_rc" -gt 1 ] || grep -v 'WARNING' "$mj_ou_err" | grep -q .; then
     rm -f "$mj_ou_err"; return 1

@@ -4,7 +4,7 @@
 # audit took 57-80 minutes (runs 39762797718, 39780445745) and was the longest pole of a full
 # run; splitting it must not drop a visit or drive one twice, because an audit that silently
 # skips a page is the failure the full audit exists to prevent. This case holds the rule on a
-# fixed fixture surface, with no browser and no server:
+# fixed fixture surface, with no browser and no real server:
 #
 #   partition   for n in {1, 4}, the visits of the fixture's plan fall to exactly one of the n
 #               shards, the shards' sizes differ by at most one, a page's widths may be split
@@ -17,6 +17,12 @@
 #   wired       the workflow runs ui-shard 1..N, each told MJ_UI_SHARD=<shard>/N under a bound;
 #               the bar, the warm-screen budget and the browser cases run once, in ui-checks,
 #               never in a shard; and the ui job joins the shards with `scripts/ui union`
+#   own server  a shard drives the server it started, at the port that server names in its
+#               log, and a server that cannot bind stops the shard even while another answers
+#               on the port it asked for. Two shards on one host (lundra-1 and lundra-3,
+#               2026-12-18) both asked for 8790; one could not bind, drove the other's server,
+#               and both failed at the instant the other's bound stopped it. A fake executable
+#               stands in for the server, so this part needs python3 and no browser.
 #
 # A mutation of shardPages that keeps every visit in every shard, or drops the last stride, turns
 # `partition` red; a union that does not count turns `union` red; a matrix that loses a shard
@@ -173,3 +179,79 @@ expect_exit 10 "$ROOT/scripts/ui" union --from empty --out empty.out.json
 expect_grep 'no shard left a results document' -
 expect_exit 2 "$ROOT/scripts/ui" union --from nowhere
 echo "    ok: a union with a shard missing, a visit twice, a visit dropped, two plans or nothing at all is refused and writes no document"
+
+# --- own server: each shard drives the server it started, never one that merely answers
+if mj_runs python3; then
+  FAKE="$T/fake-mj"
+  mkdir -p "$FAKE"
+  # `serve` binds a free port and names it as the server does; FAKE_SERVE=nobind is a server
+  # whose port is taken: it says so and exits, as `majordomus serve` did on lundra
+  cat > "$FAKE/majordomus" <<'SH'
+#!/bin/sh
+[ "$1" = serve ] || { echo "fake majordomus: $1 is not served here" >&2; exit 4; }
+exec python3 -c '
+import http.server, os, sys
+if os.environ.get("FAKE_SERVE") == "nobind":
+    print("majordomus: http: cannot bind 127.0.0.1:8790: Address already in use (os error 98)", file=sys.stderr)
+    sys.exit(1)
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200); self.end_headers(); self.wfile.write(b"the shard'"'"'s own server")
+    def log_message(self, *a):
+        pass
+s = http.server.HTTPServer(("127.0.0.1", 0), H)
+open(os.environ["FAKE_PORT_FILE"], "w").write(str(s.server_port))
+print("INFO shared server listening on http://127.0.0.1:%d - 1 surface(s)" % s.server_port, flush=True)
+s.serve_forever()
+'
+SH
+  chmod +x "$FAKE/majordomus"
+  # another shard's server on this host: it answers every request, on a port of its own
+  python3 -c '
+import http.server, sys
+class H(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200); self.end_headers(); self.wfile.write(b"another shard")
+    def log_message(self, *a):
+        pass
+s = http.server.HTTPServer(("127.0.0.1", 0), H)
+open(sys.argv[1], "w").write(str(s.server_port))
+s.serve_forever()
+' "$T/other.port" &
+  OTHER=$!
+  trap 'kill "$OTHER" 2>/dev/null || true' EXIT
+  for _ in $(seq 1 50); do [ -s "$T/other.port" ] && break; sleep 0.1; done
+  [ -s "$T/other.port" ] || { echo "    FAIL: the other shard's server did not start"; exit 1; }
+  other="$(cat "$T/other.port")"
+  # The audit refuses to start without the compiled stylesheet, which a fresh checkout lacks
+  # and a case must not write into the tree it tests: it runs from a copy of what it sources,
+  # with a stand-in stylesheet, and sees no real site.
+  UIT="$T/ui-tree"
+  mkdir -p "$UIT/scripts" "$UIT/site/static"
+  cp -R "$ROOT/lib" "$UIT/lib"
+  cp -R "$ROOT/scripts/lib" "$UIT/scripts/lib"
+  cp "$ROOT/scripts/ui" "$UIT/scripts/ui"
+  : > "$UIT/site/static/app.css"
+
+  # the server names its port, and the shard drives that one; past it the fake serves no
+  # surface, so the audit stops there, which is all this part is about
+  rc=0
+  LAST_OUT="$(MAJORDOMUS_BIN="$FAKE/majordomus" FAKE_PORT_FILE="$T/own.port" MJ_UI_SHARD=1/4 \
+    "$UIT/scripts/ui" audit --no-build --out "$T/own.json" 2>&1)" || rc=$?
+  own="$(cat "$T/own.port" 2>/dev/null || true)"
+  [ -n "$own" ] || { echo "    FAIL: the audit started no server of its own: $LAST_OUT"; exit 1; }
+  expect_grep "== serving http://127\.0\.0\.1:$own\$" - \
+    || { echo "    FAIL: the shard did not drive the server it started (exit $rc)"; exit 1; }
+
+  # a server that cannot bind stops the shard, though another answers on the port it asked for
+  expect_exit 12 env MAJORDOMUS_BIN="$FAKE/majordomus" FAKE_SERVE=nobind FAKE_PORT_FILE="$T/none.port" \
+    MJ_UI_SHARD=1/4 "$UIT/scripts/ui" audit --no-build --port "$other" --out "$T/none.json" \
+    || { echo "    FAIL: a shard whose server could not bind went on"; exit 1; }
+  expect_grep 'the server exited before it answered on the address it never named' - || exit 1
+  expect_no_grep "== serving" - \
+    || { echo "    FAIL: a shard whose server could not bind drove another's server on $other"; exit 1; }
+  kill "$OTHER" 2>/dev/null || true
+  echo "    ok: a shard drives the server it started, at the port that server names, and one whose server cannot bind stops"
+else
+  echo "    skipped (own server): $(mj_runs_why python3)"
+fi
