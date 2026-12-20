@@ -32,6 +32,16 @@ pub const ROUTE: &str = "/ui/prs";
 /// The route of the drain itself, the slow panel the screen fills once it has painted.
 pub const PANEL: &str = "/ui/panels/drain";
 
+/// The route that answers what realised one issue, asked after the screen (I4485): the trace
+/// reads git, which the first paint does not wait for.
+pub const TRACE_PANEL: &str = "/ui/panels/issue-trace";
+
+/// The panel's heading.
+const TRACE_TITLE: &str = "What realised it?";
+
+/// The capability that states the forge's address.
+const FORGE: Source = Source::of("deploy.observed");
+
 const QUEUE: Source = Source::of("integration.queue");
 const EVENTS: Source = Source::of("integration.events");
 /// The record ids of the tree, by the plan's one grammar: the tree the issues a pull
@@ -235,6 +245,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
     let mut grid = el("div").class("mj-ui-grid");
     if let Some(id) = &filter.issue {
         grid = grid.child(wide(issue_panel(issues, id, &filter)));
+        grid = grid.child(wide(trace_placeholder(id)));
         // what its work has reached, as `plan.flight` derives it for its milestone, and the
         // one action the issue offers (I4880)
         let milestone = list(issues, "/issues")
@@ -265,6 +276,163 @@ pub fn panel_view(ctx: &Context, query: &[(String, String)]) -> View {
         "Pull-request drain",
         drain_with(&answers[&QUEUE], Some(&answers[&EVENTS]), &filter, &tree),
     )
+}
+
+/// Where the trace of issue `id` is answered.
+fn trace_href(id: &str) -> String {
+    format!("{TRACE_PANEL}?issue={}", encode(id))
+}
+
+/// The trace panel as the screen draws it before it is asked: a placeholder the script fills
+/// from [`TRACE_PANEL`], and a link to that route for a reader without it.
+fn trace_placeholder(id: &str) -> El {
+    el("section")
+        .class("mj-ui-panel")
+        .attr("aria-label", TRACE_TITLE)
+        .attr("data-panel-src", trace_href(id))
+        .attr("aria-busy", "false")
+        .child(
+            el("header").class("mj-ui-panel-head").child(
+                el("div")
+                    .class("mj-ui-panel-heading")
+                    .child(el("h2").class("mj-ui-panel-title").text(TRACE_TITLE))
+                    .child(el("p").class("mj-ui-panel-sub").text(
+                        "Asked on its own: the trace reads every branch that names the issue out of git.",
+                    )),
+            ),
+        )
+        .child(
+            el("p").class("mj-ui-panel-body").child(
+                el("a")
+                    .class("mj-ui-link")
+                    .attr("href", trace_href(id))
+                    .text("Open the branches and commits that realised it"),
+            ),
+        )
+}
+
+/// What realised the issue the query names, from `trace.issue`: each branch that names it,
+/// how it stands to the trunk in the trace's own word, and the commits it holds.
+pub fn trace_panel(ctx: &Context, query: &[(String, String)]) -> View {
+    let filter = Filter::from_query(query);
+    let Some(id) = &filter.issue else {
+        let body = nothing("Name an issue: open it from the PR Drain or the Issues screen.");
+        let sub = "The branches that name one issue, and the commits each holds.";
+        return View::new(TRACE_TITLE, panel(TRACE_TITLE, sub, body, &[]));
+    };
+    let trace = super::source::ask_input(ctx, "trace.issue", serde_json::json!({ "issue": id }));
+    let answers = ask_all(ctx, &[FORGE, QUEUE]);
+    let (forge, queue) = (&answers[&FORGE], &answers[&QUEUE]);
+    View::new(
+        TRACE_TITLE,
+        panel(
+            TRACE_TITLE,
+            "The branches that name it, and the commits each holds beyond the trunk.",
+            trace_body(&trace, forge, queue, &filter, &super::prose::known_of(ctx)),
+            &[&trace, forge, queue],
+        ),
+    )
+}
+
+/// The branches of one trace, each with its commits; the trace's silence said as it is.
+fn trace_body(
+    trace: &Answer,
+    forge: &Answer,
+    queue: &Answer,
+    filter: &Filter,
+    known: &super::prose::Known,
+) -> El {
+    if let Some(unread) = unanswered(trace) {
+        return unread;
+    }
+    let branches = list(trace, "/branches");
+    if branches.is_empty() {
+        let declared = trace.ok().and_then(|t| t.get("declared")?.as_bool());
+        return nothing(match declared {
+            Some(false) => "The plan declares no such issue, and no branch names it.",
+            _ => "No branch names it: git holds nothing that realises it yet.",
+        });
+    }
+    let address = forge
+        .ok()
+        .and_then(|v| v.get("repository_url")?.as_str())
+        .filter(|a| !a.is_empty());
+    let pulls = list(queue, "/queue/assessments");
+    el("div").children(
+        branches
+            .iter()
+            .map(|b| branch(b, address, &pulls, filter, known)),
+    )
+}
+
+/// One branch: its name, its standing, its head, the pull request open for it, its commits.
+fn branch(
+    b: &Value,
+    address: Option<&str>,
+    pulls: &[Value],
+    filter: &Filter,
+    known: &super::prose::Known,
+) -> El {
+    let name = text(b, "name");
+    let remote = b.get("remote").and_then(Value::as_bool) == Some(true);
+    // a remote-tracking name carries its remote, the pull request's head does not
+    let head_ref = match name.split_once('/') {
+        Some((_, rest)) if remote => rest,
+        _ => name.as_str(),
+    };
+    let pull = pulls
+        .iter()
+        .find(|a| text(a, "head_ref") == head_ref)
+        .and_then(number);
+    let commits = b.get("commits").and_then(Value::as_array);
+    el("section")
+        .class("mj-ui-detail")
+        .attr("aria-label", format!("Branch {name}"))
+        .child(
+            el("p")
+                .class("mj-ui-badges")
+                .child(el("code").class("mj-ui-mono").text(name.clone()))
+                .child(state(b, "integration"))
+                .child(commit(address, &text(b, "head"), None))
+                .when(remote, |p| {
+                    p.child(el("span").class("mj-ui-dim").text("only the remote has it"))
+                })
+                .children(pull.map(|n| {
+                    el("a")
+                        .class("mj-ui-more")
+                        .attr("href", filter.href(ROUTE, "pr", Some(&n.to_string())))
+                        .text(format!("Pull request #{n}"))
+                })),
+        )
+        .children(
+            Some(text(b, "note"))
+                .filter(|n| !n.is_empty())
+                .map(|n| super::prose::paragraph(&n, known).class("mj-ui-dim")),
+        )
+        .children(commits.filter(|c| !c.is_empty()).map(|commits| {
+            el("ul")
+                .class("mj-ui-prose-list")
+                .children(commits.iter().map(|c| {
+                    el("li")
+                        .child(commit(address, &text(c, "id"), Some(&text(c, "short"))))
+                        .text(" ")
+                        .nodes(super::prose::inline(&text(c, "subject"), known))
+                        .child(el("span").class("mj-ui-dim").text(format!(
+                            " — {}, {}",
+                            value(c, "author"),
+                            value(c, "date")
+                        )))
+                }))
+        }))
+}
+
+/// A commit by its short name: a link where the forge's address is known, text where not.
+fn commit(address: Option<&str>, id: &str, short: Option<&str>) -> El {
+    let short = short.unwrap_or(&id[..id.len().min(10)]);
+    match address {
+        Some(address) if !id.is_empty() => code_link(format!("{address}/commit/{id}"), short),
+        _ => el("span").class("mj-ui-mono").text(short),
+    }
 }
 
 /// The declared issue ids `plan.ids` answered: the [`RecordTree`] of this screen. An
@@ -1757,6 +1925,106 @@ mod tests {
             took: Duration::from_millis(1),
             standing: crate::ui::source::Standing::NOW,
         }
+    }
+
+    fn read(capability: &'static str, value: Result<Value, String>) -> Answer {
+        Answer {
+            source: Source::of(capability),
+            route: None,
+            exposure: Exposure::default(),
+            value: value.map(Into::into),
+            took: Duration::from_millis(1),
+            standing: crate::ui::source::Standing::NOW,
+        }
+    }
+
+    /// The trace draws each branch with its standing, its commits and the pull request open
+    /// for it; a commit is a link only where the forge's address was answered (I4485).
+    #[test]
+    fn a_trace_draws_its_branches_and_links_a_commit_only_to_a_known_forge() {
+        let trace = read(
+            "trace.issue",
+            Ok(
+                serde_json::json!({ "issue": "I0002", "declared": true, "branches": [
+                { "name": "chore/packs", "remote": false, "head": "aaaaaaaaaaaaaaaa",
+                  "integration": "open", "commits": [
+                    { "id": "aaaaaaaaaaaaaaaa", "short": "aaaaaaa", "author": "A", "date": "2026-12-20", "subject": "feat: `two`" },
+                    { "id": "bbbbbbbbbbbbbbbb", "short": "bbbbbbb", "author": "A", "date": "2026-12-19", "subject": "feat: one (I0003)" } ] },
+                { "name": "origin/chore/plan", "remote": true, "head": "cccccccccccccccc",
+                  "integration": "absorbed", "note": "reached the trunk without a merge", "commits": [] },
+                { "name": "bare", "remote": true, "integration": "unknown" } ] }),
+            ),
+        );
+        let known = super::super::prose::Known {
+            issues: ["I0003".to_string()].into(),
+            ..Default::default()
+        };
+        let drain = queue(sample());
+        let silent = read("deploy.observed", Err("never asked".into()));
+        let forge = read(
+            "deploy.observed",
+            Ok(serde_json::json!({ "repository_url": "https://forge.example/o/r" })),
+        );
+        let filter = Filter::from_query(&q(&[("issue", "I0002")]));
+        let html = trace_body(&trace, &forge, &drain, &filter, &known).render();
+        for want in [
+            "https://forge.example/o/r/commit/aaaaaaaaaaaaaaaa",
+            "https://forge.example/o/r/commit/bbbbbbbbbbbbbbbb",
+            ">two</code>",
+            "issue=I0003#issue",
+            "pr=931",
+            "pr=820",
+            "only the remote has it",
+            "reached the trunk without a merge",
+            "absorbed",
+        ] {
+            assert!(html.contains(want), "no {want}: {html}");
+        }
+        let html = trace_body(&trace, &silent, &drain, &filter, &known).render();
+        assert!(
+            html.contains("aaaaaaa") && !html.contains("/commit/"),
+            "{html}"
+        );
+    }
+
+    /// An issue no branch names is said in words, a typo is told from it, and a trace that
+    /// was not answered is unknown: never an empty table.
+    #[test]
+    fn a_trace_without_branches_says_so() {
+        let none = queue(serde_json::json!({}));
+        let forge = read("deploy.observed", Ok(serde_json::json!({})));
+        let says = |trace: Result<Value, String>| {
+            trace_body(
+                &read("trace.issue", trace),
+                &forge,
+                &none,
+                &Filter::default(),
+                &super::super::prose::Known::default(),
+            )
+            .render()
+        };
+        let empty =
+            |declared: bool| Ok(serde_json::json!({ "declared": declared, "branches": [] }));
+        assert!(says(empty(true)).contains("No branch names it"));
+        assert!(says(empty(false)).contains("The plan declares no such issue"));
+        assert!(says(Err("git is gone".into())).contains("git is gone"));
+    }
+
+    /// The panel asks for the issue the query names, and for one when it names none.
+    #[test]
+    fn the_trace_panel_answers_one_issue_off_the_first_paint() {
+        let repo = crate::synthetic::SyntheticRepository::new(crate::synthetic::Shape::default())
+            .expect("a synthetic repository");
+        let ctx = repo.context().expect("a context");
+        let page = screen(&ctx, &q(&[("issue", "I0001")])).main.render();
+        assert!(
+            page.contains(&format!("data-panel-src=\"{TRACE_PANEL}?issue=I0001\"")),
+            "{page}"
+        );
+        let panel = trace_panel(&ctx, &q(&[("issue", "I0001")])).main.render();
+        assert!(panel.contains("The branches that name it"), "{panel}");
+        let panel = trace_panel(&ctx, &[]).main.render();
+        assert!(panel.contains("Name an issue"), "{panel}");
     }
 
     /// An issue opens with where it sits, what it waits for and unblocks (each a link to that
