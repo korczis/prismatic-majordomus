@@ -476,7 +476,12 @@ meets `apps/majordomus-cli`; `app` does not.
   lowest `(lamport, stream, seq)` of acquisition — on every runtime, and lists the other as
   `conflicted` with the winner's key. Never "last packet wins".
 - **Release:** only the holder's current run releases a claim (`not_own` otherwise); a dead
-  holder's claim expires instead.
+  holder's claim expires instead. A runtime whose cooperation is not running refuses a release
+  as `not_active` with the reason, because nothing it wrote would ever be read. A runtime whose
+  links are down accepts it: the release waits in the journal, and the next exchange delivers
+  it with every event written before it, in order. Refusing it would keep a scope held that its
+  holder has already let go of. Until then `mesh doctor`'s `replication` check names the runtime
+  and the ones it cannot reach (I3444).
 - **Advisory** claims report overlaps and refuse nothing. The peer board's announcements are
   projected as advisory claims of the announcing MCP session.
 
