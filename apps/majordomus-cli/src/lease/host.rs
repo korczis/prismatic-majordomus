@@ -448,12 +448,16 @@ fn working_directories_from(pids: &[u32], proc: &Path, lsof: &str) -> BTreeMap<u
         .map(u32::to_string)
         .collect::<Vec<_>>()
         .join(",");
-    let Ok(out) = Command::new(lsof)
-        .args(["-a", "-d", "cwd", "-Fn", "-p", &list])
-        .stdin(Stdio::null())
-        .stderr(Stdio::null())
-        .output()
-    else {
+    // through the busy retry, as every other start in this file: an lsof written a moment ago
+    // (a test's stand-in) is refused with ETXTBSY while a child another thread forked still
+    // holds it open, and that refusal read as "no process has a working directory" (I5330)
+    let Ok(out) = crate::process::retrying_busy(|| {
+        Command::new(lsof)
+            .args(["-a", "-d", "cwd", "-Fn", "-p", &list])
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .output()
+    }) else {
         return BTreeMap::new();
     };
     parse_lsof_cwds(&String::from_utf8_lossy(&out.stdout))

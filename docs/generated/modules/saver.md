@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `saver` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.1 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Module `saver` — The saver
 
 Generated ASCII art that draws only what the capabilities answered (docs/SAVER.md): a Rhai derivation (share/saver/derive.rhai) infers strands, bands, a wave, a mood and a tempo from dashboard.overview, any named capability and the bus, and the scenes — scripted capabilities that implement `saver.scene/v1`, shipped under share/capabilities or added by a repository under .ai/repo/capabilities — draw them, every colour the source's verdict and unknown never green. It stores nothing; `majordomus saver` animates it in a terminal and `/ui/saver` in a browser.

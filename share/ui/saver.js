@@ -32,7 +32,8 @@ export function mount(holder) {
   } catch (e) {
     input = {};
   }
-  const scenes = (holder.dataset.saverScenes || '').split(',');
+  // none when the server could not name them: the scene first drawn then stays
+  const scenes = (holder.dataset.saverScenes || '').split(',').filter(Boolean);
   let scene = Math.max(0, scenes.indexOf(input.scene || scenes[0]));
   let seed = Number(input.seed || 1);
   // a reader who asked for less motion gets stills, and turns them with the keys
@@ -45,7 +46,8 @@ export function mount(holder) {
     if (((paused || still.matches) && !asked) || document.visibilityState !== 'visible') return;
     if (!asked && Date.now() - sceneSince > SCENE_MS) turn(1);
     seed += 1;
-    const query = new URLSearchParams({ ...input, scene: scenes[scene], seed: String(seed) });
+    const query = new URLSearchParams({ ...input, seed: String(seed) });
+    if (scenes.length) query.set('scene', scenes[scene]);
     let answer;
     try {
       const response = await fetch(`/api/v1/saver/frame?${query}`, {
@@ -74,6 +76,7 @@ export function mount(holder) {
   }
 
   function turn(by) {
+    if (!scenes.length) return;
     scene = (scene + by + scenes.length) % scenes.length;
     sceneSince = Date.now();
   }

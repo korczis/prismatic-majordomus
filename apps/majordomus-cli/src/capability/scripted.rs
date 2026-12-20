@@ -279,8 +279,13 @@ impl Loaded {
             };
             self.refuse(&s.path, &reason);
         }
-        self.scripted
-            .sort_by(|a, b| a.definition.id.cmp(&b.definition.id));
+        crate::order::canonical(&mut self.scripted);
+    }
+}
+
+impl crate::order::Ordered for Arc<Scripted> {
+    fn order_key(&self) -> crate::order::OrderKey<'_> {
+        crate::order::OrderKey::plain(&self.definition.id, &self.definition.id)
     }
 }
 
@@ -293,7 +298,7 @@ fn definitions(dir: &Path) -> Vec<String> {
         .filter_map(|e| e.ok()?.file_name().into_string().ok())
         .filter(|n| n.ends_with(".yaml"))
         .collect();
-    files.sort();
+    crate::order::canonical_strings(&mut files);
     files
 }
 

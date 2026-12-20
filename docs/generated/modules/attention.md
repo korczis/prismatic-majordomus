@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `attention` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.1 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Module `attention` — attention
 
 Capabilities of the 'attention' namespace, each a definition and a script in files (docs/SCRIPTED_CAPABILITIES.md).

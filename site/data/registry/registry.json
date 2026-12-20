@@ -3,27 +3,27 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "513f685c30b4a48a8b61d85431beae84eda9cc6dc4e1ef439e981e0ca43e1ef3",
+    "fingerprint": "b6cb0721b7fc89fd3e3f865687d325cd4ef34d2815004c68eb1b012a317759cf",
     "summary": {
-      "total": 4432,
+      "total": 4433,
       "builtin": 244,
-      "declarative": 4183,
+      "declarative": 4184,
       "scripted": 5,
       "by_kind": {
         "command": 46,
         "query": 203,
-        "resource": 4183
+        "resource": 4184
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 83,
-        "implemented": 4193
+        "implemented": 4194
       },
       "mcp_tools": 224,
-      "mcp_resources": 4241,
+      "mcp_resources": 4242,
       "http_routes": 228,
       "cli_commands": 136,
       "modules": 100,
@@ -105479,7 +105479,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1485,
+        "capabilities": 1486,
         "capability_ids": []
       },
       {
@@ -106237,7 +106237,7 @@
     ]
   },
   "index": {
-    "fingerprint": "c0727a237217f9e9ee6cfd1801fd186a1ec69f71678022c1fef5bd42d1321c68",
+    "fingerprint": "abd39a3542b20c7049163f00c79d243affffa26bb68207d9de9d2c369828d3a5",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -106277,7 +106277,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1485,
+      "issue": 1486,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -114193,7 +114193,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159865
+        "bytes": 160049
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114292,7 +114292,7 @@
         "title": "The saver",
         "path": "docs/SAVER.md",
         "source_class": "document",
-        "bytes": 9863
+        "bytes": 9832
       },
       {
         "uri": "majordomus://document/docs/SCHEMAS.md",
@@ -134737,6 +134737,17 @@
         "bytes": 5091
       },
       {
+        "uri": "majordomus://issue/I5330",
+        "kind": "issue",
+        "identity": "I5330",
+        "title": "The working-directory probe starts lsof through the busy retry, so a stand-in written a moment ago is waited for, not read as no answer",
+        "description": "lease::host::working_directories_from starts its lsof through crate::process::retrying_busy, as the other two starts in lease/host.rs already do, so an ETXTBSY refusal is waited out instead of being returned as an empty map.",
+        "path": ".ai/repo/project/issues/I5330.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1958
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -152557,7 +152568,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1485
+      "objects": 1486
     },
     {
       "name": "knowledge",

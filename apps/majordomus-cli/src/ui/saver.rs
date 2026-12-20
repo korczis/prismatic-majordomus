@@ -14,6 +14,7 @@ use crate::cockpit::html::{el, El};
 use crate::saver::scene;
 
 use super::shell::View;
+use super::source::ask_input;
 use super::view::hero;
 
 /// The route.
@@ -78,19 +79,36 @@ pub fn pre(frame: &Value) -> El {
     pre
 }
 
+/// The names of the scenes `capabilities.contracts` answers for the scene contract; `None`
+/// when it did not answer, which is drawn as unknown and never as no scenes.
+fn scene_names(contracts: &Value) -> Option<Vec<&str>> {
+    let contract = contracts["contracts"]
+        .as_array()?
+        .iter()
+        .find(|c| c["id"] == scene::CONTRACT)?;
+    let members = contract["members"].as_array()?.iter();
+    members
+        .map(|m| {
+            let id = m.as_str()?;
+            Some(id.split_once('.').map_or(id, |(_, name)| name))
+        })
+        .collect()
+}
+
 /// The screen.
 pub fn screen(ctx: &Context, query: &[(String, String)], lib: &str) -> View {
     let asked = input(query);
-    let drawn = ctx.execute("saver.frame", asked.clone());
-    let members = ctx.registry.members(scene::CONTRACT);
-    let names: Vec<&str> = members.iter().map(|s| s.name()).collect();
-    let stage = match &drawn {
+    // readings, as every screen's: a request waits for no handler it can do without (I2486)
+    let drawn = ask_input(ctx, "saver.frame", asked.clone());
+    let contracts = ask_input(ctx, "capabilities.contracts", json!({}));
+    let names = contracts.ok().and_then(scene_names).map(|n| n.join(","));
+    let stage = match &drawn.value {
         Ok(frame) => el("div")
             .attr("style", "position:relative")
             .attr("data-saver", "")
             .attr("data-saver-lib", lib)
             .attr("data-saver-input", asked.to_string())
-            .attr("data-saver-scenes", names.join(","))
+            .attr("data-saver-scenes", names.clone().unwrap_or_default())
             .child(pre(frame))
             .child(
                 el("p")
@@ -110,7 +128,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)], lib: &str) -> View {
     };
     let scenes = el("p").class("mj-ui-dim").text(format!(
         "Scenes: {}. The motion and the shapes are decoration; every letter, number and colour is read out of a capability's answer, and unknown is grey, never green. `majordomus saver` draws the same frames in a terminal; the API is /api/v1/saver/frame and /api/v1/saver/model.",
-        names.join(", ")
+        names.map_or("unknown".to_string(), |n| n.replace(',', ", "))
     ));
     View::new(
         "Saver",
@@ -145,6 +163,23 @@ mod tests {
             input(&q(&[("scene", "scope"), ("width", "90"), ("seed", "x")])),
             json!({ "scene": "scope", "width": 90, "height": 40 })
         );
+    }
+
+    #[test]
+    fn the_scenes_are_the_members_the_contract_answers_and_silence_is_unknown() {
+        let answer = json!({ "contracts": [
+            { "id": "other", "members": ["other.one"] },
+            { "id": scene::CONTRACT, "members": ["saver-scene.rain", "bare"] },
+        ] });
+        assert_eq!(scene_names(&answer), Some(vec!["rain", "bare"]));
+        for silent in [
+            Value::Null,
+            json!({ "contracts": [] }),
+            json!({ "contracts": [{ "id": scene::CONTRACT }] }),
+            json!({ "contracts": [{ "id": scene::CONTRACT, "members": [7] }] }),
+        ] {
+            assert_eq!(scene_names(&silent), None, "{silent}");
+        }
     }
 
     #[test]

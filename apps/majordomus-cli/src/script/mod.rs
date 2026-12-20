@@ -22,9 +22,9 @@
 //! repository only through the capabilities its host binds; `import` resolves no
 //! module, and `print` and `debug` write nowhere until the caller routes them.
 
-mod runtime;
+mod program;
 
-pub(crate) use runtime::{Grant, Kept, Nesting, Program};
+pub(crate) use program::{Grant, Kept, Nesting, Program};
 
 use rhai::{Dynamic, Engine};
 

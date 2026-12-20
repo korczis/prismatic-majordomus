@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `saver-scene` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.1 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Module `saver-scene` — saver-scene
 
 Capabilities of the 'saver-scene' namespace, each a definition and a script in files (docs/SCRIPTED_CAPABILITIES.md).

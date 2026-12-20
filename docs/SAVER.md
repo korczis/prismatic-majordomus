@@ -61,11 +61,16 @@ seconds reads the overview once, and the provenance line says when that was.
 
 ## The pipeline
 
-```
-capabilities ──executor──▶ sources ──▶ derive.rhai ──▶ model ──▶ scenes ──▶ canvas ──▶ frame ──▶ terminal
-monitor.stream ──server──▶  (wrapped     (inference,     (plain    (motion)   (glyph,    (header,   (raw mode,
-                             with when    sandboxed)      data)               hue,       caption,   diff paint)
-                             and why)                                         luminance) ticker)
+```mermaid
+flowchart LR
+    cap["capabilities"] -->|executor| src["sources: each reading with when and why"]
+    bus["monitor.stream"] -->|server| src
+    src --> derive["derive.rhai: inference, sandboxed"]
+    derive --> model["model: plain data"]
+    model --> scenes["scenes: motion"]
+    scenes --> canvas["canvas: glyph, hue, luminance"]
+    canvas --> frame["frame: header, caption, ticker"]
+    frame --> terminal["terminal: raw mode, diff paint"]
 ```
 
 | part | where | its one job |
