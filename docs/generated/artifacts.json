@@ -2458,7 +2458,7 @@
       "format": "json",
       "source": "the composed graph under site/data/publication.toml",
       "bytes": 763764,
-      "sha256": "1a3cc0d2636e59d971f1cc7ee036135616687d08fb2ae7c83b8c5ba630b7f756"
+      "sha256": "f97347cc175626986a24c9bf0b87e3b779793224d4aa6d695d13808040a7fbf1"
     },
     {
       "path": "docs/generated/graph.json",
@@ -2466,8 +2466,8 @@
       "format": "json",
       "schema": "majordomus/capability-graph/v1",
       "source": "the composed graph of the registry and the index",
-      "bytes": 7414330,
-      "sha256": "c1f398894311131341ef760c488be88e68923cfe714f17b41cf45cf4dba8e0ed"
+      "bytes": 7416781,
+      "sha256": "b230fa843e1cc4a4b6f355633d69749423667f409c3c20ecfe2a0d36e4264d04"
     },
     {
       "path": "docs/generated/graph.schema.json",
@@ -3514,8 +3514,8 @@
       "format": "json",
       "schema": "majordomus-site-evidence-subjects/v1",
       "source": "the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases",
-      "bytes": 906936,
-      "sha256": "1458061ae5e62cda7a03c5c3217df763720d62157b5e2cfaff507227a87b4778"
+      "bytes": 907175,
+      "sha256": "c649cef3dbc894c11d5e35f8e07fe5c974e3ed77fa2a76eaaba03c82f049fd74"
     },
     {
       "path": "site/data/registry/product-graph.json",
@@ -3523,7 +3523,7 @@
       "format": "json",
       "source": "the features, what they are made of, and the interfaces that follow, as the derived `product` graph",
       "bytes": 113274,
-      "sha256": "24c8c59eab173a445dec7a4d67d8cfa3c3cd934995ab79338c1d5f14f50de306"
+      "sha256": "37a5e0b4cdeb57ccfc22a7d0659165552850cde320776aea167887e0f767efdf"
     },
     {
       "path": "site/data/registry/product.json",
@@ -3532,7 +3532,7 @@
       "schema": "majordomus-site-product/v1",
       "source": "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology",
       "bytes": 796185,
-      "sha256": "03b4ab3e733e01cdcfc48b2485b9c6f3771d6e31c033585512b4b5035d58e5b6"
+      "sha256": "9c0fcd463d277991855eee96be00fb16838333eddbc5bf2440f0f1105d704e46"
     },
     {
       "path": "site/data/registry/registry.json",
@@ -3540,8 +3540,8 @@
       "format": "json",
       "schema": "majordomus-site-registry/v2",
       "source": "the capability registry and the index of this repository's layer",
-      "bytes": 9713704,
-      "sha256": "8ddcf301b0d42fde49645cfee98842afbaaf845841b22e703d51b484b4e527bd"
+      "bytes": 9714831,
+      "sha256": "e44964a2bb2bcb7cc9f84ccdea996b889a3d9dfcf5c16b953fdb235d7b784ad0"
     },
     {
       "path": "site/data/registry/why-graph.json",
