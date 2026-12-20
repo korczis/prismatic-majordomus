@@ -134,6 +134,9 @@ Beyond the accessibility engine (axe-core, the WCAG 2.0 A/AA, 2.1 A/AA and 2.2 A
   as a command to copy. Which words are ids is the plan's (`majordomus plan ids`, handed to the
   audit by `scripts/ui` through `MAJORDOMUS_BIN`), never a pattern of the audit; a word after a
   `/` or a `-` is a path or branch segment. Case 3220 holds the same rule on its fixture's walk.
+- **`text.raw-markdown`** — a page under `/ui` draws a record's prose, never its markdown source: no
+  fence, no `**`, no backticked span in its text. Code, a command to copy and a typed value are shown
+  exactly and are not read. Case 3220 reads a criterion's code span as code.
 - **`runtime.console-error` / `runtime.asset-failed`** — the page loaded without an error and
   without a same-origin request failing. An exception no script catches counts as an error
   (reported with the prefix `uncaught:`): the browser raises it as a page error rather than a

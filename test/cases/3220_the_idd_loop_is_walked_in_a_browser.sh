@@ -88,7 +88,7 @@ milestones:
   - loop
 satisfaction:
   - id: the-answer-holds
-    criterion: The answer the work owes is in its scope
+    criterion: The answer the work owes is in `src/I0001/answer.txt`
     evidence: test
     ref: checks/the-answer-holds.sh
 YAML
@@ -174,6 +174,27 @@ const sh = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8' }).trim();
 const issueIds = new Set(JSON.parse(sh(mj, ['plan', 'ids', '--json'])).ids
   .filter((r) => r.kind === 'issue').map((r) => r.id));
 if (!issueIds.size) fail('majordomus plan ids lists no issue of the fixture');
+// A milestone id may be a plain word ("loop"), so a sentence that says the word names nothing;
+// a text that is the id and nothing else shows the milestone, and leads to it (I2906).
+const milestoneIds = JSON.parse(sh(mj, ['plan', 'ids', '--json'])).ids
+  .filter((r) => r.kind === 'milestone').map((r) => r.id);
+if (!milestoneIds.length) fail('majordomus plan ids lists no milestone of the fixture');
+const noBareMilestones = async (page, when) => {
+  const { bare, linked } = await page.evaluate((ids) => {
+    const out = { bare: [], linked: 0 };
+    const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const id = n.textContent.trim();
+      if (!ids.includes(id) || n.parentElement.closest('pre, script, style, [hidden]')) continue;
+      const a = n.parentElement.closest('a');
+      if (a && a.getAttribute('href').includes(`milestone=${id}`)) out.linked += 1;
+      else out.bare.push(`${id} (in ${n.parentElement.closest('section[aria-label]')?.getAttribute('aria-label') ?? 'main'})`);
+    }
+    return out;
+  }, milestoneIds);
+  if (bare.length) fail(`${when}: milestone ids on the screen that do not lead to their milestone: ${bare.join(', ')}`);
+  if (!linked) fail(`${when}: the screen shows no milestone, so nothing was held`);
+};
 const noBareIds = async (page, when) => {
   const bare = await page.evaluate((ids) => {
     const known = new Set(ids);
@@ -288,6 +309,11 @@ try {
   if (!waits.includes('I0001')) fail(`I0002 does not say it waits for I0001: "${waits}"`);
   // every issue id the screen shows leads to that issue: none is bare text
   await noBareIds(a, 'read');
+  await noBareMilestones(a, 'read');
+  // a criterion's code span is drawn as code, not as its markdown source (I3004)
+  const span = a.locator('#intent td code', { hasText: 'src/I0001/answer.txt' });
+  if (!(await span.count())) fail('the criterion\'s code span is not drawn as code');
+  if ((await a.locator('#intent').innerText()).includes('`')) fail('the intent shows a backtick: markdown source reached the page');
   // the issues that share a scope are one counted line, folded, that opens to the pairs
   const shared = a.locator('details:has(> summary:has-text("Shared scope"))');
   if (await shared.count() !== 1) fail('the shared-scope pairs are not one folded line');
@@ -300,6 +326,28 @@ try {
   }
   console.log(`    read: I0001 ${await status(a, 'I0001')}, I0002 ${await status(a, 'I0002')} waiting for I0001; every issue id is a link; "${summary}" opens to the pairs`);
   await a.screenshot({ path: `${shots}/1-picked.png`, fullPage: true });
+
+  step = 'keyboard';
+  // the list of intents is walked with the arrows and an entry opened with Enter (I2919)
+  const k = await browser.newPage({ viewport: { width: 1440, height: 1400 } });
+  watch(k, 'keyboard');
+  await k.goto(`${base}/ui/idd?intent=the-answer-is-known`, { waitUntil: 'networkidle' });
+  const entries = k.locator('.mj-ui-split-master a.mj-ui-row-link');
+  if (await entries.count() < 2) fail('the list holds fewer than two intents, so no arrow has anywhere to go');
+  const focused = () => k.evaluate(() => document.activeElement.getAttribute('href'));
+  const hrefs = await entries.evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+  await entries.first().focus();
+  await k.keyboard.press('ArrowUp');
+  if (await focused() !== hrefs[0]) fail('ArrowUp on the first intent left the list');
+  await k.keyboard.press('End');
+  if (await focused() !== hrefs.at(-1)) fail('End does not reach the last intent');
+  await k.keyboard.press('Home');
+  await k.keyboard.press('ArrowDown');
+  if (await focused() !== hrefs[1]) fail(`ArrowDown reaches ${await focused()}, not ${hrefs[1]}`);
+  await k.keyboard.press('Enter');
+  await k.waitForURL((url) => url.href.endsWith(hrefs[1]));
+  console.log(`    keyboard: the arrows walk ${hrefs.length} intents and Enter opens ${hrefs[1]}`);
+  await k.close();
 
   step = 'sentence';
   // sentence: an intent with nothing to draw says so in one sentence per panel (I2909)

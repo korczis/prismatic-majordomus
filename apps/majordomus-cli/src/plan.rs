@@ -2340,6 +2340,81 @@ impl Transition {
             Self::Done => "done",
         }
     }
+
+    /// Every move, in the order an issue makes them.
+    ///
+    /// ```
+    /// use majordomus_cli::plan::Transition;
+    /// assert_eq!(Transition::ALL.map(Transition::verb), ["start", "verify", "done"]);
+    /// ```
+    pub const ALL: [Self; 3] = [Self::Start, Self::Verify, Self::Done];
+
+    /// The statuses this move is made from. [`check`] refuses it from any other, before it
+    /// asks what else the move needs (a binding to start, the evidence to be done).
+    ///
+    /// ```
+    /// use majordomus_cli::plan::Transition;
+    /// assert_eq!(Transition::Start.admitted_from(), ["READY"]);
+    /// assert_eq!(Transition::Done.admitted_from(), ["ACTIVE", "VERIFY"]);
+    /// ```
+    pub fn admitted_from(self) -> &'static [&'static str] {
+        match self {
+            Self::Start => &["READY"],
+            Self::Verify | Self::Done => &["ACTIVE", "VERIFY"],
+        }
+    }
+
+    /// Whether an issue in `status` admits this move, whatever case the status is written in.
+    ///
+    /// ```
+    /// use majordomus_cli::plan::Transition;
+    /// assert!(Transition::Start.admits("READY") && Transition::Start.admits("ready"));
+    /// assert!(!Transition::Start.admits("BLOCKED"));
+    /// ```
+    pub fn admits(self, status: &str) -> bool {
+        self.admitted_from()
+            .iter()
+            .any(|s| s.eq_ignore_ascii_case(status))
+    }
+
+    /// The one move a surface offers an issue in `status` (I2902): the next step of its
+    /// lifecycle, which is always a move [`Transition::admits`] admits. An ACTIVE issue may
+    /// be done at once and one in VERIFY stamped again, but neither is the step that comes
+    /// next. A status that admits no move offers none.
+    ///
+    /// ```
+    /// use majordomus_cli::plan::Transition;
+    /// assert_eq!(Transition::offered("READY"), Some(Transition::Start));
+    /// assert_eq!(Transition::offered("ACTIVE"), Some(Transition::Verify));
+    /// assert_eq!(Transition::offered("VERIFY"), Some(Transition::Done));
+    /// assert_eq!(Transition::offered("BLOCKED"), None);
+    /// ```
+    pub fn offered(status: &str) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .filter(|t| t.admits(status))
+            .find(|t| !t.reached(status))
+    }
+
+    /// Whether an issue in `status` already stands where this move leads.
+    fn reached(self, status: &str) -> bool {
+        let to = match self {
+            Self::Start => "ACTIVE",
+            Self::Verify => "VERIFY",
+            Self::Done => "DONE",
+        };
+        to.eq_ignore_ascii_case(status)
+    }
+}
+
+/// Whether `status` is the one of finished work, whatever case it is written in.
+///
+/// ```
+/// use majordomus_cli::plan::is_done;
+/// assert!(is_done("DONE") && is_done("done") && !is_done("VERIFY"));
+/// ```
+pub fn is_done(status: &str) -> bool {
+    Transition::Done.reached(status)
 }
 
 /// Why a transition did not happen.
@@ -2425,7 +2500,7 @@ pub fn check(
         .ok_or_else(|| TransitionError::NoSuchIssue(id.to_string()))?;
     match transition {
         Transition::Start => {
-            if issue.status != "READY" {
+            if !transition.admits(&issue.status) {
                 let waiting = if issue.blocked_by.is_empty() {
                     String::new()
                 } else {
@@ -2442,7 +2517,7 @@ pub fn check(
             }
         }
         Transition::Verify => {
-            if !matches!(issue.status.as_str(), "ACTIVE" | "VERIFY") {
+            if !transition.admits(&issue.status) {
                 return Err(TransitionError::Refused(format!(
                     "{id} is {}; only an ACTIVE issue can move to VERIFY",
                     issue.status
@@ -2462,7 +2537,7 @@ pub fn check(
             // it was started, so READY, BLOCKED, CANCELLED and DONE itself are refused: the
             // stamp would otherwise claim an execution no `plan_start` ever recorded, and a
             // cancelled issue would be given a completion the plan had given up on.
-            if !matches!(issue.status.as_str(), "ACTIVE" | "VERIFY") {
+            if !transition.admits(&issue.status) {
                 return Err(TransitionError::Refused(format!(
                     "{id} is {}; only an ACTIVE or VERIFY issue can move to DONE",
                     issue.status

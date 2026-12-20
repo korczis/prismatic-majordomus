@@ -72,13 +72,70 @@ pub fn verdict(i: &Value) -> El {
     }
 }
 
+/// What an intent whose criteria are all met still holds open (I2904): the issues of the
+/// milestones it names that are neither done nor cancelled, counted by `plan.roadmap` per
+/// milestone. `None` while a criterion is unmet, when none is declared, and when nothing is
+/// open; every surface that shows an intent says this sentence, so none reads as finished
+/// work an intent whose work is not.
+pub fn still_open(
+    met: usize,
+    criteria: usize,
+    milestones: &[String],
+    roadmap: &[Value],
+) -> Option<String> {
+    if criteria == 0 || met < criteria {
+        return None;
+    }
+    let count = |m: &Value, at: &str| m.pointer(at).and_then(Value::as_u64).unwrap_or(0);
+    let open: u64 = roadmap
+        .iter()
+        .filter(|m| milestones.contains(&text(m, "id")))
+        .map(|m| count(m, "/counts/required").saturating_sub(count(m, "/counts/by_status/DONE")))
+        .sum();
+    (open > 0).then(|| format!("criteria met; {open} issue(s) still open"))
+}
+
+/// [`still_open`] of one intent as `intents.list` answers it.
+pub fn record_still_open(intent: &Value, roadmap: &Answer) -> Option<String> {
+    let criteria = items_of(intent, "satisfaction");
+    let met = criteria
+        .iter()
+        .filter(|c| c.get("met").and_then(Value::as_bool) == Some(true))
+        .count();
+    let milestones: Vec<String> = items_of(intent, "milestones")
+        .iter()
+        .map(|m| text(m, "id"))
+        .collect();
+    still_open(
+        met,
+        criteria.len(),
+        &milestones,
+        items(roadmap, "/milestones"),
+    )
+}
+
+/// The list under `key` of one record, empty when it has none.
+fn items_of<'a>(record: &'a Value, key: &str) -> &'a [Value] {
+    record
+        .get(key)
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+}
+
 /// The inspector of intent `id`, closed to the Roadmap.
-pub fn inspector(intents: &Answer, issues: &Answer, id: &str) -> El {
-    inspector_closing_to(intents, issues, id, super::roadmap::ROUTE)
+pub fn inspector(intents: &Answer, issues: &Answer, roadmap: &Answer, id: &str) -> El {
+    inspector_closing_to(intents, issues, roadmap, id, super::roadmap::ROUTE)
 }
 
 /// The inspector of intent `id`, whose "Close" leads to `close`: the screen it is open on.
-pub fn inspector_closing_to(intents: &Answer, issues: &Answer, id: &str, close: &str) -> El {
+pub fn inspector_closing_to(
+    intents: &Answer,
+    issues: &Answer,
+    roadmap: &Answer,
+    id: &str,
+    close: &str,
+) -> El {
     let body = unanswered(intents)
         .or_else(|| unanswered(issues))
         .unwrap_or_else(|| {
@@ -158,7 +215,11 @@ pub fn inspector_closing_to(intents: &Answer, issues: &Answer, id: &str, close: 
                     el("div")
                         .class("mj-ui-detail-head")
                         .child(el("p").class("mj-ui-mono mj-ui-dim").text(id.to_string()))
-                        .child(el("h3").class("mj-ui-detail-title").text(text(i, "title")))
+                        .child(
+                            el("h3")
+                                .class("mj-ui-detail-title")
+                                .nodes(super::prose::label(&text(i, "title"))),
+                        )
                         .child(
                             el("p")
                                 .class("mj-ui-badges")
@@ -168,6 +229,11 @@ pub fn inspector_closing_to(intents: &Answer, issues: &Answer, id: &str, close: 
                                     el("span")
                                         .class("mj-ui-mono mj-ui-dim")
                                         .text(format!("{met} of {} criteria met", criteria.len())),
+                                )
+                                .children(
+                                    record_still_open(i, roadmap).map(|open| {
+                                        el("span").attr("data-still-open", "").text(open)
+                                    }),
                                 )
                                 .child(
                                     el("a")
@@ -238,7 +304,7 @@ pub fn inspector_closing_to(intents: &Answer, issues: &Answer, id: &str, close: 
         "What is this intent for?",
         "What the work is for, what it holds the work to, and whether the evidence says it is met.",
         body,
-        &[intents, issues],
+        &[intents, issues, roadmap],
     )
 }
 
@@ -281,10 +347,52 @@ mod tests {
         )
     }
 
+    /// A roadmap of M7 with three issues, one cancelled, and of the other two `done` done;
+    /// M8 is nobody's here and holds an open issue that must not be counted.
+    fn roadmap(done: u64) -> Answer {
+        answer(
+            "plan.roadmap",
+            serde_json::json!({ "milestones": [
+                { "id": "M7", "counts": { "total": 3, "required": 2, "by_status": { "DONE": done, "CANCELLED": 1 } } },
+                { "id": "M8", "counts": { "total": 1, "required": 1, "by_status": { "DONE": 0 } } }
+            ] }),
+        )
+    }
+
+    /// An intent whose criteria are all met while its milestones hold open issues says how
+    /// many; with a criterion unmet, with none declared, or with nothing open it does not
+    /// (I2904).
+    #[test]
+    fn met_criteria_with_open_issues_say_so() {
+        let intent = |met: &[bool]| {
+            serde_json::json!({ "id": "i", "milestones": [{ "id": "M7" }],
+                "satisfaction": met.iter().map(|m| serde_json::json!({ "id": "c", "met": m })).collect::<Vec<_>>() })
+        };
+        let says = |met: &[bool], done| record_still_open(&intent(met), &roadmap(done));
+        assert_eq!(
+            says(&[true, true], 1).as_deref(),
+            Some("criteria met; 1 issue(s) still open")
+        );
+        assert_eq!(says(&[true, true], 2), None, "nothing is open");
+        assert_eq!(says(&[true, false], 1), None, "a criterion is unmet");
+        assert_eq!(says(&[], 1), None, "no criterion is declared");
+
+        let intents = answer(
+            "intents.list",
+            serde_json::json!({ "intents": [intent(&[true])] }),
+        );
+        let issues = answer("plan.issues", serde_json::json!({ "issues": [] }));
+        let html = inspector(&intents, &issues, &roadmap(0), "i").render();
+        assert!(
+            html.contains("criteria met; 2 issue(s) still open"),
+            "{html}"
+        );
+    }
+
     #[test]
     fn an_intent_shows_its_criteria_and_leads_to_what_serves_it() {
         let (intents, issues) = data();
-        let html = inspector(&intents, &issues, "intent-a").render();
+        let html = inspector(&intents, &issues, &roadmap(0), "intent-a").render();
         for want in [
             "id=\"intent\"",
             "1 of 2 criteria met",
@@ -310,7 +418,7 @@ mod tests {
             serde_json::json!({ "intents": [{ "id": "intent-b", "title": "B", "statement": "B holds." }] }),
         );
         let issues = answer("plan.issues", serde_json::json!({ "issues": [] }));
-        let html = inspector(&intents, &issues, "intent-b").render();
+        let html = inspector(&intents, &issues, &roadmap(0), "intent-b").render();
         for want in [
             "It declares no invariant.",
             "No milestone serves it yet.",
@@ -324,7 +432,7 @@ mod tests {
     #[test]
     fn an_unknown_intent_says_so_and_a_hostile_one_is_never_picked() {
         let (intents, issues) = data();
-        assert!(inspector(&intents, &issues, "nope")
+        assert!(inspector(&intents, &issues, &roadmap(0), "nope")
             .render()
             .contains("nope is not an intent"));
         let q = |v: &str| vec![("intent".to_string(), v.to_string())];

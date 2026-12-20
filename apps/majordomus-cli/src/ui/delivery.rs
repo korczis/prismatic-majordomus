@@ -84,6 +84,7 @@ pub fn screen(ctx: &Context) -> View {
         )
     });
 
+    let known = super::prose::known_of(ctx);
     let model = unanswered(gates).unwrap_or_else(|| {
         let rows = list(gates, "/gates")
             .iter()
@@ -101,7 +102,7 @@ pub fn screen(ctx: &Context) -> View {
                     .child(el("td").child(code_link(gate_href(&id), value(g, "id"))))
                     .child(el("td").text(value(g, "job")))
                     .child(el("td").class("mj-ui-dim").text(when))
-                    .child(el("td").class("mj-ui-dim").text(value(g, "summary")))
+                    .child(super::prose::cell(&value(g, "summary"), &known).class("mj-ui-dim"))
                     .child(el("td").child(gates_named(g, "implies")))
             })
             .collect::<Vec<_>>();

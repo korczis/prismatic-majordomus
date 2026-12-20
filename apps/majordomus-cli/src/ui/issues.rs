@@ -152,7 +152,7 @@ fn issue_href(id: &str) -> String {
 }
 
 /// The values of `key` the issues hold, each with how many hold it, in the plan's own words.
-fn tally(issues: &[Value], key: &str) -> Vec<(String, u64)> {
+pub(super) fn tally(issues: &[Value], key: &str) -> Vec<(String, u64)> {
     let mut t: BTreeMap<String, u64> = BTreeMap::new();
     for i in issues {
         let w = text(i, key);
@@ -317,7 +317,7 @@ pub fn browser(issues: &Answer, roadmap: &Answer, pick: &Pick) -> El {
                                 .class("mj-ui-row-link")
                                 .attr("href", issue_href(&id))
                                 .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
-                                .child(el("span").class("mj-ui-cell-title").text(text(i, "title"))),
+                                .child(super::prose::title(&text(i, "title"))),
                         ),
                     )
                     .child(el("td").child(state(i, "status")))

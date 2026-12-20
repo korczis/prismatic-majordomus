@@ -798,7 +798,7 @@ fn rows(shown: &[&Value], filter: &Filter) -> El {
                                     filter.href(ROUTE, "pr", n.map(|n| n.to_string()).as_deref())
                                 ),
                             )
-                            .child(el("span").class("mj-ui-cell-title").text(text(a, "title"))),
+                            .child(super::prose::title(&text(a, "title"))),
                     ),
                 )
                 .child(
@@ -1000,7 +1000,11 @@ fn inspector(
                     text(a, "head_ref"),
                     text(a, "base_ref")
                 )))
-                .child(el("h3").class("mj-ui-detail-title").text(text(a, "title")))
+                .child(
+                    el("h3")
+                        .class("mj-ui-detail-title")
+                        .nodes(super::prose::label(&text(a, "title"))),
+                )
                 .child(
                     el("p")
                         .class("mj-ui-badges")
@@ -1237,6 +1241,21 @@ fn dependency_graph(all: &[Value], repository: &str, filter: &Filter) -> El {
         })
 }
 
+/// The way to the move the issue's status offers (I2902), on the workspace of the first
+/// intent it serves; nothing for an issue that serves none, which has no workspace, or whose
+/// status offers no move.
+fn move_to_make(issue: &Value, id: &str) -> Option<El> {
+    let word = super::idd::move_of(&text(issue, "status"))?;
+    let served = strings(issue, "serves");
+    let intent = super::intent::intent_of(served.first()?);
+    Some(super::view::move_link(
+        "mj-ui-more",
+        &super::idd::move_href(intent, id),
+        &format!("the move plan.transition makes: {word} {id}"),
+        word,
+    ))
+}
+
 /// One plan issue in full, from `plan.issues`: what it is for, where it stands, what it
 /// waits for and what waits for it (each a link to that issue), the intents it serves, and
 /// a link to the pull requests that name it.
@@ -1298,11 +1317,16 @@ fn issue_panel(issues: &Answer, id: &str, filter: &Filter) -> El {
                                     .unwrap_or_else(|| "unknown".into())
                             ))
                     })
-                    .child(el("h3").class("mj-ui-detail-title").text(text(&i, "title")))
+                    .child(
+                        el("h3")
+                            .class("mj-ui-detail-title")
+                            .nodes(super::prose::label(&text(&i, "title"))),
+                    )
                     .child(
                         el("p")
                             .class("mj-ui-badges")
                             .child(state(&i, "status"))
+                            .children(move_to_make(&i, id))
                             .child(
                                 el("a")
                                     .class("mj-ui-more")
@@ -1747,6 +1771,8 @@ mod tests {
             "2026-10-01 10:00:00Z",
             "not yet",
             "Pull requests that name it",
+            // its status offers a move, made on the workspace of the intent it serves (I2902)
+            "/ui/idd?intent=intent-a&amp;issue=I0002#move",
         ] {
             assert!(html.contains(want), "no {want}: {html}");
         }

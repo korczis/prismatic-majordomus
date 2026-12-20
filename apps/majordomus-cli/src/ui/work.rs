@@ -125,9 +125,7 @@ fn issue_table(
                                         .class("mj-ui-mono mj-ui-dim")
                                         .text(value(i, "id")),
                                 )
-                                .child(
-                                    el("span").class("mj-ui-cell-title").text(value(i, "title")),
-                                ),
+                                .child(super::prose::title(&value(i, "title"))),
                         ),
                     )
                     .child(el("td").child(if milestone.is_empty() {

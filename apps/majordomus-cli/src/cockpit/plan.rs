@@ -748,10 +748,7 @@ pub(crate) fn moves(ctx: &Context, issue: &str, startable: bool) -> El {
             nothing("This executable starts no execution over HTTP, so the Cockpit cannot make a move. The command line still can."),
         );
     };
-    let words: Vec<String> = [Transition::Start, Transition::Verify, Transition::Done]
-        .iter()
-        .map(word)
-        .collect();
+    let words: Vec<String> = Transition::ALL.iter().map(word).collect();
 
     let buttons: Vec<El> = words
         .iter()

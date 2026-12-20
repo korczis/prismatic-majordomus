@@ -43,7 +43,7 @@ pub fn summary_row(ctx: &Context, d: &Value) -> El {
                                 .class("mj-ui-mono mj-ui-dim")
                                 .text(value(d, "id")),
                         )
-                        .child(el("span").class("mj-ui-cell-title").text(value(d, "title"))),
+                        .child(super::prose::title(&value(d, "title"))),
                 )
                 .child(object_if(
                     ctx,
@@ -341,7 +341,7 @@ fn delivery(ctx: &Context, report: &Answer) -> El {
                     .child(
                         el("td")
                             .child(object_if(ctx, &format!("majordomus://feature/{id}"), &id))
-                            .child(el("span").class("mj-ui-cell-title").text(value(f, "title"))),
+                            .child(super::prose::title(&value(f, "title"))),
                     )
                     .child(
                         el("td").child(state(f.get("delivery").unwrap_or(&Value::Null), "stage")),

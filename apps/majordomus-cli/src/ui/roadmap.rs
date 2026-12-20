@@ -196,7 +196,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
                                 .class("mj-ui-row-link")
                                 .attr("href", super::intent::href(&text(i, "id")))
                                 .child(el("span").class("mj-ui-mono mj-ui-dim").text(text(i, "id")))
-                                .child(el("span").class("mj-ui-cell-title").text(text(i, "title"))),
+                                .child(super::prose::title(&text(i, "title"))),
                         ),
                     )
                     .child(el("td").child(state(i, "stage")))
@@ -212,7 +212,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
 
     let mut grid = el("div").class("mj-ui-grid");
     if let (Some(id), Some(issues)) = (&intent, answers.get(&ISSUES)) {
-        grid = grid.child(wide(super::intent::inspector(intents, issues, id)));
+        grid = grid.child(wide(super::intent::inspector(intents, issues, roadmap, id)));
         // what the work of each of its milestones has reached, and its one action (I4880)
         let milestones: Vec<String> = list(intents, "/intents")
             .iter()
@@ -300,7 +300,7 @@ fn now_panel(flight: &Answer) -> El {
                             .class("mj-ui-row-link")
                             .attr("href", super::milestone::href(&id))
                             .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
-                            .child(el("span").class("mj-ui-cell-title").text(text(m, "title"))),
+                            .child(super::prose::title(&text(m, "title"))),
                     ),
                 )
                 .child(issue_table(m, true));
@@ -396,7 +396,7 @@ fn issue_table(m: &Value, why: bool) -> El {
                             .class("mj-ui-row-link")
                             .attr("href", format!("{}?issue={id}#issue", super::prs::ROUTE))
                             .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
-                            .child(el("span").class("mj-ui-cell-title").text(text(i, "title"))),
+                            .child(super::prose::title(&text(i, "title"))),
                     ),
                 )
                 .child(el("td").child(state(i, "status")))
@@ -466,13 +466,15 @@ fn release_panel(flight: &Answer) -> El {
                     .child(el("td").child(state(r, "state")))
                     .child(el("td").class("mj-ui-mono").text(value(r, "version")))
                     .child(el("td").child(if href.is_empty() {
-                        el("span").class("mj-ui-dim").text(detail)
+                        el("span")
+                            .class("mj-ui-dim")
+                            .nodes(super::prose::label(&detail))
                     } else {
                         el("a")
                             .class("mj-ui-link mj-ui-mono")
                             .attr("href", href)
                             .attr("rel", "noopener noreferrer")
-                            .text(detail)
+                            .nodes(super::prose::label(&detail))
                     }))
             })
             .collect::<Vec<_>>();
@@ -518,7 +520,7 @@ fn unread_sources(flight: &Answer) -> Option<El> {
                     .child(word_badge("unread"))
                     .text(" ")
                     .child(el("code").class("mj-mono").text(text(s, "name")))
-                    .text(format!(": {}", text(s, "detail"))),
+                    .nodes(super::prose::label(&format!(": {}", text(s, "detail")))),
             );
         }
         ul

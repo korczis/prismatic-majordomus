@@ -162,6 +162,39 @@ pub fn inline(line: &str, known: &Known) -> Vec<Node> {
     }
 }
 
+/// One line of prose for a place that is already a link or a heading: code spans and strong
+/// words are drawn, and nothing in it is a link, because a link may not hold another.
+pub fn label(line: &str) -> Vec<Node> {
+    let mut out = Vec::new();
+    let mut rest = line;
+    loop {
+        let code = span(rest, "`", "`").map(|(b, i, a)| (b.len(), "code", b, i, a));
+        let strong = span(rest, "**", "**").map(|(b, i, a)| (b.len(), "strong", b, i, a));
+        let Some((_, tag, before, inner, after)) = [code, strong].into_iter().flatten().min()
+        else {
+            break;
+        };
+        if !before.is_empty() {
+            out.push(text(before));
+        }
+        out.push(Node::Element(if tag == "code" {
+            el(tag).class("mj-ui-code").text(inner)
+        } else {
+            el(tag).nodes(label(inner))
+        }));
+        rest = after;
+    }
+    if !rest.is_empty() {
+        out.push(text(rest));
+    }
+    out
+}
+
+/// The title of a record in a row that is a link to it, drawn as [`label`].
+pub fn title(line: &str) -> El {
+    el("span").class("mj-ui-cell-title").nodes(label(line))
+}
+
 /// A paragraph of prose; the empty string draws nothing a reader would take for content.
 pub fn paragraph(prose: &str, known: &Known) -> El {
     el("p")
@@ -191,6 +224,23 @@ mod tests {
 
     fn drawn(line: &str) -> String {
         el("p").nodes(inline(line, &known())).render()
+    }
+
+    /// A title stands inside its row's link: its code is code, and nothing in it is a link.
+    #[test]
+    fn a_label_draws_code_and_strong_words_and_never_a_link() {
+        let html = title("`set -e` is **not `x`** <b> see I2400 [a](https://a.example)").render();
+        assert!(
+            html.contains("<code class=\"mj-ui-code\">set -e</code> is "),
+            "{html}"
+        );
+        assert!(
+            html.contains("<strong>not <code class=\"mj-ui-code\">x</code></strong>"),
+            "{html}"
+        );
+        assert!(html.contains("&lt;b&gt; see I2400"), "{html}");
+        assert!(!html.contains("<a"), "{html}");
+        assert!(title("one ` tick").render().contains("one ` tick"));
     }
 
     #[test]

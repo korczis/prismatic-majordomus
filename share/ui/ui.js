@@ -1142,6 +1142,23 @@ document.addEventListener('click', async (event) => {
   }, COPY_SAID_MS);
 });
 
+// The list beside an open entry (`mj-ui-split-master`) is walked with the arrows from any of its
+// links, and Enter opens the one in focus, as it does any link (I2919). Every link stays a stop
+// of Tab, so a reader who never presses an arrow loses nothing.
+document.addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  const at = event.target.closest && event.target.closest('.mj-ui-split-master a.mj-ui-row-link');
+  if (!at) return;
+  const links = [...at.closest('.mj-ui-split-master').querySelectorAll('a.mj-ui-row-link')];
+  const here = links.indexOf(at);
+  const to = {
+    ArrowDown: here + 1, ArrowUp: here - 1, Home: 0, End: links.length - 1,
+  }[event.key];
+  if (to === undefined) return;
+  event.preventDefault(); // at either end the key is the list's still: the page does not jump
+  if (links[to]) links[to].focus();
+});
+
 function enhance() {
   showCopyButtons();
   if (!SNAPSHOT) {

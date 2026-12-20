@@ -38,6 +38,7 @@ use serde::{Deserialize, Serialize};
 use super::policy::{git_authored, CommitPolicy, FindingLevel};
 use super::CommitMessage;
 use crate::model::{Diagnostic, Severity};
+use crate::plan::has_record_shape;
 use crate::release::commits::record_candidates;
 use crate::release::ChangeKind;
 
@@ -210,7 +211,15 @@ fn is_test_path(path: &str) -> bool {
         || p.ends_with("/tests.rs")
 }
 
-/// Judge one commit.
+/// The letters a record id begins with here: the plan's own, an issue's and a milestone's, and
+/// any other a record this layer holds begins with.
+fn record_letters(records: &[String]) -> Vec<char> {
+    let held = records.iter().filter(|r| has_record_shape(r));
+    let mut letters = vec!['I', 'M'];
+    letters.extend(held.filter_map(|r| r.chars().next()));
+    letters
+}
+
 /// Judge one commit against `policy`.
 ///
 /// ```
@@ -309,8 +318,9 @@ pub fn judge(subject: &CommitSubject, policy: &CommitPolicy) -> CommitVerdict {
             "the commit is marked breaking and explains nothing; write a body or a BREAKING CHANGE trailer".into(),
         );
     }
+    let letters = record_letters(&subject.records);
     for candidate in record_candidates(&without_code_spans(&subject.text)) {
-        if !subject.records.contains(&candidate) {
+        if candidate.starts_with(&letters[..]) && !subject.records.contains(&candidate) {
             add(
                 CommitRule::UnresolvedReference,
                 policy.reference_unresolved,
@@ -483,6 +493,29 @@ mod tests {
         let v = judge(&invented, &CommitPolicy::default());
         assert_eq!(codes(&v), vec!["commit.unresolved_reference"]);
         assert!(!v.passed);
+    }
+
+    /// `E0603` is a compiler's error and `Q102` somebody's question: no record of this layer
+    /// begins with either letter. Where a layer's records do, as an adopter's `V603`, an
+    /// invented one is still refused.
+    #[test]
+    fn a_word_of_the_shape_is_a_reference_only_under_a_letter_the_layer_uses() {
+        let said = |text: &str, records: &[&str]| {
+            let subject = CommitSubject {
+                text: text.into(),
+                records: records.iter().map(|r| r.to_string()).collect(),
+                ..CommitSubject::default()
+            };
+            codes(&judge(&subject, &CommitPolicy::default())).len()
+        };
+        let text = "fix(plan): E0603 and Q102 and V999";
+        assert_eq!(said(text, &["I1305", "Violet-milestone"]), 0);
+        assert_eq!(said(text, &["I1305", "V603"]), 1, "V999 is invented");
+        assert_eq!(
+            said("fix(plan): under I9999 and M999", &[]),
+            2,
+            "the plan's own letters"
+        );
     }
 
     #[test]

@@ -76,7 +76,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
                                 .class("mj-ui-row-link")
                                 .attr("href", super::claim::href(&text(c, "id")))
                                 .child(el("span").class("mj-ui-mono mj-ui-dim").text(text(c, "id")))
-                                .child(el("span").class("mj-ui-cell-title").text(text(c, "claim"))),
+                                .child(super::prose::title(&text(c, "claim"))),
                         ),
                     )
                     .child(el("td").child(state(c, "state")))

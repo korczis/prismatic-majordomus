@@ -261,9 +261,11 @@
     @apply text-lg font-medium;
     color: var(--mj-fg);
   }
+  /* a screen's opening paragraph is prose, read at the measure and in the colour of prose;
+     muted grey is for what stands beside it (I3003) */
   .mj-ui-lead {
-    @apply max-w-3xl text-sm;
-    color: var(--mj-muted);
+    @apply max-w-prose text-base leading-relaxed;
+    color: var(--mj-body);
     overflow-wrap: anywhere;
   }
   /* the brand mark, large and lit, behind the hero: decoration, hidden from assistive

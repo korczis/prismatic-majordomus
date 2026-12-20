@@ -145,12 +145,45 @@ fn intent_href(id: &str) -> String {
 
 // ---------------------------------------------------------------- the list
 
+/// What the plan holds of the intents' milestones: which each intent names, and how many
+/// issues of each are done. An answer either capability cannot give says nothing here; the
+/// page's other numbers are not the plan's and stay.
+struct Plan {
+    intents: serde_json::Value,
+    roadmap: serde_json::Value,
+}
+
+impl Plan {
+    fn ask(ctx: &Context) -> Self {
+        Self {
+            intents: ask(ctx, "intents.list", json!({})).unwrap_or_default(),
+            roadmap: ask(ctx, "plan.roadmap", json!({})).unwrap_or_default(),
+        }
+    }
+
+    /// The sentence of an intent whose criteria are met and whose milestones hold open
+    /// issues, the one `/ui` says too (I2904).
+    fn still_open(&self, intent: &str, met: usize, criteria: usize) -> Option<String> {
+        let milestones: Vec<String> = self.intents["intents"]
+            .as_array()?
+            .iter()
+            .find(|i| i["id"] == intent)?["milestones"]
+            .as_array()?
+            .iter()
+            .filter_map(|m| m["id"].as_str().map(str::to_string))
+            .collect();
+        let roadmap = self.roadmap["milestones"].as_array()?;
+        crate::ui::intent::still_open(met, criteria, &milestones, roadmap)
+    }
+}
+
 /// Every intent with how far reality is from it and who is realising it.
 pub fn list(ctx: &Context) -> Page {
     let r: IntentRealization = match ask(ctx, "intent_realization.work", json!({})) {
         Ok(r) => r,
         Err(e) => return failed(Area::Intents, "Intents", e),
     };
+    let roadmap = Plan::ask(ctx);
     let met: usize = r.intents.iter().map(|i| i.met).sum();
     let criteria: usize = r.intents.iter().map(|i| i.criteria).sum();
     let rows: Vec<El> = r
@@ -160,7 +193,10 @@ pub fn list(ctx: &Context) -> Page {
             row(vec![
                 id_cell(intent_href(&i.intent), i.intent.clone()),
                 cell(stage_badge(i.stage)),
-                text_cell(format!("{}/{}", i.met, i.criteria)),
+                text_cell(match roadmap.still_open(&i.intent, i.met, i.criteria) {
+                    Some(open) => format!("{}/{} · {open}", i.met, i.criteria),
+                    None => format!("{}/{}", i.met, i.criteria),
+                }),
                 text_cell(i.work.len().to_string()),
                 text_cell(if i.providers.is_empty() {
                     "—".to_string()
@@ -320,6 +356,11 @@ pub fn intent(ctx: &Context, id: &str) -> Page {
                     )),
             )
             .child(criteria_bar(i.met, total))
+            .children(
+                Plan::ask(ctx)
+                    .still_open(&i.id, i.met, total)
+                    .map(|open| el("p").class("mj-prose").text(open)),
+            )
             .child(facts(vec![
                 ("Stage", Node::Element(stage_badge(i.stage))),
                 ("Verdict", Node::Element(verdict_badge(i.verdict.state))),

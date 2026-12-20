@@ -74,6 +74,30 @@ export function bareIssueIds(page, ids) {
   }, ids);
 }
 
+/**
+ * The markdown a page shows as its source: a fence, a strong word's asterisks, a code span's
+ * backticks (I3004). A record's prose is written in that light markup, and a renderer that
+ * draws it as one escaped string leaves the reader the marks. What a page draws as code is
+ * shown exactly on purpose, so code, a command to copy and a typed value are not read.
+ */
+export function rawMarkdown(page) {
+  return page.evaluate(() => {
+    const found = [];
+    const root = document.querySelector('main') ?? document.body;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.parentElement.closest('code, pre, kbd, samp, textarea, script, style, svg, [hidden]')) continue;
+      const text = n.textContent;
+      const mark = text.match(/```|\*\*[^\s*]|`[^`\n]+`/);
+      if (!mark) continue;
+      const where = n.parentElement.closest('section[aria-label], [id]');
+      const label = where ? (where.getAttribute('aria-label') || '#' + where.id) : 'main';
+      found.push({ mark: mark[0].slice(0, 40), where: label, text: text.trim().slice(0, 60) });
+    }
+    return found;
+  });
+}
+
 /** Run a promise against a deadline, rejecting with a message a report can print. */
 function withDeadline(work, ms, what) {
   let timer;
@@ -277,6 +301,15 @@ export async function auditPage(page, origin, route, width, { issueIds = [] } = 
       findings.push({
         rule: 'links.bare-issue-id',
         detail: `${bare.id} is shown as text that leads nowhere (in ${bare.where}: "${bare.text}")`,
+      });
+    }
+  }
+  // what a /ui page shows of a record's prose is drawn, never its markdown source
+  if (isUiRoute(route)) {
+    for (const raw of await rawMarkdown(page)) {
+      findings.push({
+        rule: 'text.raw-markdown',
+        detail: `${raw.mark} is shown as markdown source (in ${raw.where}: "${raw.text}")`,
       });
     }
   }

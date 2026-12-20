@@ -105,7 +105,7 @@ fn catalogue(answer: &Answer, empty: &str) -> El {
                                 .class("mj-ui-row-link")
                                 .attr("href", format!("{ROUTE}?id={id}#detail"))
                                 .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
-                                .child(el("span").class("mj-ui-cell-title").text(text(c, "title"))),
+                                .child(super::prose::title(&text(c, "title"))),
                         ),
                     )
                     .child(el("td").class("mj-ui-mono").text(text(c, "module")))
@@ -146,7 +146,7 @@ fn detail(ctx: &Context, id: &str) -> El {
                             .child(
                                 el("td")
                                     .class("mj-ui-dim")
-                                    .text(text(schema, "description")),
+                                    .nodes(super::prose::label(&text(schema, "description"))),
                             )
                     })
                     .collect::<Vec<_>>()
@@ -157,8 +157,16 @@ fn detail(ctx: &Context, id: &str) -> El {
             .child(
                 el("div")
                     .class("mj-ui-detail-head")
-                    .child(el("h3").class("mj-ui-detail-title").text(at("/title")))
-                    .child(el("p").class("mj-ui-dim").text(at("/description"))),
+                    .child(
+                        el("h3")
+                            .class("mj-ui-detail-title")
+                            .nodes(super::prose::label(&at("/title"))),
+                    )
+                    .child(
+                        el("p")
+                            .class("mj-ui-dim")
+                            .nodes(super::prose::label(&at("/description"))),
+                    ),
             )
             .child(
                 el("dl").class("mj-ui-facts").children(

@@ -27,6 +27,7 @@ use serde_json::Value;
 use crate::capability::Context;
 use crate::cockpit::html::{el, El};
 use crate::intent::IntentStage;
+use crate::plan::Transition;
 
 use super::dashboard::milestone_row;
 use super::shell::View;
@@ -244,7 +245,7 @@ fn render(
     // 1024 px they stand side by side, the list kept in view while the intent is read; below
     // that width one column, the list first. The stylesheet draws the split (`mj-ui-split`);
     // the screen only says which column each panel is in.
-    let master = choice(intents, issues, id.as_deref());
+    let master = choice(intents, issues, roadmap, id.as_deref());
     let mut detail: Vec<El> = Vec::new();
     match (id.as_deref(), intent) {
         (None, _) => {}
@@ -270,7 +271,7 @@ fn render(
             // for now (I2917), what it still misses, the move picked, the work that serves
             // it, and last what was done here
             detail.push(super::intent::inspector_closing_to(
-                intents, issues, id, ROUTE,
+                intents, issues, roadmap, id, ROUTE,
             ));
             detail.push(primary_action(issues, next, &mine, id));
             detail.push(standing_placeholder(id));
@@ -278,7 +279,14 @@ fn render(
                 detail.push(move_panel(ctx, issues, &mine, &issue));
             }
             detail.push(milestones(roadmap, intent));
-            detail.push(issue_table(issues, waves, next, &mine, id));
+            detail.push(issue_table(
+                issues,
+                waves,
+                next,
+                &mine,
+                id,
+                picked_status(query).as_deref(),
+            ));
             detail.push(wave_panel(waves, &mine, &known(issues, roadmap), id));
             detail.push(dependency_graph(issues, &mine));
             detail.push(moves_panel(moves, &mine));
@@ -323,7 +331,10 @@ fn progress(intent: &Value, issues: &Answer) -> El {
         "issues unknown".to_string()
     } else {
         let mine = serving(intent, items(issues, "/issues"));
-        let done = mine.iter().filter(|x| text(x, "status") == "DONE").count();
+        let done = mine
+            .iter()
+            .filter(|x| crate::plan::is_done(&text(x, "status")))
+            .count();
         format!("{done}/{} issues done", mine.len())
     };
     el("span")
@@ -334,7 +345,7 @@ fn progress(intent: &Value, issues: &Answer) -> El {
 
 /// Every intent as a link to its workspace, the open one marked, with the rule that chose
 /// it when the link named none.
-fn choice(intents: &Answer, issues: &Answer, open: Option<&str>) -> El {
+fn choice(intents: &Answer, issues: &Answer, roadmap: &Answer, open: Option<&str>) -> El {
     let body = unanswered(intents).unwrap_or_else(|| {
         let rows = items(intents, "/intents")
             .iter()
@@ -349,12 +360,21 @@ fn choice(intents: &Answer, issues: &Answer, open: Option<&str>) -> El {
                                 .attr("href", href(&id))
                                 .attr_if("aria-current", current.then_some("page"))
                                 .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
-                                .child(el("span").class("mj-ui-cell-title").text(text(i, "title"))),
+                                .child(super::prose::title(&text(i, "title"))),
                         ),
                     )
                     .child(el("td").child(state(i, "stage")))
                     .child(el("td").child(super::intent::verdict(i)))
-                    .child(el("td").child(progress(i, issues)))
+                    .child(
+                        el("td").child(progress(i, issues)).children(
+                            super::intent::record_still_open(i, roadmap).map(|open| {
+                                el("span")
+                                    .class("mj-ui-dim")
+                                    .attr("data-still-open", "")
+                                    .text(format!(" · {open}"))
+                            }),
+                        ),
+                    )
             })
             .collect::<Vec<_>>();
         if rows.is_empty() {
@@ -453,9 +473,68 @@ pub fn in_wave_order<'a>(waves: &Answer, mine: &'a [Value]) -> Vec<&'a Value> {
     ordered
 }
 
+/// The status the query narrows the intent's issues to (`?status=READY`), when it names one:
+/// letters only, so nothing else reaches a link or the page.
+fn picked_status(query: &[(String, String)]) -> Option<String> {
+    query
+        .iter()
+        .find(|(k, _)| k == "status")
+        .map(|(_, v)| v.trim().to_ascii_uppercase())
+        .filter(|v| {
+            !v.is_empty()
+                && v.len() <= 32
+                && v.bytes().all(|b| b.is_ascii_alphabetic() || b == b'_')
+        })
+}
+
+/// The tabs over the intent's issues: all of them, then each status they hold with how many
+/// hold it, in the plan's own words and order of derivation.
+fn status_tabs(mine: &[Value], intent: &str, picked: Option<&str>) -> El {
+    let mut counts = super::issues::tally(mine, "status");
+    counts.sort_by_key(|(s, _)| {
+        crate::plan::ISSUE_STATUSES
+            .iter()
+            .position(|known| known.eq_ignore_ascii_case(s))
+            .unwrap_or(usize::MAX)
+    });
+    let tab = |label: String, href: String, current: bool| {
+        el("a")
+            .class("mj-ui-tab")
+            .attr("href", href)
+            .attr_if("aria-current", current.then_some("page"))
+            .text(label)
+    };
+    el("nav")
+        .class("mj-ui-tabs")
+        .attr("id", "work")
+        .attr("aria-label", "Which of its issues")
+        .child(tab(
+            format!("All {}", mine.len()),
+            format!("{}#work", href(intent)),
+            picked.is_none(),
+        ))
+        .children(counts.into_iter().map(|(s, n)| {
+            tab(
+                format!("{} {n}", s.to_lowercase()),
+                format!("{}&status={}#work", href(intent), s.to_ascii_uppercase()),
+                picked.is_some_and(|p| p.eq_ignore_ascii_case(&s)),
+            )
+        }))
+}
+
 /// The issues that serve the intent, in the plan's wave order, each with what blocks it and
 /// the way to its move.
-fn issue_table(issues: &Answer, waves: &Answer, next: &Answer, mine: &[Value], intent: &str) -> El {
+///
+/// `status` narrows the list to the issues in it (I2918). The statuses offered are those the
+/// intent's own issues hold, and the choice is in the address, so a link carries it.
+fn issue_table(
+    issues: &Answer,
+    waves: &Answer,
+    next: &Answer,
+    mine: &[Value],
+    intent: &str,
+    status: Option<&str>,
+) -> El {
     let next_id = next
         .ok()
         .and_then(|v| v.pointer("/issue/id"))
@@ -464,6 +543,7 @@ fn issue_table(issues: &Answer, waves: &Answer, next: &Answer, mine: &[Value], i
     let body = unanswered(issues).unwrap_or_else(|| {
         let rows = in_wave_order(waves, mine)
             .into_iter()
+            .filter(|x| status.is_none_or(|s| text(x, "status").eq_ignore_ascii_case(s)))
             .map(|x| {
                 let id = text(x, "id");
                 let status = text(x, "status").to_ascii_uppercase();
@@ -472,7 +552,7 @@ fn issue_table(issues: &Answer, waves: &Answer, next: &Answer, mine: &[Value], i
                     .class("mj-ui-row-link")
                     .attr("href", issue_href(&id))
                     .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
-                    .child(el("span").class("mj-ui-cell-title").text(text(x, "title")));
+                    .child(super::prose::title(&text(x, "title")));
                 if next_id.as_deref() == Some(id.as_str()) {
                     title = title.child(el("span").class("mj-ui-dim").text(" — the plan's next"));
                 }
@@ -509,19 +589,28 @@ fn issue_table(issues: &Answer, waves: &Answer, next: &Answer, mine: &[Value], i
                     }))
             })
             .collect::<Vec<_>>();
-        table(
-            &[
-                "Issue",
-                "Milestone",
-                "Status",
-                "Wave",
-                "Priority",
-                "Blocked by",
-                "Move",
-            ],
-            rows,
-            "No issue serves this intent yet.",
-        )
+        let none = match status {
+            Some(s) if !mine.is_empty() => {
+                format!("No issue of this intent is {}.", s.to_lowercase())
+            }
+            _ => "No issue serves this intent yet.".to_string(),
+        };
+        el("div")
+            .class("mj-ui-stack")
+            .children((!mine.is_empty()).then(|| status_tabs(mine, intent, status)))
+            .child(table(
+                &[
+                    "Issue",
+                    "Milestone",
+                    "Status",
+                    "Wave",
+                    "Priority",
+                    "Blocked by",
+                    "Move",
+                ],
+                rows,
+                &none,
+            ))
     });
     panel_to(
         "What work serves it?",
@@ -532,15 +621,10 @@ fn issue_table(issues: &Answer, waves: &Answer, next: &Answer, mine: &[Value], i
     )
 }
 
-/// The move a status admits, in `plan.transition`'s words: a READY issue is started, an
-/// ACTIVE one verified, one awaiting its verification done; any other status admits none.
-fn move_of(status: &str) -> Option<&'static str> {
-    match status.to_ascii_uppercase().as_str() {
-        "READY" => Some("start"),
-        "ACTIVE" => Some("verify"),
-        "VERIFY" => Some("done"),
-        _ => None,
-    }
+/// The move a status offers, in `plan.transition`'s words and by its own rule
+/// ([`Transition::offered`], I2902); a status that admits none offers none.
+pub(super) fn move_of(status: &str) -> Option<&'static str> {
+    Transition::offered(status).map(Transition::verb)
 }
 
 /// The one move the intent asks for now (I2917): `plan.next` restricted to the intent's
@@ -600,7 +684,7 @@ fn primary_action(issues: &Answer, next: &Answer, mine: &[Value], intent: &str) 
                             &action_label(word, &id),
                         ))
                         .child(state(x, "status"))
-                        .child(el("span").class("mj-ui-cell-title").text(text(x, "title"))),
+                        .child(super::prose::title(&text(x, "title"))),
                 )
                 .child(el("p").class("mj-ui-dim").text(
                     "Picked the way the plan picks its next issue: its own next issue when it serves this intent, else the lowest wave, then priority, then id, with ready work before work under way.",
@@ -633,12 +717,12 @@ fn move_panel(ctx: &Context, issues: &Answer, mine: &[Value], issue: &str) -> El
                         .class("mj-ui-badges")
                         .child(chip(issue_href(issue), issue.to_string()))
                         .child(state(x, "status"))
-                        .child(el("span").class("mj-ui-cell-title").text(text(x, "title"))),
+                        .child(super::prose::title(&text(x, "title"))),
                 )
                 .child(crate::cockpit::plan::moves(
                     ctx,
                     issue,
-                    text(x, "status").eq_ignore_ascii_case("READY"),
+                    Transition::Start.admits(&text(x, "status")),
                 )),
         });
     el("div").attr("id", "move").child(panel(
@@ -1045,11 +1129,7 @@ fn standing_body(id: &str, explain: &Answer, known: &super::prose::Known) -> El 
                                     text(unit, "kind"),
                                     text(unit, "id")
                                 )))
-                                .child(
-                                    el("span")
-                                        .class("mj-ui-cell-title")
-                                        .text(text(unit, "title")),
-                                ),
+                                .child(super::prose::title(&text(unit, "title"))),
                         )
                         .child(el("td").child(state(unit, "outcome")))
                         .child(
@@ -1214,6 +1294,7 @@ mod tests {
         let printed = choice(
             &answer(INTENTS, Ok(serde_json::json!({ "intents": intents }))),
             &answer(ISSUES, Ok(serde_json::json!({ "issues": [] }))),
+            &answer(ROADMAP, Ok(serde_json::json!({}))),
             Some("c"),
         )
         .render();
@@ -1927,7 +2008,8 @@ mod tests {
                 { "id": "I3", "milestone": "m9", "status": "DONE" },
             ] })),
         );
-        let html = choice(&intents, &issues, None).render();
+        let roadmap = answer(ROADMAP, Ok(serde_json::json!({})));
+        let html = choice(&intents, &issues, &roadmap, None).render();
         assert!(
             html.contains("1/3 criteria met · 1/2 issues done"),
             "{html}"
@@ -1939,7 +2021,7 @@ mod tests {
         assert!(html.contains(">Progress<"), "{html}");
 
         let down = answer(ISSUES, Err("no plan".into()));
-        let html = choice(&intents, &down, None).render();
+        let html = choice(&intents, &down, &roadmap, None).render();
         assert!(html.contains("1/3 criteria met · issues unknown"), "{html}");
 
         // an intent record without its counts says so rather than drawing zero
@@ -1947,7 +2029,7 @@ mod tests {
             INTENTS,
             Ok(serde_json::json!({ "intents": [{ "id": "k", "title": "K", "stage": "planned" }] })),
         );
-        let html = choice(&bare, &issues, None).render();
+        let html = choice(&bare, &issues, &roadmap, None).render();
         assert!(html.contains("?/? criteria met"), "{html}");
     }
 
@@ -2052,7 +2134,7 @@ mod tests {
         let issues = answer(ISSUES, Ok(serde_json::json!({ "issues": mine })));
         let waves = answer(WAVES, Ok(serde_json::json!({ "waves": [] })));
         let next = answer(NEXT, Ok(serde_json::json!({ "issue": { "id": "I1" } })));
-        let html = issue_table(&issues, &waves, &next, &mine, "i").render();
+        let html = issue_table(&issues, &waves, &next, &mine, "i", None).render();
         for (word, id) in [("start", "I1"), ("verify", "I2"), ("done", "I3")] {
             assert!(
                 html.contains(&format!("{word} {id}\">{word}</a>")),
@@ -2061,6 +2143,51 @@ mod tests {
         }
         assert!(html.contains(">none</span>"), "I4 offers no move: {html}");
         assert!(html.contains("the plan&#39;s next"), "{html}");
+
+        // the list is narrowed to one status, the choice kept in the address (I2918)
+        assert!(
+            html.contains("href=\"/ui/idd?intent=i&amp;status=READY#work\">ready 1</a>"),
+            "{html}"
+        );
+        let ready = issue_table(&issues, &waves, &next, &mine, "i", Some("READY")).render();
+        assert!(ready.contains("id=\"issue-I1\""), "{ready}");
+        for other in ["I2", "I3", "I4"] {
+            assert!(!ready.contains(&format!("id=\"issue-{other}\"")), "{ready}");
+        }
+        assert!(
+            ready.contains("aria-current=\"page\">ready 1</a>"),
+            "{ready}"
+        );
+        let none = issue_table(&issues, &waves, &next, &mine, "i", Some("BLOCKED")).render();
+        assert!(
+            none.contains("No issue of this intent is blocked."),
+            "{none}"
+        );
+
+        // what is no status is no filter, and reaches no link
+        assert_eq!(
+            picked_status(&q("status", "ready")).as_deref(),
+            Some("READY")
+        );
+        assert_eq!(picked_status(&q("status", "\"><script>")), None);
+        assert_eq!(picked_status(&q("intent", "i")), None);
+    }
+
+    /// The workspace offers exactly the move `plan.transition` is made from each status by:
+    /// every status of the vocabulary is asked of both (I2902).
+    #[test]
+    fn the_workspace_offers_the_move_the_plan_admits() {
+        for status in crate::plan::ISSUE_STATUSES {
+            let offered = Transition::offered(status);
+            assert_eq!(move_of(status), offered.map(Transition::verb), "{status}");
+            match offered {
+                Some(t) => assert!(t.admits(status), "{status} offers a move it refuses"),
+                None => assert!(
+                    Transition::ALL.iter().all(|t| !t.admits(status)),
+                    "{status} admits a move nobody offers"
+                ),
+            }
+        }
     }
 
     /// A wave that holds none of the intent's issues is not drawn; one that does is, and a
