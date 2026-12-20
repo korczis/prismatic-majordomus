@@ -300,4 +300,20 @@ mod tests {
         assert_eq!(model.shares(), [0.75, 0.0, 0.25, 0.0, 0.0]);
         assert_eq!(Model::default().shares()[3], 1.0);
     }
+
+    /// Something that is not a model's shape is refused with the reason, not read as an empty
+    /// model.
+    #[test]
+    fn what_is_not_a_model_is_refused() {
+        let e = Model::from_value(json!({ "strands": "not a list" })).unwrap_err();
+        assert!(e.starts_with("the derivation returned no model: "), "{e}");
+    }
+
+    /// A tempo too large for the model's number becomes infinite, and an infinite tempo is
+    /// read as the quiet one rather than clamped to the fastest.
+    #[test]
+    fn a_tempo_that_is_not_finite_is_the_quiet_one() {
+        let model = Model::from_value(json!({ "tempo": 1e300 })).unwrap();
+        assert_eq!(model.tempo, 1.0);
+    }
 }

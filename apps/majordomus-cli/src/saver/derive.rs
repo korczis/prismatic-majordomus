@@ -50,12 +50,18 @@ impl Derivation {
 
     /// Run `derive(sources, now)` and read its answer as a model.
     pub(crate) fn run(&self, sources: &Value, now: u64) -> Result<Model, String> {
-        let input = rhai::serde::to_dynamic(sources).map_err(|e| e.to_string())?;
+        // every JSON value has a Rhai value, numbers past an integer as floats
+        let input = rhai::serde::to_dynamic(sources).unwrap_or_default();
         let args = vec![input, rhai::Dynamic::from_int(now as i64)];
         let out = self.kept.call("derive", args).map_err(|e| e.to_string())?;
-        let value: Value = rhai::serde::from_dynamic(&out).map_err(|e| e.to_string())?;
+        let value: Value = rhai::serde::from_dynamic(&out).map_err(said)?;
         Model::from_value(value)
     }
+}
+
+/// What the engine said when a value would not cross between JSON and Rhai.
+fn said(e: Box<rhai::EvalAltResult>) -> String {
+    e.to_string()
 }
 
 #[cfg(test)]
@@ -175,5 +181,23 @@ mod tests {
         let e = Derivation::compile("fn other() { 1 }", "test").err();
         assert!(e.is_some_and(|e| e.contains("derive")));
         assert!(Derivation::compile("fn derive(", "test").is_err());
+    }
+
+    /// A derivation that returns what JSON cannot carry, a function pointer, is an error that
+    /// says so, not a model.
+    #[test]
+    fn an_answer_json_cannot_carry_is_an_error() {
+        let d = Derivation::compile("fn derive(s, n) { #{ mood: Fn(\"derive\") } }", "test");
+        let e = d.unwrap().run(&json!({}), 0).unwrap_err();
+        assert!(!e.is_empty());
+        assert!(!e.contains("no model"), "{e}");
+    }
+
+    /// A derivation that returns something that is not a model's shape is refused by the model.
+    #[test]
+    fn an_answer_that_is_not_a_model_is_refused() {
+        let d = Derivation::compile("fn derive(s, n) { 42 }", "test").unwrap();
+        let e = d.run(&json!({}), 0).unwrap_err();
+        assert!(e.starts_with("the derivation returned no model"), "{e}");
     }
 }

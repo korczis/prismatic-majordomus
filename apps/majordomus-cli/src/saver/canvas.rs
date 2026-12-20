@@ -236,4 +236,16 @@ mod tests {
         assert_eq!(Canvas::blend(&a, &b, 0.2).plain(), "ac\n");
         assert_eq!(Canvas::blend(&a, &b, 0.8).plain(), "bc\n");
     }
+
+    /// The default canvas is the empty one, and a cell asked for outside a grid is dark.
+    #[test]
+    fn the_default_is_empty_and_outside_the_grid_is_dark() {
+        let empty = Canvas::default();
+        assert_eq!((empty.w, empty.h), (0, 0));
+        assert_eq!(empty.get(0, 0), Cell::DARK);
+        let mut c = Canvas::new(2, 1);
+        c.put(0, 0, 'a', Rgb(1, 1, 1), 1.0);
+        assert_eq!(c.get(2, 0), Cell::DARK);
+        assert_eq!(c.get(0, 1), Cell::DARK);
+    }
 }

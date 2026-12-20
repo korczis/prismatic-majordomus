@@ -249,3 +249,29 @@ pub(super) fn caption(description: &str, model: &Model) -> String {
     }
     text
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A whole number is written without a point and any other with one decimal.
+    #[test]
+    fn a_figure_has_a_decimal_only_when_it_needs_one() {
+        assert_eq!(figure(3.0), "3");
+        assert_eq!(figure(2.5), "2.5");
+        assert_eq!(figure(-0.5), "-0.5");
+    }
+
+    /// A caption counts the bands, and says so when no series was read rather than drawing one.
+    #[test]
+    fn a_caption_counts_the_bands_and_names_a_missing_series() {
+        let model = Model::sample(6);
+        assert_eq!(caption("{bands}  bands", &model), "6 bands");
+        let none = Model::default();
+        assert_eq!(
+            caption("{wave}; a grid", &none),
+            "no series was read; a grid"
+        );
+        assert_eq!(caption("no places", &none), "no places");
+    }
+}

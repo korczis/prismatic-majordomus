@@ -199,6 +199,23 @@ mod tests {
         assert_eq!(asked, 2000);
     }
 
+    /// A darkening held back too soon, over a screen that already showed less than the frame
+    /// wants, keeps the frame as it is: there is nothing brighter to leave behind.
+    #[test]
+    fn a_held_darkening_over_a_darker_screen_keeps_the_frame() {
+        let mut limiter = Limiter::default();
+        let mut first = lit(0.9);
+        limiter.hold(&mut first, &Canvas::new(32, 12), 0.0);
+        let mut next = lit(0.1);
+        limiter.hold(&mut next, &Canvas::new(32, 12), 0.01);
+        assert!(
+            (next.get(0, 0).lum - 0.1).abs() < 1e-6,
+            "{:?}",
+            next.get(0, 0)
+        );
+        assert_eq!(next.get(0, 0).ch, '#');
+    }
+
     #[test]
     fn an_admitted_swing_is_never_sooner_than_the_spacing() {
         let mut tile = Tile {

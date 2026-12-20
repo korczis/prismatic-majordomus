@@ -423,6 +423,19 @@ fn list_commands(adapter: &mut EditorAdapter, commands: &[CommandRef]) {
 /// The crate's sources, repository-relative: where a builtin capability's module lives.
 const CRATE_SRC: &str = "apps/majordomus-cli/src";
 
+/// Where a capability is written, repository-relative: a builtin's Rust module, or the file a
+/// declarative or a scripted one is defined by.
+fn source_of(provenance: &crate::capability::Provenance) -> String {
+    match provenance {
+        crate::capability::Provenance::Builtin { module } => format!(
+            "{CRATE_SRC}/{}.rs",
+            module.split("::").skip(1).collect::<Vec<_>>().join("/")
+        ),
+        crate::capability::Provenance::Declarative { path, .. }
+        | crate::capability::Provenance::Scripted { path, .. } => path.clone(),
+    }
+}
+
 /// Every capability that declares a skill, as an agent's user will invoke it, by alias.
 /// Nothing here is listed: a capability gains a command by saying `.skill(..)` in its own
 /// declaration, and loses it the same way.
@@ -431,14 +444,7 @@ pub fn commands(registry: &crate::capability::CapabilityRegistry) -> Vec<Command
         .skills()
         .filter_map(|c| {
             let skill = c.skill.as_ref()?;
-            let source = match &c.provenance {
-                crate::capability::Provenance::Builtin { module } => format!(
-                    "{CRATE_SRC}/{}.rs",
-                    module.split("::").skip(1).collect::<Vec<_>>().join("/")
-                ),
-                crate::capability::Provenance::Declarative { path, .. }
-                | crate::capability::Provenance::Scripted { path, .. } => path.clone(),
-            };
+            let source = source_of(&c.provenance);
             let (_, required) = c.input.properties();
             Some(CommandRef {
                 alias: skill.alias.clone(),
@@ -1707,6 +1713,38 @@ mod tests {
                 .content
                 .contains("A workflow named like a command."),
             "the command's projection, not the workflow skill's"
+        );
+    }
+    /// A command's source is the file its capability is written in: a builtin's module, and
+    /// the definition of a declarative or a scripted one.
+    #[test]
+    fn a_commands_source_is_the_file_its_capability_is_written_in() {
+        use crate::capability::Provenance;
+        let builtin = Provenance::Builtin {
+            module: "majordomus_cli::capability::builtin::saver".into(),
+        };
+        assert_eq!(
+            source_of(&builtin),
+            "apps/majordomus-cli/src/capability/builtin/saver.rs"
+        );
+        let declarative = Provenance::Declarative {
+            path: ".ai/repo/commands/x.yaml".into(),
+            directory: ".ai/repo/commands".into(),
+            source_class: "command".into(),
+            section: None,
+            media_type: "application/yaml".into(),
+            member: None,
+        };
+        assert_eq!(source_of(&declarative), ".ai/repo/commands/x.yaml");
+        let scripted = Provenance::Scripted {
+            path: "share/capabilities/attention.list.yaml".into(),
+            script: "attention.list.rhai".into(),
+            digest: "0".repeat(64),
+            implements: None,
+        };
+        assert_eq!(
+            source_of(&scripted),
+            "share/capabilities/attention.list.yaml"
         );
     }
 }

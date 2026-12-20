@@ -93,14 +93,15 @@ pub fn run(args: SaverArgs) -> Result<u8> {
     live(&args, &scenes, derivation, capabilities)
 }
 
+/// Where the repository is looked for: the directory named, or this one.
+fn start(repo: &RepoArgs) -> std::path::PathBuf {
+    repo.repo.clone().unwrap_or_else(|| ".".into())
+}
+
 /// The share directory and the scenes there are, without reading the repository's index: that
 /// takes seconds, and a screensaver draws at once.
 fn scenes(repo: &RepoArgs) -> Result<(std::path::PathBuf, Vec<Arc<Scripted>>)> {
-    let start = match &repo.repo {
-        Some(p) => p.clone(),
-        None => std::env::current_dir().map_err(Error::Transport)?,
-    };
-    let repository = crate::repository::Repository::discover(&start)?;
+    let repository = crate::repository::Repository::discover(&start(repo))?;
     let share = crate::share::Share::locate(repo.share.as_deref(), repository.root())?;
     let modules = crate::capability::builtin::modules();
     let callable = modules.iter().flat_map(|m| &m.capabilities);
@@ -150,25 +151,23 @@ fn once(args: &SaverArgs, scenes: &Set, model: &Model) -> Result<()> {
     let still =
         frame::still(scenes, model, scene, w, h, seed(args), 5.0, unix_now()).map_err(protocol)?;
     let colour = std::io::stdout().is_terminal() && !no_colour();
-    let mut out = std::io::stdout().lock();
-    if !colour {
-        return out
-            .write_all(still.text.as_bytes())
-            .map_err(Error::Transport);
-    }
-    let mode = ColourMode::detect();
-    for row in &still.rows {
-        let mut line = Vec::new();
-        for run in row {
-            if let Some(rgb) = hex(&run.colour) {
-                mode.fg(&mut line, rgb);
+    let mut text = Vec::new();
+    if colour {
+        let mode = ColourMode::detect();
+        for row in &still.rows {
+            for run in row {
+                if let Some(rgb) = hex(&run.colour) {
+                    mode.fg(&mut text, rgb);
+                }
+                text.extend_from_slice(run.text.as_bytes());
             }
-            line.extend_from_slice(run.text.as_bytes());
+            text.extend_from_slice(b"\x1b[0m\n");
         }
-        line.extend_from_slice(b"\x1b[0m\n");
-        out.write_all(&line).map_err(Error::Transport)?;
+    } else {
+        text = still.text.into_bytes();
     }
-    Ok(())
+    let mut out = std::io::stdout().lock();
+    out.write_all(&text).map_err(Error::Transport)
 }
 
 /// `#rrggbb` as a colour.
@@ -230,13 +229,11 @@ impl Shared {
     /// Sleep `for_` in short steps, ending early when the saver stops.
     fn wait(&self, for_: Duration) -> bool {
         let until = Instant::now() + for_;
-        while Instant::now() < until {
-            if self.stop.load(Ordering::SeqCst) {
-                return false;
-            }
+        let stopped = || self.stop.load(Ordering::SeqCst);
+        while Instant::now() < until && !stopped() {
             std::thread::sleep(Duration::from_millis(100));
         }
-        !self.stop.load(Ordering::SeqCst)
+        !stopped()
     }
 }
 
@@ -246,7 +243,8 @@ fn derive(shared: &Shared, derivation: Derivation) -> std::sync::mpsc::Receiver<
     let shared = shared.clone();
     std::thread::spawn(move || {
         let mut seen = u64::MAX;
-        loop {
+        let mut wanted = true;
+        while wanted {
             let generation = shared.generation.load(Ordering::SeqCst);
             if generation != seen {
                 seen = generation;
@@ -254,16 +252,22 @@ fn derive(shared: &Shared, derivation: Derivation) -> std::sync::mpsc::Receiver<
                 let readings = readings.map(|r| r.clone()).unwrap_or_default();
                 let model = derivation.run(&Value::Object(readings), sources::now());
                 let failed = |e| Model::waiting(&format!("the derivation failed: {e}"));
-                if send.send(model.unwrap_or_else(failed)).is_err() {
-                    return;
-                }
+                // nobody to tell is the saver ended, which the wait below says too
+                let _ = send.send(model.unwrap_or_else(failed));
             }
-            if !shared.wait(Duration::from_millis(100)) {
-                return;
-            }
+            wanted = shared.wait(Duration::from_millis(100));
         }
     });
     models
+}
+
+/// Do `read` again and again, `every` so often, until the saver stops.
+fn again(shared: &Shared, every: Duration, read: &dyn Fn()) {
+    let mut wanted = true;
+    while wanted {
+        read();
+        wanted = shared.wait(every);
+    }
 }
 
 /// Read the capabilities every `interval`, and the bus every [`BUS_EVERY`], each on its own
@@ -287,25 +291,17 @@ fn readers(repo: &RepoArgs, capabilities: Vec<String>, interval: Duration, bus: 
                 s.set(id, sources::failed("error", &e));
             }
         }
-        Ok(app) => loop {
+        Ok(app) => again(&s, interval, &|| {
             for id in &capabilities {
                 s.set(id, sources::from_outside(&app.context, id));
             }
-            if !s.wait(interval) {
-                return;
-            }
-        },
+        }),
     });
     if bus {
         let (s, r) = (shared.clone(), repo.clone());
         std::thread::spawn(move || match App::load(&r) {
             Err(e) => s.set(BUS, sources::failed("error", &e)),
-            Ok(app) => loop {
-                s.set(BUS, sources::bus(&app.context));
-                if !s.wait(BUS_EVERY) {
-                    return;
-                }
-            },
+            Ok(app) => again(&s, BUS_EVERY, &|| s.set(BUS, sources::bus(&app.context))),
         });
     }
     shared
@@ -317,28 +313,28 @@ fn readers(repo: &RepoArgs, capabilities: Vec<String>, interval: Duration, bus: 
 fn export(args: &SaverArgs, scenes: &[Arc<Scripted>], dir: &std::path::Path) -> Result<u8> {
     use clap::CommandFactory;
     let command = crate::cli::Cli::command();
-    let Some(command) = command.find_subcommand("saver") else {
-        return Err(protocol("the saver command is gone"));
-    };
-    let repo = args.repo.repo.clone().unwrap_or_else(|| ".".into());
-    let repo =
-        std::fs::canonicalize(&repo).map_err(|e| protocol(format!("{}: {e}", repo.display())))?;
+    let command = command.find_subcommand("saver").unwrap_or(&command);
+    let start = start(&args.repo);
+    let repo = std::fs::canonicalize(&start).unwrap_or(start);
     let repo = repo.display().to_string();
-    std::fs::create_dir_all(dir).map_err(Error::Transport)?;
-    let dir = std::fs::canonicalize(dir).map_err(Error::Transport)?;
+    let placed = std::fs::create_dir_all(dir).and_then(|()| std::fs::canonicalize(dir));
+    let dir = placed.map_err(|e| protocol(format!("{}: {e}", dir.display())))?;
     let program = dir.join(xscreensaver::PROGRAM);
-    if program.is_symlink() {
-        std::fs::remove_file(&program).map_err(Error::Transport)?;
-    }
-    let executable = std::env::current_exe().map_err(Error::Transport)?;
-    std::os::unix::fs::symlink(executable, &program)
-        .map_err(|e| protocol(format!("{}: {e}", program.display())))?;
     let name = program.display().to_string();
     let xml = dir.join(format!("{}.xml", xscreensaver::PROGRAM));
     let entry = dir.join(format!("{}.desktop", xscreensaver::PROGRAM));
-    std::fs::write(&xml, xscreensaver::xml(command, scenes, &repo)).map_err(Error::Transport)?;
-    std::fs::write(&entry, xscreensaver::desktop_entry(command, &name, &repo))
-        .map_err(Error::Transport)?;
+    // an earlier export's link is replaced; a file of somebody else's under that name is not
+    let cleared = if program.is_symlink() {
+        std::fs::remove_file(&program)
+    } else {
+        Ok(())
+    };
+    cleared
+        .and_then(|()| std::env::current_exe())
+        .and_then(|executable| std::os::unix::fs::symlink(executable, &program))
+        .and_then(|()| std::fs::write(&xml, xscreensaver::xml(command, scenes, &repo)))
+        .and_then(|()| std::fs::write(&entry, xscreensaver::desktop_entry(command, &name, &repo)))
+        .map_err(|e| protocol(format!("{name}: {e}")))?;
     println!("{name}\n  the program; keep it where it is, or on PATH");
     println!(
         "{}\n  the settings dialog's description; XScreenSaver reads it from its config directory (/usr/share/xscreensaver/config on Debian)",
@@ -377,7 +373,11 @@ fn window(args: &SaverArgs) -> Result<Option<Option<u32>>> {
 
 /// Where the frames go: one loop draws them, whichever it is.
 enum Display {
-    Terminal { screen: Screen, _raw: Raw },
+    Terminal {
+        screen: Screen,
+        _raw: Raw,
+        gone: bool,
+    },
     Window(Box<Surface>),
 }
 
@@ -394,10 +394,12 @@ impl Display {
             ));
         }
         let (w, h) = terminal_size().unwrap_or((80, 24));
-        Ok(Display::Terminal {
-            _raw: Raw::enter().map_err(Error::Transport)?,
+        let raw = Raw::enter().map(|raw| Display::Terminal {
+            _raw: raw,
             screen: Screen::new(w, h, ColourMode::detect()),
-        })
+            gone: false,
+        });
+        raw.map_err(Error::Transport)
     }
 
     /// The grid now, when it can be told.
@@ -409,12 +411,12 @@ impl Display {
     }
 
     /// Take in what happened to the display; false once there is nothing left to draw on.
-    fn alive(&mut self) -> Result<bool> {
+    fn alive(&mut self) -> bool {
         match self {
-            Display::Terminal { .. } => Ok(true),
+            Display::Terminal { gone, .. } => !*gone,
             Display::Window(surface) => {
-                surface.poll().map_err(protocol)?;
-                Ok(!surface.gone())
+                surface.poll();
+                !surface.gone()
             }
         }
     }
@@ -426,20 +428,21 @@ impl Display {
         }
     }
 
-    fn paint(&mut self, canvas: &Canvas) -> Result<()> {
+    /// Draw the frame; a terminal that does not take it has gone.
+    fn paint(&mut self, canvas: &Canvas) {
         match self {
-            Display::Terminal { screen, .. } => screen.paint(canvas).map_err(Error::Transport),
-            Display::Window(surface) => surface.paint(canvas).map_err(protocol),
+            Display::Terminal { screen, gone, .. } => *gone = screen.paint(canvas).is_err(),
+            Display::Window(surface) => surface.paint(canvas),
         }
     }
 
-    /// The key pressed within `wait`. A window is another program's, and so is its input.
-    fn key(&self, wait: Duration) -> Option<Key> {
+    /// The keys pressed within `wait`. A window is another program's, and so is its input.
+    fn pressed(&self, wait: Duration) -> Vec<Key> {
         match self {
-            Display::Terminal { .. } => key(wait),
+            Display::Terminal { .. } => pressed(wait),
             Display::Window(_) => {
                 std::thread::sleep(wait);
-                None
+                Vec::new()
             }
         }
     }
@@ -485,10 +488,8 @@ fn live(
     let (mut limiter, mut shown) = (Limiter::default(), Canvas::new(w, h));
     let frame_time = Duration::from_secs_f32(1.0 / args.fps.clamp(1, 60) as f32);
     let mut last = Instant::now();
-    let ended = loop {
-        if !display.alive()? {
-            break 0;
-        }
+    let mut wanted = true;
+    while wanted && display.alive() {
         // the newest model, if there is one: deriving it took as long as it took, elsewhere
         if let Some(newest) = derived.try_iter().last() {
             model = newest;
@@ -506,23 +507,24 @@ fn live(
         }
         let mut canvas = frame(&mut director, &model, w, h, panel, paused, &keys);
         limiter.hold(&mut canvas, &shown, started.elapsed().as_secs_f64());
-        display.paint(&canvas)?;
+        display.paint(&canvas);
         shown = canvas;
         let budget = frame_time.saturating_sub(last.elapsed());
-        match display.key(budget) {
-            None => {}
-            Some(_) if args.screensaver => break 0,
-            Some(Key::Quit) => break 0,
-            Some(Key::Next) => director.turn(1),
-            Some(Key::Prev) => director.turn(-1),
-            Some(Key::Pick(i)) => director.go(i),
-            Some(Key::Panel) => panel = !panel,
-            Some(Key::Pause) => paused = !paused,
-            Some(Key::Other) => {}
+        for key in display.pressed(budget) {
+            match key {
+                _ if args.screensaver => wanted = false,
+                Key::Quit => wanted = false,
+                Key::Next => director.turn(1),
+                Key::Prev => director.turn(-1),
+                Key::Pick(i) => director.go(i),
+                Key::Panel => panel = !panel,
+                Key::Pause => paused = !paused,
+                Key::Other => {}
+            }
         }
-    };
+    }
     shared.stop.store(true, Ordering::SeqCst);
-    Ok(ended)
+    Ok(0)
 }
 
 // ------------------------------------------------------------------------ the terminal
@@ -549,22 +551,23 @@ impl Raw {
         // SAFETY: an all-zero termios is a valid value of the plain C struct.
         let mut t: libc::termios = unsafe { std::mem::zeroed() };
         // SAFETY: tcgetattr fills the termios it is given from standard input.
-        if unsafe { libc::tcgetattr(libc::STDIN_FILENO, &mut t) } != 0 {
-            return Err(std::io::Error::last_os_error());
-        }
+        let read = unsafe { libc::tcgetattr(libc::STDIN_FILENO, &mut t) } == 0;
         let saved = t;
         t.c_lflag &= !(libc::ICANON | libc::ECHO | libc::ISIG | libc::IEXTEN);
         t.c_iflag &= !(libc::IXON | libc::ICRNL);
         t.c_cc[libc::VMIN] = 0;
         t.c_cc[libc::VTIME] = 0;
         // SAFETY: tcsetattr reads the termios given; it lives through the call.
-        if unsafe { libc::tcsetattr(libc::STDIN_FILENO, libc::TCSANOW, &t) } != 0 {
-            return Err(std::io::Error::last_os_error());
-        }
-        let mut out = std::io::stdout().lock();
-        out.write_all(b"\x1b[?1049h\x1b[?25l\x1b[48;5;16m\x1b[2J")?;
-        out.flush()?;
-        Ok(Raw { saved })
+        let set = read && unsafe { libc::tcsetattr(libc::STDIN_FILENO, libc::TCSANOW, &t) } == 0;
+        let refused = std::io::Error::last_os_error();
+        let raw = set.then(|| {
+            // a terminal that does not take this does not take the first frame either
+            let mut out = std::io::stdout().lock();
+            let _ = out.write_all(b"\x1b[?1049h\x1b[?25l\x1b[48;5;16m\x1b[2J");
+            let _ = out.flush();
+            Raw { saved }
+        });
+        raw.ok_or(refused)
     }
 }
 
@@ -593,14 +596,15 @@ enum Key {
 /// How long the rest of an escape sequence may lag behind its first byte.
 const ESCAPE: Duration = Duration::from_millis(25);
 
-/// The key pressed within `wait`, if any. An arrow whose bytes arrive apart is still an arrow:
-/// a lone escape is the quit key only once nothing follows it.
-fn key(wait: Duration) -> Option<Key> {
-    let mut bytes = read_within(wait)?;
-    if bytes == [0x1b] {
+/// The keys pressed within `wait`: all of them, since a slow frame finds several waiting. An
+/// arrow whose bytes arrive apart is still an arrow: an escape that ends what was read is the
+/// quit key only once nothing follows it.
+fn pressed(wait: Duration) -> Vec<Key> {
+    let mut bytes = read_within(wait).unwrap_or_default();
+    if bytes.last() == Some(&0x1b) {
         bytes.extend(read_within(ESCAPE).unwrap_or_default());
     }
-    Some(parse_key(&bytes))
+    parse_keys(&bytes)
 }
 
 /// The bytes standard input has within `wait`, if any.
@@ -615,10 +619,29 @@ fn read_within(wait: Duration) -> Option<Vec<u8>> {
     if ready <= 0 {
         return None;
     }
-    let mut buf = [0u8; 16];
+    let mut buf = [0u8; 64];
     // SAFETY: read writes at most buf.len() bytes into the buffer owned here.
     let n = unsafe { libc::read(libc::STDIN_FILENO, buf.as_mut_ptr().cast(), buf.len()) };
     (n > 0).then(|| buf[..n as usize].to_vec())
+}
+
+/// Each key of what was read, in order: one byte, or an escape sequence to its final byte.
+fn parse_keys(bytes: &[u8]) -> Vec<Key> {
+    let mut keys = Vec::new();
+    let mut rest = bytes;
+    while !rest.is_empty() {
+        let long = match rest {
+            [0x1b, b'[', tail @ ..] => {
+                let last = tail.iter().position(|b| (0x40..=0x7e).contains(b));
+                last.map_or(rest.len(), |at| at + 3)
+            }
+            _ => 1,
+        };
+        let (key, after) = rest.split_at(long);
+        keys.push(parse_key(key));
+        rest = after;
+    }
+    keys
 }
 
 /// The key a run of bytes is.
@@ -706,7 +729,18 @@ impl Screen {
     }
 
     fn paint(&mut self, canvas: &Canvas) -> std::io::Result<()> {
+        let frame = self.changes(canvas);
+        let mut stdout = std::io::stdout().lock();
+        stdout.write_all(&frame).and_then(|()| stdout.flush())
+    }
+
+    /// What is to be written for the terminal to show `canvas`: the cells that changed, as one
+    /// update, and nothing at all when none did.
+    fn changes(&mut self, canvas: &Canvas) -> Vec<u8> {
+        // one synchronized update (DEC private mode 2026): a terminal that knows it shows the
+        // frame whole, and one that does not ignores the mode
         let mut out = Vec::with_capacity(64 * 1024);
+        out.extend_from_slice(b"\x1b[?2026h");
         let mut pen: Option<Rgb> = None;
         let mut cursor: Option<(usize, usize)> = None;
         for y in 0..canvas.h {
@@ -733,16 +767,12 @@ impl Screen {
                 cursor = Some((x + 1, y));
             }
         }
-        if out.is_empty() {
-            return Ok(());
+        out.extend_from_slice(b"\x1b[?2026l");
+        // a frame that changed nothing is not written
+        if cursor.is_none() {
+            out.clear();
         }
-        // one synchronized update (DEC private mode 2026): a terminal that knows it shows the
-        // frame whole, and one that does not ignores the mode
-        let mut stdout = std::io::stdout().lock();
-        stdout.write_all(b"\x1b[?2026h")?;
-        stdout.write_all(&out)?;
-        stdout.write_all(b"\x1b[?2026l")?;
-        stdout.flush()
+        out
     }
 }
 
@@ -764,6 +794,25 @@ mod tests {
         assert_eq!(parse_key(b"z"), Key::Other);
     }
 
+    /// Keys that arrive together are each the key they are; nothing typed on a slow frame is lost.
+    #[test]
+    fn keys_that_arrive_together_are_all_read() {
+        assert_eq!(parse_keys(b""), []);
+        assert_eq!(
+            parse_keys(b"z \x1b[Dn\x1b[1;5C3"),
+            [
+                Key::Other,
+                Key::Pause,
+                Key::Prev,
+                Key::Next,
+                Key::Other,
+                Key::Pick(2)
+            ]
+        );
+        assert_eq!(parse_keys(b"n\x1b"), [Key::Next, Key::Quit]);
+        assert_eq!(parse_keys(b"\x1b[1;"), [Key::Other], "cut short");
+    }
+
     #[test]
     fn the_cube_quantises_and_truecolour_is_exact() {
         let mut out = Vec::new();
@@ -781,5 +830,102 @@ mod tests {
         ColourMode::Cube.fg(&mut a, c);
         ColourMode::Cube.fg(&mut b, ColourMode::Cube.shown(c));
         assert_eq!(a, b);
+    }
+
+    /// Only `#rrggbb` is a colour: each of the three bytes that is no hexadecimal pair, and a
+    /// text of any other shape, is none.
+    #[test]
+    fn only_six_hexadecimal_digits_are_a_colour() {
+        assert_eq!(hex("#0a10ff"), Some(Rgb(10, 16, 255)));
+        for text in ["#zz0000", "#00zz00", "#0000zz", "0a10ff", "#0a10f", ""] {
+            assert_eq!(hex(text), None, "{text}");
+        }
+    }
+
+    fn shared() -> Shared {
+        Shared {
+            readings: Arc::new(Mutex::new(Map::new())),
+            generation: Arc::new(AtomicU64::new(0)),
+            stop: Arc::new(AtomicBool::new(false)),
+        }
+    }
+
+    /// A reading that cannot be stored, because a thread died holding the readings, still
+    /// moves the counter, so the derivation runs again over what there is.
+    #[test]
+    fn a_reading_the_readings_cannot_take_still_moves_the_counter() {
+        let s = shared();
+        let held = s.clone();
+        let died = std::thread::spawn(move || {
+            let _guard = held.readings.lock().unwrap();
+            panic!("a reader died holding the readings");
+        });
+        assert!(died.join().is_err());
+        s.set("x", Value::Null);
+        assert_eq!(s.generation.load(Ordering::SeqCst), 1);
+    }
+
+    /// A read is done again until the saver stops, and not once more after.
+    #[test]
+    fn a_read_is_done_again_until_the_saver_stops() {
+        let s = shared();
+        let reads = AtomicU64::new(0);
+        let read = || {
+            if reads.fetch_add(1, Ordering::SeqCst) == 1 {
+                s.stop.store(true, Ordering::SeqCst);
+            }
+        };
+        again(&s, Duration::from_millis(1), &read);
+        assert_eq!(reads.load(Ordering::SeqCst), 2);
+        assert!(
+            !s.wait(Duration::from_secs(60)),
+            "a stopped saver does not wait"
+        );
+    }
+
+    /// A repository that cannot be loaded is a failed reading of every source and of the bus,
+    /// never a reading left pending.
+    #[test]
+    fn a_repository_that_cannot_be_loaded_fails_every_reading() {
+        let repo = RepoArgs {
+            repo: Some("/nonexistent/majordomus-saver".into()),
+            ..RepoArgs::default()
+        };
+        let ids = vec![OVERVIEW.to_string()];
+        let s = readers(&repo, ids, Duration::from_secs(5), true);
+        let until = Instant::now() + Duration::from_secs(60);
+        let failed = |r: &Map<String, Value>| {
+            [OVERVIEW, BUS]
+                .iter()
+                .all(|id| r.get(*id).is_some_and(|v| v["state"] == "error"))
+        };
+        loop {
+            let readings = s.readings.lock().unwrap().clone();
+            if failed(&readings) {
+                break;
+            }
+            assert!(Instant::now() < until, "{readings:?}");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        s.stop.store(true, Ordering::SeqCst);
+    }
+
+    /// A frame writes the cells that changed, in their colour, and a frame that changes nothing
+    /// writes nothing at all.
+    #[test]
+    fn a_frame_that_changes_nothing_writes_nothing() {
+        let mut screen = Screen::new(4, 2, ColourMode::True);
+        let mut canvas = Canvas::new(4, 2);
+        canvas.put(1, 1, 'x', Rgb::WHITE, 1.0);
+        let first = String::from_utf8(screen.changes(&canvas)).unwrap();
+        assert!(first.starts_with("\x1b[?2026h") && first.ends_with("\x1b[?2026l"));
+        assert!(
+            first.contains('x') && first.contains("\x1b[38;2;"),
+            "{first:?}"
+        );
+        assert!(screen.changes(&canvas).is_empty(), "nothing changed");
+        assert!(Screen::new(0, 0, ColourMode::None)
+            .changes(&canvas)
+            .is_empty());
     }
 }

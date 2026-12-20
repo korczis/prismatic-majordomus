@@ -14,13 +14,15 @@
 use std::collections::BTreeMap;
 
 use x11rb::connection::Connection;
-use x11rb::errors::ReplyError;
+use x11rb::cookie::{Cookie, VoidCookie};
+use x11rb::errors::{ConnectionError, ReplyError};
 use x11rb::protocol::xproto::{
     ChangeGCAux, ChangeWindowAttributesAux, Char2b, ConnectionExt, CreateGCAux, EventMask, Font,
     Gcontext, Pixmap, Rectangle, VisualClass, Window,
 };
 use x11rb::protocol::Event;
 use x11rb::rust_connection::RustConnection;
+use x11rb::x11_utils::TryParse;
 
 use super::canvas::{Canvas, Rgb};
 
@@ -130,7 +132,6 @@ pub(crate) struct Surface {
     pixels: (u16, u16),
     pixmap: Pixmap,
     gc: Gcontext,
-    font: Font,
     /// A cell's width and height, and the baseline under its top.
     cell: (u16, u16),
     ascent: i16,
@@ -138,8 +139,22 @@ pub(crate) struct Surface {
     gone: bool,
 }
 
-fn say(e: impl std::fmt::Display) -> String {
-    format!("the X server: {e}")
+/// A request and its answer, as one step that fails or does not.
+fn ask<R: TryParse>(
+    sent: Result<Cookie<'_, RustConnection, R>, ConnectionError>,
+) -> Result<R, ReplyError> {
+    sent.map_err(ReplyError::from).and_then(Cookie::reply)
+}
+
+/// A request without an answer, and whether the server took it.
+fn done(sent: Result<VoidCookie<'_, RustConnection>, ConnectionError>) -> Result<(), ReplyError> {
+    sent.map_err(ReplyError::from).and_then(VoidCookie::check)
+}
+
+/// A request nobody waits for. One that cannot be sent says the server is gone, and so does the
+/// round trip that ends every frame: it is noticed there, once.
+fn send<T>(sent: Result<T, ConnectionError>) {
+    drop(sent);
 }
 
 impl Surface {
@@ -147,11 +162,12 @@ impl Surface {
     pub(crate) fn open(window: Option<u32>) -> Result<Self, String> {
         let (conn, screen) = x11rb::connect(None).map_err(|e| format!("no X server: {e}"))?;
         let window = window.unwrap_or(conn.setup().roots[screen].root);
-        let missing = |e: ReplyError| format!("window 0x{window:x}: {e}");
-        let geometry = conn.get_geometry(window).map_err(say)?;
-        let geometry = geometry.reply().map_err(missing)?;
-        let attributes = conn.get_window_attributes(window).map_err(say)?;
-        let attributes = attributes.reply().map_err(missing)?;
+        let events = EventMask::STRUCTURE_NOTIFY | EventMask::EXPOSURE;
+        let heard = ChangeWindowAttributesAux::new().event_mask(events);
+        let found = ask(conn.get_geometry(window))
+            .and_then(|g| ask(conn.get_window_attributes(window)).map(|a| (g, a)))
+            .and_then(|f| done(conn.change_window_attributes(window, &heard)).map(|()| f));
+        let (geometry, attributes) = found.map_err(|e| format!("window 0x{window:x}: {e}"))?;
         let masks = conn
             .setup()
             .roots
@@ -161,11 +177,6 @@ impl Surface {
             .find(|v| v.visual_id == attributes.visual && v.class == VisualClass::TRUE_COLOR)
             .map(|v| [v.red_mask, v.green_mask, v.blue_mask])
             .ok_or_else(|| format!("window 0x{window:x} does not show true colour"))?;
-        let events = EventMask::STRUCTURE_NOTIFY | EventMask::EXPOSURE;
-        conn.change_window_attributes(window, &ChangeWindowAttributesAux::new().event_mask(events))
-            .map_err(say)?
-            .check()
-            .map_err(say)?;
         let mut surface = Surface {
             conn,
             window,
@@ -174,14 +185,13 @@ impl Surface {
             pixels: (0, 0),
             pixmap: 0,
             gc: 0,
-            font: 0,
             cell: (1, 1),
             ascent: 0,
             shown: Vec::new(),
             gone: false,
         };
-        surface.fit(geometry.width, geometry.height)?;
-        Ok(surface)
+        let fitted = surface.fit(geometry.width, geometry.height);
+        fitted.map(|()| surface)
     }
 
     /// The grid: columns and rows.
@@ -197,75 +207,74 @@ impl Surface {
         self.gone
     }
 
+    /// An id for a thing to be made. A server that has none left refuses what is made with 0.
+    fn id(&self) -> u32 {
+        self.conn.generate_id().unwrap_or_default()
+    }
+
     /// Choose the font for a size in pixels and make a black pixmap of it.
     fn fit(&mut self, width: u16, height: u16) -> Result<(), String> {
-        if self.pixmap != 0 {
-            self.conn.free_pixmap(self.pixmap).map_err(say)?;
-            self.conn.free_gc(self.gc).map_err(say)?;
-            self.conn.close_font(self.font).map_err(say)?;
-            self.pixmap = 0;
-        }
         let (width, height) = (width.max(1), height.max(1));
-        let mut chosen: Option<(Font, (u16, u16), i16)> = None;
-        for name in FONTS {
-            let font = self.conn.generate_id().map_err(say)?;
-            let opened = self.conn.open_font(font, name.as_bytes()).map_err(say)?;
-            if opened.check().is_err() {
-                continue;
-            }
-            let info = self.conn.query_font(font).map_err(say)?;
-            let info = info.reply().map_err(say)?;
-            let cell = (
-                info.max_bounds.character_width.max(1).unsigned_abs(),
-                (info.font_ascent + info.font_descent).max(1).unsigned_abs(),
-            );
-            if let Some((smaller, ..)) = chosen.replace((font, cell, info.font_ascent)) {
-                self.conn.close_font(smaller).map_err(say)?;
-            }
-            if width / cell.0 >= ROOM.0 && height / cell.1 >= ROOM.1 {
-                break;
-            }
-        }
-        let (font, cell, ascent) = chosen.ok_or("the X server has no fixed font")?;
-        let pixmap = self.conn.generate_id().map_err(say)?;
-        let gc = self.conn.generate_id().map_err(say)?;
-        self.conn
-            .create_pixmap(self.depth, pixmap, self.window, width, height)
-            .map_err(say)?;
-        let ink = CreateGCAux::new()
-            .font(font)
-            .foreground(0)
-            .background(0)
-            .graphics_exposures(0);
-        self.conn.create_gc(gc, pixmap, &ink).map_err(say)?;
-        let whole = Rectangle {
-            x: 0,
-            y: 0,
-            width,
-            height,
+        let open = |name: &&str| {
+            let font = self.id();
+            let opened = done(self.conn.open_font(font, name.as_bytes()));
+            let info = opened.and_then(|()| ask(self.conn.query_font(font)));
+            info.ok().map(|i| {
+                let wide = i.max_bounds.character_width.max(1).unsigned_abs();
+                let high = (i.font_ascent + i.font_descent).max(1).unsigned_abs();
+                (font, (wide, high), i.font_ascent)
+            })
         };
-        self.conn
-            .poly_fill_rectangle(pixmap, gc, &[whole])
-            .map_err(say)?;
-        self.pixels = (width, height);
-        (self.pixmap, self.gc, self.font) = (pixmap, gc, font);
-        (self.cell, self.ascent) = (cell, ascent);
-        let (w, h) = self.size();
-        self.shown = vec![(' ', BLACK); w * h];
-        Ok(())
+        let fonts: Vec<(Font, (u16, u16), i16)> = FONTS.iter().filter_map(open).collect();
+        let roomy =
+            |f: &&(Font, (u16, u16), i16)| width / f.1 .0 >= ROOM.0 && height / f.1 .1 >= ROOM.1;
+        let chosen = fonts.iter().find(roomy).or(fonts.last());
+        let chosen = chosen.copied().ok_or("the X server has no fixed font");
+        chosen.map_err(String::from).map(|(font, cell, ascent)| {
+            if self.pixmap != 0 {
+                send(self.conn.free_pixmap(self.pixmap));
+                send(self.conn.free_gc(self.gc));
+            }
+            let whole = Rectangle {
+                x: 0,
+                y: 0,
+                width,
+                height,
+            };
+            (self.pixmap, self.gc) = (self.id(), self.id());
+            send(
+                self.conn
+                    .create_pixmap(self.depth, self.pixmap, self.window, width, height),
+            );
+            let ink = CreateGCAux::new()
+                .font(font)
+                .foreground(0)
+                .background(0)
+                .graphics_exposures(0);
+            send(self.conn.create_gc(self.gc, self.pixmap, &ink));
+            send(
+                self.conn
+                    .poly_fill_rectangle(self.pixmap, self.gc, &[whole]),
+            );
+            // the context keeps the font it draws in; the names are no longer needed
+            for (font, ..) in &fonts {
+                send(self.conn.close_font(*font));
+            }
+            (self.pixels, self.cell, self.ascent) = ((width, height), cell, ascent);
+            let (w, h) = self.size();
+            self.shown = vec![(' ', BLACK); w * h];
+        })
     }
 
     /// Take in what the server said since the last frame.
-    pub(crate) fn poll(&mut self) -> Result<(), String> {
-        let mut size = None;
+    pub(crate) fn poll(&mut self) {
+        let mut size = self.pixels;
         let mut exposed = false;
         loop {
             match self.conn.poll_for_event() {
                 Ok(None) => break,
-                Ok(Some(Event::ConfigureNotify(e))) if e.window == self.window => {
-                    size = Some((e.width, e.height));
-                }
-                Ok(Some(Event::DestroyNotify(e))) if e.window == self.window => self.gone = true,
+                Ok(Some(Event::ConfigureNotify(e))) => size = (e.width, e.height),
+                Ok(Some(Event::DestroyNotify(_))) => self.gone = true,
                 Ok(Some(Event::Expose(_))) => exposed = true,
                 // a request that met a window already destroyed is followed by its notice
                 Ok(Some(_)) => {}
@@ -275,59 +284,47 @@ impl Surface {
                 }
             }
         }
-        if self.gone {
-            return Ok(());
+        if size != self.pixels {
+            self.gone |= self.fit(size.0, size.1).is_err();
         }
-        match size {
-            Some((w, h)) if (w, h) != self.pixels => self.fit(w, h),
-            _ if exposed => self.show(),
-            _ => Ok(()),
+        if exposed {
+            self.show();
         }
     }
 
     /// Copy the pixmap to the window, all of it at once.
-    fn show(&self) -> Result<(), String> {
+    fn show(&self) {
         let (w, h) = self.pixels;
-        self.conn
-            .copy_area(self.pixmap, self.window, self.gc, 0, 0, 0, 0, w, h)
-            .map_err(say)?;
-        self.conn.flush().map_err(say)
+        let (from, to) = (self.pixmap, self.window);
+        send(self.conn.copy_area(from, to, self.gc, 0, 0, 0, 0, w, h));
+        send(self.conn.flush());
     }
 
     /// Draw the cells that changed, and show the frame.
-    pub(crate) fn paint(&mut self, canvas: &Canvas) -> Result<(), String> {
+    pub(crate) fn paint(&mut self, canvas: &Canvas) {
         let size = self.size();
         let mut by_colour: BTreeMap<(u8, u8, u8), Vec<Run>> = BTreeMap::new();
         for (hue, run) in changes(canvas, size, &mut self.shown) {
-            by_colour
-                .entry((hue.0, hue.1, hue.2))
-                .or_default()
-                .push(run);
-        }
-        if by_colour.is_empty() || self.gone {
-            return Ok(());
+            let runs = by_colour.entry((hue.0, hue.1, hue.2)).or_default();
+            runs.push(run);
         }
         for ((r, g, b), runs) in by_colour {
             let pixel =
                 channel(r, self.masks[0]) | channel(g, self.masks[1]) | channel(b, self.masks[2]);
-            self.conn
-                .change_gc(self.gc, &ChangeGCAux::new().foreground(pixel))
-                .map_err(say)?;
+            let ink = ChangeGCAux::new().foreground(pixel);
+            send(self.conn.change_gc(self.gc, &ink));
             for run in runs {
                 let x = (run.x * usize::from(self.cell.0)) as i16;
                 let y = (run.y * usize::from(self.cell.1)) as i16 + self.ascent;
-                self.conn
-                    .image_text16(self.pixmap, self.gc, x, y, &run.text)
-                    .map_err(say)?;
+                send(
+                    self.conn
+                        .image_text16(self.pixmap, self.gc, x, y, &run.text),
+                );
             }
         }
-        self.show()?;
+        self.show();
         // one round trip a frame: a slow server is waited for, never flooded
-        let asked = self.conn.get_input_focus().map_err(say)?;
-        if let Err(ReplyError::ConnectionError(_)) = asked.reply() {
-            self.gone = true;
-        }
-        Ok(())
+        self.gone |= ask(self.conn.get_input_focus()).is_err();
     }
 }
 

@@ -159,8 +159,7 @@ impl Scene {
         if let Some(reason) = &self.broken {
             return Err(reason.clone());
         }
-        let ask = rhai::serde::to_dynamic(ask).map_err(|e| e.to_string())?;
-        let args = vec![view.clone(), self.config.clone(), ask];
+        let args = vec![view.clone(), self.config.clone(), frame(ask)];
         let file = &self.scripted.program.file;
         let answer = self.kept.call("draw", args).map_err(|e| e.to_string());
         let marks = answer.and_then(|value| {
@@ -169,6 +168,17 @@ impl Scene {
         self.broken = marks.as_ref().err().cloned();
         marks
     }
+}
+
+/// The frame as a script reads it: the map `rhai::serde` makes of an [`Ask`], built by hand
+/// because nothing in it can fail to convert.
+fn frame(ask: &Ask) -> Dynamic {
+    let mut map = rhai::Map::new();
+    map.insert("width".into(), Dynamic::from_int(ask.width as i64));
+    map.insert("height".into(), Dynamic::from_int(ask.height as i64));
+    map.insert("phase".into(), Dynamic::from_float(ask.phase));
+    map.insert("seed".into(), Dynamic::from_int(ask.seed));
+    Dynamic::from_map(map)
 }
 
 /// How long a cross-fade takes, in seconds.
@@ -361,9 +371,9 @@ pub(crate) fn configure(scene: &Scripted, changes: &[(String, String)]) -> Resul
             _ => serde_json::from_str(text)
                 .map_err(|_| format!("{name}.{key}: {text:?} is not a value"))?,
         };
+        // the schema compiled when the definition was read, so only the value can be refused
         jsonschema::validator_for(schema)
-            .map_err(|e| format!("{name}.{key}: {e}"))?
-            .validate(&value)
+            .and_then(|v| v.validate(&value).map_err(|e| e.to_owned()))
             .map_err(|e| format!("{name}.{key}: {e}"))?;
         config[key.as_str()] = value;
     }
@@ -399,3 +409,159 @@ pub(crate) fn configured(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod director_tests {
+    use super::*;
+    use crate::capability::scripted;
+    use crate::saver::model::Line;
+    use crate::saver::testing::scenes;
+
+    /// Scenes of a repository's own, each its name, the rest of its definition and its script;
+    /// the directory is kept for as long as they are.
+    fn own(scenes: &[(&str, &str, &str)]) -> (tempfile::TempDir, Vec<Arc<Scripted>>) {
+        let dir = tempfile::tempdir().expect("a directory");
+        let at = dir.path().join(scripted::REPOSITORY);
+        std::fs::create_dir_all(&at).expect("created");
+        for (name, rest, body) in scenes {
+            let yaml = format!(
+                "schema: capability/v1\nid: saver-scene.{name}\ntitle: A {name}\ndescription: A test\nimplements: saver.scene/v1\n{rest}"
+            );
+            std::fs::write(at.join(format!("{name}.yaml")), yaml).expect("written");
+            std::fs::write(at.join(format!("{name}.rhai")), body).expect("written");
+        }
+        let builtin = crate::capability::builtin::all();
+        let capabilities = builtin.iter().map(|e| &e.capability);
+        let loaded = scripted::load(None, dir.path(), capabilities, true);
+        assert!(loaded.diagnostics.is_empty(), "{:?}", loaded.diagnostics);
+        (dir, loaded.scripted)
+    }
+
+    fn shipped(cycle: f32) -> Director {
+        let all = configured(&scenes(), &[]).expect("the settings");
+        let mut d = Director::new(&all, None, cycle, (80, 20), 1).expect("a director");
+        d.model(&Model::sample(6));
+        d
+    }
+
+    /// A director over no scene is refused, saying where scenes come from.
+    #[test]
+    fn a_director_of_no_scene_is_refused() {
+        let none: Vec<(Arc<Scripted>, Value)> = Vec::new();
+        let Err(e) = Director::new(&none, None, 0.0, (80, 20), 1) else {
+            panic!("refused");
+        };
+        assert!(e.contains("no scene") && e.contains(CONTRACT), "{e}");
+    }
+
+    /// A scene that throws, or answers something that is not marks, is drawn as broken with its
+    /// reason, and is not asked again until the model changes.
+    #[test]
+    fn a_broken_scene_says_why_and_is_not_asked_again() {
+        let (_dir, own) = own(&[
+            (
+                "throws",
+                "",
+                r#"fn draw(m, c, f) { throw "no marks today" }"#,
+            ),
+            ("wrong", "", r#"fn draw(m, c, f) { [#{ mark: "nope" }] }"#),
+            (
+                "sized",
+                "",
+                r#"fn draw(m, c, f) { [#{ mark: "glyph", x: f.width - 1, y: f.height - 1, ink: "*", light: f.phase + 1.0 }] }"#,
+            ),
+        ]);
+        let all = configured(&own, &[]).expect("the settings");
+        for (name, reason) in [("throws", "no marks today"), ("wrong", "nope")] {
+            // wide enough for the whole reason, which names the script's file
+            let mut d = Director::new(&all, Some(name), 0.0, (400, 8), 1).expect("a director");
+            let first = d.draw().plain();
+            assert!(first.contains("this scene cannot be drawn:"), "{first}");
+            assert!(first.contains(reason), "{name}: {first}");
+            assert!(d.scenes[d.current].broken.is_some(), "{name}");
+            assert_eq!(d.draw().plain(), first, "{name}: kept, not asked again");
+            d.model(&Model::sample(6));
+            assert!(d.scenes[d.current].broken.is_none(), "{name}");
+        }
+        // the frame is given as numbers a script can count with
+        let mut d = Director::new(&all, Some("sized"), 0.0, (10, 5), 1).expect("a director");
+        let lit: Vec<_> = d.draw().lit_cells().map(|(x, y, c)| (x, y, c.ch)).collect();
+        assert_eq!(lit, [(9, 4, '*')]);
+    }
+
+    /// A fade that has run its length leaves the incoming scene current.
+    #[test]
+    fn a_fade_ends_in_the_scene_that_came_in() {
+        let mut d = shipped(0.0);
+        d.turn(1);
+        d.step(FADE + 0.5);
+        assert_eq!((d.current, d.next), (1, None));
+        assert_eq!(d.held, 0.0);
+    }
+
+    /// A cycling director turns to the next scene once one has been held its cycle.
+    #[test]
+    fn a_held_scene_turns_once_its_cycle_is_over() {
+        let mut d = shipped(1.0);
+        d.step(0.5);
+        assert_eq!(d.next, None);
+        d.step(0.6);
+        assert_eq!(d.next.map(|(i, _)| i), Some(1));
+    }
+
+    /// Going to a scene there is not, to the one already coming in, or to the one shown, changes
+    /// nothing.
+    #[test]
+    fn going_nowhere_new_changes_nothing() {
+        let mut d = shipped(0.0);
+        d.go(99);
+        assert_eq!((d.current, d.next), (0, None));
+        d.go(0);
+        assert_eq!((d.current, d.next), (0, None));
+        d.go(1);
+        d.step(0.5);
+        let coming = d.next;
+        d.go(1);
+        assert_eq!((d.current, d.next), (0, coming));
+    }
+
+    /// News that grows old while the scenes run is looked at again, so it stops falling.
+    #[test]
+    fn news_that_grows_old_is_looked_at_again() {
+        let line = |text: &str| Line {
+            text: text.into(),
+            verdict: Verdict::Signal,
+        };
+        let mut model = Model {
+            ticker: vec![line("old")],
+            ..Model::sample(6)
+        };
+        let all = configured(&scenes(), &[]).expect("the settings");
+        let mut d = Director::new(&all, None, 0.0, (80, 20), 1).expect("a director");
+        d.model(&model);
+        model.ticker.insert(0, line("new"));
+        d.model(&model);
+        let news = |d: &Director| {
+            rhai::serde::from_dynamic::<View>(&d.view)
+                .expect("a view")
+                .signals
+                .len()
+        };
+        assert_eq!(news(&d), 1);
+        d.step(25.0);
+        assert_eq!(news(&d), 0);
+    }
+
+    /// A setting whose schema says it is a string takes the text as it is written.
+    #[test]
+    fn a_string_setting_takes_the_text_as_written() {
+        let rest = "config:\n  word:\n    title: A word\n    type: string\n    maxLength: 8\n    default: rain\n";
+        let (_dir, own) = own(&[("said", rest, "fn draw(m, c, f) { [] }")]);
+        let set = configured(&own, &["said.word=snow 1".to_string()]).expect("admitted");
+        assert_eq!(set[0].1["word"], serde_json::json!("snow 1"));
+        let Err(e) = configured(&own, &["said.word=a long word".to_string()]) else {
+            panic!("refused");
+        };
+        assert!(e.starts_with("said.word: "), "{e}");
+    }
+}

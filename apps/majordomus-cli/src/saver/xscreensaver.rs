@@ -88,6 +88,22 @@ fn slider(id: &str, arg: &str, label: &str, (low, high): (&str, &str), default: 
     )
 }
 
+/// The slider of one setting of the scene `(name, title)`, when it is a bounded number: what is
+/// not has no control this format could draw.
+fn setting_slider((scene, title): (&str, &str), key: &str, setting: &Value) -> Option<String> {
+    let number = |field: &str| setting.get(field).filter(|v| v.is_number());
+    let (Some(low), Some(high)) = (number("minimum"), number("maximum")) else {
+        return None;
+    };
+    let about = setting.get("title").and_then(Value::as_str).unwrap_or(key);
+    let name = escape(&format!("{scene}.{key}"));
+    let label = escape(&format!("{title}: {about}"));
+    let ends = (low.to_string(), high.to_string());
+    let default = escape(&setting["default"].to_string());
+    let option = format!("--set {name}=");
+    Some(slider(&name, &option, &label, (&ends.0, &ends.1), &default))
+}
+
 /// The settings dialog's description of the mode: the command's options, the scenes there are,
 /// and every setting a scene declares.
 pub(crate) fn xml(command: &Command, scenes: &[Arc<Scripted>], repo: &str) -> String {
@@ -124,24 +140,8 @@ pub(crate) fn xml(command: &Command, scenes: &[Arc<Scripted>], repo: &str) -> St
     out.push_str("  </select>\n\n");
     for s in scenes {
         for (key, setting) in &s.definition.config {
-            let number = |field: &str| setting.get(field).filter(|v| v.is_number());
-            // what is no bounded number has no control this format could draw
-            let (Some(low), Some(high)) = (number("minimum"), number("maximum")) else {
-                continue;
-            };
-            let title = setting.get("title").and_then(Value::as_str).unwrap_or(key);
-            let name = escape(&format!("{}.{key}", s.name()));
-            let label = escape(&format!("{}: {title}", s.definition.title));
-            let ends = (low.to_string(), high.to_string());
-            let default = escape(&setting["default"].to_string());
-            let option = format!("--set {name}=");
-            out.push_str(&slider(
-                &name,
-                &option,
-                &label,
-                (&ends.0, &ends.1),
-                &default,
-            ));
+            let scene = (s.name(), s.definition.title.as_str());
+            out.push_str(&setting_slider(scene, key, setting).unwrap_or_default());
         }
     }
     let about = command.get_about().map(|a| a.to_string());
@@ -220,5 +220,61 @@ mod tests {
         let entry = desktop_entry(&saver(), "/opt/bin/majordomus-saver", "/srv/repo");
         assert!(entry.contains("\nExec=/opt/bin/majordomus-saver --root --repo /srv/repo\n"));
         assert!(entry.contains("\nCategories=Screensaver;\n"));
+    }
+
+    /// What the format's reader would take as markup is written as an entity, and what its
+    /// Latin-1 cannot be trusted to carry is a question mark.
+    #[test]
+    fn markup_and_what_latin_1_may_not_carry_are_escaped() {
+        assert_eq!(escape("a&b<c>d\"e\u{e9}"), "a&amp;b&lt;c&gt;d&quot;e?");
+    }
+
+    /// Only an argument that takes a value is a slider's: a flag, or an argument the command
+    /// does not have, is none.
+    #[test]
+    fn a_flag_or_a_missing_argument_is_no_slider() {
+        let command = saver();
+        assert!(find(&command, "cycle").is_some());
+        assert!(find(&command, "root").is_none(), "--root is a flag");
+        assert!(find(&command, "nothing").is_none());
+    }
+
+    /// A command without the offered arguments offers no slider for them, and still names
+    /// the scenes and the way it is started.
+    #[test]
+    fn a_command_without_the_offered_arguments_offers_no_slider() {
+        let text = xml(&Command::new("bare"), &[], "/srv/repo");
+        assert!(!text.contains("type=\"slider\""), "{text}");
+        assert!(
+            text.contains("<command arg=\"--repo /srv/repo\"/>"),
+            "{text}"
+        );
+        assert!(text.contains("<select id=\"scene\">"), "{text}");
+    }
+
+    /// A setting that is a bounded number is a slider over its range; one with no bounds, or
+    /// bounds that are no numbers, has no control the format could draw.
+    #[test]
+    fn only_a_bounded_number_is_a_slider() {
+        let scene = ("rain", "Rain");
+        let bounded =
+            serde_json::json!({"title": "Density", "minimum": 0.5, "maximum": 3, "default": 1});
+        let slider = setting_slider(scene, "density", &bounded).expect("a slider");
+        assert!(slider.contains("arg=\"--set rain.density=%\""), "{slider}");
+        assert!(slider.contains("_label=\"Rain: Density\""), "{slider}");
+        assert!(
+            slider.contains("low=\"0.5\" high=\"3\" default=\"1\""),
+            "{slider}"
+        );
+        let untitled = serde_json::json!({"minimum": 1, "maximum": 2, "default": 1});
+        let slider = setting_slider(scene, "speed", &untitled).expect("a slider");
+        assert!(slider.contains("_label=\"Rain: speed\""), "{slider}");
+        for unbounded in [
+            serde_json::json!({"title": "Palette", "default": "green"}),
+            serde_json::json!({"minimum": "low", "maximum": 2, "default": 1}),
+            serde_json::json!({"minimum": 1, "default": 1}),
+        ] {
+            assert_eq!(setting_slider(scene, "x", &unbounded), None, "{unbounded}");
+        }
     }
 }

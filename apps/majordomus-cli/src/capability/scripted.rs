@@ -89,18 +89,20 @@ pub struct Definition {
 
 /// The document schema of the kind `capability`, from the type the files are read into.
 pub(crate) fn document_schema() -> Value {
-    let mut schema = serde_json::to_value(schemars::schema_for!(Definition)).unwrap_or_default();
-    if let Some(top) = schema.as_object_mut() {
-        top.insert(
-            "$id".into(),
-            json!(format!("https://majordomus.dev/schemas/{SCHEMA_FILE}")),
-        );
-        top.insert(
-            "x-majordomus-schema".into(),
-            json!("majordomus.capability/v1"),
-        );
-    }
-    schema
+    // a derived schema is an object, so the two members are always added to it
+    let derived = serde_json::to_value(schemars::schema_for!(Definition)).ok();
+    let mut top: Map<String, Value> = derived
+        .and_then(|v| v.as_object().cloned())
+        .unwrap_or_default();
+    top.insert(
+        "$id".into(),
+        json!(format!("https://majordomus.dev/schemas/{SCHEMA_FILE}")),
+    );
+    top.insert(
+        "x-majordomus-schema".into(),
+        json!("majordomus.capability/v1"),
+    );
+    Value::Object(top)
 }
 
 /// Where [`document_schema`] is kept, inside the schemas of the share directory.
@@ -295,7 +297,8 @@ fn definitions(dir: &Path) -> Vec<String> {
         return Vec::new();
     };
     let mut files: Vec<String> = entries
-        .filter_map(|e| e.ok()?.file_name().into_string().ok())
+        .flatten()
+        .filter_map(|e| e.file_name().into_string().ok())
         .filter(|n| n.ends_with(".yaml"))
         .collect();
     crate::order::canonical_strings(&mut files);
@@ -306,7 +309,7 @@ fn definitions(dir: &Path) -> Vec<String> {
 /// or ignored.
 fn differing(root: &Path) -> Result<BTreeSet<String>, String> {
     let unknown = |e: String| format!("whether it is committed could not be asked: {e}");
-    let out = crate::git::read_only(root)
+    let ran = crate::git::read_only(root)
         .args(["status", "--porcelain=v1", "-z", "--no-renames"])
         .args([
             "--untracked-files=all",
@@ -314,13 +317,19 @@ fn differing(root: &Path) -> Result<BTreeSet<String>, String> {
             "--",
             REPOSITORY,
         ])
-        .output()
-        .map_err(|e| unknown(e.to_string()))?;
-    if !out.status.success() {
-        return Err(unknown(
-            String::from_utf8_lossy(&out.stderr).trim().to_string(),
-        ));
-    }
+        .output();
+    // git that cannot be started and git that answers with a failure are one refusal
+    let out = ran
+        .as_ref()
+        .map_err(ToString::to_string)
+        .and_then(|out| {
+            if out.status.success() {
+                Ok(out)
+            } else {
+                Err(String::from_utf8_lossy(&out.stderr).trim().to_string())
+            }
+        })
+        .map_err(unknown)?;
     Ok(String::from_utf8_lossy(&out.stdout)
         .split('\0')
         .filter_map(|line| line.get(3..))
@@ -638,9 +647,8 @@ impl Scripted {
                 .map(|(case, values)| {
                     let mut input: Map<String, Value> =
                         names.iter().map(ToString::to_string).zip(values).collect();
-                    if input.contains_key(CONFIG) {
-                        input.insert(CONFIG.into(), self.config.clone());
-                    }
+                    // the member's own settings in place of the contract's, where it takes any
+                    input.entry(CONFIG).and_modify(|v| *v = self.config.clone());
                     NamedCase::new(case, Value::Object(input))
                 })
                 .collect();

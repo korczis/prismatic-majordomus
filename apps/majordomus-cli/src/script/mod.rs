@@ -302,6 +302,21 @@ mod tests {
         }
     }
 
+    /// An array with more elements than the limit is refused when it leaves a script, as a map
+    /// with too many entries is.
+    #[test]
+    fn an_array_longer_than_its_limit_is_refused_when_it_is_measured() {
+        let limits = Limits {
+            array_size: 8,
+            ..Limits::default()
+        };
+        let long = Dynamic::from_array(vec![Dynamic::UNIT; 9]);
+        let e = measure(&long, &limits).expect_err("too many elements");
+        assert!(e.contains("elements"), "{e}");
+        let short = Dynamic::from_array(vec![Dynamic::UNIT; 8]);
+        assert_eq!(measure(&short, &limits), Ok(()));
+    }
+
     #[test]
     fn noise_is_even_and_a_function_of_its_arguments() {
         let n = 10_000;

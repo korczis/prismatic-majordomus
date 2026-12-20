@@ -3889,4 +3889,43 @@ mod tests {
         };
         assert!(reason.contains("/Users/"), "{reason}");
     }
+    /// A repository that holds its share directory is given the JSON Schema of a capability
+    /// definition beside the document schemas, at the path the definitions name, from the type
+    /// that defines them.
+    #[test]
+    fn a_share_inside_the_repository_is_given_the_capability_definition_schema() {
+        fn copy_tree(from: &Path, to: &Path) {
+            std::fs::create_dir_all(to).unwrap();
+            for entry in std::fs::read_dir(from).unwrap() {
+                let entry = entry.unwrap();
+                let target = to.join(entry.file_name());
+                if entry.file_type().unwrap().is_dir() {
+                    copy_tree(&entry.path(), &target);
+                } else {
+                    std::fs::copy(entry.path(), &target).unwrap();
+                }
+            }
+        }
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let share = repo.root().join("share");
+        copy_tree(&crate::synthetic::crate_share(), &share);
+        let args = crate::cli::RepoArgs {
+            repo: Some(repo.root().to_path_buf()),
+            share: Some(share),
+            discovery: crate::cli::DiscoveryMode::Filesystem,
+            ..Default::default()
+        };
+        let app = crate::app::App::load(&args).unwrap();
+        let plan = plan(&app, &[Target::Documents]).unwrap();
+        let path = format!("share/schemas/{}", crate::capability::scripted::SCHEMA_FILE);
+        let schema = plan.iter().find(|a| a.path == path);
+        let schema = schema.unwrap_or_else(|| panic!("no {path} in the plan"));
+        assert_eq!(schema.document, "schemas/majordomus.capability/v1");
+        assert!(schema.source.contains("Definition"), "{}", schema.source);
+        assert!(
+            schema.content.contains("majordomus.capability/v1"),
+            "{}",
+            schema.content
+        );
+    }
 }

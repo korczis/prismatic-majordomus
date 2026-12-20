@@ -255,20 +255,27 @@ impl Program {
             })?;
             Ok(value)
         };
-        let lost = |message: String| ScriptError::Runtime {
-            at: At::of(&self.file, Position::NONE),
-            message,
-        };
-        std::thread::scope(|s| {
-            std::thread::Builder::new()
-                .name("script".into())
-                .stack_size(STACK)
-                .spawn_scoped(s, run)
-                .map_err(|e| lost(format!("no thread to run it in: {e}")))?
-                .join()
-                .unwrap_or_else(|_| Err(lost("the interpreter panicked".into())))
+        isolated(STACK, run).unwrap_or_else(|message| {
+            Err(ScriptError::Runtime {
+                at: At::of(&self.file, Position::NONE),
+                message,
+            })
         })
     }
+}
+
+/// Run `work` on a thread of its own with `stack` bytes of stack, and wait for it. A thread that
+/// cannot be started, or that panics, is the reason there is no answer.
+fn isolated<T: Send>(stack: usize, work: impl FnOnce() -> T + Send) -> Result<T, String> {
+    std::thread::scope(|s| {
+        std::thread::Builder::new()
+            .name("script".into())
+            .stack_size(stack)
+            .spawn_scoped(s, work)
+            .map_err(|e| format!("no thread to run it in: {e}"))?
+            .join()
+            .map_err(|_| "the interpreter panicked".to_string())
+    })
 }
 
 /// A program and the engine it is called in again and again.
@@ -508,5 +515,144 @@ mod tests {
             &Grant::default(),
         );
         assert!(matches!(e, Err(ScriptError::Deadline { .. })), "{e:?}");
+    }
+
+    /// A place the engine knows the line of and not the column is written as the file and the line.
+    #[test]
+    fn a_place_without_a_column_is_its_file_and_its_line() {
+        let at = At {
+            file: "t.rhai".into(),
+            line: Some(3),
+            column: None,
+        };
+        assert_eq!(at.to_string(), "t.rhai:3");
+    }
+
+    /// A script that was stopped or nested too deep is a refusal; anything else that went wrong
+    /// inside it is the handler's own failure.
+    #[test]
+    fn a_stopped_or_too_deep_script_is_refused_and_any_other_failure_is_internal() {
+        let at = At::of("t.rhai", Position::NONE);
+        let refused = [
+            ScriptError::Cancelled { at: at.clone() },
+            ScriptError::Depth { at: at.clone() },
+        ];
+        for e in refused {
+            let c = CapabilityError::from(e);
+            assert!(matches!(c, CapabilityError::Refused(_)), "{c:?}");
+        }
+        let failed = ScriptError::Runtime {
+            at,
+            message: "no".into(),
+        };
+        let c = CapabilityError::from(failed);
+        assert!(
+            matches!(c, CapabilityError::Internal(ref m) if m.contains("no")),
+            "{c:?}"
+        );
+    }
+
+    /// A script whose execution was asked to stop ends at its next operation as cancelled, and not
+    /// as one that ran out of time.
+    #[test]
+    fn a_cancelled_execution_stops_its_script_as_cancelled() {
+        use crate::execution::{Actor, ActorKind, ExecutionId, ExecutionStore, Progress};
+        let repo = repository();
+        let ctx = repo.context().expect("a context");
+        let store = Arc::new(ExecutionStore::new(crate::execution::Limits::default()));
+        let id = ExecutionId::fresh();
+        let cancel = store.create(
+            id.clone(),
+            "demo.x",
+            "Demo",
+            json!({}),
+            true,
+            Actor::of(ActorKind::Internal),
+            crate::execution::RepositoryRef {
+                name: "r".into(),
+                id: "i".into(),
+                branch: None,
+            },
+        );
+        cancel.store(true, std::sync::atomic::Ordering::SeqCst);
+        let mut cancelled = (*ctx).clone();
+        cancelled.progress = Progress::reporting(store, id, cancel);
+        let e = program("fn run(i) { let n = 0; while n < 9 { n += 1 } n }").run(
+            &cancelled,
+            "run",
+            &[json!({})],
+            &Grant::default(),
+        );
+        assert!(matches!(e, Err(ScriptError::Cancelled { .. })), "{e:?}");
+    }
+
+    /// An answer JSON cannot hold, a function pointer, is refused when it is handed on.
+    #[test]
+    fn an_answer_json_cannot_hold_is_refused_as_output() {
+        let repo = repository();
+        let ctx = repo.context().expect("a context");
+        let e =
+            program(r#"fn run(i) { Fn("run") }"#).run(&ctx, "run", &[json!({})], &Grant::default());
+        assert!(matches!(e, Err(ScriptError::Output { .. })), "{e:?}");
+    }
+
+    /// The input of a `cap` call is held to the script's limits and to what JSON can hold before
+    /// the capability is asked, and the script is told why it was not.
+    #[test]
+    fn a_cap_input_too_large_or_not_json_is_refused_before_anything_runs() {
+        let repo = repository();
+        let ctx = repo.context().expect("a context");
+        let before = ctx.executor.handler_invocations();
+        let grant = Grant {
+            limits: Limits {
+                map_size: 8,
+                ..Limits::default()
+            },
+            ..granted(&["repository.info"])
+        };
+        let large = program(
+            r#"fn run(i) { let m = #{}; for n in 0..20 { m["k" + n] = n; } cap("repository.info", m).error }"#,
+        );
+        let got = large.run(&ctx, "run", &[json!({})], &grant);
+        let got = got.expect("an answer");
+        assert!(
+            got.as_str().is_some_and(|e| e.contains("too many entries")),
+            "{got}"
+        );
+        let opaque = program(r#"fn run(i) { cap("repository.info", #{ f: Fn("run") }).error }"#);
+        let got = opaque.run(&ctx, "run", &[json!({})], &grant);
+        let got = got.expect("an answer");
+        assert!(
+            got.as_str().is_some_and(|e| e.starts_with("invalid input")),
+            "{got}"
+        );
+        assert_eq!(ctx.executor.handler_invocations(), before);
+    }
+
+    /// An interpreter that panics ends its run with an error naming that, and not the process.
+    #[test]
+    fn a_panic_in_the_interpreter_is_an_error_and_not_the_end_of_the_process() {
+        let mut engine = stoppable(&Limits::default(), || None);
+        engine.register_fn("boom", || -> i64 { panic!("a test asked for it") });
+        let e = program("fn run(i) { boom() }").evaluate(
+            &engine,
+            "run",
+            vec![Dynamic::UNIT],
+            &Limits::default(),
+            Duration::from_secs(10),
+        );
+        assert!(
+            matches!(&e, Err(ScriptError::Runtime { message, .. }) if message.contains("panicked")),
+            "{e:?}"
+        );
+    }
+
+    /// A thread that cannot be started, here for a stack no address space holds, is the reason
+    /// there is no answer, and nothing panics.
+    #[test]
+    fn a_thread_that_cannot_be_started_is_a_reason_and_not_a_panic() {
+        let e = isolated(1 << 50, || ()).expect_err("no such stack");
+        assert!(e.starts_with("no thread to run it in"), "{e}");
+        assert_eq!(isolated(1 << 20, || 7), Ok(7));
     }
 }

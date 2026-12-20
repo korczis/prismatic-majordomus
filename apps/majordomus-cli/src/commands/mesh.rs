@@ -536,6 +536,15 @@ fn ask_through(
 }
 
 /// [`ask`] of the server at `url`, already found.
+/// How long a request to `target` may take: [`LONG_TIMEOUT`] for the ones in [`LONG`].
+fn timeout(target: &str) -> Duration {
+    if LONG.iter().any(|t| target.ends_with(t)) {
+        LONG_TIMEOUT
+    } else {
+        REQUEST_TIMEOUT
+    }
+}
+
 fn ask_at(
     url: &str,
     args: &MeshQueryArgs,
@@ -545,11 +554,7 @@ fn ask_at(
     render: fn(&Value) -> String,
     failed: fn(&Value) -> bool,
 ) -> Result<u8> {
-    let timeout = if LONG.iter().any(|t| target.ends_with(t)) {
-        LONG_TIMEOUT
-    } else {
-        REQUEST_TIMEOUT
-    };
+    let timeout = timeout(target);
     let payload = body.map(|b| strip_nulls(b).to_string());
     let reply = crate::mcp::bridge::request(
         url,
@@ -3394,5 +3399,14 @@ mod tests {
             !applied.contains("refused"),
             "an apply that was not refused says nothing of a refusal: {applied}"
         );
+    }
+    /// A verification and an allocation are given the long timeout, and every other request
+    /// the short one.
+    #[test]
+    fn a_verification_and_an_allocation_wait_longer_than_any_other_request() {
+        assert_eq!(timeout("/mesh/verify"), LONG_TIMEOUT);
+        assert_eq!(timeout("/mesh/plan/allocate"), LONG_TIMEOUT);
+        assert_eq!(timeout("/mesh/peers"), REQUEST_TIMEOUT);
+        assert!(LONG_TIMEOUT > REQUEST_TIMEOUT);
     }
 }

@@ -10,7 +10,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Map, Value};
 
-use crate::capability::handler::Context;
+use crate::capability::handler::{CapabilityError, Context};
 use crate::capability::model::{Capability, Effect, HttpMethod};
 
 /// The name the bus is read under: the capability it is the answer of.
@@ -52,10 +52,7 @@ pub(crate) fn failed(state: &str, why: impl std::fmt::Display) -> Value {
 /// is above `read` is refused by the executor, through [`Context::reading_only`].
 pub(crate) fn capability(ctx: &Context, id: &str) -> Value {
     let started = Instant::now();
-    match ctx.reading_only().execute(id, json!({})) {
-        Ok(answer) => answered(answer, started),
-        Err(e) => failed("error", e),
-    }
+    here(ctx.reading_only().execute(id, json!({})), started, answered)
 }
 
 /// The bus asked of this process's own executor: what a server answers about itself, where
@@ -63,20 +60,14 @@ pub(crate) fn capability(ctx: &Context, id: &str) -> Value {
 pub(crate) fn bus_here(ctx: &Context) -> Value {
     let started = Instant::now();
     let input = json!({ "since": BUS_SINCE, "limit": BUS_LIMIT });
-    match ctx.execute(BUS, input) {
-        Ok(page) => bus_page(&page, started),
-        Err(e) => failed("error", e),
-    }
+    here(ctx.execute(BUS, input), started, bus_page)
 }
 
 /// The bus asked of the running server, from a process that is not it.
 pub(crate) fn bus(ctx: &Context) -> Value {
     let started = Instant::now();
     let window = [("since", BUS_SINCE), ("limit", BUS_LIMIT)];
-    match ask(ctx, BUS, &window) {
-        Ok((page, via)) => named(bus_page(&page, started), via),
-        Err(why) => failed("unavailable", why),
-    }
+    there(ask(ctx, BUS, &window), started, bus_page)
 }
 
 /// One source, from a process that is not the server: what lives in a server's memory is asked of
@@ -87,8 +78,30 @@ pub(crate) fn from_outside(ctx: &Context, id: &str) -> Value {
         return capability(ctx, id);
     }
     let started = Instant::now();
-    match ask(ctx, id, &[]) {
-        Ok((answer, via)) => named(answered(answer, started), via),
+    there(ask(ctx, id, &[]), started, answered)
+}
+
+/// What this process's executor answered, wrapped by `wrap`, or why it did not.
+fn here(
+    asked: Result<Value, CapabilityError>,
+    started: Instant,
+    wrap: fn(Value, Instant) -> Value,
+) -> Value {
+    match asked {
+        Ok(answer) => wrap(answer, started),
+        Err(e) => failed("error", e),
+    }
+}
+
+/// What the running server answered, wrapped by `wrap` and named by the checkout whose server
+/// it was, or why it could not be asked.
+fn there(
+    asked: Result<(Value, Option<String>), String>,
+    started: Instant,
+    wrap: fn(Value, Instant) -> Value,
+) -> Value {
+    match asked {
+        Ok((answer, via)) => named(wrap(answer, started), via),
         Err(why) => failed("unavailable", why),
     }
 }
@@ -105,15 +118,24 @@ fn ask(ctx: &Context, id: &str, query: &[(&str, u64)]) -> Result<(Value, Option<
     let route = route
         .filter(|h| h.method == HttpMethod::Get)
         .ok_or_else(|| format!("{id} is not read over HTTP"))?;
-    let status = ctx.execute("server.status", json!({}));
+    ask_among(ctx.execute("server.status", json!({})), &route.path, query)
+}
+
+/// [`ask`] once the route is known: `path` asked of the server `status` (an answer of
+/// `server.status`) names for this checkout.
+fn ask_among(
+    status: Result<Value, CapabilityError>,
+    path: &str,
+    query: &[(&str, u64)],
+) -> Result<(Value, Option<String>), String> {
     let status = status.map_err(|e| format!("server.status: {e}"))?;
     let servers = status["servers"].as_array().map_or(&[][..], Vec::as_slice);
     let serving = crate::commands::mesh::choose(servers)
         .ok_or("no running server for any checkout of this repository")?;
     let pairs: Vec<String> = query.iter().map(|(k, v)| format!("{k}={v}")).collect();
     let target = match pairs.is_empty() {
-        true => route.path.clone(),
-        false => format!("{}?{}", route.path, pairs.join("&")),
+        true => path.to_string(),
+        false => format!("{path}?{}", pairs.join("&")),
     };
     let url = &serving.url;
     let wait = Duration::from_secs(15);
@@ -145,7 +167,7 @@ fn answered(answer: Value, started: Instant) -> Value {
 }
 
 /// A page of the stream, wrapped as a reading.
-fn bus_page(page: &Value, started: Instant) -> Value {
+fn bus_page(page: Value, started: Instant) -> Value {
     json!({
         "state": "ok",
         "signals": page["signals"],
@@ -243,5 +265,141 @@ mod tests {
         assert_eq!(ctx.executor.handler_invocations(), ran, "no handler ran");
         assert!(ctx.registry.get("continuity.sync").is_some());
         assert_eq!(capability(&ctx, "repository.info")["state"], "ok");
+    }
+
+    /// A server on a loopback port that answers one request with `status` and `body`, and
+    /// hands back the request line it was sent.
+    fn answering(status: &str, body: &str) -> (String, std::thread::JoinHandle<String>) {
+        use std::io::{BufRead, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let reply = format!(
+            "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        );
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut reader = std::io::BufReader::new(stream.try_clone().unwrap());
+            let mut first = String::new();
+            reader.read_line(&mut first).unwrap();
+            loop {
+                let mut header = String::new();
+                reader.read_line(&mut header).unwrap();
+                if header.trim_end().is_empty() {
+                    break;
+                }
+            }
+            stream.write_all(reply.as_bytes()).unwrap();
+            first.trim_end().to_string()
+        });
+        (url, server)
+    }
+
+    /// What `server.status` answers when one ready server, another checkout's, is running at `url`.
+    fn one_server(url: &str) -> Result<Value, CapabilityError> {
+        Ok(json!({ "servers": [{
+            "standing": "ready",
+            "lease": { "url": url },
+            "this_checkout": false,
+            "worktree": "feat/elsewhere",
+        }]}))
+    }
+
+    /// A running server is asked at the route with the window as its query, and its answer comes
+    /// back with the checkout whose server it was.
+    #[test]
+    fn a_running_server_is_asked_at_the_route_with_the_window() {
+        let (url, server) = answering("200 OK", r#"{"signals":[{"kind":"pr_merged"}]}"#);
+        let window = [("since", 3600), ("limit", 200)];
+        let (answer, via) = ask_among(one_server(&url), "/v1/monitor/stream", &window).unwrap();
+        assert_eq!(answer["signals"][0]["kind"], "pr_merged");
+        assert_eq!(via.as_deref(), Some("feat/elsewhere"));
+        let line = server.join().unwrap();
+        assert_eq!(line, "GET /v1/monitor/stream?since=3600&limit=200 HTTP/1.1");
+    }
+
+    /// A source with no query is asked at its bare route.
+    #[test]
+    fn a_source_without_a_window_is_asked_at_its_bare_route() {
+        let (url, server) = answering("200 OK", "[]");
+        let (answer, _) = ask_among(one_server(&url), "/v1/mesh/nodes", &[]).unwrap();
+        assert_eq!(answer, json!([]));
+        assert_eq!(server.join().unwrap(), "GET /v1/mesh/nodes HTTP/1.1");
+    }
+
+    /// A server that answers with anything but 200, or with a body that is not JSON, is no
+    /// answer, and the reason names the server and the route.
+    #[test]
+    fn a_refusal_or_a_body_that_is_not_json_is_no_answer() {
+        let (url, server) = answering("503 Service Unavailable", "{}");
+        let why = ask_among(one_server(&url), "/v1/mesh/nodes", &[]).unwrap_err();
+        assert_eq!(why, format!("{url}/v1/mesh/nodes: status 503"));
+        server.join().unwrap();
+        let (url, server) = answering("200 OK", "not json");
+        let why = ask_among(one_server(&url), "/v1/mesh/nodes", &[]).unwrap_err();
+        assert!(why.starts_with(&format!("{url}/v1/mesh/nodes: ")), "{why}");
+        server.join().unwrap();
+    }
+
+    /// A server whose lease names a port nobody listens on is unreachable, and the reason
+    /// names it.
+    #[test]
+    fn a_server_that_cannot_be_reached_is_named() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        drop(listener);
+        let why = ask_among(one_server(&url), "/v1/mesh/nodes", &[]).unwrap_err();
+        assert!(why.starts_with(&format!("{url}: ")), "{why}");
+    }
+
+    /// When `server.status` itself fails, or names no ready server, nothing is asked and the
+    /// reason says which.
+    #[test]
+    fn no_status_or_no_server_is_said() {
+        let down = Err(CapabilityError::Internal(
+            "the host index is unreadable".into(),
+        ));
+        let why = ask_among(down, "/v1/mesh/nodes", &[]).unwrap_err();
+        assert_eq!(why, "server.status: internal: the host index is unreadable");
+        let none = ask_among(Ok(json!({ "servers": [] })), "/v1/mesh/nodes", &[]).unwrap_err();
+        assert!(none.starts_with("no running server"), "{none}");
+    }
+
+    /// An answer of the running server is wrapped as a reading and carries the checkout it came
+    /// from only when that is another one.
+    #[test]
+    fn an_answer_from_the_server_is_a_reading_named_by_its_checkout() {
+        let page = json!({ "signals": [1, 2], "sources": ["github"] });
+        let borrowed = there(
+            Ok((page.clone(), Some("main".into()))),
+            Instant::now(),
+            bus_page,
+        );
+        assert_eq!(borrowed["state"], "ok");
+        assert_eq!(borrowed["signals"], json!([1, 2]));
+        assert_eq!(borrowed["via"], "main");
+        let own = there(Ok((json!(7), None)), Instant::now(), answered);
+        assert_eq!(
+            (own["state"].clone(), own["answer"].clone()),
+            (json!("ok"), json!(7))
+        );
+        assert!(own.get("via").is_none());
+    }
+
+    /// The bus asked of this process's executor is a reading of the page, or the reason the
+    /// executor gave.
+    #[test]
+    fn the_bus_asked_here_is_a_reading_or_the_executors_reason() {
+        let page = json!({ "signals": [], "sources": [] });
+        assert_eq!(here(Ok(page), Instant::now(), bus_page)["state"], "ok");
+        let refused = here(
+            Err(CapabilityError::Refused("no".into())),
+            Instant::now(),
+            bus_page,
+        );
+        assert_eq!(
+            (refused["state"].clone(), refused["error"].clone()),
+            (json!("error"), json!("refused: no"))
+        );
     }
 }

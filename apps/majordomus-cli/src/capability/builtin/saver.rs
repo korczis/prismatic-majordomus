@@ -168,9 +168,9 @@ fn recent(
     if let Some(model) = found {
         return Ok(model);
     }
-    let read = ctx.execute("saver.model", json!(SaverModelInput { sources, bus }))?;
-    let read: Model =
-        serde_json::from_value(read).map_err(|e| CapabilityError::Internal(e.to_string()))?;
+    let read: Model = ctx
+        .execute("saver.model", json!(SaverModelInput { sources, bus }))
+        .and_then(typed)?;
     let mut kept = held();
     kept.retain(|(of, at, _)| *of != asked && at.elapsed() < KEPT);
     if kept.len() >= READINGS {
@@ -178,6 +178,11 @@ fn recent(
     }
     kept.push((asked, Instant::now(), read.clone()));
     Ok(read)
+}
+
+/// An answer read back as the type its capability declares.
+fn typed<T: serde::de::DeserializeOwned>(answer: Value) -> Result<T, CapabilityError> {
+    serde_json::from_value(answer).map_err(|e| CapabilityError::Internal(e.to_string()))
 }
 
 fn still(ctx: &Context, input: SaverFrameInput) -> Result<Still, CapabilityError> {
@@ -249,6 +254,32 @@ pub fn module() -> ModuleDescriptor {
 mod tests {
     use super::*;
 
+    /// The tests that read through [`RECENT`] share it: each holds this, and starts with nothing
+    /// kept, so that one test's reading is never another's.
+    static SERIAL: Mutex<()> = Mutex::new(());
+
+    fn alone() -> std::sync::MutexGuard<'static, ()> {
+        let guard = SERIAL.lock().unwrap_or_else(PoisonError::into_inner);
+        RECENT
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clear();
+        guard
+    }
+
+    /// A repository and the application over it, with the scenes the crate ships.
+    fn loaded() -> (crate::synthetic::SyntheticRepository, crate::app::App) {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let args = crate::cli::RepoArgs {
+            discovery: crate::cli::DiscoveryMode::Filesystem,
+            share: Some(crate::synthetic::crate_share()),
+            ..Default::default()
+        };
+        let found = crate::repository::Repository::discover(repo.root()).expect("found");
+        let app = crate::app::App::load_from(&args, found).expect("loaded");
+        (repo, app)
+    }
+
     #[test]
     fn the_sources_are_the_overview_then_each_named_once_and_never_the_saver() {
         assert_eq!(capabilities(None).unwrap(), [OVERVIEW]);
@@ -263,14 +294,8 @@ mod tests {
     /// the model itself always reads.
     #[test]
     fn the_frames_of_a_screen_share_one_reading() {
-        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
-        let args = crate::cli::RepoArgs {
-            discovery: crate::cli::DiscoveryMode::Filesystem,
-            share: Some(crate::synthetic::crate_share()),
-            ..Default::default()
-        };
-        let found = crate::repository::Repository::discover(repo.root()).expect("found");
-        let app = crate::app::App::load_from(&args, found).expect("loaded");
+        let _alone = alone();
+        let (_repo, app) = loaded();
         let ctx = &app.context;
         let ran = |id: &str, input: Value| {
             let before = ctx.executor.handler_invocations();
@@ -291,6 +316,69 @@ mod tests {
             ran("saver.model", json!({ "bus": false })) > 1,
             "it is a new reading"
         );
+    }
+
+    /// A model of the saver itself is refused before anything is read, whether it is asked for
+    /// directly or by a frame.
+    #[test]
+    fn a_model_of_the_saver_itself_is_refused_before_anything_is_read() {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = repo.context().expect("a context");
+        let asked = SaverModelInput {
+            sources: Some("saver.frame".into()),
+            bus: Some(false),
+        };
+        let e = model(&ctx, asked);
+        assert!(matches!(e, Err(CapabilityError::InvalidInput(_))), "{e:?}");
+        let frame = json!({ "bus": false, "sources": "saver.frame" });
+        let e = ctx.execute("saver.frame", frame).expect_err("refused");
+        assert!(e.to_string().contains("not itself"), "{e}");
+    }
+
+    /// An answer that is not the type its capability declares is the handler's own failure.
+    #[test]
+    fn an_answer_that_is_not_a_model_is_an_internal_error() {
+        let e = typed::<Model>(json!("not a model"));
+        assert!(matches!(e, Err(CapabilityError::Internal(_))), "{e:?}");
+    }
+
+    /// A setting that is not `<scene>.<setting>=<value>` is the caller's mistake, named.
+    #[test]
+    fn a_setting_that_is_not_one_is_refused_as_invalid_input() {
+        let _alone = alone();
+        let (_repo, app) = loaded();
+        let frame = json!({ "bus": false, "width": 40, "height": 12, "set": "nonsense" });
+        let e = app.context.execute("saver.frame", frame);
+        assert!(
+            matches!(&e, Err(CapabilityError::InvalidInput(m)) if m.contains("nonsense")),
+            "{e:?}"
+        );
+    }
+
+    /// No more than [`READINGS`] readings are kept: a new one takes the place of the oldest.
+    #[test]
+    fn a_new_reading_takes_the_place_of_the_oldest_when_all_are_kept() {
+        let _alone = alone();
+        let (_repo, app) = loaded();
+        let ctx = &app.context;
+        let read = ctx.execute("saver.model", json!({ "bus": false }));
+        let read: Model = typed(read.expect("a model")).expect("a model");
+        let fake = |i: u64| -> Asked { (u64::MAX - i, None, Some(false)) };
+        {
+            let mut kept = RECENT.lock().unwrap_or_else(PoisonError::into_inner);
+            for i in 0..READINGS as u64 {
+                kept.push((fake(i), Instant::now(), read.clone()));
+            }
+        }
+        recent(ctx, Some("rules.report".into()), Some(false)).expect("a model");
+        let kept = RECENT.lock().unwrap_or_else(PoisonError::into_inner);
+        assert_eq!(kept.len(), READINGS);
+        assert!(
+            kept.iter().all(|(of, _, _)| *of != fake(0)),
+            "the oldest went"
+        );
+        let new = kept.last().map(|(of, _, _)| of.1.clone());
+        assert_eq!(new, Some(Some("rules.report".to_string())));
     }
 
     #[test]

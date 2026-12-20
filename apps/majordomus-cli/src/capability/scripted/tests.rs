@@ -389,3 +389,254 @@ fn every_shipped_definition_answers_every_case() {
     }
     assert!(ran >= 18, "{ran} cases ran");
 }
+
+const MEMBER: &str = "schema: capability/v1
+id: saver-scene.demo
+title: Demo
+description: Marks of {strands}
+implements: saver.scene/v1
+config:
+  a:
+    type: integer
+    default: 2
+";
+
+const DRAW: &str = "fn draw(model, config, frame) { [] }";
+
+/// The refusal of a member, as `MEMBER` with `from` changed to `to`.
+fn member(from: &str, to: &str) -> String {
+    assert!(MEMBER.contains(from), "{from}");
+    let yaml = MEMBER.replace(from, to);
+    Repository::with(&[("demo.yaml", &yaml), ("demo.rhai", DRAW)]).refusal()
+}
+
+/// The kind's document schema is the type the files are read into, under its own id.
+#[test]
+fn the_document_schema_is_the_definition_under_its_own_id() {
+    let schema = document_schema();
+    assert_eq!(
+        schema["$id"],
+        json!(format!("https://majordomus.dev/schemas/{SCHEMA_FILE}"))
+    );
+    assert_eq!(
+        schema["x-majordomus-schema"],
+        json!("majordomus.capability/v1")
+    );
+}
+
+/// Two files that define one id: the first stands, and the second is refused naming it.
+#[test]
+fn an_id_defined_twice_is_refused_naming_where_it_is_defined() {
+    let repo = Repository::with(&[
+        ("a.yaml", COUNT),
+        ("a.rhai", ADD),
+        ("b.yaml", COUNT),
+        ("b.rhai", ADD),
+    ]);
+    let loaded = repo.load(true);
+    assert_eq!((loaded.scripted.len(), loaded.diagnostics.len()), (1, 1));
+    let d = &loaded.diagnostics[0];
+    assert_eq!(d.path.as_deref(), Some(".ai/repo/capabilities/b.yaml"));
+    assert!(
+        d.message
+            .contains("demo.count is defined by .ai/repo/capabilities/a.yaml"),
+        "{}",
+        d.message
+    );
+}
+
+/// Where git cannot say what the commit holds, nothing is taken as committed.
+#[test]
+fn a_directory_git_cannot_ask_is_a_refusal_and_not_a_clean_tree() {
+    let e = differing(Path::new("/nonexistent/majordomus")).expect_err("no repository");
+    assert!(
+        e.starts_with("whether it is committed could not be asked: "),
+        "{e}"
+    );
+}
+
+/// A file inside a directory nobody committed differs from the commit as the directory does.
+#[test]
+fn a_file_in_an_uncommitted_directory_differs_from_the_commit() {
+    let dir = tempfile::tempdir().expect("a directory");
+    std::fs::write(dir.path().join("a.yaml"), COUNT).expect("written");
+    let moved: BTreeSet<String> = ["other".to_string(), "x/".to_string()].into();
+    let e = text(dir.path(), "a.yaml", "x", &moved).expect_err("uncommitted");
+    assert!(e.contains("x/a.yaml differs from the commit"), "{e}");
+    let elsewhere: BTreeSet<String> = ["y/".to_string()].into();
+    assert_eq!(
+        text(dir.path(), "a.yaml", "x", &elsewhere),
+        Ok(COUNT.to_string())
+    );
+}
+
+/// A file that is not UTF-8 is refused naming it, and not read as something else.
+#[test]
+fn a_file_that_is_not_text_is_refused_naming_it() {
+    let dir = tempfile::tempdir().expect("a directory");
+    std::fs::write(dir.path().join("a.yaml"), [0xffu8, 0xfe, 0xfd]).expect("written");
+    let e = text(dir.path(), "a.yaml", "x", &BTreeSet::new()).expect_err("not text");
+    assert!(e.starts_with("x/a.yaml: "), "{e}");
+}
+
+/// What a contract fixes, a member cannot say otherwise: its namespace, its shapes, what it calls
+/// and the words its description asks for.
+#[test]
+fn a_member_that_says_what_its_contract_fixes_is_refused() {
+    for (from, to, says) in [
+        (
+            "saver-scene.demo",
+            "demo.scene",
+            "is named saver-scene.<name>",
+        ),
+        (
+            "implements: saver.scene/v1",
+            "implements: saver.scene/v1\noutput:\n  type: integer",
+            "input, output and cases are saver.scene/v1's to say",
+        ),
+        (
+            "implements: saver.scene/v1",
+            "implements: saver.scene/v1\ncalls: [repository.info]",
+            "calls: saver.scene/v1 gives a member all it may read",
+        ),
+        (
+            "{strands}",
+            "{nothing}",
+            "description: {nothing} is not one of",
+        ),
+        ("    default: 2\n", "", "config.a: it has no default"),
+        (
+            "    type: integer\n",
+            "    type: string\n    pattern: \"(\"\n",
+            "config.a: ",
+        ),
+        ("    default: 2", "    default: \"two\"", "config.a: "),
+    ] {
+        let e = member(from, to);
+        assert!(e.starts_with(".ai/repo/capabilities/demo.yaml: "), "{e}");
+        assert!(e.contains(says), "{to}: {e}");
+    }
+}
+
+/// The schemas of a definition are refused when they name shared parts, are not an object, do
+/// not compile, or require an input no case shows.
+#[test]
+fn a_schema_that_does_not_hold_is_refused_naming_its_field() {
+    let input = "input:\n  properties:\n    n:\n      type: integer\n";
+    for (from, to, says) in [
+        (
+            "output:\n  type: integer",
+            "output:\n  type: object\n  definitions:\n    a:\n      type: integer",
+            "output: definitions is not taken",
+        ),
+        (
+            input,
+            "input:\n  properties:\n    n:\n      type: integer\n  definitions:\n    a:\n      type: integer\n",
+            "input: definitions is not taken",
+        ),
+        (input, "input:\n  type: object\n", "input: it is not an object schema"),
+        (
+            input,
+            "input:\n  properties:\n    n:\n      type: string\n      pattern: \"(\"\n",
+            "input: ",
+        ),
+        (
+            "output:\n  type: integer",
+            "output:\n  type: string\n  pattern: \"(\"",
+            "output: ",
+        ),
+    ] {
+        let e = changed(from, to);
+        assert!(e.starts_with(".ai/repo/capabilities/count.yaml: "), "{e}");
+        assert!(e.contains(says), "{to}: {e}");
+    }
+    let required = COUNT
+        .replace(
+            "      type: integer\noutput",
+            "      type: integer\n  required: [n]\noutput",
+        )
+        .replace("cases:\n  - name: one\n    input:\n      n: 1\n", "");
+    let e = Repository::with(&[("count.yaml", &required), ("count.rhai", ADD)]).refusal();
+    assert!(e.contains("cases: the input is not optional"), "{e}");
+}
+
+/// A vendored script whose bytes are the ones it was taken as loads.
+#[test]
+fn a_vendored_script_with_its_own_digest_loads() {
+    use sha2::Digest;
+    let digest = format!("{:x}", sha2::Sha256::digest(ADD.as_bytes()));
+    let yaml = COUNT.replace(
+        "title: Count",
+        &format!("title: Count\norigin:\n  url: u\n  commit: c\n  sha256: {digest}"),
+    );
+    let loaded = Repository::with(&[("count.yaml", &yaml), ("count.rhai", ADD)]).load(true);
+    assert!(loaded.diagnostics.is_empty(), "{:#?}", loaded.diagnostics);
+    assert_eq!(loaded.scripted.len(), 1);
+}
+
+/// A definition prints as its definition and the digest of its script, and not its validators.
+#[test]
+fn a_definition_prints_as_itself_and_its_digest() {
+    let loaded = Repository::with(&[("count.yaml", COUNT), ("count.rhai", ADD)]).load(true);
+    let s = &loaded.scripted[0];
+    let printed = format!("{s:?}");
+    assert!(
+        printed.starts_with("Scripted") && printed.contains(&s.program.digest),
+        "{printed}"
+    );
+}
+
+/// An input a query string cannot carry, a list, is taken as a body.
+#[test]
+fn an_input_deeper_than_words_and_numbers_is_posted() {
+    let yaml = COUNT
+        .replace("      type: integer\noutput", "      type: array\noutput")
+        .replace("cases:\n  - name: one\n    input:\n      n: 1\n", "");
+    let loaded = Repository::with(&[("count.yaml", &yaml), ("count.rhai", ADD)]).load(true);
+    assert!(loaded.diagnostics.is_empty(), "{:#?}", loaded.diagnostics);
+    let http = loaded.scripted[0].exposure().http.expect("a route");
+    assert_eq!(http.method, HttpMethod::Post);
+}
+
+/// A definition without cases is tested with one empty input; a member with every fixture of its
+/// contract, its own settings in place of the fixture's.
+#[test]
+fn the_cases_are_one_empty_input_or_the_contracts_fixtures_with_the_members_settings() {
+    let yaml = COUNT.replace("cases:\n  - name: one\n    input:\n      n: 1\n", "");
+    let loaded = Repository::with(&[("count.yaml", &yaml), ("count.rhai", ADD)]).load(true);
+    assert!(loaded.diagnostics.is_empty(), "{:#?}", loaded.diagnostics);
+    let cases = loaded.scripted[0].cases();
+    let cases: Vec<_> = cases
+        .into_iter()
+        .map(|c| (c.name.to_string(), c.input))
+        .collect();
+    assert_eq!(cases, [("default".to_string(), json!({}))]);
+    let loaded = Repository::with(&[("demo.yaml", MEMBER), ("demo.rhai", DRAW)]).load(true);
+    assert!(loaded.diagnostics.is_empty(), "{:#?}", loaded.diagnostics);
+    let cases = loaded.scripted[0].cases();
+    assert!(!cases.is_empty());
+    for c in cases {
+        assert_eq!(c.input[CONFIG], json!({ "a": 2 }), "{}", c.name);
+    }
+}
+
+/// A script that throws is the handler's own failure, naming the script.
+#[test]
+fn a_script_that_throws_fails_its_call() {
+    let synthetic = crate::synthetic::SyntheticRepository::small().expect("a repository");
+    let ctx = synthetic.context().expect("a context");
+    let throws = [
+        ("count.yaml", COUNT),
+        ("count.rhai", "fn run(i) { throw \"no\" }"),
+    ];
+    let loaded = Repository::with(&throws).load(true);
+    assert!(loaded.diagnostics.is_empty(), "{:#?}", loaded.diagnostics);
+    let e = loaded.scripted[0]
+        .executable()
+        .handler
+        .call(&ctx, json!({}));
+    assert!(
+        matches!(&e, Err(CapabilityError::Internal(m)) if m.contains("count.rhai")),
+        "{e:?}"
+    );
+}

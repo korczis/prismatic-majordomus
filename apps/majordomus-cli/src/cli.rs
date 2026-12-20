@@ -9574,4 +9574,17 @@ mod tests {
             HostOrigin::Flag
         );
     }
+    /// Started under the saver's name, the executable is `majordomus saver` with the arguments
+    /// it was given; under any other name, and with no name at all, the arguments are as given.
+    #[test]
+    fn the_savers_name_is_the_saver_command() {
+        let of = |argv: &[&str]| arguments(argv.iter().map(Into::into));
+        assert_eq!(
+            of(&["/usr/lib/xscreensaver/majordomus-saver", "--root"]),
+            ["/usr/lib/xscreensaver/majordomus-saver", "saver", "--root"]
+        );
+        assert_eq!(of(&["majordomus-saver"]), ["majordomus-saver", "saver"]);
+        assert_eq!(of(&["majordomus", "mesh"]), ["majordomus", "mesh"]);
+        assert!(of(&[]).is_empty());
+    }
 }

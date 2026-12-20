@@ -1612,21 +1612,21 @@ artifacts:
     format: json
     schema: majordomus/economics-summary/v1
     source: the token-economics methodology and every benchmark run committed under .ai/repo/benchmarks/economics
-    bytes: 72293
-    sha256: d9137ed9cb5e6776036970563e328e959338cfe462483da123165d38476260ea
+    bytes: 72337
+    sha256: c3668451375a7d79d4b01e08994d4b251491ab704837a1044e67042f41ea01cc
   - path: docs/generated/economics.md
     document: economics
     format: markdown
     source: the token-economics methodology and every benchmark run committed under .ai/repo/benchmarks/economics
-    bytes: 16077
-    sha256: dce83b4c25d01d0c957ce2059bec12b80948abd16e816fc3d857684c1566b853
+    bytes: 15832
+    sha256: 9bb06d3c1cb831f6757d6aaeaa78810796f8da9c00084fbbb24f1a434355c578
   - path: docs/generated/economics.yaml
     document: economics
     format: yaml
     schema: majordomus/economics-summary/v1
     source: the token-economics methodology and every benchmark run committed under .ai/repo/benchmarks/economics
-    bytes: 59868
-    sha256: 95a6b552b138f8a2312674f29fe739b254804f9925ba024fa0d325968a5b24dc
+    bytes: 59848
+    sha256: 819377bead81dc5128861de70cf680507cbab37ce0c311879a9382e260e458d1
   - path: docs/generated/entities.json
     document: entities
     format: json
@@ -2450,8 +2450,8 @@ artifacts:
     format: json
     schema: majordomus-site-evidence-subjects/v1
     source: "the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases"
-    bytes: 916076
-    sha256: 5f90d9ebf060ba041a43e6ae1cb2bfa0822a2f6effce9e9c327e3045a1c463fb
+    bytes: 916095
+    sha256: 161c2c011f07221115f5208f7900dff51868c65dd9b284914427e6490df2b98b
   - path: site/data/registry/product-graph.json
     document: site-product-graph
     format: json
@@ -2471,7 +2471,7 @@ artifacts:
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
     bytes: 9867487
-    sha256: 8fdde77d4fec1854801b8bdba5f269033d0ace7d9b341b7a3428f7c25142eed6
+    sha256: 7f223efcd07e1a6a7d440e573a2a9d9ceb8498b06301f5a161b820d9b050a56e
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json

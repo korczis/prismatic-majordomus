@@ -248,4 +248,49 @@ mod tests {
         assert!(screen.contains("* dashboard.overview read 11:14:03"));
         assert!(screen.lines().last().unwrap().ends_with("q quit"));
     }
+
+    fn frame(panel: bool) -> Frame<'static> {
+        Frame {
+            scene: "rain",
+            index: (0, 4),
+            caption: "rain: test".into(),
+            now: 0.0,
+            scroll: 0.0,
+            panel,
+            paused: false,
+            keys: "",
+        }
+    }
+
+    /// A screen too short for the frame shows the scene alone, with no header a row would cut.
+    #[test]
+    fn a_screen_shorter_than_the_frame_shows_only_the_scene() {
+        let mut scene = Canvas::new(30, 1);
+        scene.put(0, 0, '*', INK, 1.0);
+        let screen = compose(30, ROWS, &scene, &Model::sample(6), &frame(true)).plain();
+        assert!(!screen.contains("majordomus"), "{screen}");
+        assert_eq!(screen.lines().nth(ROWS - 1).map(str::trim_end), Some("*"));
+    }
+
+    /// A panel that would not fit is left out, and the frame around it is still drawn.
+    #[test]
+    fn a_panel_that_does_not_fit_is_left_out() {
+        let screen = compose(
+            100,
+            6,
+            &Canvas::new(100, 2),
+            &Model::sample(6),
+            &frame(true),
+        )
+        .plain();
+        assert!(screen.contains("majordomus::saver"), "{screen}");
+        assert!(!screen.contains(" sources "), "{screen}");
+    }
+
+    /// Every verdict has its own mark in the panel, so it is told apart without its colour.
+    #[test]
+    fn every_verdict_has_its_own_mark() {
+        let marks: Vec<char> = Verdict::ALL.iter().map(|v| mark(*v)).collect();
+        assert_eq!(marks, ['*', '!', 'x', '?', '~']);
+    }
 }

@@ -458,3 +458,276 @@ fn field(brush: &mut Brush, model: &Model, waves: &[Wave]) -> Result<(), String>
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What a frame of 10 by 5 may write: the least any frame has.
+    const BUDGET: usize = 4096;
+
+    fn glyph(of: Option<&str>, x: f64, y: f64, ch: char) -> Mark {
+        Mark::Glyph {
+            of: of.map(String::from),
+            x,
+            y,
+            ink: ch,
+            light: 1.0,
+        }
+    }
+
+    fn line(of: Option<&str>, (x1, y1, x2, y2): (f64, f64, f64, f64), ch: char) -> Mark {
+        Mark::Line {
+            of: of.map(String::from),
+            x1,
+            y1,
+            x2,
+            y2,
+            ink: ch,
+            light: 1.0,
+        }
+    }
+
+    fn bar(of: &str, width: f64, level: f64, cap: f64) -> Mark {
+        Mark::Bar {
+            of: of.into(),
+            x: 0.0,
+            width,
+            level,
+            cap,
+        }
+    }
+
+    fn word(of: &str, x: f64, y: f64) -> Mark {
+        Mark::Word {
+            of: of.into(),
+            x,
+            y,
+            light: 1.0,
+        }
+    }
+
+    fn wave(phase: f64) -> Wave {
+        Wave {
+            x: 0.3,
+            y: 0.1,
+            ring: 0.2,
+            cx: 5.0,
+            cy: 2.0,
+            phase,
+        }
+    }
+
+    fn paint_with(marks: &[Mark], model: &Model) -> Result<Canvas, String> {
+        let mut out = Canvas::new(10, 5);
+        paint(marks, model, &mut out).map(|()| out)
+    }
+
+    fn painted(marks: &[Mark]) -> Result<Canvas, String> {
+        paint_with(marks, &Model::sample(6))
+    }
+
+    /// Marks that spend exactly `n` of a frame's budget, then `last`.
+    fn after(n: usize, last: Mark) -> Vec<Mark> {
+        let run = line(None, (0.0, 0.0, 60.0, 0.0), '-'); // 61 cells, mostly off the screen
+        let mut marks = vec![run; n / 61];
+        marks.extend(vec![glyph(None, 0.0, 0.0, '.'); n % 61]);
+        marks.push(last);
+        marks
+    }
+
+    /// The mark after `spent` of the budget is stopped: the marks before it all fit.
+    fn stopped(spent: usize, last: Mark) {
+        let Err(e) = painted(&after(spent, last.clone())) else {
+            panic!("stopped");
+        };
+        assert!(e.contains("more often"), "{last:?}: {e}");
+    }
+
+    /// A thing is a kind and an index the model holds: anything else names nothing, and a signal
+    /// is the ticker's line in its own colour.
+    #[test]
+    fn a_thing_is_a_known_kind_and_a_number() {
+        let model = Model::sample(6);
+        for wrong in ["strand:x", "lamp:0", "strand", "signal:99"] {
+            let Err(e) = thing(&model, wrong) else {
+                panic!("nothing");
+            };
+            assert!(e.contains(wrong), "{e}");
+        }
+        let signal = thing(&model, "signal:0").expect("a signal");
+        assert_eq!(signal.text, "event 0 on the bus");
+        assert_eq!(signal.hue, Verdict::Signal.rgb());
+        assert_eq!(signal.value, None);
+    }
+
+    /// A text is written cell by cell against the budget, so a text cannot overrun it either.
+    #[test]
+    fn a_text_spends_the_budget_cell_by_cell() {
+        let mut out = Canvas::new(10, 5);
+        let mut brush = Brush {
+            out: &mut out,
+            left: 1,
+        };
+        let e = brush.text(0, 0, "ab", INK, 1.0).expect_err("stopped");
+        assert!(e.contains("more often"), "{e}");
+        assert_eq!(out.lit_cells().count(), 1);
+    }
+
+    /// A position that is no number stands nowhere, whichever mark and coordinate it is.
+    #[test]
+    fn a_mark_at_no_number_is_refused() {
+        let nan = f64::NAN;
+        assert!(cell(nan).is_err() && cell(f64::INFINITY).is_err());
+        let drop = |x, y| Mark::Drop {
+            of: "strand:0".into(),
+            x,
+            y,
+            tail: 3.0,
+        };
+        let wrong = [
+            drop(nan, 1.0),
+            drop(1.0, nan),
+            Mark::Bar {
+                of: "band:1".into(),
+                x: nan,
+                width: 2.0,
+                level: 0.5,
+                cap: 0.0,
+            },
+            bar("band:1", nan, 0.5, 0.0),
+            glyph(None, nan, 1.0, '*'),
+            glyph(None, 1.0, nan, '*'),
+            line(None, (nan, 0.0, 1.0, 1.0), '-'),
+            line(None, (0.0, nan, 1.0, 1.0), '-'),
+            line(None, (0.0, 0.0, nan, 1.0), '-'),
+            line(None, (0.0, 0.0, 1.0, nan), '-'),
+            word("strand:0", nan, 1.0),
+            word("strand:0", 1.0, nan),
+            Mark::Trace {
+                shift: 0.0,
+                beam: nan,
+                tail: 1.0,
+            },
+            Mark::Field {
+                waves: vec![wave(nan)],
+            },
+        ];
+        for mark in wrong {
+            let Err(e) = painted(std::slice::from_ref(&mark)) else {
+                panic!("refused");
+            };
+            assert!(e.contains("no number"), "{mark:?}: {e}");
+        }
+    }
+
+    /// A mark of a thing the model does not hold, or in an ink that is not punctuation, is
+    /// refused whatever kind of mark it is.
+    #[test]
+    fn every_kind_of_mark_refuses_a_thing_the_model_does_not_hold() {
+        for mark in [
+            bar("band:99", 2.0, 0.5, 0.0),
+            glyph(Some("strand:99"), 1.0, 1.0, '*'),
+            line(Some("strand:99"), (0.0, 0.0, 2.0, 0.0), '-'),
+            line(None, (0.0, 0.0, 2.0, 0.0), 'A'),
+            word("strand:99", 0.0, 0.0),
+        ] {
+            assert!(painted(std::slice::from_ref(&mark)).is_err(), "{mark:?}");
+        }
+    }
+
+    /// A frame holds at most 2048 marks and one field.
+    #[test]
+    fn a_frame_holds_so_many_marks_and_one_field() {
+        let many = vec![glyph(None, 0.0, 0.0, '.'); MOST + 1];
+        let Err(e) = painted(&many) else {
+            panic!("refused");
+        };
+        assert!(e.contains("2049 marks"), "{e}");
+        let field = Mark::Field {
+            waves: vec![wave(0.0)],
+        };
+        let Err(e) = painted(&[field.clone(), field]) else {
+            panic!("refused");
+        };
+        assert!(e.contains("two fields"), "{e}");
+    }
+
+    /// A drop off the screen's columns is skipped, not refused.
+    #[test]
+    fn a_drop_beside_the_screen_draws_nothing() {
+        let drop = Mark::Drop {
+            of: "strand:0".into(),
+            x: -5.0,
+            y: 4.0,
+            tail: 3.0,
+        };
+        assert_eq!(painted(&[drop]).expect("drawn").lit_cells().count(), 0);
+    }
+
+    /// A word of a number says the figure before its label; a word of a text or a signal says the
+    /// text.
+    #[test]
+    fn a_word_says_a_number_with_its_label_and_a_text_as_it_is() {
+        let screen = painted(&[
+            word("band:1", 0.0, 0.0),
+            word("strand:0", 0.0, 1.0),
+            word("signal:0", 0.0, 2.0),
+        ])
+        .expect("drawn")
+        .plain();
+        let lines: Vec<_> = screen.lines().collect();
+        assert_eq!(lines[0].trim_end(), "7 count 1");
+        assert_eq!(lines[1].trim_end(), "thing 0: m");
+        assert_eq!(lines[2].trim_end(), "event 0 on");
+    }
+
+    /// A series that never moves is drawn across the middle rather than refused.
+    #[test]
+    fn a_flat_series_is_drawn_across_the_middle() {
+        let model = Model {
+            wave: vec![0.0, 0.0],
+            ..Model::sample(6)
+        };
+        let trace = Mark::Trace {
+            shift: 0.0,
+            beam: 1.0,
+            tail: 1.0,
+        };
+        let canvas = paint_with(&[trace], &model).expect("drawn");
+        let rows: Vec<_> = canvas.lit_cells().map(|(_, y, _)| y).collect();
+        assert!(!rows.is_empty() && rows.iter().all(|y| *y == 2), "{rows:?}");
+    }
+
+    /// Every mark stops where the frame's budget ends, on whichever cell that is.
+    #[test]
+    fn every_mark_stops_where_the_budget_ends() {
+        let drop = Mark::Drop {
+            of: "strand:0".into(),
+            x: 0.0,
+            y: 4.0,
+            tail: 3.0,
+        };
+        stopped(BUDGET, drop);
+        // a bar of zero: its floor, then its cap, then its figure, then its label
+        stopped(BUDGET, bar("strand:0", 1.0, 0.0, 0.0));
+        stopped(BUDGET - 1, bar("strand:0", 1.0, 0.0, 1.0));
+        stopped(BUDGET - 1, bar("band:1", 1.0, 0.0, 0.0));
+        stopped(BUDGET - 1, bar("strand:0", 1.0, 0.0, 0.0));
+        let trace = Mark::Trace {
+            shift: 0.0,
+            beam: 1.0,
+            tail: 1.0,
+        };
+        stopped(BUDGET, trace);
+        stopped(
+            BUDGET,
+            Mark::Field {
+                waves: vec![wave(0.0)],
+            },
+        );
+        stopped(BUDGET, glyph(Some("mood"), 1.0, 1.0, '*'));
+        stopped(BUDGET, line(None, (0.0, 0.0, 3.0, 3.0), '\\'));
+        stopped(BUDGET, word("band:1", 0.0, 0.0));
+    }
+}
