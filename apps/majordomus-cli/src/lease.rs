@@ -2479,8 +2479,10 @@ mod tests {
         lease.keep_alive();
         std::thread::sleep(keep_alive_tick() + keep_alive_tick() / 2);
         assert!(!touched(&path), "no touch without the lock");
+        // looked at more than once: a later tick writes the file again before it finds the lock
+        // held, and one look can fall between the two; a file left behind is there at every look
         assert!(
-            !tmp_path(&path, "owner").exists(),
+            eventually(keep_alive_tick() * 6, || !tmp_path(&path, "owner").exists()),
             "the skipped touch removed its temporary file"
         );
         drop(held);
