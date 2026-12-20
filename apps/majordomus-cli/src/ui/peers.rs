@@ -68,7 +68,7 @@ pub fn screen(ctx: &Context, lib: &str) -> View {
         .child(panel(
             "Claims that meet",
             "Two workers whose scopes overlap. Confirmed when both claims are exclusive or one is already conflicted; potential otherwise.",
-            conflicts(&board),
+            conflicts(&board, &known),
             &[&board],
         ))
         .child(panel(
@@ -126,7 +126,7 @@ fn joined(parts: &[String]) -> String {
         .join(" · ")
 }
 
-fn claims(w: &Value) -> El {
+fn claims(w: &Value, known: &Known) -> El {
     let mut cell = el("td");
     for claim in w
         .get("claims")
@@ -144,7 +144,8 @@ fn claims(w: &Value) -> El {
                     .join(", ")
             })
             .unwrap_or_default();
-        let mut line = el("div").class("mj-ui-mono mj-identity").text(scope);
+        let mut line = el("div").class("mj-ui-mono mj-identity");
+        line = line.nodes(prose::inline(&scope, known));
         if text(claim, "mode") == "exclusive" {
             line = line.child(el("span").class("mj-tag").text(" exclusive"));
         }
@@ -172,7 +173,7 @@ fn workers(answer: &Answer, known: &Known) -> El {
                     .child(el("td").text(joined(&[text(w, "client"), text(w, "origin")])))
                     .child(el("td").child(state(w, "presence")))
                     .child(prose::cell(&text(w, "intent"), known))
-                    .child(claims(w))
+                    .child(claims(w, known))
             })
             .collect::<Vec<_>>();
         table(
@@ -188,7 +189,7 @@ fn side(r: Option<&Value>) -> String {
         .unwrap_or_default()
 }
 
-fn conflicts(answer: &Answer) -> El {
+fn conflicts(answer: &Answer, known: &Known) -> El {
     unanswered(answer).unwrap_or_else(|| {
         let rows = list(answer, "/conflicts")
             .iter()
@@ -204,16 +205,12 @@ fn conflicts(answer: &Answer) -> El {
                 el("tr")
                     .child(el("td").child(state(c, "certainty")))
                     .child(
-                        el("td")
-                            .class("mj-ui-mono mj-identity")
-                            .text(side(c.get("first"))),
+                        prose::cell(&side(c.get("first")), known).class("mj-ui-mono mj-identity"),
                     )
                     .child(
-                        el("td")
-                            .class("mj-ui-mono mj-identity")
-                            .text(side(c.get("second"))),
+                        prose::cell(&side(c.get("second")), known).class("mj-ui-mono mj-identity"),
                     )
-                    .child(el("td").class("mj-ui-mono mj-identity").text(paths))
+                    .child(prose::cell(&paths, known).class("mj-ui-mono mj-identity"))
             })
             .collect::<Vec<_>>();
         table(
@@ -305,7 +302,7 @@ fn sources(answer: &Answer) -> El {
                     .child(
                         el("td")
                             .class("mj-ui-dim mj-identity")
-                            .text(text(s, "reason")),
+                            .nodes(prose::label(&text(s, "reason"))),
                     )
             })
             .collect::<Vec<_>>();
@@ -390,7 +387,7 @@ mod tests {
         };
         let html = [
             workers(&answer, &Known::default()),
-            conflicts(&answer),
+            conflicts(&answer, &Known::default()),
             waiting(&answer, &Known::default()),
             relations(&answer),
         ]

@@ -1256,11 +1256,21 @@ fn move_to_make(issue: &Value, id: &str) -> Option<El> {
     ))
 }
 
+/// An issue's id as the link to the issue, whatever the page is filtered by.
+pub(super) fn issue_link(id: &str) -> El {
+    code_link(super::prose::issue_href(id), id)
+}
+
 /// One plan issue in full, from `plan.issues`: what it is for, where it stands, what it
 /// waits for and what waits for it (each a link to that issue), the intents it serves, and
 /// a link to the pull requests that name it.
 fn issue_panel(issues: &Answer, id: &str, filter: &Filter) -> El {
     let body = unanswered(issues).unwrap_or_else(|| {
+        let every = list(issues, "/issues");
+        let known = super::prose::Known {
+            issues: every.iter().map(|x| text(x, "id")).collect(),
+            milestones: every.iter().map(|x| text(x, "milestone")).collect(),
+        };
         let Some(i) = list(issues, "/issues")
             .into_iter()
             .find(|i| i.get("id").and_then(Value::as_str) == Some(id))
@@ -1303,7 +1313,8 @@ fn issue_panel(issues: &Answer, id: &str, filter: &Filter) -> El {
                         let milestone = text(&i, "milestone");
                         el("p")
                             .class("mj-ui-mono mj-ui-dim")
-                            .text(format!("{id} · "))
+                            .child(issue_link(id))
+                            .text(" · ")
                             .child(if milestone.is_empty() {
                                 none()
                             } else {
@@ -1348,7 +1359,11 @@ fn issue_panel(issues: &Answer, id: &str, filter: &Filter) -> El {
                             ),
                     ),
             )
-            .child(el("p").class("mj-ui-lead").text(text(&i, "objective")))
+            .child(
+                el("p")
+                    .class("mj-ui-lead")
+                    .nodes(super::prose::inline(&text(&i, "objective"), &known)),
+            )
             .child(
                 el("dl")
                     .class("mj-ui-facts")
@@ -1751,7 +1766,7 @@ mod tests {
     fn an_issue_opens_with_what_it_waits_for_unblocks_and_serves() {
         let issues = plan(serde_json::json!({ "issues": [{
             "id": "I0002", "title": "The second thing", "milestone": "M1", "priority": "p1", "wave": 3,
-            "status": "READY", "objective": "Make the second thing true.",
+            "status": "READY", "objective": "Make the `second` thing of I0002 true.",
             "depends_on": ["I0001"], "blocked_by": [], "dependents": ["I0003"],
             "serves": ["intent-a#c1"], "scope": ["apps/a.rs"],
             "evidence_have": 1, "evidence_need": 2, "started_at": "2026-10-01T10:00:00Z"
@@ -1760,10 +1775,10 @@ mod tests {
         let html = issue_panel(&issues, "I0002", &filter).render();
         for want in [
             "id=\"issue\"",
-            "I0002 · <a",
+            "#issue\">I0002</a> · <a",
             "href=\"/ui/roadmap?milestone=M1#milestone\">M1</a> · p1 · wave 3",
             "href=\"/ui/roadmap?intent=intent-a#intent\"",
-            "Make the second thing true.",
+            r#"Make the <code class="mj-ui-code">second</code> thing of <a"#,
             "issue=I0001",
             "issue=I0003",
             "intent-a#c1",
@@ -1992,6 +2007,23 @@ mod tests {
         assert_eq!(Filter::from_query(&q(&[("pr", "1")])).get("wave"), None);
     }
 
+    /// The move leads to the workspace of the first intent the issue serves; a status that
+    /// offers no move, and an issue that serves no intent, have none to lead to.
+    #[test]
+    fn a_move_needs_a_status_that_offers_one_and_an_intent_to_make_it_in() {
+        let at = |status: &str, serves: &[&str]| {
+            let issue = serde_json::json!({ "status": status, "serves": serves });
+            move_to_make(&issue, "I0007").map(|e| e.render())
+        };
+        let html = at("READY", &["a-goal#a-criterion"]).expect("a ready issue can be started");
+        assert!(
+            html.contains("intent=a-goal") && html.contains("I0007"),
+            "{html}"
+        );
+        assert_eq!(at("READY", &[]), None);
+        assert_eq!(at("DONE", &["a-goal"]), None);
+    }
+
     /// An issue that gives no wave and serves nothing says so.
     #[test]
     fn an_issue_without_a_wave_or_an_intent_says_so() {
@@ -2033,7 +2065,9 @@ mod tests {
         );
         let html = issue_panel(&issues, "I0008", &Filter::default()).render();
         assert!(
-            html.contains("I0008 · <span class=\"mj-ui-dim\">none</span> · none · wave unknown"),
+            html.contains(
+                "I0008</a> · <span class=\"mj-ui-dim\">none</span> · none · wave unknown"
+            ),
             "{html}"
         );
     }

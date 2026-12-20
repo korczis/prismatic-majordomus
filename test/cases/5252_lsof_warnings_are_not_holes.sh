@@ -15,7 +15,7 @@
 
 LIB="$ROOT/lib/rust_bin.sh"
 grep -q '^mj_rust_open_under()' "$LIB" || { echo "    lib/rust_bin.sh defines no mj_rust_open_under"; exit 1; }
-grep -qE 'lsof -n -P -w -F n \+D' "$LIB" || { echo "    mj_rust_open_under does not ask lsof with -w (warnings off)"; exit 1; }
+grep -qE 'lsof( -[^ ]+)* -w( [^ ]+)* \+D' "$LIB" || { echo "    mj_rust_open_under does not ask lsof with -w (warnings off)"; exit 1; }
 
 T="$(mktemp -d "${TMPDIR:-/tmp}/mj-test.XXXXXX")"
 trap 'rm -rf "$T"' EXIT

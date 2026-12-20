@@ -194,9 +194,13 @@ pub fn action(ctx: &Context, kind: &str, id: &str) -> El {
     // that is what the panel says if a description ever came without one
     let effect = at("/execution/effect").unwrap_or(String::from("repository_mutation"));
     let what = match kind {
-        "issue" => format!("issue {id}"),
+        "issue" => "this issue".to_string(),
         "milestone" => format!("the issues milestone {id} admits now"),
         _ => format!("the issues intent {id} admits now"),
+    };
+    let subject = match kind {
+        "issue" => super::prs::issue_link(id),
+        _ => el("span").text(id),
     };
     let request = format!(r#"{{"kind":"{kind}","id":"{id}"}}"#);
     let mut body = el("div");
@@ -233,7 +237,12 @@ pub fn action(ctx: &Context, kind: &str, id: &str) -> El {
                         .class("mj-ui-mono mj-ui-dim")
                         .text(format!("{capability} · {}", effect.replace('_', " "))),
                 )
-                .child(el("h3").class("mj-ui-detail-title").text(format!("Implement {id}"))),
+                .child(
+                    el("h3")
+                        .class("mj-ui-detail-title")
+                        .text("Implement ")
+                        .child(subject),
+                ),
         )
         .child(el("p").class("mj-ui-lead").text(format!(
             "Implements {what}: the server answers a preview naming each issue, the key it starts under and every issue it leaves, with a confirmation it issued. Only that confirmation starts anything, and a second click or a second tab is answered the same executions. Each run then streams here as it happens: its steps and its output, with Cancel while it runs."

@@ -150,7 +150,7 @@ test('the changed lines are the working tree\'s against the base, untracked file
 
 test('a reading is painted onto this tree\'s files, and another tree\'s is refused', () => {
   const src = 'a();\nfunction f() {\n  g();\n}\n';
-  const r = repo({ 'share/ui/a.js': src, 'share/ui/b.js': 'b();\n', 'scripts/n.mjs': 'n();\n' });
+  const r = repo({ 'share/ui/a.js': src, 'share/ui/b.js': 'b();\n', 'share/ui/c.js': 'c();\n', 'scripts/n.mjs': 'n();\n' });
   const dir = join(r.dir, 'cov');
   const f = src.indexOf('function');
   reading(dir, '1.json', 'http://h/ui/assets/a.js?v=1', src, [[f, src.length - 1, 0]]);
@@ -161,10 +161,13 @@ test('a reading is painted onto this tree\'s files, and another tree\'s is refus
   writeFileSync(join(dir, '6.json'), JSON.stringify({ result: [{ url: 'http://h/ui/assets/a.js', source: src }] }));
   writeFileSync(join(dir, '7.json'), JSON.stringify({}));
   writeFileSync(join(dir, '8.json'), JSON.stringify({ result: [{ source: src, functions: [{}] }] }));
+  // the browser gave no source for this one: no line counted, and no claim of another text
+  writeFileSync(join(dir, '9.json'), JSON.stringify({ result: [{ url: 'http://h/ui/assets/c.js', functions: [] }] }));
   writeFileSync(join(dir, 'notes.txt'), 'not a reading');
   const got = cov.read(dir, r.dir, 'browser');
   assert.deepEqual(got.files.get('share/ui/a.js'), { covered: [1], uncovered: [2, 3] });
   assert.deepEqual([...got.foreign.keys()], ['share/ui/b.js']);
+  assert.equal(got.files.has('share/ui/c.js'), false, 'a reading without a source paints nothing');
   assert.match(got.unreadable[0], /^5\.json: /);
   assert.equal(cov.read(join(r.dir, 'none'), r.dir, 'browser'), null);
   assert.equal(cov.read(join(r.dir, 'share/ui/a.js'), r.dir, 'browser'), null, 'a file is no directory');

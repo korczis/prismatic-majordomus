@@ -19,43 +19,44 @@ use crate::cli::{DriftGateArg, OutputFormat, PlanArgs, PlanCommand};
 use crate::error::{Error, Result};
 use crate::repository::Repository;
 
+/// `plan ids` reads two record directories of the checkout and nothing else: the same
+/// function the capability's handler calls, over the repository discovered as `App::load`
+/// would, without the index that load builds. The shell tool asks it on every
+/// `plan validate` and the forge adapter once per pull request (I2901).
+fn ids(args: &PlanArgs, input: PlanIdsInput) -> Result<u8> {
+    let here = std::path::PathBuf::from(".");
+    let repository = Repository::discover(args.repo.repo.as_ref().unwrap_or(&here))?;
+    let v = json!(crate::capability::builtin::plan::ids_of(
+        repository.root(),
+        input
+    ));
+    let body = match args.format {
+        OutputFormat::Json => format!("{v:#}"),
+        OutputFormat::Text => ids_text(&v),
+    };
+    writeln!(std::io::stdout().lock(), "{body}")
+        .map(|()| 0)
+        .map_err(Error::Transport)
+}
+
 /// Run `majordomus plan <subcommand>`.
 pub fn run(args: PlanArgs) -> Result<u8> {
-    // `plan ids` reads two record directories of the checkout and nothing else: the same
-    // function the capability's handler calls, over the repository discovered as `App::load`
-    // would, without the index that load builds. The shell tool asks it on every
-    // `plan validate` and the forge adapter once per pull request (I2901).
-    if let PlanCommand::Ids {
-        named_by,
-        title,
-        branch,
-    } = &args.command
-    {
-        let start = match &args.repo.repo {
-            Some(p) => p.clone(),
-            None => std::env::current_dir().map_err(|e| Error::io(".", e))?,
-        };
-        let repository = Repository::discover(&start)?;
-        let ids = crate::capability::builtin::plan::ids_of(
-            repository.root(),
-            PlanIdsInput {
-                named_by: *named_by,
-                title: title.clone(),
-                branch: branch.clone(),
-            },
-        );
-        let v = serde_json::to_value(ids).map_err(|e| Error::Protocol {
-            reason: e.to_string(),
-        })?;
-        let body = match args.format {
-            OutputFormat::Json => format!("{v:#}"),
-            OutputFormat::Text => ids_text(&v),
-        };
-        writeln!(std::io::stdout().lock(), "{body}").map_err(Error::Transport)?;
-        return Ok(0);
-    }
-    let app = App::load(&args.repo)?;
-    let v = match &args.command {
+    let (path, input) = match &args.command {
+        PlanCommand::Ids {
+            named_by,
+            title,
+            branch,
+        } => {
+            let (named_by, title, branch) = (*named_by, title.clone(), branch.clone());
+            return ids(
+                &args,
+                PlanIdsInput {
+                    named_by,
+                    title,
+                    branch,
+                },
+            );
+        }
         PlanCommand::Delivery {
             issue,
             at,
@@ -79,7 +80,7 @@ pub fn run(args: PlanArgs) -> Result<u8> {
             if let Some(n) = merge_number {
                 input["merge_number"] = json!(n);
             }
-            execute(&app.context, &["plan", "delivery"], input)?
+            (["plan", "delivery"], input)
         }
         PlanCommand::Drift { issue, at, gate } => {
             let mut input = json!({});
@@ -95,10 +96,11 @@ pub fn run(args: PlanArgs) -> Result<u8> {
                     DriftGateArg::Trunk => "trunk",
                 });
             }
-            execute(&app.context, &["plan", "drift"], input)?
+            (["plan", "drift"], input)
         }
-        PlanCommand::Ids { .. } => unreachable!("answered above, without the index"),
     };
+    let app = App::load(&args.repo)?;
+    let v = execute(&app.context, &path, input)?;
     let drift = matches!(args.command, PlanCommand::Drift { .. });
     let body = match args.format {
         OutputFormat::Json => format!("{v:#}"),
@@ -391,6 +393,30 @@ fn drift_text(v: &Value) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// One record per line, tab-separated; a shaped word that names nothing is said as
+    /// unresolved, and an answer with no line says which question came back empty.
+    #[test]
+    fn the_ids_are_one_line_each_and_an_empty_answer_says_so() {
+        let declared = json!({ "mode": "declared", "unresolved": [], "ids": [
+            { "id": "V603", "kind": "issue", "shaped": true, "path": "issues/V603.yaml" },
+            { "id": "the-goal", "kind": "milestone", "shaped": false, "path": "milestones/the-goal.yaml" },
+        ] });
+        assert_eq!(
+            ids_text(&declared),
+            "V603\tissue\tshaped\tissues/V603.yaml\nthe-goal\tmilestone\tunshaped\tmilestones/the-goal.yaml"
+        );
+        let named = json!({ "mode": "named_by", "ids": [], "unresolved": ["I0999"] });
+        assert_eq!(ids_text(&named), "I0999\t-\tunresolved\t-");
+        assert_eq!(
+            ids_text(&json!({ "mode": "named_by" })),
+            "no record id is named"
+        );
+        assert_eq!(
+            ids_text(&json!({ "mode": "declared", "ids": [] })),
+            "no record file under .ai/repo/project"
+        );
+    }
 
     #[test]
     fn every_stage_names_its_proof_and_unread_sources_are_said() {

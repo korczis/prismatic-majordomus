@@ -164,7 +164,9 @@ function readings(dir) {
  * Read a coverage directory into file -> { covered, uncovered }. `kind` is 'browser' (the URL is
  * the server's, the source the one it served) or 'node' (a file:// URL, the source on disk).
  * A served source that is not this tree's file is refused as `foreign`: its offsets would paint
- * another text. Returns null when the directory does not exist.
+ * another text. An entry the browser gave no source for (a page left while its script was being
+ * read) cannot be painted and says nothing of which text ran: it counts no line. Returns null when
+ * the directory does not exist.
  */
 export function read(dir, root, kind) {
   const found = readings(dir);
@@ -179,6 +181,7 @@ export function read(dir, root, kind) {
       if (!isNodeFile(file)) file = null;
     }
     if (!file || !existsSync(join(root, file))) continue;
+    if (kind === 'browser' && !entry.source) continue;
     const source = readFileSync(join(root, file), 'utf8');
     const back = kind === 'browser' ? unserve(entry.source || '', source) : (o) => o;
     if (!back) {

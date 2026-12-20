@@ -161,7 +161,9 @@ pub fn not_observed(subject: &str, reason: &str) -> El {
     el("p")
         .class("mj-ui-empty")
         .child(word_badge("unknown"))
-        .text(format!(" {subject} was not observed here: {reason}"))
+        .nodes(super::prose::label(&format!(
+            " {subject} was not observed here: {reason}"
+        )))
 }
 
 fn kpi_with(label: &str, reading: &Reading, value: String, badge: Option<El>) -> El {
@@ -211,10 +213,37 @@ pub fn panel(title: &str, sub: &str, body: El, answers: &[&Answer]) -> El {
 /// A panel that leads to the screen holding the whole of what it summarises: its heading
 /// carries "View all", as every panel of the owner's references does.
 pub fn panel_to(title: &str, sub: &str, more: Option<&str>, body: El, answers: &[&Answer]) -> El {
+    let heading = el("h2").class("mj-ui-panel-title").text(title);
+    headed(title, heading, sub, more, body, answers)
+}
+
+/// A panel about one record: its heading is `title` and the record's id, which leads to it.
+pub fn panel_about(title: &str, id: El, name: &str, sub: &str, body: El, of: &[&Answer]) -> El {
+    let heading = el("h2")
+        .class("mj-ui-panel-title")
+        .text(format!("{title} "));
+    headed(
+        &format!("{title} {name}"),
+        heading.child(id),
+        sub,
+        None,
+        body,
+        of,
+    )
+}
+
+fn headed(
+    title: &str,
+    heading: El,
+    sub: &str,
+    more: Option<&str>,
+    body: El,
+    answers: &[&Answer],
+) -> El {
     let mut head = el("header").class("mj-ui-panel-head").child(
         el("div")
             .class("mj-ui-panel-heading")
-            .child(el("h2").class("mj-ui-panel-title").text(title))
+            .child(heading)
             .child(el("p").class("mj-ui-panel-sub").text(sub)),
     );
     if let Some(href) = more {

@@ -376,7 +376,7 @@ pub fn health_panel(health: &Answer) -> El {
                             .child(
                                 el("span")
                                     .class("mj-ui-check-detail")
-                                    .text(text(c, "detail")),
+                                    .nodes(super::prose::label(&text(c, "detail"))),
                             ),
                     )
                     .child(state(c, "status"))

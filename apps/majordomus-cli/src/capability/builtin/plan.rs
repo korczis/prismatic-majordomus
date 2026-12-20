@@ -1559,6 +1559,38 @@ fn plan_transition(
 mod tests {
     use super::*;
 
+    /// The declared ids are the record files and nothing else in the directories, and the
+    /// issues whose id has not the shape are named; what a text names is answered once, though
+    /// its title and its branch both say it.
+    #[test]
+    fn the_ids_are_the_record_files_and_each_is_named_once() {
+        let dir = tempfile::tempdir().unwrap();
+        for (kind, file) in [
+            (RecordKind::Issue, "V603.yaml"),
+            (RecordKind::Issue, "i1234.yaml"),
+            (RecordKind::Issue, "README.md"),
+            (RecordKind::Milestone, "the-goal.yaml"),
+        ] {
+            let d = dir.path().join(kind.directory());
+            std::fs::create_dir_all(&d).unwrap();
+            std::fs::write(d.join(file), "x: y\n").unwrap();
+        }
+        let declared = ids_of(dir.path(), PlanIdsInput::default());
+        let ids: Vec<&str> = declared.ids.iter().map(|r| r.id.as_str()).collect();
+        assert_eq!(ids, ["i1234", "V603", "the-goal"]);
+        assert_eq!(declared.malformed, ["i1234"], "a slug milestone is none");
+        let named = ids_of(
+            dir.path(),
+            PlanIdsInput {
+                named_by: true,
+                title: Some("fix: V603 after V999".into()),
+                branch: Some("fix/v603-v999".into()),
+            },
+        );
+        assert_eq!(named.ids.len(), 1);
+        assert_eq!(named.unresolved, ["V999"]);
+    }
+
     /// The declaration is the only place these names exist; every projection derives from
     /// it. This is the assertion a refactor that dropped an exposure would fail.
     #[test]

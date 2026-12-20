@@ -136,22 +136,45 @@ pub fn chosen(query: &[(String, String)], intents: &[Value]) -> Option<String> {
 /// The issues that serve intent `id`: those of the milestones it names and those whose
 /// `serves` names it, in the plan's own order of `plan.issues`.
 pub fn serving(intent: &Value, issues: &[Value]) -> Vec<Value> {
-    let id = text(intent, "id");
-    let milestones: BTreeSet<String> = intent
-        .get("milestones")
-        .and_then(Value::as_array)
-        .map(|ms| ms.iter().map(|m| text(m, "id")).collect())
-        .unwrap_or_default();
-    issues
-        .iter()
-        .filter(|x| {
-            milestones.contains(&text(x, "milestone"))
-                || strings(x, "serves")
-                    .iter()
-                    .any(|s| super::intent::intent_of(s) == id)
-        })
-        .cloned()
-        .collect()
+    Served::of(issues).by(intent).into_iter().cloned().collect()
+}
+
+/// The plan's issues filed by the milestone and by the intents each serves, read once, so the
+/// list of intents asks once per intent and not once per intent and issue.
+struct Served<'a> {
+    issues: &'a [Value],
+    milestone: BTreeMap<String, Vec<usize>>,
+    intent: BTreeMap<String, Vec<usize>>,
+}
+
+impl<'a> Served<'a> {
+    fn of(issues: &'a [Value]) -> Self {
+        let mut milestone: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+        let mut intent: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+        for (at, x) in issues.iter().enumerate() {
+            milestone.entry(text(x, "milestone")).or_default().push(at);
+            for s in strings(x, "serves") {
+                let id = super::intent::intent_of(&s).to_string();
+                intent.entry(id).or_default().push(at);
+            }
+        }
+        Served {
+            issues,
+            milestone,
+            intent,
+        }
+    }
+
+    /// The issues that serve `intent`, each once, in the plan's order.
+    fn by(&self, intent: &Value) -> Vec<&'a Value> {
+        let named = intent.get("milestones").and_then(Value::as_array);
+        let mut at: BTreeSet<usize> = BTreeSet::new();
+        for m in named.into_iter().flatten() {
+            at.extend(self.milestone.get(&text(m, "id")).into_iter().flatten());
+        }
+        at.extend(self.intent.get(&text(intent, "id")).into_iter().flatten());
+        at.into_iter().map(|i| &self.issues[i]).collect()
+    }
 }
 
 fn chip(href: String, label: String) -> El {
@@ -319,7 +342,7 @@ fn render(
 /// The compact progress of one intent in the list (I2913): the criteria met of all, from the
 /// intent's own record, and the issues done of all that serve it, from the plan's issues. An
 /// issue list that cannot answer leaves the issues part unsaid rather than counted as none.
-fn progress(intent: &Value, issues: &Answer) -> El {
+fn progress(intent: &Value, served: Option<&Served>) -> El {
     let (met, total) = match (
         intent.get("met").and_then(Value::as_u64),
         intent.get("satisfaction").and_then(Value::as_array),
@@ -327,15 +350,16 @@ fn progress(intent: &Value, issues: &Answer) -> El {
         (Some(met), Some(all)) => (met.to_string(), all.len().to_string()),
         _ => ("?".to_string(), "?".to_string()),
     };
-    let work = if unanswered(issues).is_some() {
-        "issues unknown".to_string()
-    } else {
-        let mine = serving(intent, items(issues, "/issues"));
-        let done = mine
-            .iter()
-            .filter(|x| crate::plan::is_done(&text(x, "status")))
-            .count();
-        format!("{done}/{} issues done", mine.len())
+    let work = match served {
+        None => "issues unknown".to_string(),
+        Some(served) => {
+            let mine = served.by(intent);
+            let done = mine
+                .iter()
+                .filter(|x| crate::plan::is_done(&text(x, "status")))
+                .count();
+            format!("{done}/{} issues done", mine.len())
+        }
     };
     el("span")
         .class("mj-ui-dim")
@@ -346,6 +370,9 @@ fn progress(intent: &Value, issues: &Answer) -> El {
 /// Every intent as a link to its workspace, the open one marked, with the rule that chose
 /// it when the link named none.
 fn choice(intents: &Answer, issues: &Answer, roadmap: &Answer, open: Option<&str>) -> El {
+    let served = unanswered(issues)
+        .is_none()
+        .then(|| Served::of(items(issues, "/issues")));
     let body = unanswered(intents).unwrap_or_else(|| {
         let rows = items(intents, "/intents")
             .iter()
@@ -366,7 +393,7 @@ fn choice(intents: &Answer, issues: &Answer, roadmap: &Answer, open: Option<&str
                     .child(el("td").child(state(i, "stage")))
                     .child(el("td").child(super::intent::verdict(i)))
                     .child(
-                        el("td").child(progress(i, issues)).children(
+                        el("td").child(progress(i, served.as_ref())).children(
                             super::intent::record_still_open(i, roadmap).map(|open| {
                                 el("span")
                                     .class("mj-ui-dim")
@@ -2025,6 +2052,26 @@ mod tests {
         let down = answer(ISSUES, Err("no plan".into()));
         let html = choice(&intents, &down, &roadmap, None).render();
         assert!(html.contains("1/3 criteria met · issues unknown"), "{html}");
+
+        // an intent whose criteria are met while its milestone holds an open issue says both
+        let met = answer(
+            INTENTS,
+            Ok(
+                serde_json::json!({ "intents": [{ "id": "i", "title": "I", "stage": "verifying", "met": 1,
+                "satisfaction": [{ "id": "a", "met": true }], "milestones": [{ "id": "m1" }] }] }),
+            ),
+        );
+        let counted = answer(
+            ROADMAP,
+            Ok(serde_json::json!({ "milestones": [
+                { "id": "m1", "counts": { "required": 2, "by_status": { "DONE": 1 } } }
+            ] })),
+        );
+        let html = choice(&met, &issues, &counted, None).render();
+        assert!(
+            html.contains("data-still-open") && html.contains("1 issue(s) still open"),
+            "{html}"
+        );
 
         // an intent record without its counts says so rather than drawing zero
         let bare = answer(

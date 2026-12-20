@@ -27,8 +27,8 @@ use super::dashboard::{issues_panel, milestone_row};
 use super::shell::View;
 use super::source::{ask_all, ask_input, Answer, Source};
 use super::view::{
-    graph, hero, kpi, kpi_count, list, nothing, panel, shown, state, status_tone, table, text,
-    unanswered, value, wide, GraphNode, Layout,
+    graph, hero, kpi, kpi_count, list, nothing, panel, panel_about, shown, state, status_tone,
+    table, text, unanswered, value, wide, GraphNode, Layout,
 };
 
 /// The route of the screen.
@@ -355,11 +355,13 @@ pub(super) fn issue_delivery(flight: &Answer, issue: &str) -> El {
                     shown(&flight.read("/release/source")),
                 )))
                 .children(unread_sources(flight)),
-            None => nothing(&format!("{issue} is not among its milestone's issues.")),
+            None => nothing("It is not among its milestone's issues."),
         }
     });
-    panel(
-        &format!("Delivery of {issue}"),
+    panel_about(
+        "Delivery of",
+        super::prs::issue_link(issue),
+        issue,
         "Its declared status beside how far its work has travelled — branch, pull request, \
          merge, release — and what proves it.",
         body,
@@ -665,13 +667,11 @@ mod tests {
             })),
         );
         let held = issue_delivery(&flight, "I0001").render();
-        assert!(held.contains("Delivery of I0001"), "{held}");
+        assert!(held.contains("aria-label=\"Delivery of I0001\""), "{held}");
+        assert!(held.contains("issue=I0001#issue"), "its id leads to it");
         assert!(held.contains("Latest release v1.2.3 (from tags)"), "{held}");
         let other = issue_delivery(&flight, "I0999").render();
-        assert!(
-            other.contains("I0999 is not among its milestone"),
-            "{other}"
-        );
+        assert!(other.contains("It is not among its milestone"), "{other}");
         assert!(!other.contains("Latest release"), "{other}");
     }
 

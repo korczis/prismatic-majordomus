@@ -21,6 +21,11 @@ use crate::cockpit::html::{el, text, El, Node};
 use super::source::{ask_all, Source};
 use super::view::{items, text as field};
 
+/// Where an issue opens, whatever the page that names it is filtered by.
+pub(super) fn issue_href(id: &str) -> String {
+    format!("{}?issue={id}#issue", super::prs::ROUTE)
+}
+
 /// The records prose may name: an id is a link only when the plan holds the record.
 #[derive(Debug, Default, Clone)]
 pub struct Known {
@@ -34,12 +39,26 @@ impl Known {
     /// Where a word leads, when it names a record the plan holds.
     fn href(&self, word: &str) -> Option<String> {
         if self.issues.contains(word) {
-            Some(format!("{}?issue={word}#issue", super::prs::ROUTE))
+            Some(issue_href(word))
         } else if self.milestones.contains(word) {
             Some(super::milestone::href(word))
         } else {
             None
         }
+    }
+}
+
+impl Known {
+    /// Where a word of prose leads, and how many of its last bytes are not part of the name: a
+    /// hyphen belongs to a milestone's id and not to an issue's, so `I2972-I2975` and
+    /// `I2972-style` name the issue they begin with.
+    fn named(&self, word: &str) -> Option<(String, usize)> {
+        let whole = self.href(word).map(|href| (href, 0));
+        whole.or_else(|| {
+            let (head, _) = word.split_once('-')?;
+            let held = self.issues.contains(head);
+            held.then(|| (issue_href(head), word.len() - head.len()))
+        })
     }
 }
 
@@ -83,9 +102,10 @@ fn is_id_char(c: char) -> bool {
 fn linked(run: &str, known: &Known, out: &mut Vec<Node>) {
     let mut plain = String::new();
     let mut word = String::new();
-    let flush = |word: &mut String, plain: &mut String, out: &mut Vec<Node>| match known.href(word)
+    let flush = |word: &mut String, plain: &mut String, out: &mut Vec<Node>| match known.named(word)
     {
-        Some(href) => {
+        Some((href, rest)) => {
+            let tail = word.split_off(word.len() - rest);
             if !plain.is_empty() {
                 out.push(text(std::mem::take(plain)));
             }
@@ -95,6 +115,7 @@ fn linked(run: &str, known: &Known, out: &mut Vec<Node>) {
                     .attr("href", href)
                     .text(std::mem::take(word)),
             ));
+            plain.push_str(&tail);
         }
         None => plain.push_str(&std::mem::take(word)),
     };
@@ -224,6 +245,21 @@ mod tests {
 
     fn drawn(line: &str) -> String {
         el("p").nodes(inline(line, &known())).render()
+    }
+
+    /// An id a hyphen follows is still the id of a record the plan holds.
+    #[test]
+    fn an_id_that_begins_a_hyphened_word_is_a_link_and_the_rest_is_text() {
+        let html = drawn(
+            "Units I2400-I2403, a I2400-style name, I9999-x, M004-x and development-runtime.",
+        );
+        let link = r#"<a class="mj-ui-link mj-ui-mono" href="/ui/prs?issue=I2400#issue">I2400</a>"#;
+        assert!(
+            html.contains(&format!("Units {link}-I2403, a {link}-style name")),
+            "{html}"
+        );
+        assert!(html.contains("I9999-x, M004-x and <a"), "{html}");
+        assert!(html.contains(">development-runtime</a>."), "{html}");
     }
 
     /// A title stands inside its row's link: its code is code, and nothing in it is a link.

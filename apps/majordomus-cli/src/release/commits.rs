@@ -128,10 +128,8 @@ pub fn references(text: &str, objects: &[Object]) -> Vec<Reference> {
         .ids
         .into_iter()
         .filter_map(|(id, kind)| {
-            let o = objects
-                .iter()
-                .find(|o| o.kind == kind.as_str() && o.identity == id)?;
-            Some(Reference {
+            let of_id = |o: &&Object| o.kind == kind.as_str() && o.identity == id;
+            objects.iter().find(of_id).map(|o| Reference {
                 kind: kind.as_str().to_string(),
                 title: o
                     .title
@@ -144,7 +142,7 @@ pub fn references(text: &str, objects: &[Object]) -> Vec<Reference> {
                     })
                     .unwrap_or_else(|| id.clone()),
                 route: Some(format!("/plan/{}/", id.to_lowercase())),
-                id,
+                id: id.clone(),
             })
         })
         .collect()
@@ -264,6 +262,22 @@ mod tests {
             references("I9000 in a subject", &layer)[0].kind,
             "milestone"
         );
+    }
+
+    /// A reference is titled by the object, else by the record's own `title`, else by its id.
+    #[test]
+    fn a_reference_without_a_title_is_called_by_its_id() {
+        let mut recorded = object("issue", "I0002", "unused");
+        recorded.title = None;
+        recorded.metadata = serde_json::json!({ "title": "from the record" });
+        let mut bare = object("issue", "I0003", "unused");
+        bare.title = None;
+        let layer = [object("issue", "I0001", "from the object"), recorded, bare];
+        let titles: Vec<String> = references("I0001 I0002 I0003", &layer)
+            .into_iter()
+            .map(|r| r.title)
+            .collect();
+        assert_eq!(titles, ["from the object", "from the record", "I0003"]);
     }
 
     #[test]

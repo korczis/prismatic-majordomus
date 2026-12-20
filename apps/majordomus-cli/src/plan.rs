@@ -277,16 +277,9 @@ pub fn records_named(text: &str, tree: &(impl RecordTree + ?Sized)) -> NamedReco
     let mut named = NamedRecords::default();
     for word in shaped_words(text) {
         match tree.kind_of(&word) {
-            Some(kind) => {
-                if !named.ids.iter().any(|(id, _)| *id == word) {
-                    named.ids.push((word, kind));
-                }
-            }
-            None => {
-                if !named.unresolved.contains(&word) {
-                    named.unresolved.push(word);
-                }
-            }
+            // the scan gives each word once
+            Some(kind) => named.ids.push((word, kind)),
+            None => named.unresolved.push(word),
         }
     }
     named
@@ -3445,7 +3438,7 @@ mod record_id_tests {
     /// The objects of an index answer the same question from the kind the loader read.
     #[test]
     fn an_index_answers_by_the_objects_kind() {
-        let objects = vec![
+        let objects = [
             object(ISSUE, "E019", ".ai/repo/project/issues/E019.yaml"),
             object(MILESTONE, "M048", ".ai/repo/project/milestones/M048.yaml"),
             object("rule", "I1234", ".ai/repo/rules/I1234.md"),

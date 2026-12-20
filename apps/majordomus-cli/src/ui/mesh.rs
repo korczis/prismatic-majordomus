@@ -15,6 +15,7 @@ use crate::cockpit::html::{el, El};
 use crate::cockpit::view::word_badge;
 
 use super::dashboard::ROWS;
+use super::prose::{self, Known};
 use super::shell::View;
 use super::source::{ask_all, Answer, Source};
 use super::view::{
@@ -161,11 +162,18 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
         &answers[&EVENTS],
         &answers[&CLAIMS],
         selected,
+        &prose::known_of(ctx),
     )
 }
 
 /// The screen drawn from the three answers it reads, with `selected` the machine to inspect.
-fn render(peers: &Answer, events: &Answer, claims: &Answer, selected: Option<&str>) -> View {
+fn render(
+    peers: &Answer,
+    events: &Answer,
+    claims: &Answer,
+    selected: Option<&str>,
+    known: &Known,
+) -> View {
     let machines = list(peers, "/machines");
     let absent = unobserved(peers);
 
@@ -263,7 +271,7 @@ fn render(peers: &Answer, events: &Answer, claims: &Answer, selected: Option<&st
 
     let mut grid = el("div").class("mj-ui-grid");
     if let Some(name) = selected {
-        grid = grid.child(wide(inspector(name, &machines, peers, events)));
+        grid = grid.child(wide(inspector(name, &machines, peers, events, known)));
     }
     grid = grid
         .child(wide(panel(
@@ -275,7 +283,7 @@ fn render(peers: &Answer, events: &Answer, claims: &Answer, selected: Option<&st
         .child(wide(panel(
             "Seats",
             "Who holds each seat of the cooperation model now, read from the live exclusive claims (rule project.the-cooperation-model-is-the-owners-word, ADR 0167). A seat nobody claims is said as vacant.",
-            seats(claims),
+            seats(claims, known),
             &[claims],
         )))
         .child(panel(
@@ -349,7 +357,7 @@ fn live_claims(session: &Value) -> u64 {
 
 /// The inspector of one machine: what it is, its runtimes, the sessions they hold, their
 /// claims, and the events the journal holds from it.
-fn inspector(name: &str, machines: &[Value], peers: &Answer, events: &Answer) -> El {
+fn inspector(name: &str, machines: &[Value], peers: &Answer, events: &Answer, known: &Known) -> El {
     let Some(m) = machines.iter().find(|m| text(m, "name") == name) else {
         return panel(
             name,
@@ -432,10 +440,9 @@ fn inspector(name: &str, machines: &[Value], peers: &Answer, events: &Answer) ->
                 )
                 .child(el("td").class("mj-ui-mono").text(claims.to_string()))
                 .child(
-                    el("td")
+                    prose::cell(&intent, known)
                         .class("mj-ui-dim")
-                        .attr_if("title", (!said.is_empty()).then_some(said))
-                        .text(intent),
+                        .attr_if("title", (!said.is_empty()).then_some(said)),
                 )
         })
         .collect::<Vec<_>>();
@@ -547,7 +554,7 @@ fn said(claim: &Value) -> (String, Option<String>) {
 }
 
 /// One row of the seat table: the seat, who holds it, what it claims and what it said.
-fn seat_row(seat: &str, holder: Option<&Value>, scope: String) -> El {
+fn seat_row(seat: &str, holder: Option<&Value>, scope: &str, known: &Known) -> El {
     let (who, intent, title) = match holder {
         Some(c) => {
             let session = text(c, "session");
@@ -560,19 +567,18 @@ fn seat_row(seat: &str, holder: Option<&Value>, scope: String) -> El {
     el("tr")
         .child(el("td").class("mj-ui-cell-title").text(seat))
         .child(el("td").class("mj-ui-mono").text(who))
-        .child(el("td").class("mj-ui-mono mj-ui-dim").text(scope))
+        .child(prose::cell(scope, known).class("mj-ui-mono mj-ui-dim"))
         .child(
-            el("td")
+            prose::cell(&intent, known)
                 .class("mj-ui-dim")
-                .attr_if("title", title)
-                .text(intent),
+                .attr_if("title", title),
         )
 }
 
 /// The seats and who holds each, then every worker's exclusive claim: all of it read from
 /// the live claims, so a seat moves when its claim moves and a crashed holder's seat falls
 /// vacant when its claim expires.
-fn seats(claims: &Answer) -> El {
+fn seats(claims: &Answer, known: &Known) -> El {
     unanswered(claims).unwrap_or_else(|| {
         if claims
             .ok()
@@ -592,7 +598,8 @@ fn seats(claims: &Answer) -> El {
                 .filter(|c| seat_of(c).is_some_and(|s| s.name == seat.name))
                 .collect();
             if holders.is_empty() {
-                rows.push(seat_row(seat.name, None, seat.scope.into()).attr("title", seat.does));
+                let vacant = seat_row(seat.name, None, seat.scope, known);
+                rows.push(vacant.attr("title", seat.does));
             }
             for c in holders {
                 let scope = c
@@ -603,9 +610,8 @@ fn seats(claims: &Answer) -> El {
                             .filter_map(Value::as_str)
                             .find(|p| seat_matches(seat.scope, p))
                     })
-                    .unwrap_or(seat.scope)
-                    .to_string();
-                rows.push(seat_row(seat.name, Some(c), scope));
+                    .unwrap_or(seat.scope);
+                rows.push(seat_row(seat.name, Some(c), scope, known));
             }
         }
         let workers: Vec<&Value> = live
@@ -627,7 +633,7 @@ fn seats(claims: &Answer) -> El {
                     }
                 })
                 .unwrap_or_default();
-            rows.push(seat_row("Worker", Some(c), scope));
+            rows.push(seat_row("Worker", Some(c), &scope, known));
         }
         el("div")
             .child(table(
@@ -652,11 +658,11 @@ fn refused(peers: &Answer) -> El {
                     .child(el("td").class("mj-ui-mono").text(text(r, "endpoint")))
                     .child(el("td").text(text(r, "direction")))
                     .child(
-                        el("td").class("mj-ui-dim").text(
+                        el("td").class("mj-ui-dim").nodes(prose::label(
                             r.pointer("/refusal/detail")
                                 .and_then(Value::as_str)
                                 .unwrap_or_default(),
-                        ),
+                        )),
                     )
             })
             .collect::<Vec<_>>();
@@ -708,7 +714,7 @@ mod tests {
             took: std::time::Duration::ZERO,
             standing: crate::ui::source::Standing::NOW,
         };
-        let html = inspector("nowhere", &[], &peers, &peers).render();
+        let html = inspector("nowhere", &[], &peers, &peers, &Known::default()).render();
         assert!(html.contains("knows no machine by this name"), "{html}");
     }
 
@@ -881,7 +887,17 @@ mod tests {
     /// one says so, a repair lane and a worker are drawn, and an advisory claim holds nothing.
     #[test]
     fn the_seats_are_read_from_the_live_claims() {
-        let html = render(&peers(), &events(), &claims(), None).main.render();
+        let known = Known {
+            issues: ["I0001".to_string()].into(),
+            ..Known::default()
+        };
+        let html = render(&peers(), &events(), &claims(), None, &known)
+            .main
+            .render();
+        assert!(
+            html.contains("#issue\">I0001</a>"),
+            "what a claim is about leads to it: {html}"
+        );
         for drawn in [
             "Seats",
             "Landing seat",
@@ -912,11 +928,15 @@ mod tests {
             CLAIMS,
             Ok(serde_json::json!({ "active": false, "view": "full" })),
         );
-        let html = render(&peers(), &events(), &off, None).main.render();
+        let html = render(&peers(), &events(), &off, None, &Known::default())
+            .main
+            .render();
         assert!(html.contains("no seat can be held"), "{html}");
         assert!(!html.contains(">vacant<"), "{html}");
         let failed = answer(CLAIMS, Err("no journal".into()));
-        let html = render(&peers(), &events(), &failed, None).main.render();
+        let html = render(&peers(), &events(), &failed, None, &Known::default())
+            .main
+            .render();
         assert!(
             html.contains("mesh.state could not answer: no journal"),
             "{html}"
@@ -943,7 +963,7 @@ mod tests {
     /// in the words the mesh runtime used, and the journal and the refused links are listed.
     #[test]
     fn the_topology_draws_every_machine_runtime_and_session() {
-        let view = render(&peers(), &events(), &claims(), None);
+        let view = render(&peers(), &events(), &claims(), None, &Known::default());
         assert_eq!(view.status, 200);
         let html = view.main.render();
         // the graph: machines, their runtimes by short id, and the sessions those hold
@@ -991,9 +1011,15 @@ mod tests {
     /// the sessions they hold with their claims, and only its own events.
     #[test]
     fn a_selected_machine_opens_its_inspector() {
-        let html = render(&peers(), &events(), &claims(), Some("studio"))
-            .main
-            .render();
+        let html = render(
+            &peers(),
+            &events(),
+            &claims(),
+            Some("studio"),
+            &Known::default(),
+        )
+        .main
+        .render();
         assert!(html.contains("id=\"node\""), "{html}");
         assert!(html.contains("641bdb94aa"));
         assert!(
@@ -1051,7 +1077,7 @@ mod tests {
             })),
         );
         let machines = list(&all, "/machines");
-        let html = inspector("studio", &machines, &all, &events()).render();
+        let html = inspector("studio", &machines, &all, &events(), &Known::default()).render();
         assert!(
             html.contains("board-p4 · progress 12 s ago · waiting on CI run 42"),
             "{html}"
@@ -1068,13 +1094,13 @@ mod tests {
     fn a_machine_that_says_nothing_is_inspected_as_unknown() {
         let all = peers();
         let machines = list(&all, "/machines");
-        let html = inspector("ghost", &machines, &all, &events()).render();
+        let html = inspector("ghost", &machines, &all, &events(), &Known::default()).render();
         assert!(html.contains("unknown"), "{html}");
         assert!(html.contains("It runs no runtime the mesh knows."));
         assert!(html.contains("No session is open on it."));
         assert!(html.contains("The journal holds no event from here."));
         // a remote machine is said to be remote, and a runtime with no beat has an unknown one
-        let html = inspector("attic", &machines, &all, &events()).render();
+        let html = inspector("attic", &machines, &all, &events(), &Known::default()).render();
         assert!(
             html.contains("remote") && html.contains("unknown"),
             "{html}"
@@ -1087,7 +1113,9 @@ mod tests {
     fn a_mesh_that_cannot_answer_is_said_and_never_drawn() {
         let peers = answer(PEERS, Err("the mesh is off".into()));
         let events = answer(EVENTS, Err("no journal".into()));
-        let html = render(&peers, &events, &claims(), None).main.render();
+        let html = render(&peers, &events, &claims(), None, &Known::default())
+            .main
+            .render();
         assert!(
             html.contains("mesh.peers could not answer: the mesh is off"),
             "{html}"
@@ -1110,7 +1138,9 @@ mod tests {
             Ok(serde_json::json!({ "machines": [], "refused": [] })),
         );
         let events = answer(EVENTS, Ok(serde_json::json!({ "events": [] })));
-        let html = render(&peers, &events, &claims(), None).main.render();
+        let html = render(&peers, &events, &claims(), None, &Known::default())
+            .main
+            .render();
         assert!(html.contains("No machine is known to the mesh runtime."));
         assert!(html.contains("No link was refused."));
         assert!(html.contains("The journal holds no event from here."));
@@ -1123,7 +1153,7 @@ mod tests {
         let off = answer(
             PEERS,
             Ok(serde_json::json!({
-                "active": false, "view": "summary", "reason": "not active: the mesh is not enabled",
+                "active": false, "view": "summary", "reason": "not active: see `majordomus mesh identity`",
                 "machines": [], "refused": []
             })),
         );
@@ -1131,10 +1161,12 @@ mod tests {
             EVENTS,
             Ok(serde_json::json!({ "events": [], "lamport": 0 })),
         );
-        let html = render(&off, &events, &claims(), None).main.render();
+        let html = render(&off, &events, &claims(), None, &Known::default())
+            .main
+            .render();
         assert!(html.contains(">not observed<"), "{html}");
         assert!(
-            html.contains("this runtime is not on the mesh (not active: the mesh is not enabled)"),
+            html.contains("this runtime is not on the mesh (not active: see <code class=\"mj-ui-code\">majordomus mesh identity</code>)"),
             "{html}"
         );
         assert!(html.contains("The mesh was not observed here"), "{html}");
@@ -1181,9 +1213,15 @@ mod tests {
             .map(|i| serde_json::json!({ "stream": "aa-r1", "at": 1_760_000_000u64 + i as u64, "body": { "kind": "beat" } }))
             .collect();
         let events = answer(EVENTS, Ok(serde_json::json!({ "events": many })));
-        let html = render(&peers, &events, &claims(), Some("studio"))
-            .main
-            .render();
+        let html = render(
+            &peers,
+            &events,
+            &claims(),
+            Some("studio"),
+            &Known::default(),
+        )
+        .main
+        .render();
         assert!(
             html.contains(&format!("title=\"{long}\"")),
             "the whole intent is in the title"
@@ -1212,7 +1250,7 @@ mod tests {
                 ]},
             })),
         );
-        let html = seats(&claims).render();
+        let html = seats(&claims, &Known::default()).render();
         assert!(html.contains("board-q1"), "{html}");
         assert!(
             html.contains("<td class=\"mj-ui-mono mj-ui-dim\"></td>"),
