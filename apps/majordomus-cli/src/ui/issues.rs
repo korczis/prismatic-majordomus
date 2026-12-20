@@ -152,7 +152,7 @@ fn issue_href(id: &str) -> String {
 }
 
 /// The values of `key` the issues hold, each with how many hold it, in the plan's own words.
-pub(super) fn tally(issues: &[Value], key: &str) -> Vec<(String, u64)> {
+fn tally(issues: &[Value], key: &str) -> Vec<(String, u64)> {
     let mut t: BTreeMap<String, u64> = BTreeMap::new();
     for i in issues {
         let w = text(i, key);

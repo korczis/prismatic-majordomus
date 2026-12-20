@@ -490,13 +490,15 @@ fn picked_status(query: &[(String, String)]) -> Option<String> {
 /// The tabs over the intent's issues: all of them, then each status they hold with how many
 /// hold it, in the plan's own words and order of derivation.
 fn status_tabs(mine: &[Value], intent: &str, picked: Option<&str>) -> El {
-    let mut counts = super::issues::tally(mine, "status");
-    counts.sort_by_key(|(s, _)| {
-        crate::plan::ISSUE_STATUSES
-            .iter()
-            .position(|known| known.eq_ignore_ascii_case(s))
-            .unwrap_or(usize::MAX)
-    });
+    let held = |s: &str| {
+        mine.iter()
+            .filter(|x| text(x, "status").eq_ignore_ascii_case(s))
+            .count()
+    };
+    let counts = crate::plan::ISSUE_STATUSES
+        .iter()
+        .map(|s| (*s, held(s)))
+        .filter(|(_, n)| *n > 0);
     let tab = |label: String, href: String, current: bool| {
         el("a")
             .class("mj-ui-tab")
@@ -513,11 +515,11 @@ fn status_tabs(mine: &[Value], intent: &str, picked: Option<&str>) -> El {
             format!("{}#work", href(intent)),
             picked.is_none(),
         ))
-        .children(counts.into_iter().map(|(s, n)| {
+        .children(counts.map(|(s, n)| {
             tab(
                 format!("{} {n}", s.to_lowercase()),
-                format!("{}&status={}#work", href(intent), s.to_ascii_uppercase()),
-                picked.is_some_and(|p| p.eq_ignore_ascii_case(&s)),
+                format!("{}&status={s}#work", href(intent)),
+                picked == Some(s),
             )
         }))
 }

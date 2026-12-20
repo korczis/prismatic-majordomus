@@ -345,7 +345,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/economics.md` | `economics` | markdown | 15717 | `66bec9a11c12c446` |
 | `docs/generated/economics.yaml` | `economics` | yaml | 59488 | `dee74daf7b02cd1b` |
 | `docs/generated/entities.json` | `entities` | json | 768011 | `5139ac2c3979a353` |
-| `docs/generated/graph.json` | `graph` | json | 7445303 | `f769b98c89da6c18` |
+| `docs/generated/graph.json` | `graph` | json | 7445298 | `217d441dca66b31a` |
 | `docs/generated/graph.schema.json` | `graph-schema` | json | 7616 | `81e649c4835e0dcd` |
 | `docs/generated/modules/artifacts.md` | `modules/artifacts` | markdown | 1741 | `632b11452780587c` |
 | `docs/generated/modules/blackboard.md` | `modules/blackboard` | markdown | 2710 | `5d55befe3978f676` |
@@ -476,10 +476,10 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `share/version.txt` | `version` | text | 229 | `fe0a38ee6f329b8a` |
 | `site/data/registry/design.json` | `site-design` | json | 11779 | `819588f017c766e0` |
 | `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `254e74c11dc8413f` |
-| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 916687 | `305791b438d0b48d` |
+| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 916686 | `98b39e452249cfbc` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `5318c9267391591e` |
 | `site/data/registry/product.json` | `site-product` | json | 800077 | `4aa2206f52909917` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9983509 | `aa368eab2b64d521` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9983506 | `f900845da870e8dc` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `2c4e5dd755748039` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `db8f92ab0049cb67` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `e453b7c63bae3cf9` |

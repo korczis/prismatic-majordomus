@@ -74,7 +74,8 @@ pub fn verdict(i: &Value) -> El {
 
 /// What an intent whose criteria are all met still holds open (I2904): the issues of the
 /// milestones it names that are neither done nor cancelled, counted by `plan.roadmap` per
-/// milestone. `None` while a criterion is unmet, when none is declared, and when nothing is
+/// milestone; a milestone answered without its counts makes the number unknown, and it is said to be.
+/// `None` while a criterion is unmet, when none is declared, and when nothing is
 /// open; every surface that shows an intent says this sentence, so none reads as finished
 /// work an intent whose work is not.
 pub fn still_open(
@@ -86,13 +87,19 @@ pub fn still_open(
     if criteria == 0 || met < criteria {
         return None;
     }
-    let count = |m: &Value, at: &str| m.pointer(at).and_then(Value::as_u64).unwrap_or(0);
-    let open: u64 = roadmap
+    let count = |m: &Value, at: &str| m.pointer(at).and_then(Value::as_u64);
+    let open: Option<u64> = roadmap
         .iter()
         .filter(|m| milestones.contains(&text(m, "id")))
-        .map(|m| count(m, "/counts/required").saturating_sub(count(m, "/counts/by_status/DONE")))
+        .map(|m| {
+            Some(count(m, "/counts/required")?.saturating_sub(count(m, "/counts/by_status/DONE")?))
+        })
         .sum();
-    (open > 0).then(|| format!("criteria met; {open} issue(s) still open"))
+    match open {
+        Some(0) => None,
+        Some(open) => Some(format!("criteria met; {open} issue(s) still open")),
+        None => Some("criteria met; how many issues are still open is unknown".to_string()),
+    }
 }
 
 /// [`still_open`] of one intent as `intents.list` answers it.
@@ -376,6 +383,19 @@ mod tests {
         assert_eq!(says(&[true, true], 2), None, "nothing is open");
         assert_eq!(says(&[true, false], 1), None, "a criterion is unmet");
         assert_eq!(says(&[], 1), None, "no criterion is declared");
+        for counts in [
+            serde_json::json!({ "required": 2 }),
+            serde_json::json!({ "by_status": { "DONE": 2 } }),
+        ] {
+            let uncounted = answer(
+                "plan.roadmap",
+                serde_json::json!({ "milestones": [{ "id": "M7", "counts": counts }] }),
+            );
+            assert_eq!(
+                record_still_open(&intent(&[true]), &uncounted).as_deref(),
+                Some("criteria met; how many issues are still open is unknown")
+            );
+        }
 
         let intents = answer(
             "intents.list",
