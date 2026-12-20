@@ -3,26 +3,26 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "692d7096e5dec193d77f627abf07d75c417749226bb0248b608c769910707661",
+    "fingerprint": "4d1afada625c1b2d8c5b44f21ed9d5e15118c370d8a4bc7efa0378bfb5728a8e",
     "summary": {
-      "total": 4403,
+      "total": 4409,
       "builtin": 241,
-      "declarative": 4162,
+      "declarative": 4168,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4162
+        "resource": 4168
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4172
+        "implemented": 4178
       },
       "mcp_tools": 220,
-      "mcp_resources": 4220,
+      "mcp_resources": 4226,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1480,
+        "capabilities": 1485,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 739,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b582ab5d26def26aaafcd388c3ed24f84e9e617943e9846e6e14c197aeb0f190",
+    "fingerprint": "1ae531b1a2e8ca1ee55e06b90d88add99d229fccb9793078b1a790c71fb0a415",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1480,
+      "issue": 1485,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 739,
       "use-case": 50,
       "workspace": 1
     },
@@ -110711,7 +110711,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 69682
+        "bytes": 69965
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162502
+        "bytes": 159947
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114398,7 +114398,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 124909
+        "bytes": 125285
       },
       {
         "uri": "majordomus://implementation/lib/scope.sh",
@@ -121639,7 +121639,7 @@
         "path": ".ai/repo/project/issues/I3121.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1646
+        "bytes": 2382
       },
       {
         "uri": "majordomus://issue/I3122",
@@ -121661,7 +121661,7 @@
         "path": ".ai/repo/project/issues/I3123.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1892
+        "bytes": 2601
       },
       {
         "uri": "majordomus://issue/I3124",
@@ -122871,7 +122871,7 @@
         "path": ".ai/repo/project/issues/I3241.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5097
+        "bytes": 6393
       },
       {
         "uri": "majordomus://issue/I3242",
@@ -123740,7 +123740,7 @@
         "path": ".ai/repo/project/issues/I3352.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2899
+        "bytes": 3656
       },
       {
         "uri": "majordomus://issue/I3353",
@@ -125445,7 +125445,7 @@
         "path": ".ai/repo/project/issues/I3827.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2548
+        "bytes": 3305
       },
       {
         "uri": "majordomus://issue/I3829",
@@ -125676,7 +125676,7 @@
         "path": ".ai/repo/project/issues/I3910.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5831
+        "bytes": 6732
       },
       {
         "uri": "majordomus://issue/I3911",
@@ -128272,7 +128272,7 @@
         "path": ".ai/repo/project/issues/I4500.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5646
+        "bytes": 7066
       },
       {
         "uri": "majordomus://issue/I4501",
@@ -128426,7 +128426,7 @@
         "path": ".ai/repo/project/issues/I4520.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3596
+        "bytes": 4410
       },
       {
         "uri": "majordomus://issue/I4521",
@@ -129097,7 +129097,7 @@
         "path": ".ai/repo/project/issues/I4610.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3973
+        "bytes": 4861
       },
       {
         "uri": "majordomus://issue/I4612",
@@ -129229,7 +129229,7 @@
         "path": ".ai/repo/project/issues/I4652.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3173
+        "bytes": 3999
       },
       {
         "uri": "majordomus://issue/I4665",
@@ -130010,7 +130010,7 @@
         "path": ".ai/repo/project/issues/I4841.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2352
+        "bytes": 3102
       },
       {
         "uri": "majordomus://issue/I4842",
@@ -130065,7 +130065,7 @@
         "path": ".ai/repo/project/issues/I4848.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4987
+        "bytes": 7008
       },
       {
         "uri": "majordomus://issue/I4849",
@@ -130098,7 +130098,7 @@
         "path": ".ai/repo/project/issues/I4851.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2879
+        "bytes": 4107
       },
       {
         "uri": "majordomus://issue/I4852",
@@ -130208,7 +130208,7 @@
         "path": ".ai/repo/project/issues/I4862.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4328
+        "bytes": 5157
       },
       {
         "uri": "majordomus://issue/I4863",
@@ -130615,7 +130615,7 @@
         "path": ".ai/repo/project/issues/I4966.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2296
+        "bytes": 3179
       },
       {
         "uri": "majordomus://issue/I4976",
@@ -130813,7 +130813,7 @@
         "path": ".ai/repo/project/issues/I5010.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4199
+        "bytes": 5137
       },
       {
         "uri": "majordomus://issue/I5011",
@@ -130824,7 +130824,7 @@
         "path": ".ai/repo/project/issues/I5011.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3064
+        "bytes": 3902
       },
       {
         "uri": "majordomus://issue/I5016",
@@ -130835,7 +130835,7 @@
         "path": ".ai/repo/project/issues/I5016.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2731
+        "bytes": 3552
       },
       {
         "uri": "majordomus://issue/I5019",
@@ -130890,7 +130890,7 @@
         "path": ".ai/repo/project/issues/I5047.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4655
+        "bytes": 5654
       },
       {
         "uri": "majordomus://issue/I5048",
@@ -130923,7 +130923,7 @@
         "path": ".ai/repo/project/issues/I5050.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5247
+        "bytes": 5493
       },
       {
         "uri": "majordomus://issue/I5052",
@@ -130934,7 +130934,7 @@
         "path": ".ai/repo/project/issues/I5052.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2364
+        "bytes": 3242
       },
       {
         "uri": "majordomus://issue/I5053",
@@ -130945,7 +130945,7 @@
         "path": ".ai/repo/project/issues/I5053.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2113
+        "bytes": 3128
       },
       {
         "uri": "majordomus://issue/I5056",
@@ -130978,7 +130978,7 @@
         "path": ".ai/repo/project/issues/I5058.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3892
+        "bytes": 4779
       },
       {
         "uri": "majordomus://issue/I5059",
@@ -131154,7 +131154,7 @@
         "path": ".ai/repo/project/issues/I5074.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5127
+        "bytes": 6001
       },
       {
         "uri": "majordomus://issue/I5076",
@@ -131165,7 +131165,7 @@
         "path": ".ai/repo/project/issues/I5076.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4040
+        "bytes": 4980
       },
       {
         "uri": "majordomus://issue/I5079",
@@ -131176,7 +131176,7 @@
         "path": ".ai/repo/project/issues/I5079.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4289
+        "bytes": 5216
       },
       {
         "uri": "majordomus://issue/I5089",
@@ -131264,7 +131264,7 @@
         "path": ".ai/repo/project/issues/I5147.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3493
+        "bytes": 4640
       },
       {
         "uri": "majordomus://issue/I5153",
@@ -131309,6 +131309,61 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4328
+      },
+      {
+        "uri": "majordomus://issue/I5262",
+        "kind": "issue",
+        "identity": "I5262",
+        "title": "Case 545 accepts a git read later than the one it waited for",
+        "description": "Case 545's Health page loop ends when the page shows the git read G2 the repository answer carried or any later one, waits while it shows an earlier one, and fails only when the page shows no git read.",
+        "path": ".ai/repo/project/issues/I5262.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1738
+      },
+      {
+        "uri": "majordomus://issue/I5274",
+        "kind": "issue",
+        "identity": "I5274",
+        "title": "The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes",
+        "description": "Case 12_site_build and scripts/site-deploy build with `scripts/site-build --no-data`, as scripts/pages does in the Pages workflow, so on a trunk merge commit neither rewrites site/data/generated/delivery.json, neither dirties the tree, and site-check judges source links pinned to the commit.",
+        "path": ".ai/repo/project/issues/I5274.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3868
+      },
+      {
+        "uri": "majordomus://issue/I5294",
+        "kind": "issue",
+        "identity": "I5294",
+        "title": "The mesh doctor test that is not asked for the build host holds on every machine, the build host included, so master's rust shard does not fail on lundra alone",
+        "description": "mesh.doctor observes the build host it is handed, its provisioning check included, so the test that is not asked for the build host proves the same thing on whichever machine runs it, and a CI runner on the build host itself passes it.",
+        "path": ".ai/repo/project/issues/I5294.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3614
+      },
+      {
+        "uri": "majordomus://issue/I5295",
+        "kind": "issue",
+        "identity": "I5295",
+        "title": "A UI audit drives the server it started, and a shared build's eviction reads lsof's warnings as warnings",
+        "description": "Two jobs on one self-hosted host neither share a server nor keep each other's shared build from its bound: each UI audit binds a free port and drives the server it started, and the eviction of a shared build directory is not failed closed by lsof's warnings.",
+        "path": ".ai/repo/project/issues/I5295.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2728
+      },
+      {
+        "uri": "majordomus://issue/I5296",
+        "kind": "issue",
+        "identity": "I5296",
+        "title": "Every page names the source it serves above its bar while no release carries it, so a stalled release never reads as a frozen site",
+        "description": "When the source a build was made from is ahead of every release the site offers, a strip just above every page's bar names that source, labelled unreleased, in one line at every width, and so do the home hero and the product card; scripts/site-check refuses a build whose pages name the release alone at their top.",
+        "path": ".ai/repo/project/issues/I5296.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5091
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -143193,7 +143248,7 @@
         "identity": "test/cases/12_site_build.sh",
         "path": "test/cases/12_site_build.sh",
         "source_class": "case",
-        "bytes": 11969
+        "bytes": 12550
       },
       {
         "uri": "majordomus://test/test/cases/12b_site_data_transactional.sh",
@@ -144177,7 +144232,7 @@
         "identity": "test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh",
         "path": "test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh",
         "source_class": "case",
-        "bytes": 15850
+        "bytes": 15871
       },
       {
         "uri": "majordomus://test/test/cases/3047_a_leak_finding_names_where_it_is.sh",
@@ -144601,7 +144656,7 @@
         "identity": "test/cases/3196_stale_crate_artifacts_are_pruned_under_cargos_lock.sh",
         "path": "test/cases/3196_stale_crate_artifacts_are_pruned_under_cargos_lock.sh",
         "source_class": "case",
-        "bytes": 8951
+        "bytes": 10873
       },
       {
         "uri": "majordomus://test/test/cases/3197_idle_private_build_dirs_are_reclaimed.sh",
@@ -145345,7 +145400,7 @@
         "identity": "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh",
         "path": "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh",
         "source_class": "case",
-        "bytes": 15604
+        "bytes": 20164
       },
       {
         "uri": "majordomus://test/test/cases/3728_an_unkeyed_memory_entry_is_refused.sh",
@@ -145665,7 +145720,7 @@
         "identity": "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh",
         "path": "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh",
         "source_class": "case",
-        "bytes": 11535
+        "bytes": 15910
       },
       {
         "uri": "majordomus://test/test/cases/3943_a_second_gate_list_is_found.sh",
@@ -146161,7 +146216,7 @@
         "identity": "test/cases/430_economics.sh",
         "path": "test/cases/430_economics.sh",
         "source_class": "case",
-        "bytes": 12505
+        "bytes": 12690
       },
       {
         "uri": "majordomus://test/test/cases/4318_the_homepage_rule_figure_agrees_with_its_link.sh",
@@ -146812,6 +146867,14 @@
         "bytes": 11086
       },
       {
+        "uri": "majordomus://test/test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "kind": "test",
+        "identity": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "path": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "source_class": "case",
+        "bytes": 2082
+      },
+      {
         "uri": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "kind": "test",
         "identity": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -146857,7 +146920,7 @@
         "identity": "test/cases/545_every_answer_says_when_it_was_observed.sh",
         "path": "test/cases/545_every_answer_says_when_it_was_observed.sh",
         "source_class": "case",
-        "bytes": 6868
+        "bytes": 7117
       },
       {
         "uri": "majordomus://test/test/cases/546_a_statistic_names_the_capability_it_asked.sh",
@@ -149081,7 +149144,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1480
+      "objects": 1485
     },
     {
       "name": "knowledge",
@@ -149243,7 +149306,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 739
     },
     {
       "name": "use-case",
