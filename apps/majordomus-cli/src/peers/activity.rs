@@ -96,14 +96,20 @@ pub struct PsTable;
 
 impl ProcessTable for PsTable {
     fn snapshot(&self) -> Option<Vec<Proc>> {
-        let out = Command::new("ps")
-            .args(["-ax", "-o", "pid=,ppid=,time="])
-            .output()
-            .ok()?;
-        out.status
-            .success()
-            .then(|| parse_ps(&String::from_utf8_lossy(&out.stdout)))
+        read_with("ps")
     }
+}
+
+/// The table `program` prints when it is asked as `ps` is; `None` when it cannot be run or
+/// says it failed.
+fn read_with(program: &str) -> Option<Vec<Proc>> {
+    let out = Command::new(program)
+        .args(["-ax", "-o", "pid=,ppid=,time="])
+        .output()
+        .ok()?;
+    out.status
+        .success()
+        .then(|| parse_ps(&String::from_utf8_lossy(&out.stdout)))
 }
 
 /// The rows of `ps -ax -o pid=,ppid=,time=`. A line that does not parse is skipped.
@@ -309,4 +315,27 @@ impl Probe {
 fn local_host() -> &'static str {
     static HOST: OnceLock<String> = OnceLock::new();
     HOST.get_or_init(crate::integration::drain::host)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A line cut short or garbled in any of its three fields, or in any part of its time, is
+    /// skipped, and the lines around it are still read.
+    #[test]
+    fn a_line_that_does_not_parse_is_skipped_wherever_it_breaks() {
+        let rows = parse_ps(
+            "1 0 00:01\n\njunk 1 00:01\n2\n2 junk 00:01\n2 1\n2 1 junk\n2 1 x-00:01\n2 1 1-00:x\n3 1 1-00:00:01\n",
+        );
+        let read: Vec<(u32, u64)> = rows.iter().map(|p| (p.pid, p.cpu_ms)).collect();
+        assert_eq!(read, [(1, 1_000), (3, 86_401_000)]);
+    }
+
+    /// A program that is not there and one that fails give no table, which is not an empty one.
+    #[test]
+    fn a_table_that_cannot_be_read_is_none() {
+        assert_eq!(read_with("majordomus-no-such-program"), None);
+        assert_eq!(read_with("false"), None);
+    }
 }

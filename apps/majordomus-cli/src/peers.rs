@@ -2290,6 +2290,27 @@ mod tests {
         assert_eq!(listed[1].activity_seconds_ago, None);
     }
 
+    /// A process table that cannot be read leaves every peer unobserved, never idle.
+    #[test]
+    fn an_unreadable_table_observes_nobody() {
+        struct Unreadable;
+        impl ProcessTable for Unreadable {
+            fn snapshot(&self) -> Option<Vec<Proc>> {
+                None
+            }
+        }
+        let board =
+            PeerBoard::with_probe(Unreadable, "mac", Duration::ZERO, Duration::from_secs(600));
+        let id = board.attach(Transport::Http);
+        board.locate(
+            &id,
+            PeerAddress::from_env(|_| None, Some(10), "mac").unwrap(),
+        );
+        let listed = board.list();
+        assert_eq!(listed[0].standing, Standing::Unobserved, "{listed:?}");
+        assert_eq!(listed[0].activity_seconds_ago, None);
+    }
+
     /// One snapshot serves every due peer, and a peer sampled within the interval is not
     /// sampled again: a listing is not a poll of the process table.
     #[test]
