@@ -659,6 +659,12 @@ pub enum EventBody {
         /// The issue the claim is for.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         issue: Option<String>,
+        /// The fencing epoch the admitting runtime issued: one above every exclusive claim
+        /// it knew over this scope, so a holder that returns under a lower one is told it
+        /// lost (I3174). 0, and absent from the wire, for an advisory claim and for a claim
+        /// of a runtime older than the field, which relays it untouched.
+        #[serde(default, skip_serializing_if = "no_epoch")]
+        epoch: u64,
     },
     /// A claim was released by its holder.
     ClaimReleased {
@@ -961,7 +967,7 @@ impl EventBody {
     ///
     /// // a scope that is not repository-relative is refused
     /// let escaping = EventBody::ClaimAcquired { claim: "c1".into(), session: "s1".into(),
-    ///     scope: vec!["../../etc".into()], intent: None, mode: Default::default(), issue: None };
+    ///     scope: vec!["../../etc".into()], intent: None, mode: Default::default(), issue: None, epoch: 0 };
     /// assert!(escaping.validate().is_err());
     ///
     /// // and a handover whose id is not the digest of its body is not that handover
@@ -1930,6 +1936,23 @@ impl StreamLog {
     }
 }
 
+/// Whether a claim carries no epoch: what keeps 0 off the wire.
+fn no_epoch(epoch: &u64) -> bool {
+    *epoch == 0
+}
+
+/// The epoch of the exclusive claim an event acquired, if it acquired one.
+fn claimed_epoch(event: &MeshEvent) -> Option<u64> {
+    match event.body() {
+        Some(EventBody::ClaimAcquired {
+            mode: ClaimMode::Exclusive,
+            epoch,
+            ..
+        }) => Some(epoch),
+        _ => None,
+    }
+}
+
 /// What is left of a stream compacted away: how far it got, and the beat it was last heard
 /// at. The sequence is advertised as its mark, so a peer that still holds the stream does not
 /// send it again; the beat is what the stream must rise above to be heard again.
@@ -1946,6 +1969,9 @@ struct Inner {
     unread_tail: Option<std::ops::Range<u64>>,
     /// Streams compacted away. A stream is here or in `streams`, never in both.
     tombstones: BTreeMap<StreamId, Tombstone>,
+    /// The highest exclusive-claim epoch of any stream compacted away: what the next epoch
+    /// must exceed although the claim that carried it is no longer held (I3174).
+    epoch_floor: u64,
     streams: BTreeMap<StreamId, StreamLog>,
     lamport: u64,
     tallies: JournalTallies,
@@ -2132,6 +2158,7 @@ impl Journal {
             inner: Mutex::new(Inner {
                 unread_tail: None,
                 tombstones: BTreeMap::new(),
+                epoch_floor: 0,
                 streams,
                 lamport: 0,
                 tallies: JournalTallies::default(),
@@ -2228,6 +2255,13 @@ impl Journal {
         &self.reloaded
     }
 
+    /// The highest exclusive-claim epoch this run compacted away: an epoch issued from here
+    /// on exceeds it, so a holder whose stream was dropped as dead and comes back is still
+    /// under the lower one (I3174).
+    pub(crate) fn epoch_floor(&self) -> u64 {
+        self.inner.lock().expect("journal lock").epoch_floor
+    }
+
     /// This runtime's own stream: the one stream this journal may write to, and the prefix
     /// every claim, session and review key it creates carries. Nothing else in the journal
     /// is this runtime's to number or to sign.
@@ -2263,7 +2297,7 @@ impl Journal {
     ///
     /// // out of bounds is refused before anything is signed or stored
     /// let escaping = EventBody::ClaimAcquired { claim: "c1".into(), session: "s1".into(),
-    ///     scope: vec!["/etc".into()], intent: None, mode: Default::default(), issue: None };
+    ///     scope: vec!["/etc".into()], intent: None, mode: Default::default(), issue: None, epoch: 0 };
     /// assert!(j.append_own(escaping).is_err());
     /// assert_eq!(j.events().len(), 2, "and nothing was written");
     /// ```
@@ -3392,6 +3426,8 @@ impl Journal {
         for id in dead {
             if let Some(log) = inner.streams.remove(&id) {
                 dropped += log.events.len() as u64;
+                let highest = log.events.values().filter_map(claimed_epoch).max();
+                inner.epoch_floor = inner.epoch_floor.max(highest.unwrap_or(0));
                 if inner.tombstones.len() >= MAX_STREAMS * 4 {
                     if let Some(first) = inner.tombstones.keys().next().cloned() {
                         inner.tombstones.remove(&first);
@@ -4190,6 +4226,7 @@ mod tests {
             intent: None,
             mode: ClaimMode::Exclusive,
             issue: None,
+            epoch: 0,
         });
         assert!(err.is_err());
         assert!(j.events().is_empty());
@@ -4950,6 +4987,36 @@ mod tests {
         );
     }
 
+    /// A dead holder's stream may be compacted away, and the epoch its claim carried is still
+    /// exceeded by the next one: the holder that comes back is under the lower epoch (I3174).
+    /// An advisory claim carries none and raises nothing.
+    #[test]
+    fn compaction_remembers_the_highest_epoch_it_dropped() {
+        let a = journal("0000000000000001");
+        let b = journal("0000000000000002");
+        for (claim, mode, epoch) in [
+            ("c1", ClaimMode::Exclusive, 4),
+            ("c2", ClaimMode::Exclusive, 7),
+            ("c3", ClaimMode::Advisory, 0),
+        ] {
+            a.append_own(EventBody::ClaimAcquired {
+                claim: claim.into(),
+                session: "s1".into(),
+                scope: vec!["apps".into()],
+                intent: None,
+                mode,
+                issue: None,
+                epoch,
+            })
+            .unwrap();
+        }
+        b.ingest(&a.missing_for(&b.marks(), usize::MAX), &accept_all);
+        assert_eq!(b.epoch_floor(), 0, "nothing was dropped yet");
+        let dropped = b.compact(Duration::ZERO, Duration::ZERO, HANDOVER_RETENTION, true);
+        assert_eq!(dropped, 3);
+        assert_eq!(b.epoch_floor(), 7);
+    }
+
     #[test]
     fn compaction_drops_only_dead_streams_without_handovers() {
         let a = journal("0000000000000001");
@@ -5077,6 +5144,7 @@ mod tests {
                 intent: None,
                 mode: ClaimMode::Exclusive,
                 issue: None,
+                epoch: 0,
             })
             .unwrap();
         sibling
@@ -5425,6 +5493,7 @@ mod tests {
             intent: None,
             mode: ClaimMode::Exclusive,
             issue: None,
+            epoch: 0,
         };
         opened(&laptop, "s1");
         laptop.append_own(claim("c1", "apps")).unwrap();
@@ -5528,6 +5597,7 @@ mod tests {
             intent: None,
             mode,
             issue: None,
+            epoch: 0,
         };
         out.push(j.append_own(acquired).unwrap());
         let ended = match ending {

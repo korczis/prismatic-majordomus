@@ -1613,6 +1613,9 @@ fn render_written(v: &Value) -> String {
         s(v, "event"),
         v["lamport"]
     );
+    if let Some(epoch) = v["epoch"].as_u64() {
+        out.push_str(&format!("\nepoch      {epoch}"));
+    }
     // Said only when it is not so: an event the disk did not take is not acknowledged.
     if v["durability"] == json!("not_durable") {
         out.push_str(

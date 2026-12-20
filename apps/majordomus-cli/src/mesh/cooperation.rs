@@ -791,6 +791,10 @@ pub enum CooperationError {
     /// A record's scope lies outside the writing session's live claims (I4665).
     #[error("{0}")]
     OutOfScope(String),
+    /// A write under an exclusive claim another session has since been admitted over: the
+    /// text names the current holder and its epoch (I3174).
+    #[error("{0}")]
+    StaleEpoch(String),
     /// A retry key that already wrote other content (I4665).
     #[error("{0}")]
     IdempotencyConflict(String),
@@ -802,6 +806,7 @@ impl CooperationError {
         match refusal {
             RecordRefusal::Invalid(m) => CooperationError::Invalid(m),
             RecordRefusal::OutOfScope(m) => CooperationError::OutOfScope(m),
+            RecordRefusal::StaleEpoch(m) => CooperationError::StaleEpoch(m),
             RecordRefusal::NotOwn(m) => CooperationError::NotOwn(m),
             RecordRefusal::Stale {
                 record,
@@ -1059,6 +1064,10 @@ pub struct Written {
     /// here, and not acknowledged as durable. `unknown` from an executable that predates it.
     #[serde(default)]
     pub durability: Durability,
+    /// The fencing epoch an exclusive claim was admitted under: what a write made under the
+    /// claim names, and what a later holder exceeds (I3174). Absent for everything else.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub epoch: Option<u64>,
 }
 
 /// What a dial or a sync round did not do. The three are kept apart because they are acted
@@ -1829,6 +1838,12 @@ impl Cooperation {
         {
             match &claim.state {
                 ClaimState::Held | ClaimState::Conflicted(_) => armed += 1,
+                // Another session holds the scope under a higher epoch: this claim never
+                // holds again, so it is let go of rather than beaten for (I3174).
+                ClaimState::Superseded(_) => {
+                    let released = self.release_because(&claim.key, OVERTAKEN).is_ok();
+                    tracing::info!(runtime_id = %self.own_key, session_id = %session, claim = %claim.key, released, "a claim superseded under a higher epoch is released");
+                }
                 ClaimState::Suspended(_) => {
                     let overtaken = state.claims.iter().any(|other| {
                         other.session != mine
@@ -4227,6 +4242,7 @@ impl Cooperation {
             event: appended.event.id(),
             lamport: appended.event.lamport,
             durability: appended.durability,
+            epoch: None,
         })
     }
 
@@ -4468,7 +4484,9 @@ impl Cooperation {
             self.open_session(session.clone())?;
         }
         let claim = format!("c-{}", &fresh_token()[..12]);
-        let written = self.write(
+        let epoch = (mode == ClaimMode::Exclusive)
+            .then(|| super::state::next_epoch(&state, &scope, self.journal.epoch_floor()));
+        let mut written = self.write(
             EventBody::ClaimAcquired {
                 claim: claim.clone(),
                 session: session.session.clone(),
@@ -4476,9 +4494,11 @@ impl Cooperation {
                 intent,
                 mode,
                 issue,
+                epoch: epoch.unwrap_or(0),
             },
             self.own(&claim),
         )?;
+        written.epoch = epoch;
         // A board session's exclusive claim lives by its worker's progress from the moment it
         // is taken: one beat now — unless one inside the interval already covers it — and
         // more only while the worker keeps working. An advisory claim refuses nobody and
@@ -6959,6 +6979,7 @@ mod tests {
             event: "s/1".into(),
             lamport: 1,
             durability: Durability::default(),
+            epoch: None,
         };
         let last = |at: Option<Instant>, marked: Option<&str>| LastBeat {
             at,
@@ -7222,6 +7243,7 @@ mod tests {
                 intent: None,
                 mode: ClaimMode::Exclusive,
                 issue: None,
+                epoch: 0,
             })
             .unwrap();
         let silent = a.state_at(start + Duration::from_secs(9));
@@ -7266,6 +7288,74 @@ mod tests {
             ),
             "it claims again through admission, which the newcomer's claim refuses"
         );
+    }
+
+    /// I3174: a holder whose claim another session was admitted over writes nothing under it —
+    /// not when it names its old epoch, and not when it names none — and is told who holds the
+    /// scope now. A write under the current epoch is admitted and carries it. Letting the old
+    /// claim go and claiming anew, once the scope is free, is the way back.
+    #[test]
+    fn case_a_stale_epoch_is_refused() {
+        use crate::mesh::records::{RecordKind, RecordWrite};
+        let a = progress_runtime(0, None);
+        let take = |session: &str| {
+            a.claim(
+                &SessionInfo::named(session, "cli"),
+                vec!["docs".into()],
+                None,
+                ClaimMode::Exclusive,
+                None,
+            )
+        };
+        let completion = |epoch: Option<u64>| RecordWrite {
+            kind: Some(RecordKind::Outcome),
+            task: "I3174".into(),
+            scope: vec!["docs/MESH.md".into()],
+            title: "done".into(),
+            epoch,
+            ..RecordWrite::default()
+        };
+        let old = take("s1").unwrap();
+        assert_eq!(old.epoch, Some(1));
+        let done = a.write_record("s1", completion(None)).unwrap();
+        let written = |key: &str| a.state().records.into_iter().find(|r| r.key == key);
+        assert_eq!(written(&done.key).unwrap().epoch, Some(1), "carried");
+
+        // another session was admitted while s1 was not heard
+        a.journal()
+            .append_own(EventBody::ClaimAcquired {
+                claim: "c-new".into(),
+                session: "s2".into(),
+                scope: vec!["docs".into()],
+                intent: None,
+                mode: ClaimMode::Exclusive,
+                issue: None,
+                epoch: 2,
+            })
+            .unwrap();
+        let holder = format!("{}/s2", a.journal().own_stream());
+        for named in [None, Some(1)] {
+            let refused = a.write_record("s1", completion(named)).unwrap_err();
+            assert!(
+                matches!(&refused, CooperationError::StaleEpoch(m)
+                    if m.contains(&holder) && m.contains("epoch 2")),
+                "{named:?}: {refused}"
+            );
+        }
+        a.write_record("s2", completion(Some(2)))
+            .expect("the current holder writes");
+        assert!(matches!(
+            a.write_record("s2", completion(Some(7))),
+            Err(CooperationError::StaleEpoch(_))
+        ));
+
+        assert!(matches!(take("s1"), Err(CooperationError::Conflict(_))));
+        a.release(&old.key).expect("a lost claim can be let go of");
+        a.release(&format!("{}/c-new", a.journal().own_stream()))
+            .unwrap();
+        assert_eq!(take("s1").unwrap().epoch, Some(3));
+        a.write_record("s1", completion(Some(3)))
+            .expect("the claim taken anew is current");
     }
 
     /// With the progress rule turned off (`session_ttl_seconds: 0`) nothing beats: a board
@@ -7426,6 +7516,7 @@ mod tests {
                 intent: None,
                 mode: ClaimMode::Exclusive,
                 issue: None,
+                epoch: 0,
             })
             .unwrap();
         let start = Instant::now();

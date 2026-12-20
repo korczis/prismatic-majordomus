@@ -1467,6 +1467,7 @@ mod tests {
             issue: issue.map(str::to_string),
             acquired_lamport: 1,
             acquired_seq: 1,
+            epoch: 0,
             state,
         }
     }

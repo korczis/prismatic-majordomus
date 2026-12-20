@@ -60,8 +60,10 @@ use std::collections::BTreeMap;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::journal::{canonical_json, ident, line, paths, text, Durability, MeshEvent, StreamId};
-use super::state::{ClaimView, SessionState, SessionView};
+use super::journal::{
+    canonical_json, ident, line, paths, text, ClaimMode, Durability, MeshEvent, StreamId,
+};
+use super::state::{scopes_meet, ClaimState, ClaimView, SessionState, SessionView};
 
 /// The most a record's free-text body carries.
 pub const RECORD_BODY_MAX: usize = 8 * 1024;
@@ -449,6 +451,10 @@ pub struct RecordBody {
     /// When it stops holding, RFC 3339 UTC: stale after it on the reader's clock.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
+    /// The fencing epoch of the exclusive claim it was written under; absent when its author
+    /// held the scope by an advisory claim only (I3174).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub epoch: Option<u64>,
     /// The writer's retry key: a write repeated with the same key and content is answered
     /// with the first.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -490,6 +496,7 @@ impl RecordBody {
             handoff: None,
             supersedes: None,
             expires_at: None,
+            epoch: None,
             idempotency: None,
             written_at: None,
         }
@@ -769,6 +776,9 @@ pub struct RecordView {
     /// When it stops holding.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
+    /// The fencing epoch of the exclusive claim its current revision was written under.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub epoch: Option<u64>,
     /// The record it supersedes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub supersedes: Option<String>,
@@ -961,6 +971,7 @@ impl RecordFold {
                         evidence: revision.evidence,
                         revision: 1,
                         expires_at: record.expires_at,
+                        epoch: record.epoch,
                         supersedes: record.supersedes,
                         superseded_by: Vec::new(),
                         author_state: AuthorState::Unknown,
@@ -1007,6 +1018,7 @@ impl RecordFold {
                     view.handoff = record.handoff;
                     view.evidence = revision.evidence;
                     view.expires_at = record.expires_at;
+                    view.epoch = record.epoch;
                     view.supersedes = record.supersedes;
                     view.history.push(revision);
                 }
@@ -1202,6 +1214,11 @@ pub struct RecordWrite {
     /// When it stops holding, RFC 3339 UTC.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
+    /// The fencing epoch the writer holds the scope under, as `mesh.claim` answered it. A
+    /// write naming an epoch that is not its session's current one is refused as
+    /// `stale_epoch`, naming the holder. Absent: the session's own live claim answers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub epoch: Option<u64>,
     /// A retry key: the same key with the same content answers the first write.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub idempotency: Option<String>,
@@ -1214,6 +1231,8 @@ pub(crate) enum RecordRefusal {
     Invalid(String),
     /// A path lies outside the writing session's live claims.
     OutOfScope(String),
+    /// The session's exclusive claim over a path was superseded under a higher epoch.
+    StaleEpoch(String),
     /// The record is another session's.
     NotOwn(String),
     /// The revision read is not the current one.
@@ -1279,7 +1298,7 @@ pub(crate) fn admit(
         ),
         None => (fresh_id.to_string(), 1),
     };
-    let body = RecordBody {
+    let mut body = RecordBody {
         id,
         session: session.to_string(),
         revision,
@@ -1293,6 +1312,7 @@ pub(crate) fn admit(
         handoff: write.handoff,
         supersedes: write.supersedes,
         expires_at: write.expires_at,
+        epoch: None,
         idempotency: write.idempotency,
         written_at: Some(written_at),
     };
@@ -1375,6 +1395,8 @@ pub(crate) fn admit(
         }
     }
 
+    body.epoch = epoch_of_write(claims, &author, &body.scope, write.epoch)?;
+
     // the scope: every path inside a live claim of this very session
     let held: Vec<&ClaimView> = claims
         .iter()
@@ -1392,6 +1414,59 @@ pub(crate) fn admit(
         )));
     }
     Ok(Admission::Append(Box::new(body)))
+}
+
+/// The fencing epoch a write of `author` over `scope` is made under: that of its live
+/// exclusive claim, or none when it holds the paths by no exclusive claim. Refused when
+/// `named` is not that epoch, and when the exclusive claim it did hold was superseded — the
+/// refusal names who holds the scope now (I3174).
+fn epoch_of_write(
+    claims: &[ClaimView],
+    author: &str,
+    scope: &[String],
+    named: Option<u64>,
+) -> Result<Option<u64>, RecordRefusal> {
+    let covers = |c: &ClaimView, path: &str| c.scope.iter().any(|s| within(path, s));
+    let exclusive = |c: &&ClaimView| c.mode == ClaimMode::Exclusive && c.session == author;
+    let mut under = None;
+    for path in scope {
+        let own = claims
+            .iter()
+            .filter(exclusive)
+            .filter(|c| c.state.is_live() && covers(c, path))
+            .filter(|c| named.is_none_or(|n| c.epoch == n))
+            .map(|c| c.epoch)
+            .max();
+        under = under.max(own);
+        if own.is_some() {
+            continue;
+        }
+        let lost = claims
+            .iter()
+            .filter(exclusive)
+            .find(|c| matches!(c.state, ClaimState::Superseded(_)) && covers(c, path));
+        let Some(stale) = named.or(lost.map(|c| c.epoch)) else {
+            continue;
+        };
+        let current = claims
+            .iter()
+            .filter(|c| c.mode == ClaimMode::Exclusive && scopes_meet(&c.scope, scope))
+            .max_by_key(|c| (c.state.is_live(), c.epoch));
+        let holder = match current {
+            Some(c) if c.state.is_live() => {
+                format!("{} holds it under epoch {} ({})", c.session, c.epoch, c.key)
+            }
+            Some(c) => format!(
+                "the newest claim over it, {} of {} under epoch {}, is not live",
+                c.key, c.session, c.epoch
+            ),
+            None => "nobody has claimed it exclusively".to_string(),
+        };
+        return Err(RecordRefusal::StaleEpoch(format!(
+            "{author} holds no live exclusive claim over {path} under epoch {stale}: {holder}; nothing was written — release the old claim and claim the scope again"
+        )));
+    }
+    Ok(under)
 }
 
 /// The answer of a record write: the record's key, the revision now current, the event that
@@ -2156,6 +2231,7 @@ mod tests {
             handoff: None,
             supersedes: None,
             expires_at: None,
+            epoch: None,
             idempotency: None,
             written_at: None,
         };
@@ -2295,6 +2371,7 @@ mod tests {
             handoff: None,
             supersedes: None,
             expires_at: None,
+            epoch: None,
             idempotency: None,
             written_at: None,
         };

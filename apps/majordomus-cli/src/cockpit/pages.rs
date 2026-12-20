@@ -3635,6 +3635,7 @@ pub fn mesh(ctx: &Context) -> Page {
                                         crate::mesh::state::ClaimState::Expired(why) => format!("expired: {why}"),
                                         crate::mesh::state::ClaimState::Conflicted(w) => format!("conflicted with {w}"),
                                         crate::mesh::state::ClaimState::Suspended(why) => format!("suspended: {why}"),
+                                        crate::mesh::state::ClaimState::Superseded(by) => format!("superseded by {by}"),
                                     };
                                     format!("{} [{:?}, {st}]", c.scope.join(", "), c.mode).to_lowercase()
                                 })
@@ -3706,7 +3707,8 @@ pub fn mesh(ctx: &Context) -> Page {
         .claims
         .iter()
         .filter_map(|c| match &c.state {
-            crate::mesh::state::ClaimState::Conflicted(winner) => {
+            crate::mesh::state::ClaimState::Conflicted(winner)
+            | crate::mesh::state::ClaimState::Superseded(winner) => {
                 Some(el("p").class("mj-prose").text(format!(
                     "{} ({}) lost to {winner}",
                     c.key,

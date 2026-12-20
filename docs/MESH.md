@@ -473,8 +473,17 @@ meets `apps/majordomus-cli`; `app` does not.
   another session known to this runtime — `claim_conflict`, naming the claims it meets.
 - **Concurrency:** two exclusive claims made where neither runtime could see the other (a
   partition, or the same heartbeat) both enter the journal. The fold names one winner — the
-  lowest `(lamport, stream, seq)` of acquisition — on every runtime, and lists the other as
-  `conflicted` with the winner's key. Never "last packet wins".
+  higher epoch, then the lowest `(lamport, stream, seq)` of acquisition — on every runtime, and
+  lists the other as `conflicted` with the winner's key. Never "last packet wins".
+- **Fencing:** the admitting runtime issues an exclusive claim an `epoch`, one above every
+  exclusive claim it knows over that scope, ended ones included; `mesh claim` prints it and the
+  claim's event carries it. A claim another session was admitted over under a higher epoch reads
+  `superseded`, naming the claim that took the scope, and never holds again — not when its
+  holder is heard again, not when the newer claim ends, in whatever order the events arrive. Its
+  holder's record writes are refused as `stale_epoch`; it releases the old claim and claims
+  anew, above both (I3174). A claim of a runtime older than epochs stands level with what was
+  acquired before it. The epoch fences writes made through the mesh; it does not stop a worker
+  from writing to its own checkout, and a runtime that never heard a claim cannot count it.
 - **Release:** only the holder's current run releases a claim (`not_own` otherwise); a dead
   holder's claim expires instead.
 - **Advisory** claims report overlaps and refuse nothing. The peer board's announcements are
@@ -556,6 +565,8 @@ and the conflicts. What admission refuses, before anything is signed, and with w
 - `not_own` — a revision of another session's record: the other session writes a new record
   with `supersedes` instead, and the old one is kept with its link; over MCP, too, naming
   any session but the caller's own;
+- `stale_epoch` — a write over a path whose exclusive claim another session was since admitted
+  over, or one naming an `epoch` the writing session does not hold; the text names the holder,
 - `stale_revision` — a revision whose read revision is not the current one (compare-and-swap),
   or of a record already superseded; the refusal names the current revision;
 - `invalid_input` — a malformed record, a revision without the revision it read, a change of

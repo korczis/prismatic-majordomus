@@ -189,6 +189,7 @@ impl Memory {
                 intent,
                 mode,
                 issue,
+                ..
             } => {
                 let same = format!(
                     "{mode:?}|{}|{}",

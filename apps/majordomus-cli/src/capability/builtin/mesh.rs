@@ -716,6 +716,7 @@ pub(super) fn map_error(e: CooperationError) -> CapabilityError {
             CapabilityError::Refused(format!("stale_revision: {e}"))
         }
         CooperationError::OutOfScope(m) => CapabilityError::Refused(format!("out_of_scope: {m}")),
+        CooperationError::StaleEpoch(m) => CapabilityError::Refused(format!("stale_epoch: {m}")),
         CooperationError::IdempotencyConflict(m) => {
             CapabilityError::Refused(format!("idempotency_conflict: {m}"))
         }
@@ -2492,7 +2493,7 @@ pub fn module() -> ModuleDescriptor {
                 id: "mesh.claim",
                 kind: CapabilityKind::Command,
                 title: "Claim a scope across the mesh",
-                description: "Claim repository paths for a session. An exclusive claim that meets a live exclusive claim of another session — on this runtime or any runtime this one has heard — is refused as `claim_conflict` with the claims it meets; an advisory claim is recorded and its overlaps reported. A claim lives while its session is open and its runtime beats: a crashed holder's claim expires everywhere on its own; and an exclusive claim of a session that beats is suspended — refusing nobody — while its holder makes no progress within its ttl. Writes this runtime's journal only.",
+                description: "Claim repository paths for a session. An exclusive claim that meets a live exclusive claim of another session — on this runtime or any runtime this one has heard — is refused as `claim_conflict` with the claims it meets; an advisory claim is recorded and its overlaps reported. A claim lives while its session is open and its runtime beats: a crashed holder's claim expires everywhere on its own; and an exclusive claim of a session that beats is suspended — refusing nobody — while its holder makes no progress within its ttl. An exclusive claim is admitted under a fencing `epoch`, one above every claim known over its scope, and the higher epoch holds: a holder another session was admitted over reads superseded and never holds that claim again. Writes this runtime's journal only.",
                 input: ClaimInput,
                 output: Written,
                 stability: Stability::Experimental,
@@ -2518,7 +2519,7 @@ pub fn module() -> ModuleDescriptor {
                 id: "mesh.record.write",
                 kind: CapabilityKind::Command,
                 title: "Write a typed coordination record to the mesh",
-                description: "Write an observation, hypothesis, plan, decision, blocker, handoff or outcome about a task and a scope into this runtime's journal, replicated to every linked runtime; or revise a record of the writing session's own by naming it and the revision read. The author is the journal's `<stream>/<session>`, never a name in the input; over MCP a session writes only as itself. Refused, and nothing written: a malformed record or a handoff without objective, current_state, evidence, blockers and next_action (`invalid_input`); a path outside the session's live claims (`out_of_scope`); a revision of another session's record (`not_own` — write a new record with `supersedes` instead); a revision read that is no longer current (`stale_revision`, naming the current one); a retry key reused for other content (`idempotency_conflict`). The same retry key with the same content answers the first write. Contending live plans or decisions of other authors are written and reported.",
+                description: "Write an observation, hypothesis, plan, decision, blocker, handoff or outcome about a task and a scope into this runtime's journal, replicated to every linked runtime; or revise a record of the writing session's own by naming it and the revision read. The author is the journal's `<stream>/<session>`, never a name in the input; over MCP a session writes only as itself. Refused, and nothing written: a malformed record or a handoff without objective, current_state, evidence, blockers and next_action (`invalid_input`); a path outside the session's live claims (`out_of_scope`); a write under an exclusive claim another session was since admitted over, or naming an `epoch` the session does not hold (`stale_epoch`, naming the holder); a revision of another session's record (`not_own` — write a new record with `supersedes` instead); a revision read that is no longer current (`stale_revision`, naming the current one); a retry key reused for other content (`idempotency_conflict`). The same retry key with the same content answers the first write. Contending live plans or decisions of other authors are written and reported.",
                 input: RecordWrite,
                 output: RecordWriteAnswer,
                 stability: Stability::Experimental,
@@ -3269,6 +3270,7 @@ mod tests {
                     intent: Some("a long intent ".repeat(20)),
                     mode: ClaimMode::Exclusive,
                     issue: Some(issue.into()),
+                    epoch: 0,
                 })
                 .unwrap();
         }

@@ -289,7 +289,7 @@ fn newest<T>(items: Vec<T>, limit: Option<usize>, stamp: impl Fn(&T) -> u64) -> 
 /// for (claim, path) in [("c1", "apps/a"), ("c2", "apps/b")] {
 ///     j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: "s1".into(),
 ///         scope: vec![path.into()], intent: Some("work".into()), mode: ClaimMode::Exclusive,
-///         issue: Some("#1".into()) }).unwrap();
+///         issue: Some("#1".into()), epoch: 0 }).unwrap();
 /// }
 /// j.append_own(EventBody::ClaimReleased { claim: "c1".into(), reason: None }).unwrap();
 /// let state = fold(&j.events(), &|_| StreamLiveness::Own);
@@ -516,6 +516,9 @@ pub struct ClaimCounts {
     /// Exclusive, its holder silent past its progress ttl: refusing nobody until it beats.
     #[serde(default)]
     pub suspended: usize,
+    /// Exclusive, and over: another session was admitted under a higher epoch (I3174).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub superseded: usize,
 }
 
 impl ClaimCounts {
@@ -526,6 +529,7 @@ impl ClaimCounts {
             ClaimState::Released => self.released += 1,
             ClaimState::Expired(_) => self.expired += 1,
             ClaimState::Suspended(_) => self.suspended += 1,
+            ClaimState::Superseded(_) => self.superseded += 1,
         }
     }
 }
@@ -546,7 +550,7 @@ impl ClaimCounts {
 /// for (claim, path) in [("c1", "apps/a"), ("c2", "apps/b")] {
 ///     j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: "s1".into(),
 ///         scope: vec![path.into()], intent: Some("work".into()), mode: ClaimMode::Exclusive,
-///         issue: Some("#1".into()) }).unwrap();
+///         issue: Some("#1".into()), epoch: 0 }).unwrap();
 /// }
 /// j.append_own(EventBody::ClaimReleased { claim: "c1".into(), reason: None }).unwrap();
 /// let state = fold(&j.events(), &|_| StreamLiveness::Own);
@@ -593,7 +597,7 @@ pub struct ClaimBrief {
 /// for (claim, path) in [("c1", "apps/a"), ("c2", "apps/b")] {
 ///     j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: "s1".into(),
 ///         scope: vec![path.into()], intent: Some("work".into()), mode: ClaimMode::Exclusive,
-///         issue: Some("#1".into()) }).unwrap();
+///         issue: Some("#1".into()), epoch: 0 }).unwrap();
 /// }
 /// j.append_own(EventBody::ClaimReleased { claim: "c1".into(), reason: None }).unwrap();
 /// let state = fold(&j.events(), &|_| StreamLiveness::Own);
@@ -690,7 +694,7 @@ pub struct HandoverBrief {
 /// for (claim, path) in [("c1", "apps/a"), ("c2", "apps/b")] {
 ///     j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: "s1".into(),
 ///         scope: vec![path.into()], intent: Some("work".into()), mode: ClaimMode::Exclusive,
-///         issue: Some("#1".into()) }).unwrap();
+///         issue: Some("#1".into()), epoch: 0 }).unwrap();
 /// }
 /// j.append_own(EventBody::ClaimReleased { claim: "c1".into(), reason: None }).unwrap();
 /// let state = fold(&j.events(), &|_| StreamLiveness::Own);
@@ -763,7 +767,7 @@ fn rank(liveness: StreamLiveness) -> u8 {
 /// for (claim, path) in [("c1", "apps/a"), ("c2", "apps/b")] {
 ///     j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: "s1".into(),
 ///         scope: vec![path.into()], intent: Some("work".into()), mode: ClaimMode::Exclusive,
-///         issue: Some("#1".into()) }).unwrap();
+///         issue: Some("#1".into()), epoch: 0 }).unwrap();
 /// }
 /// j.append_own(EventBody::ClaimReleased { claim: "c1".into(), reason: None }).unwrap();
 /// let state = fold(&j.events(), &|_| StreamLiveness::Own);
@@ -907,6 +911,7 @@ mod tests {
             intent: Some(intent.into()),
             mode: ClaimMode::Exclusive,
             issue: Some(format!("#{claim}")),
+            epoch: 0,
         })
         .unwrap();
     }
@@ -1040,6 +1045,7 @@ mod tests {
                 intent: None,
                 mode,
                 issue: None,
+                epoch: 0,
             })
             .unwrap();
         }
