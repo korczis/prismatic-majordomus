@@ -19,7 +19,8 @@
 //   alternates  the hreflang alternates name every declared language, each lands on a built page,
 //               and each of those pages names this one back
 //   layout      at every width the design declares, the bar of a copy has the height and the rows
-//               of the English page's bar, and nothing in it overflows
+//               of the English page's bar, and nothing in it overflows; on the homepage the status
+//               line above the title keeps every text inside its border and its dot round
 //
 // Exit 0 clean, 10 findings, 12 nothing to probe or no browser.
 
@@ -228,9 +229,10 @@ await Promise.all(Array.from({ length: Math.max(1, jobs) }, async () => {
 // line, push a control off it or change its height (the owner's report of 2026-10-19: the Czech
 // bar wrapped at 1280 px)
 const tokens = readFileSync(new URL('../../share/design/tokens.yaml', import.meta.url), 'utf8');
-// the widths the design declares, and the tablet width between them where a bar most often wraps
+// the widths the design declares, the commonest phone width and the tablet width between them
+// where a bar most often wraps
 const WIDTHS = [...new Set([...(/^viewports:\s*\[([^\]]*)\]/m.exec(tokens)?.[1] ?? '320, 1280')
-  .split(',').map(Number), 768])].sort((a, b) => a - b);
+  .split(',').map(Number), 360, 768])].sort((a, b) => a - b);
 const SAMPLE = ['/', '/getting-started/', '/docs/'].filter((p) => pages.includes(p));
 const HEADROOM_STEP = 0.02;
 const HEADROOM_MAX = 0.12;
@@ -279,12 +281,64 @@ for (const width of WIDTHS) {
       return { ...drawn, headroom, overflow: nav.scrollWidth > nav.clientWidth };
     }, { step: HEADROOM_STEP, max: HEADROOM_MAX });
   };
+  // The homepage's status line (the versions and what the product is), judged on the page that
+  // bar() left open, in every language: the line grew when it began to name the unreleased source
+  // (I5296), and at 390 px its last word ran past the border and its dot shrank to 2 px, with
+  // no check to say so (2026-12-18). Text a box cuts off counts as past the border too.
+  // It is judged in both states a release moves it between, whichever one this build is in: the
+  // release alone, and an unreleased source named beside the stable release.
+  const statusLine = async (path) => {
+    const states = await page.evaluate(() => {
+      const line = document.querySelector('[data-hero-status]');
+      const release = line?.querySelector(':scope > [data-release]');
+      const dot = line?.querySelector(':scope > span:empty');
+      const between = release?.nextElementSibling;
+      if (!line || !release || !dot || !between) return null;
+      const judge = () => {
+        const edge = line.getBoundingClientRect();
+        const past = [];
+        const texts = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) {
+          const text = texts.currentNode;
+          const holder = text.parentElement;
+          if (!text.nodeValue.trim() || !holder.offsetParent) continue;
+          const range = document.createRange();
+          range.selectNodeContents(text);
+          const r = range.getBoundingClientRect();
+          const over = Math.max(r.right - edge.right, edge.left - r.left, r.bottom - edge.bottom, edge.top - r.top);
+          const cut = holder !== line && holder.scrollWidth > holder.clientWidth + 1
+            && getComputedStyle(holder).overflowX !== 'visible';
+          if (over > 1 || cut) past.push(`"${text.nodeValue.trim().slice(0, 40)}" ${over > 1 ? `by ${Math.round(over)}px` : 'cut off'}`);
+        }
+        const d = dot.getBoundingClientRect();
+        return { past, dot: [Math.round(d.width), Math.round(d.height)] };
+      };
+      const ahead = !!line.querySelector('[data-version-role="source"]');
+      const seen = { [ahead ? 'unreleased beside stable' : 'release alone']: judge() };
+      if (ahead) {
+        for (let n = release.previousSibling; n && n !== dot; n = release.previousSibling) n.remove();
+        seen['release alone'] = judge();
+      } else {
+        const word = (said) => { const w = between.cloneNode(); w.textContent = said; return w; };
+        release.before(release.cloneNode(true), ' ', word('(unreleased)'), between.cloneNode(true), word('stable'), ' ');
+        seen['unreleased beside stable'] = judge();
+      }
+      return seen;
+    });
+    if (!states) return finding(path, 'layout', 'the homepage has no status line ([data-hero-status]: a dot, the release, what it is) to judge');
+    for (const [state, seen] of Object.entries(states)) {
+      for (const p of seen.past) finding(path, 'layout', `at ${width}px the status line (${state}) does not hold ${p}`);
+      if (seen.dot[0] !== seen.dot[1]) finding(path, 'layout', `at ${width}px the status line's dot (${state}) is ${seen.dot.join('x')}, not round`);
+    }
+  };
   for (const path of SAMPLE) {
     const english = await bar(path);
+    if (path === '/') await statusLine(path);
     for (const l of others) {
       const copy = `/${l}${path}`;
       if (!pages.includes(copy)) continue;
       const seen = await bar(copy);
+      if (path === '/') await statusLine(copy);
       const owed = Math.min(english.headroom, HEADROOM_FLOOR);
       if (seen.height !== english.height || seen.rows !== english.rows || seen.overflow) {
         finding(copy, 'layout', `at ${width}px the bar is ${seen.height}px in ${seen.rows} row(s)${seen.overflow ? ', overflowing' : ''}; the English is ${english.height}px in ${english.rows}`);
