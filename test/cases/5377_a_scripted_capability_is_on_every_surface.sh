@@ -1,4 +1,5 @@
 # majordomus-covers: none
+# Proves docs/CLAIMS.yaml `scripted-capability-is-on-every-surface`.
 # A scripted capability is two files and nothing else, and it is on every surface (I1801, ADR 0264).
 #
 # A repository commits a definition and a Rhai script under .ai/repo/capabilities/. No other file
@@ -69,6 +70,18 @@ got="$(rpc '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' -H "mcp-session-id: 
 printf '%s' "$got" | grep -q '"majordomus_demo_sum"' || bad "MCP does not offer the tool" "$(printf '%s' "$got" | head -c 600)"
 got="$(rpc '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"majordomus_demo_sum","arguments":{"a":13,"b":1}}}' -H "mcp-session-id: $sid")"
 printf '%s' "$got" | grep -q 'demo\.sum\.rhai:3:' || bad "the MCP error names no line" "$got"
+
+# the shipped ones answer over the same transport: a script of share/, and the capabilities the
+# saver draws from. `holds TOOL ARGUMENTS FILTER WHY` judges what the tool answered, which the
+# protocol carries as structured content or as the text of it.
+holds() {
+  got="$(rpc "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"$1\",\"arguments\":$2}}" -H "mcp-session-id: $sid")"
+  printf '%s' "$got" | jq -e "(.result.isError != true) and ([.. | objects, (strings | fromjson? | .. | objects)] | any(.[]; $3))" >/dev/null || bad "$4" "$(printf '%s' "$got" | head -c 900)"
+}
+holds majordomus_attention_list '{"most":1}' '(.items? | type) == "array" and (.items | length) <= 1 and has("left_out")' "the attention list keeps no bound"
+holds majordomus_contracts '{}' '(.contracts? | type) == "array" and any(.contracts[]; .host == "saver.frame" and any(.members[]; . == "saver-scene.rain"))' "no contract names the saver as its host and the rain as its member"
+holds majordomus_saver_model '{"bus":false}' 'has("mood") and has("bands") and has("strands")' "the saver's model has no mood, bands or strands"
+holds majordomus_saver_frame '{"scene":"rain","width":60,"height":16,"bus":false}' '.scene? == "rain" and .width == 60 and .height == 16 and (.rows | length) == 16 and (.text | test("[^ \\n]"))' "the saver draws no still of the rain at the size asked"
 serve_down
 
 # one broken definition is named, and the good one still runs

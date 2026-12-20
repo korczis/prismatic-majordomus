@@ -1,4 +1,5 @@
 # majordomus-covers: none
+# Proves docs/CLAIMS.yaml `saver-is-an-xscreensaver-mode`.
 # The saver is a display mode XScreenSaver can run (docs/SAVER.md).
 #
 # XScreenSaver names a window in the environment, starts the mode with --root, and ends it with

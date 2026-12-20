@@ -1,4 +1,5 @@
 # majordomus-covers: none
+# Proves docs/CLAIMS.yaml `extension-models-are-proved`.
 # What proofs/ claims is proved, and the tables the Rust tests replay are the models' own.
 #
 # Each model is checked by the pinned compiler with nothing assumed; the table it prints is the
