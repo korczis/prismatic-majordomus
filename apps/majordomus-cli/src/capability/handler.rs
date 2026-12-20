@@ -370,7 +370,8 @@ impl Context {
     ///
     /// let repo = SyntheticRepository::small().unwrap();
     /// let one = repo.context().unwrap();
-    /// let other = repo.context().unwrap().with_executor(Arc::clone(&one.executor));
+    /// let other = (*repo.context().unwrap()).clone();
+    /// let other = other.with_executor(Arc::clone(&one.executor));
     /// other.execute("repository.info", json!({})).unwrap();
     /// assert_eq!(one.executor.handler_invocations(), 1);
     /// ```
