@@ -463,7 +463,10 @@ a pair of authored counterparts (`[extra] alternate`) keeps its own alternates.
 **Every link, every language.** `scripts/lib/site-i18n-probe.mjs` loads every page of every
 copy in Chromium, answered from the build itself, and holds each to its language: every link
 lands on a built file, a link inside a copy stays in that copy's language, the switch leads to
-each copy and marks the current one, and the alternates name each other both ways.
+each copy and marks the current one, and the alternates name each other both ways. It also draws
+the bar of each copy, and the homepage's status line above the title, at every width the design
+declares and at 360 and 768 px: a text past its border, or a dot that is no longer round, is a
+finding. The status line is judged in both states a release moves it between.
 
 **Adding a language.** One entry in `languages.json`, a `guide.json`, an `edition.toml`, its
 declaration in `scripts/ci/english-only-allow.txt`, and a translation run. No template, generator

@@ -29,4 +29,17 @@ validation:
 evidence_required:
   - "case_verify_command_admitted"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-15T12:05:41Z
+started_at: 2026-12-15T12:04:37Z
+started_event: sha256:132332782ea57f230d1fff5653b5d3a0e698499faab8d8b02c2cf0be8d34c639
+verified_at: 2026-12-15T12:05:09Z
+verified_event: sha256:49eda1fd80ddd572c9af15ecb28d0e7b1b9db185e4d830842cc62d9d9d377619
+completed_at: 2026-12-15T12:05:41Z
+completed_event: sha256:314142324fcc03985091312cd0d0f1eac7d93e792bdcf23d75aa313824f19457
+evidence:
+  - covers: "case_verify_command_admitted"
+    type: test
+    command: "MJ_TEST_JOBS=4 bash test/run.sh 06_finish"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3039 (v1.5.0)"
+    commit: db5d1d90a83a0cc878178777493adbf31f692dd8
+    recorded_at: 2026-12-15T12:04:22Z
