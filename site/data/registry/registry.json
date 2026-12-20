@@ -6,24 +6,24 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "f5c2ef194ddbc4b7d480a11e85b7c51a628e0f7860b483f765f64a89c3ba2c0b",
+    "fingerprint": "513f685c30b4a48a8b61d85431beae84eda9cc6dc4e1ef439e981e0ca43e1ef3",
     "summary": {
-      "total": 4430,
+      "total": 4432,
       "builtin": 244,
-      "declarative": 4181,
+      "declarative": 4183,
       "scripted": 5,
       "by_kind": {
         "command": 46,
         "query": 203,
-        "resource": 4181
+        "resource": 4183
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 83,
-        "implemented": 4191
+        "implemented": 4193
       },
       "mcp_tools": 224,
-      "mcp_resources": 4239,
+      "mcp_resources": 4241,
       "http_routes": 228,
       "cli_commands": 136,
       "modules": 100,
@@ -105479,7 +105479,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1484,
+        "capabilities": 1485,
         "capability_ids": []
       },
       {
@@ -106143,7 +106143,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 742,
+        "capabilities": 743,
         "capability_ids": []
       },
       {
@@ -106237,7 +106237,7 @@
     ]
   },
   "index": {
-    "fingerprint": "c390a060aa2a2826b0811f30ed223c98fdedd619c08c0240b074c5d0668c06a8",
+    "fingerprint": "c0727a237217f9e9ee6cfd1801fd186a1ec69f71678022c1fef5bd42d1321c68",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -106277,7 +106277,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1484,
+      "issue": 1485,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -106291,7 +106291,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 742,
+      "test": 743,
       "use-case": 50,
       "workspace": 1
     },
@@ -114193,7 +114193,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159709
+        "bytes": 159865
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -117449,7 +117449,7 @@
         "identity": "lib/adr.sh",
         "path": "lib/adr.sh",
         "source_class": "library",
-        "bytes": 72591
+        "bytes": 74056
       },
       {
         "uri": "majordomus://implementation/lib/archive.sh",
@@ -134638,6 +134638,17 @@
         "bytes": 3669
       },
       {
+        "uri": "majordomus://issue/I5161",
+        "kind": "issue",
+        "identity": "I5161",
+        "title": "The adr identity lock holds on an O_EXCL owner file, so a mkdir that exits 0 on EEXIST lets one proposer in",
+        "description": "adr propose takes the identity lock .ai/repo/adrs/.id.lock and its .break only when this process created the owner file inside with bash's noclobber redirection (O_CREAT|O_EXCL), so of every proposer whose mkdir answered 0 exactly one goes in, whatever the mkdir binary says; case 99_adr's sixteen concurrent proposers all succeed on GitHub's ubuntu-latest.",
+        "path": ".ai/repo/project/issues/I5161.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4008
+      },
+      {
         "uri": "majordomus://issue/I5193",
         "kind": "issue",
         "identity": "I5193",
@@ -150163,6 +150174,14 @@
         "bytes": 5378
       },
       {
+        "uri": "majordomus://test/test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
+        "kind": "test",
+        "identity": "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
+        "path": "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
+        "source_class": "case",
+        "bytes": 5899
+      },
+      {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "identity": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -152538,7 +152557,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1484
+      "objects": 1485
     },
     {
       "name": "knowledge",
@@ -152700,7 +152719,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 742
+      "objects": 743
     },
     {
       "name": "use-case",
