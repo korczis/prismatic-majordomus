@@ -442,6 +442,14 @@ fn published() -> &'static Mutex<Option<LeaseDocument>> {
     PUBLISHED.get_or_init(|| Mutex::new(None))
 }
 
+/// Remember `lease` as the one this process has published; answers what was remembered before.
+fn remember(lease: Option<LeaseDocument>) -> Option<LeaseDocument> {
+    let mut slot = published()
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    std::mem::replace(&mut *slot, lease)
+}
+
 /// The lease this process holds and has published: `None` in a process that serves nothing.
 ///
 /// ```
@@ -1619,17 +1627,23 @@ impl Lease {
             reason: format!("cannot render the lease: {e}"),
         })?;
         let tmp = tmp_path(&self.path, &self.token);
+        // Remembered before the rename and not after the sync: whoever reads the file may ask
+        // this process about it at once, and `is_own` has to know the lease by then.
+        let mut before = None;
         let renamed = write_synced(&tmp, &text)
             .map_err(|e| Error::io(&tmp, e))
-            .and_then(|()| self.replace_with(&tmp, between));
+            .and_then(|()| {
+                self.replace_with(&tmp, || {
+                    before = Some(remember(Some(document)));
+                    between();
+                })
+            });
         if renamed.is_err() {
             let _ = fs::remove_file(&tmp);
+            before.map(remember);
         }
         renamed?;
         sync_dir(&self.path);
-        if let Ok(mut slot) = published().lock() {
-            *slot = Some(document);
-        }
         record_runtime(
             &self.path,
             &self.token,
@@ -2199,6 +2213,45 @@ mod tests {
         );
         lease.release();
         assert_eq!(LeaseFile::read(&path), LeaseFile::Absent);
+    }
+
+    /// A reader of the published file may ask its server about the lease at once, so the server
+    /// knows it before the file says it; a publish that fails leaves what was known before. In
+    /// a process of its own, because the record is the process's.
+    #[cfg(unix)]
+    #[test]
+    fn a_published_lease_is_known_to_its_process_before_its_readers() {
+        if let Some(dir) = std::env::var_os(CHILD) {
+            let path = Path::new(&dir).join("server.json");
+            fs::write(&path, lease_text("owner", None)).unwrap();
+            let lease = binding_lease(&path);
+            let url = || held().and_then(|d| d.url);
+            let failed = lease.publish_with("http://127.0.0.1:4", || {
+                fs::remove_file(tmp_path(&path, "owner")).unwrap();
+            });
+            assert!(failed.is_err());
+            assert_eq!(url(), None, "nothing was published");
+            let published = lease.publish_with("http://127.0.0.1:5", || {
+                assert_eq!(url().as_deref(), Some("http://127.0.0.1:5"));
+                let read = LeaseFile::read(&path);
+                assert_eq!(read.document().and_then(|d| d.url.clone()), None);
+            });
+            assert!(published.is_ok());
+            assert!(LeaseFile::read(&path).document().is_some_and(is_own));
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let out = in_a_process_of_its_own(
+            "a_published_lease_is_known_to_its_process_before_its_readers",
+            dir.path(),
+            false,
+        );
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert!(
+            out.status.success() && stdout.contains("1 passed"),
+            "{stdout}\n{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
     }
 
     /// Only three dot-separated numbers are a release: anything shorter, longer or not

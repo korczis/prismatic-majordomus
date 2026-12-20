@@ -281,7 +281,7 @@ impl Builder {
     }
 
     /// Add the capabilities defined by files; each one's module is the namespace of its id.
-    pub fn with_scripted(mut self, loaded: Loaded) -> Self {
+    pub(crate) fn with_scripted(mut self, loaded: Loaded) -> Self {
         let executables = loaded.scripted.iter().map(Scripted::executable).collect();
         self.scripted.extend(loaded.scripted);
         self.with_builtin(executables)

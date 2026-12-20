@@ -9,7 +9,7 @@
 //! belong to the thing a mark says it is `of`, and this host looks them up: a scene can be wrong
 //! about where a failure is drawn, never about whether something failed.
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use rhai::Dynamic;
@@ -73,18 +73,32 @@ pub(crate) fn contract() -> Contract {
         namespace: "saver-scene",
         host: "saver.frame",
         entry: "draw",
-        arguments: || {
-            vec![
-                ("model", CanonicalSchema::of::<View>()),
-                ("config", settings()),
-                ("frame", CanonicalSchema::of::<Ask>()),
-            ]
-        },
-        output: CanonicalSchema::of::<Vec<Mark>>,
+        arguments,
+        output,
         limits: LIMITS,
         words: view::WORDS,
         fixtures,
     }
+}
+
+/// What `draw` is given. Derived once: every member and every page that shows one asks, and a
+/// page derives no schema again.
+fn arguments() -> Vec<(&'static str, CanonicalSchema)> {
+    static ONCE: OnceLock<Vec<(&'static str, CanonicalSchema)>> = OnceLock::new();
+    ONCE.get_or_init(|| {
+        vec![
+            ("model", CanonicalSchema::of::<View>()),
+            ("config", settings()),
+            ("frame", CanonicalSchema::of::<Ask>()),
+        ]
+    })
+    .clone()
+}
+
+/// What `draw` answers, derived once as [`arguments`] is.
+fn output() -> CanonicalSchema {
+    static ONCE: OnceLock<CanonicalSchema> = OnceLock::new();
+    ONCE.get_or_init(CanonicalSchema::of::<Vec<Mark>>).clone()
 }
 
 /// A scene's settings: whatever its definition declares.

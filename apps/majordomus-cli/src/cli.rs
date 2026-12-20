@@ -2401,7 +2401,7 @@ pub struct MeshReviewAnswerArgs {
 ///
 /// ```
 /// use clap::Parser;
-/// use majordomus_cli::cli::{Cli, Command};
+/// use majordomus_cli::cli::{Cli, Command, SaverArgs};
 ///
 /// let cli = Cli::try_parse_from([
 ///     "majordomus", "saver", "--scene", "scope", "--source", "rules.report", "--once",
@@ -2409,7 +2409,8 @@ pub struct MeshReviewAnswerArgs {
 /// ])
 /// .unwrap();
 /// let Command::Saver(s) = cli.command else { panic!("expected `saver`") };
-/// assert_eq!(s.scene, "scope");
+/// let s: SaverArgs = s;
+/// assert_eq!(s.scene.as_deref(), Some("scope"));
 /// assert_eq!(s.sources, ["rules.report"]);
 /// assert!(s.once && !s.screensaver);
 /// assert_eq!((s.cycle, s.interval, s.fps), (30, 60, 24));

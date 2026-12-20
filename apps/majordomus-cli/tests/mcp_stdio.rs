@@ -162,13 +162,16 @@ fn handshake_discovery_and_a_real_round_trip() {
         .iter()
         .map(|t| t["name"].as_str().unwrap())
         .collect();
-    // ordered by canonical id, one per capability with an MCP tool exposure: the list is
-    // the registry's, never written here
-    let mut expected: Vec<(String, String)> = majordomus_cli::capability::builtin::all()
-        .into_iter()
-        .filter_map(|e| {
-            let tool = e.capability.exposure.mcp.as_ref()?.tool.clone()?;
-            Some((e.capability.id.as_str().to_string(), tool))
+    // ordered by canonical id, one per capability with an MCP tool exposure, those defined by
+    // files among them: the list is the registry's, never written here
+    let app = common::load_app(&f);
+    let mut expected: Vec<(String, String)> = app
+        .context
+        .registry
+        .iter()
+        .filter_map(|c| {
+            let tool = c.exposure.mcp.as_ref()?.tool.clone()?;
+            Some((c.id.as_str().to_string(), tool))
         })
         .collect();
     expected.sort();
@@ -189,16 +192,17 @@ fn handshake_discovery_and_a_real_round_trip() {
     // writing the repository, is caught by this. Until ADR 0110 this loop asserted
     // `destructiveHint == false` for every tool, which was the constant the server sent and
     // was false of every tool that writes the repository.
-    let hints: std::collections::BTreeMap<String, majordomus_cli::capability::Hints> =
-        majordomus_cli::capability::builtin::all()
-            .into_iter()
-            .map(|e| (e.capability.id.to_string(), e.capability.execution.hints()))
-            .collect();
+    let hints: std::collections::BTreeMap<String, majordomus_cli::capability::Hints> = app
+        .context
+        .registry
+        .iter()
+        .map(|c| (c.id.to_string(), c.execution.hints()))
+        .collect();
     for t in r[&5]["result"]["tools"].as_array().unwrap() {
         let id = t["_meta"]["majordomus"]["id"].as_str().expect("the id");
         let expected = hints
             .get(id)
-            .unwrap_or_else(|| panic!("{id} is announced and is not a builtin"));
+            .unwrap_or_else(|| panic!("{id} is announced and is not in the registry"));
         let a = &t["annotations"];
         assert_eq!(
             a["readOnlyHint"], expected.read_only,
