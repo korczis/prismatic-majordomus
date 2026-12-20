@@ -29,7 +29,7 @@ sed -n '/^probe_port() {/,/^}/p' "$PROBE" > "$T/probe_port.sh"
 [ -s "$T/probe_port.sh" ] || { echo "    site-probe defines no probe_port"; exit 1; }
 
 pick() { env PATH="$T/fake:$PATH" bash -c '. "$1"; probe_port' sh "$T/probe_port.sh"; }
-FIRST="$(pick)" || { echo "    no port of 8791-8796 is free on this host; nothing to prove"; exit 0; }
+FIRST="$(pick)" || skip "no port of 8791-8796 is free on this host"
 
 # Hold the port the picker would take, the way a hub holds 8791: listening on every interface.
 python3 -c 'import socket, sys, time
