@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.1",
-  "source_hash": "23c9c9db0fc248aea1053e9ceeb73a940a7a41744faa32e147fbd47721d19bb0",
+  "source_hash": "ed21bd8f6f16ddc99f047e8bfa31e3f6bb64c48983fe074f88cd987244a65a24",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -1005,6 +1005,7 @@
     "test/cases/507_evidence_subjects_are_derived.sh",
     "test/cases/50_blocker_across_handover.sh",
     "test/cases/51_derived_artifacts_committed.sh",
+    "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
     "test/cases/529_the_preflight_reads_the_one_verdict.sh",
     "test/cases/52_generated_artifact_typing.sh",
     "test/cases/531_an_entity_names_its_public_page.sh",
@@ -3128,6 +3129,7 @@
     ".ai/repo/project/issues/I5143.yaml",
     ".ai/repo/project/issues/I5147.yaml",
     ".ai/repo/project/issues/I5153.yaml",
+    ".ai/repo/project/issues/I5161.yaml",
     ".ai/repo/project/issues/I5193.yaml",
     ".ai/repo/project/issues/I5194.yaml",
     ".ai/repo/project/issues/I5208.yaml",
@@ -3136,6 +3138,7 @@
     ".ai/repo/project/issues/I5274.yaml",
     ".ai/repo/project/issues/I5294.yaml",
     ".ai/repo/project/issues/I5295.yaml",
-    ".ai/repo/project/issues/I5296.yaml"
+    ".ai/repo/project/issues/I5296.yaml",
+    ".ai/repo/project/issues/I5330.yaml"
   ]
 }
