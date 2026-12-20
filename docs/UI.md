@@ -116,6 +116,11 @@ Beyond the accessibility engine (axe-core, the WCAG 2.0 A/AA, 2.1 A/AA and 2.2 A
   (`data-collapse-toggle`, `data-dropdown-toggle`, `data-modal-target`, `data-drawer-target`,
   `data-accordion-target`, `data-tabs-toggle`, `data-tooltip-target`, `data-popover-target`,
   and the toggles beside them) names a target that exists and has an accessible name.
+- **`links.bare-issue-id`** — a page under `/ui` shows no issue id of the plan as text that
+  leads nowhere, at any width: an id is a link to that issue, or sits in `code`, `pre` or `kbd`
+  as a command to copy. Which words are ids is the plan's (`majordomus plan ids`, handed to the
+  audit by `scripts/ui` through `MAJORDOMUS_BIN`), never a pattern of the audit; a word after a
+  `/` or a `-` is a path or branch segment. Case 3220 holds the same rule on its fixture's walk.
 - **`runtime.console-error` / `runtime.asset-failed`** — the page loaded without an error and
   without a same-origin request failing. An exception no script catches counts as an error
   (reported with the prefix `uncaught:`): the browser raises it as a page error rather than a

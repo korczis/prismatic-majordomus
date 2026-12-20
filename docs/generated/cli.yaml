@@ -18731,8 +18731,8 @@ cli:
               argv:
                 - mesh
                 - who
-                - I1
-              command: majordomus mesh who I1
+                - I0001
+              command: majordomus mesh who I0001
               setup: []
               expectation: exits 10
           subcommands: []

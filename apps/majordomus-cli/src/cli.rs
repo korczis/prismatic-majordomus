@@ -8984,7 +8984,7 @@ pub const EXAMPLES: &[CommandExamples] = &[
             id: "mesh-who-issue",
             title: "Who works on an issue, and what says so",
             description: "Every live mesh claim, board announcement and run record that names the issue, each owner with its board peer, issue and address and the facts that named it. A pid is read where it runs — its parent chain up to the provider's process and socket, its directory and the owner variables of its environment — and `host:pid` reads a declared offload host through its ssh path. Here nobody names the issue, so the answer is unknown, lists the evidence it lacked, and exits 10.",
-            argv: &["mesh", "who", "I1"],
+            argv: &["mesh", "who", "I0001"],
             setup: &[],
             expect: Expect::ExitCode(10),
         }],

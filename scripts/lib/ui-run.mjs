@@ -7,7 +7,7 @@
 // invented at each call site is a shape that drifts.
 
 import { planSurfaces } from './ui-discover.mjs';
-import { audit, jobs } from './ui-audit.mjs';
+import { audit, jobs, loadIssueIds } from './ui-audit.mjs';
 import { RESULTS_SCHEMA, write } from './ui-results.mjs';
 import { shardPages, visitId, visitsOf } from './ui-shard.mjs';
 
@@ -30,7 +30,7 @@ export { RESULTS_SCHEMA, write };
  * the plan had and which of them it drove, so that the union of the N documents can prove it
  * is the whole audit, each visit once.
  */
-export async function run(origin, surfaces, cssPath, { select, limit, shard, onVisit } = {}) {
+export async function run(origin, surfaces, cssPath, { select, limit, shard, onVisit, issueIds = loadIssueIds() } = {}) {
   const target = planSurfaces(surfaces, cssPath);
   let pages = target.pages;
   if (select) pages = pages.filter((page) => page.route.includes(select));
@@ -41,7 +41,7 @@ export async function run(origin, surfaces, cssPath, { select, limit, shard, onV
 
   const started = Date.now();
   const concurrency = jobs();
-  const visits = await audit(origin, pages, { onVisit, concurrency });
+  const visits = await audit(origin, pages, { onVisit, concurrency, issueIds });
   const findings = [];
   for (const visit of visits) {
     for (const finding of visit.findings) {

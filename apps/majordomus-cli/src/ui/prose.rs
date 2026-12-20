@@ -15,7 +15,11 @@
 
 use std::collections::BTreeSet;
 
+use crate::capability::Context;
 use crate::cockpit::html::{el, text, El, Node};
+
+use super::source::{ask_all, Source};
+use super::view::{items, text as field};
 
 /// The records prose may name: an id is a link only when the plan holds the record.
 #[derive(Debug, Default, Clone)]
@@ -37,6 +41,31 @@ impl Known {
             None
         }
     }
+}
+
+/// The records a screen's prose may name, read from the plan's own answers: every issue and
+/// every milestone it holds (I2914). A screen that draws a sentence somebody typed — a command's
+/// summary, a worker's announced intent — asks this once and draws the sentence with [`inline`],
+/// so no id of a record is ever shown as text that leads nowhere.
+pub fn known_of(ctx: &Context) -> Known {
+    const ISSUES: Source = Source::of("plan.issues");
+    const ROADMAP: Source = Source::of("plan.roadmap");
+    let plan = ask_all(ctx, &[ISSUES, ROADMAP]);
+    Known {
+        issues: items(&plan[&ISSUES], "/issues")
+            .iter()
+            .map(|x| field(x, "id"))
+            .collect(),
+        milestones: items(&plan[&ROADMAP], "/milestones")
+            .iter()
+            .map(|m| field(m, "id"))
+            .collect(),
+    }
+}
+
+/// A table cell holding one line of prose, drawn as [`inline`].
+pub fn cell(line: &str, known: &Known) -> El {
+    el("td").nodes(inline(line.trim(), known))
 }
 
 /// A link target a record may carry: an absolute web address and nothing else. A record is

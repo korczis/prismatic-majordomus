@@ -85,7 +85,7 @@ const { launch } = await import(browserLib);
 const browser = await launch();
 if (!browser) { console.log('NO-BROWSER'); server.close(); process.exit(3); }
 const fail = (why) => { console.log('    ' + why); process.exitCode = 1; throw new Error(why); };
-const MOVES = /^(start|verify|done|Start I\d+|Verify I\d+|Mark I\d+ done)$/;
+const MOVES = /^(start|verify|done|Start \w+|Verify \w+|Mark \w+ done)$/;
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 1200 } });
   await page.goto(`${base}/idd/index.html`, { waitUntil: 'load' });

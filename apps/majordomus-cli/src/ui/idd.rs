@@ -244,7 +244,7 @@ fn render(
     // 1024 px they stand side by side, the list kept in view while the intent is read; below
     // that width one column, the list first. The stylesheet draws the split (`mj-ui-split`);
     // the screen only says which column each panel is in.
-    let master = choice(intents, id.as_deref());
+    let master = choice(intents, issues, id.as_deref());
     let mut detail: Vec<El> = Vec::new();
     match (id.as_deref(), intent) {
         (None, _) => {}
@@ -308,9 +308,33 @@ fn render(
     )
 }
 
+/// The compact progress of one intent in the list (I2913): the criteria met of all, from the
+/// intent's own record, and the issues done of all that serve it, from the plan's issues. An
+/// issue list that cannot answer leaves the issues part unsaid rather than counted as none.
+fn progress(intent: &Value, issues: &Answer) -> El {
+    let (met, total) = match (
+        intent.get("met").and_then(Value::as_u64),
+        intent.get("satisfaction").and_then(Value::as_array),
+    ) {
+        (Some(met), Some(all)) => (met.to_string(), all.len().to_string()),
+        _ => ("?".to_string(), "?".to_string()),
+    };
+    let work = if unanswered(issues).is_some() {
+        "issues unknown".to_string()
+    } else {
+        let mine = serving(intent, items(issues, "/issues"));
+        let done = mine.iter().filter(|x| text(x, "status") == "DONE").count();
+        format!("{done}/{} issues done", mine.len())
+    };
+    el("span")
+        .class("mj-ui-dim")
+        .attr("data-progress", "")
+        .text(format!("{met}/{total} criteria met · {work}"))
+}
+
 /// Every intent as a link to its workspace, the open one marked, with the rule that chose
 /// it when the link named none.
-fn choice(intents: &Answer, open: Option<&str>) -> El {
+fn choice(intents: &Answer, issues: &Answer, open: Option<&str>) -> El {
     let body = unanswered(intents).unwrap_or_else(|| {
         let rows = items(intents, "/intents")
             .iter()
@@ -330,6 +354,7 @@ fn choice(intents: &Answer, open: Option<&str>) -> El {
                     )
                     .child(el("td").child(state(i, "stage")))
                     .child(el("td").child(super::intent::verdict(i)))
+                    .child(el("td").child(progress(i, issues)))
             })
             .collect::<Vec<_>>();
         if rows.is_empty() {
@@ -339,7 +364,7 @@ fn choice(intents: &Answer, open: Option<&str>) -> El {
         }
         el("div")
             .class("mj-ui-stack")
-            .child(table(&["Intent", "Stage", "Verdict"], rows, ""))
+            .child(table(&["Intent", "Stage", "Verdict", "Progress"], rows, ""))
             .child(el("p").class("mj-ui-dim").text(format!(
                 "A link that names no intent opens the first intent whose stage is {}, in that order.",
                 PREFERRED_STAGES
@@ -1027,7 +1052,13 @@ fn standing_body(id: &str, explain: &Answer, known: &super::prose::Known) -> El 
                                 ),
                         )
                         .child(el("td").child(state(unit, "outcome")))
-                        .child(el("td").text(link.map(|l| text(l, "issue")).unwrap_or_default()))
+                        .child(
+                            el("td").children(
+                                link.map(|l| text(l, "issue"))
+                                    .filter(|i| !i.is_empty())
+                                    .map(|i| chip(issue_href(&i), i)),
+                            ),
+                        )
                         .child(
                             el("td").text(link.map(|l| text(l, "provenance")).unwrap_or_default()),
                         )
@@ -1182,6 +1213,7 @@ mod tests {
         assert_eq!(words, ["executing", "verifying", "planned", "declared"]);
         let printed = choice(
             &answer(INTENTS, Ok(serde_json::json!({ "intents": intents }))),
+            &answer(ISSUES, Ok(serde_json::json!({ "issues": [] }))),
             Some("c"),
         )
         .render();
@@ -1770,8 +1802,8 @@ mod tests {
         assert!(html.contains(">Walk the loop</span>"), "its title: {html}");
         assert!(html.contains("completed"), "its outcome: {html}");
         assert!(
-            html.contains("<td>I7</td><td>declared</td>"),
-            "the link naming i: {html}"
+            html.contains("href=\"/ui/prs?issue=I7#issue\"><code class=\"mj-ui-chip-value\">I7</code></a></td><td>declared</td>"),
+            "the link naming i leads to its issue, never a bare id (I2914): {html}"
         );
         assert!(
             !html.contains(">I9<") && !html.contains(">inferred<"),
@@ -1870,6 +1902,53 @@ mod tests {
             html.contains("Intents") && !html.contains("Criteria met"),
             "{html}"
         );
+    }
+
+    /// Every intent in the list shows its criteria met of all and its issues done of all,
+    /// derived from the intent's record and the plan's issues, and an issue list that cannot
+    /// answer is said, never counted as none (I2913).
+    #[test]
+    fn each_intent_in_the_list_shows_its_progress() {
+        let intents = answer(
+            INTENTS,
+            Ok(serde_json::json!({ "intents": [
+                { "id": "i", "title": "I", "stage": "executing", "met": 1,
+                  "satisfaction": [{ "id": "a" }, { "id": "b" }, { "id": "c" }],
+                  "milestones": [{ "id": "m1" }] },
+                { "id": "j", "title": "J", "stage": "planned", "met": 0,
+                  "satisfaction": [], "milestones": [] },
+            ] })),
+        );
+        let issues = answer(
+            ISSUES,
+            Ok(serde_json::json!({ "issues": [
+                { "id": "I1", "milestone": "m1", "status": "DONE" },
+                { "id": "I2", "milestone": "m1", "status": "READY" },
+                { "id": "I3", "milestone": "m9", "status": "DONE" },
+            ] })),
+        );
+        let html = choice(&intents, &issues, None).render();
+        assert!(
+            html.contains("1/3 criteria met · 1/2 issues done"),
+            "{html}"
+        );
+        assert!(
+            html.contains("0/0 criteria met · 0/0 issues done"),
+            "{html}"
+        );
+        assert!(html.contains(">Progress<"), "{html}");
+
+        let down = answer(ISSUES, Err("no plan".into()));
+        let html = choice(&intents, &down, None).render();
+        assert!(html.contains("1/3 criteria met · issues unknown"), "{html}");
+
+        // an intent record without its counts says so rather than drawing zero
+        let bare = answer(
+            INTENTS,
+            Ok(serde_json::json!({ "intents": [{ "id": "k", "title": "K", "stage": "planned" }] })),
+        );
+        let html = choice(&bare, &issues, None).render();
+        assert!(html.contains("?/? criteria met"), "{html}");
     }
 
     fn intent_i() -> Value {

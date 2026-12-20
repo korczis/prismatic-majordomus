@@ -1560,21 +1560,21 @@ artifacts:
     format: json
     schema: majordomus/cli/v1
     source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it
-    bytes: 1489415
-    sha256: 4efd57e71de878cf4780131c7214dddccdd7d1cd594fced118cf0997dbf4759c
+    bytes: 1489421
+    sha256: d261be4ce01bbc0486a4906ecc700f40ceff7bb37d682b53ba7c48d7fca1d2ef
   - path: docs/generated/cli.md
     document: cli
     format: markdown
     source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it
-    bytes: 654314
-    sha256: b3433bd6191c539eff3f196f8ce6ed86baec345f8306826682d0b1ed8ad1c318
+    bytes: 654317
+    sha256: e2cdde9955934aa854082a8200482fe930580ff89bb2decbbccabf2a6ff14a78
   - path: docs/generated/cli.yaml
     document: cli
     format: yaml
     schema: majordomus/cli/v1
     source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it
-    bytes: 1168789
-    sha256: 71046a3be36c66b9ab594fefa50ee27bf956f6582e6b9d5d48737943096b57bf
+    bytes: 1168795
+    sha256: 1b0fdc58a81355bbde05cf2b5f05ebc1be26a88fc060f21d306a9115e60f1f44
   - path: docs/generated/design.json
     document: design
     format: json
@@ -1606,34 +1606,34 @@ artifacts:
     format: json
     schema: majordomus/economics-summary/v1
     source: the token-economics methodology and every benchmark run committed under .ai/repo/benchmarks/economics
-    bytes: 56203
-    sha256: 0759047e2e964c78d9fcaf9d486af47f6a49c21c6af7f2003b97e8e6972aae26
+    bytes: 71897
+    sha256: b7aa6f185b9e7c6e1f03573b5a2f29e9f910f5916cabf8aa0a383f1503406674
   - path: docs/generated/economics.md
     document: economics
     format: markdown
     source: the token-economics methodology and every benchmark run committed under .ai/repo/benchmarks/economics
-    bytes: 15763
-    sha256: 67884c2f7866c7c344a3da45d49def06b9bf463bed1af4870cc884c85af02b42
+    bytes: 15717
+    sha256: 66bec9a11c12c446af9307589883a54bd761ada4aaf0eac7c01c82d77f530e92
   - path: docs/generated/economics.yaml
     document: economics
     format: yaml
     schema: majordomus/economics-summary/v1
     source: the token-economics methodology and every benchmark run committed under .ai/repo/benchmarks/economics
-    bytes: 46587
-    sha256: 42ece4eb200afff4079b13dc4eabc4e1f4726c8d34e897d340d96803aa61c4a5
+    bytes: 59488
+    sha256: dee74daf7b02cd1bec11c9ba0fca02ae559d4695f34952e3657ae7e1ccecb33a
   - path: docs/generated/entities.json
     document: entities
     format: json
     source: the composed graph under site/data/publication.toml
     bytes: 768011
-    sha256: 8579726c557caf843adf7142b7f92944adf6be41f0f577362c715b24cc33c559
+    sha256: 9fe28a2d3f91ea221eb5bbe77582c68fadf5a7a87f5fda13e9c8df80c866d712
   - path: docs/generated/graph.json
     document: graph
     format: json
     schema: majordomus/capability-graph/v1
     source: the composed graph of the registry and the index
-    bytes: 7419116
-    sha256: 5ba1e91e8226e200ad27990470ab63e826d1ac3936b978dbb82559e833f76ce1
+    bytes: 7442852
+    sha256: d5e393b1bdf728e584e18bc7d27a95065a4d3baafe2939c0f21bb0ac3539f22a
   - path: docs/generated/graph.schema.json
     document: graph-schema
     format: json
@@ -2426,28 +2426,28 @@ artifacts:
     format: json
     schema: majordomus-site-evidence-subjects/v1
     source: "the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases"
-    bytes: 916385
-    sha256: 602374657a44a8b50dcc650c6df5bbc36d48dd3c835e51944fb04981e60d704d
+    bytes: 916448
+    sha256: fad61cc5599d4e8be330729ca397a044e8e071b4e9121e2a6ad5883035cbf305
   - path: site/data/registry/product-graph.json
     document: site-product-graph
     format: json
     source: "the features, what they are made of, and the interfaces that follow, as the derived `product` graph"
     bytes: 113274
-    sha256: 84fab7fca98cba673429f43b9c329e40824c9ebbb55a90cf909bf04b32411186
+    sha256: daebead7012ba6ed84973871e8d74dcade955d3b8a418764ebfa04efa5c591d5
   - path: site/data/registry/product.json
     document: site-product
     format: json
     schema: majordomus-site-product/v1
     source: "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology"
     bytes: 800077
-    sha256: 2e7fe731e84f2f1968089a9cefaa58be5473c24bbef7730bf3bd98d0e7aadb26
+    sha256: ef29892c1e7107028e6a9ae56f484d18fd78dd3b7df3585aa48ee3f00c0a971a
   - path: site/data/registry/registry.json
     document: site-registry
     format: json
     schema: majordomus-site-registry/v2
     source: "the capability registry and the index of this repository's layer"
-    bytes: 9978601
-    sha256: 6dec17c0ee41bb427f494014704ffd5baba46449e9efd321233a6ef709ac32c8
+    bytes: 9982382
+    sha256: c58ab3d599a88c7c9d1f461c5569c402a552bc96190b819fc53f136418db746c
   - path: site/data/registry/why-graph.json
     document: site-why-graph
     format: json

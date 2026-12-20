@@ -257,12 +257,16 @@ impl BenchmarkCases for DoctorInput {
     }
 }
 
-/// Where and how `mesh.doctor` observes a build host's own guard: the live host is `/`,
-/// read through systemctl and du; a test hands in a fixture root and closures.
+/// Where and how `mesh.doctor` observes a build host: its own guard, at `/` read through
+/// systemctl and du, and what its provisioning still owes. A test hands in a fixture root
+/// and closures, so its verdict never depends on the machine that runs it (I5294).
 struct BuildHost<'a> {
     root: &'a std::path::Path,
     is_active: &'a dyn Fn(&str) -> bool,
     size_gib: &'a dyn Fn(&std::path::Path) -> Option<u64>,
+    /// The host's provisioning check: `None` on every host but the policy's local node
+    /// (I4352).
+    provisioning: &'a dyn Fn() -> Option<crate::mesh::doctor::DoctorCheck>,
 }
 
 impl BuildHost<'static> {
@@ -272,6 +276,7 @@ impl BuildHost<'static> {
             root: std::path::Path::new("/"),
             is_active: &crate::mesh::cache_provision::systemctl_is_active,
             size_gib: &crate::mesh::cache_provision::du_gib,
+            provisioning: &crate::mesh::cache_provision::this_host_check,
         }
     }
 }
@@ -336,9 +341,7 @@ fn mesh_doctor_on(
         report.checks.push(check);
     }
     // on the build host alone: what its provisioning still owes, a warning with the command
-    report
-        .checks
-        .extend(crate::mesh::cache_provision::this_host_check());
+    report.checks.extend((host.provisioning)());
     // what this node's follow setting does, and how far the stable release has rolled out
     // over the runtimes it knows (I2721, I2723)
     report
@@ -2961,18 +2964,54 @@ mod tests {
         (repo, ctx)
     }
 
-    /// `mesh.doctor` not asked for the build host observes none: the live host is named but
-    /// never read, and the report carries no `build_host` check.
+    /// `mesh.doctor` not asked for the build host observes none, on whichever machine runs
+    /// it: the guard of the host it is handed is never read, and the only `build_host` check
+    /// the report carries is the one that host's provisioning contributes, none off the build
+    /// host and exactly that one on it. It once asked the machine running it and failed on
+    /// the build host alone, where CI's runners live (I5294).
     #[test]
     fn a_doctor_not_asked_for_the_build_host_observes_none() {
+        use crate::mesh::doctor::DoctorCheck;
         let (_repo, ctx) = context(false);
-        let report = mesh_doctor(&ctx, DoctorInput::default()).unwrap();
+        let host = tempfile::tempdir().unwrap();
+        let unread = |unit: &str| -> bool { panic!("the guard's {unit} was read") };
+        let unmeasured = |_: &std::path::Path| -> Option<u64> { panic!("a tenant was measured") };
+        let unprovisioned = || -> Option<DoctorCheck> { None };
+        let elsewhere = BuildHost {
+            root: host.path(),
+            is_active: &unread,
+            size_gib: &unmeasured,
+            provisioning: &unprovisioned,
+        };
+        let report = mesh_doctor_on(&ctx, DoctorInput::default(), &elsewhere).unwrap();
         assert!(!report.checks.is_empty(), "{report:?}");
         assert!(
             report.checks.iter().all(|c| c.check != "build_host"),
             "{report:?}"
         );
         assert_eq!(report.ok, report.checks.iter().all(|c| c.ok));
+
+        let provisioned = || -> Option<DoctorCheck> {
+            Some(DoctorCheck {
+                check: "build_host".into(),
+                ok: true,
+                detail: "the build host's provisioning".into(),
+                impact: None,
+                remediation: None,
+            })
+        };
+        let builder = BuildHost {
+            provisioning: &provisioned,
+            ..elsewhere
+        };
+        let report = mesh_doctor_on(&ctx, DoctorInput::default(), &builder).unwrap();
+        let checked: Vec<&str> = report
+            .checks
+            .iter()
+            .filter(|c| c.check == "build_host")
+            .map(|c| c.detail.as_str())
+            .collect();
+        assert_eq!(checked, ["the build host's provisioning"], "{report:?}");
     }
 
     /// `mesh.doctor` asked for the build host observes the host it is handed: a held guard
@@ -2996,10 +3035,12 @@ mod tests {
         }
         let active = |_: &str| true;
         let small = |_: &std::path::Path| Some(0u64);
+        let unprovisioned = || -> Option<crate::mesh::doctor::DoctorCheck> { None };
         let held = BuildHost {
             root: host.path(),
             is_active: &active,
             size_gib: &small,
+            provisioning: &unprovisioned,
         };
         let build_host = DoctorInput { build_host: true };
         let verdict_of = |report: &MeshDoctorReport| {
@@ -3069,13 +3110,13 @@ mod tests {
         let answer = mesh_who(
             &ctx,
             WhoInput {
-                subject: " I1 ".into(),
+                subject: " I0001 ".into(),
             },
         )
         .unwrap();
         assert_eq!(
             (answer.subject.as_str(), answer.kind.as_str()),
-            ("I1", "issue")
+            ("I0001", "issue")
         );
     }
 
