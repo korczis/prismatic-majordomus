@@ -42,7 +42,9 @@ use super::trust::TrustState;
 /// are ordered by how much evidence stands behind them: a reason lower in the list is
 /// chosen only when nothing above it applies, so the same recorded facts always name the
 /// same reason.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum UnlinkedReason {
     /// There was a link, and no exchange within the expiry ended it.
@@ -292,25 +294,53 @@ mod tests {
             assert!(detail.contains(word), "{reason:?}: {detail}");
             assert_eq!(serde_json::to_value(reason).unwrap(), reason.as_str());
         };
-        expect(&standing, UnlinkedReason::LinkExpired, "42s ago; last error: timed out");
+        expect(
+            &standing,
+            UnlinkedReason::LinkExpired,
+            "42s ago; last error: timed out",
+        );
         standing.expired = None;
-        expect(&standing, UnlinkedReason::DialRefused, "untrusted: not trusted there");
+        expect(
+            &standing,
+            UnlinkedReason::DialRefused,
+            "untrusted: not trusted there",
+        );
         standing.refused.as_mut().unwrap().0 = "inbound".into();
-        expect(&standing, UnlinkedReason::HelloRefused, "refused its hello at 2026-10-21T21:49:55Z");
+        expect(
+            &standing,
+            UnlinkedReason::HelloRefused,
+            "refused its hello at 2026-10-21T21:49:55Z",
+        );
         standing.refused = None;
         expect(&standing, UnlinkedReason::Unreachable, "nobody there");
         standing.unreachable = None;
         expect(&standing, UnlinkedReason::NoRuntimeSlot, "protocol 1");
         standing.no_runtime_slot = false;
-        expect(&standing, UnlinkedReason::NoReachableEndpoint, "no endpoint");
+        expect(
+            &standing,
+            UnlinkedReason::NoReachableEndpoint,
+            "no endpoint",
+        );
         standing.no_endpoints = false;
-        expect(&standing, UnlinkedReason::NoReachableEndpoint, "loopback alone");
+        expect(
+            &standing,
+            UnlinkedReason::NoReachableEndpoint,
+            "loopback alone",
+        );
         standing.loopback_only_remote = false;
         expect(&standing, UnlinkedReason::NotATarget, "beyond the");
         standing.target = true;
-        expect(&standing, UnlinkedReason::WaitingForItsDial, "it dials here");
+        expect(
+            &standing,
+            UnlinkedReason::WaitingForItsDial,
+            "it dials here",
+        );
         standing.dials = true;
-        expect(&standing, UnlinkedReason::NeverDialed, "within one heartbeat");
+        expect(
+            &standing,
+            UnlinkedReason::NeverDialed,
+            "within one heartbeat",
+        );
     }
 
     #[test]
@@ -356,6 +386,8 @@ mod tests {
         assert!(refusal.starts_with(
             "no linked peer 5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6: mbp on node 5d81b5c94b02767fc07b181613a7fc71 is present and trusted but unlinked — no_reachable_endpoint: "
         ), "{refusal}");
-        assert!(view.line().contains("present, trusted, unlinked — no_reachable_endpoint"));
+        assert!(view
+            .line()
+            .contains("present, trusted, unlinked — no_reachable_endpoint"));
     }
 }

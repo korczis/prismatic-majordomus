@@ -3555,9 +3555,13 @@ impl Cooperation {
                 }),
                 refused: match (refused, attempt) {
                     (Some(r), _) => Some((r.direction.into(), r.refusal.clone(), r.at.clone())),
-                    (None, Some(Attempt { outcome: AttemptOutcome::Refused(refusal), at })) => {
-                        Some(("outbound".into(), refusal.clone(), at.clone()))
-                    }
+                    (
+                        None,
+                        Some(Attempt {
+                            outcome: AttemptOutcome::Refused(refusal),
+                            at,
+                        }),
+                    ) => Some(("outbound".into(), refusal.clone(), at.clone())),
                     _ => None,
                 },
                 unreachable: match attempt {
@@ -3598,9 +3602,9 @@ impl Cooperation {
     /// node — is trusted, present and unlinked here, when it is; `None` when it is linked or
     /// not such a runtime at all.
     pub fn why_unlinked(&self, runtime: &str) -> Option<UnlinkedView> {
-        self.unlinked().into_iter().find(|u| {
-            u.runtime == runtime || (runtime.len() == 32 && u.node == runtime)
-        })
+        self.unlinked()
+            .into_iter()
+            .find(|u| u.runtime == runtime || (runtime.len() == 32 && u.node == runtime))
     }
 
     fn outbound_key(&self, key: &str) -> bool {
@@ -5684,7 +5688,11 @@ mod tests {
     /// repository, advertising `endpoints`, trusted under `hearer`'s tofu on first sight.
     fn discover(hearer: &Cooperation, heard: &Cooperation, endpoints: &[&str]) -> String {
         let repository = hearer.status().repository.expect("a repository").id;
-        let runtime = heard.runtime_key().split_once('-').expect("<node>-<runtime>").1;
+        let runtime = heard
+            .runtime_key()
+            .split_once('-')
+            .expect("<node>-<runtime>")
+            .1;
         let endpoints: Vec<String> = endpoints.iter().map(|e| e.to_string()).collect();
         let envelope = crate::mesh::protocol::advertise_as(
             heard.identity(),
@@ -5716,63 +5724,121 @@ mod tests {
         let net = Arc::new(InProcess::default());
         let a = runtime(&net, "a:1", "root", TrustPolicy::Tofu);
         let b = runtime(&net, "b:1", "root", TrustPolicy::Tofu);
-        assert!(a.unlinked().is_empty(), "nobody discovered, nobody unlinked");
+        assert!(
+            a.unlinked().is_empty(),
+            "nobody discovered, nobody unlinked"
+        );
 
         // discovered, not yet dialed: the reason says the dial is due
         let key = discover(&a, &b, &["b:1"]);
         let unlinked = a.unlinked();
         assert_eq!(unlinked.len(), 1, "{unlinked:?}");
         let view = &unlinked[0];
-        assert_eq!((view.runtime.as_str(), view.node.as_str()), (key.as_str(), &key[..32]));
+        assert_eq!(
+            (view.runtime.as_str(), view.node.as_str()),
+            (key.as_str(), &key[..32])
+        );
         assert_eq!(view.presence, Presence::Present);
         assert!(view.trust.is_trusted());
         assert_eq!(view.reason, UnlinkedReason::NeverDialed);
         assert_eq!(a.status().unlinked.len(), 1, "the status carries it");
-        assert_eq!(a.why_unlinked(&key[..32]).map(|u| u.runtime), Some(key.clone()), "a node id finds it");
+        assert_eq!(
+            a.why_unlinked(&key[..32]).map(|u| u.runtime),
+            Some(key.clone()),
+            "a node id finds it"
+        );
 
         // a review aimed at it is refused with the runtime, the node and the reason
         a.open_session(session("s1")).unwrap();
         let refused = a
-            .request_review("s1", "feature/x".into(), vec![], None, Some(key.clone()), None)
+            .request_review(
+                "s1",
+                "feature/x".into(),
+                vec![],
+                None,
+                Some(key.clone()),
+                None,
+            )
             .expect_err("no link");
         let text = refused.to_string();
         assert!(text.contains(&key) && text.contains(&key[..32]), "{text}");
-        assert!(text.contains("present and trusted but unlinked — never_dialed"), "{text}");
+        assert!(
+            text.contains("present and trusted but unlinked — never_dialed"),
+            "{text}"
+        );
 
         // a dial no endpoint answers is remembered, and the reason follows it
         let dialed = a.dial_to(Some(&key), &["nowhere:1".into()]);
-        assert!(matches!(dialed, Err(RoundError::Unreachable(_))), "{dialed:?}");
+        assert!(
+            matches!(dialed, Err(RoundError::Unreachable(_))),
+            "{dialed:?}"
+        );
         a.note_dial(Some(&key), &dialed);
         let view = a.why_unlinked(&key).expect("still unlinked");
         assert_eq!(view.reason, UnlinkedReason::Unreachable);
-        assert!(view.detail.contains("nowhere:1: connection refused"), "{}", view.detail);
+        assert!(
+            view.detail.contains("nowhere:1: connection refused"),
+            "{}",
+            view.detail
+        );
 
         // a runtime of another repository, or an absent one, is not a link that failed
         let c = runtime(&net, "c:1", "elsewhere", TrustPolicy::Tofu);
         let heard = crate::mesh::protocol::advertise_as(
-            c.identity(), "0000000000000003", 1, &["c:1".into()], &["http".into()],
-            &["elsewhere".into()], "test",
+            c.identity(),
+            "0000000000000003",
+            1,
+            &["c:1".into()],
+            &["http".into()],
+            &["elsewhere".into()],
+            "test",
         );
-        a.registry().observe(&heard.adv, c.identity().public.node_id.clone(), TrustState::Observed,
-            crate::mesh::registry::MeshSource::Synthetic, "test", serde_json::Value::Null);
-        assert_eq!(a.unlinked().len(), 1, "another repository is isolation, not a fault");
+        a.registry().observe(
+            &heard.adv,
+            c.identity().public.node_id.clone(),
+            TrustState::Observed,
+            crate::mesh::registry::MeshSource::Synthetic,
+            "test",
+            serde_json::Value::Null,
+        );
+        assert_eq!(
+            a.unlinked().len(),
+            1,
+            "another repository is isolation, not a fault"
+        );
 
         // the link forms: nothing reports it any more, with no restart
         a.dial(&["b:1".into()]).expect("linked");
         a.note_dial(Some(&key), &Ok(key.clone()));
         assert!(a.unlinked().is_empty(), "{:?}", a.unlinked());
         assert!(a.why_unlinked(&key).is_none());
-        a.request_review("s1", "feature/x".into(), vec![], None, Some(key.clone()), None)
-            .expect("a linked reviewer is asked");
+        a.request_review(
+            "s1",
+            "feature/x".into(),
+            vec![],
+            None,
+            Some(key.clone()),
+            None,
+        )
+        .expect("a linked reviewer is asked");
 
         // a runtime nobody discovered is refused as before, and says so
         let stranger = format!("{}-0000000000000009", "f".repeat(32));
         let text = a
-            .request_review("s1", "feature/x".into(), vec![], None, Some(stranger.clone()), None)
+            .request_review(
+                "s1",
+                "feature/x".into(),
+                vec![],
+                None,
+                Some(stranger.clone()),
+                None,
+            )
             .expect_err("unknown")
             .to_string();
         assert!(
-            text.contains(&format!("no linked peer {stranger}: no trusted, present runtime")),
+            text.contains(&format!(
+                "no linked peer {stranger}: no trusted, present runtime"
+            )),
             "{text}"
         );
     }
@@ -5795,7 +5861,9 @@ mod tests {
         assert!(view.detail.contains("untrusted"), "{}", view.detail);
         // the same through the refusal remembered by endpoint alone, as a seed dial leaves it
         a.table.lock().unwrap().attempts.clear();
-        let view = a.why_unlinked(&key).expect("the refusal by endpoint still names it");
+        let view = a
+            .why_unlinked(&key)
+            .expect("the refusal by endpoint still names it");
         assert_eq!(view.reason, UnlinkedReason::DialRefused);
 
         // loopback alone on another machine: nothing this runtime could dial

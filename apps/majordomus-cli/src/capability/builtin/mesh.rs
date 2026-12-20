@@ -3266,7 +3266,11 @@ mod tests {
         let repository = here.status().repository.expect("a repository identity").id;
         let heard = advertise_as(
             there.identity(),
-            there.runtime_key().split_once('-').expect("<node>-<runtime>").1,
+            there
+                .runtime_key()
+                .split_once('-')
+                .expect("<node>-<runtime>")
+                .1,
             1,
             &["there:1".into()],
             &["http".into()],
@@ -3303,24 +3307,51 @@ mod tests {
         let nodes = mesh_nodes(&ctx, Empty::default()).unwrap();
         assert_eq!(nodes.count, 1);
         assert!(nodes.linked.is_empty());
-        assert_eq!(nodes.unlinked[0].runtime, key, "the node list joins discovery and the link");
-        let peer = mesh_peer(&ctx, PeerInput { runtime: key.clone() }).unwrap();
+        assert_eq!(
+            nodes.unlinked[0].runtime, key,
+            "the node list joins discovery and the link"
+        );
+        let peer = mesh_peer(
+            &ctx,
+            PeerInput {
+                runtime: key.clone(),
+            },
+        )
+        .unwrap();
         assert!(!peer.found);
         let reason = peer.reason.expect("a reason");
         assert!(
-            reason.contains(&key) && reason.contains("present and trusted but unlinked") && reason.contains("never_dialed"),
+            reason.contains(&key)
+                && reason.contains("present and trusted but unlinked")
+                && reason.contains("never_dialed"),
             "{reason}"
         );
         let doctor = mesh_doctor_on(&ctx, DoctorInput::default(), &BuildHost::live()).unwrap();
-        let check = doctor.checks.iter().find(|c| c.check == "unlinked").expect("the unlinked check");
+        let check = doctor
+            .checks
+            .iter()
+            .find(|c| c.check == "unlinked")
+            .expect("the unlinked check");
         assert!(check.detail.contains(&key), "{}", check.detail);
 
         // a review aimed at it is refused with the same words, not with a bare not_found
         here.open_session(SessionInfo::named("s1", "test")).unwrap();
         let refused = here
-            .request_review("s1", "feature/x".into(), vec![], None, Some(key.clone()), None)
+            .request_review(
+                "s1",
+                "feature/x".into(),
+                vec![],
+                None,
+                Some(key.clone()),
+                None,
+            )
             .expect_err("unlinked");
-        assert!(refused.to_string().contains("present and trusted but unlinked"), "{refused}");
+        assert!(
+            refused
+                .to_string()
+                .contains("present and trusted but unlinked"),
+            "{refused}"
+        );
 
         // and once the link forms, nothing reports it, without a restart
         here.dial(&["there:1".into()]).expect("linked");

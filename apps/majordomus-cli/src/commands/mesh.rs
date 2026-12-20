@@ -2715,12 +2715,20 @@ mod tests {
             }],
         }));
         let lines: Vec<&str> = text.lines().collect();
-        assert!(lines[1].ends_with("last seen 2026-10-21T21:49:55Z  linked"), "{text}");
         assert!(
-            lines[2].ends_with("  UNLINKED dial_refused: the dial at t was refused: untrusted: not trusted there"),
+            lines[1].ends_with("last seen 2026-10-21T21:49:55Z  linked"),
             "{text}"
         );
-        assert!(lines[3].ends_with("last seen 2026-10-21T21:49:55Z"), "{text}");
+        assert!(
+            lines[2].ends_with(
+                "  UNLINKED dial_refused: the dial at t was refused: untrusted: not trusted there"
+            ),
+            "{text}"
+        );
+        assert!(
+            lines[3].ends_with("last seen 2026-10-21T21:49:55Z"),
+            "{text}"
+        );
     }
 
     #[test]

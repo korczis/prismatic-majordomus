@@ -305,7 +305,10 @@ pub fn unlinked_check(unlinked: &[super::unlinked::UnlinkedView]) -> DoctorCheck
         .filter(|u| !u.reason.is_transient())
         .collect();
     if faults.is_empty() {
-        return DoctorCheck::pass("unlinked", format!("{detail} — a dial is due within a heartbeat"));
+        return DoctorCheck::pass(
+            "unlinked",
+            format!("{detail} — a dial is due within a heartbeat"),
+        );
     }
     let mut remedies: Vec<&str> = Vec::new();
     for fault in &faults {
