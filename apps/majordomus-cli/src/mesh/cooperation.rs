@@ -339,10 +339,39 @@ struct PeerLink {
     rtt: Option<Duration>,
     failures: u32,
     last_error: Option<String>,
+    rounds: Rounds,
     handshakes: u64,
     reconnects: u64,
     restarts: u64,
     expired: bool,
+}
+
+/// How many of a link's latest outbound rounds its failed share is judged over.
+const ROUND_WINDOW: usize = 20;
+
+/// The outbound sync rounds of one link (I3772): cumulative for the link's life, so that one
+/// success does not erase what came before it as it does the consecutive count, and the latest
+/// [`ROUND_WINDOW`] of them, so that a link that failed long ago is not judged by it.
+#[derive(Default)]
+struct Rounds {
+    out: u64,
+    failed: u64,
+    last_failure_at: Option<String>,
+    recent: std::collections::VecDeque<bool>,
+}
+
+impl Rounds {
+    fn record(&mut self, failed: bool) {
+        self.out += 1;
+        if failed {
+            self.failed += 1;
+            self.last_failure_at = Some(rfc3339_now());
+        }
+        if self.recent.len() == ROUND_WINDOW {
+            self.recent.pop_front();
+        }
+        self.recent.push_back(failed);
+    }
 }
 
 struct Refused {
@@ -463,6 +492,22 @@ pub struct PeerView {
     /// The last failure, in words.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_error: Option<String>,
+    /// Sync rounds this runtime attempted on the link as the dialer, failed ones included,
+    /// for the link's life (I3772).
+    #[serde(default)]
+    pub rounds_out: u64,
+    /// How many of `rounds_out` failed. A success resets `failures` and never this.
+    #[serde(default)]
+    pub rounds_failed: u64,
+    /// How many of the latest rounds `recent_failed` is counted over.
+    #[serde(default)]
+    pub recent_rounds: u64,
+    /// How many of the latest rounds failed: what `mesh doctor` judges the link by.
+    #[serde(default)]
+    pub recent_failed: u64,
+    /// When a round of this link last failed, RFC 3339.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_failure_at: Option<String>,
     /// Handshakes completed with this peer.
     pub handshakes: u64,
     /// Handshakes after an expiry or a dropped link.
@@ -584,9 +629,10 @@ pub struct CooperationCounters {
     pub handshakes_in: u64,
     /// Dials that reached no endpoint.
     pub dial_failures: u64,
-    /// Sync rounds this runtime completed as the dialer.
+    /// Sync rounds this runtime completed as the dialer. Failed ones are not among them: the
+    /// rounds it attempted are this and `syncs_failed` together.
     pub syncs_out: u64,
-    /// Sync rounds that failed in transport.
+    /// Sync rounds this runtime attempted as the dialer that failed.
     pub syncs_failed: u64,
     /// Sync rounds this runtime answered.
     pub syncs_in: u64,
@@ -1851,6 +1897,12 @@ impl Cooperation {
         armed > 0
     }
 
+    /// The failed share of a link's latest rounds, in percent, above which `mesh doctor`
+    /// warns of it, as the declaration states it (I3772).
+    pub(crate) fn link_failure_percent(&self) -> u64 {
+        self.config.link_failure_percent
+    }
+
     /// The session beats this runtime wrote and withheld, for `mesh doctor` (I3990).
     pub(crate) fn session_beat_tally(&self) -> SessionBeatTally {
         let window = self.beat_window.lock().expect("cooperation beat window");
@@ -2658,6 +2710,7 @@ impl Cooperation {
                     rtt: None,
                     failures: 0,
                     last_error: None,
+                    rounds: Rounds::default(),
                     handshakes: 0,
                     reconnects: 0,
                     restarts: 0,
@@ -3115,6 +3168,7 @@ impl Cooperation {
                 rtt: None,
                 failures: 0,
                 last_error: None,
+                rounds: Rounds::default(),
                 handshakes: 0,
                 reconnects: 0,
                 restarts: 0,
@@ -3259,6 +3313,7 @@ impl Cooperation {
             if let Some(peer) = table.peers.get_mut(runtime_key) {
                 peer.failures += 1;
                 peer.last_error = Some(why.clone());
+                peer.rounds.record(true);
             }
             why
         };
@@ -3318,6 +3373,7 @@ impl Cooperation {
                 peer.rtt = Some(started.elapsed());
                 peer.failures = 0;
                 peer.last_error = None;
+                peer.rounds.record(false);
                 peer.expired = false;
             }
         }
@@ -3585,6 +3641,11 @@ impl Cooperation {
                 rtt_ms: peer.rtt.map(|d| d.as_millis() as u64),
                 failures: peer.failures,
                 last_error: peer.last_error.clone(),
+                rounds_out: peer.rounds.out,
+                rounds_failed: peer.rounds.failed,
+                recent_rounds: peer.rounds.recent.len() as u64,
+                recent_failed: peer.rounds.recent.iter().filter(|f| **f).count() as u64,
+                last_failure_at: peer.rounds.last_failure_at.clone(),
                 handshakes: peer.handshakes,
                 reconnects: peer.reconnects,
                 restarts: peer.restarts,
@@ -6495,6 +6556,72 @@ mod tests {
             a.status().journal.duplicates + b.status().journal.duplicates,
             0
         );
+    }
+
+    /// I3772: a link whose every second round fails never shows more than one consecutive
+    /// failure, so its cumulative counts say what that number hides, and the doctor warns of
+    /// it while it reads connected. A link with no failed round, and one that failed once and
+    /// then held for a whole window, raise nothing.
+    #[test]
+    fn test_mesh_link_sync_failures_are_counted_and_shown() {
+        use crate::mesh::doctor::link_rounds_check;
+        let net = Arc::new(InProcess::default());
+        let a = runtime(&net, "a:1", "root", TrustPolicy::Tofu);
+        let b = runtime(&net, "b:1", "root", TrustPolicy::Tofu);
+        let key = a.dial(&["b:1".into()]).unwrap();
+        let bound = a.link_failure_percent();
+        for _ in 0..5 {
+            a.sync_with(&key).unwrap();
+        }
+        let clean = a.peers();
+        assert_eq!((clean[0].rounds_out, clean[0].rounds_failed), (5, 0));
+        assert_eq!(clean[0].last_failure_at, None);
+        let check = link_rounds_check(&clean, bound);
+        assert!(check.ok && check.remediation.is_none(), "{}", check.detail);
+
+        for round in 0..10 {
+            let fails = round % 2 == 0;
+            if fails {
+                net.cut.lock().unwrap().push("b:1".into());
+            }
+            assert_eq!(a.sync_with(&key).is_err(), fails);
+            assert!(a.peers()[0].failures <= 1, "never two in a row");
+            if fails {
+                // the failure in words is kept until the next success
+                assert!(a.peers()[0].last_error.is_some());
+            }
+            net.cut.lock().unwrap().clear();
+        }
+        net.cut.lock().unwrap().push("b:1".into());
+        assert!(a.sync_with(&key).is_err());
+        net.cut.lock().unwrap().clear();
+        let churning = a.peers();
+        let link = &churning[0];
+        assert_eq!((link.rounds_out, link.rounds_failed), (16, 6));
+        assert_eq!((link.recent_rounds, link.recent_failed), (16, 6));
+        assert_eq!(link.state, LinkState::Connected, "it still reads connected");
+        assert!(link.last_failure_at.is_some());
+        let check = link_rounds_check(&churning, bound);
+        assert!(check.ok, "a warning, not a failed check");
+        assert!(check.remediation.is_some());
+        for said in [
+            b.runtime_key(),
+            "6 of its last 16 rounds failed",
+            "partitioned",
+        ] {
+            assert!(check.detail.contains(said), "no {said}: {}", check.detail);
+        }
+
+        // one blip and then a whole window of rounds that held
+        for _ in 0..ROUND_WINDOW {
+            a.sync_with(&key).unwrap();
+        }
+        let healed = a.peers();
+        assert_eq!((healed[0].rounds_out, healed[0].rounds_failed), (36, 6));
+        assert_eq!(healed[0].recent_failed, 0);
+        assert!(link_rounds_check(&healed, bound).remediation.is_none());
+        let counters = a.status().counters;
+        assert_eq!((counters.syncs_out, counters.syncs_failed), (30, 6));
     }
 
     #[test]

@@ -1307,7 +1307,7 @@ fn render_peer(v: &Value) -> String {
     let link = &r["link"];
     if link.is_object() {
         out.push_str(&format!(
-            "link       {} (out {}, in {}) protocol {} handshakes {} reconnects {} restarts {} failures {}\n",
+            "link       {} (out {}, in {}) protocol {} handshakes {} reconnects {} restarts {} failures {} rounds {} failed {}\n",
             s(link, "state"),
             link["outbound"],
             link["inbound"],
@@ -1315,7 +1315,9 @@ fn render_peer(v: &Value) -> String {
             link["handshakes"],
             link["reconnects"],
             link["restarts"],
-            link["failures"]
+            link["failures"],
+            link["rounds_out"],
+            link["rounds_failed"]
         ));
     }
     for sess in r["sessions"].as_array().into_iter().flatten() {
@@ -2226,6 +2228,7 @@ mod tests {
                 "link": {
                     "state": "linked", "outbound": true, "inbound": false, "protocol": 1,
                     "handshakes": 3, "reconnects": 2, "restarts": 1, "failures": 0,
+                    "rounds_out": 16, "rounds_failed": 6,
                 },
                 "sessions": [{
                     "key": "s-9",
@@ -2239,7 +2242,7 @@ mod tests {
         assert!(text.starts_with("machine    builder\n"), "{text}");
         assert!(
             text.contains(
-                "link       linked (out true, in false) protocol 1 handshakes 3 reconnects 2 restarts 1 failures 0"
+                "link       linked (out true, in false) protocol 1 handshakes 3 reconnects 2 restarts 1 failures 0 rounds 16 failed 6"
             ),
             "a reconnect and a restart are different facts and both are printed:\n{text}"
         );

@@ -305,7 +305,16 @@ Three layers, deliberately separate:
   — dropped — beyond `cooperation.expiry_seconds` (default 30, at least three heartbeats).
   A failed round backs off exponentially, capped at the expiry, so a returning peer is dialed
   again within one expiry; an unknown link id (the peer restarted) re-handshakes at once, into
-  the same table row.
+  the same table row. The state is read from the age of the last exchange in either direction,
+  so it says that the two runtimes still hear each other and not that every round gets through.
+  What each round did is counted per link (I3772): `rounds_out` is every round this runtime
+  attempted as the dialer, `rounds_failed` the ones that failed, both for the link's life, with
+  `last_failure_at`; `failures` is the consecutive count, which one success resets. When more
+  than `cooperation.link_failure_percent` (default 25) of the latest 20 rounds of a connected
+  link failed, and at least five were made, `mesh doctor`'s `link_rounds` check warns, naming
+  the peer, the share and the last error. For the whole runtime `syncs_out` counts the completed
+  rounds and `syncs_failed` the failed ones: neither is part of the other, and the attempted are
+  their sum.
 - **Streams** are alive while their beat rises. Each runtime raises its own beat every
   heartbeat; sync rounds carry every stream's beat with how long ago the sender saw it rise,
   so a runtime reached only through a relay is alive, and a crashed runtime stops beating for
@@ -886,6 +895,7 @@ cooperation:
   enabled: true               # default once the mesh is enabled
   heartbeat_seconds: 5
   expiry_seconds: 30          # at least three heartbeats
+  # link_failure_percent: 25  # failed rounds a connected link may show before doctor warns
   seeds: [http://10.0.0.12:8741]   # dial these whether or not discovery hears them
   # repository: my-project    # required for a shallow clone; separates a fork
 self_update:                  # ADR 0235; every key optional, these are the defaults

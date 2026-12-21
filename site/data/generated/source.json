@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "source_version": "1.5.1",
-  "source_hash": "c3aa4d8e86fca0ad45bf3d4d553d57259870478e958029f71671ccc510a6585c",
+  "source_version": "1.6.0",
+  "source_hash": "01e2305865d7b60bfc4b38de8009f832eef5f97a05b63e4f4a3ca3ecfaf8ab33",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -835,6 +835,7 @@
     "test/cases/3732_every_languages_homepage_is_held_to_its_budget.sh",
     "test/cases/373_delivery_is_computed.sh",
     "test/cases/3742_a_published_page_reads_delivery_at_its_build_commit.sh",
+    "test/cases/3745_mesh_link_sync_failures_are_counted.sh",
     "test/cases/3747_a_gated_step_leaves_its_receipt.sh",
     "test/cases/3748_a_pages_step_bound_follows_its_budget.sh",
     "test/cases/3749_a_full_history_checkout_is_bounded.sh",

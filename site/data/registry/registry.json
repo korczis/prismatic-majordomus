@@ -3,26 +3,26 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "828d8be117a098f2ce8737128ed42566733ce7d3b02fd36fd29b2ca1818ba925",
+    "fingerprint": "e54baaf885c6f91ba924fc19efd191d17c55cb41dc670476cd42696f0f0a8b47",
     "summary": {
-      "total": 4411,
+      "total": 4412,
       "builtin": 241,
-      "declarative": 4170,
+      "declarative": 4171,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4170
+        "resource": 4171
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4180
+        "implemented": 4181
       },
       "mcp_tools": 220,
-      "mcp_resources": 4228,
+      "mcp_resources": 4229,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -53999,6 +53999,41 @@
                     ],
                     "description": "The last failure, in words."
                   },
+                  "rounds_out": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Sync rounds this runtime attempted on the link as the dialer, failed ones included,\nfor the link's life (I3772).",
+                    "default": 0
+                  },
+                  "rounds_failed": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How many of `rounds_out` failed. A success resets `failures` and never this.",
+                    "default": 0
+                  },
+                  "recent_rounds": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How many of the latest rounds `recent_failed` is counted over.",
+                    "default": 0
+                  },
+                  "recent_failed": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How many of the latest rounds failed: what `mesh doctor` judges the link by.",
+                    "default": 0
+                  },
+                  "last_failure_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "When a round of this link last failed, RFC 3339."
+                  },
                   "handshakes": {
                     "type": "integer",
                     "format": "uint64",
@@ -54310,13 +54345,13 @@
                     "type": "integer",
                     "format": "uint64",
                     "minimum": 0,
-                    "description": "Sync rounds this runtime completed as the dialer."
+                    "description": "Sync rounds this runtime completed as the dialer. Failed ones are not among them: the\nrounds it attempted are this and `syncs_failed` together."
                   },
                   "syncs_failed": {
                     "type": "integer",
                     "format": "uint64",
                     "minimum": 0,
-                    "description": "Sync rounds that failed in transport."
+                    "description": "Sync rounds this runtime attempted as the dialer that failed."
                   },
                   "syncs_in": {
                     "type": "integer",
@@ -58683,6 +58718,41 @@
                     ],
                     "description": "The last failure, in words."
                   },
+                  "rounds_out": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Sync rounds this runtime attempted on the link as the dialer, failed ones included,\nfor the link's life (I3772).",
+                    "default": 0
+                  },
+                  "rounds_failed": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How many of `rounds_out` failed. A success resets `failures` and never this.",
+                    "default": 0
+                  },
+                  "recent_rounds": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How many of the latest rounds `recent_failed` is counted over.",
+                    "default": 0
+                  },
+                  "recent_failed": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How many of the latest rounds failed: what `mesh doctor` judges the link by.",
+                    "default": 0
+                  },
+                  "last_failure_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "When a round of this link last failed, RFC 3339."
+                  },
                   "handshakes": {
                     "type": "integer",
                     "format": "uint64",
@@ -59896,6 +59966,41 @@
                       "null"
                     ],
                     "description": "The last failure, in words."
+                  },
+                  "rounds_out": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Sync rounds this runtime attempted on the link as the dialer, failed ones included,\nfor the link's life (I3772).",
+                    "default": 0
+                  },
+                  "rounds_failed": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How many of `rounds_out` failed. A success resets `failures` and never this.",
+                    "default": 0
+                  },
+                  "recent_rounds": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How many of the latest rounds `recent_failed` is counted over.",
+                    "default": 0
+                  },
+                  "recent_failed": {
+                    "type": "integer",
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "How many of the latest rounds failed: what `mesh doctor` judges the link by.",
+                    "default": 0
+                  },
+                  "last_failure_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "When a round of this link last failed, RFC 3339."
                   },
                   "handshakes": {
                     "type": "integer",
@@ -102897,7 +103002,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 740,
+        "capabilities": 741,
         "capability_ids": []
       },
       {
@@ -102991,7 +103096,7 @@
     ]
   },
   "index": {
-    "fingerprint": "da863d7ee6d9dcb88e48ab5cb6244d33bbc010b15b2f44ae0e9b64f5ffb38fd9",
+    "fingerprint": "18e88397bc0755c9c8ae72b4037f5de5e6826c132c0c0074c21955a1c2e4688e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103150,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 740,
+      "test": 741,
       "use-case": 50,
       "workspace": 1
     },
@@ -110819,7 +110924,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118594
+        "bytes": 119532
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -145454,6 +145559,14 @@
         "bytes": 14761
       },
       {
+        "uri": "majordomus://test/test/cases/3745_mesh_link_sync_failures_are_counted.sh",
+        "kind": "test",
+        "identity": "test/cases/3745_mesh_link_sync_failures_are_counted.sh",
+        "path": "test/cases/3745_mesh_link_sync_failures_are_counted.sh",
+        "source_class": "case",
+        "bytes": 4909
+      },
+      {
         "uri": "majordomus://test/test/cases/3747_a_gated_step_leaves_its_receipt.sh",
         "kind": "test",
         "identity": "test/cases/3747_a_gated_step_leaves_its_receipt.sh",
@@ -149325,7 +149438,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 740
+      "objects": 741
     },
     {
       "name": "use-case",

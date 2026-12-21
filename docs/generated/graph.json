@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-graph/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and every object of the index; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.1",
+  "generator": "majordomus-cli 1.6.0",
   "graph": {
     "id": "composed",
     "title": "Everything, composed",
@@ -122444,6 +122444,13 @@
         "source": "test/cases/3742_a_published_page_reads_delivery_at_its_build_commit.sh"
       },
       {
+        "id": "majordomus://test/test/cases/3745_mesh_link_sync_failures_are_counted.sh",
+        "kind": "test",
+        "label": "test/cases/3745_mesh_link_sync_failures_are_counted.sh",
+        "route": "/cockpit/objects/test/test-cases-3745-mesh-link-sync-failures-are-counted-sh",
+        "source": "test/cases/3745_mesh_link_sync_failures_are_counted.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/3747_a_gated_step_leaves_its_receipt.sh",
         "kind": "test",
         "label": "test/cases/3747_a_gated_step_leaves_its_receipt.sh",
@@ -176869,6 +176876,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/3745_mesh_link_sync_failures_are_counted.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/3747_a_gated_step_leaves_its_receipt.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182815,8 +182827,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4896,
-      "edges": 11050,
+      "nodes": 4897,
+      "edges": 11051,
       "acyclic": false,
       "truncated": false
     }
