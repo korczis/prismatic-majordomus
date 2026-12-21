@@ -1,0 +1,30 @@
+id: I5270
+milestone: ci-critical-path
+title: "The release path's resume re-runs only the jobs a yield cancelled"
+slug: resume-keeps-the-passed-jobs
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "scripts/ci/release-path resume re-requests a yielded validate run through POST actions/runs/{id}/rerun-failed-jobs, so the jobs that already passed keep their verdict and only the jobs the yield cancelled run again."
+why: "On 2026-12-17 the janitor yielded the seven pull requests of the landing queue to master's validate run 49877316988 at 04:47Z, resumed them about 06:00Z, and yielded them again at 08:24Z. resume called POST actions/runs/{id}/rerun, which runs every job again: #3698's run 49922681344 had build, rust (1-3), coverage, cockpit, plan and rustdoc-surface green before the second yield, and each resume asked the shared runners for all of them a second time. A yield followed by a resume should cost what the yield cancelled, not the whole run."
+current_state: "resume re-requests the cancelled newest validate run of a labelled head with POST actions/runs/{id}/rerun, re-running its passed jobs too."
+desired_state: "resume re-requests it with POST actions/runs/{id}/rerun-failed-jobs and says the passed jobs are kept; case 3027 asserts that endpoint and that line."
+scope:
+  - "scripts/ci/release-path"
+  - "test/cases/3027_the_release_path_goes_first.sh"
+  - "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh"
+  - ".ai/repo/project/issues/I5270.yaml"
+non_scope:
+  - "The janitor's starvation and yield decision (integration::janitor)"
+  - "Which runner a job runs on"
+depends_on: []
+acceptance_criteria:
+  - "resume posts to actions/runs/{id}/rerun-failed-jobs, never to actions/runs/{id}/rerun"
+  - "resume says the run's passed jobs are kept"
+validation:
+  - "bash test/run.sh 3027_the_release_path_goes_first"
+  - "bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing"
+evidence_required:
+  - "case_3027_the_release_path_goes_first"
+serves: []
+created_at: 2026-12-17

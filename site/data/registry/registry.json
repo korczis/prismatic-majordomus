@@ -6,24 +6,24 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "18bd2fd36e55da1ee13319602c1bd0284b21650aeb1e34edd2e5a66b6f4f4fcf",
+    "fingerprint": "628a3980c5a1628ce1121b9dd630a6b55be6577bf84c9acf843b681b45d1c87b",
     "summary": {
-      "total": 4437,
+      "total": 4438,
       "builtin": 244,
-      "declarative": 4188,
+      "declarative": 4189,
       "scripted": 5,
       "by_kind": {
         "command": 46,
         "query": 203,
-        "resource": 4188
+        "resource": 4189
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 83,
-        "implemented": 4198
+        "implemented": 4199
       },
       "mcp_tools": 224,
-      "mcp_resources": 4246,
+      "mcp_resources": 4247,
       "http_routes": 228,
       "cli_commands": 136,
       "modules": 100,
@@ -105479,7 +105479,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1489,
+        "capabilities": 1490,
         "capability_ids": []
       },
       {
@@ -106237,7 +106237,7 @@
     ]
   },
   "index": {
-    "fingerprint": "137681232a467636f37ccf9475461154511b25aa9028b3d2fadf08331143f72d",
+    "fingerprint": "4ff5ba589e5bb947f0d9e7f2af7421017231b34aef3cc7c701753516c98a0d4b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -106277,7 +106277,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1489,
+      "issue": 1490,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -114193,7 +114193,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160559
+        "bytes": 160673
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -134715,6 +134715,17 @@
         "bytes": 1913
       },
       {
+        "uri": "majordomus://issue/I5270",
+        "kind": "issue",
+        "identity": "I5270",
+        "title": "The release path's resume re-runs only the jobs a yield cancelled",
+        "description": "scripts/ci/release-path resume re-requests a yielded validate run through POST actions/runs/{id}/rerun-failed-jobs, so the jobs that already passed keep their verdict and only the jobs the yield cancelled run again.",
+        "path": ".ai/repo/project/issues/I5270.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2041
+      },
+      {
         "uri": "majordomus://issue/I5274",
         "kind": "issue",
         "identity": "I5274",
@@ -147543,7 +147554,7 @@
         "identity": "test/cases/3027_the_release_path_goes_first.sh",
         "path": "test/cases/3027_the_release_path_goes_first.sh",
         "source_class": "case",
-        "bytes": 24724
+        "bytes": 24974
       },
       {
         "uri": "majordomus://test/test/cases/3028_the_pages_job_waits_for_its_deployment.sh",
@@ -150087,7 +150098,7 @@
         "identity": "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
         "path": "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
         "source_class": "case",
-        "bytes": 18138
+        "bytes": 18152
       },
       {
         "uri": "majordomus://test/test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
@@ -152609,7 +152620,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1489
+      "objects": 1490
     },
     {
       "name": "knowledge",
