@@ -528,14 +528,16 @@ fn hand_over(at: &Installation, root: &std::path::Path, client_owned: bool) -> S
             .into();
     }
     let launcher = at.install_dir.join("majordomus");
-    let run = std::process::Command::new(&launcher)
-        .args(["serve", "ensure"])
+    let mut cmd = std::process::Command::new(&launcher);
+    cmd.args(["serve", "ensure"])
         .current_dir(root)
         .env_remove("MAJORDOMUS_SHARE")
         .env_remove("MAJORDOMUS_BIN")
         .env_remove("MAJORDOMUS_LAUNCHER")
-        .stdin(std::process::Stdio::null())
-        .output();
+        .stdin(std::process::Stdio::null());
+    // a launcher the installer wrote a moment ago may still be open for writing in a child
+    // forked meanwhile; it is waited for, not reported as one that cannot run (I5268)
+    let run = crate::process::retrying_busy(|| cmd.output());
     match run {
         Ok(o) if o.status.success() => format!(
             "{} serve ensure: {}",
