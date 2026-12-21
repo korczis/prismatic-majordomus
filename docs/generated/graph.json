@@ -77038,7 +77038,7 @@
           ],
           "serves": [],
           "slug": "a-build-hosts-disk-guard-is-observed-live",
-          "updated_at": "2026-10-29",
+          "updated_at": "2026-12-21",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::",
             "bin/majordomus mesh doctor --build-host (on lundra, exit 0 after the apply)",
