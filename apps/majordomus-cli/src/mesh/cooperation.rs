@@ -3601,6 +3601,44 @@ impl Cooperation {
     /// Why `runtime` — a `<node>-<runtime>` key, or a node id alone for any runtime of that
     /// node — is trusted, present and unlinked here, when it is; `None` when it is linked or
     /// not such a runtime at all.
+    ///
+    /// ```rust
+    /// # use std::sync::Arc;
+    /// # use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};
+    /// # use majordomus_cli::mesh::cooperation::{CheckoutFacts, Cooperation, CooperationSetup};
+    /// # use majordomus_cli::mesh::identity::NodeIdentity;
+    /// # use majordomus_cli::mesh::link::HttpTransport;
+    /// # use majordomus_cli::mesh::registry::{MeshRegistry, MeshSource};
+    /// # use majordomus_cli::mesh::repository::of_root_commits;
+    /// # use majordomus_cli::mesh::trust::{TrustPolicy, TrustState};
+    /// use majordomus_cli::mesh::protocol::advertise_as;
+    /// use majordomus_cli::mesh::unlinked::UnlinkedReason;
+    ///
+    /// # let repository = of_root_commits(&["root".into()]);
+    /// # let registry = Arc::new(MeshRegistry::new());
+    /// # let cooperation = Cooperation::new(CooperationSetup {
+    /// #     identity: Arc::new(NodeIdentity::ephemeral().unwrap()), runtime: "0000000000000001".into(),
+    /// #     repository: repository.clone(), endpoints: vec!["127.0.0.1:9".into()],
+    /// #     version: "doc".into(), config: CooperationConfig::default(),
+    /// #     trust: TrustConfig { policy: TrustPolicy::Tofu, allow: vec![] },
+    /// #     journal_path: None, registry: Arc::clone(&registry),
+    /// #     transport: Arc::new(HttpTransport), board: None, checkout: CheckoutFacts::default(),
+    /// # }).unwrap();
+    /// // another machine's runtime of this repository is discovered, and trusted under tofu
+    /// let other = NodeIdentity::ephemeral().unwrap();
+    /// let heard = advertise_as(&other, "00000000000000bb", 1, &["10.0.0.7:8741".into()],
+    ///     &["http".into()], &[repository.id.clone()], "doc");
+    /// registry.observe(&heard.adv, other.public.node_id.clone(), TrustState::Observed,
+    ///     MeshSource::UdpMulticast, "10.0.0.7:7741", serde_json::Value::Null);
+    ///
+    /// let key = format!("{}-00000000000000bb", other.public.node_id);
+    /// let why = cooperation.why_unlinked(&key).expect("present, trusted and unlinked");
+    /// assert_eq!(why.reason, UnlinkedReason::NeverDialed);
+    /// // the node id alone names any of its runtimes
+    /// assert_eq!(cooperation.why_unlinked(&why.node).unwrap().runtime, key);
+    /// // a key nothing discovered is no such runtime at all
+    /// assert!(cooperation.why_unlinked("somebody-0000000000000002").is_none());
+    /// ```
     pub fn why_unlinked(&self, runtime: &str) -> Option<UnlinkedView> {
         self.unlinked()
             .into_iter()

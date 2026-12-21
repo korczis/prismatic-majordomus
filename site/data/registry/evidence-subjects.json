@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -13013,6 +13013,12 @@
           "via": "behaviour",
           "test": "suite:4264_adr_check_names_what_it_skipped",
           "path": "test/cases/4264_adr_check_names_what_it_skipped.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:5204_the_adr_identity_lock_holds_when_mkdir_lies",
+          "path": "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
           "category": "e2e"
         },
         {
@@ -31469,6 +31475,7 @@
     "suite:5343_proton_is_an_offload_host",
     "suite:534_the_overview_answers_four_questions",
     "suite:535_content_links_name_the_built_commit",
+    "suite:5360_a_hand_deploy_builds_from_the_committed_data",
     "suite:536_the_coverage_gate_names_the_failing_test",
     "suite:53_status_vocabulary",
     "suite:540_the_cockpit_says_only_what_it_knows",

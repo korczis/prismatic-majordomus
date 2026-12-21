@@ -42,6 +42,14 @@ use super::trust::TrustState;
 /// are ordered by how much evidence stands behind them: a reason lower in the list is
 /// chosen only when nothing above it applies, so the same recorded facts always name the
 /// same reason.
+///
+/// ```rust
+/// use majordomus_cli::mesh::unlinked::UnlinkedReason;
+///
+/// // the order is the precedence: an expired link outranks a dial that is merely due
+/// assert!(UnlinkedReason::LinkExpired < UnlinkedReason::NeverDialed);
+/// assert_eq!(serde_json::to_value(UnlinkedReason::HelloRefused).unwrap(), "hello_refused");
+/// ```
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
 )]
@@ -70,6 +78,13 @@ pub enum UnlinkedReason {
 
 impl UnlinkedReason {
     /// The reason's wire word, as every surface prints it.
+    ///
+    /// ```rust
+    /// use majordomus_cli::mesh::unlinked::UnlinkedReason;
+    ///
+    /// assert_eq!(UnlinkedReason::NoReachableEndpoint.as_str(), "no_reachable_endpoint");
+    /// assert_eq!(UnlinkedReason::NeverDialed.as_str(), "never_dialed");
+    /// ```
     pub fn as_str(&self) -> &'static str {
         match self {
             UnlinkedReason::LinkExpired => "link_expired",
@@ -86,6 +101,14 @@ impl UnlinkedReason {
 
     /// Whether the reason is a passing moment rather than a fault: a dial that is due, or a
     /// peer whose turn it is to dial. `mesh doctor` lists these and does not fail on them.
+    ///
+    /// ```rust
+    /// use majordomus_cli::mesh::unlinked::UnlinkedReason;
+    ///
+    /// assert!(UnlinkedReason::NeverDialed.is_transient());
+    /// assert!(UnlinkedReason::WaitingForItsDial.is_transient());
+    /// assert!(!UnlinkedReason::DialRefused.is_transient(), "a refusal is a fault");
+    /// ```
     pub fn is_transient(&self) -> bool {
         matches!(
             self,
@@ -94,6 +117,13 @@ impl UnlinkedReason {
     }
 
     /// What to do about it, for the doctor's remediation.
+    ///
+    /// ```rust
+    /// use majordomus_cli::mesh::unlinked::UnlinkedReason;
+    ///
+    /// assert!(UnlinkedReason::NoRuntimeSlot.remedy().contains("upgrade"));
+    /// assert!(UnlinkedReason::NeverDialed.remedy().starts_with("nothing to do yet"));
+    /// ```
     pub fn remedy(&self) -> &'static str {
         match self {
             UnlinkedReason::LinkExpired => "the peer stopped answering: is its server up, and does `mesh peers` there still list this runtime? the link is re-dialed within one expiry of it coming back",
@@ -111,6 +141,15 @@ impl UnlinkedReason {
 
 /// What this runtime has recorded about one trusted, present runtime it holds no link to:
 /// the inputs of [`judge`], gathered under the cooperation table's lock and judged outside it.
+///
+/// ```rust
+/// use majordomus_cli::mesh::unlinked::{judge, Standing, UnlinkedReason};
+///
+/// // nothing recorded at all: not a runtime this one dials
+/// let nothing = Standing::default();
+/// assert!(!nothing.target && !nothing.dials && nothing.expired.is_none());
+/// assert_eq!(judge(&nothing).0, UnlinkedReason::NotATarget);
+/// ```
 #[derive(Debug, Clone, Default)]
 pub struct Standing {
     /// The runtime had a link that expired: how long ago the last exchange was, and the
@@ -134,6 +173,25 @@ pub struct Standing {
 }
 
 /// The reason a runtime in `standing` is unlinked, and the detail a person reads beside it.
+///
+/// ```rust
+/// use majordomus_cli::mesh::unlinked::{judge, Standing, UnlinkedReason};
+///
+/// // an expired link outranks every other fact recorded beside it
+/// let (reason, detail) = judge(&Standing {
+///     expired: Some((Some(42_000), Some("timed out".into()))),
+///     unreachable: Some("connection refused".into()),
+///     target: true,
+///     dials: true,
+///     ..Standing::default()
+/// });
+/// assert_eq!(reason, UnlinkedReason::LinkExpired);
+/// assert_eq!(detail, "the link expired: last exchange 42s ago; last error: timed out");
+///
+/// // a target whose key sorts below this runtime's is the side that dials
+/// let (reason, _) = judge(&Standing { target: true, ..Standing::default() });
+/// assert_eq!(reason, UnlinkedReason::WaitingForItsDial);
+/// ```
 pub fn judge(standing: &Standing) -> (UnlinkedReason, String) {
     if let Some((age, error)) = &standing.expired {
         let since = age
@@ -217,6 +275,26 @@ pub fn judge(standing: &Standing) -> (UnlinkedReason, String) {
 /// One trusted, present runtime of this repository that this runtime holds no link to, with
 /// the reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what
 /// a request aimed at it is refused with.
+///
+/// ```rust
+/// use majordomus_cli::mesh::registry::Presence;
+/// use majordomus_cli::mesh::trust::TrustState;
+/// use majordomus_cli::mesh::unlinked::{UnlinkedReason, UnlinkedView};
+///
+/// let view = UnlinkedView {
+///     runtime: "5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6".into(),
+///     node: "5d81b5c94b02767fc07b181613a7fc71".into(),
+///     name: "mbp".into(),
+///     version: "1.5.0".into(),
+///     trust: TrustState::Trusted("allowlist".into()),
+///     presence: Presence::Present,
+///     endpoints: vec!["10.0.0.7:8741".into()],
+///     last_seen: "2026-10-21T21:49:55Z".into(),
+///     reason: UnlinkedReason::Unreachable,
+///     detail: "dialed, and no endpoint answered: connection refused".into(),
+/// };
+/// assert_eq!(serde_json::to_value(&view).unwrap()["reason"], "unreachable");
+/// ```
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct UnlinkedView {
     /// `<node>-<runtime>`: the runtime's durable identity.
@@ -244,6 +322,31 @@ pub struct UnlinkedView {
 impl UnlinkedView {
     /// The refusal a request aimed at this runtime carries: the runtime, its node, that it is
     /// present and trusted, and why it is unlinked — never a bare `not_found`.
+    ///
+    /// ```rust
+    /// # use majordomus_cli::mesh::registry::Presence;
+    /// # use majordomus_cli::mesh::trust::TrustState;
+    /// use majordomus_cli::mesh::unlinked::{UnlinkedReason, UnlinkedView};
+    ///
+    /// # let view = UnlinkedView {
+    /// #     runtime: "5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6".into(),
+    /// #     node: "5d81b5c94b02767fc07b181613a7fc71".into(),
+    /// #     name: "mbp".into(),
+    /// #     version: "1.5.0".into(),
+    /// #     trust: TrustState::Trusted("allowlist".into()),
+    /// #     presence: Presence::Present,
+    /// #     endpoints: vec!["10.0.0.7:8741".into()],
+    /// #     last_seen: "2026-10-21T21:49:55Z".into(),
+    /// #     reason: UnlinkedReason::Unreachable,
+    /// #     detail: "dialed, and no endpoint answered: connection refused".into(),
+    /// # };
+    /// assert_eq!(
+    ///     view.refusal(),
+    ///     "no linked peer 5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6: mbp on node \
+    ///      5d81b5c94b02767fc07b181613a7fc71 is present and trusted but unlinked — \
+    ///      unreachable: dialed, and no endpoint answered: connection refused"
+    /// );
+    /// ```
     pub fn refusal(&self) -> String {
         format!(
             "no linked peer {}: {} on node {} is present and trusted but unlinked — {}: {}",
@@ -256,6 +359,30 @@ impl UnlinkedView {
     }
 
     /// One line, as the command line lists it.
+    ///
+    /// ```rust
+    /// # use majordomus_cli::mesh::registry::Presence;
+    /// # use majordomus_cli::mesh::trust::TrustState;
+    /// use majordomus_cli::mesh::unlinked::{UnlinkedReason, UnlinkedView};
+    ///
+    /// # let view = UnlinkedView {
+    /// #     runtime: "5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6".into(),
+    /// #     node: "5d81b5c94b02767fc07b181613a7fc71".into(),
+    /// #     name: "mbp".into(),
+    /// #     version: "1.5.0".into(),
+    /// #     trust: TrustState::Trusted("allowlist".into()),
+    /// #     presence: Presence::Present,
+    /// #     endpoints: vec![],
+    /// #     last_seen: "2026-10-21T21:49:55Z".into(),
+    /// #     reason: UnlinkedReason::NoReachableEndpoint,
+    /// #     detail: "it advertises no endpoint".into(),
+    /// # };
+    /// assert_eq!(
+    ///     view.line(),
+    ///     "5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6 mbp present, trusted, unlinked — \
+    ///      no_reachable_endpoint: it advertises no endpoint"
+    /// );
+    /// ```
     pub fn line(&self) -> String {
         format!(
             "{} {} present, trusted, unlinked — {}: {}",

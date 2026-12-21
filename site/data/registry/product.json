@@ -3,9 +3,9 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
-  "fingerprint": "46efebcf352329c683d9c4fca98cf0c2e9601d2317365abd42c94ebd3d961a0f",
+  "fingerprint": "9440beaa862ddf8e013bd83ada05e71ae88b7501e0d0f33ba59c4bdc437ea75a",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -13821,7 +13821,7 @@
         },
         {
           "name": "issue",
-          "objects": 1479
+          "objects": 1487
         },
         {
           "name": "intent",
@@ -14031,11 +14031,11 @@
       "counts": {
         "capabilities": 30,
         "mcp_tools": 29,
-        "mcp_resources": 1708,
+        "mcp_resources": 1716,
         "http_routes": 29,
         "cli_paths": 14,
         "commands": 1,
-        "objects": 1705,
+        "objects": 1713,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17993,7 +17993,7 @@
       },
       {
         "id": "issue",
-        "title": "issue (1479)",
+        "title": "issue (1487)",
         "features": [
           "planning"
         ]
@@ -19053,17 +19053,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4403,
+    "capabilities": 4413,
     "builtin": 241,
-    "declarative": 4162,
+    "declarative": 4172,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4220,
+    "mcp_resources": 4230,
     "http_routes": 224,
     "cli_commands": 237,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4162,
+    "objects": 4172,
     "by_kind": {
       "adr": 176,
       "application": 5,
@@ -19082,7 +19082,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1487,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -19096,7 +19096,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 739,
+      "test": 741,
       "use-case": 50,
       "workspace": 1
     },

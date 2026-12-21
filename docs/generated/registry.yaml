@@ -1,9 +1,9 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the canonical capability registry; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.5.1
+# Generator: majordomus-cli 1.6.0
 schema: majordomus/capability-registry/v1
 generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical capability registry; regenerate with `majordomus generate`"
-generator: majordomus-cli 1.5.1
+generator: majordomus-cli 1.6.0
 modules:
   - id: artifacts
     title: Generated artifacts
@@ -38672,7 +38672,7 @@ capabilities:
               - last_seen
               - reason
               - detail
-            description: "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with."
+            description: "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with.\n\n```rust\nuse majordomus_cli::mesh::registry::Presence;\nuse majordomus_cli::mesh::trust::TrustState;\nuse majordomus_cli::mesh::unlinked::{UnlinkedReason, UnlinkedView};\n\nlet view = UnlinkedView {\n    runtime: \"5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6\".into(),\n    node: \"5d81b5c94b02767fc07b181613a7fc71\".into(),\n    name: \"mbp\".into(),\n    version: \"1.5.0\".into(),\n    trust: TrustState::Trusted(\"allowlist\".into()),\n    presence: Presence::Present,\n    endpoints: vec![\"10.0.0.7:8741\".into()],\n    last_seen: \"2026-10-21T21:49:55Z\".into(),\n    reason: UnlinkedReason::Unreachable,\n    detail: \"dialed, and no endpoint answered: connection refused\".into(),\n};\nassert_eq!(serde_json::to_value(&view).unwrap()[\"reason\"], \"unreachable\");\n```"
           Presence:
             oneOf:
               - type: string
@@ -38711,7 +38711,7 @@ capabilities:
               - type: string
                 const: never_dialed
                 description: "Discovered, and the dialer has not reached it yet."
-            description: "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason."
+            description: "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason.\n\n```rust\nuse majordomus_cli::mesh::unlinked::UnlinkedReason;\n\n// the order is the precedence: an expired link outranks a dial that is merely due\nassert!(UnlinkedReason::LinkExpired < UnlinkedReason::NeverDialed);\nassert_eq!(serde_json::to_value(UnlinkedReason::HelloRefused).unwrap(), \"hello_refused\");\n```"
           CooperationCounters:
             type: object
             properties:
@@ -41715,7 +41715,7 @@ capabilities:
               - last_seen
               - reason
               - detail
-            description: "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with."
+            description: "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with.\n\n```rust\nuse majordomus_cli::mesh::registry::Presence;\nuse majordomus_cli::mesh::trust::TrustState;\nuse majordomus_cli::mesh::unlinked::{UnlinkedReason, UnlinkedView};\n\nlet view = UnlinkedView {\n    runtime: \"5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6\".into(),\n    node: \"5d81b5c94b02767fc07b181613a7fc71\".into(),\n    name: \"mbp\".into(),\n    version: \"1.5.0\".into(),\n    trust: TrustState::Trusted(\"allowlist\".into()),\n    presence: Presence::Present,\n    endpoints: vec![\"10.0.0.7:8741\".into()],\n    last_seen: \"2026-10-21T21:49:55Z\".into(),\n    reason: UnlinkedReason::Unreachable,\n    detail: \"dialed, and no endpoint answered: connection refused\".into(),\n};\nassert_eq!(serde_json::to_value(&view).unwrap()[\"reason\"], \"unreachable\");\n```"
           UnlinkedReason:
             oneOf:
               - type: string
@@ -41745,7 +41745,7 @@ capabilities:
               - type: string
                 const: never_dialed
                 description: "Discovered, and the dialer has not reached it yet."
-            description: "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason."
+            description: "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason.\n\n```rust\nuse majordomus_cli::mesh::unlinked::UnlinkedReason;\n\n// the order is the precedence: an expired link outranks a dial that is merely due\nassert!(UnlinkedReason::LinkExpired < UnlinkedReason::NeverDialed);\nassert_eq!(serde_json::to_value(UnlinkedReason::HelloRefused).unwrap(), \"hello_refused\");\n```"
     provenance:
       source: builtin
       module: majordomus_cli::capability::builtin::mesh
@@ -43352,7 +43352,7 @@ capabilities:
               - last_seen
               - reason
               - detail
-            description: "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with."
+            description: "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with.\n\n```rust\nuse majordomus_cli::mesh::registry::Presence;\nuse majordomus_cli::mesh::trust::TrustState;\nuse majordomus_cli::mesh::unlinked::{UnlinkedReason, UnlinkedView};\n\nlet view = UnlinkedView {\n    runtime: \"5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6\".into(),\n    node: \"5d81b5c94b02767fc07b181613a7fc71\".into(),\n    name: \"mbp\".into(),\n    version: \"1.5.0\".into(),\n    trust: TrustState::Trusted(\"allowlist\".into()),\n    presence: Presence::Present,\n    endpoints: vec![\"10.0.0.7:8741\".into()],\n    last_seen: \"2026-10-21T21:49:55Z\".into(),\n    reason: UnlinkedReason::Unreachable,\n    detail: \"dialed, and no endpoint answered: connection refused\".into(),\n};\nassert_eq!(serde_json::to_value(&view).unwrap()[\"reason\"], \"unreachable\");\n```"
           Presence:
             oneOf:
               - type: string
@@ -43391,7 +43391,7 @@ capabilities:
               - type: string
                 const: never_dialed
                 description: "Discovered, and the dialer has not reached it yet."
-            description: "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason."
+            description: "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason.\n\n```rust\nuse majordomus_cli::mesh::unlinked::UnlinkedReason;\n\n// the order is the precedence: an expired link outranks a dial that is merely due\nassert!(UnlinkedReason::LinkExpired < UnlinkedReason::NeverDialed);\nassert_eq!(serde_json::to_value(UnlinkedReason::HelloRefused).unwrap(), \"hello_refused\");\n```"
     provenance:
       source: builtin
       module: majordomus_cli::capability::builtin::mesh

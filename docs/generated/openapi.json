@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
   "info": {
     "title": "Majordomus",
-    "version": "1.5.1",
+    "version": "1.6.0",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "description": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.\n\n**One registry, every interface a projection.** Every operation here is a capability of the registry and nothing is declared for HTTP alone. `operationId` is the capability's canonical id; the same capability answers as the MCP tool `x-majordomus-mcp` names and as the command `x-majordomus-cli` names, where its exposure says so, through one executor with one cache. A change to a capability's description or input type reaches this document, the MCP schema, the command line and the generated reference on the next start; nothing is edited by hand.\n\n**Loopback, unauthenticated, and explicit about what writes.** The first `majordomus mcp` in a repository binds this server beside its stdio session and logs the URL; `majordomus serve` binds it alone. It listens on 127.0.0.1 and asks for no credentials: whoever can reach the socket can read the layer and can run every command it exposes. An operation that changes a tracked file declares the effect `repository_mutation` in `x-majordomus-effect`; it is always a `POST` and never a read-only MCP tool, and every other operation reads. `GET /` is the home page and lists every surface; `/swagger` is Swagger UI over this document; `/docs/` is this repository's own documentation; `/mcp` is MCP over HTTP for a second client.\n\n**Binding.** `GET` binds every top-level property of the capability's input as a query parameter, coerced by the schema's type (integers, numbers and booleans are parsed, everything else is text); `POST` binds the input as the JSON body. An unknown parameter is an invalid input, not ignored. Every failure is one JSON body, `{ \"error\": { \"code\", \"message\" } }`: 400 `invalid_input`, 403 `forbidden` (a caller beyond loopback asking for anything but a read or a signed mesh message), 404 `not_found`, 409 `conflict` and 422 `refused` (a command's alone), 500 `internal`; 405 `method_not_allowed` names a path that exists under another method.\n\n**Examples are benchmark cases.** Every example in this document is one of the capability's own benchmark cases, the inputs the benchmarks time and the tests replay against a real socket: an operation without an example is an operation without a case, and the executable does not compile in that state. `x-majordomus-benchmark` and `x-majordomus-cache` carry the policies; `x-majordomus-stability` and `x-majordomus-provenance` say how far a capability is proved and where it was declared.\n\n**Generated, committed, checked.** This document is rendered from the registry at every request and committed as `docs/generated/openapi.json`; `majordomus generate --check` derives it again and refuses a stale copy, and CI runs that check on every push, so the committed document, the served one and the reference on the site are the same document.",
     "license": {
@@ -72714,7 +72714,7 @@
             "description": "Discovered, and the dialer has not reached it yet."
           }
         ],
-        "description": "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason."
+        "description": "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason.\n\n```rust\nuse majordomus_cli::mesh::unlinked::UnlinkedReason;\n\n// the order is the precedence: an expired link outranks a dial that is merely due\nassert!(UnlinkedReason::LinkExpired < UnlinkedReason::NeverDialed);\nassert_eq!(serde_json::to_value(UnlinkedReason::HelloRefused).unwrap(), \"hello_refused\");\n```"
       },
       "UnlinkedView": {
         "type": "object",
@@ -72775,7 +72775,7 @@
           "reason",
           "detail"
         ],
-        "description": "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with."
+        "description": "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with.\n\n```rust\nuse majordomus_cli::mesh::registry::Presence;\nuse majordomus_cli::mesh::trust::TrustState;\nuse majordomus_cli::mesh::unlinked::{UnlinkedReason, UnlinkedView};\n\nlet view = UnlinkedView {\n    runtime: \"5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6\".into(),\n    node: \"5d81b5c94b02767fc07b181613a7fc71\".into(),\n    name: \"mbp\".into(),\n    version: \"1.5.0\".into(),\n    trust: TrustState::Trusted(\"allowlist\".into()),\n    presence: Presence::Present,\n    endpoints: vec![\"10.0.0.7:8741\".into()],\n    last_seen: \"2026-10-21T21:49:55Z\".into(),\n    reason: UnlinkedReason::Unreachable,\n    detail: \"dialed, and no endpoint answered: connection refused\".into(),\n};\nassert_eq!(serde_json::to_value(&view).unwrap()[\"reason\"], \"unreachable\");\n```"
       },
       "UnreadSource": {
         "type": "object",
@@ -74150,7 +74150,7 @@
     }
   },
   "x-majordomus": {
-    "generator": "majordomus-cli 1.5.1",
+    "generator": "majordomus-cli 1.6.0",
     "infrastructure": [
       {
         "id": "home",
@@ -74231,5 +74231,5 @@
     ]
   },
   "x-majordomus-generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical Majordomus capability registry; regenerate with `majordomus generate`",
-  "x-majordomus-generator": "majordomus-cli 1.5.1"
+  "x-majordomus-generator": "majordomus-cli 1.6.0"
 }
