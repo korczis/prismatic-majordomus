@@ -32,4 +32,23 @@ evidence_required:
   - "the_summary_counts_only_checkouts_that_hold_no_board"
   - "the_board_is_repository_wide"
 created_at: 2026-10-22
-updated_at: 2026-10-22
+updated_at: 2026-12-05T05:20:51Z
+started_at: 2026-12-05T05:17:46Z
+started_event: sha256:ae1bb8114f309b293c116a00a6deb406ca933ff87a4ccd8e34a9c07d000795ce
+completed_at: 2026-12-05T05:20:51Z
+completed_event: sha256:34d3d50a32a20c7d83ac6082e587e3a482212eac82fd1b5cab38c662e02e0602
+evidence:
+  - covers: "the_summary_counts_only_checkouts_that_hold_no_board"
+    type: ci
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- capability::builtin::peers"
+    result: "delivered by ab4985cb2e2 (train 5, landed in 563fe99a7eb) on master; capability::builtin::peers::tests::the_summary_counts_only_checkouts_that_hold_no_board ok in rust (2) job 144884898144 of validate run 47286602327 at master c6a479f4d09"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/47286602327/job/144884898144"
+    commit: d4aeafdd2ec4545d9b074b28cda3f807197dbd75
+    recorded_at: 2026-12-05T05:19:03Z
+  - covers: "the_board_is_repository_wide"
+    type: test
+    command: "bash test/run.sh 250_the_board_is_repository_wide 343_the_cockpit_shows_who_else_is_here"
+    result: "delivered by ab4985cb2e2 (train 5, landed in 563fe99a7eb) on master; ok at origin/master d4aeafdd2ec on 2026-12-05 with the 1.5.0 release executable: two worktrees of one repository see each other's workers, claims and collision; the Cockpit shows who else is here and says when it could not ask"
+    artifact: "test/cases/250_the_board_is_repository_wide.sh"
+    commit: d4aeafdd2ec4545d9b074b28cda3f807197dbd75
+    recorded_at: 2026-12-05T05:19:55Z

@@ -1,0 +1,43 @@
+id: I4892
+milestone: safe-self-update
+title: "An outdated runtime or a lagging checkout is told to every session and to the monitor"
+slug: an-outdated-runtime-is-told-to-every-session
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Every session and the monitor are told, without asking, when the shared server of a checkout runs an older version than the newest published release or than the installed executable, and when the checkout is behind its trunk past the policy's checkout.trunk_distance.warn_behind. The server compares its own version with releases/latest.json (read from the distribution the installer uses, cached, never on entering a repository) and with the installed executable's version; the brief and the SessionStart hook carry one line naming the running version, the newest published one, the installed one and the trunk distance, with the remedy; the monitor emits runtime.outdated and checkout.lagging events once per transition. The SessionStart hook prefers the newer of the checkout's launcher and the installed executable and says which it chose."
+why: "Incident 2026-11-30: the primary checkout was 117 commits behind its trunk and declared 1.2.0; its shared server ran 1.2.0 for four days after 1.4.0 shipped (2026-11-28), and no session, brief or monitor said so. Every check that compares versions is pull-only: it runs only when a newer client happens to ask, and a session started from the stale checkout's own launcher is never that newer client. ADR 0161 decided that nodes follow the published release; nothing yet tells a session that it is not."
+current_state: "Measured at origin/master ce920ad21fc on 2026-11-30. apps/majordomus-cli/src/lease.rs:883-899 replaces a server only when a newer client asks (version_verdict(doc.version, crate::VERSION) == ServerOlder). apps/majordomus-cli/src/capability/builtin/server.rs:509-544 answers ServerStanding::Outdated only on request, comparing the lease with the asking executable. crate::VERSION (apps/majordomus-cli/src/lib.rs:109, the crate manifest's version) is the only version anything compares with; no Rust code outside tests reads releases/latest.json. worktree/trunk.rs and .ai/repo/policy.yaml:391-393 (checkout.trunk_distance.warn_behind 100, fail_behind 400) are read only by `worktree` and `serve status`. The session brief (apps/majordomus-cli/src/capability/builtin/brief.rs:308-337, whose runtime line names the server state only) has no line for the trunk distance or the installed version. The SessionStart hook (.claude/hooks/majordomus-session-start:13-16) runs the checkout's bin/majordomus whenever it is executable, ahead of a newer installed majordomus, silently, and emits no additionalContext. `majordomus monitor` has no runtime.outdated or checkout.lagging event."
+desired_state: "A session that starts in a checkout whose server is older than the newest release, or than the installed executable, or whose checkout is behind its trunk past warn_behind, reads one line in its first context naming each version, the distance and the remedy (`majordomus serve stop && majordomus serve ensure`, a pull, or the installer); the monitor shows the same as one event per transition; the hook names the launcher it chose."
+scope:
+  - ".ai/repo/project/issues/I4892.yaml"
+  - "apps/majordomus-cli/src/capability/builtin/server.rs"
+  - "apps/majordomus-cli/src/lease.rs"
+  - "apps/majordomus-cli/src/capability/builtin/brief.rs"
+  - "apps/majordomus-cli/src/worktree/trunk.rs"
+  - "apps/majordomus-cli/src/commands/monitor.rs"
+  - "apps/majordomus-cli/src/release"
+  - ".claude/hooks/majordomus-session-start"
+  - "share/skeleton"
+  - "docs/DISTRIBUTION.md"
+  - "docs/MONITOR.md"
+  - "docs/generated"
+  - "test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh"
+non_scope:
+  - "Updating or restarting anything by itself: the node following the release is ADR 0161's self update, and a server's hand-off is I2127's session move"
+  - "A network fetch on entering a repository (the milestone's non_scope): the published version is read on a bounded interval and cached"
+  - "Changing the trunk_distance thresholds"
+depends_on: []
+acceptance_criteria:
+  - "A case starts a server whose lease declares an older version than a fixture releases/latest.json and than the installed executable: the brief and the SessionStart hook's additionalContext each carry one line naming the running, published and installed versions and the remedy; with equal versions they carry none"
+  - "A case with a checkout behind a fixture trunk by more than warn_behind reads the distance and the remedy in the brief; at or under it, nothing"
+  - "`majordomus monitor --follow` emits runtime.outdated and checkout.lagging once per transition, and their clearing once, never on every heartbeat"
+  - "The SessionStart hook, given a checkout launcher older than the installed executable, runs the newer one and says which it chose; the hook still never exits 2"
+  - "No test or case reads the network: the published version comes from a fixture file through a seam"
+validation:
+  - "bin/majordomus plan validate"
+  - "bash test/run.sh <the new cases>"
+evidence_required:
+  - "an_outdated_runtime_is_told_to_every_session"
+serves: []
+created_at: 2026-11-30

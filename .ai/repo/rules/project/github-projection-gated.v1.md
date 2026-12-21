@@ -73,7 +73,8 @@ for the reason the amendment above gives.
   states, the four an apply writes (`behind`, `state`, `milestone`, `closed`) are pending,
   reported and not refused, for the records a head changed since its merge base with the
   branch it merges into, and on the trunk for the records that changed in a landing
-  younger than the window declared in [`.ai/repo/ci/github.yaml`](../../ci/github.yaml). A
+  younger than the window declared in [`.ai/repo/ci/github.yaml`](../../ci/github.yaml),
+  its age counted to the moment the gate starts to read the remote (I5327). A
   record has changed when its file or its rendering differs, because a status is derived.
   Past the window the trunk is refused. The other states are never pending, and neither
   is any state on a record the head did not change.

@@ -26,8 +26,8 @@ use crate::app::App;
 use crate::capability::CapabilityError;
 use crate::cli::{
     MeshArgs, MeshBuildCacheCommand, MeshBuildCacheEnsureArgs, MeshBuildCacheEnvArgs, MeshCommand,
-    MeshDoctorArgs, MeshFirewallCommand, MeshHandoverCommand, MeshQueryArgs, MeshReviewCommand,
-    MeshSessionCommand, OutputFormat,
+    MeshDoctorArgs, MeshFirewallCommand, MeshHandoverCommand, MeshHubCommand, MeshQueryArgs,
+    MeshReviewCommand, MeshSessionCommand, OutputFormat,
 };
 use crate::error::{Error, Result};
 
@@ -89,6 +89,32 @@ pub fn run(args: MeshArgs) -> Result<u8> {
                 render_firewall_apply,
                 not_ok,
             ),
+        },
+        // The hub's service is a fact of this host: answered in this process, and changed
+        // on the command line alone.
+        MeshCommand::Hub(a) => match a.command {
+            None => in_process(
+                a.query,
+                &["mesh", "hub"],
+                json!({ "port": a.port, "root": a.root }),
+                crate::mesh::hub_service::render_text,
+                not_ok,
+            ),
+            Some(c) => {
+                let (words, x) = match c {
+                    MeshHubCommand::Install(x) => ("install", x),
+                    MeshHubCommand::Uninstall(x) => ("uninstall", x),
+                    MeshHubCommand::Update(x) => ("update", x),
+                };
+                in_process(
+                    x.query,
+                    &["mesh", "hub", words],
+                    json!({ "apply": x.apply, "port": x.port, "executable": x.executable,
+                            "release_base": x.release_base, "root": x.root, "retry": x.retry }),
+                    crate::mesh::hub_service::render_text,
+                    not_ok,
+                )
+            }
         },
         // A process is a fact of the machine it runs on, the board is gathered from every
         // checkout's server: answered in this process, like the identity.
@@ -1194,6 +1220,19 @@ fn render_session(sess: &Value, indent: &str, out: &mut String) {
     }
 }
 
+/// A runtime's version and follow setting as `mesh peers` prints them: ` v1.3.0 follow
+/// stable`, each half only when the runtime said it (I2723).
+fn version_and_follow(r: &Value) -> String {
+    let mut out = String::new();
+    if let Some(v) = r["version"].as_str() {
+        out.push_str(&format!(" v{v}"));
+    }
+    if let Some(f) = r["follow"].as_str() {
+        out.push_str(&format!(" follow {f}"));
+    }
+    out
+}
+
 fn render_peers(v: &Value) -> String {
     if let Some(text) = inactive(v) {
         return text;
@@ -1215,9 +1254,10 @@ fn render_peers(v: &Value) -> String {
         for r in m["runtimes"].as_array().into_iter().flatten() {
             let link = &r["link"];
             out.push_str(&format!(
-                "  runtime  {} {}{}{}{}\n",
+                "  runtime  {} {}{}{}{}{}\n",
                 short(s(r, "runtime")),
                 s(r, "liveness"),
+                version_and_follow(r),
                 if link.is_object() {
                     format!(" link {}", s(link, "state"))
                 } else {
@@ -2108,6 +2148,22 @@ mod tests {
                 "runtime  bbbbbbbb…-0000000000000002 live link linked beat 0.8s ago rtt 12ms"
             ),
             "a linked runtime shows the link state and the round trip:\n{text}"
+        );
+    }
+
+    #[test]
+    fn a_runtime_in_the_tree_names_its_version_and_its_follow_setting() {
+        let mut v = two_machines();
+        let runtime = v
+            .pointer_mut("/machines/0/runtimes/0")
+            .and_then(Value::as_object_mut)
+            .expect("the first machine has a runtime");
+        runtime.insert("version".into(), json!("1.3.0"));
+        runtime.insert("follow".into(), json!("pinned"));
+        let text = render_peers(&v);
+        assert!(
+            text.contains("v1.3.0 follow pinned"),
+            "mesh peers prints each runtime's version and follow setting (I2723):\n{text}"
         );
     }
 

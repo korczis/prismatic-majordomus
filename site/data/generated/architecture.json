@@ -30,6 +30,16 @@
       "external": false
     },
     {
+      "id": "lib/scope.sh",
+      "kind": "module",
+      "label": "scope",
+      "command": "scope",
+      "summary": "widen <paths>  add paths to the active task's scope, keeping its id (--because)",
+      "read_only": null,
+      "route": "/commands/scope/",
+      "external": false
+    },
+    {
       "id": "lib/fleet.sh",
       "kind": "module",
       "label": "fleet",
@@ -580,6 +590,16 @@
       "external": false
     },
     {
+      "id": ".ai/local/state/verify",
+      "kind": "artifact",
+      "label": "local/state/verify",
+      "command": null,
+      "summary": null,
+      "read_only": null,
+      "route": null,
+      "external": false
+    },
+    {
       "id": ".ai/repo/skills",
       "kind": "artifact",
       "label": "repo/skills",
@@ -1072,6 +1092,11 @@
       "kind": "reads"
     },
     {
+      "source": "lib/finish.sh",
+      "target": ".ai/local/state/ledger.jsonl",
+      "kind": "reads"
+    },
+    {
       "source": "lib/fleet.sh",
       "target": ".ai/repo/policy.yaml",
       "kind": "reads"
@@ -1279,6 +1304,11 @@
     {
       "source": "bin/majordomus",
       "target": "lib/rules.sh",
+      "kind": "sources"
+    },
+    {
+      "source": "bin/majordomus",
+      "target": "lib/scope.sh",
       "kind": "sources"
     },
     {
@@ -1724,6 +1754,11 @@
     {
       "source": "lib/rules.sh",
       "target": "lib/fleet.sh",
+      "kind": "sources"
+    },
+    {
+      "source": "lib/scope.sh",
+      "target": "lib/start.sh",
       "kind": "sources"
     },
     {
@@ -2307,6 +2342,11 @@
       "kind": "uses"
     },
     {
+      "source": "lib/start.sh",
+      "target": ".ai/local/state/sessions-open",
+      "kind": "uses"
+    },
+    {
       "source": "lib/update.sh",
       "target": ".ai/local/state/checkpoints",
       "kind": "uses"
@@ -2392,6 +2432,11 @@
       "kind": "writes"
     },
     {
+      "source": "lib/finish.sh",
+      "target": ".ai/local/state/verify",
+      "kind": "writes"
+    },
+    {
       "source": "lib/handover.sh",
       "target": ".ai/local/state/current.yaml",
       "kind": "writes"
@@ -2424,6 +2469,11 @@
     {
       "source": "lib/project.sh",
       "target": ".ai/repo/project/milestones",
+      "kind": "writes"
+    },
+    {
+      "source": "lib/scope.sh",
+      "target": ".ai/local/state/current.yaml",
       "kind": "writes"
     },
     {

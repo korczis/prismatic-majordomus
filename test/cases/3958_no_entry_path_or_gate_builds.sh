@@ -22,6 +22,11 @@
 #      commit, no stamp, a crate moved since), used when it matches, through an installer's
 #      launcher as well as directly
 #   7  every caller declares its outcome on a `majordomus-on-stale-executable:` line
+#   8  no function of lib/, bin/ or scripts/ takes mj_rust_bin's answer to run it: it asks
+#      mj_rust_resolve, so a stale executable never answers and a same-generation release or
+#      sibling build does (I5050: `plan done` refused where every other command answered).
+#      A caller that only names the tree's own path says why on a comment line directly above,
+#      `# majordomus-rust-bin-direct: <reason>`; mj_rust_resolve itself is the one other caller.
 . "$ROOT/test/lib.sh"
 
 fail() { printf '    %s\n' "$*"; exit 1; }
@@ -212,4 +217,37 @@ for f in "$ROOT"/.githooks/* "$ROOT"/.claude/hooks/*; do
   grep -qE "$decl" "$f" || fail "${f#"$ROOT"/} runs the launcher and declares no outcome"
 done
 
-echo "    $paths entry path(s), $gates gate(s), test/lib.sh, three hooks and the edit guard, missing and stale: 0 cargo calls; a release is used only of this generation"
+# ---------------------------------------------------------------- 8. every runner resolves
+# A call is `mj_rust_bin` followed by its argument, on a line that is not a comment. It is
+# allowed inside mj_rust_resolve, and where the comment block directly above it carries the
+# declaration with a reason; anything else is a function running the tree's executable without
+# the resolver, which is how `plan done` refused in a worktree the launcher answered in.
+direct=0; declared=0
+while IFS= read -r f; do
+  out="$(awk -v file="$f" '
+    /^[A-Za-z_][A-Za-z0-9_]*\(\) *\{/ { fn = $1; sub(/\(\).*/, "", fn) }
+    /^[[:space:]]*#/ {
+      if ($0 ~ /# majordomus-rust-bin-direct: [^[:space:]]/) marked = 1
+      next
+    }
+    /mj_rust_bin[[:space:]]+["$'\'']/ {
+      if (fn == "mj_rust_resolve") { marked = 0; next }
+      if (marked) print "declared " file ":" NR
+      else print "direct " file ":" NR ": " $0
+    }
+    { marked = 0 }
+  ' "$ROOT/$f")"
+  [ -n "$out" ] || continue
+  while IFS= read -r row; do
+    case "$row" in
+      declared\ *) declared=$((declared + 1)) ;;
+      direct\ *) direct=$((direct + 1)); printf '    %s\n' "${row#direct }" ;;
+    esac
+  done <<EOF_ROWS
+$out
+EOF_ROWS
+done < <(git -C "$ROOT" grep -lE 'mj_rust_bin[[:space:]]+["$'\'']' -- lib bin scripts)
+[ "$direct" = 0 ] || fail "$direct caller(s) above run mj_rust_bin's answer instead of mj_rust_resolve's (or declare why above the call: # majordomus-rust-bin-direct: <reason>)"
+[ "$declared" -ge 1 ] || fail "the scan found no declared caller: bin/majordomus-env declares one, so the scan reads nothing"
+
+echo "    $paths entry path(s), $gates gate(s), test/lib.sh, three hooks and the edit guard, missing and stale: 0 cargo calls; a release is used only of this generation; every runner resolves ($declared declared path-only caller(s))"

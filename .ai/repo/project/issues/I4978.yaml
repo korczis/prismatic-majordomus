@@ -1,0 +1,29 @@
+id: I4978
+milestone: memory-and-context-intelligence
+title: "LongMemEval and LoCoMo run with sealed held-out slices beside the xmemory suites, and xmemory itself runs the same workloads"
+slug: independent-datasets-and-real-competitors
+priority: p0
+profile: implementation
+parallel_safe: false
+objective: "Add LongMemEval_S and LoCoMo loaders at pinned upstream revisions with their licences recorded, ground truth held where the evaluated system cannot read it; draw their held-out slices by a seed recorded before anyone reads a result and seal them by hash, so the headline comes from data no design saw; list LongMemEval_M as unsupported with its reason (its histories exceed every context window for the full-history arm); run xmemory's own implementation, and Mem0 or any other memory system that can really be run locally, on every suite through the same adapter contract; list a system that could not be run with its reason."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). Today xmemory, Mem0, Zep, Cognee and Supermemory appear only as figures their authors published, and no suite has histories longer than about 1000 tokens. Public datasets may sit in the models' training data, which the no-memory arm of I4977 measures."
+scope:
+  - ".ai/repo/benchmarks/memory"
+  - "scripts/memory-bench.mjs"
+  - "scripts/lib/memory-bench"
+  - ".ai/repo/project/issues/I4978.yaml"
+acceptance_criteria:
+  - "LongMemEval_S and LoCoMo run at pinned revisions with licences recorded"
+  - "Their held-out slices are sealed by hash with the seed recorded before the first run"
+  - "xmemory runs locally on every suite or is listed with the reason it could not"
+  - "Published figures stay labelled as published"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "independent_suites_recorded"
+depends_on:
+  - "I4977"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#independent-datasets-and-real-competitors"
+created_at: 2026-12-03
+updated_at: 2026-12-03
