@@ -94125,6 +94125,46 @@
         }
       },
       {
+        "id": "majordomus://issue/I5327",
+        "kind": "issue",
+        "label": "I5327",
+        "summary": "A landing is judged by its age when GitHub was read, within a window the applies have measured",
+        "route": "/cockpit/objects/issue/i5327",
+        "source": ".ai/repo/project/issues/I5327.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A landing younger than the window when the gate starts is pending, however long the read of GitHub takes",
+            "A landing older than the window is refused, with the remedy named, as before",
+            "apply.window states the measurement it stands on"
+          ],
+          "created_at": "2026-12-19",
+          "depends_on": [],
+          "evidence_required": [
+            "a_head_is_judged_against_what_it_changes"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The time one read of GitHub takes (8 to 10 minutes in this run): scripts/github-sync is a subject of its own",
+            "A gate that asks whether the apply's own run is still under way: it needs the actions permission and a second remote read"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ci/github-check",
+            ".ai/repo/ci/github.yaml",
+            "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
+            ".ai/repo/rules/project/github-projection-gated.v1.md",
+            ".ai/repo/project/issues/I5327.yaml"
+          ],
+          "slug": "a-landing-is-judged-by-the-time-github-was-read",
+          "updated_at": "2026-12-19",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 1038_a_head_is_judged_against_what_it_changes"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5330",
         "kind": "issue",
         "label": "I5330",
@@ -124069,6 +124109,13 @@
         "label": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "route": "/cockpit/objects/test/test-cases-536-the-coverage-gate-names-the-failing-test-sh",
         "source": "test/cases/536_the_coverage_gate_names_the_failing_test.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "kind": "test",
+        "label": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "route": "/cockpit/objects/test/test-cases-5377-a-head-off-the-trunk-is-not-refused-for-the-trunks-deploy-sh",
+        "source": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh"
       },
       {
         "id": "majordomus://test/test/cases/5377_a_scripted_capability_is_on_every_surface.sh",
@@ -169880,6 +169927,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5327",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5327",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5330",
         "target": "kind:issue",
         "kind": "is_a"
@@ -178395,6 +178452,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/5377_a_scripted_capability_is_on_every_surface.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -183491,8 +183553,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4926,
-      "edges": 11106,
+      "nodes": 4928,
+      "edges": 11109,
       "acyclic": false,
       "truncated": false
     }
