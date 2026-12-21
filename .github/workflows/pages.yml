@@ -155,6 +155,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Where the publication runs (I5074, owner decision 2026-12-09 "Deploys and PR shards"): the
+  # owed, rustdoc, ui-snapshot and deploy jobs run where vars.MJ_PAGES_RUNNER (a runner label)
+  # points, as validate.yml's shard matrices read vars.MJ_SHARD_RUNNER; unset, they are hosted
+  # exactly as before. No fork guard is needed here, unlike validate.yml: this workflow has no
+  # pull_request trigger (a push to master, the schedule, a dispatch), so it never runs a pull
+  # request's code. A runner the variable names must carry what the hosted image gives these
+  # jobs (google-chrome for the deploy's probes). intervention and resume stay hosted: they
+  # only call the forge. test/cases/5057 holds the four to this expression.
   # A scheduled run asks before it works: is a publication owed at all, and if so, which of its
   # two causes is this? When the site is current the run ends here, green, having spent one
   # small job — which is what makes forty-eight runs a day affordable now that a publication
@@ -168,7 +176,7 @@ jobs:
   # reads it. On a push or a dispatch this job is skipped and publishes nothing.
   owed:
     if: github.event_name == 'schedule'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.MJ_PAGES_RUNNER || 'ubuntu-latest' }}
     # pages-check waits up to five minutes for a young mismatch before calling it owed. One
     # bound for the job and none per step: nothing here is continue-on-error, so a kill by the
     # job's bound reads no differently from a step's, and test/cases/26_ci_wiring.sh sums
@@ -264,7 +272,7 @@ jobs:
     # need would otherwise skip this job with it.
     needs: owed
     if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.owed.outputs.remedy == 'deploy') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.MJ_PAGES_RUNNER || 'ubuntu-latest' }}
     # a cold runner documents the crate after building every dependency's metadata; a hang is
     # still a failure long before GitHub's six hours
     timeout-minutes: 20
@@ -294,10 +302,16 @@ jobs:
   ui-snapshot:
     needs: owed
     if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.owed.outputs.remedy == 'deploy') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.MJ_PAGES_RUNNER || 'ubuntu-latest' }}
     # Every inspector the screens link to, read at one commit, takes minutes rather than
-    # seconds; the bound is behind the reading's own budget below, not instead of it.
-    timeout-minutes: 45
+    # seconds; the bound is behind the reading's own budget below, not instead of it. The two
+    # readings use their budgets whole (26 minutes), and the checkout and the forge's answers
+    # took 15 more on 2026-12-07: at 45 the job was cancelled seconds before the Cockpit's
+    # reading ended, and master 207ceb4ef61 was not deployed (run 47760271523). On 2026-12-09
+    # the checkout alone took 8+ minutes (run 48394929963); the checkout is now blobless and
+    # the bound is 75, so a slow fetch or a self-hosted runner under load still leaves the two
+    # readings their whole budgets.
+    timeout-minutes: 75
     # This job reads and publishes nothing: the forge is asked what it holds (the open pull
     # requests, every deployment, every release, and the evidence artifact the validation of
     # this commit or its nearest ancestor recorded) so that the snapshot shows them, and no
@@ -308,11 +322,16 @@ jobs:
       deployments: read
       actions: read
     steps:
-      # the UI reads the history too (what changed since, what was released), as the deploy does
+      # the UI reads the history too (what changed since, what was released), as the deploy does,
+      # and checks it out as the deploy does: every commit and ref, no blob of the past until a
+      # reading asks for it. Master's pages run 48394929963 (df45c524) fetched every blob of
+      # +refs/heads/* and +refs/tags/* here, hit this step's 10-minute bound, never uploaded the
+      # pages-executable artifact, and its deploy failed with "Artifact not found".
       - uses: actions/checkout@v4
         timeout-minutes: 10
         with:
           fetch-depth: 0
+          filter: blob:none
       - uses: ./.github/actions/setup-rust
       # The Observatory's proof scenes are drawn with p5 (ADR 0160), which the UI loads from
       # share/ui/vendor/ and which is built, not committed. Installed from the lockfile and
@@ -499,7 +518,7 @@ jobs:
   deploy:
     needs: [owed, rustdoc, ui-snapshot]
     if: ${{ !cancelled() && needs.rustdoc.result == 'success' }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.MJ_PAGES_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 80
     steps:
       # when the push was accepted, so that queue and runner allocation are measured as what

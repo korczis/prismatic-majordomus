@@ -182,6 +182,29 @@ expect_grep 'PENDING github-check  1 record\(s\) state'
 expect_grep '^github-check: 0 finding\(s\), 2 pending$'
 expect_no_grep 'FAIL'
 
+# ---------------------------------------------------------------- 4b. a slow read does not age a landing
+# The same landing, 25 minutes old when the gate starts, and a read of the remote that takes ten:
+# 35 minutes at the verdict, over the window, and the landing is still young, because what the
+# remote showed was asked inside it. master was refused for this on 2026-12-19 (run 50413142216).
+# The clock is scripted: ten minutes pass once the remote has been asked for its issues.
+# MUTATION, RUN: take the age at the verdict (`READ_AT` -> `$(date +%s)` in decide_reference) ->
+# the gate exits 10 here with all four refused.
+cat > "$FORGE/date" <<'DATE'
+#!/bin/sh
+[ "$*" = +%s ] || exec /bin/date "$@"
+if grep -q '^issue list ' "$GH_LOG"; then expr "$(/bin/date +%s)" + 600; else exec /bin/date +%s; fi
+DATE
+chmod +x "$FORGE/date"
+git checkout -q -b landed-before-a-slow-read "$base"
+GIT_AUTHOR_DATE="$((now - 1500)) +0000" GIT_COMMITTER_DATE="$((now - 1500)) +0000" \
+  git merge -q --no-ff the-pull-request -m "land the head" >/dev/null
+: > "$GH_LOG"
+expect_exit 0 trunk_push
+expect_grep 'PENDING github-check  3 record\(s\) behind, landed on master less than 1800s ago'
+expect_no_grep 'FAIL'
+[ "$(PATH="$FORGE:$PATH" date +%s)" -ge "$(($(/bin/date +%s) + 590))" ] || fail 'the scripted clock did not move, so this proved nothing'
+rm "$FORGE/date"
+
 # ---------------------------------------------------------------- 5. the trunk, past the window
 # The same landing, two hours old, and nobody applied. Refused, and the refusal names what
 # to run.

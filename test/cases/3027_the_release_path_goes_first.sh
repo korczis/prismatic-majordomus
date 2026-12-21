@@ -18,8 +18,9 @@
 #      the record's verdict, master's validate, the caller and a run with no pull request are
 #      not; a cancelled run still running after the wait is force-cancelled, a completed one
 #      and one that cannot be read are not; clear, and nothing is touched
-#   5  resume: busy, nothing; clear, the cancelled newest run of a labelled head runs again,
-#      a head whose newest run is not the cancelled one is only unlabelled
+#   5  resume: busy, nothing; clear, the cancelled jobs of the newest run of a labelled head run
+#      again and its passed jobs are kept (I5270), a head whose newest run is not the cancelled
+#      one is only unlabelled
 #   6  a forge that cannot be read decides nothing: status says 12, yield lets the run proceed
 #   7  the wiring: validate.yml asks first thing in its plan job on a pull request alone and
 #      resumes at the end of every other run; release-path.yml preempts on the tag push and
@@ -198,8 +199,10 @@ printf '{"head":{"sha":"bbb222"}}' > "$FX/pull-8.json"
 printf '{"workflow_runs":[{"id":200,"status":"completed","conclusion":"failure","created_at":"2026-10-14T10:00:00Z"},{"id":201,"status":"completed","conclusion":"cancelled","created_at":"2026-10-14T11:00:00Z"}]}' > "$FX/vruns-aaa111.json"
 printf '{"workflow_runs":[{"id":205,"status":"completed","conclusion":"cancelled","created_at":"2026-10-14T11:00:00Z"},{"id":206,"status":"in_progress","conclusion":null,"created_at":"2026-10-14T12:00:00Z"}]}' > "$FX/vruns-bbb222.json"
 expect_exit 0 rp resume --self 900 || exit 1
-[ "$(wrote '/rerun$')" = 1 ] && [ "$(wrote '^api -X POST repos/o/r/actions/runs/201/rerun$')" = 1 ] \
-  || { echo "    resume did not re-request exactly the cancelled newest run 201:"; cat "$LOG"; exit 1; }
+[ "$(wrote '/rerun')" = 1 ] && [ "$(wrote '^api -X POST repos/o/r/actions/runs/201/rerun-failed-jobs$')" = 1 ] \
+  || { echo "    resume did not re-request exactly the cancelled jobs of the newest run 201:"; cat "$LOG"; exit 1; }
+expect_grep '^rerun  #7: validate run 201 of aaa111 runs again, its passed jobs kept' \
+  || { echo "    resume did not say the passed jobs of run 201 are kept"; exit 1; }
 for pr in 7 8; do
   [ "$(wrote "^api -X DELETE repos/o/r/issues/$pr/labels/ci%3Ayielded$")" = 1 ] || { echo "    #$pr kept its label"; cat "$LOG"; exit 1; }
 done
@@ -253,8 +256,9 @@ printf '%s\n' "$pg_resume" | grep -q 'timeout-minutes:' \
   || { echo "    pages.yml's resume job carries no timeout"; exit 1; }
 printf '%s\n' "$pg_resume" | grep -qF 'run: scripts/ci/release-path resume --self "$GITHUB_RUN_ID"' \
   || { echo "    pages.yml's resume job does not run release-path resume"; exit 1; }
-# the enforcer cancels by one call only, and the workflow names no run of its own to cancel
-[ "$(grep -c '/cancel"' "$RP")" = 2 ] || { echo "    release-path cancels from more places than yield and preempt"; exit 1; }
+# the enforcer cancels from three places only — yield, preempt, and the janitor's acts (I5010,
+# held by case 5010) — and the workflow names no run of its own to cancel
+[ "$(grep -c '/cancel"' "$RP")" = 3 ] || { echo "    release-path cancels from more places than yield, preempt and the janitor"; exit 1; }
 [ "$(grep -c '/force-cancel"' "$RP")" = 1 ] || { echo "    release-path force-cancels from more places than preempt"; exit 1; }
 
 # ---------------------------------------------------------------- 8. a train never yields
