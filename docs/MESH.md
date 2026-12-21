@@ -1344,7 +1344,10 @@ of free space released at the hard floor. Nothing proved the guard kept running:
 never checked.
 
 `build-host-observe.timer` runs `majordomus mesh doctor --build-host` on the same five-minute
-cadence (I4343). It observes, without changing anything: `disk-guard.timer` and its own timer
+cadence (I4343), as the user who owns the checkout and from inside it, because the doctor reads
+its repository from the working directory; `StateDirectory=majordomus` gives that user
+`/var/lib/majordomus`. Run as root from `/`, the unit exited 12 on every run on lundra until
+2026-12-21. It observes, without changing anything: `disk-guard.timer` and its own timer
 active (`systemctl is-active`), the ballast file present, how old disk-guard's own state
 (`/var/lib/majordomus/disk-guard.json`) is, every declared critical-service drop-in present
 under `/etc/systemd/system/<unit>.service.d/`, and every tenant the policy's
