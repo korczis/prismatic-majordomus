@@ -529,6 +529,16 @@ if [ "$on_trunk" = 1 ]; then
     count="$(git rev-list --count --first-parent "${source_commit:-$source_sha}..$REMOTE/$TRUNK" -- "$@" 2>/dev/null || echo '?')"
     if [ "$age" -lt "$OWED_AFTER" ]; then
       ok "a publication is owed for ${owed_sha:0:12} and is ${age}s old; inside the ${OWED_AFTER}s deploy window"
+    elif [ -n "$FOR" ] && for_commit="$(git rev-parse --verify -q "$FOR^{commit}" 2>/dev/null)" \
+         && ! git merge-base --is-ancestor "$for_commit" "$REMOTE/$TRUNK" 2>/dev/null; then
+      # The debt is the trunk's deployment, and a commit that is not on the trunk can neither
+      # have caused it nor be the deploy that pays it. Refusing it here refused every pull
+      # request while the trunk's deploy was red, the one carrying the repair among them
+      # (2026-12-21: #3731, which fits the homepage the deploy was refused for). The trunk,
+      # `finish` and the scheduled run still refuse it: none of them names a commit off it.
+      note "the site owes a publication: ${owed_sha:0:12} changed what it is built from ${age}s ago"
+      say "      $count commit(s) on $TRUNK since ${source_sha:0:12} touch the publication's inputs;"
+      say "      that is $TRUNK's debt, not ${for_commit:0:12}'s, which is not on $TRUNK"
     else
       bad "the site owes a publication: ${owed_sha:0:12} changed what it is built from ${age}s ago"
       say "      $count commit(s) on $TRUNK since ${source_sha:0:12} touch the publication's inputs,"

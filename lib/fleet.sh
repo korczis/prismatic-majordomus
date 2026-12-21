@@ -563,7 +563,7 @@ mj_fleet_report_licence() {
     mj_fail licence "$var" "does not hold base64(gzip($MJ_FLEET_EVIDENCE_FORMAT)); the kit $kit is not judged" "majordomus doctor"
     return 0
   fi
-  bin="$(mj_rust_bin "$MJ_HOME")"
+  bin="$(mj_rust_resolve "$MJ_HOME" '' 2>/dev/null)" || bin=""
   out=""
   if [ -x "$bin" ]; then
     # the tool's own share, not the adopter's: an adopter carries no kinds.yaml of its own.

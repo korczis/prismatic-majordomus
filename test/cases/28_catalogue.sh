@@ -10,6 +10,7 @@ mkdir -p "$T/tool"
 cp -R "$ROOT/bin" "$ROOT/lib" "$ROOT/share" "$ROOT/docs" "$T/tool/"
 cp -R "$ROOT/test" "$T/tool/"
 mkdir -p "$T/tool/.github/workflows"; cp "$ROOT/.github/workflows/validate.yml" "$T/tool/.github/workflows/"
+fixture_covered_workflows "$T/tool"   # the suite came along, so the workflows it names do
 MJ="$T/tool/bin/majordomus"
 wire() {
   mkdir -p .git/hooks

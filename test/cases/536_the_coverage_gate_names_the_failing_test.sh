@@ -121,7 +121,7 @@ esac
 
 # ---------------------------------------------------------------- 3. a killed binary
 # What a parallel libtest binary killed mid-run leaves on stdout: its header and the tests that
-# completed, then nothing, followed by a later binary of --all-targets that ran to the end.
+# completed, then nothing, followed by a later test binary that ran to the end.
 {
   printf '\nrunning 3 tests\ntest mesh::a_peer_answers ... ok\n'
   printf '\nrunning 60 tests\n'

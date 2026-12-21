@@ -32,6 +32,19 @@
     nav.toml's; none is written in this template. -#}
 {% set nav_exact %}{% for g in nav.groups %}|{{ g.href }}|{% for i in (g.items or []) %}|{{ i.href }}|{% endfor %}{% endfor %}{% endset %}
 {% set exact_somewhere = ("|" ~ cp ~ "|") in nav_exact %}
+{#- When the source this site was built from is ahead of every release it offers, a strip
+    above the bar names it, labelled unreleased, and leads to what changed (I5296). A bar that
+    named the release alone read as frozen whenever releases stalled: on 2026-12-18 every page
+    said v1.5.0, published 2026-12-04, while the site served source 1.5.1 with 237 commits past
+    it. It stands outside the bar because the bar has no room: at 1440 px its row has about
+    25 px to spare, and a badge in the brand wrapped the menu to a second row there and the
+    brand to two lines at 320 px. Outside <nav> the UI's copy of the bar never carries it.
+    One line at every width, 44 px high to be tapped: the version alone on a phone, the sentence
+    from sm up. #}
+{%- set source_ahead = offered and source.source_version != offered.version and not (offered.prerelease and offered.prerelease.version == source.source_version) %}
+{%- if source_ahead %}
+<a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="flex min-h-11 items-center justify-center border-b border-default bg-neutral-secondary-soft px-3 text-center font-mono text-xs text-fg-brand hover:underline" data-source-version="{{ source.source_version }}" data-version-role="source"><span class="sm:hidden"><span>v{{ source.source_version }}</span> &middot; unreleased</span><span class="hidden sm:inline">This site is built from <span>v{{ source.source_version }}</span>, not released yet: what changed since the last release</span></a>
+{%- endif %}
 <nav class="sticky top-0 z-20 w-full border-b border-default bg-neutral-primary text-base" aria-label="Main">
   <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-3 sm:p-4">
     <a href="{{ get_url(path="/", trailing_slash=true) }}" class="flex min-w-0 items-center gap-1.5 sm:gap-2.5 rtl:space-x-reverse">
@@ -60,10 +73,13 @@
          release model /build.json carries, and scripts/site-check refuses a badge whose version
          is not that role's. The newest pre-release ahead of the stable one stands beside it on
          every page, labelled, from md up; the UI's copy of this bar names the executable's own
-         version instead and drops the pre-release (scripts/lib/ui-navbar.mjs). #}
+         version instead and drops the pre-release (scripts/lib/ui-navbar.mjs).
+
+         The unreleased source is named above the bar, not in it (I5296): see the strip before
+         <nav>. #}
       {% if offered %}
       <span class="inline rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading" data-release="{{ offered.version }}" data-version-role="stable" title="The stable release the installer gives you">v{{ offered.version }}</span>
-      {% if offered.prerelease %}<span class="hidden rounded border border-default px-1.5 py-0.5 font-mono text-xs text-body md:inline" data-prerelease="{{ offered.prerelease.version }}" data-version-role="prerelease" title="The newest pre-release, installed only when asked for by name">pre-release v{{ offered.prerelease.version }}</span>{% endif %}
+      {% if offered.prerelease %}<span class="hidden rounded border border-default px-1.5 py-0.5 font-mono text-xs text-body md:inline" data-prerelease="{{ offered.prerelease.version }}" data-version-role="prerelease" title="The newest pre-release, installed only when asked for by name">pre-release <span>v{{ offered.prerelease.version }}</span></span>{% endif %}
       {% endif %}
     </a>
     <div class="flex items-center gap-1 sm:gap-2 md:order-2">

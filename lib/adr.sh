@@ -556,8 +556,20 @@ mj_adr_high_water() {
 }
 
 # ---------------------------------------------------------------- the identity lock
-# A directory, because mkdir is the create-or-fail primitive every POSIX filesystem has, with
-# an `owner` file inside naming the host and process that holds it.
+# A directory with an `owner` file inside naming the host and process that holds it. The
+# owner file, not the directory, is the exclusion: it is created by bash's noclobber
+# redirection, which opens it O_CREAT|O_EXCL, so of every process that reaches it exactly one
+# creates it. The directory is only where the owner lives.
+#
+# `mkdir`'s exit status is not enough to hold an identity on, and this is the third hole in
+# this lock (I5161). Ubuntu 26.04, which is GitHub's ubuntu-latest, ships `mkdir` from uutils
+# coreutils 0.8.0: it stats the path, calls mkdir(2), and when the call fails answers 0 if the
+# path is a directory (uutils issue #13970, fixed upstream after 0.8.0). Two proposers racing
+# for an absent lock then both exit 0 from `mkdir`; the loser moved its owner file over the
+# winner's, both read the directory, and one of them refused with "adr-0005 was taken while
+# this proposer held the identity lock" (master 84f3d183a009, validate run 48971524017,
+# suite-shard 4). The kernel did refuse the loser, and O_EXCL is the answer that reaches the
+# shell unaltered by any `mkdir` binary. `<lock>.break` is taken the same way.
 #
 # It is not `mj_lock_take`, and must not become it. That helper proceeds without the lock when
 # its wait expires, which is right for a check it can repeat and wrong for an identity: a
@@ -598,9 +610,25 @@ mj_adr_high_water() {
 # shares this host's name and not its process table; there a live holder reads as dead.
 MJ_ADR_LOCK_WAIT="${MJ_ADR_LOCK_WAIT:-100}"   # tenths of a second before a live lock is refused
 mj_adr_host() { uname -n 2>/dev/null || printf unknown; }
+# 0 when this process took the directory $1: `mkdir` answered 0 and this process, of all the
+# processes it answered 0 to, created $1/owner. A loser leaves the directory to the winner.
+mj_adr_dir_take() {
+  local host
+  mkdir "$1" 2>/dev/null || return 1
+  host="$(mj_adr_host)"
+  # O_EXCL, and one write of the whole line, so a reader sees no owner, or an empty one that
+  # names nobody, or the whole owner
+  ( set -C; printf '%s %s\n' "$host" "$$" > "$1/owner" ) 2>/dev/null
+}
+# Gives up the directory $1 this process took. Another process may create its owner in the
+# instant between the two removals, and the directory is then that process's.
+mj_adr_dir_drop() {
+  rm -f "$1/owner" 2>/dev/null
+  rmdir "$1" 2>/dev/null || true
+}
 mj_adr_lock_take() {
   local lock="$1" waited=0 owner also=""
-  while ! mkdir "$lock" 2>/dev/null; do
+  while ! mj_adr_dir_take "$lock"; do
     mj_adr_lock_break_dead "$lock" && continue
     waited=$((waited + 1))
     if [ "$waited" -gt "$MJ_ADR_LOCK_WAIT" ]; then
@@ -613,9 +641,6 @@ mj_adr_lock_take() {
     fi
     sleep 0.1 2>/dev/null || sleep 1
   done
-  # written beside and moved into place, so a reader sees no owner or the whole owner
-  printf '%s %s\n' "$(mj_adr_host)" "$$" > "$lock/.owner.$$"
-  mv "$lock/.owner.$$" "$lock/owner"
 }
 # 0 when the lock at $1 is held by this process, by its owner file
 mj_adr_lock_mine() {
@@ -624,7 +649,7 @@ mj_adr_lock_mine() {
 }
 mj_adr_lock_release() {
   local lock="$1" waited=0
-  until mkdir "$lock.break" 2>/dev/null; do
+  until mj_adr_dir_take "$lock.break"; do
     waited=$((waited + 1))
     if [ "$waited" -gt "$MJ_ADR_LOCK_WAIT" ]; then
       # Releasing without `<lock>.break` is the race above, so the lock stays. Its owner is
@@ -636,10 +661,9 @@ mj_adr_lock_release() {
     sleep 0.05 2>/dev/null || sleep 1
   done
   if mj_adr_lock_mine "$lock"; then
-    rm -f "$lock/owner" 2>/dev/null
-    rmdir "$lock" 2>/dev/null || true
+    mj_adr_dir_drop "$lock"
   fi
-  rmdir "$lock.break" 2>/dev/null || true
+  mj_adr_dir_drop "$lock.break"
 }
 # 0 when the owner file names this host and a pid `ps -p` finds no process for, 1 otherwise
 mj_adr_lock_owner_dead() {
@@ -657,12 +681,12 @@ mj_adr_lock_break_dead() {
   local lock="$1" broke=1
   # unexclusive and therefore only advisory: it decides whether to look again under the break
   mj_adr_lock_owner_dead "$lock" || return 1
-  mkdir "$lock.break" 2>/dev/null || return 1
+  mj_adr_dir_take "$lock.break" || return 1
   # authoritative: under `<lock>.break` the lock can be neither released nor taken
   if mj_adr_lock_owner_dead "$lock"; then
     rm -f "$lock/owner" && rmdir "$lock" 2>/dev/null && broke=0
   fi
-  rmdir "$lock.break" 2>/dev/null || true
+  mj_adr_dir_drop "$lock.break"
   return "$broke"
 }
 

@@ -1,0 +1,44 @@
+id: I4841
+title: "Under release.allocation: landing the version workflow opens no bump pull request and refuses loudly when master owes one"
+milestone: a-version-follows-the-work
+slug: the-version-workflow-proposes-nothing-under-landing
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Read the allocation (release next --base HEAD --head HEAD, or the analysis's landing block); gate the raise step on allocation off; under landing an owed version is an ::error:: naming declared and required, exit 1, nothing opened; the CI model states the same."
+why: "ADR 0134 (.ai/repo/adrs/0134-the-version-is-allocated-at-landing.md), planned 2026-11-29 from a read-only design at origin/master 54fcf798031 on the owner's order 'pokracuj s dotahovanim milestones, dotahni ten versioning, rychle obratky release, vse je popsano v .ai/'; the landing seat (prismatic-majordomus-84) took slice C into this lane and keeps the flip. Slice C (adr:126). version.yml raises and proposes whenever declared differs from required (.github/workflows/version.yml:76-86, 92-137); under landing such a pull request would itself be a hand bump. It still proposed on 2026-11-11 (#3007 release/bump-1.0.2)."
+current_state: "Measured at origin/master 54fcf798031: raise runs on owed == 'yes' alone (version.yml:93); .ai/repo/ci/version.yaml:39-55 models only raise; case 353:59-93 asserts release bump, gh pr create and gh pr list."
+desired_state: "Under off the workflow behaves as today; under landing it never runs release bump or gh pr create, and an owed answer on master fails the run with the reason that a landing bypassed the allocation."
+scope:
+  - ".github/workflows/version.yml"
+  - ".ai/repo/ci/version.yaml"
+  - "test/cases/353_the_version_bump_has_an_actor.sh"
+  - ".ai/repo/project/issues/I4841.yaml"
+non_scope:
+  - "Tagging or releasing (still forbidden, .ai/repo/ci/version.yaml:50-55)"
+acceptance_criteria:
+  - "Case 353: the step that runs gh pr create is conditioned on allocation off, and a landing-branch step opens nothing and fails on an owed version"
+  - "Before the change, case 353 fails at the new assertion"
+validation:
+  - "bash test/run.sh 353_the_version_bump_has_an_actor"
+  - "majordomus plan validate"
+evidence_required:
+  - "suite"
+depends_on: []
+serves:
+  - "a-version-follows-every-session#measured"
+created_at: 2026-11-29
+updated_at: 2026-12-15T12:31:19Z
+started_at: 2026-12-15T12:30:15Z
+started_event: sha256:8f6982304ca63b6dcc873ec319f2715db0a32586ae173650387852e8b30b9ac8
+verified_at: 2026-12-15T12:30:47Z
+verified_event: sha256:2b10b3bfb76d12618073fa77602d6664f7171b1c440b34cb2ae878481e3e2434
+completed_at: 2026-12-15T12:31:19Z
+completed_event: sha256:ba0f2dda8ed91d82222b8f94a0d62b4f110a17e59f0cf60b865084c09ea43e82
+evidence:
+  - covers: "suite"
+    type: test
+    command: "bash test/run.sh 353_the_version_bump_has_an_actor && bin/majordomus plan validate"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3237 (v1.5.0)"
+    commit: c19c50a0354c274ebc750328322804baf9c05c61
+    recorded_at: 2026-12-15T12:29:59Z

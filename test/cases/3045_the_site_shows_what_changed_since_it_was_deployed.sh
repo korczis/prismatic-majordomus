@@ -238,7 +238,7 @@ git -C "$ROOT" check-ignore -q site/data/since-deploy.json || fail "the reposito
 grep -qE '^  since_deploy "\$ROOT" "\$PREVIOUS" "\$SITE/data/since-deploy\.json"' "$BUILD" \
   || fail "the full build does not compose the record beside build.json"
 grep -qF 'cp "$SINCE_RECORD" "$SITE/data/since-deploy.json"' "$BUILD" || fail "the full build cannot adopt a composed record"
-grep -qF 'scripts/site-build --previous-deploy "$REMOTE/$BRANCH"' "$ROOT/scripts/site-deploy" \
+grep -qE '^[^#]*scripts/site-build( --[a-z-]+)* --previous-deploy "\$REMOTE/\$BRANCH"' "$ROOT/scripts/site-deploy" \
   || fail "scripts/site-deploy does not name the deployment it replaces"
 grep -qF 'MJ_SITE_SINCE_DEPLOY_RECORD: ${{ steps.since.outputs.record }}' "$ROOT/.github/workflows/pages.yml" \
   || fail "the Pages workflow does not hand the build the record it composed"

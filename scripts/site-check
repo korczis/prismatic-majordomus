@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # site-check — validates the derived site after scripts/site-build. Exit 0 clean, 10 findings, 12 missing.
-# Every check names what it proves. Nothing here needs Node or a browser.
+# Every check names what it proves. No browser is needed; section 13n needs Node.
 #
 #   scripts/site-check              every check, including a full regeneration to prove the
 #                                   committed data matches its canonical sources
@@ -461,6 +461,17 @@ attr = re.compile(r'([a-z-]+)="([^"]*)"')
 tag = re.compile(r'<[a-zA-Z][^>]*\bdata-(?:release|prerelease|source-version|version-role)="[^>]*>')
 value_of = {"stable": "data-release", "prerelease": "data-prerelease",
             "source": "data-source-version", "build": "data-release"}
+# A source ahead of every release offered is named at the top of each page, above its bar or
+# in it (I5296): a bar that named the release alone read as frozen while releases stalled, and
+# on 2026-12-18 every page said v1.5.0, published 2026-12-04, over source 1.5.1. The bar is the
+# page's first <nav>, found by its place as scripts/lib/ui-navbar.mjs finds it, because a
+# translated page renames the landmark; the source is named before that bar ends (the site's
+# strip stands just above it, where the bar's full row has no room). Only a page that names a
+# release there is judged: rustdoc's pages open with a sidebar <nav> that names no version, and a
+# page with no <nav> has no bar.
+ahead = model["source"] is not None and model["source"] not in (model["stable"], model["prerelease"])
+first_nav = re.compile(r'<nav\b[^>]*>.*?</nav>', re.S)
+silent_bars = []
 pages = elements = 0
 for dirpath, _, files in os.walk(pub):
     for name in sorted(files):
@@ -473,6 +484,7 @@ for dirpath, _, files in os.walk(pub):
         except OSError:
             continue
         pages += 1
+        source_at, release_at = [], []
         for m in tag.finditer(html):
             a = dict(attr.findall(m.group(0)))
             role = a.get("data-version-role")
@@ -486,11 +498,21 @@ for dirpath, _, files in os.walk(pub):
                 findings.append(f"{rel}: an element of role {role} carries no {value_of[role]}")
                 continue
             elements += 1
+            if role in ("source", "build"):
+                source_at.append(m.start())
+            else:
+                release_at.append(m.start())
             want = model[role]
             if want is None:
                 findings.append(f"{rel}: names {shown} as the {role} version and {build_json} holds no {role} version")
             elif shown != want:
                 findings.append(f"{rel}: names {shown} as the {role} version and {build_json} holds {want}")
+        bar = first_nav.search(html) if ahead else None
+        if bar and any(at < bar.end() for at in release_at) and not any(at < bar.end() for at in source_at):
+            silent_bars.append(rel)
+if silent_bars:
+    some = ", ".join(silent_bars[:5]) + (f" and {len(silent_bars) - 5} more" if len(silent_bars) > 5 else "")
+    findings.append(f"{len(silent_bars)} page(s) name the release {model['stable']} at their top and not the source {model['source']} they were built from, which no release carries yet: {some} (I5296)")
 literal = re.compile(r'(?<![\w.\-/@])v?\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?(?![\w.])')
 def sources():
     for sub, exts in (("templates", (".html",)), ("data", (".toml", ".json", ".yaml", ".yml"))):
@@ -1569,8 +1591,9 @@ for id in $(jq -r '.milestones[].id, .issues[].id' "$PJ"); do
   [ -f "$PUB/plan/$(printf '%s' "$id" | tr 'A-Z' 'a-z')/index.html" ] || bad tiles "no page for plan record $id"
 done
 # Where each edge is drawn (I3841): /plan/dag/ draws the milestone graph, one counted arrow per
-# pair of milestones an issue dependency crosses, and lists the issues behind each arrow; a
-# milestone's page draws the edges between its own issues. Every edge of plan.json is checked on
+# pair of milestones an issue dependency crosses; a milestone's page draws the edges between its
+# own issues and lists, under "Waits on", the issues behind every arrow that ends at it (listed on
+# /plan/dag/ they outgrew its element ceiling, case 3860). Every edge of plan.json is checked on
 # the page that owns it. The diagram is HTML, so its arrows are escaped; compare against what the
 # browser receives.
 jq -r 'def node: "M_" + gsub("[^A-Za-z0-9]"; "_");
@@ -1585,8 +1608,9 @@ while IFS="$MJ_TAB" read -r from to mfrom mto; do
     page="$PUB/plan/$(printf '%s' "$mfrom" | tr 'A-Z' 'a-z')/index.html"
     grep -qF -- "$from --&gt; $to" "$page" || bad tiles "edge $from --> $to is in plan.json but not in the graph milestone $mfrom's page draws"
   else
-    grep -qE -- ">$from</a> → <a href=\"[^\"]*\" class=\"[^\"]*\">$to</a>" "$PUB/plan/dag/index.html" \
-      || bad tiles "edge $from --> $to crosses $mfrom and $mto and is not listed on /plan/dag/"
+    page="$PUB/plan/$(printf '%s' "$mto" | tr 'A-Z' 'a-z')/index.html"
+    grep -qE -- ">$from</a> → <a href=\"[^\"]*\" class=\"[^\"]*\">$to</a>" "$page" \
+      || bad tiles "edge $from --> $to crosses $mfrom and $mto and is not listed under Waits on on milestone $mto's page"
   fi
 done < "$PAGEROWS.found"
 for id in $(jq -r '.issues[] | select(.status=="READY") | .id' "$PJ"); do
@@ -1751,6 +1775,26 @@ home_said="printed nothing"; [ ! -s "$HOMEROWS" ] || home_said="printed no failu
 rm -f "$HOMEROWS"
 [ "$home_rc" = 0 ] || [ "$fails" != "$home_before" ] \
   || bad homepage "homepage-check exited $home_rc and $home_said; a failed run that recorded no failure has not passed"
+
+# 13n. every page the build publishes is classified, and every content page carries the share
+# contract in its head: one title, description and canonical, the full Open Graph and Twitter
+# set with an image whose declared type and size are the asset's, a locale agreeing with its
+# language and alternates (rule project.every-page-carries-its-share-contract). The judge is
+# scripts/lib/share-check.mjs over the built tree, relayed verbatim like homepage-check's, and
+# it owes the same verdict for silence: a failed run that recorded nothing has not passed.
+SHAREROWS="$(mktemp "${TMPDIR:-/tmp}/mj-share.XXXXXX")"; share_rc=0; share_before="$fails"
+node "$ROOT/scripts/lib/share-check.mjs" "$PUB" --root "$ROOT" > "$SHAREROWS" 2>&1 || share_rc=$?
+while IFS= read -r line; do
+  case "$line" in
+    OK*) printf '%s\n' "$line" ;;
+    FAIL*) printf '%s\n' "$line"; fails=$((fails+1)) ;;
+    *) printf 'FAIL share      %s\n' "$line"; fails=$((fails+1)) ;;
+  esac
+done < "$SHAREROWS"
+share_said="printed nothing"; [ ! -s "$SHAREROWS" ] || share_said="printed no failure"
+rm -f "$SHAREROWS"
+[ "$share_rc" = 0 ] || [ "$fails" != "$share_before" ] \
+  || bad share "share-check exited $share_rc and $share_said; a failed run that recorded no failure has not passed"
 
 # 13c. the why section links both ways: every moment reaches its commands, responsibilities and
 # claims, and every one of those pages carries a link back. A one-way link is how the section

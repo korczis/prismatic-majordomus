@@ -1506,7 +1506,13 @@ impl Cooperation {
             repo: setup.repository.id.clone(),
             name: setup.identity.public.display_name.clone(),
             version: setup.version.chars().take(32).collect(),
-            features: FEATURES.iter().map(|f| f.to_string()).collect(),
+            // the follow setting rides as one more feature string, which a runtime of an
+            // older release reads past (I2723)
+            features: FEATURES
+                .iter()
+                .map(|f| f.to_string())
+                .chain(crate::release::follow::follow_feature())
+                .collect(),
             endpoints: setup
                 .endpoints
                 .iter()
@@ -1580,6 +1586,15 @@ impl Cooperation {
     /// assert_eq!(state.claims[0].scope, ["apps/majordomus-cli"], "the announcement crossed");
     /// assert_eq!(state.sessions[0].info.client, "claude-code");
     ///
+    /// // a session a caller on another host opened is listed on the board and never
+    /// // signed into the journal: this node cannot vouch for what a stranger says (I4927)
+    /// let stranger = board.attach_remote(Transport::Http);
+    /// board.identify(&stranger, ClientInfo { name: "stranger".into(), version: "1".into(),
+    ///     title: Some("a title a stranger chose".into()) });
+    /// cooperation.project_board();
+    /// assert!(cooperation.state().sessions.iter().all(|s| s.info.client != "stranger"));
+    /// board.detach(&stranger);
+    ///
     /// // idempotent: projecting an unchanged board writes nothing
     /// cooperation.project_board();
     /// assert_eq!(cooperation.state().digest, state.digest);
@@ -1594,7 +1609,11 @@ impl Cooperation {
         let peers = board.list();
         let mut projected = self.projected.lock().expect("cooperation projection");
         let mut seen = Vec::new();
-        for peer in peers.iter().filter(|p| p.attached) {
+        // Only a peer this machine opened, and the board still holds, is projected: the
+        // journal carries what this node signs, and this node cannot vouch for a stranger's
+        // name, title or intent. Asked fail-closed, because the board may change while this
+        // walks its snapshot (I4927, ADR 0126, ADR 0220).
+        for peer in peers.iter().filter(|p| p.attached && board.is_local(&p.id)) {
             let session = format!("board-{}", peer.id);
             seen.push(session.clone());
             // clipped before it is compared: the projection holds what the journal accepted,
@@ -5027,7 +5046,7 @@ fn rejections_check(storms: &[(String, Rejection, u64, u64)]) -> MeshVerifyCheck
         }),
         remediation: (!storms.is_empty()).then(|| {
             if capacity {
-                "capacity: a node fills its event quota, usually with dead streams of its own machine; count the journal's events per node (jq -r '.stream|split(\"-\")[0]' .ai/local/state/mesh/journal.jsonl | sort | uniq -c), and run an executable that compacts a node at three quarters of its quota (I2825)".into()
+                "capacity: a node fills its event quota, usually with dead streams of its own machine; count the journal's events per node (jq -r '.stream|split(\"-\")[0]' .ai/local/state/mesh/journal.jsonl | sort | uniq -c), and run an executable that compacts a node at three quarters of its quota (I2825); when that node holds few events, the refused runtime may be an older server of the same node (one started by hand on another port, serving a stale checkout): read the version every runtime runs in `majordomus mesh peers` and stop the one that is not the installed release".into()
             } else {
                 "read the reason: untrusted or identity means a key this runtime does not trust, version an older or newer executable, clock_ahead a runtime whose clock ran away".into()
             }
@@ -5204,7 +5223,11 @@ mod tests {
             "b: 0 accepted, 42 refused, 40 of them capacity"
         );
         assert!(capacity.impact.is_some());
-        assert!(capacity.remediation.unwrap().starts_with("capacity:"));
+        let remedy = capacity.remediation.unwrap();
+        assert!(remedy.starts_with("capacity:"));
+        // An older server of the refused node is the other cause: on 2026-11-29 a stale
+        // runtime of one node held 6 events, so counting the journal did not find it.
+        assert!(remedy.contains("older server of the same node") && remedy.contains("mesh peers"));
         let untrusted = rejections_check(&[("c".into(), Rejection::Untrusted, 5, 5)]);
         assert!(untrusted
             .remediation
