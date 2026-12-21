@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "2d576843a11666afc58a28c86b9aee70fccbb8c4d89bbe1313f079e48774a8b8",
+    "fingerprint": "b11b08f94aa1d803a97c48793cb2c4826dcde1cf0bd71f4b456ce742a97e405b",
     "summary": {
-      "total": 4412,
+      "total": 4414,
       "builtin": 241,
-      "declarative": 4171,
+      "declarative": 4173,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4171
+        "resource": 4173
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4181
+        "implemented": 4183
       },
       "mcp_tools": 220,
-      "mcp_resources": 4229,
+      "mcp_resources": 4231,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1487,
+        "capabilities": 1488,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 740,
+        "capabilities": 741,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "68aa2addb5bb9934cafaaca6f5cdbc8f1c48592f362f693fd5f39c0d6e0c9348",
+    "fingerprint": "7afb43497edcbacf088dbfe306b0f9e1e2247bfffb5c06be42dc72cab6b40b6e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1487,
+      "issue": 1488,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 740,
+      "test": 741,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160287
+        "bytes": 160430
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131377,6 +131377,17 @@
         "bytes": 5091
       },
       {
+        "uri": "majordomus://issue/I5327",
+        "kind": "issue",
+        "identity": "I5327",
+        "title": "A landing is judged by its age when GitHub was read, within a window the applies have measured",
+        "description": "master is not refused for plan records whose apply is on its way: scripts/ci/github-check counts a landing's age to the moment it starts to read GitHub, and apply.window in .ai/repo/ci/github.yaml is the measured lateness of the applies, not an estimate.",
+        "path": ".ai/repo/project/issues/I5327.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2622
+      },
+      {
         "uri": "majordomus://issue/I5330",
         "kind": "issue",
         "identity": "I5330",
@@ -139882,7 +139893,7 @@
         "path": ".ai/repo/rules/project/github-projection-gated.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 8587,
+        "bytes": 8663,
         "tags": [
           "projection",
           "github",
@@ -142734,7 +142745,7 @@
         "identity": "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
         "path": "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
         "source_class": "case",
-        "bytes": 15840
+        "bytes": 17197
       },
       {
         "uri": "majordomus://test/test/cases/103_obligations.sh",
@@ -146913,6 +146924,14 @@
         "bytes": 7114
       },
       {
+        "uri": "majordomus://test/test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "kind": "test",
+        "identity": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "path": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "source_class": "case",
+        "bytes": 3205
+      },
+      {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "kind": "test",
         "identity": "test/cases/53_status_vocabulary.sh",
@@ -149174,7 +149193,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1487
+      "objects": 1488
     },
     {
       "name": "knowledge",
@@ -149336,7 +149355,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 740
+      "objects": 741
     },
     {
       "name": "use-case",
