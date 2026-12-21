@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "5902da96ca8f0252f87fa5366624ca1e49aba12b3cb6c6510b1abc9addf50efa",
+    "fingerprint": "7114fc88d7e4ad4020faf7b4da43f358034fb623c4aceb3ed87ab68a2f40cd7f",
     "summary": {
-      "total": 4432,
+      "total": 4433,
       "builtin": 250,
-      "declarative": 4182,
+      "declarative": 4183,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4182
+        "resource": 4183
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4192
+        "implemented": 4193
       },
       "mcp_tools": 227,
-      "mcp_resources": 4240,
+      "mcp_resources": 4241,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -106655,7 +106655,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1489,
+        "capabilities": 1490,
         "capability_ids": []
       },
       {
@@ -107402,7 +107402,7 @@
     ]
   },
   "index": {
-    "fingerprint": "8c1f33bde22034d955569a62336f1d7e8dc8f70174c35038eb2579f6f82d1b6d",
+    "fingerprint": "37c6e03da610d5eb6ea1c153414336596d705a037c437b3a4c09009873c74b08",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -107442,7 +107442,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1489,
+      "issue": 1490,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -115328,7 +115328,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159430
+        "bytes": 159668
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -133392,6 +133392,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 5587
+      },
+      {
+        "uri": "majordomus://issue/I4593",
+        "kind": "issue",
+        "identity": "I4593",
+        "title": "Every start of a host command in offload goes through the busy retry, and the stand-ins a shell execs are written by a child, so a stand-in written a moment ago is waited for, not failed",
+        "description": "Every start in offload::remote::Remote (run, run_held, run_to_file and spawn, which the holder uses) goes through crate::process::retrying_busy, so a test's stand-in for ssh that another test thread's forked child still holds open no longer fails the offload with ETXTBSY; and the stand-ins the offload tests hand to a shell to exec (a derive, a git on PATH) are written by crate::process::write_program, through a child, so this process never holds them open for writing.",
+        "path": ".ai/repo/project/issues/I4593.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3345
       },
       {
         "uri": "majordomus://issue/I4594",
@@ -153700,7 +153711,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1489
+      "objects": 1490
     },
     {
       "name": "knowledge",
