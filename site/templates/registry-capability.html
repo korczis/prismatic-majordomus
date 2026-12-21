@@ -75,7 +75,14 @@
       <dl class="space-y-2">
         <div><dt class="text-body-subtle">registry id</dt><dd class="min-w-0 break-all font-mono text-heading">{{ c.id }}</dd></div>
         <div><dt class="text-body-subtle">composed in</dt><dd class="min-w-0 break-all"><a href="{{ link.source_url }}" class="break-all font-mono text-fg-brand hover:underline inline-block py-1">{{ link.source_path }}</a></dd></div>
+        {%- if c.provenance.module is defined -%}
         <div><dt class="text-body-subtle">Rust module</dt><dd class="min-w-0 break-all font-mono text-heading">{{ c.provenance.module }}</dd></div>
+        {%- else -%}
+        {#- a scripted capability: a definition file and the script it runs, never compiled in (ADR 0264) -#}
+        {%- if c.provenance.path is defined -%}<div><dt class="text-body-subtle">definition</dt><dd class="min-w-0 break-all"><a href="{{ <source_blob path={c.provenance.path} /> }}" class="break-all font-mono text-fg-brand hover:underline inline-block py-1">{{ c.provenance.path }}</a></dd></div>{%- endif -%}
+        {%- if c.provenance.script is defined -%}<div><dt class="text-body-subtle">script</dt><dd class="min-w-0 break-all"><a href="{{ <source_blob path={c.provenance.script} /> }}" class="break-all font-mono text-fg-brand hover:underline inline-block py-1">{{ c.provenance.script }}</a></dd></div>{%- endif -%}
+        {%- if c.provenance.implements is defined -%}<div><dt class="text-body-subtle">implements</dt><dd class="min-w-0 break-all font-mono text-heading">{{ c.provenance.implements }}</dd></div>{%- endif -%}
+        {%- endif -%}
         <div><dt class="text-body-subtle">input type</dt><dd class="font-mono text-heading">{{ c.input.name | default(value="object") }}</dd></div>
         <div><dt class="text-body-subtle">output type</dt><dd class="font-mono text-heading">{{ c.output.name | default(value="object") }}</dd></div>
         <div><dt class="text-body-subtle">reference on GitHub</dt><dd class="min-w-0 break-all"><a href="{{ <source_blob path={"docs/generated/modules/" ~ c.module ~ ".md"} /> }}" class="break-all font-mono text-fg-brand hover:underline inline-block py-1">docs/generated/modules/{{ c.module }}.md</a></dd></div>
