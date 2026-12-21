@@ -16,7 +16,7 @@ use rhai::Dynamic;
 use serde_json::Value;
 
 use super::canvas::Canvas;
-use super::hud::INK;
+use super::hud::ink;
 use super::model::{Model, Verdict};
 use crate::capability::contract::Contract;
 use crate::capability::scripted::Scripted;
@@ -345,8 +345,8 @@ impl Director {
         let marks = self.scenes[index].marks(&self.view, &ask);
         let painted = marks.and_then(|m| marks::paint(&m, &self.model, &mut out));
         if let Err(reason) = painted {
-            let hue = Verdict::Unknown.rgb();
-            out.text(2, self.h / 2, "this scene cannot be drawn:", INK, 0.8);
+            let hue = Verdict::Unknown.colour();
+            out.text(2, self.h / 2, "this scene cannot be drawn:", ink(), 0.8);
             out.text(2, self.h / 2 + 1, &reason, hue, 0.9);
         }
         out

@@ -54,9 +54,9 @@ fn the_same_seed_phase_and_model_are_the_same_frame_whatever_was_drawn_before() 
 #[test]
 fn a_lit_cell_has_a_colour_of_the_model_or_the_neutral_ink() {
     let model = Model::sample(40);
-    let mut hues: Vec<_> = model.strands.iter().map(|s| s.verdict.rgb()).collect();
-    hues.extend(model.bands.iter().map(|b| b.verdict.rgb()));
-    hues.extend([model.mood.rgb(), INK]);
+    let mut hues: Vec<_> = model.strands.iter().map(|s| s.verdict.colour()).collect();
+    hues.extend(model.bands.iter().map(|b| b.verdict.colour()));
+    hues.extend([model.mood.colour(), ink()]);
     for s in scenes() {
         let mut d = director(s.name(), &model, (100, 30));
         d.step(5.0);
@@ -136,7 +136,7 @@ fn a_fields_colours_cover_the_shares_of_their_verdicts() {
     d.step(3.0);
     let canvas = d.draw();
     for (verdict, share) in Verdict::ALL.iter().zip(model.shares()) {
-        let hue = verdict.rgb();
+        let hue = verdict.colour();
         let cells = canvas.lit_cells().filter(|(_, _, c)| c.hue == hue).count();
         let part = cells as f32 / (160.0 * 40.0);
         assert!(

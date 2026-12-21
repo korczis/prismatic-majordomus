@@ -9,7 +9,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::super::canvas::{Canvas, Rgb};
-use super::super::hud::INK;
+use super::super::hud::ink as frame_ink;
 use super::super::model::{Model, Verdict};
 use super::view::{figure, range};
 
@@ -154,7 +154,7 @@ fn thing(model: &Model, of: &str) -> Result<Thing, String> {
     let nothing = || format!("a mark is of {of:?}, and the model has no such thing");
     if of == "mood" {
         return Ok(Thing {
-            hue: model.mood.rgb(),
+            hue: model.mood.colour(),
             text: model.mood.word().to_string(),
             value: None,
         });
@@ -172,7 +172,7 @@ fn thing(model: &Model, of: &str) -> Result<Thing, String> {
     }
     .ok_or_else(nothing)?;
     Ok(Thing {
-        hue: verdict.rgb(),
+        hue: verdict.colour(),
         text: text.clone(),
         value,
     })
@@ -227,7 +227,7 @@ fn ink(ch: char) -> Result<char, String> {
 }
 
 fn hue(model: &Model, of: Option<&String>) -> Result<Rgb, String> {
-    of.map_or(Ok(INK), |of| thing(model, of).map(|t| t.hue))
+    of.map_or(Ok(frame_ink()), |of| thing(model, of).map(|t| t.hue))
 }
 
 /// Paint the marks, in their order.
@@ -388,7 +388,7 @@ fn trace(brush: &mut Brush, model: &Model, shift: f64, beam: f64, tail: f64) -> 
                 (_, true, false) => '\\',
                 _ => '|',
             };
-            brush.put(x, r, ch, model.mood.rgb(), light)?;
+            brush.put(x, r, ch, model.mood.colour(), light)?;
         }
     }
     Ok(())
@@ -454,7 +454,7 @@ fn field(brush: &mut Brush, model: &Model, waves: &[Wave]) -> Result<(), String>
         let shade = (value * 1.6 - 0.3).clamp(0.0, 1.0);
         let ch = RAMP[(shade * (RAMP.len() - 1) as f64).round() as usize] as char;
         let (x, y) = ((i % w) as i64, (i / w) as i64);
-        brush.put(x, y, ch, verdicts[step].rgb(), 0.25 + 0.6 * shade)?;
+        brush.put(x, y, ch, verdicts[step].colour(), 0.25 + 0.6 * shade)?;
     }
     Ok(())
 }
@@ -557,7 +557,7 @@ mod tests {
         }
         let signal = thing(&model, "signal:0").expect("a signal");
         assert_eq!(signal.text, "event 0 on the bus");
-        assert_eq!(signal.hue, Verdict::Signal.rgb());
+        assert_eq!(signal.hue, Verdict::Signal.colour());
         assert_eq!(signal.value, None);
     }
 
@@ -569,7 +569,9 @@ mod tests {
             out: &mut out,
             left: 1,
         };
-        let e = brush.text(0, 0, "ab", INK, 1.0).expect_err("stopped");
+        let e = brush
+            .text(0, 0, "ab", frame_ink(), 1.0)
+            .expect_err("stopped");
         assert!(e.contains("more often"), "{e}");
         assert_eq!(out.lit_cells().count(), 1);
     }

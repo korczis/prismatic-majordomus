@@ -12,7 +12,7 @@ elan toolchain list 2>/dev/null | grep -qF "${pin#leanprover/lean4:}" || skip "t
 T="$(mktemp -d "${TMPDIR:-/tmp}/mj-proofs.XXXXXX")"
 trap 'rm -rf "$T"' EXIT
 cp "$ROOT"/proofs/*.lean "$ROOT/proofs/lean-toolchain" "$T/"
-cd "$T"
+cd "$T" || exit 1
 for model in *.lean; do
   # a hole (`sorry`, `admit`) is a warning of the compiler, and here a warning is a failure
   if grep -nE '^ *(private |protected )?axiom |native_decide' "$model"; then echo "    $model assumes what it should prove"; exit 1; fi

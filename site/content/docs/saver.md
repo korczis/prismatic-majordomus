@@ -178,6 +178,12 @@ What each field means is in the schema the contract declares, which `majordomus 
 prints for any scene. A frame has at most 2048 marks and 60 ms; a scene that fails says why on the
 screen and the others go on.
 
+A scene names a verdict, never a colour. Each verdict is drawn in the text colour the design
+gives its status in the dark theme (`ok`, `warn`, `bad`, `neutral` for what nobody could judge,
+`info` for a signal), and the frame's ink is the design's body text: every colour is read from
+`share/design/tokens.yaml`, the declaration every other surface reads, so a change of the palette
+reaches the saver with no change to it.
+
 ## XScreenSaver
 
 ```console

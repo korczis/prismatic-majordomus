@@ -9,7 +9,9 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::canvas::Rgb;
+use std::sync::OnceLock;
+
+use super::canvas::{designed, Rgb};
 
 /// The source's verdict on a thing, and so its colour. `Signal` is not a verdict at all: it
 /// is an event on the bus, which happened and is neither good nor bad.
@@ -53,16 +55,28 @@ impl Verdict {
         }
     }
 
-    /// The colour of the verdict at full luminance. `Unknown` is grey: a thing nobody could
-    /// judge is never painted as if it held.
-    pub(crate) fn rgb(self) -> Rgb {
+    /// The status the design files the verdict under: a failure is `bad`, a thing nobody
+    /// could judge is `neutral` and never painted as if it held, a signal is `info`.
+    pub(crate) fn status(self) -> &'static str {
         match self {
-            Verdict::Ok => Rgb(64, 214, 110),
-            Verdict::Warn => Rgb(242, 182, 48),
-            Verdict::Fail => Rgb(255, 82, 82),
-            Verdict::Unknown => Rgb(138, 146, 158),
-            Verdict::Signal => Rgb(80, 196, 255),
+            Verdict::Ok => "ok",
+            Verdict::Warn => "warn",
+            Verdict::Fail => "bad",
+            Verdict::Unknown => "neutral",
+            Verdict::Signal => "info",
         }
+    }
+
+    /// The colour of the verdict at full luminance: the text colour the design gives its
+    /// status in the dark theme, because the saver draws light on black. Read once.
+    pub(crate) fn colour(self) -> Rgb {
+        static COLOURS: OnceLock<[Rgb; 5]> = OnceLock::new();
+        let colours = COLOURS
+            .get_or_init(|| Verdict::ALL.map(|v| designed(|d| d.status_fg(v.status(), true))));
+        colours[Verdict::ALL
+            .iter()
+            .position(|v| *v == self)
+            .unwrap_or_default()]
     }
 
     /// Every verdict, in the order a legend lists them.
@@ -273,11 +287,30 @@ mod tests {
     use super::*;
     use serde_json::json;
 
+    /// Every verdict is drawn in the colour the design gives its status in the dark theme, and
+    /// no two verdicts share one: the saver chooses no colour of its own.
+    #[test]
+    fn a_verdict_is_drawn_in_its_status_colour_from_the_design() {
+        let design = crate::design::DesignSystem::compiled().expect("the compiled design");
+        for v in Verdict::ALL {
+            let literal = design
+                .status_fg(v.status(), true)
+                .expect("a status the design declares");
+            let [r, g, b] = crate::design::contrast::srgb8(&literal).expect("a colour");
+            assert_eq!(v.colour(), Rgb(r, g, b), "{v:?}");
+        }
+        let mut colours: Vec<_> = Verdict::ALL.iter().map(|v| v.colour()).collect();
+        colours.dedup();
+        assert_eq!(colours.len(), Verdict::ALL.len());
+        assert_ne!(super::super::hud::ink(), Rgb::default());
+        assert_ne!(Rgb::white(), Rgb::default());
+    }
+
     #[test]
     fn an_unrecognised_word_is_unknown_and_unknown_is_never_green() {
         assert_eq!(Verdict::parse("pending"), Verdict::Unknown);
         assert_eq!(Verdict::parse(""), Verdict::Unknown);
-        assert_ne!(Verdict::Unknown.rgb(), Verdict::Ok.rgb());
+        assert_ne!(Verdict::Unknown.colour(), Verdict::Ok.colour());
         let model = Model::from_value(json!({
             "mood": "sparkly",
             "strands": [{ "text": "a", "verdict": "pending" }, { "text": "  " }],

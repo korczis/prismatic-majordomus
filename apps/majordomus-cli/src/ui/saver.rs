@@ -53,15 +53,29 @@ fn input(query: &[(String, String)]) -> Value {
 }
 
 /// How a frame looks: the ink is the frame's, the stage is dark whatever the theme, because
-/// the colours are luminance on black. Inline, so the screen needs no stylesheet build.
-const STYLE: &str = "background:#05070a;color:#8a929e;font:12px/1.12 ui-monospace,SFMono-Regular,Menlo,monospace;padding:14px;margin:0;border-radius:10px;overflow:hidden;white-space:pre;transition:opacity 900ms ease";
+/// the colours are luminance on black, so its ground and its text are the design's sunken
+/// ground and muted text in the dark theme. Inline, so the screen needs no stylesheet build.
+fn style() -> String {
+    let dark = |role: &str| {
+        let design = crate::design::DesignSystem::compiled().ok();
+        design
+            .and_then(|d| d.resolve(role, true))
+            .map(|r| r.literal)
+            .unwrap_or_default()
+    };
+    format!(
+        "background:{};color:{};font:12px/1.12 ui-monospace,SFMono-Regular,Menlo,monospace;padding:14px;margin:0;border-radius:10px;overflow:hidden;white-space:pre;transition:opacity 900ms ease",
+        dark("sunken"),
+        dark("muted")
+    )
+}
 
 /// A frame's rows as a `<pre>` of coloured spans.
 pub fn pre(frame: &Value) -> El {
     let mut pre = el("pre")
         .attr("data-saver-frame", "")
         .attr("aria-hidden", "true")
-        .attr("style", STYLE);
+        .attr("style", style());
     for row in frame["rows"].as_array().into_iter().flatten() {
         for run in row.as_array().into_iter().flatten() {
             let text = run["text"].as_str().unwrap_or_default();
@@ -184,11 +198,15 @@ mod tests {
 
     #[test]
     fn a_frame_is_a_pre_of_coloured_spans() {
-        let frame = json!({ "rows": [[{ "text": "ab", "colour": "#ff0000" }, { "text": " " }]] });
+        let c = crate::saver::model::Verdict::Fail.colour();
+        let colour = format!("#{:02x}{:02x}{:02x}", c.0, c.1, c.2);
+        let frame = json!({ "rows": [[{ "text": "ab", "colour": colour }, { "text": " " }]] });
         let html = pre(&frame).render();
         assert!(
-            html.contains(r#"<span style="color:#ff0000">ab</span>"#),
+            html.contains(&format!(r#"<span style="color:{colour}">ab</span>"#)),
             "{html}"
         );
+        // the stage is the design's, never a colour of its own
+        assert!(!html.contains("background:;"), "{html}");
     }
 }

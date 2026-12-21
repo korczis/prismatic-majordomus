@@ -832,11 +832,13 @@ mod tests {
         assert_eq!(a, b);
     }
 
-    /// Only `#rrggbb` is a colour: each of the three bytes that is no hexadecimal pair, and a
-    /// text of any other shape, is none.
+    /// Only `#rrggbb` is a colour: a colour the design gives the saver reads back as itself,
+    /// and each of the three bytes that is no hexadecimal pair, and a text of any other shape,
+    /// is none.
     #[test]
     fn only_six_hexadecimal_digits_are_a_colour() {
-        assert_eq!(hex("#0a10ff"), Some(Rgb(10, 16, 255)));
+        let c = crate::saver::model::Verdict::Signal.colour();
+        assert_eq!(hex(&format!("#{:02x}{:02x}{:02x}", c.0, c.1, c.2)), Some(c));
         for text in ["#zz0000", "#00zz00", "#0000zz", "0a10ff", "#0a10f", ""] {
             assert_eq!(hex(text), None, "{text}");
         }
@@ -916,7 +918,7 @@ mod tests {
     fn a_frame_that_changes_nothing_writes_nothing() {
         let mut screen = Screen::new(4, 2, ColourMode::True);
         let mut canvas = Canvas::new(4, 2);
-        canvas.put(1, 1, 'x', Rgb::WHITE, 1.0);
+        canvas.put(1, 1, 'x', Rgb::white(), 1.0);
         let first = String::from_utf8(screen.changes(&canvas)).unwrap();
         assert!(first.starts_with("\x1b[?2026h") && first.ends_with("\x1b[?2026l"));
         assert!(

@@ -767,6 +767,15 @@ impl DesignSystem {
         self.palette.get(name).map(String::as_str)
     }
 
+    /// The literal of a status's text colour in one theme, through the role it names when it
+    /// names one: `ok` in the dark theme is the colour every surface writes an `ok` in on a
+    /// dark ground.
+    pub fn status_fg(&self, status: &str, dark: bool) -> Option<String> {
+        let fg = &self.status.roles.get(status)?.fg;
+        let entry = if dark { &fg.dark } else { &fg.light };
+        self.resolve(entry, dark).map(|r| r.literal)
+    }
+
     /// The status a state word is filed under, when it is filed.
     pub fn role_of_state(&self, word: &str) -> Option<&str> {
         if self.status.roles.get(word).is_some() {

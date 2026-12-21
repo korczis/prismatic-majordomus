@@ -5,6 +5,9 @@
 //! cross-fade keeps, cell by cell, whichever of two canvases is brighter at its weight. No
 //! cell ever changes its hue by blending: a fading `fail` is a darker red, never a brown.
 
+use std::sync::OnceLock;
+
+use crate::design::{contrast, DesignSystem};
 use crate::environment::text::{sanitise, width};
 
 /// The glyph a cell may hold: one printable column. Text comes out of answers and scripts and
@@ -27,9 +30,21 @@ fn glyph(ch: char) -> char {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub(crate) struct Rgb(pub(crate) u8, pub(crate) u8, pub(crate) u8);
 
+/// The colour the compiled design names, as eight-bit sRGB: the one declaration every surface
+/// reads (`share/design/tokens.yaml`), so the saver chooses no colour of its own. A design
+/// that cannot be read draws black, which on the saver's black ground is nothing at all.
+pub(crate) fn designed(pick: impl FnOnce(&'static DesignSystem) -> Option<String>) -> Rgb {
+    let literal = DesignSystem::compiled().ok().and_then(pick);
+    let rgb = literal.as_deref().and_then(contrast::srgb8);
+    rgb.map(|[r, g, b]| Rgb(r, g, b)).unwrap_or_default()
+}
+
 impl Rgb {
-    /// White, for a beam's head.
-    pub(crate) const WHITE: Rgb = Rgb(240, 248, 255);
+    /// The brightest light, for a beam's head: the design's white.
+    pub(crate) fn white() -> Rgb {
+        static WHITE: OnceLock<Rgb> = OnceLock::new();
+        *WHITE.get_or_init(|| designed(|d| d.palette_value("white").map(str::to_string)))
+    }
 
     /// This colour moved toward `other` by `t` in `[0, 1]`.
     pub(crate) fn mix(self, other: Rgb, t: f32) -> Rgb {
@@ -44,7 +59,7 @@ impl Rgb {
         let lum = lum.clamp(0.0, 1.0);
         let scaled = Rgb(0, 0, 0).mix(self, lum.powf(1.35));
         if lum > 0.9 {
-            scaled.mix(Rgb::WHITE, (lum - 0.9) * 6.0)
+            scaled.mix(Rgb::white(), (lum - 0.9) * 6.0)
         } else {
             scaled
         }

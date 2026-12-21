@@ -2,11 +2,17 @@
 //! caption that says what the marks are, a footer that runs the bus's ticker, and a panel
 //! with where every source was read. The art is free; the frame keeps it honest.
 
-use super::canvas::{Canvas, Rgb};
+use std::sync::OnceLock;
+
+use super::canvas::{designed, Canvas, Rgb};
 use super::model::{Model, Verdict};
 
-/// The neutral ink of the frame and the graticule: no verdict has it.
-pub(crate) const INK: Rgb = Rgb(176, 186, 200);
+/// The neutral ink of the frame and the graticule, which no verdict has: the design's body
+/// text in the dark theme. Read once.
+pub(crate) fn ink() -> Rgb {
+    static INK: OnceLock<Rgb> = OnceLock::new();
+    *INK.get_or_init(|| designed(|d| d.resolve("body", true).map(|r| r.literal)))
+}
 
 /// Rows the frame takes from the screen: a header and two of caption above, a
 /// footer below.
@@ -44,7 +50,7 @@ pub(crate) fn compose(w: usize, h: usize, scene: &Canvas, model: &Model, f: &Fra
     header(&mut out, model, f);
     for (i, line) in wrapped(&f.caption, w.saturating_sub(2)).iter().enumerate() {
         blank(&mut out, i + 1);
-        out.text(1, i + 1, line, INK, 0.55);
+        out.text(1, i + 1, line, ink(), 0.55);
     }
     footer(&mut out, model, f);
     if f.panel {
@@ -80,7 +86,7 @@ fn wrapped(text: &str, room: usize) -> [String; 2] {
 
 fn blank(out: &mut Canvas, y: usize) {
     for x in 0..out.w {
-        out.put(x, y, ' ', INK, 0.0);
+        out.put(x, y, ' ', ink(), 0.0);
     }
 }
 
@@ -96,25 +102,25 @@ fn header(out: &mut Canvas, model: &Model, f: &Frame) {
         out.text(x, 0, text, hue, lum);
         x += text.chars().count();
     };
-    put(out, "majordomus", INK, 1.0);
-    put(out, "::", INK, 0.45);
-    put(out, "saver", Verdict::Signal.rgb(), 1.0);
-    put(out, "  ", INK, 0.0);
+    put(out, "majordomus", ink(), 1.0);
+    put(out, "::", ink(), 0.45);
+    put(out, "saver", Verdict::Signal.colour(), 1.0);
+    put(out, "  ", ink(), 0.0);
     put(
         out,
         &format!("[{}/{}] {}", f.index.0 + 1, f.index.1, f.scene),
-        INK,
+        ink(),
         0.85,
     );
-    put(out, "  mood ", INK, 0.45);
-    put(out, model.mood.word(), model.mood.rgb(), 1.0);
-    put(out, &format!("  tempo {:.2}x", model.tempo), INK, 0.6);
+    put(out, "  mood ", ink(), 0.45);
+    put(out, model.mood.word(), model.mood.colour(), 1.0);
+    put(out, &format!("  tempo {:.2}x", model.tempo), ink(), 0.6);
     if f.paused {
-        put(out, "  PAUSED", Verdict::Warn.rgb(), 1.0);
+        put(out, "  PAUSED", Verdict::Warn.colour(), 1.0);
     }
     let right = clock(f.now);
     let at = out.w.saturating_sub(right.len() + 1);
-    out.text(at, 0, &right, INK, 0.85);
+    out.text(at, 0, &right, ink(), 0.85);
 }
 
 fn footer(out: &mut Canvas, model: &Model, f: &Frame) {
@@ -131,8 +137,8 @@ fn footer(out: &mut Canvas, model: &Model, f: &Frame) {
         let shift = (f.scroll / 0.12) as usize % total.max(1);
         let mut cells: Vec<(char, Rgb)> = Vec::with_capacity(total);
         for l in &lines {
-            cells.extend(l.text.chars().map(|c| (c, l.verdict.rgb())));
-            cells.extend("  |  ".chars().map(|c| (c, INK)));
+            cells.extend(l.text.chars().map(|c| (c, l.verdict.colour())));
+            cells.extend("  |  ".chars().map(|c| (c, ink())));
         }
         let scroll = total > room;
         for i in 0..room.min(total) {
@@ -142,7 +148,7 @@ fn footer(out: &mut Canvas, model: &Model, f: &Frame) {
         }
     }
     if !keys.is_empty() {
-        out.text(out.w.saturating_sub(keys.len() + 1), y, keys, INK, 0.5);
+        out.text(out.w.saturating_sub(keys.len() + 1), y, keys, ink(), 0.5);
     }
 }
 
@@ -150,7 +156,12 @@ fn panel(out: &mut Canvas, model: &Model) {
     let mut lines: Vec<(String, Rgb)> = model
         .provenance
         .iter()
-        .map(|l| (format!(" {} {}", mark(l.verdict), l.text), l.verdict.rgb()))
+        .map(|l| {
+            (
+                format!(" {} {}", mark(l.verdict), l.text),
+                l.verdict.colour(),
+            )
+        })
         .collect();
     let shares = model.shares();
     let legend: Vec<String> = Verdict::ALL
@@ -160,7 +171,7 @@ fn panel(out: &mut Canvas, model: &Model) {
         .collect();
     lines.push((
         format!(" {} strands: {}", model.strands.len(), legend.join(" ")),
-        INK,
+        ink(),
     ));
     let inner = lines
         .iter()
@@ -184,10 +195,10 @@ fn panel(out: &mut Canvas, model: &Model) {
                 (true, false) => '|',
                 _ => ' ',
             };
-            out.put(x, y, ch, INK, if ch == ' ' { 0.0 } else { 0.4 });
+            out.put(x, y, ch, ink(), if ch == ' ' { 0.0 } else { 0.4 });
         }
     }
-    out.text(x0 + 2, y0, " sources ", INK, 0.8);
+    out.text(x0 + 2, y0, " sources ", ink(), 0.8);
     for (i, (text, hue)) in lines.iter().enumerate() {
         let text: String = text.chars().take(width - 2).collect();
         out.text(x0 + 1, y0 + 1 + i, &text, *hue, 0.85);
@@ -266,7 +277,7 @@ mod tests {
     #[test]
     fn a_screen_shorter_than_the_frame_shows_only_the_scene() {
         let mut scene = Canvas::new(30, 1);
-        scene.put(0, 0, '*', INK, 1.0);
+        scene.put(0, 0, '*', ink(), 1.0);
         let screen = compose(30, ROWS, &scene, &Model::sample(6), &frame(true)).plain();
         assert!(!screen.contains("majordomus"), "{screen}");
         assert_eq!(screen.lines().nth(ROWS - 1).map(str::trim_end), Some("*"));
