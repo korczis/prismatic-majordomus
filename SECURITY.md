@@ -26,11 +26,15 @@ it is described as real.
   executable's `serve` and `mcp` bind `127.0.0.1`. Nothing tracked can change that: the one
   thing that moves it is `MAJORDOMUS_HTTP_HOST` in a machine's own environment, or `--host`
   on a command line, and a server bound beyond loopback says so in its log every time it
-  starts. A caller on another host is closed out by default (I5155): without the access
-  token in `MAJORDOMUS_HTTP_TOKEN` (at least 32 bytes, sent as `Authorization: Bearer`) it
-  reaches only liveness, readiness, `/robots.txt` and the three mesh routes whose input is a
-  signed message the handler verifies; everything else, `/mcp`, the API, the UI and the
-  Cockpit included, answers 401. A holder of the token reads and still writes nothing but
+  starts. A caller beyond the machine's local network is closed out by default (I5155):
+  without the access token in `MAJORDOMUS_HTTP_TOKEN` (at least 32 bytes, sent as
+  `Authorization: Bearer`) it reaches only liveness, readiness, `/robots.txt` and the three
+  mesh routes whose input is a signed message the handler verifies; everything else, `/mcp`,
+  the API, the UI and the Cockpit included, answers 401. A caller on the local network
+  (loopback, the private IPv4 ranges of RFC 1918, link-local, IPv6 unique local `fc00::/7`)
+  needs no token (owner decision 2026-12-19, "LAN allowed, outside refused"); it is judged by
+  the socket's peer address, never by a forwarding header, and a request that carries one is
+  a stranger's. A LAN caller and a holder of the token read and still write nothing but
   through a signed mesh message. Every response is marked `X-Robots-Tag: noindex`. Until
   2026-12-12 the surface had no authentication, and the hosted hub served it to the internet
   until its provider scaled it to zero

@@ -431,14 +431,22 @@ export MAJORDOMUS_HTTP_HOST=0.0.0.0     # every interface; or one address of thi
 </div>
 
 
-#### Another host needs the access token
+#### A host beyond the local network needs the access token
 
-Binding an interface no longer opens the surface on it (I5155). A caller whose address is
-not loopback reaches only `GET /api/v1/live`, `GET /api/v1/ready`, `/robots.txt` and the
-three mesh routes whose input is a signed message (`mesh.register`, `mesh.link.hello`,
-`mesh.link.sync`), so machines still find and link to each other with no token anywhere.
-Everything else, `/mcp`, the API, the UI, the Cockpit, OpenAPI and Swagger included, answers
-`401 unauthorized` unless the request presents the token the server was started with:
+Binding an interface no longer opens the surface on it (I5155). A caller on this machine's
+local network reads with no token: the socket's peer is loopback, in a private IPv4 range of
+RFC 1918 (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), IPv4 link-local
+(`169.254.0.0/16`), IPv6 unique local (`fc00::/7`, which holds the tailnet's IPv6 addresses)
+or IPv6 link-local (`fe80::/10`). The owner decided so on 2026-12-19 ("LAN allowed, outside
+refused"), so that `/ui` opens in a browser on another machine of the house. Such a caller is
+still another host's: every command a remote caller is refused stays refused to it.
+
+Every other caller, the tailnet's IPv4 range (`100.64.0.0/10`) and the internet included,
+reaches only `GET /api/v1/live`, `GET /api/v1/ready`, `/robots.txt` and the three mesh routes
+whose input is a signed message (`mesh.register`, `mesh.link.hello`, `mesh.link.sync`), so
+machines still find and link to each other with no token anywhere. Everything else, `/mcp`,
+the API, the UI, the Cockpit, OpenAPI and Swagger included, answers `401 unauthorized` unless
+the request presents the token the server was started with:
 
 ```sh
 # on the server's machine, from its secret store, never a tracked file
@@ -449,12 +457,13 @@ curl -H "Authorization: Bearer $MAJORDOMUS_HTTP_TOKEN" http://<host>:<port>/api/
 
 The token is at least 32 bytes; a shorter one stops the start and names the variable, never
 its value. It authorises reading: a holder is still refused every command a remote caller is
-refused. A caller on this machine needs no token, unless its request carries `Forwarded`,
-`X-Forwarded-For` or `X-Real-IP`: a proxy on this machine forwarded it, and it is judged as
-the other host it came from. A server that advertises an endpoint (`--advertise`) or serves a
-deployment object is behind its platform's proxy and takes no peer for this machine,
-loopback included; so does any server started with `MAJORDOMUS_HTTP_BEHIND_PROXY=1`, for a
-proxy on this machine that adds no forwarding header. Every response carries
+refused. The caller is judged by the socket's peer address and never by what a request says
+about itself: a request that carries `Forwarded`, `X-Forwarded-For` or `X-Real-IP` came
+through a proxy, so its sender needs the token whatever the header claims and however local
+the proxy is. A server that advertises an endpoint (`--advertise`) or serves a deployment
+object is behind its platform's proxy and takes no peer for the caller, loopback and the
+local network included; so does any server started with `MAJORDOMUS_HTTP_BEHIND_PROXY=1`, for
+a proxy on this machine or its network that adds no forwarding header. Every response carries
 `X-Robots-Tag: noindex, nofollow`. The hosted hub served the open surface to the internet
 until its provider scaled it to zero on 2026-12-12
 (`.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md`).
