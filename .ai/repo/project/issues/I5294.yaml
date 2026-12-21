@@ -1,0 +1,30 @@
+id: I5294
+milestone: ci-critical-path
+title: "The mesh doctor test that is not asked for the build host holds on every machine, the build host included, so master's rust shard does not fail on lundra alone"
+slug: a-doctor-test-holds-on-the-build-host
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "mesh.doctor observes the build host it is handed, its provisioning check included, so the test that is not asked for the build host proves the same thing on whichever machine runs it, and a CI runner on the build host itself passes it."
+why: "Master 178d68a's validate attempt 5 (run 50196305468) failed rust (2) on lundra-1 at 07:25Z on 2026-12-18. capability::builtin::mesh::tests::a_doctor_not_asked_for_the_build_host_observes_none (since 9551f8a, 2026-11-27) asserted that no check named build_host is in the report. On lundra, the host the policy names as its local node, cache_provision::this_host_check() adds the provisioning check of I4352, which is also named build_host: the report in the job's log carries build_host ok:true. The test read the machine running it, so it passed on hosted runners and failed deterministically on the runners of the build host, where the owner routed master's shards at 06:39Z that day. A rerun on lundra could not turn it green."
+current_state: "Measured at 178d68a. mesh_doctor_on observes the guard through BuildHost (root, is_active, size_gib), which a test hands in, but then extends the report with crate::mesh::cache_provision::this_host_check(), which reads gethostname and /. The not-asked test calls mesh_doctor, the live host, and asserts zero build_host checks."
+desired_state: "BuildHost also carries the host's provisioning check: BuildHost::live() hands in cache_provision::this_host_check, and mesh_doctor_on extends the report with what the host it is handed provides. The not-asked test hands in a host whose guard panics if it is read and whose provisioning is none, and asserts zero build_host checks. It then hands in a host whose provisioning contributes one check, and asserts that exactly that check is in the report and the guard is still never read. The asked test hands in no provisioning, so its verdict is the guard's on every machine."
+scope:
+  - "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+  - ".ai/repo/project/issues/I5294.yaml"
+non_scope:
+  - "The two checks sharing the name build_host (the guard of I4343 and the provisioning of I4352): renaming one changes the doctor's output contract and is its own change"
+  - "process.rs's bounded-run tests that failed in the same shard at load ~50: they are bound by the load, not by the host, and are left until they recur at normal load"
+  - "Routing of master's shards between lundra and hosted runners: the owner's recorded word"
+depends_on: []
+acceptance_criteria:
+  - "a_doctor_not_asked_for_the_build_host_observes_none passes on a host that is not the build host and on lundra, and never reads the guard of the host it is handed"
+  - "With a provisioning check handed in and the build host not asked, the report carries exactly that one build_host check"
+  - "a_doctor_asked_for_the_build_host_observes_records_and_publishes_it passes on every machine with no provisioning check handed in"
+  - "mesh doctor on the live host still reports the provisioning check on the build host, through BuildHost::live()"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib -- capability::builtin::mesh::tests::a_doctor"
+evidence_required:
+  - "a_doctor_not_asked_for_the_build_host_observes_none"
+created_at: 2026-12-18
+updated_at: 2026-12-18

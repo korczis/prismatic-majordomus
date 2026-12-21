@@ -33,7 +33,7 @@
 <dl class="mt-6 grid gap-x-6 gap-y-2 rounded-base border border-default bg-neutral-primary-soft p-4 text-sm sm:grid-cols-[auto_minmax(0,1fr)]" data-roadmap-observed>
   <dt class="text-body">Observed at</dt>
   <dd class="min-w-0 break-words font-mono text-heading">
-    {%- if build and build.commit and build.commit != "unknown" %}<a href="{{ repo }}/commit/{{ build.commit }}" class="underline hover:text-fg-brand" data-observed-commit="{{ build.commit }}">{{ build.commit | truncate(length=11, end="") }}</a>{% if build.commit_time %}, committed <time datetime="{{ build.commit_time }}" data-observed-time="{{ build.commit_time }}">{{ build.commit_time }}</time>{% endif %}{% if build.dirty %} <span class="font-sans text-body">(built with uncommitted changes)</span>{% endif %}
+    {%- if build and build.commit and build.commit != "unknown" %}<span data-observed-commit="{{ build.commit }}">{{ <source_built class="underline hover:text-fg-brand" /> }}</span>{% if build.commit_time %}, committed <time datetime="{{ build.commit_time }}" data-observed-time="{{ build.commit_time }}">{{ build.commit_time }}</time>{% endif %}{% if build.dirty %} <span class="font-sans text-body">(built with uncommitted changes)</span>{% endif %}
     {%- else %}<span class="font-sans text-body">no build record: this page was rendered outside <code class="font-mono">scripts/site-build</code>, which names the commit</span>{% endif -%}
   </dd>
   <dt class="text-body">Milestones</dt>
@@ -47,7 +47,7 @@
   </dd>
   <dt id="delivery" class="scroll-mt-24 text-body">Delivery</dt>
   <dd class="min-w-0 break-words text-heading">
-    {%- if delivery %}inferred from the history at <a href="{{ repo }}/commit/{{ delivery.observed.commit }}" class="font-mono underline hover:text-fg-brand">{{ delivery.observed.commit | truncate(length=11, end="") }}</a>: merged and released, each linked to the commit or release that proves it and naming its pull request
+    {%- if delivery %}inferred from the history at {{ <source_commit sha={delivery.observed.commit} class="font-mono underline hover:text-fg-brand" /> }}: merged and released, each linked to the commit or release that proves it and naming its pull request
     {%- else %}<span class="text-body">not shown: the inferred delivery projection (<code class="font-mono">plan delivery</code>) is not part of this build</span>{% endif -%}
   </dd>
 </dl>
@@ -117,7 +117,7 @@
             <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="{{ d.stage }}">
               <span class="rounded border border-default px-1.5 py-0.5">{{ d.stage | replace(from="_", to=" ") }}</span>
               {%- if d.released %}<a href="{{ repo }}/releases/tag/{{ d.released.tag }}" class="underline">{{ d.released.tag }}</a>{% endif %}
-              {%- if d.merged %}{% if d.merged.pull_request %}<span title="the pull request that merged it">#{{ d.merged.pull_request }}</span>{% endif %}<a href="{{ repo }}/commit/{{ d.merged.commit }}" class="underline">{{ d.merged.commit | truncate(length=7, end="") }}</a>{% endif %}
+              {%- if d.merged %}{% if d.merged.pull_request %}{{ <source_pull number={d.merged.pull_request} class="underline" /> }}{% endif %}{{ <source_commit sha={d.merged.commit} label={d.merged.commit | truncate(length=7, end="")} class="underline" /> }}{% endif %}
             </span>
             {%- endif %}
           </li>

@@ -67,7 +67,7 @@ export function fragment(html, origin) {
     .replace(/<!--[\s\S]*?-->\n?/g, '')
     .replace(badge, `data-release="${VERSION_SLOT}" data-version-role="build" `
       + `title="The version of the executable serving this page">v${VERSION_SLOT}<`)
-    .replace(/<span [^>]*\bdata-prerelease="[^"]*"[^>]*>[^<]*<\/span>/g, '')
+    .replace(/<span [^>]*\bdata-prerelease="[^"]*"[^>]*>(?:[^<]|<span>[^<]*<\/span>)*<\/span>/g, '')
     .replace(/href="#(site-map-[^"]*)"/g, `href="${origin}/#$1"`)
     // the language switch of the not-found page leads to that page in each language; a UI page
     // has no copy in another language yet, so each language leads to the site's front page in
@@ -108,6 +108,9 @@ export function describeInPage(styles) {
   for (const b of nav.querySelectorAll('[data-release]')) b.textContent = 'v0.0.0';
   // the site's pre-release badge is the one element the UI's bar does not carry (fragment())
   for (const p of nav.querySelectorAll('[data-prerelease]')) p.remove();
+  // Every box is measured from the bar's own corner, not the page's: what stands above the bar
+  // (the site's unreleased strip, I5296) moves the whole bar down and says nothing about the bar.
+  const o = nav.getBoundingClientRect();
   const out = [];
   const walk = (el, path) => {
     if (el.hasAttribute('data-nav-snapshot-note')) return;
@@ -122,7 +125,8 @@ export function describeInPage(styles) {
       label: el.getAttribute('aria-label') || '',
       text: own,
       hidden: el.hasAttribute('hidden'),
-      box: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)],
+      box: el.getClientRects().length === 0 ? [0, 0, 0, 0] // not rendered: no corner to measure from
+        : [Math.round(r.x - o.x), Math.round(r.y - o.y), Math.round(r.width), Math.round(r.height)],
       style: Object.fromEntries(styles.map((p) => [p, cs.getPropertyValue(p)])),
     });
     let i = 0;

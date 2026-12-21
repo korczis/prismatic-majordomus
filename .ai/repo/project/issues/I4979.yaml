@@ -1,0 +1,32 @@
+id: I4979
+milestone: memory-and-context-intelligence
+title: "Recall is swept from 16 tokens to the full history and the Pareto frontier of accuracy, tokens and cost is drawn"
+slug: the-budget-frontier-is-measured
+priority: p0
+profile: implementation
+parallel_safe: false
+objective: "Before the first run, declare in the methodology the budgets (16, 32, 64, 128, 256, 512, 1024, 2048, 4096 and the full history), the money ceiling of the sweep and a subsample size computed from the power it needs; measure recall latency on the largest store first and stop if a read exceeds the declared bound; then measure knowledge recall and the budgeted baselines on the xmemory suites (where 16 to 512 tokens are informative) and on the suites of I4978 (where the larger budgets are), counting tokens both as recall charges them (bytes over four) and as the provider reports them; draw the frontier with intervals and name the dominated points."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). Do not stop at 256 tokens: find out whether a small budget keeps the accuracy, or whether a medium one beats the full history by removing noise. A full LongMemEval_S pass is about 57 million input tokens, so the sweep is bounded before it starts."
+scope:
+  - ".ai/repo/benchmarks/memory"
+  - "scripts/memory-bench.mjs"
+  - "scripts/lib/memory-bench"
+  - "lib/knowledge.sh"
+  - "apps/majordomus-cli/src/commands/knowledge.rs"
+  - ".ai/repo/project/issues/I4979.yaml"
+acceptance_criteria:
+  - "The budgets, the ceiling and the subsample size are in the methodology before the first run"
+  - "Every declared budget has three or more runs on every suite it is declared for"
+  - "The frontier is drawn from the records with intervals, in both token counts"
+  - "No budget is added or dropped after its result was seen"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "budget_frontier_recorded"
+depends_on:
+  - "I4977"
+  - "I4978"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#the-budget-frontier-is-measured"
+created_at: 2026-12-03
+updated_at: 2026-12-03

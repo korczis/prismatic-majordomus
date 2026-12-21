@@ -23,7 +23,7 @@ P="$ROOT/scripts/site-probe"
 out=0; "$P" --self-check > self.txt 2>&1 || out=$?
 grep -q '^SKIP site-probe' self.txt && skip "$(cat self.txt)"
 [ "$out" = 0 ] || { echo "    site-probe --self-check exited $out:"; sed 's/^/    | /' self.txt; exit 1; }
-for f in scroller escapee positioned prescroller; do
+for f in scroller escapee positioned prescroller labelled unlabelled; do
   grep -q "^OK .*selfcheck.*$f:" self.txt || {
     echo "    the self-check did not answer for the $f fixture:"; sed 's/^/    | /' self.txt; exit 1; }
 done
@@ -51,4 +51,25 @@ out=0; ./mutant --self-check > mutant.txt 2>&1 || out=$?
 grep -q "table.grid' is inside a scroller and must not be named" mutant.txt || {
   echo "    the self-check failed the old walk without naming the misattribution it makes:"
   sed 's/^/    | /' mutant.txt; exit 1; }
-echo "    site-probe names what overflows, and the fixtures fail the walk that did not"
+
+# 3. the heading check (I4966): the old anchor, labelled "Anchor link for: <slug>", is named, the
+#    unlabelled one site/templates/anchor-link.html renders is not, and a probe that lets the
+#    label through as if it were the text fails the self-check on the labelled fixture
+grep -q "^OK .*labelled: 1:h2#the-hosted-hub shows 'The hosted hub' is named 'Anchor link for: the-hosted-hub'" self.txt || {
+  echo "    the heading announced as its slug was not named:"; sed 's/^/    | /' self.txt; exit 1; }
+grep -q "^OK .*unlabelled: none" self.txt || {
+  echo "    the heading named by its own text was reported:"; sed 's/^/    | /' self.txt; exit 1; }
+sed "s/const l=(e.getAttribute('aria-label')||'').trim();if(l)return l;//" "$P" > mutant-label
+cmp -s "$P" mutant-label && {
+  echo "    the aria-label rule is no longer in scripts/site-probe, so this case proves nothing"
+  echo "    about the heading check; update the mutation to the shape the name is computed by now"
+  exit 1; }
+chmod +x mutant-label
+out=0; ./mutant-label --self-check > mutant-label.txt 2>&1 || out=$?
+[ "$out" = 10 ] || {
+  echo "    a probe blind to aria-label passed the self-check (exit $out):"
+  sed 's/^/    | /' mutant-label.txt; exit 1; }
+grep -q "^FAIL .*selfcheck  labelled: .* must be named, measured 'none'" mutant-label.txt || {
+  echo "    the self-check failed the label-blind probe without naming the labelled heading:"
+  sed 's/^/    | /' mutant-label.txt; exit 1; }
+echo "    site-probe names what overflows and every heading not named by its text, and the fixtures fail the probes that did not"
