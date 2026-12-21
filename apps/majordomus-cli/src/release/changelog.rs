@@ -411,18 +411,15 @@ pub(crate) fn keep_committed(
 /// question as which release carried it — and using it put two decisions written on 2026-09-09
 /// into a release published on 2026-09-08, because both ends were compared as calendar days.
 /// The commits half of this module already asks git; the decisions half asks git now too.
-fn added_at(root: &Path, path: &str) -> Option<String> {
+///
+/// `revisions` is the history to look in, as [`history_of_the_tree`] names it.
+fn added_at(root: &Path, revisions: &[&str], path: &str) -> Option<String> {
     let out = std::process::Command::new("git")
         .arg("-C")
         .arg(root)
-        .args([
-            "log",
-            "--diff-filter=A",
-            "--format=%H",
-            "--max-count=1",
-            "--",
-            path,
-        ])
+        .args(["log", "--diff-filter=A", "--format=%H", "--max-count=1"])
+        .args(revisions)
+        .args(["--", path])
         .output()
         .ok()?;
     if !out.status.success() {
@@ -433,6 +430,29 @@ fn added_at(root: &Path, path: &str) -> Option<String> {
         None
     } else {
         Some(sha)
+    }
+}
+
+/// The history the files of the tree arrived in: HEAD's, and MERGE_HEAD's with it while a
+/// merge is in progress.
+///
+/// During `git merge --no-commit` a decision the other side added is already in the tree and
+/// the index, but the commit that added it is reachable only from MERGE_HEAD. Asked of HEAD
+/// alone, [`added_at`] found nothing, the decision fell out of the release that carried it,
+/// and successive derives over the staged merge disagreed, so a repair lane could not commit
+/// the merge (I5056). Both heads together are the history the merge commit will have; with
+/// no merge in progress the answer is HEAD, as it always was.
+fn history_of_the_tree(root: &Path) -> &'static [&'static str] {
+    let merging = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["rev-parse", "-q", "--verify", "MERGE_HEAD"])
+        .output()
+        .is_ok_and(|out| out.status.success());
+    if merging {
+        &["HEAD", "MERGE_HEAD"]
+    } else {
+        &["HEAD"]
     }
 }
 
@@ -453,8 +473,9 @@ fn added_at_each(root: &Path, paths: &[&str]) -> Vec<Option<String>> {
         .unwrap_or(4)
         .clamp(1, 16)
         .min(paths.len());
+    let revisions = history_of_the_tree(root);
     if threads < 2 {
-        return paths.iter().map(|p| added_at(root, p)).collect();
+        return paths.iter().map(|p| added_at(root, revisions, p)).collect();
     }
     let next = AtomicUsize::new(0);
     let answered: Vec<(usize, Option<String>)> = std::thread::scope(|scope| {
@@ -467,7 +488,7 @@ fn added_at_each(root: &Path, paths: &[&str]) -> Vec<Option<String>> {
                         let Some(path) = paths.get(i) else {
                             return mine;
                         };
-                        mine.push((i, added_at(root, path)));
+                        mine.push((i, added_at(root, revisions, path)));
                     }
                 })
             })
@@ -1068,7 +1089,10 @@ mod tests {
         let asked: Vec<&str> = paths.iter().map(String::as_str).collect();
 
         let together = added_at_each(dir.path(), &asked);
-        let alone: Vec<Option<String>> = asked.iter().map(|p| added_at(dir.path(), p)).collect();
+        let alone: Vec<Option<String>> = asked
+            .iter()
+            .map(|p| added_at(dir.path(), &["HEAD"], p))
+            .collect();
         assert_eq!(together, alone);
         assert_eq!(together[5], None);
         assert_eq!(together[0].as_deref(), Some(at[11].as_str()));

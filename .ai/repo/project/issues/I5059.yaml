@@ -1,0 +1,55 @@
+id: I5059
+milestone: the-server-runs-on-an-async-stack
+title: "Behind the cargo feature axum-server, majordomus serve --http-stack axum answers every HTTP route through the existing router on tokio, with today's wire contract"
+slug: axum-behind-a-feature
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "The smallest useful slice of ADR 0247: a second HTTP stack, axum on a multi-threaded tokio runtime, compiled only with the non-default cargo feature axum-server and selected with serve --http-stack axum (or MAJORDOMUS_HTTP_STACK=axum). Every HTTP request goes through one fallback handler that converts to http::Request, runs Router::handle on spawn_blocking behind a semaphore of MAX_HANDLERS, and converts back, keeping the wire contract http/server.rs gives today: HEAD as GET without a body, 413 past MAX_BODY_BYTES, Cache-Control: no-store by default, Content-Length on every response, and the idle accounting (note_request, OPEN_CHANNELS, the probe header) the idle timer reads. /events is not served on axum yet (I5073); the default build is unchanged."
+why: "Owner order of 2026-12-05 (intent the-server-is-an-async-web-server-with-websockets-and-routes): rewrite progressively onto a best-in-class async web server with WebSockets and routes, in small validated slices. The router is transport-neutral for HTTP (http/router.rs: Request in, Response out) and tiny_http is reached only in http/server.rs, so the first slice is an adapter, not a second router. It proves the runtime, the crate-boundary amendment and the build of every release target before any route moves. The wire contract lives in server.rs, not in Router::handle (critique finding guards-are-not-in-router-handle), so it is carried here; the remaining guards (admission past the bound, read deadlines) are I5061, and until then the switch is refused for the shared server majordomus mcp elects."
+current_state: "tiny_http 0.12 is the only stack (http/server.rs: 4 accept threads, a thread per request up to 64; HEAD, 413, no-store, Content-Length and idle accounting at server.rs:56, 386-469); scripts/ci/crate-boundary refuses tokio, mio, hyper and tungstenite by glob (lines 122-133) and case 360 asserts it."
+desired_state: "apps/majordomus-cli/src/http/axum.rs, compiled with --features axum-server, binds, serves and stops an axum server; the server status capability reports the running stack in a field of its own; crate-boundary allows by exact name the server set that cargo tree -e normal --features axum-server resolves (committed with the change) and still refuses HTTP clients and TLS stacks by name; a workflow_dispatch run of the release matrix builds every target with and without the feature."
+scope:
+  - "apps/majordomus-cli/src/http/axum.rs"
+  - "apps/majordomus-cli/src/http/mod.rs"
+  - "apps/majordomus-cli/src/commands/serve.rs"
+  - "apps/majordomus-cli/src/shared.rs"
+  - "apps/majordomus-cli/src/capability/builtin/server.rs"
+  - "apps/majordomus-cli/Cargo.toml"
+  - "apps/majordomus-cli/Cargo.lock"
+  - "apps/majordomus-cli/tests/http_stacks.rs"
+  - "scripts/ci/crate-boundary"
+  - "test/cases/360_the_crate_boundary_is_measured.sh"
+  - ".github/workflows/release.yml"
+  - ".github/workflows/validate.yml"
+  - ".ai/repo/adrs/0032-an-external-workspace-is-not-a-provider-the-term-the-depende.md"
+  - "docs/generated/cli.md"
+  - "docs/generated/cli.json"
+  - "docs/generated/cli.yaml"
+  - "docs/SURFACES.md"
+  - ".ai/repo/project/issues/I5059.yaml"
+non_scope:
+  - "/events on axum: I5073"
+  - "Native axum routes for capabilities: I5060"
+  - "Admission past the bound and read deadlines as tower layers: I5061"
+acceptance_criteria:
+  - "In the featured build, tests/http_stacks.rs starts both stacks and, for /, /openapi.json, /api/v1/live, every /api/v1 capability with a declared example input, /ui and /cockpit, compares status, a normalised header set (Content-Type, Content-Length, Cache-Control, ETag, Retry-After) and the body with named volatile fields masked"
+  - "HEAD, a body over MAX_BODY_BYTES (413) and a response read by the stdio bridge (Content-Length present) behave identically on both stacks"
+  - "An axum server answering requests is seen as used by the idle timer, and an idle one is stopped like a tiny_http one"
+  - "A build without the feature refuses --http-stack axum with a message naming the feature, and majordomus mcp never elects an axum shared server while I5061 is open"
+  - "scripts/ci/crate-boundary passes with the exact-name allow-list and case 360 proves it still refuses reqwest, ureq, hyper-tls, hyper-rustls, tokio-rustls, native-tls, openssl and aws-lc"
+  - "The default build is byte-for-byte the same stack as before: the whole suite passes without the feature, and CI also runs the HTTP tests with it"
+  - "A workflow_dispatch run of the release matrix builds every target with the feature, and the PR records the binary size delta"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test http_stacks --test http_serve"
+  - "scripts/ci/crate-boundary"
+  - "bash test/run.sh 360_the_crate_boundary_is_measured"
+  - "bin/majordomus-cli generate --check"
+evidence_required:
+  - "routes_identical_on_both_stacks"
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#the-routes-are-derived-and-identical"
+traces:
+  - "https://github.com/korczis/prismatic-majordomus/pull/3427"
+created_at: 2026-12-05
+updated_at: 2026-12-05

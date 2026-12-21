@@ -1,0 +1,33 @@
+id: I4976
+milestone: ci-critical-path
+title: "430_economics finishes within its 600 s bound on CI while running alone, because its own work is what costs"
+slug: the-economics-case-fits-its-bound-alone
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Find what 430_economics spends 500-600 s on when it runs alone on a CI runner, and remove that cost at its source, so the case finishes well within its declared 600 s bound without the bound being raised."
+why: "Observed on 2026-12-03 by the Mothership session. Master validate 47113579011 (ee6581a1e02), job suite-shard (3): 'run.sh: 10 exclusive cases, one at a time' at 16:07:33Z, then 'TIMEOUT 430_economics  604s' at 16:17:37Z. The case ran first in the exclusive phase, with no neighbour, so this is not the starvation I4199 fixed. The same day #3344's validate failed on the same case at 605 s and passed on rerun. .ai/repo/ci/suite-durations.tsv records 507 s for it, while its header says 'alone it takes about a minute'. A case that costs 85 % of its bound alone turns every slow runner into a red master, and a red master holds the provider deploy (provider.yml waits for a green validate): on 2026-12-03 it kept #3344's mesh opening out of production."
+current_state: "test/cases/430_economics.sh declares '# majordomus-exclusive:' and '# majordomus-timeout: 600'. CI durations: 507 s recorded; 604 s and 605 s, both killed, on 2026-12-03. The header's 'about a minute' is not what CI measures."
+desired_state: "The case's CI duration alone is measured and attributed to its phases; the dominant cost is removed or bounded at its source; the recorded duration in .ai/repo/ci/suite-durations.tsv falls to a measured value at most half the bound; the header states what CI measures."
+scope:
+  - ".ai/repo/project/issues/I4976.yaml"
+  - "test/cases/430_economics.sh"
+  - "apps/majordomus-cli/src/economics"
+  - ".ai/repo/ci/suite-durations.tsv"
+non_scope:
+  - "Raising the case's declared 600 s bound"
+  - "Removing the case's assertions"
+acceptance_criteria:
+  - "A measurement of the case on CI names the phase that costs most, with its seconds"
+  - "That cost is removed or bounded at its source, and the case still proves what it proved"
+  - "The case's recorded CI duration is at most 300 s, measured on a master validate"
+validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 430_economics"
+  - "majordomus plan validate"
+evidence_required:
+  - "economics_case_cost_attributed"
+  - "economics_case_within_half_its_bound"
+depends_on: []
+serves: []
+created_at: 2026-12-03
+updated_at: 2026-12-03

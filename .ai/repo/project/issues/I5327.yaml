@@ -1,0 +1,31 @@
+id: I5327
+milestone: ci-critical-path
+title: "A landing is judged by its age when GitHub was read, within a window the applies have measured"
+slug: a-landing-is-judged-by-the-time-github-was-read
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "master is not refused for plan records whose apply is on its way: scripts/ci/github-check counts a landing's age to the moment it starts to read GitHub, and apply.window in .ai/repo/ci/github.yaml is the measured lateness of the applies, not an estimate."
+why: "On 2026-12-19 master's validate run 50413142216 on 25668f227264 went red in structure-b: 'FAIL github-check 4 record(s) never-created' for I5274, I5294, I5295 and I5296. The landing was 22 min 51 s old when the gate started, the read of GitHub took 8 minutes, and the age was taken after it: 30 min 49 s, over the window of 30 minutes. The projection workflow had created the four issues at 00:15:07Z to 00:15:17Z, three minutes before the verdict. Nothing in the tree was wrong."
+current_state: "decide_reference takes date +%s after scripts/github-sync --check has returned. apply.window is 1800, which the file calls an estimate waiting for the first runs. Measured over the 164 successful applies from 2026-10-13 to 2026-12-18, from the push to the end of the run: p50 23 min, p90 61, longest 210, 61 over 30 min; in December 25 of 36 were over 30 min."
+desired_state: "The gate takes the time before it asks GitHub anything, and judges every landing by it. apply.window is 7200 seconds, which 156 of the 164 applies stay within, with the measurement beside it. A landing past the window is refused as before."
+scope:
+  - "scripts/ci/github-check"
+  - ".ai/repo/ci/github.yaml"
+  - "test/cases/1038_a_head_is_judged_against_what_it_changes.sh"
+  - ".ai/repo/rules/project/github-projection-gated.v1.md"
+  - ".ai/repo/project/issues/I5327.yaml"
+non_scope:
+  - "The time one read of GitHub takes (8 to 10 minutes in this run): scripts/github-sync is a subject of its own"
+  - "A gate that asks whether the apply's own run is still under way: it needs the actions permission and a second remote read"
+depends_on: []
+acceptance_criteria:
+  - "A landing younger than the window when the gate starts is pending, however long the read of GitHub takes"
+  - "A landing older than the window is refused, with the remedy named, as before"
+  - "apply.window states the measurement it stands on"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 1038_a_head_is_judged_against_what_it_changes"
+evidence_required:
+  - "a_head_is_judged_against_what_it_changes"
+created_at: 2026-12-19
+updated_at: 2026-12-19

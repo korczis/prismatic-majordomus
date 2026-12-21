@@ -25,4 +25,20 @@ validation:
 evidence_required:
   - "suite"
 depends_on: []
+serves:
+  - "a-version-follows-every-session#measured"
 created_at: 2026-11-29
+updated_at: 2026-12-15T12:31:19Z
+started_at: 2026-12-15T12:30:15Z
+started_event: sha256:8f6982304ca63b6dcc873ec319f2715db0a32586ae173650387852e8b30b9ac8
+verified_at: 2026-12-15T12:30:47Z
+verified_event: sha256:2b10b3bfb76d12618073fa77602d6664f7171b1c440b34cb2ae878481e3e2434
+completed_at: 2026-12-15T12:31:19Z
+completed_event: sha256:ba0f2dda8ed91d82222b8f94a0d62b4f110a17e59f0cf60b865084c09ea43e82
+evidence:
+  - covers: "suite"
+    type: test
+    command: "bash test/run.sh 353_the_version_bump_has_an_actor && bin/majordomus plan validate"
+    result: "the issue's declared validation passed on master 82fe48b3 (2026-12-15); delivered by PR #3237 (v1.5.0)"
+    commit: c19c50a0354c274ebc750328322804baf9c05c61
+    recorded_at: 2026-12-15T12:29:59Z

@@ -1,0 +1,30 @@
+id: I5295
+milestone: ci-critical-path
+title: "A UI audit drives the server it started, and a shared build's eviction reads lsof's warnings as warnings"
+slug: ui-audit-binds-its-own-port
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Two jobs on one self-hosted host neither share a server nor keep each other's shared build from its bound: each UI audit binds a free port and drives the server it started, and the eviction of a shared build directory is not failed closed by lsof's warnings."
+why: "On 2026-12-18 master's validate of 178d68a lost four jobs on lundra, whose two runners (lundra-1, lundra-3) are one host. ui-shard (1) and (4) both asked for port 8790; one could not bind, its readiness check was answered by the other's server, and both failed at the instant the other's 2100 s bound stopped it (exit 124 and 1). rust (3) died of an ld Bus error with the volume 98 % full: mj_rust_open_under read lsof's 'Output information may be incomplete.' (the line that continues each warning about a FUSE mount it cannot stat) as a hole, so no eviction had ever evicted there and the runners' shared builds held 74 and 44 GB against their 6 GB bound."
+current_state: "scripts/ui binds 8790 unless told otherwise and calls the server ready when anything answers there; its cleanup turns the run's exit into 1 when the server has already exited. mj_rust_open_under fails closed on any lsof stderr line that does not name a warning."
+desired_state: "scripts/ui serves on port 0 by default and takes its origin from the address its own server names in its log, so a server that cannot bind stops the audit with exit 12 even while another answers on the port asked for; its cleanup keeps the run's exit. mj_rust_open_under asks lsof -w, so warnings are no hole, while an lsof error still is."
+scope:
+  - ".ai/repo/project/issues/I5295.yaml"
+  - "scripts/ui"
+  - "lib/rust_bin.sh"
+  - "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh"
+  - "test/cases/3196_stale_crate_artifacts_are_pruned_under_cargos_lock.sh"
+non_scope:
+  - "Which runners carry the shards label (docs/CI.md, the owner's routing word)"
+  - "The build_host check name the doctor test expects (its own trunk repair)"
+depends_on: []
+acceptance_criteria:
+  - "Two UI audits started on one host each drive the server they started, and one whose server cannot bind exits 12 without driving another's"
+  - "An eviction on a host whose lsof warns about FUSE mounts evicts stale units, and an lsof error still evicts nothing"
+validation:
+  - "test/run.sh 3940_every_ui_visit_is_driven_by_exactly_one_shard"
+  - "test/run.sh 3196_stale_crate_artifacts_are_pruned_under_cargos_lock"
+evidence_required:
+  - ci
+created_at: 2026-12-18

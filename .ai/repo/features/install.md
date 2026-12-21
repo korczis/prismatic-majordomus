@@ -17,7 +17,7 @@ kinds: [distribution-model, release-record]
 rules: [project.distribution-canonical, project.portable-shell, project.no-network-no-eval, project.a-personal-layer-changes-nothing-shared]
 docs: [docs/INSTALL.md, docs/DISTRIBUTION.md, docs/PERSONAL_MODE.md]
 adrs: [adr-0019, adr-0145]
-claims: [distribution-canonical-model, install-command-is-derived, installer-verifies-before-installing, personal-layer-changes-nothing-shared, release-is-complete-or-absent, legacy-migration, tool-location-independent, no-network, rust-binary-artifact]
+claims: [distribution-canonical-model, install-command-is-derived, installer-verifies-before-installing, installer-installs-what-the-host-can-load, personal-layer-changes-nothing-shared, release-is-complete-or-absent, legacy-migration, tool-location-independent, no-network, rust-binary-artifact]
 use_cases: [install-the-tool-in-one-command, use-the-tool-as-your-own-in-a-shared-repository, migrate-from-the-old-layout, know-which-tool-is-running, hand-the-repository-to-a-reader]
 related: [policy]
 tags: [install, distribution, releases]
@@ -30,6 +30,10 @@ existing one; `--extend` adds what is missing and overwrites nothing. A reposito
 before the layer existed is moved by `migrate`, previewed with `--dry-run`, with a verified
 backup. The tool itself needs a POSIX shell, git and a checksum program, and it never
 reaches the network while it works.
+
+On Linux the installer runs the verified build before it installs it: a glibc build this
+machine's C library cannot load is replaced by the musl build of the same release, with the
+loader's error named, and when no build starts nothing is installed.
 
 With `--personal`, on `init` or on the installer, the same layer is created as one
 person's own in a shared repository: it is covered in the git directory's own exclude file,

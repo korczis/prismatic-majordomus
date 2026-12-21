@@ -230,6 +230,12 @@ pub fn narrow(mut working: MeshConfig, trunk: &MeshConfig) -> (MeshConfig, Vec<S
         &mut narrowed,
         |_| false,
     );
+    // whether a node upgrades itself is the trunk's word: a branch that changes it would
+    // decide what the next tool on this machine is (ADR 0235)
+    if working.self_update != trunk.self_update {
+        narrowed.push("self_update: the trunk's section is the one obeyed".to_string());
+        working.self_update = trunk.self_update.clone();
+    }
     (working, narrowed)
 }
 
@@ -492,6 +498,25 @@ mod tests {
         assert_eq!(
             narrowed,
             vec!["enabled: the trunk's declaration is disabled"]
+        );
+    }
+
+    /// Whether and how often a node upgrades itself is the trunk's word alone: a branch's
+    /// own `self_update` section is replaced by the trunk's, and the replacement is named.
+    #[test]
+    fn a_branch_cannot_change_how_a_node_follows_the_release() {
+        let trunk = config(serde_json::json!({
+            "schema": "mesh/v1", "kind": "mesh-declaration", "id": "x",
+        }));
+        let branch = config(serde_json::json!({
+            "schema": "mesh/v1", "kind": "mesh-declaration", "id": "x",
+            "self_update": { "check_interval_seconds": 600 },
+        }));
+        let (held, narrowed) = narrow(branch, &trunk);
+        assert_eq!(held.self_update, trunk.self_update);
+        assert_eq!(
+            narrowed,
+            vec!["self_update: the trunk's section is the one obeyed"]
         );
     }
 }

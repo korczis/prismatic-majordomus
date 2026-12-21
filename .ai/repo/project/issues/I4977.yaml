@@ -1,0 +1,31 @@
+id: I4977
+milestone: memory-and-context-intelligence
+title: "The memory benchmark's methodology is audited: every variant and a no-memory arm repeated, fits-budget shares reported, judges from two providers cross-judging, the 2026-12-03 result stated as survived or not"
+slug: the-memory-result-survives-its-audit
+priority: p0
+profile: implementation
+parallel_safe: false
+objective: "Declare a new methodology version before its runs and, under it: repeat every adapter of the end-to-end and Splitwise suites, baselines included, at least three times, adding a no-memory arm (the question with no history) that measures what the models already know; report the structured adapters of #3414 apart as assisted, never as the headline; report each budgeted row with its fits-budget share; label Splitwise 026-050 permanently weak; add a transport to scripts/lib/memory-bench/llm.mjs for a second provider and pin the temperature; run synthesis models from at least two providers, each judged by a judge of another provider (cross-judging) and by the deterministic strict score beside it; adjudicate a seeded sample of reads by a person and report each judge's agreement with it (Cohen's kappa); commit the audit of the 2026-12-03 result, each of its claims marked survived or not with the figures."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). The audit of #3401's runs on 2026-12-03 found recall at 256 tokens answered 64.22% of end_to_end reads with the whole store, Splitwise (one run) put it 28.43 pp below the full history, the v3 design looked at Splitwise 001-025 and saw the failures of 026-050, and one model and one judge of one provider decided everything."
+scope:
+  - ".ai/repo/benchmarks/memory"
+  - "scripts/memory-bench.mjs"
+  - "scripts/lib/memory-bench"
+  - "docs/MEMORY-BENCHMARK.md"
+  - ".ai/repo/project/issues/I4977.yaml"
+acceptance_criteria:
+  - "A case reads the committed runs and fails unless every adapter and the no-memory arm have three or more runs under the new version"
+  - "The case fails unless every budgeted row carries its fits-budget share"
+  - "The case fails unless synthesis spans two providers and no answer is judged only by its own provider"
+  - "Judge agreement with the adjudicated sample is reported per judge"
+  - "The audit document marks each 2026-12-03 claim survived or not"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "memory_audit_committed"
+depends_on:
+  - "I4987"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#the-methodology-survives-its-audit"
+created_at: 2026-12-03
+updated_at: 2026-12-03
