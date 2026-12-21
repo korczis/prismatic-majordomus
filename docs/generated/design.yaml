@@ -4,8 +4,8 @@
 schema: majordomus/design-system/v1
 generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: share/design/tokens.yaml, the one declaration of the design; regenerate with `majordomus generate`"
 generator: majordomus-cli 1.6.0
-fingerprint: 944a896b2646060d5dc100adcc36737fd5d8086e2f53d43d6858ac6fdad39540
-design: 944a896b2646
+fingerprint: e0c0ea7b051a975b0d2e231101a285e8e8d9c885195ed1e72fa38fa4288109e1
+design: e0c0ea7b051a
 source: share/design/tokens.yaml
 projections:
   - share/design/theme.css
@@ -22,7 +22,7 @@ counts:
   font: 2
   role: 22
   status: 5
-  state: 105
+  state: 106
   tone: 6
   type: 4
   tracking: 2
@@ -1020,6 +1020,7 @@ tokens:
       - command
       - builtin
       - declarative
+      - scripted
       - vendored
       - high
       - medium
@@ -2349,6 +2350,20 @@ tokens:
     css:
       - .mj-badge--declarative
       - .mj-status--declarative
+    role: neutral
+    projections:
+      - share/design/status.css
+      - site/data/registry/design.json
+      - apps/majordomus-cli/src/design/tokens.yaml
+      - docs/generated/design.json
+      - docs/generated/design.yaml
+      - docs/generated/design.md
+  - name: scripted
+    kind: state
+    about: "a state word filed under `neutral`"
+    css:
+      - .mj-badge--scripted
+      - .mj-status--scripted
     role: neutral
     projections:
       - share/design/status.css
@@ -4049,6 +4064,7 @@ declaration:
         - command
         - builtin
         - declarative
+        - scripted
         - vendored
         - high
         - medium

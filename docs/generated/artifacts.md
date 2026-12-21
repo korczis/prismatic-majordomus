@@ -317,9 +317,9 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `CLAUDE.md` | `providers/claude-code` | markdown | 10213 | `77ff36cd4f3b1f40` |
 | `GEMINI.md` | `providers/gemini` | markdown | 10431 | `7781b144e0dfbdf2` |
 | `apps/majordomus-cli/src/cockpit/logo-mark.svg` | `design-mark` | text | 903 | `e453b7c63bae3cf9` |
-| `apps/majordomus-cli/src/design/tokens.yaml` | `design-declaration` | yaml | 21257 | `192887b01849fdef` |
+| `apps/majordomus-cli/src/design/tokens.yaml` | `design-declaration` | yaml | 21267 | `5b0479b88cfcd2bb` |
 | `apps/majordomus-cli/src/ui/icons.toml` | `ui-icons` | text | 9026 | `52f7f3fe764a30f1` |
-| `apps/majordomus-cli/src/web/tokens.css` | `design-tokens` | text | 9319 | `a4bdf5c0381e1719` |
+| `apps/majordomus-cli/src/web/tokens.css` | `design-tokens` | text | 9319 | `75df6a8383d53b0a` |
 | `deploy/Dockerfile` | `deployment` | text | 4608 | `b0cc326e4f5b85ae` |
 | `deploy/gigalixir/Procfile` | `deployment` | text | 522 | `5dbc7258766f2753` |
 | `deploy/gigalixir/bin/compile` | `deployment` | text | 432 | `ec41143398e3794a` |
@@ -339,9 +339,9 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `docs/generated/cli.json` | `cli` | json | 1462086 | `ba44029e81d761cf` |
 | `docs/generated/cli.md` | `cli` | markdown | 641639 | `71ed0e5c08f8e639` |
 | `docs/generated/cli.yaml` | `cli` | yaml | 1147024 | `cde0a020c3d1fb0a` |
-| `docs/generated/design.json` | `design` | json | 155549 | `6ba3af5edfe82ed9` |
-| `docs/generated/design.md` | `design` | markdown | 11790 | `dd480ed28eb36fd2` |
-| `docs/generated/design.yaml` | `design` | yaml | 126199 | `b15ee6df9aa7600d` |
+| `docs/generated/design.json` | `design` | json | 156090 | `a67adbc7f272c416` |
+| `docs/generated/design.md` | `design` | markdown | 11801 | `8b0a3dab42e374f2` |
+| `docs/generated/design.yaml` | `design` | yaml | 126644 | `3582977caaa3f8fc` |
 | `docs/generated/distribution-matrix.json` | `distribution-matrix` | json | 2672 | `babb306155a4fc7c` |
 | `docs/generated/economics.json` | `economics` | json | 72337 | `c3668451375a7d79` |
 | `docs/generated/economics.md` | `economics` | markdown | 15832 | `9bb06d3c1cb831f6` |
@@ -456,8 +456,8 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `share/allow/use-case.txt` | `allow/use-case` | text | 546 | `6d41d387e5b2885f` |
 | `share/allow/workspace.txt` | `allow/workspace` | text | 567 | `085af0b0fda82eb2` |
 | `share/cockpit/favicon.svg` | `design-mark` | text | 903 | `e453b7c63bae3cf9` |
-| `share/design/status.css` | `design-status` | text | 13326 | `96e1ad1a14896e75` |
-| `share/design/surface.css` | `design-surface` | text | 6061 | `66a35b0cd0b536c5` |
+| `share/design/status.css` | `design-status` | text | 13396 | `a13d3908c8e0fc83` |
+| `share/design/surface.css` | `design-surface` | text | 6061 | `d7f51c789a0ddd71` |
 | `share/design/theme.css` | `design-theme` | text | 2407 | `eb2743d09c7c5a2a` |
 | `share/schemas/majordomus/adr/adr.v1.schema.json` | `schemas/majordomus.adr/v1` | json | 6106 | `a009102138312746` |
 | `share/schemas/majordomus/application/application.v1.schema.json` | `schemas/majordomus.application/v1` | json | 3960 | `eb434c2d68e0c927` |
@@ -479,7 +479,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `share/sections/use-case.txt` | `sections/use-case` | text | 289 | `4222aa60e0002f58` |
 | `share/ui/favicon.svg` | `design-mark` | text | 903 | `e453b7c63bae3cf9` |
 | `share/version.txt` | `version` | text | 229 | `fe0a38ee6f329b8a` |
-| `site/data/registry/design.json` | `site-design` | json | 11586 | `79b3feae2bdbb3cc` |
+| `site/data/registry/design.json` | `site-design` | json | 11613 | `c5e8396f701903ce` |
 | `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `254e74c11dc8413f` |
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 916095 | `161c2c011f072211` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 116126 | `69463884da18eddd` |
