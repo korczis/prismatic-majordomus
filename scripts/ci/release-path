@@ -440,8 +440,10 @@ resume)
     elif [ -n "${rlive:-}" ] && [ "$rlive" != "$rid" ]; then
       say "drop   #$pr: validate run $rlive of ${sha:0:12} still judges it; its cancelled duplicate $rid is not re-requested"
     elif [ "$rst" = completed ] && [ "$rcon" = cancelled ]; then
-      if out="$(api -X POST "repos/$SLUG/actions/runs/$rid/rerun" 2>&1)"; then
-        say "rerun  #$pr: validate run $rid of ${sha:0:12} runs again"
+      # only the jobs the yield cancelled run again: the jobs that already passed keep their
+      # verdict, and a yield followed by a resume costs nothing that was done (I5270)
+      if out="$(api -X POST "repos/$SLUG/actions/runs/$rid/rerun-failed-jobs" 2>&1)"; then
+        say "rerun  #$pr: validate run $rid of ${sha:0:12} runs again, its passed jobs kept"
       else
         warn "#$pr: validate run $rid could not be re-requested ($(printf '%s' "$out" | head -n 1)); it keeps $LABEL"
         continue
