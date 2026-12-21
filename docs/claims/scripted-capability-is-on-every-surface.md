@@ -17,7 +17,7 @@ source of every projection, so nothing after that point knows where the capabili
 The route, the tool name and the effect are derived from the id and from the capabilities it
 may call.
 
-`test/cases/5377_a_scripted_capability_is_on_every_surface.sh` commits a definition to a fixture
+`test/cases/5380_a_scripted_capability_is_on_every_surface.sh` commits a definition to a fixture
 repository and asks every surface for it. It then checks that an uncommitted definition and a
 changed one are refused, and that a broken one is reported by its file and field.
 
@@ -25,7 +25,7 @@ changed one are refused, and that a broken one is reported by its file and field
 
 ```bash
 majordomus run attention.list
-bash test/run.sh 5377_a_scripted_capability_is_on_every_surface
+bash test/run.sh 5380_a_scripted_capability_is_on_every_surface
 ```
 
 ## What it does not cover

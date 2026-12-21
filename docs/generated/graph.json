@@ -14520,7 +14520,7 @@
           "implementation": "apps/majordomus-cli/src/capability/scripted.rs",
           "responsibility": "none",
           "source": "docs/SCRIPTED_CAPABILITIES.md",
-          "test": "test/cases/5377_a_scripted_capability_is_on_every_surface.sh"
+          "test": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh"
         }
       },
       {
@@ -35152,7 +35152,7 @@
           "updated_at": "2026-10-30",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib script::",
-            "bash test/run.sh 5377_a_scripted_capability_is_on_every_surface"
+            "bash test/run.sh 5380_a_scripted_capability_is_on_every_surface"
           ]
         }
       },
@@ -101521,7 +101521,7 @@
             "majordomus plan validate",
             "bin/majordomus-cli capabilities validate",
             "bin/majordomus-cli generate --check",
-            "bash test/run.sh 5377_a_scripted_capability_is_on_every_surface"
+            "bash test/run.sh 5380_a_scripted_capability_is_on_every_surface"
           ]
         }
       },
@@ -124118,13 +124118,6 @@
         "source": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh"
       },
       {
-        "id": "majordomus://test/test/cases/5377_a_scripted_capability_is_on_every_surface.sh",
-        "kind": "test",
-        "label": "test/cases/5377_a_scripted_capability_is_on_every_surface.sh",
-        "route": "/cockpit/objects/test/test-cases-5377-a-scripted-capability-is-on-every-surface-sh",
-        "source": "test/cases/5377_a_scripted_capability_is_on_every_surface.sh"
-      },
-      {
         "id": "majordomus://test/test/cases/5378_the_models_are_proved.sh",
         "kind": "test",
         "label": "test/cases/5378_the_models_are_proved.sh",
@@ -124137,6 +124130,13 @@
         "label": "test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh",
         "route": "/cockpit/objects/test/test-cases-5379-the-saver-is-a-mode-of-xscreensaver-sh",
         "source": "test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
+        "kind": "test",
+        "label": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
+        "route": "/cockpit/objects/test/test-cases-5380-a-scripted-capability-is-on-every-surface-sh",
+        "source": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh"
       },
       {
         "id": "majordomus://test/test/cases/53_status_vocabulary.sh",
@@ -145003,7 +145003,7 @@
       },
       {
         "source": "majordomus://claim/scripted-capability-is-on-every-surface",
-        "target": "majordomus://test/test/cases/5377_a_scripted_capability_is_on_every_surface.sh",
+        "target": "majordomus://test/test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
         "kind": "tested_by"
       },
       {
@@ -178457,17 +178457,17 @@
         "kind": "is_a"
       },
       {
-        "source": "majordomus://test/test/cases/5377_a_scripted_capability_is_on_every_surface.sh",
-        "target": "kind:test",
-        "kind": "is_a"
-      },
-      {
         "source": "majordomus://test/test/cases/5378_the_models_are_proved.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
       {
         "source": "majordomus://test/test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
         "target": "kind:test",
         "kind": "is_a"
       },

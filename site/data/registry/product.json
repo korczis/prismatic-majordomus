@@ -3184,7 +3184,7 @@
           "id": "scripted-capability-is-on-every-surface",
           "claim": "A definition and a script committed under .ai/repo/capabilities/ are a capability on the command line, over HTTP, in OpenAPI and over MCP with no other file edited, and a definition that is not committed, was changed since, or does not hold is refused by name",
           "status": "guaranteed",
-          "test": "test/cases/5377_a_scripted_capability_is_on_every_surface.sh"
+          "test": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh"
         },
         {
           "id": "site-registry-dataset",
@@ -8938,7 +8938,7 @@
           "id": "scripted-capability-is-on-every-surface",
           "claim": "A definition and a script committed under .ai/repo/capabilities/ are a capability on the command line, over HTTP, in OpenAPI and over MCP with no other file edited, and a definition that is not committed, was changed since, or does not hold is refused by name",
           "status": "guaranteed",
-          "test": "test/cases/5377_a_scripted_capability_is_on_every_surface.sh"
+          "test": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh"
         },
         {
           "id": "extension-models-are-proved",

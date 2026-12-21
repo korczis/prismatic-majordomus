@@ -4394,13 +4394,6 @@
       "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/52_generated_artifact_typing.sh"
     },
     {
-      "id": "test:test/cases/5377_a_scripted_capability_is_on_every_surface.sh",
-      "kind": "test",
-      "label": "test/cases/5377_a_scripted_capability_is_on_every_surface.sh",
-      "external": true,
-      "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/5377_a_scripted_capability_is_on_every_surface.sh"
-    },
-    {
       "id": "test:test/cases/5378_the_models_are_proved.sh",
       "kind": "test",
       "label": "test/cases/5378_the_models_are_proved.sh",
@@ -4413,6 +4406,13 @@
       "label": "test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh",
       "external": true,
       "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh"
+    },
+    {
+      "id": "test:test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
+      "kind": "test",
+      "label": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
+      "external": true,
+      "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/5380_a_scripted_capability_is_on_every_surface.sh"
     },
     {
       "id": "test:test/cases/54_session_lifecycle_hooks.sh",
@@ -8516,7 +8516,7 @@
     },
     {
       "source": "claim:scripted-capability-is-on-every-surface",
-      "target": "test:test/cases/5377_a_scripted_capability_is_on_every_surface.sh",
+      "target": "test:test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
       "kind": "proved_by"
     },
     {

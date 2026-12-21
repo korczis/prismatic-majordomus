@@ -3327,7 +3327,7 @@
         "majordomus plan validate",
         "bin/majordomus-cli capabilities validate",
         "bin/majordomus-cli generate --check",
-        "bash test/run.sh 5377_a_scripted_capability_is_on_every_surface"
+        "bash test/run.sh 5380_a_scripted_capability_is_on_every_surface"
       ],
       "evidence_required": [
         "sandbox_engine_proved",
@@ -22423,7 +22423,7 @@
       ],
       "validation": [
         "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib script::",
-        "bash test/run.sh 5377_a_scripted_capability_is_on_every_surface"
+        "bash test/run.sh 5380_a_scripted_capability_is_on_every_surface"
       ],
       "evidence_required": [
         "scripted_capability_projected_everywhere",

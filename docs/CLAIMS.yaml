@@ -2338,7 +2338,7 @@ claims:
     claim: A definition and a script committed under .ai/repo/capabilities/ are a capability on the command line, over HTTP, in OpenAPI and over MCP with no other file edited, and a definition that is not committed, was changed since, or does not hold is refused by name
     source: docs/SCRIPTED_CAPABILITIES.md
     implementation: apps/majordomus-cli/src/capability/scripted.rs
-    test: test/cases/5377_a_scripted_capability_is_on_every_surface.sh
+    test: test/cases/5380_a_scripted_capability_is_on_every_surface.sh
     status: guaranteed
     responsibility: none      # a property of the executable's registry, not a supervised responsibility
     note: the case commits a definition to a fixture repository and asks every surface for it; the limits on operations, time, size and nesting, and the effect a script may not exceed, are held by the unit tests of script/ and capability/scripted/.

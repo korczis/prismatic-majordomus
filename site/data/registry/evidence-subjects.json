@@ -12448,13 +12448,13 @@
       "routes": [
         {
           "via": "claim",
-          "test": "suite:5377_a_scripted_capability_is_on_every_surface",
-          "path": "test/cases/5377_a_scripted_capability_is_on_every_surface.sh",
+          "test": "suite:5380_a_scripted_capability_is_on_every_surface",
+          "path": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
           "category": "e2e",
           "inputs": [
             "docs/SCRIPTED_CAPABILITIES.md",
             "apps/majordomus-cli/src/capability/scripted.rs",
-            "test/cases/5377_a_scripted_capability_is_on_every_surface.sh"
+            "test/cases/5380_a_scripted_capability_is_on_every_surface.sh"
           ]
         }
       ],

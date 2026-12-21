@@ -34,7 +34,7 @@ acceptance_criteria:
   - "A scripted capability's events have the same shape from the command line and from MCP, and its HTTP and MCP error bodies carry file:line:col"
 validation:
   - cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib script::
-  - bash test/run.sh 5377_a_scripted_capability_is_on_every_surface
+  - bash test/run.sh 5380_a_scripted_capability_is_on_every_surface
 evidence_required:
   - scripted_capability_projected_everywhere
   - effect_ceiling_enforced
