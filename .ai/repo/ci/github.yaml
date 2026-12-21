@@ -28,18 +28,18 @@ apply:
   # refuses the trunk for not showing it. A bound on lateness, not a target: the workflow
   # starts with the push.
   #
-  # What is measured: one read of the remote by `scripts/github-sync --check` took 111 s on
-  # 2026-10-10 against 271 issues and 27 milestones. An apply is that read plus its writes,
-  # which the adapter paces one second apart, and it rewrites every milestone's description on
-  # every run; no apply was timed for this file, so its cost is that arithmetic and not a
-  # measurement. The workflow adds a build of the executable and a first read before the
-  # apply, neither of them timed on a runner yet. Thirty minutes is the lateness this
-  # repository already allows its other projection of the trunk, the public site
-  # (`scripts/ci/pages-check`, OWED_AFTER). A much shorter window would refuse a run that was
-  # merely queued behind the one before it; a much longer one would let GitHub go on telling a
-  # reader what the trunk stopped saying. The first runs of the workflow are the measurement
-  # this number is waiting for.
-  window: 1800
+  # What is measured, over the 164 applies that succeeded between 2026-10-13 and 2026-12-18, from
+  # the push to the end of the workflow's run: p50 23 min, p90 61 min, longest 210 min, and 61 of
+  # them over 30 min. In December, 36 applies: p50 41 min, p90 82 min, 25 of them over 30 min,
+  # because the run waits in the same queue as every other job and its two reads of the remote take
+  # ten minutes each. The first value here, 1800, was an estimate made before any run; it was
+  # shorter than the ordinary apply, so the trunk was refused for records on their way (validate
+  # run 50413142216 on 25668f2). Two hours holds 156 of the 164. An apply that fails is red in the
+  # workflow's own run at once; this bound is for one that never came.
+  #
+  # The age is counted to the moment the gate starts to read the remote: the read itself takes
+  # minutes, and a landing must not grow old while the gate looks at it.
+  window: 7200
 
 # ---------------------------------------------------------------- who applies
 # The landing. The file named here is the only actor; a person's apply is the fallback.
