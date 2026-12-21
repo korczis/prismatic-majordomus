@@ -47,7 +47,8 @@
 #                   in a pull request's run, MJ_GH_BASE=<ref> when a person names one, and
 #                   otherwise the remote's default branch for a tree that is not on it.
 #   on the trunk    the records that changed in a landing younger than the window declared
-#                   in .ai/repo/ci/github.yaml as apply.window: "the landing applies".
+#                   in .ai/repo/ci/github.yaml as apply.window, counted to the moment this
+#                   gate starts to read the remote: "the landing applies".
 #                   Older than the window they are refused, and the refusal names
 #                   the remedy. The trunk is a run whose GITHUB_REF is the default branch,
 #                   or, with no CI event, a HEAD the remote's default branch contains.
@@ -117,6 +118,10 @@ fi
 out="$(mktemp "${TMPDIR:-/tmp}/mj.ghc.XXXXXX")"
 work="$(mktemp -d "${TMPDIR:-/tmp}/mj.ghcw.XXXXXX")"
 trap 'rm -rf "$out" "$work"' EXIT
+# The age of a landing is its age when the remote was read, never when the verdict is written:
+# one read takes minutes (8 on 2026-12-19, validate run 50413142216), and a landing 23 minutes
+# old at the read was 31 at the verdict and refused, for records the remote already carried.
+READ_AT="$(date +%s)"
 set +e
 "$SYNC" --check > "$out" 2>&1
 rc=$?
@@ -193,7 +198,7 @@ decide_reference() {
     [ -n "$WINDOW" ] || { WHY="$MODEL declares no apply.window, so no landing can be called young"; return 0; }
     [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = false ] \
       || { WHY="this clone is shallow, so the age of a landing cannot be read from it"; return 0; }
-    cutoff=$(( $(date +%s) - WINDOW ))
+    cutoff=$(( READ_AT - WINDOW ))
     REF="$(git rev-list --first-parent -1 --min-age="$cutoff" HEAD 2>/dev/null)" \
       || { WHY="git could not walk the history of $TRUNK"; return 0; }
     KIND="trunk"
