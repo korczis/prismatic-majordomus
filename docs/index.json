@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "9ce3f90e5dfcc1d3d0a37a18ebe6d31dff70289d",
+  "commit": "4eac9e44e5b584f689e8f3c1f7333461b4b119eb",
   "source_version": "1.5.1",
-  "registry_fingerprint": "b11b08f94aa1d803a97c48793cb2c4826dcde1cf0bd71f4b456ce742a97e405b"
+  "registry_fingerprint": "418b426f94ef2b3820906c70fc034009ae1b6997dd160335cebcb15e1e7b0caa"
  },
  "counts": {
-  "pages": 7100,
-  "capabilities": 4414,
+  "pages": 7102,
+  "capabilities": 4415,
   "cli_commands": 136,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4231,
+  "mcp_resources": 4232,
   "modules": 97
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1488
+   "count": 1489
   },
   {
    "kind": "knowledge",
@@ -17634,6 +17634,12 @@
    "route": "/cs/plan/i5262/",
    "title": "I5262 — Case 545 accepts a git read later than the one it waited for",
    "description": "Case 545's Health page loop ends when the page shows the git read G2 the repository answer carried or any later one, waits while it shows an earlier one, and fails only when the page shows no git read.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5268/",
+   "title": "I5268 — Self update's hand-over starts a freshly written launcher through the busy retry",
+   "description": "self_update's hand_over starts <install_dir>/majordomus serve ensure through crate::process::retrying_busy, so a launcher written a moment ago and still open in a forked child is waited for instead of reported as one that could not be run.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -36741,6 +36747,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5268/",
+   "title": "I5268 — Self update's hand-over starts a freshly written launcher through the busy retry",
+   "description": "self_update's hand_over starts <install_dir>/majordomus serve ensure through crate::process::retrying_busy, so a launcher written a moment ago and still open in a forked child is waited for instead of reported as one that could not be run.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i5274/",
    "title": "I5274 — The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes",
    "description": "Case 12_site_build and scripts/site-deploy build with scripts/site-build --no-data, as scripts/pages does in the Pages workflow, so on a trunk merge commit neither rewrites site/data/generated/delivery.json, neither dirties the tree, and site-check judges source links pinned to the commit.",
@@ -40850,7 +40862,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.1 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.1, built from commit 9ce3f90e5dfcc1d3d0a37a18ebe6d31dff70289d: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.1, built from commit 4eac9e44e5b584f689e8f3c1f7333461b4b119eb: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.1 — Rust API reference"
   },
   {
