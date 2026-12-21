@@ -107,8 +107,10 @@ each degradation is recorded, and none was a reason to stop.
 ## Decision
 
 1. **Deny by default at the boundary.** One gate in `Router::handle` and
-   `Router::websocket` (`http/access.rs`) decides every request from a peer that is not this
-   machine before any surface answers it. Without a credential such a caller reaches the
+   `Router::websocket` (`http/access.rs`) decides every request from a peer beyond this
+   machine's local network before any surface answers it; a peer on the local network
+   (loopback, RFC 1918, `169.254.0.0/16`, `fc00::/7`, `fe80::/10`) reads with no credential
+   and is held by decision 2 like any caller on another host (amendment of 2026-12-19). Without a credential such a caller reaches the
    declared allowlist and nothing else: `health.live` and `health.ready` (what a platform
    polls; `health.ready` tells it nothing of the mesh), and the capabilities whose input is a
    signed message the handler verifies (`mesh.register`, `mesh.link.hello`,
@@ -134,9 +136,10 @@ each degradation is recorded, and none was a reason to stop.
 4. **Fail closed behind an ingress; trust no forwarded header.** A process that advertises a
    public endpoint or serves a deployment object (the hosted hub: its generated start command
    carries `--advertise`) is behind an ingress: every request to it is another host's, its
-   peer address notwithstanding, and it admits no token whatever the policy says. A loopback
-   request that carries `Forwarded`, `X-Forwarded-For` or `X-Real-IP` is another host's on any
-   server. No forwarded header is believed, so none can turn a caller into this machine.
+   peer address notwithstanding, the local network's included, and it admits no token whatever
+   the policy says. A loopback or LAN request that carries `Forwarded`, `X-Forwarded-For` or
+   `X-Real-IP` is a stranger's on any server. No forwarded header is believed, so none can turn
+   a caller into this machine or into the LAN.
    Startup never depends on a request; local operator commands use the command line, never
    the hub's HTTP surface. The hosted hub therefore declares deny by its deployment object.
 5. **Credentials follow the standards their clients speak.** Remote MCP is an OAuth 2.1
@@ -151,6 +154,13 @@ each degradation is recorded, and none was a reason to stop.
 
 ## Amendments
 
+- **The boundary runs at the local network (owner decision, 2026-12-19).** Asked whether the
+  gate should keep answering `/ui` 401 to every non-loopback caller, the LAN included, when a
+  browser sends no token and the owner had ordered `/ui/idd` tried over the LAN, the owner
+  answered, verbatim: "LAN allowed, outside refused (Recommended)". A peer on loopback or the
+  local network needs no token; every other peer without the token reaches only the
+  allowlist. The peer is the socket's: a forwarding header never admits anyone
+  (`http::access::is_local_network`, `Access::stranger`; I5155).
 - **ADR 0126 is superseded.** Its rule that a caller beyond loopback reads is replaced by
   decisions 1 to 3; its rule on writes stands as decision 2 restates it.
 - **ADR 0220 decision 4 is amended.** Where it promised a remote mesh read "with a request

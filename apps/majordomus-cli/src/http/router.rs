@@ -479,8 +479,8 @@ impl Router {
         self
     }
 
-    /// Whether a caller on another host may reach `req` without the access token: a route
-    /// whose capability takes a signed message the handler verifies, or one of
+    /// Whether a caller beyond the local network may reach `req` without the access token: a
+    /// route whose capability takes a signed message the handler verifies, or one of
     /// [`super::access::OPEN_CAPABILITIES`]. Every other path, a page, a directory, `/mcp`,
     /// OpenAPI, Swagger and the home page included, is closed to such a caller.
     ///
@@ -677,7 +677,7 @@ impl Router {
     /// browser sends no `Origin` and is unaffected.
     pub fn handle(&self, req: &Request) -> Response {
         // a request a proxy forwarded, or any request to a process behind one, is judged as
-        // another host's (I5155): the socket's loopback peer is the proxy, not the caller
+        // a stranger's (I5155): the socket's local peer is the proxy, not the caller
         let classified = self.access.classify(req);
         let req = classified.as_ref().unwrap_or(req);
         if let Some(refusal) = Self::rebound(req) {
@@ -702,16 +702,18 @@ impl Router {
         } else {
             self.resolution()
         };
-        let stranger = req.is_remote() && !self.access.authenticated(req);
+        // a caller beyond this machine's local network without the access token; one on
+        // the LAN reads without it (owner decision 2026-12-19), judged by its socket alone
+        let stranger = self.access.stranger(req);
         let resolution = match &*held {
             Ok(resolution) => resolution,
             // a stranger is not told why this process cannot answer
             Err(_) if stranger => return self.access.refusal(),
             Err(reason) => return error_response(500, "internal", reason),
         };
-        // a caller on another host reaches nothing but the health and the signed mesh
-        // routes unless it presents the access token (I5155): closed by default, so binding
-        // every interface never hands the read surface to whoever reaches the port
+        // a caller beyond the local network reaches nothing but the health and the signed
+        // mesh routes unless it presents the access token (I5155): closed by default, so
+        // binding every interface never hands the read surface to whoever reaches the port
         if stranger && !Self::open_to_strangers(req, &resolution.ctx) {
             return self.access.refusal();
         }

@@ -18,8 +18,8 @@
 #
 # Since I5155 a caller on another host reaches nothing without the access token, so the
 # server holds one and the remote requests present it: what is held here is that the token
-# authorises reading, never writing. Without it the same read is 401 (case 5202 holds the
-# whole of that layer).
+# authorises reading, never writing. Without it the same read is 401 from beyond the local
+# network and 200 from the LAN, which still writes nothing (case 5202 holds that layer).
 . "$ROOT/test/lib.sh"
 command -v jq >/dev/null 2>&1 || skip "no jq"
 command -v curl >/dev/null 2>&1 || skip "no curl"
@@ -81,9 +81,20 @@ done
 
 status="$(call GET "$LAN" /api/v1/repository)"
 [ "$status" = 200 ] || { echo "    a remote read answered $status"; sed 's/^/      /' "$S/body.json"; exit 1; }
-# the same read without the token is a stranger's
+# the same read without the token: a caller on this machine's LAN reads with none (owner
+# decision 2026-12-19, "LAN allowed, outside refused"), one beyond it is a stranger's
+case "$LAN" in
+  10.*|192.168.*|169.254.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*) want=200 ;;
+  *) want=401 ;;
+esac
 status="$(curl -sS --max-time 30 -o "$S/body.json" -w '%{http_code}' "http://$LAN:$PORT/api/v1/repository")"
-[ "$status" = 401 ] || { echo "    a remote read without the token answered $status, not 401"; exit 1; }
+[ "$status" = "$want" ] || { echo "    a read from $LAN without the token answered $status, not $want"; exit 1; }
+# and on the LAN, with no token, every write is still refused
+if [ "$want" = 200 ]; then
+  status="$(curl -sS --max-time 30 -o "$S/body.json" -w '%{http_code}' -X POST \
+    -H 'content-type: application/json' --data '{}' "http://$LAN:$PORT/api/v1/plan/transition")"
+  [ "$status" = 403 ] || { echo "    a write from $LAN without the token answered $status, not 403"; exit 1; }
+fi
 
 status="$(call POST 127.0.0.1 /api/v1/plan/transition '{}')"
 [ "$status" != 403 ] || { echo "    the same write from loopback was refused as remote"; exit 1; }

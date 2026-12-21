@@ -883,7 +883,7 @@ What the mesh defends against, and how:
 | a forged or replayed liveness report | beats are signed by their origin and only a higher signed beat counts; a relayed age is clamped to the expiry; a stream is created from a mark only when the mark verifies, its origin is trusted and its beat is fresh |
 | a branch or an uncommitted edit that adds a key, a hub, a seed or `tofu` | the declaration in force is the working tree's with every widening of the trunk's committed copy removed; `mesh doctor` names each ignored line (`trust-root`), and `mesh-check` refuses a committed `tofu` (I2135) |
 | a hostile handover consumed here | every front-matter field is single-line at ingest; the record's file name keeps only timestamp digits, hex and `[A-Za-z0-9_-]`, and a path outside the handovers directory is refused |
-| a stranger on the network reading anything | denied by default at the boundary (ADR 0256): a caller on another host without a credential reaches `health.live`, `health.ready` and the signed-input routes (`mesh.register`, `mesh.link.hello`, `mesh.link.sync`) and nothing else; every other route, page, directory and `/mcp` answers 401. A request a proxy forwarded, and every request to a hub behind an ingress, is another host's whatever its peer address; no forwarded header is believed (rule `project.remote-callers-are-denied-by-default`) |
+| a stranger on the network reading anything | denied by default at the boundary (ADR 0256): a caller beyond the local network (neither loopback nor RFC 1918, link-local or IPv6 unique local) without a credential reaches `health.live`, `health.ready` and the signed-input routes (`mesh.register`, `mesh.link.hello`, `mesh.link.sync`) and nothing else; every other route, page, directory and `/mcp` answers 401. A caller on the local network reads with no credential and writes nothing (owner decision 2026-12-19). A request a proxy forwarded, and every request to a hub behind an ingress, is a stranger's whatever its peer address; no forwarded header is believed (rule `project.remote-callers-are-denied-by-default`) |
 | a host on the network posting claims, sessions, handovers or reviews for this node to sign | a request from an address that is not loopback runs only a capability that reads or whose input is a signed message (`mesh.link.hello`, `mesh.link.sync`, `mesh.register`); every other route answers 403 `forbidden` before its handler runs, and a stranger 401 before that (ADR 0126 as restated by ADR 0256) |
 | a web page driving the server (DNS rebinding) | a state-changing request from a browser is accepted only from the server's own origin and only when addressed by an IP literal or `localhost` |
 | a registration that maps the mesh | a refused registration is answered with the refusal alone; an admitted one learns the hub and, only when its own key is trusted, the trusted nodes of its own repositories, never observed strangers or another repository (I2133, I3826) |
@@ -1012,6 +1012,13 @@ hub with a 5-second bound per request. A hub that does not answer is asked less 
 server whose eight hub addresses are all unreachable starts, discovers and links over multicast, and
 answers requests, exactly as one with none (`mesh status` shows the `rendezvous` provider
 `running` with `sent 0`).
+
+**Where derives run.** The machines a derive is offloaded to are declared in
+`.ai/repo/offload/derive.yaml` ([OFFLOAD.md](@/docs/offload.md)) and reached at the same tailnet
+addresses as the hubs. proton has been declared there since 2026-12-14 as the mesh's
+build-disk tier, listed last until the probe honours a load ceiling (I5208). The shared sccache
+store is separate: it is published as a signed offer (Build-cache offers above) and is not part
+of the offload declaration.
 
 **The hosted hub.** Revoked. `https://prismatic-majordomus.gigalixirapp.com` was the one
 public hub (ADR 0220, I3827). On 2026-12-12 Gigalixir reported that it answered unauthenticated

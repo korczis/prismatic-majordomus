@@ -26,6 +26,8 @@ const TOKEN: &str = "0123456789abcdef0123456789abcdef";
 
 /// A caller on another host: an address from the documentation range.
 const STRANGER: &str = "203.0.113.9";
+/// An address on the local network, which reaches the server without a token.
+const LAN: &str = "192.168.100.30";
 
 /// ADR 0256's allowlist: what a caller on another host reaches with no credential.
 const ALLOWLIST: &[&str] = &[
@@ -165,7 +167,7 @@ fn strangers_reach(
             assert!(
                 body["error"]["message"]
                     .as_str()
-                    .is_some_and(|m| m.contains("another host")),
+                    .is_some_and(|m| m.contains("beyond its local network")),
                 "{}: a 401 says why: {body}",
                 asked.what
             );
@@ -232,17 +234,32 @@ fn the_inventory_covers_every_kind_of_surface() {
     assert!(walked.len() > routes, "{} requests", walked.len());
 }
 
-/// A stranger reaches the allowlist and nothing else, from every kind of address, whether
-/// the router holds a token it does not present or none at all, and whether the request came
-/// straight or through a proxy on this machine that said so.
+/// A stranger reaches the allowlist and nothing else, from every kind of address beyond the
+/// local network, whether the router holds a token it does not present or none at all, and
+/// whether the request came straight or through a proxy on this machine or the LAN that said
+/// so. A forwarding header claiming the LAN admits nobody: the socket's peer decides (owner
+/// decision 2026-12-19, "LAN allowed, outside refused").
 #[test]
 fn the_boundary_admits_a_stranger_only_the_allowlist() {
     let repo = SyntheticRepository::small().expect("a repository");
     let ctx = repo.context().expect("a context");
     let forwarded = [("X-Forwarded-For", STRANGER)];
-    let cases: [Arrival; 5] = [
+    let claims_the_lan = [("X-Forwarded-For", LAN)];
+    let cases: [Arrival; 8] = [
         ("no token configured", Access::default(), STRANGER, &[]),
-        ("a token not presented", with_token(), "192.168.100.30", &[]),
+        ("a token not presented", with_token(), "100.92.246.32", &[]),
+        (
+            "a header claiming the LAN",
+            Access::default(),
+            STRANGER,
+            &claims_the_lan,
+        ),
+        (
+            "a proxy on the LAN",
+            Access::default(),
+            LAN,
+            &claims_the_lan,
+        ),
         (
             "a wrong token",
             with_token(),
@@ -268,6 +285,12 @@ fn the_boundary_admits_a_stranger_only_the_allowlist() {
             .expect("behind an ingress the token is ignored"),
             "127.0.0.1",
             &[("Authorization", &*format!("Bearer {TOKEN}"))],
+        ),
+        (
+            "behind an ingress, from the platform's private address",
+            Access::default().behind_proxy(),
+            "10.0.0.5",
+            &[],
         ),
     ];
     for (case, access, address, headers) in cases {
@@ -310,6 +333,34 @@ fn this_machine_meets_no_gate() {
         Vec::new(),
     ));
     assert_eq!(r.status, 200, "{}", r.body.text());
+}
+
+/// The local network meets no gate either (owner decision 2026-12-19): with no token
+/// configured and none presented, no request of the inventory from a LAN address is answered
+/// the gate's 401. It is still another host's, so what a capability refuses a remote caller
+/// stays refused (403), which the walk of a token holder below holds.
+#[test]
+fn the_local_network_meets_no_gate() {
+    let repo = SyntheticRepository::small().expect("a repository");
+    let ctx = repo.context().expect("a context");
+    let router = router(&ctx, Access::default());
+    for asked in inventory(&ctx) {
+        let req = if asked.what.starts_with("route ") {
+            Request::parse_target("PUT", &asked.req.path, Vec::new())
+        } else {
+            asked.req.clone()
+        };
+        for address in [LAN, "fd00::1"] {
+            let r = router.handle(&from(address, &req, &[]));
+            assert_ne!(
+                r.status,
+                401,
+                "{} from {address}: {}",
+                asked.what,
+                r.body.text()
+            );
+        }
+    }
 }
 
 /// Behind the gate, a holder of the token is refused every capability its policy keeps from

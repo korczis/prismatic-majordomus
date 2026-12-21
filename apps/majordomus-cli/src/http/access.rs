@@ -1,7 +1,13 @@
 //! Who may reach this server from another host (I5155).
 //!
 //! A caller on this machine (loopback, or a request built in this process) is answered as
-//! before. A caller on another host is answered only when it presents the access token this
+//! before, and so is a caller on this machine's local network: a peer in the private IPv4
+//! ranges of RFC 1918, IPv4 link-local `169.254.0.0/16`, the IPv6 unique local range
+//! `fc00::/7` or IPv6 link-local `fe80::/10` (owner decision 2026-12-19: "LAN allowed,
+//! outside refused"). Such a caller is still another host's: it reads, and a capability that
+//! refuses a remote caller (`admits_remote`) still refuses it.
+//!
+//! A caller beyond the local network is answered only when it presents the access token this
 //! process was started with, as `Authorization: Bearer <token>`, or when it asks for one of
 //! the few routes that must answer a stranger:
 //!
@@ -11,9 +17,37 @@
 //!   that machines still find and link to each other with no token at all.
 //!
 //! Everything else (the API, `/mcp`, the UI, the Cockpit, the generated directories, the
-//! home page, OpenAPI and Swagger) is refused with 401. A process started with no token
-//! therefore serves another host nothing but those routes: the default is closed, and
-//! binding `0.0.0.0` no longer hands the read surface to whoever can reach the port.
+//! home page, OpenAPI and Swagger) is refused to it with 401. A process started with no token
+//! therefore serves the internet nothing but those routes: the default is closed, and binding
+//! `0.0.0.0` no longer hands the read surface to whoever can reach the port.
+//!
+//! The caller is judged by the socket's peer address and nothing it says about itself. A
+//! forwarding header (`Forwarded`, `X-Forwarded-For`, `X-Real-IP`) never admits anyone: a
+//! request that carries one came through a proxy, so whoever sent it is a stranger, however
+//! local the proxy's own address and whatever address the header names.
+//!
+//! ```
+//! use majordomus_cli::http::access::Access;
+//! use majordomus_cli::http::Request;
+//! let token = "t".repeat(32);
+//! let access = Access::with_token(Some(&token)).unwrap();
+//! let from = |peer: &str, headers: &[(&str, &str)]| {
+//!     Request::parse_target("GET", "/ui/", vec![])
+//!         .with_headers(headers.iter().map(|(n, v)| (n.to_string(), v.to_string())).collect())
+//!         .with_remote(Some(peer.parse().unwrap()))
+//! };
+//! // this machine and its LAN: no token
+//! assert!(!access.stranger(&from("127.0.0.1", &[])));
+//! assert!(!access.stranger(&from("192.168.1.20", &[])));
+//! // beyond the LAN: the token, or 401
+//! assert!(access.stranger(&from("203.0.113.9", &[])));
+//! let bearer = format!("Bearer {token}");
+//! assert!(!access.stranger(&from("203.0.113.9", &[("Authorization", bearer.as_str())])));
+//! assert_eq!(access.refusal().status, 401);
+//! // a header claiming the LAN admits nobody
+//! assert!(access.stranger(&from("203.0.113.9", &[("X-Forwarded-For", "192.168.1.20")])));
+//! assert!(access.stranger(&from("192.168.1.30", &[("X-Forwarded-For", "192.168.1.20")])));
+//! ```
 //!
 //! On 2026-12-12 the hosted hub answered unauthenticated internet callers on every one of
 //! those surfaces, and its provider scaled it to zero
@@ -53,20 +87,22 @@ use super::router::{Request, Response};
 /// field of a tracked file.
 pub const TOKEN_ENV: &str = "MAJORDOMUS_HTTP_TOKEN";
 
-/// Set to `1` when this process is reached through a proxy on this machine that does not add
-/// a forwarding header: every caller is then judged as another host's, loopback included.
+/// Set to `1` when this process is reached through a proxy on this machine or its network that
+/// does not add a forwarding header: every caller is then a stranger, loopback and the local
+/// network included.
 pub const BEHIND_PROXY_ENV: &str = "MAJORDOMUS_HTTP_BEHIND_PROXY";
 
 /// The shortest token accepted: 32 bytes, the size of `openssl rand -hex 16` and well
 /// past what an online guess can reach.
 pub const MIN_TOKEN_BYTES: usize = 32;
 
-/// The capabilities a caller on another host reaches without a token, besides those whose
-/// input is signed: what a platform's health check polls.
+/// The capabilities a caller beyond the local network reaches without a token, besides those
+/// whose input is signed: what a platform's health check polls.
 pub const OPEN_CAPABILITIES: &[&str] = &["health.live", "health.ready"];
 
-/// What the policy's `remote_callers.reads` declares a caller on another host may read
-/// (ADR 0256).
+/// What the policy's `remote_callers.reads` declares a caller beyond the local network may
+/// read (ADR 0256). A caller on the local network reads without a token whatever it declares
+/// (owner decision 2026-12-19).
 ///
 /// ```
 /// use majordomus_cli::http::access::RemoteReads;
@@ -78,7 +114,8 @@ pub const OPEN_CAPABILITIES: &[&str] = &["health.live", "health.ready"];
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum RemoteReads {
-    /// Nothing but the health and the signed mesh routes: the default.
+    /// Nothing but the health and the signed mesh routes, beyond the local network: the
+    /// default.
     #[default]
     None,
     /// What each capability's policy admits beyond loopback, to a holder of the access token.
@@ -130,16 +167,45 @@ pub struct RemoteCallers {
 #[derive(Clone)]
 pub struct Access {
     token: Option<std::sync::Arc<str>>,
-    /// Whether a loopback peer is this machine. False behind a platform's proxy, where every
-    /// caller arrives from loopback or the proxy's address and none of them is this machine.
-    loopback_is_local: bool,
+    /// Whether a peer on loopback or the local network is the caller itself. False behind a
+    /// platform's proxy, where every caller arrives from loopback or the proxy's private
+    /// address and none of them is the caller.
+    peer_is_caller: bool,
 }
 
 impl Default for Access {
     fn default() -> Self {
         Access {
             token: None,
-            loopback_is_local: true,
+            peer_is_caller: true,
+        }
+    }
+}
+
+/// Whether `ip` is this machine or on its local network, the peers the owner admits without
+/// the access token (decision 2026-12-19): loopback, the private IPv4 ranges of RFC 1918
+/// (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), IPv4 link-local `169.254.0.0/16`, the
+/// IPv6 unique local range `fc00::/7` and IPv6 link-local `fe80::/10`, in either family and in
+/// the IPv4-mapped IPv6 form a dual-stack socket reports. The tailnet's IPv4 range
+/// (`100.64.0.0/10`, shared address space) and every public address are not.
+///
+/// ```
+/// use majordomus_cli::http::access::is_local_network;
+/// let local = |a: &str| is_local_network(a.parse().unwrap());
+/// for a in ["127.0.0.1", "::1", "10.1.2.3", "172.16.0.5", "172.31.255.254", "192.168.1.20",
+///           "169.254.10.1", "fd12:3456::1", "fc00::1", "fe80::1", "::ffff:192.168.1.20"] {
+///     assert!(local(a), "{a}");
+/// }
+/// for a in ["203.0.113.9", "8.8.8.8", "172.32.0.1", "100.92.246.32", "2001:db8::1",
+///           "0.0.0.0", "::", "::ffff:203.0.113.9"] {
+///     assert!(!local(a), "{a}");
+/// }
+/// ```
+pub fn is_local_network(ip: std::net::IpAddr) -> bool {
+    match ip.to_canonical() {
+        std::net::IpAddr::V4(v4) => v4.is_loopback() || v4.is_private() || v4.is_link_local(),
+        std::net::IpAddr::V6(v6) => {
+            v6.is_loopback() || v6.is_unique_local() || v6.is_unicast_link_local()
         }
     }
 }
@@ -155,7 +221,7 @@ impl std::fmt::Debug for Access {
         // the token itself is never printed
         f.debug_struct("Access")
             .field("token", &self.token.as_ref().map(|_| "<set>"))
-            .field("loopback_is_local", &self.loopback_is_local)
+            .field("peer_is_caller", &self.peer_is_caller)
             .finish()
     }
 }
@@ -277,13 +343,14 @@ impl Access {
             )),
             Some(t) => Ok(Access {
                 token: Some(std::sync::Arc::from(t)),
-                loopback_is_local: true,
+                peer_is_caller: true,
             }),
         }
     }
 
     /// The same policy for a process behind a platform's proxy (a hosted deployment): no
-    /// peer is taken for this machine, loopback included.
+    /// peer is taken for the caller, loopback and the local network included, since a
+    /// platform's proxy reaches its process from a private address of its own.
     ///
     /// ```
     /// use majordomus_cli::http::access::Access;
@@ -294,42 +361,73 @@ impl Access {
     /// assert!(Access::default().behind_proxy().classify(&loopback).is_some());
     /// ```
     pub fn behind_proxy(mut self) -> Self {
-        self.loopback_is_local = false;
+        self.peer_is_caller = false;
         self
     }
 
-    /// `req` as the gate must judge it: a request from a loopback peer that came through a
-    /// proxy, or that reached a process behind one, is a caller on another host. `None`
-    /// when the request is judged as it arrived.
+    /// `req` as the gate must judge it: a request from a peer on loopback or the local
+    /// network that came through a proxy (it carries a forwarding header), or that reached a
+    /// process behind one, is a stranger's, and is returned with the unspecified address as
+    /// its peer. `None` when the request is judged as it arrived: a request built in this
+    /// process, one from a peer beyond the local network (already a stranger, whatever its
+    /// headers say), or one from a local peer that is the caller itself.
     ///
     /// ```
     /// use majordomus_cli::http::access::Access;
     /// use majordomus_cli::http::Request;
-    /// let local = |headers: Vec<(String, String)>| Request::parse_target("GET", "/", vec![])
-    ///     .with_headers(headers)
-    ///     .with_remote(Some("127.0.0.1".parse().unwrap()));
-    /// let forwarded = vec![("X-Forwarded-For".to_string(), "203.0.113.9".to_string())];
-    /// // a proxy on this machine forwarded it: another host's request
-    /// assert!(Access::default().classify(&local(forwarded)).unwrap().is_remote());
-    /// // this machine's own request
-    /// assert!(Access::default().classify(&local(vec![])).is_none());
-    /// // behind a platform's proxy nobody is this machine
-    /// assert!(Access::default().behind_proxy().classify(&local(vec![])).unwrap().is_remote());
+    /// let from = |peer: &str, headers: Vec<(String, String)>| {
+    ///     Request::parse_target("GET", "/", vec![])
+    ///         .with_headers(headers)
+    ///         .with_remote(Some(peer.parse().unwrap()))
+    /// };
+    /// let forwarded = vec![("X-Forwarded-For".to_string(), "192.168.1.20".to_string())];
+    /// // a proxy on this machine or on the LAN forwarded it: a stranger's request
+    /// assert!(Access::default().classify(&from("127.0.0.1", forwarded.clone())).unwrap().is_remote());
+    /// assert!(Access::default().stranger(&from("10.0.0.5", forwarded.clone())));
+    /// // this machine's own request, and a LAN peer's, are judged as they arrived
+    /// assert!(Access::default().classify(&from("127.0.0.1", vec![])).is_none());
+    /// assert!(Access::default().classify(&from("192.168.1.20", vec![])).is_none());
+    /// // behind a platform's proxy nobody is the caller
+    /// assert!(Access::default().behind_proxy().classify(&from("127.0.0.1", vec![])).unwrap().is_remote());
+    /// assert!(Access::default().behind_proxy().stranger(&from("10.0.0.5", vec![])));
     /// // a request built in this process has no peer and stays this machine's
     /// assert!(Access::default().behind_proxy().classify(&Request::parse_target("GET", "/", vec![])).is_none());
     /// ```
     pub fn classify(&self, req: &Request) -> Option<Request> {
-        if req.remote.is_none() || req.is_remote() {
+        let peer = req.remote?;
+        if !is_local_network(peer) {
             return None;
         }
         let forwarded = FORWARDING_HEADERS.iter().any(|h| req.header(h).is_some());
-        if self.loopback_is_local && !forwarded {
+        if self.peer_is_caller && !forwarded {
             return None;
         }
         Some(
             req.clone()
                 .with_remote(Some(std::net::IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED))),
         )
+    }
+
+    /// Whether `req` comes from a stranger: a caller beyond this machine and its local network
+    /// (judged by [`Access::classify`], so a forwarded request is one) that does not present
+    /// the access token. A stranger reaches nothing but the health and the signed mesh routes.
+    /// A request built in this process is never a stranger's.
+    ///
+    /// ```
+    /// use majordomus_cli::http::access::Access;
+    /// use majordomus_cli::http::Request;
+    /// let from = |peer: &str| Request::parse_target("GET", "/ui/", vec![])
+    ///     .with_remote(Some(peer.parse().unwrap()));
+    /// assert!(!Access::default().stranger(&from("127.0.0.1")));
+    /// assert!(!Access::default().stranger(&from("192.168.1.20")));
+    /// assert!(Access::default().stranger(&from("203.0.113.9")));
+    /// assert!(!Access::default().stranger(&Request::parse_target("GET", "/", vec![])));
+    /// ```
+    pub fn stranger(&self, req: &Request) -> bool {
+        let judged = self.classify(req);
+        let req = judged.as_ref().unwrap_or(req);
+        let local = req.remote.is_none_or(is_local_network);
+        !local && !self.authenticated(req)
     }
 
     /// Whether a token is configured, which is what decides whether a caller on another
@@ -383,13 +481,13 @@ impl Access {
     /// ```
     pub fn refusal(&self) -> Response {
         let message = if self.configured() {
-            "this server answers a caller on another host only with its access token, \
-             sent as `Authorization: Bearer <token>`"
+            "this server answers a caller beyond its local network only with its access \
+             token, sent as `Authorization: Bearer <token>`"
                 .to_string()
         } else {
             format!(
-                "this server answers a caller on another host nothing but its health and the \
-                 signed mesh routes: it was started without {TOKEN_ENV}"
+                "this server answers a caller beyond its local network nothing but its health \
+                 and the signed mesh routes: it was started without {TOKEN_ENV}"
             )
         };
         Response::error(401, "unauthorized", &message)
@@ -427,3 +525,161 @@ pub const ROBOTS_PATH: &str = "/robots.txt";
 /// token and as this machine.
 #[cfg(test)]
 mod walk;
+
+/// The owner's decision of 2026-12-19, "LAN allowed, outside refused": a caller on loopback
+/// or the local network reaches the server without a token, every other caller without it is
+/// refused with 401, and the caller is judged by the socket's peer address alone.
+#[cfg(test)]
+mod tests {
+    use super::{is_local_network, Access, FORWARDING_HEADERS, MIN_TOKEN_BYTES};
+    use crate::http::Request;
+
+    const PUBLIC: &[&str] = &[
+        "203.0.113.9",
+        "8.8.8.8",
+        "172.32.0.1",
+        "100.92.246.32",
+        "2001:db8::1",
+        "::ffff:203.0.113.9",
+    ];
+    const LAN: &[&str] = &[
+        "10.0.0.2",
+        "172.16.0.5",
+        "172.31.255.254",
+        "192.168.1.20",
+        "169.254.10.1",
+        "fd7a:115c:a1e0::1",
+        "fc00::1",
+        "fe80::1",
+        "::ffff:192.168.1.20",
+    ];
+    const LOOPBACK: &[&str] = &["127.0.0.1", "127.8.9.10", "::1", "::ffff:127.0.0.1"];
+
+    fn from(peer: &str, headers: &[(&str, &str)]) -> Request {
+        Request::parse_target("GET", "/api/v1/repository", Vec::new())
+            .with_headers(
+                headers
+                    .iter()
+                    .map(|(n, v)| (n.to_string(), v.to_string()))
+                    .collect(),
+            )
+            .with_remote(Some(peer.parse().unwrap()))
+    }
+
+    fn token() -> String {
+        "t".repeat(MIN_TOKEN_BYTES)
+    }
+
+    #[test]
+    fn a_lan_address_passes_without_a_token() {
+        for access in [
+            Access::default(),
+            Access::with_token(Some(&token())).unwrap(),
+        ] {
+            for peer in LAN {
+                assert!(is_local_network(peer.parse().unwrap()), "{peer}");
+                let req = from(peer, &[]);
+                assert!(
+                    access.classify(&req).is_none(),
+                    "{peer} is judged as it came"
+                );
+                assert!(
+                    !access.stranger(&req),
+                    "{peer} reaches the server without a token"
+                );
+                // it is still another host's: the per-capability rule keeps refusing it writes
+                assert!(req.is_remote(), "{peer} is not this machine");
+            }
+        }
+    }
+
+    #[test]
+    fn a_public_address_is_refused_with_401() {
+        let configured = Access::with_token(Some(&token())).unwrap();
+        for access in [Access::default(), configured.clone()] {
+            for peer in PUBLIC {
+                assert!(!is_local_network(peer.parse().unwrap()), "{peer}");
+                assert!(access.stranger(&from(peer, &[])), "{peer} without a token");
+                let wrong = format!("Bearer {}", "x".repeat(MIN_TOKEN_BYTES));
+                assert!(
+                    access.stranger(&from(peer, &[("Authorization", wrong.as_str())])),
+                    "{peer} with a wrong token"
+                );
+            }
+            let refusal = access.refusal();
+            assert_eq!(refusal.status, 401);
+            assert!(refusal
+                .headers
+                .iter()
+                .any(|(n, v)| n == "WWW-Authenticate" && v.starts_with("Bearer")));
+        }
+        // the token, and only the token, lets a public caller through
+        let bearer = format!("Bearer {}", token());
+        for peer in PUBLIC {
+            assert!(
+                !configured.stranger(&from(peer, &[("Authorization", bearer.as_str())])),
+                "{peer}"
+            );
+            assert!(
+                Access::default().stranger(&from(peer, &[("Authorization", bearer.as_str())])),
+                "{peer}: no token configured, so none is accepted"
+            );
+        }
+    }
+
+    #[test]
+    fn a_forwarded_header_claiming_a_lan_address_never_lets_a_public_peer_pass() {
+        let access = Access::default();
+        for &header in FORWARDING_HEADERS {
+            for claimed in [
+                "192.168.1.20",
+                "10.0.0.2",
+                "127.0.0.1",
+                "fd00::1",
+                "for=10.0.0.2",
+            ] {
+                for peer in PUBLIC {
+                    let req = from(peer, &[(header, claimed)]);
+                    assert!(
+                        access.classify(&req).is_none(),
+                        "{peer}: the header is not read"
+                    );
+                    assert!(access.stranger(&req), "{header}: {claimed} let {peer} pass");
+                }
+                // a proxy on this machine or the LAN forwarded it: the sender is a stranger too
+                for peer in LOOPBACK.iter().chain(LAN) {
+                    let req = from(peer, &[(header, claimed)]);
+                    let judged = access
+                        .classify(&req)
+                        .expect("a forwarded request is judged");
+                    assert!(judged.is_remote() && !is_local_network(judged.remote.unwrap()));
+                    assert!(access.stranger(&req), "{header} through {peer}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn loopback_passes_without_a_token() {
+        for peer in LOOPBACK {
+            let req = from(peer, &[]);
+            assert!(!req.is_remote(), "{peer} is this machine");
+            assert!(!Access::default().stranger(&req), "{peer}");
+            // behind a platform's proxy no peer is the caller, loopback and the LAN included
+            assert!(
+                Access::default().behind_proxy().stranger(&req),
+                "{peer} behind a proxy"
+            );
+        }
+        for peer in LAN {
+            assert!(
+                Access::default().behind_proxy().stranger(&from(peer, &[])),
+                "{peer}"
+            );
+        }
+        // a request built in this process has no peer, and is this machine's
+        let built = Request::parse_target("GET", "/", Vec::new());
+        assert!(!Access::default().stranger(&built));
+        assert!(!Access::default().behind_proxy().stranger(&built));
+    }
+}

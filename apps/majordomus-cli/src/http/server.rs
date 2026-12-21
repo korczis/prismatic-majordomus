@@ -108,7 +108,7 @@ pub fn bind(host: &str, port: u16) -> Result<Bound> {
     {
         tracing::warn!(
             address = %address,
-            "bound to {address}, which is not a loopback address: a host that can reach this interface gets the health and the signed mesh routes, and everything else only with the access token {} (I5155); nothing is encrypted; bind 127.0.0.1 unless that is intended",
+            "bound to {address}, which is not a loopback address: a host on this machine's local network reads what a remote caller may read, a host beyond it gets the health and the signed mesh routes and everything else only with the access token {} (I5155); nothing is encrypted; bind 127.0.0.1 unless that is intended",
             super::access::TOKEN_ENV
         );
     }

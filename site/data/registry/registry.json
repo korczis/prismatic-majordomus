@@ -3,26 +3,26 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "7d3f16e3e533d3d55e668896b281523c3ad9398f50e06536ca91d70120f9be7d",
+    "fingerprint": "66d24af7e100143d20a06f4b6f13753170ee60f2d1903ff21e2b522c55319bf3",
     "summary": {
-      "total": 4408,
+      "total": 4424,
       "builtin": 241,
-      "declarative": 4167,
+      "declarative": 4183,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4167
+        "resource": 4183
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4177
+        "implemented": 4193
       },
       "mcp_tools": 220,
-      "mcp_resources": 4225,
+      "mcp_resources": 4241,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102263,7 +102263,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1482,
+        "capabilities": 1494,
         "capability_ids": []
       },
       {
@@ -102900,7 +102900,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 742,
         "capability_ids": []
       },
       {
@@ -102994,7 +102994,7 @@
     ]
   },
   "index": {
-    "fingerprint": "72c797f96e5564561cfdfb3b7e2e715011778ac4cf46117b2d4d047da3730f4c",
+    "fingerprint": "767f7e737c7f9c91ca3004c284270dd9f13c44894d4164c5650583d10ed0d9ab",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103034,7 +103034,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1482,
+      "issue": 1494,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103048,7 +103048,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 742,
       "use-case": 50,
       "workspace": 1
     },
@@ -105922,7 +105922,7 @@
         "path": ".ai/repo/adrs/0256-remote-callers-are-denied-by-default-at-the-boundary.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 12114,
+        "bytes": 12987,
         "tags": [
           "security",
           "http",
@@ -110076,7 +110076,7 @@
         "description": "The cluster machines that derive a branch for a session, and the limits each must meet.",
         "path": ".ai/repo/offload/derive.yaml",
         "source_class": "derive-offload",
-        "bytes": 2269
+        "bytes": 3316
       },
       {
         "uri": "majordomus://distribution-model/share/distribution.yaml",
@@ -110398,7 +110398,7 @@
         "title": "Security",
         "path": "SECURITY.md",
         "source_class": "readme",
-        "bytes": 13396
+        "bytes": 13755
       },
       {
         "uri": "majordomus://document/docs/ACCESS.md",
@@ -110470,7 +110470,7 @@
         "title": "The build cache, as a person sees it",
         "path": "docs/BUILD_CACHE.md",
         "source_class": "document",
-        "bytes": 7677
+        "bytes": 8342
       },
       {
         "uri": "majordomus://document/docs/CAPABILITIES.md",
@@ -110740,7 +110740,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 69682
+        "bytes": 69965
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -110839,7 +110839,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 93804
+        "bytes": 94541
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -110848,7 +110848,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 119013
+        "bytes": 119661
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110875,7 +110875,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 20486
+        "bytes": 21746
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -110929,7 +110929,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 162485
+        "bytes": 161230
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114107,7 +114107,7 @@
         "identity": "lib/adr.sh",
         "path": "lib/adr.sh",
         "source_class": "library",
-        "bytes": 72591
+        "bytes": 74056
       },
       {
         "uri": "majordomus://implementation/lib/archive.sh",
@@ -114427,7 +114427,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 124909
+        "bytes": 125285
       },
       {
         "uri": "majordomus://implementation/lib/scope.sh",
@@ -114705,7 +114705,7 @@
         "path": ".ai/repo/project/intents/an-authorised-node-connects-from-anywhere.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 2772
+        "bytes": 3099
       },
       {
         "uri": "majordomus://intent/any-work-is-implemented-from-the-ui-through-the-mesh",
@@ -121668,7 +121668,7 @@
         "path": ".ai/repo/project/issues/I3121.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1646
+        "bytes": 2382
       },
       {
         "uri": "majordomus://issue/I3122",
@@ -121690,7 +121690,7 @@
         "path": ".ai/repo/project/issues/I3123.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1892
+        "bytes": 2601
       },
       {
         "uri": "majordomus://issue/I3124",
@@ -122900,7 +122900,7 @@
         "path": ".ai/repo/project/issues/I3241.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5097
+        "bytes": 6393
       },
       {
         "uri": "majordomus://issue/I3242",
@@ -123769,7 +123769,7 @@
         "path": ".ai/repo/project/issues/I3352.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2899
+        "bytes": 3656
       },
       {
         "uri": "majordomus://issue/I3353",
@@ -125474,7 +125474,7 @@
         "path": ".ai/repo/project/issues/I3827.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2548
+        "bytes": 3305
       },
       {
         "uri": "majordomus://issue/I3829",
@@ -125705,7 +125705,7 @@
         "path": ".ai/repo/project/issues/I3910.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5831
+        "bytes": 6732
       },
       {
         "uri": "majordomus://issue/I3911",
@@ -128301,7 +128301,7 @@
         "path": ".ai/repo/project/issues/I4500.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5646
+        "bytes": 7066
       },
       {
         "uri": "majordomus://issue/I4501",
@@ -128455,7 +128455,7 @@
         "path": ".ai/repo/project/issues/I4520.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3596
+        "bytes": 4410
       },
       {
         "uri": "majordomus://issue/I4521",
@@ -128986,6 +128986,17 @@
         "bytes": 5587
       },
       {
+        "uri": "majordomus://issue/I4593",
+        "kind": "issue",
+        "identity": "I4593",
+        "title": "Every start of a host command in offload goes through the busy retry, and the stand-ins a shell execs are written by a child, so a stand-in written a moment ago is waited for, not failed",
+        "description": "Every start in offload::remote::Remote (run, run_held, run_to_file and spawn, which the holder uses) goes through crate::process::retrying_busy, so a test's stand-in for ssh that another test thread's forked child still holds open no longer fails the offload with ETXTBSY; and the stand-ins the offload tests hand to a shell to exec (a derive, a git on PATH) are written by crate::process::write_program, through a child, so this process never holds them open for writing.",
+        "path": ".ai/repo/project/issues/I4593.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3345
+      },
+      {
         "uri": "majordomus://issue/I4594",
         "kind": "issue",
         "identity": "I4594",
@@ -129115,7 +129126,7 @@
         "path": ".ai/repo/project/issues/I4610.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3973
+        "bytes": 4861
       },
       {
         "uri": "majordomus://issue/I4612",
@@ -129247,7 +129258,7 @@
         "path": ".ai/repo/project/issues/I4652.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3173
+        "bytes": 3999
       },
       {
         "uri": "majordomus://issue/I4665",
@@ -130028,7 +130039,7 @@
         "path": ".ai/repo/project/issues/I4841.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2352
+        "bytes": 3102
       },
       {
         "uri": "majordomus://issue/I4842",
@@ -130083,7 +130094,7 @@
         "path": ".ai/repo/project/issues/I4848.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4987
+        "bytes": 7008
       },
       {
         "uri": "majordomus://issue/I4849",
@@ -130116,7 +130127,7 @@
         "path": ".ai/repo/project/issues/I4851.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2879
+        "bytes": 4107
       },
       {
         "uri": "majordomus://issue/I4852",
@@ -130226,7 +130237,7 @@
         "path": ".ai/repo/project/issues/I4862.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4328
+        "bytes": 5157
       },
       {
         "uri": "majordomus://issue/I4863",
@@ -130633,7 +130644,7 @@
         "path": ".ai/repo/project/issues/I4966.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2296
+        "bytes": 3179
       },
       {
         "uri": "majordomus://issue/I4976",
@@ -130831,7 +130842,7 @@
         "path": ".ai/repo/project/issues/I5010.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4199
+        "bytes": 5137
       },
       {
         "uri": "majordomus://issue/I5011",
@@ -130842,7 +130853,7 @@
         "path": ".ai/repo/project/issues/I5011.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3064
+        "bytes": 3902
       },
       {
         "uri": "majordomus://issue/I5016",
@@ -130853,7 +130864,7 @@
         "path": ".ai/repo/project/issues/I5016.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2731
+        "bytes": 3552
       },
       {
         "uri": "majordomus://issue/I5019",
@@ -130908,7 +130919,7 @@
         "path": ".ai/repo/project/issues/I5047.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4655
+        "bytes": 5654
       },
       {
         "uri": "majordomus://issue/I5048",
@@ -130941,7 +130952,7 @@
         "path": ".ai/repo/project/issues/I5050.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5247
+        "bytes": 5493
       },
       {
         "uri": "majordomus://issue/I5052",
@@ -130952,7 +130963,7 @@
         "path": ".ai/repo/project/issues/I5052.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2364
+        "bytes": 3242
       },
       {
         "uri": "majordomus://issue/I5053",
@@ -130963,7 +130974,7 @@
         "path": ".ai/repo/project/issues/I5053.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2113
+        "bytes": 3128
       },
       {
         "uri": "majordomus://issue/I5056",
@@ -130996,7 +131007,7 @@
         "path": ".ai/repo/project/issues/I5058.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3892
+        "bytes": 4779
       },
       {
         "uri": "majordomus://issue/I5059",
@@ -131172,7 +131183,7 @@
         "path": ".ai/repo/project/issues/I5074.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5127
+        "bytes": 6001
       },
       {
         "uri": "majordomus://issue/I5076",
@@ -131183,7 +131194,7 @@
         "path": ".ai/repo/project/issues/I5076.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4040
+        "bytes": 4980
       },
       {
         "uri": "majordomus://issue/I5079",
@@ -131194,7 +131205,7 @@
         "path": ".ai/repo/project/issues/I5079.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4289
+        "bytes": 5216
       },
       {
         "uri": "majordomus://issue/I5089",
@@ -131282,7 +131293,7 @@
         "path": ".ai/repo/project/issues/I5147.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3493
+        "bytes": 4640
       },
       {
         "uri": "majordomus://issue/I5153",
@@ -131299,12 +131310,12 @@
         "uri": "majordomus://issue/I5155",
         "kind": "issue",
         "identity": "I5155",
-        "title": "A caller on another host without the access token reaches only the health and the signed mesh routes",
-        "description": "One gate at the top of Router::handle (apps/majordomus-cli/src/http/router.rs): a request whose socket peer is not loopback and that does not present MAJORDOMUS_HTTP_TOKEN as `Authorization: Bearer` is answered 401 unless its route belongs to health.live, health.ready or a capability whose input is signed (mesh.register, mesh.link.hello, mesh.link.sync). The token is read once at SharedServer::start (src/shared.rs) by src/http/access.rs; a token shorter than 32 bytes stops the start. Every response carries `X-Robots-Tag: noindex, nofollow` and /robots.txt disallows everything.",
+        "title": "A caller beyond the local network without the access token reaches only the health and the signed mesh routes",
+        "description": "One gate at the top of Router::handle (apps/majordomus-cli/src/http/router.rs): a request whose socket peer is neither loopback nor on the local network (RFC 1918 IPv4, IPv4 link-local 169.254.0.0/16, IPv6 unique local fc00::/7, IPv6 link-local fe80::/10), or that carries a forwarding header, and that does not present MAJORDOMUS_HTTP_TOKEN as `Authorization: Bearer` is answered 401 unless its route belongs to health.live, health.ready or a capability whose input is signed (mesh.register, mesh.link.hello, mesh.link.sync). The token is read once at SharedServer::start (src/shared.rs) by src/http/access.rs; a token shorter than 32 bytes stops the start. Every response carries `X-Robots-Tag: noindex, nofollow` and /robots.txt disallows everything.",
         "path": ".ai/repo/project/issues/I5155.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4638
+        "bytes": 6031
       },
       {
         "uri": "majordomus://issue/I5156",
@@ -131326,7 +131337,7 @@
         "path": ".ai/repo/project/issues/I5159.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6118
+        "bytes": 6517
       },
       {
         "uri": "majordomus://issue/I5160",
@@ -131338,6 +131349,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2795
+      },
+      {
+        "uri": "majordomus://issue/I5161",
+        "kind": "issue",
+        "identity": "I5161",
+        "title": "The adr identity lock holds on an O_EXCL owner file, so a mkdir that exits 0 on EEXIST lets one proposer in",
+        "description": "adr propose takes the identity lock .ai/repo/adrs/.id.lock and its .break only when this process created the owner file inside with bash's noclobber redirection (O_CREAT|O_EXCL), so of every proposer whose mkdir answered 0 exactly one goes in, whatever the mkdir binary says; case 99_adr's sixteen concurrent proposers all succeed on GitHub's ubuntu-latest.",
+        "path": ".ai/repo/project/issues/I5161.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4008
       },
       {
         "uri": "majordomus://issue/I5193",
@@ -131360,6 +131382,116 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 1856
+      },
+      {
+        "uri": "majordomus://issue/I5208",
+        "kind": "issue",
+        "identity": "I5208",
+        "title": "An offload host is chosen only under its load ceiling: the probe reads each host's load per core and skips one above the declared ceiling, naming the measured load",
+        "description": "The derive-offload declaration carries `max_load_per_core` (a default for every host, which a host may override; 0 asks nothing). The host observation script also reports the one-minute load average and the online core count, as `loadavg <value>` and `cores <n>` lines. offload probe and offload derive judge them after the disk. A host over its ceiling is `over_load`. A host that cannot report while a ceiling is asked is `unknown_load`. Each carries its reason, with the measured load and the ceiling, and neither is chosen. A waiter already in a host's queue checks the ceiling again before it takes the lock, and moves to another eligible host rather than wait behind work it does not own.",
+        "path": ".ai/repo/project/issues/I5208.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4328
+      },
+      {
+        "uri": "majordomus://issue/I5262",
+        "kind": "issue",
+        "identity": "I5262",
+        "title": "Case 545 accepts a git read later than the one it waited for",
+        "description": "Case 545's Health page loop ends when the page shows the git read G2 the repository answer carried or any later one, waits while it shows an earlier one, and fails only when the page shows no git read.",
+        "path": ".ai/repo/project/issues/I5262.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1738
+      },
+      {
+        "uri": "majordomus://issue/I5268",
+        "kind": "issue",
+        "identity": "I5268",
+        "title": "Self update's hand-over starts a freshly written launcher through the busy retry",
+        "description": "self_update's hand_over starts `<install_dir>/majordomus serve ensure` through crate::process::retrying_busy, so a launcher written a moment ago and still open in a forked child is waited for instead of reported as one that could not be run.",
+        "path": ".ai/repo/project/issues/I5268.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1913
+      },
+      {
+        "uri": "majordomus://issue/I5270",
+        "kind": "issue",
+        "identity": "I5270",
+        "title": "The release path's resume re-runs only the jobs a yield cancelled",
+        "description": "scripts/ci/release-path resume re-requests a yielded validate run through POST actions/runs/{id}/rerun-failed-jobs, so the jobs that already passed keep their verdict and only the jobs the yield cancelled run again.",
+        "path": ".ai/repo/project/issues/I5270.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2041
+      },
+      {
+        "uri": "majordomus://issue/I5274",
+        "kind": "issue",
+        "identity": "I5274",
+        "title": "The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes",
+        "description": "Case 12_site_build and scripts/site-deploy build with `scripts/site-build --no-data`, as scripts/pages does in the Pages workflow, so on a trunk merge commit neither rewrites site/data/generated/delivery.json, neither dirties the tree, and site-check judges source links pinned to the commit.",
+        "path": ".ai/repo/project/issues/I5274.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3868
+      },
+      {
+        "uri": "majordomus://issue/I5294",
+        "kind": "issue",
+        "identity": "I5294",
+        "title": "The mesh doctor test that is not asked for the build host holds on every machine, the build host included, so master's rust shard does not fail on lundra alone",
+        "description": "mesh.doctor observes the build host it is handed, its provisioning check included, so the test that is not asked for the build host proves the same thing on whichever machine runs it, and a CI runner on the build host itself passes it.",
+        "path": ".ai/repo/project/issues/I5294.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3614
+      },
+      {
+        "uri": "majordomus://issue/I5295",
+        "kind": "issue",
+        "identity": "I5295",
+        "title": "A UI audit drives the server it started, and a shared build's eviction reads lsof's warnings as warnings",
+        "description": "Two jobs on one self-hosted host neither share a server nor keep each other's shared build from its bound: each UI audit binds a free port and drives the server it started, and the eviction of a shared build directory is not failed closed by lsof's warnings.",
+        "path": ".ai/repo/project/issues/I5295.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2728
+      },
+      {
+        "uri": "majordomus://issue/I5296",
+        "kind": "issue",
+        "identity": "I5296",
+        "title": "Every page names the source it serves above its bar while no release carries it, so a stalled release never reads as a frozen site",
+        "description": "When the source a build was made from is ahead of every release the site offers, a strip just above every page's bar names that source, labelled unreleased, in one line at every width, and so do the home hero and the product card; scripts/site-check refuses a build whose pages name the release alone at their top.",
+        "path": ".ai/repo/project/issues/I5296.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5091
+      },
+      {
+        "uri": "majordomus://issue/I5327",
+        "kind": "issue",
+        "identity": "I5327",
+        "title": "A landing is judged by its age when GitHub was read, within a window the applies have measured",
+        "description": "master is not refused for plan records whose apply is on its way: scripts/ci/github-check counts a landing's age to the moment it starts to read GitHub, and apply.window in .ai/repo/ci/github.yaml is the measured lateness of the applies, not an estimate.",
+        "path": ".ai/repo/project/issues/I5327.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2622
+      },
+      {
+        "uri": "majordomus://issue/I5330",
+        "kind": "issue",
+        "identity": "I5330",
+        "title": "The working-directory probe starts lsof through the busy retry, so a stand-in written a moment ago is waited for, not read as no answer",
+        "description": "lease::host::working_directories_from starts its lsof through crate::process::retrying_busy, as the other two starts in lease/host.rs already do, so an ETXTBSY refusal is waited out instead of being returned as an empty map.",
+        "path": ".ai/repo/project/issues/I5330.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1958
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -139857,7 +139989,7 @@
         "path": ".ai/repo/rules/project/github-projection-gated.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 8587,
+        "bytes": 8663,
         "tags": [
           "projection",
           "github",
@@ -140455,12 +140587,12 @@
         "uri": "majordomus://rule/project.remote-callers-are-denied-by-default@1",
         "kind": "rule",
         "identity": "project.remote-callers-are-denied-by-default@1",
-        "title": "A caller on another host is denied by default at the boundary, and every in-process read repeats the capability's check",
-        "description": "The router's gate answers a request from a peer that is not this machine 401 unless the route belongs to the declared allowlist — health.live, health.ready and the capabilities whose input is signed — or the caller presents the access token the policy declares with a reason; behind that gate the caller's remoteness travels with the call, so a page, an object resolve, an MCP resource read or a capability reached in-process is refused what its own route refuses. A process behind an ingress admits no token, and no forwarded header is believed.",
+        "title": "A caller beyond the local network is denied by default at the boundary, and every in-process read repeats the capability's check",
+        "description": "The router's gate answers a request from a peer beyond this machine's local network (neither loopback nor RFC 1918, link-local or IPv6 unique local; owner decision 2026-12-19) 401 unless the route belongs to the declared allowlist — health.live, health.ready and the capabilities whose input is signed — or the caller presents the access token the policy declares with a reason; behind that gate the caller's remoteness travels with the call, so a page, an object resolve, an MCP resource read or a capability reached in-process is refused what its own route refuses. A process behind an ingress admits no token, and no forwarded header is believed.",
         "path": ".ai/repo/rules/project/remote-callers-are-denied-by-default.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 5476,
+        "bytes": 6342,
         "tags": [
           "security",
           "http",
@@ -142727,7 +142859,7 @@
         "identity": "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
         "path": "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
         "source_class": "case",
-        "bytes": 15840
+        "bytes": 17197
       },
       {
         "uri": "majordomus://test/test/cases/103_obligations.sh",
@@ -142983,7 +143115,7 @@
         "identity": "test/cases/1086_a_remote_caller_cannot_write.sh",
         "path": "test/cases/1086_a_remote_caller_cannot_write.sh",
         "source_class": "case",
-        "bytes": 4560
+        "bytes": 5256
       },
       {
         "uri": "majordomus://test/test/cases/1087_the_site_offers_the_release_it_published.sh",
@@ -143263,7 +143395,7 @@
         "identity": "test/cases/12_site_build.sh",
         "path": "test/cases/12_site_build.sh",
         "source_class": "case",
-        "bytes": 11969
+        "bytes": 12550
       },
       {
         "uri": "majordomus://test/test/cases/12b_site_data_transactional.sh",
@@ -144143,7 +144275,7 @@
         "identity": "test/cases/3027_the_release_path_goes_first.sh",
         "path": "test/cases/3027_the_release_path_goes_first.sh",
         "source_class": "case",
-        "bytes": 24724
+        "bytes": 24974
       },
       {
         "uri": "majordomus://test/test/cases/3028_the_pages_job_waits_for_its_deployment.sh",
@@ -144247,7 +144379,7 @@
         "identity": "test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh",
         "path": "test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh",
         "source_class": "case",
-        "bytes": 15850
+        "bytes": 15871
       },
       {
         "uri": "majordomus://test/test/cases/3047_a_leak_finding_names_where_it_is.sh",
@@ -144671,7 +144803,7 @@
         "identity": "test/cases/3196_stale_crate_artifacts_are_pruned_under_cargos_lock.sh",
         "path": "test/cases/3196_stale_crate_artifacts_are_pruned_under_cargos_lock.sh",
         "source_class": "case",
-        "bytes": 8951
+        "bytes": 10873
       },
       {
         "uri": "majordomus://test/test/cases/3197_idle_private_build_dirs_are_reclaimed.sh",
@@ -145415,7 +145547,7 @@
         "identity": "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh",
         "path": "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh",
         "source_class": "case",
-        "bytes": 15604
+        "bytes": 20164
       },
       {
         "uri": "majordomus://test/test/cases/3728_an_unkeyed_memory_entry_is_refused.sh",
@@ -145735,7 +145867,7 @@
         "identity": "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh",
         "path": "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh",
         "source_class": "case",
-        "bytes": 11535
+        "bytes": 15910
       },
       {
         "uri": "majordomus://test/test/cases/3943_a_second_gate_list_is_found.sh",
@@ -146231,7 +146363,7 @@
         "identity": "test/cases/430_economics.sh",
         "path": "test/cases/430_economics.sh",
         "source_class": "case",
-        "bytes": 12505
+        "bytes": 12690
       },
       {
         "uri": "majordomus://test/test/cases/4318_the_homepage_rule_figure_agrees_with_its_link.sh",
@@ -146687,7 +146819,7 @@
         "identity": "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
         "path": "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
         "source_class": "case",
-        "bytes": 18138
+        "bytes": 18152
       },
       {
         "uri": "majordomus://test/test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
@@ -146823,7 +146955,15 @@
         "identity": "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
         "path": "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
         "source_class": "case",
-        "bytes": 8978
+        "bytes": 10394
+      },
+      {
+        "uri": "majordomus://test/test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
+        "kind": "test",
+        "identity": "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
+        "path": "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
+        "source_class": "case",
+        "bytes": 5899
       },
       {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -146866,6 +147006,14 @@
         "bytes": 9891
       },
       {
+        "uri": "majordomus://test/test/cases/5343_proton_is_an_offload_host.sh",
+        "kind": "test",
+        "identity": "test/cases/5343_proton_is_an_offload_host.sh",
+        "path": "test/cases/5343_proton_is_an_offload_host.sh",
+        "source_class": "case",
+        "bytes": 3112
+      },
+      {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
         "kind": "test",
         "identity": "test/cases/534_the_overview_answers_four_questions.sh",
@@ -146882,12 +147030,28 @@
         "bytes": 11086
       },
       {
+        "uri": "majordomus://test/test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "kind": "test",
+        "identity": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "path": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "source_class": "case",
+        "bytes": 2082
+      },
+      {
         "uri": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "kind": "test",
         "identity": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "path": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "source_class": "case",
         "bytes": 7114
+      },
+      {
+        "uri": "majordomus://test/test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "kind": "test",
+        "identity": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "path": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "source_class": "case",
+        "bytes": 3205
       },
       {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
@@ -146927,7 +147091,7 @@
         "identity": "test/cases/545_every_answer_says_when_it_was_observed.sh",
         "path": "test/cases/545_every_answer_says_when_it_was_observed.sh",
         "source_class": "case",
-        "bytes": 6868
+        "bytes": 7117
       },
       {
         "uri": "majordomus://test/test/cases/546_a_statistic_names_the_capability_it_asked.sh",
@@ -149151,7 +149315,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1482
+      "objects": 1494
     },
     {
       "name": "knowledge",
@@ -149313,7 +149477,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 742
     },
     {
       "name": "use-case",

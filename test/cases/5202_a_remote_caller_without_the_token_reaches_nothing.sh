@@ -1,6 +1,6 @@
 # majordomus-covers: none
 # majordomus-timeout: 300
-# A caller on another host reaches nothing without the access token (I5155).
+# A caller beyond the local network reaches nothing without the access token (I5155).
 #
 # On 2026-12-12 Gigalixir scaled the hosted hub to zero: anonymous internet callers, some
 # of them hostile and some of them search-engine crawlers, were reading /mcp, /api/v1/*, /ui
@@ -8,21 +8,31 @@
 # (.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md). Every
 # owner machine binds its mesh-facing interface the same way.
 #
+# The owner decided on 2026-12-19 ("LAN allowed, outside refused"): loopback and the local
+# network (RFC 1918, link-local, IPv6 unique local) reach the server with no token, and every
+# other caller without it gets 401. The caller is judged by the socket's peer address, never
+# by a forwarding header. A test machine's only peers are itself, so a stranger is made the
+# way a proxy makes one: a request that carries X-Forwarded-For came through a proxy, and its
+# sender is a stranger whatever address the header claims (here the LAN's).
+#
 # A real server on every interface, asked from this machine's own address off loopback:
 #
-#   without MAJORDOMUS_HTTP_TOKEN
+#   without MAJORDOMUS_HTTP_TOKEN, as a stranger (forwarded)
 #     GET /api/v1/repository, /ui/, /cockpit, /, /openapi.json, /swagger -> 401
 #     POST /mcp, POST /api/v1/peers/announce                            -> 401
 #     GET /api/v1/live, /api/v1/ready, /robots.txt                      -> 200
 #     POST /api/v1/mesh/link/hello (signed input)                       -> reaches its handler
+#     GET /api/v1/repository from 127.0.0.1, forwarded                  -> 401
 #     every response carries X-Robots-Tag: noindex, nofollow
+#   without MAJORDOMUS_HTTP_TOKEN, not forwarded
 #     GET /api/v1/repository from 127.0.0.1                             -> 200
-#     the same with X-Forwarded-For (a proxy on this machine)           -> 401
+#     the same from this machine's LAN address                          -> 200 (401 off a LAN)
+#     POST /api/v1/peers/announce from the LAN address                  -> 403
 #   with MAJORDOMUS_HTTP_TOKEN and no `remote_callers` in the policy
 #     the start is refused, naming the policy key, and leaves no lease (ADR 0256)
 #   with MAJORDOMUS_HTTP_TOKEN and `remote_callers.reads: token` with a reason
-#     the right bearer token reads; a wrong one, or none, is 401
-#   with MAJORDOMUS_HTTP_BEHIND_PROXY=1 a loopback caller is another host's, and the
+#     a stranger with the right bearer token reads; a wrong one, or none, is 401
+#   with MAJORDOMUS_HTTP_BEHIND_PROXY=1 a loopback or LAN caller is a stranger, and the
 #     token opens nothing: behind an ingress only the health and the mesh routes answer
 #   a token shorter than 32 bytes stops the start, naming the variable, and leaves no lease
 . "$ROOT/test/lib.sh"
@@ -50,6 +60,13 @@ LAN="$(own_address || true)"
 case "$LAN" in
   ''|127.*) echo "    this machine has no address off loopback to send from (got '$LAN')"; exit 1 ;;
 esac
+# whether that address is on a local network the owner admits without a token
+case "$LAN" in
+  10.*|192.168.*|169.254.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*) on_lan=1 ;;
+  *) on_lan=0 ;;
+esac
+# set to an address to send the request as a proxy would forward it
+FWD=""
 
 cp "$RB" "$S/majordomus"
 "$MJ" init >/dev/null
@@ -71,6 +88,7 @@ start() {
 req() { # method host path [authorization] [body]
   curl -sS --max-time 30 -D "$S/headers" -o "$S/body" -w '%{http_code}' -X "$1" \
     -H 'content-type: application/json' ${4:+-H "Authorization: $4"} ${5:+--data "$5"} \
+    ${FWD:+-H "X-Forwarded-For: $FWD"} \
     "http://$2:$PORT$3" || true
 }
 expect() { # status method host path [authorization] [body]
@@ -85,6 +103,8 @@ expect() { # status method host path [authorization] [body]
 
 # ---------------------------------------------------------------- no token: a stranger reaches nothing
 start
+# a header claiming the LAN: it never admits, and carrying it makes the sender a stranger
+FWD=192.168.1.20
 for path in /api/v1/repository /ui/ /cockpit / /openapi.json /swagger /api/v1/blackboard; do
   expect 401 GET "$LAN" "$path"
   jq -e '.error.code == "unauthorized"' "$S/body" >/dev/null \
@@ -104,12 +124,18 @@ status="$(req POST "$LAN" /api/v1/mesh/link/hello '' '{"body":{},"sig":""}')"
 case "$status" in
   401|403) echo "    the signed hello was refused by the caller's address ($status), not judged by its signature"; exit 1 ;;
 esac
-# this machine needs no token
+# a proxy on this machine forwarded it: the sender is a stranger, not this machine
+expect 401 GET 127.0.0.1 /api/v1/repository
+FWD=""
+# this machine needs no token, and nor does its local network
 expect 200 GET 127.0.0.1 /api/v1/repository
-# unless a proxy on this machine forwarded the request: then it is the other host's
-status="$(curl -sS --max-time 30 -o "$S/body" -w '%{http_code}' -H 'X-Forwarded-For: 203.0.113.9' \
-  "http://127.0.0.1:$PORT/api/v1/repository" || true)"
-[ "$status" = 401 ] || { echo "    a forwarded loopback request answered $status, not 401"; exit 1; }
+if [ "$on_lan" = 1 ]; then
+  expect 200 GET "$LAN" /api/v1/repository
+  # a LAN caller is still another host's: it writes nothing
+  expect 403 POST "$LAN" /api/v1/peers/announce '' '{"intent":"x"}'
+else
+  expect 401 GET "$LAN" /api/v1/repository
+fi
 stop
 
 # ---------------------------------------------------------------- a token nobody declared stops the start
@@ -127,17 +153,20 @@ printf '%s\n' 'remote_callers:' '  reads: token' '  reason: "case 5202 reads fro
   >> .ai/repo/policy.yaml
 git add -A >/dev/null && git commit -qm 'declare remote reads'
 start
+FWD=203.0.113.9
 expect 200 GET "$LAN" /api/v1/repository "Bearer $MAJORDOMUS_HTTP_TOKEN"
 expect 401 GET "$LAN" /api/v1/repository "Bearer ${MAJORDOMUS_HTTP_TOKEN%?}x"
 expect 401 GET "$LAN" /api/v1/repository
 # and still writes nothing: the token authorises reading (case 1086 holds the rest)
 expect 403 POST "$LAN" /api/v1/peers/announce "Bearer $MAJORDOMUS_HTTP_TOKEN" '{"intent":"x"}'
+FWD=""
 stop
 
 # ---------------------------------------------------------------- behind a proxy that strips the headers
 MAJORDOMUS_HTTP_BEHIND_PROXY=1; export MAJORDOMUS_HTTP_BEHIND_PROXY
 start
 expect 401 GET 127.0.0.1 /api/v1/repository
+expect 401 GET "$LAN" /api/v1/repository
 expect 401 GET 127.0.0.1 /api/v1/repository "Bearer $MAJORDOMUS_HTTP_TOKEN"
 expect 200 GET 127.0.0.1 /api/v1/live
 expect 200 GET 127.0.0.1 /api/v1/ready
@@ -155,5 +184,5 @@ grep -q 'MAJORDOMUS_HTTP_TOKEN is 5 bytes' "$S/weak.log" \
   || { echo "    the refusal does not name the variable and its length:"; cat "$S/weak.log"; exit 1; }
 grep -q 'zq9wk' "$S/weak.log" && { echo "    the refusal printed the token's value"; exit 1; }
 [ ! -f "$lease" ] || { echo "    a refused start left a lease:"; cat "$lease"; exit 1; }
-echo "    without the token a caller on another host reaches only the health, robots.txt and the signed mesh routes; a token the policy does not declare stops the start; declared, it reads and still writes nothing; behind a proxy it opens nothing; a weak token stops the start"
+echo "    without the token a stranger (beyond the LAN, or forwarded) reaches only the health, robots.txt and the signed mesh routes; the LAN reads with none; a token the policy does not declare stops the start; declared, it reads and still writes nothing; behind a proxy it opens nothing; a weak token stops the start"
 exit 0
