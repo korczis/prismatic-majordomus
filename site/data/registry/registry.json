@@ -3,26 +3,26 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "a693433e810048121bc8b413d66f8a0b1aa6837b498af1e94accf52e7062ebfa",
+    "fingerprint": "06d1aaebc0278b33d95e0118fbbf1c80bb9dc33adb3dbbed3e27c12250162a1a",
     "summary": {
-      "total": 4406,
+      "total": 4419,
       "builtin": 241,
-      "declarative": 4165,
+      "declarative": 4178,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4165
+        "resource": 4178
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4175
+        "implemented": 4188
       },
       "mcp_tools": 220,
-      "mcp_resources": 4223,
+      "mcp_resources": 4236,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1479,
+        "capabilities": 1489,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 738,
+        "capabilities": 741,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "63305d81dce8e712a2c60f1d97ee0a793b003e9e8c4368c7e0032a0d6640dadd",
+    "fingerprint": "957d4f352db72877a2a8cd4c80c38d5de709ae6da458bd54b151829237ec4031",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1479,
+      "issue": 1489,
       "knowledge": 271,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 738,
+      "test": 741,
       "use-case": 50,
       "workspace": 1
     },
@@ -110711,7 +110711,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 69682
+        "bytes": 69965
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 158765
+        "bytes": 160559
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -114078,7 +114078,7 @@
         "identity": "lib/adr.sh",
         "path": "lib/adr.sh",
         "source_class": "library",
-        "bytes": 72591
+        "bytes": 74056
       },
       {
         "uri": "majordomus://implementation/lib/archive.sh",
@@ -114398,7 +114398,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 124909
+        "bytes": 125285
       },
       {
         "uri": "majordomus://implementation/lib/scope.sh",
@@ -128957,6 +128957,17 @@
         "bytes": 5587
       },
       {
+        "uri": "majordomus://issue/I4593",
+        "kind": "issue",
+        "identity": "I4593",
+        "title": "Every start of a host command in offload goes through the busy retry, and the stand-ins a shell execs are written by a child, so a stand-in written a moment ago is waited for, not failed",
+        "description": "Every start in offload::remote::Remote (run, run_held, run_to_file and spawn, which the holder uses) goes through crate::process::retrying_busy, so a test's stand-in for ssh that another test thread's forked child still holds open no longer fails the offload with ETXTBSY; and the stand-ins the offload tests hand to a shell to exec (a derive, a git on PATH) are written by crate::process::write_program, through a child, so this process never holds them open for writing.",
+        "path": ".ai/repo/project/issues/I4593.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3345
+      },
+      {
         "uri": "majordomus://issue/I4594",
         "kind": "issue",
         "identity": "I4594",
@@ -131267,6 +131278,17 @@
         "bytes": 3669
       },
       {
+        "uri": "majordomus://issue/I5161",
+        "kind": "issue",
+        "identity": "I5161",
+        "title": "The adr identity lock holds on an O_EXCL owner file, so a mkdir that exits 0 on EEXIST lets one proposer in",
+        "description": "adr propose takes the identity lock .ai/repo/adrs/.id.lock and its .break only when this process created the owner file inside with bash's noclobber redirection (O_CREAT|O_EXCL), so of every proposer whose mkdir answered 0 exactly one goes in, whatever the mkdir binary says; case 99_adr's sixteen concurrent proposers all succeed on GitHub's ubuntu-latest.",
+        "path": ".ai/repo/project/issues/I5161.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4008
+      },
+      {
         "uri": "majordomus://issue/I5193",
         "kind": "issue",
         "identity": "I5193",
@@ -131298,6 +131320,94 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4328
+      },
+      {
+        "uri": "majordomus://issue/I5262",
+        "kind": "issue",
+        "identity": "I5262",
+        "title": "Case 545 accepts a git read later than the one it waited for",
+        "description": "Case 545's Health page loop ends when the page shows the git read G2 the repository answer carried or any later one, waits while it shows an earlier one, and fails only when the page shows no git read.",
+        "path": ".ai/repo/project/issues/I5262.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1738
+      },
+      {
+        "uri": "majordomus://issue/I5268",
+        "kind": "issue",
+        "identity": "I5268",
+        "title": "Self update's hand-over starts a freshly written launcher through the busy retry",
+        "description": "self_update's hand_over starts `<install_dir>/majordomus serve ensure` through crate::process::retrying_busy, so a launcher written a moment ago and still open in a forked child is waited for instead of reported as one that could not be run.",
+        "path": ".ai/repo/project/issues/I5268.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1913
+      },
+      {
+        "uri": "majordomus://issue/I5274",
+        "kind": "issue",
+        "identity": "I5274",
+        "title": "The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes",
+        "description": "Case 12_site_build and scripts/site-deploy build with `scripts/site-build --no-data`, as scripts/pages does in the Pages workflow, so on a trunk merge commit neither rewrites site/data/generated/delivery.json, neither dirties the tree, and site-check judges source links pinned to the commit.",
+        "path": ".ai/repo/project/issues/I5274.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3868
+      },
+      {
+        "uri": "majordomus://issue/I5294",
+        "kind": "issue",
+        "identity": "I5294",
+        "title": "The mesh doctor test that is not asked for the build host holds on every machine, the build host included, so master's rust shard does not fail on lundra alone",
+        "description": "mesh.doctor observes the build host it is handed, its provisioning check included, so the test that is not asked for the build host proves the same thing on whichever machine runs it, and a CI runner on the build host itself passes it.",
+        "path": ".ai/repo/project/issues/I5294.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3614
+      },
+      {
+        "uri": "majordomus://issue/I5295",
+        "kind": "issue",
+        "identity": "I5295",
+        "title": "A UI audit drives the server it started, and a shared build's eviction reads lsof's warnings as warnings",
+        "description": "Two jobs on one self-hosted host neither share a server nor keep each other's shared build from its bound: each UI audit binds a free port and drives the server it started, and the eviction of a shared build directory is not failed closed by lsof's warnings.",
+        "path": ".ai/repo/project/issues/I5295.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2728
+      },
+      {
+        "uri": "majordomus://issue/I5296",
+        "kind": "issue",
+        "identity": "I5296",
+        "title": "Every page names the source it serves above its bar while no release carries it, so a stalled release never reads as a frozen site",
+        "description": "When the source a build was made from is ahead of every release the site offers, a strip just above every page's bar names that source, labelled unreleased, in one line at every width, and so do the home hero and the product card; scripts/site-check refuses a build whose pages name the release alone at their top.",
+        "path": ".ai/repo/project/issues/I5296.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5091
+      },
+      {
+        "uri": "majordomus://issue/I5327",
+        "kind": "issue",
+        "identity": "I5327",
+        "title": "A landing is judged by its age when GitHub was read, within a window the applies have measured",
+        "description": "master is not refused for plan records whose apply is on its way: scripts/ci/github-check counts a landing's age to the moment it starts to read GitHub, and apply.window in .ai/repo/ci/github.yaml is the measured lateness of the applies, not an estimate.",
+        "path": ".ai/repo/project/issues/I5327.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2622
+      },
+      {
+        "uri": "majordomus://issue/I5330",
+        "kind": "issue",
+        "identity": "I5330",
+        "title": "The working-directory probe starts lsof through the busy retry, so a stand-in written a moment ago is waited for, not read as no answer",
+        "description": "lease::host::working_directories_from starts its lsof through crate::process::retrying_busy, as the other two starts in lease/host.rs already do, so an ETXTBSY refusal is waited out instead of being returned as an empty map.",
+        "path": ".ai/repo/project/issues/I5330.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1958
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -139854,7 +139964,7 @@
         "path": ".ai/repo/rules/project/github-projection-gated.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 8587,
+        "bytes": 8663,
         "tags": [
           "projection",
           "github",
@@ -142706,7 +142816,7 @@
         "identity": "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
         "path": "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
         "source_class": "case",
-        "bytes": 15840
+        "bytes": 17197
       },
       {
         "uri": "majordomus://test/test/cases/103_obligations.sh",
@@ -143242,7 +143352,7 @@
         "identity": "test/cases/12_site_build.sh",
         "path": "test/cases/12_site_build.sh",
         "source_class": "case",
-        "bytes": 11969
+        "bytes": 12550
       },
       {
         "uri": "majordomus://test/test/cases/12b_site_data_transactional.sh",
@@ -144226,7 +144336,7 @@
         "identity": "test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh",
         "path": "test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh",
         "source_class": "case",
-        "bytes": 15850
+        "bytes": 15871
       },
       {
         "uri": "majordomus://test/test/cases/3047_a_leak_finding_names_where_it_is.sh",
@@ -144650,7 +144760,7 @@
         "identity": "test/cases/3196_stale_crate_artifacts_are_pruned_under_cargos_lock.sh",
         "path": "test/cases/3196_stale_crate_artifacts_are_pruned_under_cargos_lock.sh",
         "source_class": "case",
-        "bytes": 8951
+        "bytes": 10873
       },
       {
         "uri": "majordomus://test/test/cases/3197_idle_private_build_dirs_are_reclaimed.sh",
@@ -145394,7 +145504,7 @@
         "identity": "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh",
         "path": "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh",
         "source_class": "case",
-        "bytes": 15604
+        "bytes": 20164
       },
       {
         "uri": "majordomus://test/test/cases/3728_an_unkeyed_memory_entry_is_refused.sh",
@@ -145714,7 +145824,7 @@
         "identity": "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh",
         "path": "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh",
         "source_class": "case",
-        "bytes": 11535
+        "bytes": 15910
       },
       {
         "uri": "majordomus://test/test/cases/3943_a_second_gate_list_is_found.sh",
@@ -146210,7 +146320,7 @@
         "identity": "test/cases/430_economics.sh",
         "path": "test/cases/430_economics.sh",
         "source_class": "case",
-        "bytes": 12505
+        "bytes": 12690
       },
       {
         "uri": "majordomus://test/test/cases/4318_the_homepage_rule_figure_agrees_with_its_link.sh",
@@ -146797,6 +146907,14 @@
         "bytes": 5378
       },
       {
+        "uri": "majordomus://test/test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
+        "kind": "test",
+        "identity": "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
+        "path": "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
+        "source_class": "case",
+        "bytes": 5899
+      },
+      {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "identity": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -146861,12 +146979,28 @@
         "bytes": 11086
       },
       {
+        "uri": "majordomus://test/test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "kind": "test",
+        "identity": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "path": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "source_class": "case",
+        "bytes": 2082
+      },
+      {
         "uri": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "kind": "test",
         "identity": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "path": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "source_class": "case",
         "bytes": 7114
+      },
+      {
+        "uri": "majordomus://test/test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "kind": "test",
+        "identity": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "path": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "source_class": "case",
+        "bytes": 3205
       },
       {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
@@ -146906,7 +147040,7 @@
         "identity": "test/cases/545_every_answer_says_when_it_was_observed.sh",
         "path": "test/cases/545_every_answer_says_when_it_was_observed.sh",
         "source_class": "case",
-        "bytes": 6868
+        "bytes": 7117
       },
       {
         "uri": "majordomus://test/test/cases/546_a_statistic_names_the_capability_it_asked.sh",
@@ -149130,7 +149264,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1479
+      "objects": 1489
     },
     {
       "name": "knowledge",
@@ -149292,7 +149426,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 738
+      "objects": 741
     },
     {
       "name": "use-case",
