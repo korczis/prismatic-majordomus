@@ -130,6 +130,160 @@ fn items_of<'a>(record: &'a Value, key: &str) -> &'a [Value] {
         .unwrap_or_default()
 }
 
+/// The gap and the critique recorded for an intent, as `intents.record` answers them: two
+/// panels, each the record in full or the sentence that says it is absent or refused (I4484).
+pub fn reviews(record: &Answer, known: &super::prose::Known) -> [El; 2] {
+    let proposal = record.read("/stage").text().as_deref() == Some("declared");
+    let absent = |wanted: &str| match proposal {
+        true => nothing(
+            "None: a proposal. No milestone is planned for it, so there is nothing to review yet.",
+        ),
+        false => nothing(wanted),
+    };
+    let gap = review(record, "/gap", known, gap_body).unwrap_or_else(|| {
+        absent("None recorded. The preflight goes on without one: the work starts with no observation of what is missing.")
+    });
+    let critique = review(record, "/critique", known, critique_body).unwrap_or_else(|| {
+        absent("None recorded. The preflight refuses every issue that serves this intent until its plan is critiqued.")
+    });
+    [
+        panel(
+            "What was missing when it was planned?",
+            "The recorded gap: what was observed, what it says of each criterion, the risks.",
+            gap,
+            &[record],
+        ),
+        panel(
+            "What did the review of its plan find?",
+            "The recorded critique: every finding and how it was resolved.",
+            critique,
+            &[record],
+        ),
+    ]
+}
+
+/// One review at `pointer` of the record: its body, the validator's words when the file was
+/// refused, or `None` when none is recorded.
+fn review(
+    record: &Answer,
+    pointer: &str,
+    known: &super::prose::Known,
+    body: fn(&Value, &super::prose::Known) -> El,
+) -> Option<El> {
+    if let Some(unread) = unanswered(record) {
+        return Some(unread);
+    }
+    let answer = record.ok().and_then(|v| v.pointer(pointer));
+    let Some(answer) = answer else {
+        return Some(nothing("Unknown: the record says nothing of it."));
+    };
+    let refused = strings(answer, "messages");
+    let refused = refused.into_iter().map(|m| {
+        let said = super::prose::inline(&format!(" {m}"), known);
+        el("p").child(word_badge("invalid")).nodes(said)
+    });
+    match answer.get("record") {
+        Some(r) => Some(el("div").child(body(r, known)).children(refused)),
+        None if text(answer, "state") == "none" => None,
+        None => Some(el("div").children(refused)),
+    }
+}
+
+/// Who recorded it, when and where, as one line; the recorder's words are prose, whose ids
+/// link to the records they name.
+fn provenance(r: &Value, by: &str, at: &str, known: &super::prose::Known) -> El {
+    el("p")
+        .class("mj-ui-dim")
+        .nodes(super::prose::inline(&text(r, by), known))
+        .text(" at ")
+        .child(el("code").class("mj-ui-mono").text(text(r, at)))
+        .text(" in ")
+        .child(el("code").class("mj-ui-mono").text(text(r, "source")))
+}
+
+/// A cell of an id and the sentence it names.
+fn named(id: String, sentence: &str, known: &super::prose::Known) -> El {
+    el("td")
+        .child(el("span").class("mj-ui-mono mj-ui-dim").text(id))
+        .child(
+            el("span")
+                .class("mj-ui-cell-title")
+                .nodes(super::prose::inline(sentence, known)),
+        )
+}
+
+fn gap_body(g: &Value, known: &super::prose::Known) -> El {
+    let observations = items_of(g, "observations").iter().map(|o| {
+        el("tr")
+            .child(named(text(o, "id"), &text(o, "statement"), known))
+            .child(super::prose::cell(&text(o, "source"), known).class("mj-ui-mono"))
+    });
+    let conditions = items_of(g, "conditions").iter().map(|c| {
+        el("tr")
+            .child(named(text(c, "criterion"), &text(c, "because"), known))
+            .child(el("td").child(word_badge(&super::view::value(c, "state_text"))))
+            .child(
+                el("td")
+                    .class("mj-ui-mono")
+                    .text(strings(c, "observations").join(", ")),
+            )
+    });
+    let risks = strings(g, "risks");
+    el("div")
+        .child(provenance(g, "recorded_by", "observed_at", known))
+        .child(table(
+            &["Criterion", "State", "Rests on"],
+            conditions.collect(),
+            "It judges no criterion.",
+        ))
+        .child(table(
+            &["Observation", "Seen in"],
+            observations.collect(),
+            "It records no observation.",
+        ))
+        .children((!risks.is_empty()).then(|| {
+            el("ul").class("mj-ui-prose-list").children(
+                risks
+                    .iter()
+                    .map(|r| el("li").nodes(super::prose::inline(&format!("Risk: {r}"), known))),
+            )
+        }))
+}
+
+fn critique_body(c: &Value, known: &super::prose::Known) -> El {
+    let findings = items_of(c, "findings").iter().map(|f| {
+        let issue = text(f, "issue");
+        let blocking = f.get("blocking").and_then(Value::as_bool) == Some(true);
+        el("tr")
+            .child(named(text(f, "id"), &text(f, "finding"), known))
+            .child(super::prose::cell(&text(f, "subject"), known).class("mj-ui-mono"))
+            .child(el("td").text(text(f, "class_text").replace('_', " ")))
+            .child(el("td").text(if blocking { "blocks" } else { "does not block" }))
+            .child(
+                el("td")
+                    .child(word_badge(&super::view::value(f, "resolution_text")))
+                    .children((!issue.is_empty()).then(|| {
+                        super::view::code_link(
+                            format!("{}?issue={issue}#issue", super::prs::ROUTE),
+                            issue.clone(),
+                        )
+                    }))
+                    .child(
+                        el("span")
+                            .class("mj-ui-cell-title")
+                            .nodes(super::prose::inline(&text(f, "because"), known)),
+                    ),
+            )
+    });
+    el("div")
+        .child(provenance(c, "reviewed_by", "reviewed_at", known))
+        .child(table(
+            &["Finding", "About", "Class", "Work", "Resolution"],
+            findings.collect(),
+            "The review found nothing.",
+        ))
+}
+
 /// The inspector of intent `id`, closed to the Roadmap.
 pub fn inspector(intents: &Answer, issues: &Answer, roadmap: &Answer, id: &str) -> El {
     inspector_closing_to(intents, issues, roadmap, id, super::roadmap::ROUTE)
@@ -330,6 +484,100 @@ mod tests {
             took: Duration::from_millis(1),
             standing: crate::ui::source::Standing::NOW,
         }
+    }
+
+    /// The gap and the critique of an intent are drawn from `intents.record` in full; an absent
+    /// one is said with what the preflight makes of it, a refused one in the validator's words
+    /// and never as none (I4484).
+    #[test]
+    fn an_intent_shows_its_gap_and_its_critique_or_says_there_is_none() {
+        let html = |v: Value| {
+            reviews(
+                &answer("intents.record", v),
+                &super::super::prose::Known::default(),
+            )
+            .iter()
+            .map(El::render)
+            .collect::<Vec<_>>()
+        };
+        let [gap, critique] = <[String; 2]>::try_from(html(serde_json::json!({
+            "stage": "executing",
+            "gap": { "state": "recorded", "record": {
+                "source": "gaps/i.yaml", "observed_at": "1d11762cb", "recorded_by": "a worker",
+                "observations": [{ "id": "seen", "statement": "No `field`", "source": "file:x" }],
+                "conditions": [{ "criterion": "c1", "state_text": "missing", "because": "nothing relates", "observations": ["seen"] }],
+                "risks": ["It may fork"] } },
+            "critique": { "state": "recorded", "record": {
+                "source": "critiques/i.yaml", "reviewed_at": "2e", "reviewed_by": "another",
+                "findings": [
+                    { "id": "f1", "finding": "It forks", "subject": "i#c1", "class_text": "regression_risk",
+                      "blocking": true, "resolution_text": "planned", "issue": "I1901", "because": "moved" },
+                    { "id": "f2", "finding": "It ages", "subject": "i#c1", "class_text": "unproven_assumption",
+                      "blocking": false, "resolution_text": "open", "issue": "", "because": "" } ] } }
+        })))
+        .unwrap();
+        for want in [
+            "a worker",
+            "1d11762cb",
+            "gaps/i.yaml",
+            ">field</code>",
+            "c1",
+            "missing",
+            "nothing relates",
+            "Risk: It may fork",
+        ] {
+            assert!(gap.contains(want), "no {want}: {gap}");
+        }
+        for want in [
+            "another",
+            "It forks",
+            "regression risk",
+            "blocks",
+            "does not block",
+            "/ui/prs?issue=I1901#issue",
+            "moved",
+            "intents.record",
+        ] {
+            assert!(critique.contains(want), "no {want}: {critique}");
+        }
+
+        let absent = serde_json::json!({ "state": "none" });
+        let none =
+            html(serde_json::json!({ "stage": "planned", "gap": absent, "critique": absent }));
+        assert!(
+            none[0].contains("goes on without one") && !none[0].contains("<table"),
+            "{}",
+            none[0]
+        );
+        assert!(none[1].contains("preflight refuses"), "{}", none[1]);
+        let proposal =
+            html(serde_json::json!({ "stage": "declared", "gap": absent, "critique": absent }));
+        assert!(
+            proposal.iter().all(|p| p.contains("a proposal")),
+            "{proposal:?}"
+        );
+
+        let invalid = html(serde_json::json!({ "stage": "planned", "gap": absent,
+            "critique": { "state": "invalid", "messages": ["critiques/i.yaml: findings.0.class: not in enum"] } }));
+        assert!(
+            invalid[1].contains("not in enum") && !invalid[1].contains("None recorded"),
+            "{}",
+            invalid[1]
+        );
+        let silent = html(serde_json::json!({ "stage": "planned" }));
+        assert!(silent.iter().all(|p| p.contains("Unknown")), "{silent:?}");
+        let bare = html(
+            serde_json::json!({ "gap": { "state": "recorded", "record": {} }, "critique": { "state": "recorded", "record": {} } }),
+        );
+        assert!(
+            bare[0].contains("no observation") && bare[1].contains("found nothing"),
+            "{bare:?}"
+        );
+        let mut unread = answer("intents.record", Value::Null);
+        unread.value = Err("the index is gone".into());
+        assert!(reviews(&unread, &super::super::prose::Known::default())
+            .iter()
+            .all(|p| p.render().contains("the index is gone")));
     }
 
     fn data() -> (Answer, Answer) {

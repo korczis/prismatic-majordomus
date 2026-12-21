@@ -298,6 +298,12 @@ fn render(
             ));
             detail.push(primary_action(issues, next, &mine, id));
             detail.push(standing_placeholder(id));
+            let named = known(issues, roadmap);
+            detail.extend(
+                record
+                    .into_iter()
+                    .flat_map(|r| super::intent::reviews(r, &named)),
+            );
             if let Some(issue) = picked_issue(query) {
                 detail.push(move_panel(ctx, issues, &mine, &issue));
             }
@@ -935,7 +941,7 @@ pub fn shared_scope_panel(ctx: &Context, query: &[(String, String)]) -> View {
 
 /// The records the workspace's prose may name: every issue and every milestone the plan holds, so
 /// an id in a sentence is a link exactly when there is a record behind it (I3000).
-fn known(issues: &Answer, roadmap: &Answer) -> super::prose::Known {
+pub(super) fn known(issues: &Answer, roadmap: &Answer) -> super::prose::Known {
     super::prose::Known {
         issues: super::view::items(issues, "/issues")
             .iter()

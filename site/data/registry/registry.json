@@ -6,7 +6,7 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "5902da96ca8f0252f87fa5366624ca1e49aba12b3cb6c6510b1abc9addf50efa",
+    "fingerprint": "041628a8cfc5ee984a16db76b98f59a5e3d85377f9bc59fe424396843cf612c0",
     "summary": {
       "total": 4432,
       "builtin": 250,
@@ -52309,7 +52309,7 @@
         "module": "intents",
         "kind": "query",
         "title": "One intent, with everything derived about it",
-        "description": "One intent in full: its statement and invariants as authored, each milestone with the status the plan derives, each satisfaction criterion with the state of its evidence and the command that reproduces it, the stage, and the verdict the criteria alone derive with the criteria holding it back. The record's own file stays at `majordomus://intent/<id>`.",
+        "description": "One intent in full: its statement and invariants as authored, each milestone with the status the plan derives, each satisfaction criterion with the state of its evidence and the command that reproduces it, the stage, and the verdict the criteria alone derive with the criteria holding it back; and the gap and the critique recorded for it, each `recorded`, `none` or `invalid` with the validator's message. The record's own file stays at `majordomus://intent/<id>`.",
         "input": {
           "name": "IntentRecordInput",
           "schema": {
@@ -52329,7 +52329,7 @@
           }
         },
         "output": {
-          "name": "IntentView",
+          "name": "IntentInFull",
           "schema": {
             "type": "object",
             "properties": {
@@ -52404,6 +52404,14 @@
               "source": {
                 "type": "string",
                 "description": "Repository-relative path of the record."
+              },
+              "gap": {
+                "$ref": "#/$defs/IntentGap",
+                "description": "The recorded gap."
+              },
+              "critique": {
+                "$ref": "#/$defs/IntentCritique",
+                "description": "The recorded critique of its plan."
               }
             },
             "required": [
@@ -52418,10 +52426,12 @@
               "verdict",
               "governance",
               "non_goals",
-              "source"
+              "source",
+              "gap",
+              "critique"
             ],
-            "description": "One intent, as its record declares it and as the plan and the ledger derive it: the\nstatement and invariants as authored, each milestone with its derived status, each criterion\nwith the state of its evidence, the stage that follows from both, and the verdict that\nfollows from the evidence alone.\n\n```\nuse majordomus_cli::intent::{verdict, IntentStage, IntentVerdictState, IntentView};\nlet view = IntentView {\n    id: \"intent-lifecycle\".into(),\n    title: \"Work is traceable to the intent it serves\".into(),\n    statement: \"A reader can ask what work is for.\".into(),\n    invariants: vec![\"no intent status is stored\".into()],\n    stage: IntentStage::Declared,\n    milestones: vec![],\n    satisfaction: vec![],\n    met: 0,\n    verdict: verdict(&[]),\n    governance: vec![\"adr:adr-0070\".into()],\n    non_goals: vec![],\n    superseded_by: None,\n    source: \".ai/repo/project/intents/intent-lifecycle.yaml\".into(),\n};\n// a record naming no milestone that resolves has not been planned\nassert_eq!(view.stage, IntentStage::Declared);\n// and one declaring no criterion cannot be settled by evidence\nassert_eq!(view.verdict.state, IntentVerdictState::Unknown);\n```",
-            "title": "IntentView",
+            "description": "One intent in full: everything derived about it, and the gap and the critique recorded\nfor it.\n\n```no_run\n# fn demo(answer: majordomus_cli::capability::builtin::intents::IntentInFull) {\nuse majordomus_cli::capability::builtin::intents::ReviewState;\nassert_eq!(answer.critique.record.is_some(), answer.critique.state == ReviewState::Recorded);\n# }\n```",
+            "title": "IntentInFull",
             "$defs": {
               "IntentStage": {
                 "oneOf": [
@@ -52682,6 +52692,435 @@
                   "state"
                 ],
                 "description": "One criterion that holds a verdict back from `satisfied`: which one, the kind of evidence\nit names, and the state that evidence is in — the criterion's own words, not new ones.\n\n```\nuse majordomus_cli::intent::{IntentEvidenceState, IntentVerdictReason};\nlet r = IntentVerdictReason {\n    criterion: \"probe-passes\".into(),\n    evidence: \"test\".into(),\n    state: IntentEvidenceState::NotRun,\n};\nassert_eq!(r.state, IntentEvidenceState::NotRun);\n```"
+              },
+              "IntentGap": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "$ref": "#/$defs/IntentReviewState",
+                    "description": "Whether one is recorded."
+                  },
+                  "record": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/GapRecord"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The record, when one is."
+                  },
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "What the validator said of each file it refused, the file first."
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "description": "The gap recorded for an intent, or its absence said.\n\n```\nuse majordomus_cli::capability::builtin::intents::{IntentGap, ReviewState};\nlet none = IntentGap { state: ReviewState::None, record: None, messages: vec![] };\nassert_eq!(serde_json::to_value(&none).unwrap(), serde_json::json!({ \"state\": \"none\" }));\n```"
+              },
+              "IntentReviewState": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "recorded",
+                    "description": "A record the index accepted."
+                  },
+                  {
+                    "type": "string",
+                    "const": "none",
+                    "description": "No file records one."
+                  },
+                  {
+                    "type": "string",
+                    "const": "invalid",
+                    "description": "A file records one and fails its schema: never read as none (I4321)."
+                  }
+                ],
+                "description": "Whether a review of an intent is recorded, and whether what is recorded can be read.\n\n```\nuse majordomus_cli::capability::builtin::intents::ReviewState;\nassert_eq!(serde_json::json!(ReviewState::None), \"none\");\n```"
+              },
+              "GapRecord": {
+                "type": "object",
+                "properties": {
+                  "intent": {
+                    "type": "string",
+                    "description": "The intent it analyses; also the file name."
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "Repository-relative path."
+                  },
+                  "observed_at": {
+                    "type": "string",
+                    "description": "The commit the observations were made on."
+                  },
+                  "recorded_by": {
+                    "type": "string",
+                    "description": "Who or what recorded it."
+                  },
+                  "observations": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/GapObservation"
+                    },
+                    "description": "The observations."
+                  },
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/GapCondition"
+                    },
+                    "description": "One per criterion."
+                  },
+                  "risks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Risks, as prose."
+                  },
+                  "work": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/GapWork"
+                    },
+                    "description": "Suggested work."
+                  }
+                },
+                "required": [
+                  "intent",
+                  "source",
+                  "observed_at",
+                  "recorded_by",
+                  "observations",
+                  "conditions",
+                  "risks",
+                  "work"
+                ],
+                "description": "A gap record: the observations a worker made of the repository at one commit, the state of\nevery criterion of the intent against them, the risks, and the work it suggests. One per\nintent, named by it.\n\n```\nuse majordomus_cli::intent_review::GapRecord;\nlet g = GapRecord::from_metadata(\".ai/repo/project/gaps/x.yaml\", &serde_json::json!({\n    \"intent\": \"x\", \"observed_at\": \"c3f20da\", \"recorded_by\": \"claude-code\",\n    \"conditions\": [{\"criterion\": \"a\", \"state\": \"unknown\"}],\n}));\nassert_eq!(g.intent, \"x\");\nassert_eq!(g.observed_at, \"c3f20da\");\n```"
+              },
+              "GapObservation": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Unique within the gap."
+                  },
+                  "statement": {
+                    "type": "string",
+                    "description": "What was observed."
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "Where: `file:<path>`, `command:<cmd>`, `test:<path>`, `url:<url>`."
+                  }
+                },
+                "required": [
+                  "id",
+                  "statement",
+                  "source"
+                ],
+                "description": "One observation of the current state, with the place it was observed in — a file, a\ncommand, a test or a URL — so a reader can go and look at the same thing.\n\n```\nuse majordomus_cli::intent_review::GapObservation;\nlet seen = GapObservation {\n    id: \"no-serves-field\".into(),\n    statement: \"the issue schema declares no link to a criterion\".into(),\n    source: \"file:share/schemas/majordomus/issue/issue.v1.schema.json\".into(),\n};\nassert!(seen.source.starts_with(\"file:\"));\n```"
+              },
+              "GapCondition": {
+                "type": "object",
+                "properties": {
+                  "criterion": {
+                    "type": "string",
+                    "description": "The criterion id of the intent."
+                  },
+                  "state": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ConditionState"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The state, or `None` when the record spells one this module does not know."
+                  },
+                  "state_text": {
+                    "type": "string",
+                    "description": "As written, so a finding can quote an unknown state."
+                  },
+                  "because": {
+                    "type": "string",
+                    "description": "Why."
+                  },
+                  "observations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The observation ids it rests on."
+                  }
+                },
+                "required": [
+                  "criterion",
+                  "state_text",
+                  "because",
+                  "observations"
+                ],
+                "description": "One criterion's state against the observations, as the record spells it. `state` is `None`\nwhen the file names a state this module does not know, and `state_text` keeps what was\nwritten so the finding can quote it.\n\n```\nuse majordomus_cli::intent_review::{ConditionState, GapCondition};\nlet c = GapCondition {\n    criterion: \"criteria-are-covered\".into(),\n    state: Some(ConditionState::Missing),\n    state_text: \"missing\".into(),\n    because: \"nothing relates a criterion to an issue\".into(),\n    observations: vec![\"no-serves-field\".into()],\n};\nassert_eq!(c.state, Some(ConditionState::Missing));\nassert!(!c.observations.is_empty());\n```"
+              },
+              "ConditionState": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "satisfied",
+                    "description": "Already true at the observed commit."
+                  },
+                  {
+                    "type": "string",
+                    "const": "missing",
+                    "description": "Not true; work is needed."
+                  },
+                  {
+                    "type": "string",
+                    "const": "conflicting",
+                    "description": "Something in the repository contradicts it."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unknown",
+                    "description": "Not determined. Never read as satisfied."
+                  }
+                ],
+                "description": "The state of one criterion as the gap observed it. Four values, because \"not determined\"\nhas to be writable: an omitted criterion is refused, and `Unknown` is never a pass.\n\n```\nuse majordomus_cli::intent_review::ConditionState;\nassert_eq!(serde_json::to_string(&ConditionState::Conflicting).unwrap(), \"\\\"conflicting\\\"\");\nassert_ne!(ConditionState::Unknown, ConditionState::Satisfied);\n```"
+              },
+              "GapWork": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Unique within the gap."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "One line."
+                  },
+                  "serves": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The criterion ids it would make true."
+                  },
+                  "issue": {
+                    "type": "string",
+                    "description": "The issue it became, once planned."
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "serves",
+                  "issue"
+                ],
+                "description": "One work item the gap suggests: what it would do, the criteria it would make true, and the\nissue it became once somebody planned it. Nothing turns this into an issue automatically;\nthe link is recorded when a worker writes the issue.\n\n```\nuse majordomus_cli::intent_review::GapWork;\nlet w = GapWork {\n    id: \"serves-and-coverage\".into(),\n    title: \"an issue names the criterion it serves\".into(),\n    serves: vec![\"criteria-are-covered\".into()],\n    issue: \"I1901\".into(),\n};\nassert_eq!(w.issue, \"I1901\");\n```"
+              },
+              "IntentCritique": {
+                "type": "object",
+                "properties": {
+                  "state": {
+                    "$ref": "#/$defs/IntentReviewState",
+                    "description": "Whether one is recorded."
+                  },
+                  "record": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/CritiqueRecord"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The record, when one is."
+                  },
+                  "messages": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "What the validator said of each file it refused, the file first."
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "description": "The critique recorded for an intent's plan, or its absence said.\n\n```\nuse majordomus_cli::capability::builtin::intents::{IntentCritique, ReviewState};\nlet none = IntentCritique { state: ReviewState::None, record: None, messages: vec![] };\nassert_eq!(serde_json::to_value(&none).unwrap(), serde_json::json!({ \"state\": \"none\" }));\n```"
+              },
+              "CritiqueRecord": {
+                "type": "object",
+                "properties": {
+                  "intent": {
+                    "type": "string",
+                    "description": "The intent whose plan it reviews; also the file name."
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "Repository-relative path."
+                  },
+                  "reviewed_at": {
+                    "type": "string",
+                    "description": "The commit the plan was reviewed at."
+                  },
+                  "reviewed_by": {
+                    "type": "string",
+                    "description": "Who or what reviewed it."
+                  },
+                  "findings": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/CritiqueFinding"
+                    },
+                    "description": "The findings."
+                  }
+                },
+                "required": [
+                  "intent",
+                  "source",
+                  "reviewed_at",
+                  "reviewed_by",
+                  "findings"
+                ],
+                "description": "A critique record: the adversarial pass over one intent's plan, at the commit it was\nreviewed at, with every finding and its resolution. One per intent, named by it.\n\n```\nuse majordomus_cli::intent_review::CritiqueRecord;\nlet c = CritiqueRecord::from_metadata(\".ai/repo/project/critiques/x.yaml\", &serde_json::json!({\n    \"intent\": \"x\", \"reviewed_at\": \"c3f20da\", \"reviewed_by\": \"another session\",\n}));\nassert_eq!(c.intent, \"x\");\nassert!(c.findings.is_empty());\n```"
+              },
+              "CritiqueFinding": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Unique within the critique."
+                  },
+                  "class": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/CritiqueClass"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The class, or `None` for a class this module does not know."
+                  },
+                  "class_text": {
+                    "type": "string",
+                    "description": "As written."
+                  },
+                  "subject": {
+                    "type": "string",
+                    "description": "`<intent>#<criterion>`, an issue id or a milestone id."
+                  },
+                  "finding": {
+                    "type": "string",
+                    "description": "The finding."
+                  },
+                  "blocking": {
+                    "type": "boolean",
+                    "description": "Whether execution may not start while it is open."
+                  },
+                  "resolution": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ResolutionState"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "The resolution, or `None` for a state this module does not know."
+                  },
+                  "resolution_text": {
+                    "type": "string",
+                    "description": "As written."
+                  },
+                  "issue": {
+                    "type": "string",
+                    "description": "The issue that carries it, when planned."
+                  },
+                  "because": {
+                    "type": "string",
+                    "description": "Why, when rejected."
+                  }
+                },
+                "required": [
+                  "id",
+                  "class_text",
+                  "subject",
+                  "finding",
+                  "blocking",
+                  "resolution_text",
+                  "issue",
+                  "because"
+                ],
+                "description": "One critique finding: what the review found, what it is about, whether it blocks execution,\nand how it was resolved. `class` and `resolution` are `None` when the record spells one this\nmodule does not know, and the `_text` fields keep what was written.\n\n```\nuse majordomus_cli::intent_review::{CritiqueFinding, CritiqueRecord, ResolutionState};\nlet c = CritiqueRecord::from_metadata(\"c.yaml\", &serde_json::json!({\n    \"intent\": \"x\",\n    \"findings\": [{\"id\": \"f1\", \"class\": \"regression_risk\", \"subject\": \"x#a\",\n                  \"blocking\": true, \"resolution\": {\"state\": \"planned\", \"issue\": \"I1\"}}],\n}));\nlet finding: &CritiqueFinding = &c.findings[0];\nassert!(finding.blocking);\nassert_eq!(finding.resolution, Some(ResolutionState::Planned));\nassert_eq!(finding.issue, \"I1\");\n```"
+              },
+              "CritiqueClass": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "missed_requirement",
+                    "description": "Does the plan miss something the intent requires?"
+                  },
+                  {
+                    "type": "string",
+                    "const": "unproven_assumption",
+                    "description": "Which assumption is unproven?"
+                  },
+                  {
+                    "type": "string",
+                    "const": "insufficient_work",
+                    "description": "Which criterion lacks sufficient work?"
+                  },
+                  {
+                    "type": "string",
+                    "const": "unnecessary_work",
+                    "description": "Which work item is unnecessary?"
+                  },
+                  {
+                    "type": "string",
+                    "const": "regression_risk",
+                    "description": "What could regress?"
+                  },
+                  {
+                    "type": "string",
+                    "const": "surface_missing",
+                    "description": "Which related surface must also change?"
+                  },
+                  {
+                    "type": "string",
+                    "const": "delivery_verification",
+                    "description": "Which deployment or runtime verification is required?"
+                  }
+                ],
+                "description": "The class of a critique finding: the question the adversarial pass asked. Closed, so that a\nreview's findings can be counted by question rather than read as prose.\n\n```\nuse majordomus_cli::intent_review::CritiqueClass;\nassert_eq!(\n    serde_json::to_string(&CritiqueClass::DeliveryVerification).unwrap(),\n    \"\\\"delivery_verification\\\"\"\n);\n```"
+              },
+              "ResolutionState": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "open",
+                    "description": "Not yet resolved."
+                  },
+                  {
+                    "type": "string",
+                    "const": "planned",
+                    "description": "Carried by an issue."
+                  },
+                  {
+                    "type": "string",
+                    "const": "rejected",
+                    "description": "Judged not to apply, with a reason."
+                  }
+                ],
+                "description": "How a critique finding was resolved: not yet, by planning work that serves the intent, or\nby rejecting it with a reason. A blocking finding left `Open` refuses execution.\n\n```\nuse majordomus_cli::intent_review::ResolutionState;\nassert_eq!(serde_json::to_string(&ResolutionState::Planned).unwrap(), \"\\\"planned\\\"\");\nassert_ne!(ResolutionState::Open, ResolutionState::Rejected);\n```"
               }
             }
           }
@@ -107402,7 +107841,7 @@
     ]
   },
   "index": {
-    "fingerprint": "8c1f33bde22034d955569a62336f1d7e8dc8f70174c35038eb2579f6f82d1b6d",
+    "fingerprint": "04524e0eff7618127c23e30c9b102f3f16e874f535c1f2d160b29cefa1e94959",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -115229,7 +115668,7 @@
         "title": "`majordomus ui` — the product",
         "path": "docs/MAJORDOMUS_UI.md",
         "source_class": "document",
-        "bytes": 46470
+        "bytes": 46580
       },
       {
         "uri": "majordomus://document/docs/MCP.md",
@@ -194006,7 +194445,7 @@
         "name": "majordomus_intent_record",
         "id": "intents.record",
         "title": "One intent, with everything derived about it",
-        "description": "One intent in full: its statement and invariants as authored, each milestone with the status the plan derives, each satisfaction criterion with the state of its evidence and the command that reproduces it, the stage, and the verdict the criteria alone derive with the criteria holding it back. The record's own file stays at `majordomus://intent/<id>`.",
+        "description": "One intent in full: its statement and invariants as authored, each milestone with the status the plan derives, each satisfaction criterion with the state of its evidence and the command that reproduces it, the stage, and the verdict the criteria alone derive with the criteria holding it back; and the gap and the critique recorded for it, each `recorded`, `none` or `invalid` with the validator's message. The record's own file stays at `majordomus://intent/<id>`.",
         "kind": "query",
         "read_only": true,
         "effect": "read",
@@ -194017,7 +194456,7 @@
           "open_world": false
         },
         "input": "IntentRecordInput",
-        "output": "IntentView"
+        "output": "IntentInFull"
       },
       {
         "name": "majordomus_intent_validate",

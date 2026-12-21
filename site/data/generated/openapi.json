@@ -444,6 +444,7 @@
     "schema-CriticalBlocker": "docs/api/devtask/",
     "schema-CritiqueClass": "docs/api/intents/",
     "schema-CritiqueFinding": "docs/api/intents/",
+    "schema-CritiqueRecord": "docs/api/intents/",
     "schema-DashboardCard": "docs/api/dashboard/",
     "schema-DashboardMeasure": "docs/api/dashboard/",
     "schema-DashboardOverview": "docs/api/dashboard/",
@@ -661,6 +662,9 @@
     "schema-FundingKind": "docs/api/models/",
     "schema-FundingSource": "docs/api/models/",
     "schema-GapCondition": "docs/api/intents/",
+    "schema-GapObservation": "docs/api/intents/",
+    "schema-GapRecord": "docs/api/intents/",
+    "schema-GapWork": "docs/api/intents/",
     "schema-Gate": "docs/api/gates/",
     "schema-GateClass": "docs/api/gates/",
     "schema-GateClassMatch": "docs/api/gates/",
@@ -745,10 +749,13 @@
     "schema-IntentBinding": "docs/api/intents/",
     "schema-IntentCoverage": "docs/api/intents/",
     "schema-IntentCriterion": "docs/api/shared/",
+    "schema-IntentCritique": "docs/api/intents/",
     "schema-IntentEpisode": "docs/api/intent-realization/",
     "schema-IntentEvidenceState": "docs/api/shared/",
     "schema-IntentExplanation": "docs/api/intent-realization/",
     "schema-IntentFinding": "docs/api/shared/",
+    "schema-IntentGap": "docs/api/intents/",
+    "schema-IntentInFull": "docs/api/intents/",
     "schema-IntentLink": "docs/api/intent-realization/",
     "schema-IntentLinkProvenance": "docs/api/intent-realization/",
     "schema-IntentLinkVia": "docs/api/intent-realization/",
@@ -767,6 +774,7 @@
     "schema-IntentRealization": "docs/api/intent-realization/",
     "schema-IntentRealizationView": "docs/api/intent-realization/",
     "schema-IntentRealizedWork": "docs/api/intent-realization/",
+    "schema-IntentReviewState": "docs/api/intents/",
     "schema-IntentStage": "docs/api/shared/",
     "schema-IntentUnlinkedClass": "docs/api/intent-realization/",
     "schema-IntentUnmetCriterion": "docs/api/intent-realization/",
@@ -1501,7 +1509,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 232,
-    "schemas": 1202,
+    "schemas": 1210,
     "tags": 63
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -2046,6 +2054,7 @@
     "CriticalBlocker": "devtask",
     "CritiqueClass": "intents",
     "CritiqueFinding": "intents",
+    "CritiqueRecord": "intents",
     "DashboardCard": "dashboard",
     "DashboardMeasure": "dashboard",
     "DashboardOverview": "dashboard",
@@ -2263,6 +2272,9 @@
     "FundingKind": "models",
     "FundingSource": "models",
     "GapCondition": "intents",
+    "GapObservation": "intents",
+    "GapRecord": "intents",
+    "GapWork": "intents",
     "Gate": "gates",
     "GateClass": "gates",
     "GateClassMatch": "gates",
@@ -2347,10 +2359,13 @@
     "IntentBinding": "intents",
     "IntentCoverage": "intents",
     "IntentCriterion": "shared",
+    "IntentCritique": "intents",
     "IntentEpisode": "intent-realization",
     "IntentEvidenceState": "shared",
     "IntentExplanation": "intent-realization",
     "IntentFinding": "shared",
+    "IntentGap": "intents",
+    "IntentInFull": "intents",
     "IntentLink": "intent-realization",
     "IntentLinkProvenance": "intent-realization",
     "IntentLinkVia": "intent-realization",
@@ -2369,6 +2384,7 @@
     "IntentRealization": "intent-realization",
     "IntentRealizationView": "intent-realization",
     "IntentRealizedWork": "intent-realization",
+    "IntentReviewState": "intents",
     "IntentStage": "shared",
     "IntentUnlinkedClass": "intent-realization",
     "IntentUnmetCriterion": "intent-realization",
@@ -14745,7 +14761,60 @@
       "type": "object",
       "used_by": [],
       "used_by_schemas": [
+        "CritiqueRecord",
         "IntentPreflightCritique"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "A critique record: the adversarial pass over one intent's plan, at the commit it was\nreviewed at, with every finding and its resolution. One per intent, named by it.\n\n```\nuse majordomus_cli::intent_review::CritiqueRecord;\nlet c = CritiqueRecord::from_metadata(\".ai/repo/project/critiques/x.yaml\", &serde_json::json!({\n    \"intent\": \"x\", \"reviewed_at\": \"c3f20da\", \"reviewed_by\": \"another session\",\n}));\nassert_eq!(c.intent, \"x\");\nassert!(c.findings.is_empty());\n```",
+      "home": "intents",
+      "is_enum": false,
+      "name": "CritiqueRecord",
+      "properties": [
+        {
+          "description": "The intent whose plan it reviews; also the file name.",
+          "name": "intent",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Repository-relative path.",
+          "name": "source",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The commit the plan was reviewed at.",
+          "name": "reviewed_at",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Who or what reviewed it.",
+          "name": "reviewed_by",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The findings.",
+          "name": "findings",
+          "refs": [
+            "CritiqueFinding"
+          ],
+          "required": true,
+          "type": "array of CritiqueFinding"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "IntentCritique"
       ],
       "values": [],
       "variants": []
@@ -27221,7 +27290,164 @@
       "type": "object",
       "used_by": [],
       "used_by_schemas": [
+        "GapRecord",
         "IntentPreflightGap"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One observation of the current state, with the place it was observed in — a file, a\ncommand, a test or a URL — so a reader can go and look at the same thing.\n\n```\nuse majordomus_cli::intent_review::GapObservation;\nlet seen = GapObservation {\n    id: \"no-serves-field\".into(),\n    statement: \"the issue schema declares no link to a criterion\".into(),\n    source: \"file:share/schemas/majordomus/issue/issue.v1.schema.json\".into(),\n};\nassert!(seen.source.starts_with(\"file:\"));\n```",
+      "home": "intents",
+      "is_enum": false,
+      "name": "GapObservation",
+      "properties": [
+        {
+          "description": "Unique within the gap.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What was observed.",
+          "name": "statement",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Where: `file:<path>`, `command:<cmd>`, `test:<path>`, `url:<url>`.",
+          "name": "source",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "GapRecord"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "A gap record: the observations a worker made of the repository at one commit, the state of\nevery criterion of the intent against them, the risks, and the work it suggests. One per\nintent, named by it.\n\n```\nuse majordomus_cli::intent_review::GapRecord;\nlet g = GapRecord::from_metadata(\".ai/repo/project/gaps/x.yaml\", &serde_json::json!({\n    \"intent\": \"x\", \"observed_at\": \"c3f20da\", \"recorded_by\": \"claude-code\",\n    \"conditions\": [{\"criterion\": \"a\", \"state\": \"unknown\"}],\n}));\nassert_eq!(g.intent, \"x\");\nassert_eq!(g.observed_at, \"c3f20da\");\n```",
+      "home": "intents",
+      "is_enum": false,
+      "name": "GapRecord",
+      "properties": [
+        {
+          "description": "The intent it analyses; also the file name.",
+          "name": "intent",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Repository-relative path.",
+          "name": "source",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The commit the observations were made on.",
+          "name": "observed_at",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Who or what recorded it.",
+          "name": "recorded_by",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The observations.",
+          "name": "observations",
+          "refs": [
+            "GapObservation"
+          ],
+          "required": true,
+          "type": "array of GapObservation"
+        },
+        {
+          "description": "One per criterion.",
+          "name": "conditions",
+          "refs": [
+            "GapCondition"
+          ],
+          "required": true,
+          "type": "array of GapCondition"
+        },
+        {
+          "description": "Risks, as prose.",
+          "name": "risks",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "Suggested work.",
+          "name": "work",
+          "refs": [
+            "GapWork"
+          ],
+          "required": true,
+          "type": "array of GapWork"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "IntentGap"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One work item the gap suggests: what it would do, the criteria it would make true, and the\nissue it became once somebody planned it. Nothing turns this into an issue automatically;\nthe link is recorded when a worker writes the issue.\n\n```\nuse majordomus_cli::intent_review::GapWork;\nlet w = GapWork {\n    id: \"serves-and-coverage\".into(),\n    title: \"an issue names the criterion it serves\".into(),\n    serves: vec![\"criteria-are-covered\".into()],\n    issue: \"I1901\".into(),\n};\nassert_eq!(w.issue, \"I1901\");\n```",
+      "home": "intents",
+      "is_enum": false,
+      "name": "GapWork",
+      "properties": [
+        {
+          "description": "Unique within the gap.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "One line.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The criterion ids it would make true.",
+          "name": "serves",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "The issue it became, once planned.",
+          "name": "issue",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "GapRecord"
       ],
       "values": [],
       "variants": []
@@ -31977,8 +32203,49 @@
       "type": "object",
       "used_by": [],
       "used_by_schemas": [
+        "IntentInFull",
         "IntentPreflightIntent",
         "IntentView"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The critique recorded for an intent's plan, or its absence said.\n\n```\nuse majordomus_cli::capability::builtin::intents::{IntentCritique, ReviewState};\nlet none = IntentCritique { state: ReviewState::None, record: None, messages: vec![] };\nassert_eq!(serde_json::to_value(&none).unwrap(), serde_json::json!({ \"state\": \"none\" }));\n```",
+      "home": "intents",
+      "is_enum": false,
+      "name": "IntentCritique",
+      "properties": [
+        {
+          "description": "Whether one is recorded.",
+          "name": "state",
+          "refs": [
+            "IntentReviewState"
+          ],
+          "required": true,
+          "type": "IntentReviewState"
+        },
+        {
+          "description": "The record, when one is.",
+          "name": "record",
+          "refs": [
+            "CritiqueRecord"
+          ],
+          "required": false,
+          "type": "CritiqueRecord | null"
+        },
+        {
+          "description": "What the validator said of each file it refused, the file first.",
+          "name": "messages",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "IntentInFull"
       ],
       "values": [],
       "variants": []
@@ -32168,6 +32435,178 @@
         "IntentRealizationView",
         "IntentValidation"
       ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The gap recorded for an intent, or its absence said.\n\n```\nuse majordomus_cli::capability::builtin::intents::{IntentGap, ReviewState};\nlet none = IntentGap { state: ReviewState::None, record: None, messages: vec![] };\nassert_eq!(serde_json::to_value(&none).unwrap(), serde_json::json!({ \"state\": \"none\" }));\n```",
+      "home": "intents",
+      "is_enum": false,
+      "name": "IntentGap",
+      "properties": [
+        {
+          "description": "Whether one is recorded.",
+          "name": "state",
+          "refs": [
+            "IntentReviewState"
+          ],
+          "required": true,
+          "type": "IntentReviewState"
+        },
+        {
+          "description": "The record, when one is.",
+          "name": "record",
+          "refs": [
+            "GapRecord"
+          ],
+          "required": false,
+          "type": "GapRecord | null"
+        },
+        {
+          "description": "What the validator said of each file it refused, the file first.",
+          "name": "messages",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "IntentInFull"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One intent in full: everything derived about it, and the gap and the critique recorded\nfor it.\n\n```no_run\n#### fn demo(answer: majordomus_cli::capability::builtin::intents::IntentInFull) {\nuse majordomus_cli::capability::builtin::intents::ReviewState;\nassert_eq!(answer.critique.record.is_some(), answer.critique.state == ReviewState::Recorded);\n#### }\n```",
+      "home": "intents",
+      "is_enum": false,
+      "name": "IntentInFull",
+      "properties": [
+        {
+          "description": "The identity, which is also the file name.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "One line.",
+          "name": "title",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What must become true.",
+          "name": "statement",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What must stay true.",
+          "name": "invariants",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "Derived: the stage.",
+          "name": "stage",
+          "refs": [
+            "IntentStage"
+          ],
+          "required": true,
+          "type": "IntentStage"
+        },
+        {
+          "description": "The milestones, each with its derived status.",
+          "name": "milestones",
+          "refs": [
+            "IntentMilestone"
+          ],
+          "required": true,
+          "type": "array of IntentMilestone"
+        },
+        {
+          "description": "The criteria, each with its evidence state.",
+          "name": "satisfaction",
+          "refs": [
+            "IntentCriterion"
+          ],
+          "required": true,
+          "type": "array of IntentCriterion"
+        },
+        {
+          "description": "Derived: how many criteria are met.",
+          "name": "met",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Derived from the criteria alone, never from the plan: whether the evidence settles the\nintent, and which criteria hold it back.",
+          "name": "verdict",
+          "refs": [
+            "IntentVerdict"
+          ],
+          "required": true,
+          "type": "IntentVerdict"
+        },
+        {
+          "description": "The governance a worker on this intent loads.",
+          "name": "governance",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "What is deliberately not required.",
+          "name": "non_goals",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "The replacement, when the record names one.",
+          "name": "superseded_by",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Repository-relative path of the record.",
+          "name": "source",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The recorded gap.",
+          "name": "gap",
+          "refs": [
+            "IntentGap"
+          ],
+          "required": true,
+          "type": "IntentGap"
+        },
+        {
+          "description": "The recorded critique of its plan.",
+          "name": "critique",
+          "refs": [
+            "IntentCritique"
+          ],
+          "required": true,
+          "type": "IntentCritique"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "intents.record"
+      ],
+      "used_by_schemas": [],
       "values": [],
       "variants": []
     },
@@ -32380,6 +32819,7 @@
       "type": "object",
       "used_by": [],
       "used_by_schemas": [
+        "IntentInFull",
         "IntentView"
       ],
       "values": [],
@@ -33101,6 +33541,34 @@
       "variants": []
     },
     {
+      "description": "Whether a review of an intent is recorded, and whether what is recorded can be read.\n\n```\nuse majordomus_cli::capability::builtin::intents::ReviewState;\nassert_eq!(serde_json::json!(ReviewState::None), \"none\");\n```",
+      "home": "intents",
+      "is_enum": true,
+      "name": "IntentReviewState",
+      "properties": [],
+      "type": "\"recorded\" | \"none\" | \"invalid\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "IntentCritique",
+        "IntentGap"
+      ],
+      "values": [
+        {
+          "description": "A record the index accepted.",
+          "value": "recorded"
+        },
+        {
+          "description": "No file records one.",
+          "value": "none"
+        },
+        {
+          "description": "A file records one and fails its schema: never read as none (I4321).",
+          "value": "invalid"
+        }
+      ],
+      "variants": []
+    },
+    {
       "description": "Where an intent stands, derived on every read and stored nowhere.\n\n```\nuse majordomus_cli::intent::IntentStage;\n// one word every surface prints, and an order that follows the work\nassert_eq!(IntentStage::Executing.as_str(), \"executing\");\nassert!(IntentStage::Declared < IntentStage::Satisfied);\n```",
       "home": "shared",
       "is_enum": true,
@@ -33109,6 +33577,7 @@
       "type": "\"declared\" | \"planned\" | \"executing\" | \"verifying\" | \"satisfied\" | \"cancelled\" | \"superseded\"",
       "used_by": [],
       "used_by_schemas": [
+        "IntentInFull",
         "IntentLink",
         "IntentPreflightIntent",
         "IntentPreflightMatch",
@@ -33314,6 +33783,7 @@
       "type": "object",
       "used_by": [],
       "used_by_schemas": [
+        "IntentInFull",
         "IntentView"
       ],
       "values": [],
@@ -33491,9 +33961,7 @@
         }
       ],
       "type": "object",
-      "used_by": [
-        "intents.record"
-      ],
+      "used_by": [],
       "used_by_schemas": [
         "IntentExplanation",
         "IntentList"
@@ -77292,7 +77760,7 @@
           "cache_detail": "",
           "cli": "intent show",
           "curl": "curl -s \"http://127.0.0.1:8741/api/v1/intents/record?id=a-brief-is-reconciled-into-the-plan\"",
-          "description": "One intent in full: its statement and invariants as authored, each milestone with the status the plan derives, each satisfaction criterion with the state of its evidence and the command that reproduces it, the stage, and the verdict the criteria alone derive with the criteria holding it back. The record's own file stays at `majordomus://intent/<id>`.",
+          "description": "One intent in full: its statement and invariants as authored, each milestone with the status the plan derives, each satisfaction criterion with the state of its evidence and the command that reproduces it, the stage, and the verdict the criteria alone derive with the criteria holding it back; and the gap and the critique recorded for it, each `recorded`, `none` or `invalid` with the validator's message. The record's own file stays at `majordomus://intent/<id>`.",
           "home": "intents",
           "id": "intents.record",
           "kind": "query",
@@ -77322,7 +77790,7 @@
           "responses": [
             {
               "description": "One intent, with everything derived about it: the result.",
-              "schema": "IntentView",
+              "schema": "IntentInFull",
               "status": "200"
             },
             {
@@ -77346,7 +77814,7 @@
               "status": "default"
             }
           ],
-          "result_schema": "IntentView",
+          "result_schema": "IntentInFull",
           "stability": "behaviorally_verified",
           "summary": "One intent, with everything derived about it"
         },

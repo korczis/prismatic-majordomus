@@ -213,6 +213,11 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
     let mut grid = el("div").class("mj-ui-grid");
     if let (Some(id), Some(issues)) = (&intent, answers.get(&ISSUES)) {
         grid = grid.child(wide(super::intent::inspector(intents, issues, roadmap, id)));
+        let record =
+            super::source::ask_input(ctx, "intents.record", serde_json::json!({ "id": id }));
+        grid = grid.children(
+            super::intent::reviews(&record, &super::idd::known(issues, roadmap)).map(wide),
+        );
         // what the work of each of its milestones has reached, and its one action (I4880)
         let milestones: Vec<String> = list(intents, "/intents")
             .iter()

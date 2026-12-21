@@ -67,12 +67,47 @@ fn the_command_line_http_and_mcp_answer_the_same_intents() {
 
     let (status, record) = served.get("/api/v1/intents/record?id=fixture-intent");
     assert_eq!(status, 200);
+    let none = json!({ "state": "none" });
+    let mut full = intent.clone();
+    full["gap"] = none.clone();
+    full["critique"] = none;
     assert_eq!(
-        &record, intent,
-        "intent.record answers what intent.list lists"
+        record, full,
+        "intents.record answers what intents.list lists, and that no gap and no critique is recorded"
     );
     let (status, _) = served.get("/api/v1/intents/record?id=absent");
     assert_eq!(status, 404);
+}
+
+/// A recorded gap and critique are answered in full and alike over HTTP, MCP and the command
+/// line, and a file the schema refuses is invalid in the validator's words, never none (I4484).
+#[test]
+fn a_record_carries_the_gap_and_the_critique_on_every_surface() {
+    let f = Fixture::new();
+    f.write(
+        ".ai/repo/project/gaps/fixture-intent.yaml",
+        "intent: fixture-intent\nobserved_at: 1d11762cb\nrecorded_by: a worker\nrecorded_at: 2026-09-15\nobservations:\n  - id: seen\n    statement: Nothing holds it\n    source: file:README.md\nconditions:\n  - criterion: the-case-passes\n    state: missing\n    because: no case\n    observations: [seen]\n",
+    );
+    f.write(
+        ".ai/repo/project/critiques/fixture-intent.yaml",
+        "intent: fixture-intent\nreviewed_at: 1d11762cb\nreviewed_by: another\nfindings:\n  - id: f1\n    class: no_such_class\n    subject: fixture-intent#the-case-passes\n    finding: It may not hold\n    blocking: false\n    resolution:\n      state: open\n",
+    );
+    f.commit("a gap and a critique");
+    let (_, cli) = cli_json(&f, &["intent", "show", "fixture-intent"]);
+    let mcp = tool(
+        &f,
+        "majordomus_intent_record",
+        json!({ "id": "fixture-intent" }),
+    );
+    let served = Served::start(&f.root(), &[]);
+    let (_, http) = served.get("/api/v1/intents/record?id=fixture-intent");
+    assert_eq!(cli, http);
+    assert_eq!(cli, mcp);
+    assert_eq!(cli["gap"]["state"], "recorded", "{:#}", cli["gap"]);
+    assert_eq!(cli["gap"]["record"]["observations"][0]["id"], "seen");
+    assert_eq!(cli["critique"]["state"], "invalid", "{:#}", cli["critique"]);
+    let said = cli["critique"]["messages"][0].as_str().unwrap();
+    assert!(said.contains("critiques/fixture-intent.yaml"), "{said}");
 }
 
 /// The verdict of the fixture intent as the command line, HTTP and MCP each answer it, for both
