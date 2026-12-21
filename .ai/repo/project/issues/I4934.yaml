@@ -1,0 +1,28 @@
+id: I4934
+milestone: an-authorised-node-connects-from-anywhere
+title: "The journal a hub holds in memory has a byte budget below its instance's memory"
+slug: the-hub-journal-has-a-byte-budget
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "The in-memory journal is bounded by bytes as well as by events, with the bound derived from the deployment's declared memory (and a default for a local node), evicting by the existing compaction order, and the hub's measured RSS under a filled journal is recorded as the deployment's memory budget."
+why: "Read-only audit of 2026-12-01 (Mothership campaign, session 9c610518) of the executable the Gigalixir hub runs: the journal allows 20 000 events of up to 48 KiB (mesh/journal.rs), about 940 MiB, more than the hosted instance's 0.4 size (about 400 MB per Gigalixir's tiers page); only trusted writers can fill it, but an OOM kill on the free tier restarts the hub in a loop."
+current_state: "journal.rs: MAX events 20 000, MAX event bytes 48 KiB; no byte budget; deployments/majordomus.yaml resources.memory_mb 256 is an unmeasured hypothesis."
+desired_state: "A test fills the journal past the byte budget and sees eviction keep it under; the deployment object's memory budget is written by a measured run."
+scope:
+  - "apps/majordomus-cli/src/mesh/journal.rs"
+  - "apps/majordomus-cli/tests/journal_budget.rs"
+  - ".ai/repo/project/issues/I4934.yaml"
+acceptance_criteria:
+  - "The journal never holds more bytes than its budget"
+  - "The budget follows the deployment's declared memory"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test journal_budget"
+evidence_required:
+  - "journal_byte_budget"
+depends_on:
+  - "I3826"
+serves:
+  - "an-authorised-node-connects-from-anywhere#relay-when-no-direct-path"
+created_at: 2026-12-01
+updated_at: 2026-12-01

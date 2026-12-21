@@ -1,0 +1,34 @@
+id: I5090
+milestone: the-host-knows-its-runtimes
+title: "mesh doctor names a hub that does not follow the release: its service and its update timer are checked on its host"
+slug: mesh-doctor-checks-the-hub-service
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "mesh doctor reports the hub service of its host from mesh::hub_service: loaded, running, and with its update timer (systemd) or launchd agent present. A node whose hub does not follow the release fails that check, and the remediation names the capability that installs the service and timer."
+why: "On 2026-12-05 a session found that none of the fleet's hubs (lundra, jetson, rpi4, the iMac and the second MacBook) carried the update timer that I4816 writes (commit 5d87fdbfd630). Their hubs had been laid down earlier by fleet rollout, so their checkouts sat on old versions until someone updated them by hand. mesh doctor said nothing about it (knowledge lesson s-20261205192831-2e72-e5b8921347ce). The companion remediation for mesh verify's capacity refusals is owed by I5080 on pull request 3481, not here."
+current_state: "mesh::hub_service can tell whether a hub is loaded, running, answering, linked and current, but apps/majordomus-cli/src/mesh/doctor.rs does not ask it."
+desired_state: "mesh doctor includes a hub-service check with its own remediation, and docs/MESH.md's mesh doctor section names it."
+scope:
+  - ".ai/repo/project/issues/I5090.yaml"
+  - "apps/majordomus-cli/src/mesh/doctor.rs"
+  - "apps/majordomus-cli/src/mesh/hub_service.rs"
+  - "docs/MESH.md"
+non_scope:
+  - "Installing the hub service on the fleet's nodes; that is the operator's act through the existing capability"
+  - "mesh verify's capacity remediation (I5080, pull request 3481)"
+depends_on: []
+acceptance_criteria:
+  - "mesh doctor on a host whose hub update timer or launchd agent is absent reports a failing hub-service check that names the capability that installs it"
+  - "mesh doctor on a host whose hub service and timer are present reports the check as passing"
+  - "A host that runs no hub reports the check as not applicable, never as failing"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml mesh::doctor"
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "test_doctor_reports_the_hub_service"
+serves:
+  - "nothing-in-the-mesh-waits-on-something-dead#host-lists-its-runtimes"
+created_at: 2026-12-05
+updated_at: 2026-12-06

@@ -1,0 +1,28 @@
+id: I4986
+milestone: memory-and-context-intelligence
+title: "A person outside the repository reproduces a published memory result from the published instructions"
+slug: someone-else-reproduces-a-memory-result
+priority: p2
+profile: implementation
+parallel_safe: false
+objective: "Publish the instructions to reproduce one row, have a person outside the repository run them on their own machine and account, and commit their run beside ours, agreeing or not."
+why: "Owner order 2026-12-03 (strategic priority: provable efficiency of context and memory work). External reproduction is the last item of the milestone's definition of done."
+scope:
+  - ".ai/repo/benchmarks/memory"
+  - "scripts/memory-bench.mjs"
+  - "scripts/lib/memory-bench"
+  - ".ai/repo/project/issues/I4986.yaml"
+acceptance_criteria:
+  - "The instructions are published on majordomus.dev"
+  - "An outside run is committed with its provenance"
+  - "Its agreement or disagreement is published"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "external_reproduction_recorded"
+depends_on:
+  - "I4985"
+serves:
+  - "majordomus-is-measured-against-agent-memory-systems#someone-else-reproduces-it"
+created_at: 2026-12-03
+updated_at: 2026-12-03

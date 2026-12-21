@@ -46,6 +46,7 @@ pub mod classify;
 pub mod drain;
 pub mod exclusive;
 pub mod forge;
+pub mod janitor;
 mod memo;
 pub mod metrics;
 pub mod model;

@@ -17,6 +17,7 @@
 
 [Website](https://majordomus.dev) ·
 **[The challenge: watch it refuse an agent](https://majordomus.dev/challenge/)** ·
+[The film](https://korczis.github.io/majordomus-reel/) ·
 [CLI reference](docs/CLI.md) ·
 [File schemas](docs/SCHEMAS.md) ·
 [What is guaranteed, advisory, planned, or rejected](docs/SITE_CLAIMS.md) ·
@@ -30,6 +31,24 @@ and it refuses to call work finished until a contract is met. It runs entirely o
 machines: a small, portable shell tool answers the task cycle, and the Rust executable it ships
 answers everything else — the server, MCP, the Cockpit, the mesh, the plan and the integration
 queue. It never invokes a model.
+
+It keeps itself current. `majordomus self update --check` names the running and the stable
+release, and `--apply` re-runs the published installer, which verifies every archive before it
+swaps anything; a server of an enrolled machine checks the stable pointer every five minutes
+and upgrades an installed executable by itself, forward only, never over a checkout with
+uncommitted changes unless that is consented to, and hands its sessions to the new version in
+order ([Self-update](docs/DISTRIBUTION.md#self-update), ADR 0161, ADR 0235).
+
+**The mesh works out of the box.** When a repository commits an enabled mesh declaration
+(`.ai/repo/mesh/*.yaml`) that lists a machine's key, every server a session starts on that
+machine — the one `majordomus mcp` elects, the one `serve ensure` starts, in the primary
+checkout or a linked worktree — binds every interface instead of loopback, so the machine is
+found by multicast, by every hub and over the tailnet and can be dialed, with no command run by
+hand. A machine that is not listed stays on loopback; `MAJORDOMUS_HTTP_HOST=127.0.0.1` opts a
+listed one out. A read of the mesh (`mesh status`, `mesh peers`, `mesh doctor`, ...) never waits
+on a build: in a checkout whose executable is missing, the installed release answers it
+([`docs/MESH.md`](docs/MESH.md#out-of-the-box),
+[ADR 234](.ai/repo/adrs/0234-an-enrolled-machine-is-a-mesh-node-out-of-the-box.md)).
 
 A recorded run from [the challenge](https://majordomus.dev/challenge/), redacted and
 otherwise untouched: the scope is clean now, but the repository's own test still fails, so a
@@ -93,6 +112,7 @@ generated from this repository at every publication:
 | [How the site is derived](https://majordomus.dev/architecture/) | the website as a projection of the repository | Mermaid |
 | [Why you need this](https://majordomus.dev/why/) | the operational failure modes AI-heavy teams meet, and what Majordomus does and does not do about each | Cytoscape.js |
 | [The challenge](https://majordomus.dev/challenge/) | an agent strays, claims it is done and comes back; watch it being refused | recorded run |
+| [The film](https://korczis.github.io/majordomus-reel/) | every feature in one vertical film, narration, frames and sound rendered from code, its facts derived from the release | p5.js, Cytoscape.js, Apache ECharts |
 
 Two of them as they stand at the last publication, each a link to the live chart:
 
@@ -429,7 +449,11 @@ claim plus a deterministic naming of the winner when two claims meet, not a lock
 machines: there is no fencing yet, and an expired claim can return when its runtime beats
 again (milestone `mesh-journal-converges`). The whole subsystem is **off until the
 repository commits an enabled `mesh` declaration** with the keys to trust, so the default
-posture — nothing leaves the machine — holds until a person decides otherwise.
+posture — nothing leaves the machine — holds until a person decides otherwise. This
+repository's declaration also lists one public hub over TLS: the server on Gigalixir at
+`https://prismatic-majordomus.gigalixirapp.com`, whose key is a platform secret. Two machines
+with no path between them meet through it. It is optional, and the mesh works without it
+([`docs/MESH.md`](docs/MESH.md), "The hosted hub").
 
 ```mermaid
 flowchart LR
@@ -724,9 +748,11 @@ page at `/`, the UI at `/ui`, the documentation at `/docs/`, the Cockpit at `/co
 `/swagger`, the OpenAPI document, MCP over HTTP at `/mcp`); every later `majordomus mcp` in the same repository
 attaches to it instead of starting another, and the server ends when its last client
 leaves. It writes one file, a lease under `.ai/local/state/mcp/`, and nothing under the
-tracked tree. Loopback is the default and no tracked file can move it; a machine that
-should be reachable from another exports `MAJORDOMUS_HTTP_HOST=0.0.0.0` in its own
-environment, and every server started there binds it
+tracked tree. Loopback is the default and no tracked file alone can move it: a machine whose
+key the trunk's committed, enabled mesh declaration lists binds every interface, because it is
+a mesh node its peers must dial (ADR 234), and any other machine that should be reachable
+exports `MAJORDOMUS_HTTP_HOST=0.0.0.0` in its own environment, and every server started there
+binds it; `MAJORDOMUS_HTTP_HOST=127.0.0.1` keeps a listed machine on loopback
 ([`docs/MCP.md`](docs/MCP.md#the-machine-names-the-interface)).
 
 **One web surface, discovered from its producer.** What the server serves is not a list

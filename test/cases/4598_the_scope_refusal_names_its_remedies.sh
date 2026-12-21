@@ -2,10 +2,10 @@
 # claims: scope-enforcement
 # A path outside the task's scope is refused, and the refusal names the ways out that exist
 # (I4598): a file a generator writes is admitted once .gitattributes marks it merge=derived
-# (I2114), and work that grew is closed partial and started again with the wider scope, with
-# in-place widening planned (I4260) and no command named before one exists. An adopter took the second route three times
-# in a day for static/css/app.css and static/data/i18n.json, one attribute line away from the
-# first, because nothing said so.
+# (I2114), and work that grew is widened in place with `scope widen` (I2114, the command
+# I4260 asked for). Before either was named, an adopter closed a task partial and started
+# again three times in a day for static/css/app.css and static/data/i18n.json, one attribute
+# line away from the first remedy, because nothing said so.
 #
 # What it must not become:
 #
@@ -33,7 +33,9 @@ echo '{"n":1}' > gen/x.json
 expect_exit 10 "$MJ" check
 expect_grep 'FAIL scope +gen/x.json — outside claimed scope \(lib\)'
 expect_grep 'INFO scope .* mark it merge=derived in .gitattributes and it is admitted beside that change'
-expect_grep 'finish --outcome partial and start again with the wider scope; in-place widening is planned \(I4260\)'
+expect_grep 'if the work grew, widen the task.s scope in place with scope widen and say why'
+expect_grep 'majordomus scope widen <path> --because <reason>'
+expect_no_grep 'in-place widening is planned'
 
 # ---------------------------------------------------------------- the first remedy works as named
 printf 'gen/** merge=derived\n' > .gitattributes
