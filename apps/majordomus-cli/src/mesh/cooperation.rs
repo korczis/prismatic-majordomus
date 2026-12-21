@@ -117,6 +117,7 @@ use super::state::{
     HandoverView,
 };
 use super::trust::{self, TrustState};
+use super::unlinked::{judge, Standing, UnlinkedView};
 
 /// The most peers one runtime links to.
 pub const MAX_PEERS: usize = 256;
@@ -352,12 +353,31 @@ struct Refused {
     at: String,
 }
 
+/// What the last dial of a known runtime ended in, kept by its runtime key so that a
+/// trusted, present runtime with no link can say what was tried against it (I3835). A
+/// refusal is also remembered by endpoint in `Table::refused`; this is the record a lookup by
+/// runtime reads when the refusal's endpoint is one of several the runtime advertises, and
+/// the only record of a dial that no endpoint answered.
+struct Attempt {
+    outcome: AttemptOutcome,
+    at: String,
+}
+
+enum AttemptOutcome {
+    /// No endpoint answered: the last transport error.
+    Unreachable(String),
+    /// A side refused the handshake.
+    Refused(LinkRefusal),
+}
+
 #[derive(Default)]
 struct Table {
     peers: BTreeMap<String, PeerLink>,
     inbound_links: BTreeMap<String, String>,
     nonces: BTreeMap<(String, String), u64>,
     refused: BTreeMap<String, Refused>,
+    /// The last failed dial of each known runtime, by runtime key; a dial that linked removes it.
+    attempts: BTreeMap<String, Attempt>,
     workers: BTreeMap<String, Arc<AtomicBool>>,
 }
 
@@ -676,6 +696,10 @@ pub struct CooperationStatus {
     pub peers: Vec<PeerView>,
     /// Candidates refused, by endpoint.
     pub refused: Vec<RefusedView>,
+    /// Every trusted, present runtime of this repository that this runtime holds no link to,
+    /// each with the reason the link is absent (I3835).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub unlinked: Vec<UnlinkedView>,
     /// Counters.
     pub counters: CooperationCounters,
     /// The journal's tallies.
@@ -715,6 +739,7 @@ impl CooperationStatus {
             seeds: Vec::new(),
             peers: Vec::new(),
             refused: Vec::new(),
+            unlinked: Vec::new(),
             counters: CooperationCounters::default(),
             journal: JournalTallies::default(),
             started_at: None,
@@ -2097,6 +2122,16 @@ impl Cooperation {
         &self.own_key
     }
 
+    /// This node's identity: the key this runtime signs with, public half readable.
+    pub fn identity(&self) -> &Arc<NodeIdentity> {
+        &self.identity
+    }
+
+    /// The one registry this runtime dials from and judges unlinked runtimes against.
+    pub fn registry(&self) -> &Arc<MeshRegistry> {
+        &self.registry
+    }
+
     /// The journal this runtime writes to and every peer's events land in. Handed out
     /// rather than wrapped because reading the mesh is reading events: a caller that wants
     /// marks, tallies or the raw stream takes them from here, and the operations above
@@ -3383,10 +3418,231 @@ impl Cooperation {
             return true;
         }
         let table = self.table.lock().expect("cooperation table");
+        self.should_dial_in(&table, key)
+    }
+
+    /// [`Self::should_dial`] under a lock the caller already holds.
+    fn should_dial_in(&self, table: &Table, key: &str) -> bool {
+        if self.own_key.as_str() < key {
+            return true;
+        }
         let quiet = 3 * self.heartbeat();
         !table.peers.get(key).is_some_and(|p| {
             p.inbound.is_some() && p.last_exchange.is_some_and(|t| t.elapsed() <= quiet)
         })
+    }
+
+    /// Remember what the dial of `key` ended in, so that an unlinked runtime can say what was
+    /// tried against it (I3835): a dial that linked forgets the failures before it. A dial
+    /// aimed at nobody in particular (a seed) is remembered under the key the welcome named,
+    /// when one did; a refused seed is already remembered by its endpoint.
+    fn note_dial(&self, key: Option<&str>, outcome: &Result<String, RoundError>) {
+        let mut table = self.table.lock().expect("cooperation table");
+        match outcome {
+            Ok(linked) => {
+                table.attempts.remove(linked.as_str());
+                if let Some(key) = key {
+                    table.attempts.remove(key);
+                }
+            }
+            Err(RoundError::NoLink) => {}
+            Err(error) => {
+                let Some(key) = key else { return };
+                let outcome = match error {
+                    RoundError::Unreachable(detail) => AttemptOutcome::Unreachable(detail.clone()),
+                    RoundError::Refused(refusal) => AttemptOutcome::Refused(refusal.clone()),
+                    RoundError::NoLink => return,
+                };
+                table.attempts.insert(
+                    key.to_string(),
+                    Attempt {
+                        outcome,
+                        at: rfc3339_now(),
+                    },
+                );
+            }
+        }
+    }
+
+    /// Every trusted, present runtime of this repository that this runtime holds no link to,
+    /// each with the reason the link is absent (I3835). Discovery and linking are judged
+    /// together here and nowhere else: `mesh nodes`, `mesh peers`, `mesh peer`, `mesh doctor`
+    /// and the refusal of a request aimed at such a runtime all read this.
+    ///
+    /// A runtime of another repository, an untrusted key or an absent node is not listed:
+    /// isolation working, a policy deciding and a machine that is off are not a link that
+    /// failed. This runtime's own key is never listed. A linked runtime whose link expired is
+    /// listed as such while its node still advertises, because a peer that answers discovery
+    /// and not the link is exactly the disagreement this exists to name.
+    ///
+    /// ```
+    /// # use std::sync::Arc;
+    /// # use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};
+    /// # use majordomus_cli::mesh::cooperation::{CheckoutFacts, Cooperation, CooperationSetup};
+    /// # use majordomus_cli::mesh::identity::NodeIdentity;
+    /// # use majordomus_cli::mesh::link::HttpTransport;
+    /// # use majordomus_cli::mesh::registry::{MeshRegistry, MeshSource};
+    /// # use majordomus_cli::mesh::repository::of_root_commits;
+    /// # use majordomus_cli::mesh::trust::{TrustPolicy, TrustState};
+    /// use majordomus_cli::mesh::protocol::advertise_as;
+    /// use majordomus_cli::mesh::unlinked::UnlinkedReason;
+    ///
+    /// # let repository = of_root_commits(&["root".into()]);
+    /// # let registry = Arc::new(MeshRegistry::new());
+    /// # let cooperation = Cooperation::new(CooperationSetup {
+    /// #     identity: Arc::new(NodeIdentity::ephemeral().unwrap()), runtime: "0000000000000001".into(),
+    /// #     repository: repository.clone(), endpoints: vec!["127.0.0.1:9".into()],
+    /// #     version: "doc".into(), config: CooperationConfig::default(),
+    /// #     trust: TrustConfig { policy: TrustPolicy::Tofu, allow: vec![] },
+    /// #     journal_path: None, registry: Arc::clone(&registry),
+    /// #     transport: Arc::new(HttpTransport), board: None, checkout: CheckoutFacts::default(),
+    /// # }).unwrap();
+    /// // another machine's runtime of this repository is discovered, and trusted under tofu
+    /// let other = NodeIdentity::ephemeral().unwrap();
+    /// let heard = advertise_as(&other, "00000000000000bb", 1, &["10.0.0.7:8741".into()],
+    ///     &["http".into()], &[repository.id.clone()], "doc");
+    /// registry.observe(&heard.adv, other.public.node_id.clone(), TrustState::Observed,
+    ///     MeshSource::UdpMulticast, "10.0.0.7:7741", serde_json::Value::Null);
+    ///
+    /// let unlinked = cooperation.unlinked();
+    /// assert_eq!(unlinked.len(), 1, "present and trusted, and this runtime has no link to it");
+    /// assert_eq!(unlinked[0].reason, UnlinkedReason::NeverDialed, "nothing dialed it yet");
+    /// assert!(unlinked[0].refusal().contains("present and trusted but unlinked"));
+    /// ```
+    pub fn unlinked(&self) -> Vec<UnlinkedView> {
+        let records = self.registry.list();
+        let trusted = |public_key: &str| self.trust_of_key(public_key).is_trusted();
+        let targets: std::collections::BTreeSet<String> =
+            dial_targets(&records, &self.repository.id, &self.own_key, trusted)
+                .into_iter()
+                .map(|t| t.id)
+                .collect();
+        let own_node = self.identity.public.node_id.as_str();
+        let table = self.table.lock().expect("cooperation table");
+        let mut out = Vec::new();
+        for record in &records {
+            let key = format!("{}-{}", record.node_id, record.runtime);
+            if key == self.own_key
+                || record.presence != Presence::Present
+                || !record.repositories.contains(&self.repository.id)
+            {
+                continue;
+            }
+            let trust = self.trust_of_key(&record.public_key);
+            if !trust.is_trusted() {
+                continue;
+            }
+            let link = table.peers.get(&key);
+            if link.is_some_and(|peer| self.state_of(peer) != LinkState::Expired) {
+                continue;
+            }
+            let refused = table
+                .refused
+                .iter()
+                .filter(|(endpoint, r)| {
+                    r.runtime.as_deref() == Some(key.as_str())
+                        || (r.direction == "outbound" && record.endpoints.contains(endpoint))
+                })
+                .map(|(_, r)| r)
+                .max_by(|a, b| a.at.cmp(&b.at));
+            let attempt = table.attempts.get(&key);
+            let standing = Standing {
+                expired: link.map(|peer| {
+                    (
+                        peer.last_exchange.map(|t| t.elapsed().as_millis() as u64),
+                        peer.last_error.clone(),
+                    )
+                }),
+                refused: match (refused, attempt) {
+                    (Some(r), _) => Some((r.direction.into(), r.refusal.clone(), r.at.clone())),
+                    (
+                        None,
+                        Some(Attempt {
+                            outcome: AttemptOutcome::Refused(refusal),
+                            at,
+                        }),
+                    ) => Some(("outbound".into(), refusal.clone(), at.clone())),
+                    _ => None,
+                },
+                unreachable: match attempt {
+                    Some(Attempt {
+                        outcome: AttemptOutcome::Unreachable(detail),
+                        ..
+                    }) => Some(detail.clone()),
+                    _ => None,
+                },
+                no_endpoints: record.endpoints.is_empty(),
+                loopback_only_remote: record.node_id.as_str() != own_node
+                    && !record.endpoints.is_empty()
+                    && super::address::loopback_only(&record.endpoints),
+                no_runtime_slot: record.runtime.is_empty(),
+                target: targets.contains(&key),
+                dials: self.should_dial_in(&table, &key),
+            };
+            let (reason, detail) = judge(&standing);
+            out.push(UnlinkedView {
+                runtime: key,
+                node: record.node_id.to_string(),
+                name: record.display_name.clone(),
+                version: record.version.clone(),
+                // the verdict in force here, not the registry's resting state: under tofu a
+                // record the registry holds as observed is trusted by the policy that links
+                trust,
+                presence: record.presence,
+                endpoints: record.endpoints.clone(),
+                last_seen: record.last_seen.clone(),
+                reason,
+                detail,
+            });
+        }
+        out
+    }
+
+    /// Why `runtime` — a `<node>-<runtime>` key, or a node id alone for any runtime of that
+    /// node — is trusted, present and unlinked here, when it is; `None` when it is linked or
+    /// not such a runtime at all.
+    ///
+    /// ```rust
+    /// # use std::sync::Arc;
+    /// # use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};
+    /// # use majordomus_cli::mesh::cooperation::{CheckoutFacts, Cooperation, CooperationSetup};
+    /// # use majordomus_cli::mesh::identity::NodeIdentity;
+    /// # use majordomus_cli::mesh::link::HttpTransport;
+    /// # use majordomus_cli::mesh::registry::{MeshRegistry, MeshSource};
+    /// # use majordomus_cli::mesh::repository::of_root_commits;
+    /// # use majordomus_cli::mesh::trust::{TrustPolicy, TrustState};
+    /// use majordomus_cli::mesh::protocol::advertise_as;
+    /// use majordomus_cli::mesh::unlinked::UnlinkedReason;
+    ///
+    /// # let repository = of_root_commits(&["root".into()]);
+    /// # let registry = Arc::new(MeshRegistry::new());
+    /// # let cooperation = Cooperation::new(CooperationSetup {
+    /// #     identity: Arc::new(NodeIdentity::ephemeral().unwrap()), runtime: "0000000000000001".into(),
+    /// #     repository: repository.clone(), endpoints: vec!["127.0.0.1:9".into()],
+    /// #     version: "doc".into(), config: CooperationConfig::default(),
+    /// #     trust: TrustConfig { policy: TrustPolicy::Tofu, allow: vec![] },
+    /// #     journal_path: None, registry: Arc::clone(&registry),
+    /// #     transport: Arc::new(HttpTransport), board: None, checkout: CheckoutFacts::default(),
+    /// # }).unwrap();
+    /// // another machine's runtime of this repository is discovered, and trusted under tofu
+    /// let other = NodeIdentity::ephemeral().unwrap();
+    /// let heard = advertise_as(&other, "00000000000000bb", 1, &["10.0.0.7:8741".into()],
+    ///     &["http".into()], &[repository.id.clone()], "doc");
+    /// registry.observe(&heard.adv, other.public.node_id.clone(), TrustState::Observed,
+    ///     MeshSource::UdpMulticast, "10.0.0.7:7741", serde_json::Value::Null);
+    ///
+    /// let key = format!("{}-00000000000000bb", other.public.node_id);
+    /// let why = cooperation.why_unlinked(&key).expect("present, trusted and unlinked");
+    /// assert_eq!(why.reason, UnlinkedReason::NeverDialed);
+    /// // the node id alone names any of its runtimes
+    /// assert_eq!(cooperation.why_unlinked(&why.node).unwrap().runtime, key);
+    /// // a key nothing discovered is no such runtime at all
+    /// assert!(cooperation.why_unlinked("somebody-0000000000000002").is_none());
+    /// ```
+    pub fn why_unlinked(&self, runtime: &str) -> Option<UnlinkedView> {
+        self.unlinked()
+            .into_iter()
+            .find(|u| u.runtime == runtime || (runtime.len() == 32 && u.node == runtime))
     }
 
     fn outbound_key(&self, key: &str) -> bool {
@@ -3416,7 +3672,9 @@ impl Cooperation {
                     }
                     // addressed whenever the runtime behind the endpoints is known
                     let to = learned.as_deref().or(target.key.as_deref());
-                    match self.dial_to(to, &target.endpoints) {
+                    let dialed = self.dial_to(to, &target.endpoints);
+                    self.note_dial(to, &dialed);
+                    match dialed {
                         Ok(key) => {
                             learned = Some(key.clone());
                             // A fresh link syncs at once: the peer should see this
@@ -3659,6 +3917,7 @@ impl Cooperation {
             seeds: self.config.seeds.clone(),
             peers: self.peers(),
             refused,
+            unlinked: self.unlinked(),
             counters: CooperationCounters {
                 handshakes_out: load(&c.handshakes_out),
                 handshakes_in: load(&c.handshakes_in),
@@ -4717,20 +4976,28 @@ impl Cooperation {
     ) -> Result<Written, CooperationError> {
         if let Some(target) = &reviewer {
             if *target != self.own_key {
-                let table = self.table.lock().expect("cooperation table");
-                match table.peers.get(target) {
+                let linked = {
+                    let table = self.table.lock().expect("cooperation table");
+                    table
+                        .peers
+                        .get(target)
+                        .map(|peer| (peer.card.supports("reviews"), peer.card.features.join(", ")))
+                };
+                match linked {
                     None => {
-                        return Err(CooperationError::NotFound(format!(
-                            "no linked peer {target}"
-                        )))
+                        // a runtime discovery lists as trusted and present is refused with the
+                        // reason its link is absent, never with a bare not_found (I3835)
+                        let why = self.why_unlinked(target).map(|u| u.refusal()).unwrap_or_else(|| {
+                            format!("no linked peer {target}: no trusted, present runtime of that key is discovered here either")
+                        });
+                        return Err(CooperationError::NotFound(why));
                     }
-                    Some(peer) if !peer.card.supports("reviews") => {
+                    Some((false, features)) => {
                         return Err(CooperationError::FeatureUnsupported(format!(
-                            "{target} does not carry the reviews feature (it carries: {})",
-                            peer.card.features.join(", ")
+                            "{target} does not carry the reviews feature (it carries: {features})"
                         )))
                     }
-                    Some(_) => {}
+                    Some((true, _)) => {}
                 }
             }
         }
@@ -5453,6 +5720,216 @@ mod tests {
 
     fn session(name: &str) -> SessionInfo {
         SessionInfo::named(name, "test")
+    }
+
+    /// `heard`'s runtime, as discovery would hand it to `hearer`: present, of the same
+    /// repository, advertising `endpoints`, trusted under `hearer`'s tofu on first sight.
+    fn discover(hearer: &Cooperation, heard: &Cooperation, endpoints: &[&str]) -> String {
+        let repository = hearer.status().repository.expect("a repository").id;
+        let runtime = heard
+            .runtime_key()
+            .split_once('-')
+            .expect("<node>-<runtime>")
+            .1;
+        let endpoints: Vec<String> = endpoints.iter().map(|e| e.to_string()).collect();
+        let envelope = crate::mesh::protocol::advertise_as(
+            heard.identity(),
+            runtime,
+            1,
+            &endpoints,
+            &["http".into()],
+            &[repository],
+            "test",
+        );
+        assert!(hearer.registry().observe(
+            &envelope.adv,
+            heard.identity().public.node_id.clone(),
+            TrustState::Observed,
+            crate::mesh::registry::MeshSource::Synthetic,
+            "test",
+            serde_json::Value::Null,
+        ));
+        heard.runtime_key().to_string()
+    }
+
+    /// The disagreement of 2026-10-21 (I3835): a node discovery lists as trusted and present
+    /// while the link table holds nothing for it is named with the reason, the reason follows
+    /// what was tried, a request aimed at it is refused with the same words, and a link that
+    /// forms later removes it without a restart.
+    #[test]
+    fn a_present_unlinked_node_says_why() {
+        use crate::mesh::unlinked::UnlinkedReason;
+        let net = Arc::new(InProcess::default());
+        let a = runtime(&net, "a:1", "root", TrustPolicy::Tofu);
+        let b = runtime(&net, "b:1", "root", TrustPolicy::Tofu);
+        assert!(
+            a.unlinked().is_empty(),
+            "nobody discovered, nobody unlinked"
+        );
+
+        // discovered, not yet dialed: the reason says the dial is due
+        let key = discover(&a, &b, &["b:1"]);
+        let unlinked = a.unlinked();
+        assert_eq!(unlinked.len(), 1, "{unlinked:?}");
+        let view = &unlinked[0];
+        assert_eq!(
+            (view.runtime.as_str(), view.node.as_str()),
+            (key.as_str(), &key[..32])
+        );
+        assert_eq!(view.presence, Presence::Present);
+        assert!(view.trust.is_trusted());
+        assert_eq!(view.reason, UnlinkedReason::NeverDialed);
+        assert_eq!(a.status().unlinked.len(), 1, "the status carries it");
+        assert_eq!(
+            a.why_unlinked(&key[..32]).map(|u| u.runtime),
+            Some(key.clone()),
+            "a node id finds it"
+        );
+
+        // a review aimed at it is refused with the runtime, the node and the reason
+        a.open_session(session("s1")).unwrap();
+        let refused = a
+            .request_review(
+                "s1",
+                "feature/x".into(),
+                vec![],
+                None,
+                Some(key.clone()),
+                None,
+            )
+            .expect_err("no link");
+        let text = refused.to_string();
+        assert!(text.contains(&key) && text.contains(&key[..32]), "{text}");
+        assert!(
+            text.contains("present and trusted but unlinked — never_dialed"),
+            "{text}"
+        );
+
+        // a dial no endpoint answers is remembered, and the reason follows it
+        let dialed = a.dial_to(Some(&key), &["nowhere:1".into()]);
+        assert!(
+            matches!(dialed, Err(RoundError::Unreachable(_))),
+            "{dialed:?}"
+        );
+        a.note_dial(Some(&key), &dialed);
+        let view = a.why_unlinked(&key).expect("still unlinked");
+        assert_eq!(view.reason, UnlinkedReason::Unreachable);
+        assert!(
+            view.detail.contains("nowhere:1: connection refused"),
+            "{}",
+            view.detail
+        );
+
+        // a runtime of another repository, or an absent one, is not a link that failed
+        let c = runtime(&net, "c:1", "elsewhere", TrustPolicy::Tofu);
+        let heard = crate::mesh::protocol::advertise_as(
+            c.identity(),
+            "0000000000000003",
+            1,
+            &["c:1".into()],
+            &["http".into()],
+            &["elsewhere".into()],
+            "test",
+        );
+        a.registry().observe(
+            &heard.adv,
+            c.identity().public.node_id.clone(),
+            TrustState::Observed,
+            crate::mesh::registry::MeshSource::Synthetic,
+            "test",
+            serde_json::Value::Null,
+        );
+        assert_eq!(
+            a.unlinked().len(),
+            1,
+            "another repository is isolation, not a fault"
+        );
+
+        // the link forms: nothing reports it any more, with no restart
+        a.dial(&["b:1".into()]).expect("linked");
+        a.note_dial(Some(&key), &Ok(key.clone()));
+        assert!(a.unlinked().is_empty(), "{:?}", a.unlinked());
+        assert!(a.why_unlinked(&key).is_none());
+        a.request_review(
+            "s1",
+            "feature/x".into(),
+            vec![],
+            None,
+            Some(key.clone()),
+            None,
+        )
+        .expect("a linked reviewer is asked");
+
+        // a runtime nobody discovered is refused as before, and says so
+        let stranger = format!("{}-0000000000000009", "f".repeat(32));
+        let text = a
+            .request_review(
+                "s1",
+                "feature/x".into(),
+                vec![],
+                None,
+                Some(stranger.clone()),
+                None,
+            )
+            .expect_err("unknown")
+            .to_string();
+        assert!(
+            text.contains(&format!(
+                "no linked peer {stranger}: no trusted, present runtime"
+            )),
+            "{text}"
+        );
+    }
+
+    /// A dial the peer refuses names the refusal; a peer whose record advertises loopback
+    /// alone from another machine, or no endpoint, says that; and a link that expired says
+    /// it expired while its node still advertises (I3835).
+    #[test]
+    fn an_unlinked_node_names_a_refusal_an_unreachable_endpoint_and_an_expired_link() {
+        use crate::mesh::unlinked::UnlinkedReason;
+        let net = Arc::new(InProcess::default());
+        let a = runtime(&net, "a:1", "root", TrustPolicy::Tofu);
+        let strict = runtime(&net, "s:1", "root", TrustPolicy::DenyUnknown);
+        let key = discover(&a, &strict, &["s:1"]);
+        let dialed = a.dial_to(Some(&key), &["s:1".into()]);
+        assert!(matches!(dialed, Err(RoundError::Refused(_))), "{dialed:?}");
+        a.note_dial(Some(&key), &dialed);
+        let view = a.why_unlinked(&key).expect("refused, so unlinked");
+        assert_eq!(view.reason, UnlinkedReason::DialRefused);
+        assert!(view.detail.contains("untrusted"), "{}", view.detail);
+        // the same through the refusal remembered by endpoint alone, as a seed dial leaves it
+        a.table.lock().unwrap().attempts.clear();
+        let view = a
+            .why_unlinked(&key)
+            .expect("the refusal by endpoint still names it");
+        assert_eq!(view.reason, UnlinkedReason::DialRefused);
+
+        // loopback alone on another machine: nothing this runtime could dial
+        let b = runtime(&net, "b:1", "root", TrustPolicy::Tofu);
+        let key_b = discover(&a, &b, &["127.0.0.1:8741"]);
+        let view = a.why_unlinked(&key_b).expect("unlinked");
+        assert_eq!(view.reason, UnlinkedReason::NoReachableEndpoint);
+        assert!(view.detail.contains("loopback"), "{}", view.detail);
+        let c = runtime(&net, "c:1", "root", TrustPolicy::Tofu);
+        let key_c = discover(&a, &c, &[]);
+        let view = a.why_unlinked(&key_c).expect("unlinked");
+        assert_eq!(view.reason, UnlinkedReason::NoReachableEndpoint);
+        assert!(view.detail.contains("no endpoint"), "{}", view.detail);
+
+        // a link that expired while discovery still hears the node
+        let d = runtime(&net, "d:1", "root", TrustPolicy::Tofu);
+        let key_d = discover(&a, &d, &["d:1"]);
+        a.dial(&["d:1".into()]).expect("linked");
+        assert!(a.why_unlinked(&key_d).is_none(), "linked now");
+        {
+            let mut table = a.table.lock().unwrap();
+            let peer = table.peers.get_mut(&key_d).expect("the link");
+            peer.expired = true;
+            peer.last_error = Some("timed out".into());
+        }
+        let view = a.why_unlinked(&key_d).expect("expired, so unlinked");
+        assert_eq!(view.reason, UnlinkedReason::LinkExpired);
+        assert!(view.detail.contains("timed out"), "{}", view.detail);
     }
 
     #[test]

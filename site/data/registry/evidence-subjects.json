@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -31396,6 +31396,7 @@
     "suite:3825_a_build_is_bounded_by_the_machine",
     "suite:3831_a_hook_never_starts_a_cold_build",
     "suite:3834_a_case_run_removes_its_own_dir",
+    "suite:3835_a_present_node_that_cannot_be_linked_says_why",
     "suite:3837_a_derive_does_not_run_mid_merge",
     "suite:3846_an_offload_derive_observes_its_base_commit",
     "suite:3847_a_case_that_enables_the_mesh_declares_its_tailnet_off",

@@ -69,6 +69,7 @@ pub mod root;
 pub mod state;
 pub mod tailscale;
 pub mod trust;
+pub mod unlinked;
 pub(crate) mod who;
 
 #[cfg(test)]

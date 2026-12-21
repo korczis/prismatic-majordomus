@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-graph/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and every object of the index; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.1",
+  "generator": "majordomus-cli 1.6.0",
   "graph": {
     "id": "composed",
     "title": "Everything, composed",
@@ -68977,7 +68977,9 @@
             "docs/MESH.md"
           ],
           "slug": "a-present-node-that-cannot-be-linked-says-why",
-          "updated_at": "2026-10-21",
+          "started_at": "2026-12-18T10:49:43Z",
+          "started_event": "sha256:a578123d6d4d8b31626c80eb17e7b9df263da42e94022d469e7d0817ae463009",
+          "updated_at": "2026-12-18T10:49:43Z",
           "validation": [
             "bash test/run.sh 3835_a_present_node_that_cannot_be_linked_says_why",
             "bin/majordomus plan validate"
@@ -122587,6 +122589,13 @@
         "label": "test/cases/3834_a_case_run_removes_its_own_dir.sh",
         "route": "/cockpit/objects/test/test-cases-3834-a-case-run-removes-its-own-dir-sh",
         "source": "test/cases/3834_a_case_run_removes_its_own_dir.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/3835_a_present_node_that_cannot_be_linked_says_why.sh",
+        "kind": "test",
+        "label": "test/cases/3835_a_present_node_that_cannot_be_linked_says_why.sh",
+        "route": "/cockpit/objects/test/test-cases-3835-a-present-node-that-cannot-be-linked-says-why-sh",
+        "source": "test/cases/3835_a_present_node_that_cannot_be_linked_says_why.sh"
       },
       {
         "id": "majordomus://test/test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh",
@@ -176994,6 +177003,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/3835_a_present_node_that_cannot_be_linked_says_why.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182865,8 +182879,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4897,
-      "edges": 11052,
+      "nodes": 4898,
+      "edges": 11053,
       "acyclic": false,
       "truncated": false
     }

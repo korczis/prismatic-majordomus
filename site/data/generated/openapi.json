@@ -1354,6 +1354,8 @@
     "schema-UncommittedWorktree": "docs/api/worktree/",
     "schema-UnitRole": "docs/api/mesh/",
     "schema-UnitView": "docs/api/mesh/",
+    "schema-UnlinkedReason": "docs/api/mesh/",
+    "schema-UnlinkedView": "docs/api/mesh/",
     "schema-UnreadSource": "docs/api/devcontext/",
     "schema-UpdateRun": "docs/api/mesh/",
     "schema-UpdateState": "docs/api/mesh/",
@@ -1454,7 +1456,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 224,
-    "schemas": 1164,
+    "schemas": 1166,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1489,7 +1491,7 @@
     "description": "The API reference, rendered from this document.",
     "url": "https://majordomus.dev/docs/api/"
   },
-  "generated_by": "majordomus-cli 1.5.1",
+  "generated_by": "majordomus-cli 1.6.0",
   "generator": "scripts/generate-site-data (scripts/lib/openapi-site.jq)",
   "info": {
     "contact_name": "Majordomus",
@@ -1498,7 +1500,7 @@
     "license": "MIT",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "title": "Majordomus",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "infrastructure": [
     {
@@ -2909,6 +2911,8 @@
     "UncommittedWorktree": "worktree",
     "UnitRole": "mesh",
     "UnitView": "mesh",
+    "UnlinkedReason": "mesh",
+    "UnlinkedView": "mesh",
     "UnreadSource": "devcontext",
     "UpdateRun": "mesh",
     "UpdateState": "mesh",
@@ -13891,6 +13895,15 @@
           ],
           "required": true,
           "type": "array of RefusedView"
+        },
+        {
+          "description": "Every trusted, present runtime of this repository that this runtime holds no link to,\neach with the reason the link is absent (I3835).",
+          "name": "unlinked",
+          "refs": [
+            "UnlinkedView"
+          ],
+          "required": false,
+          "type": "array of UnlinkedView"
         },
         {
           "description": "Counters.",
@@ -41059,6 +41072,22 @@
           ],
           "required": true,
           "type": "array of NodeRecord"
+        },
+        {
+          "description": "The runtime keys (`<node>-<runtime>`) among them this runtime holds a live link to.",
+          "name": "linked",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
+        },
+        {
+          "description": "The trusted, present runtimes of this repository among them that this runtime holds\nno link to, each with the reason (I3835): discovery and linking read together.",
+          "name": "unlinked",
+          "refs": [
+            "UnlinkedView"
+          ],
+          "required": false,
+          "type": "array of UnlinkedView"
         }
       ],
       "type": "object",
@@ -43663,6 +43692,15 @@
           "type": "array of RefusedView"
         },
         {
+          "description": "Trusted, present runtimes of this repository with no link from here, each with the\nreason (I3835): the runtimes discovery promises and the link table does not hold.",
+          "name": "unlinked",
+          "refs": [
+            "UnlinkedView"
+          ],
+          "required": false,
+          "type": "array of UnlinkedView"
+        },
+        {
           "description": "The digest of the cooperation state: equal digests, equal state.",
           "name": "digest",
           "refs": [],
@@ -45734,7 +45772,8 @@
       "type": "\"present\" | \"absent\"",
       "used_by": [],
       "used_by_schemas": [
-        "NodeRecord"
+        "NodeRecord",
+        "UnlinkedView"
       ],
       "values": [
         {
@@ -66124,7 +66163,8 @@
       "used_by": [],
       "used_by_schemas": [
         "NodeRecord",
-        "PeerView"
+        "PeerView",
+        "UnlinkedView"
       ],
       "values": [],
       "variants": [
@@ -66562,6 +66602,150 @@
       "used_by": [],
       "used_by_schemas": [
         "HubStatusReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason.\n\n```rust\nuse majordomus_cli::mesh::unlinked::UnlinkedReason;\n\n// the order is the precedence: an expired link outranks a dial that is merely due\nassert!(UnlinkedReason::LinkExpired < UnlinkedReason::NeverDialed);\nassert_eq!(serde_json::to_value(UnlinkedReason::HelloRefused).unwrap(), \"hello_refused\");\n```",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "UnlinkedReason",
+      "properties": [],
+      "type": "\"link_expired\" | \"hello_refused\" | \"dial_refused\" | \"unreachable\" | \"no_reachable_endpoint\" | \"no_runtime_slot\" | \"not_a_target\" | \"waiting_for_its_dial\" | \"never_dialed\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "UnlinkedView"
+      ],
+      "values": [
+        {
+          "description": "There was a link, and no exchange within the expiry ended it.",
+          "value": "link_expired"
+        },
+        {
+          "description": "This runtime refused the peer's hello: the refusal names the rule.",
+          "value": "hello_refused"
+        },
+        {
+          "description": "A dial reached the peer and one side refused the welcome: the refusal names the rule.",
+          "value": "dial_refused"
+        },
+        {
+          "description": "A dial was made and no endpoint answered.",
+          "value": "unreachable"
+        },
+        {
+          "description": "The record advertises no endpoint this runtime could reach: none at all, or\nloopback alone on another machine.",
+          "value": "no_reachable_endpoint"
+        },
+        {
+          "description": "A version-1 advertisement: it names no runtime slot, so there is nothing to link.",
+          "value": "no_runtime_slot"
+        },
+        {
+          "description": "The runtime is beyond the number of one node's runtimes this runtime dials.",
+          "value": "not_a_target"
+        },
+        {
+          "description": "Its key sorts below this runtime's, so it is the one that dials; nothing has arrived.",
+          "value": "waiting_for_its_dial"
+        },
+        {
+          "description": "Discovered, and the dialer has not reached it yet.",
+          "value": "never_dialed"
+        }
+      ],
+      "variants": []
+    },
+    {
+      "description": "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with.\n\n```rust\nuse majordomus_cli::mesh::registry::Presence;\nuse majordomus_cli::mesh::trust::TrustState;\nuse majordomus_cli::mesh::unlinked::{UnlinkedReason, UnlinkedView};\n\nlet view = UnlinkedView {\n    runtime: \"5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6\".into(),\n    node: \"5d81b5c94b02767fc07b181613a7fc71\".into(),\n    name: \"mbp\".into(),\n    version: \"1.5.0\".into(),\n    trust: TrustState::Trusted(\"allowlist\".into()),\n    presence: Presence::Present,\n    endpoints: vec![\"10.0.0.7:8741\".into()],\n    last_seen: \"2026-10-21T21:49:55Z\".into(),\n    reason: UnlinkedReason::Unreachable,\n    detail: \"dialed, and no endpoint answered: connection refused\".into(),\n};\nassert_eq!(serde_json::to_value(&view).unwrap()[\"reason\"], \"unreachable\");\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "UnlinkedView",
+      "properties": [
+        {
+          "description": "`<node>-<runtime>`: the runtime's durable identity.",
+          "name": "runtime",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The node (machine key digest).",
+          "name": "node",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The node's display name, as it advertised.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The executable version it advertised.",
+          "name": "version",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The trust verdict the registry holds for its key: always trusted here, by definition.",
+          "name": "trust",
+          "refs": [
+            "TrustState"
+          ],
+          "required": true,
+          "type": "TrustState"
+        },
+        {
+          "description": "Whether it is answering now: always present here, by definition.",
+          "name": "presence",
+          "refs": [
+            "Presence"
+          ],
+          "required": true,
+          "type": "Presence"
+        },
+        {
+          "description": "The endpoints it advertised.",
+          "name": "endpoints",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "When discovery last saw it, RFC 3339.",
+          "name": "last_seen",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Why there is no link.",
+          "name": "reason",
+          "refs": [
+            "UnlinkedReason"
+          ],
+          "required": true,
+          "type": "UnlinkedReason"
+        },
+        {
+          "description": "The reason, in words a person reads: what was tried, when, and what answered.",
+          "name": "detail",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "CooperationStatus",
+        "NodeList",
+        "PeerTree"
       ],
       "values": [],
       "variants": []

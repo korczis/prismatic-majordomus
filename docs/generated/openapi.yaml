@@ -1,11 +1,11 @@
 # GENERATED FILE — DO NOT EDIT DIRECTLY
 # Source: the canonical Majordomus capability registry; regenerate with `majordomus generate`
-# Generator: majordomus-cli 1.5.1
+# Generator: majordomus-cli 1.6.0
 openapi: "3.1.0"
 jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
 info:
   title: Majordomus
-  version: "1.5.1"
+  version: "1.6.0"
   summary: "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry."
   description: "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.\n\n**One registry, every interface a projection.** Every operation here is a capability of the registry and nothing is declared for HTTP alone. `operationId` is the capability's canonical id; the same capability answers as the MCP tool `x-majordomus-mcp` names and as the command `x-majordomus-cli` names, where its exposure says so, through one executor with one cache. A change to a capability's description or input type reaches this document, the MCP schema, the command line and the generated reference on the next start; nothing is edited by hand.\n\n**Loopback, unauthenticated, and explicit about what writes.** The first `majordomus mcp` in a repository binds this server beside its stdio session and logs the URL; `majordomus serve` binds it alone. It listens on 127.0.0.1 and asks for no credentials: whoever can reach the socket can read the layer and can run every command it exposes. An operation that changes a tracked file declares the effect `repository_mutation` in `x-majordomus-effect`; it is always a `POST` and never a read-only MCP tool, and every other operation reads. `GET /` is the home page and lists every surface; `/swagger` is Swagger UI over this document; `/docs/` is this repository's own documentation; `/mcp` is MCP over HTTP for a second client.\n\n**Binding.** `GET` binds every top-level property of the capability's input as a query parameter, coerced by the schema's type (integers, numbers and booleans are parsed, everything else is text); `POST` binds the input as the JSON body. An unknown parameter is an invalid input, not ignored. Every failure is one JSON body, `{ \"error\": { \"code\", \"message\" } }`: 400 `invalid_input`, 403 `forbidden` (a caller beyond loopback asking for anything but a read or a signed mesh message), 404 `not_found`, 409 `conflict` and 422 `refused` (a command's alone), 500 `internal`; 405 `method_not_allowed` names a path that exists under another method.\n\n**Examples are benchmark cases.** Every example in this document is one of the capability's own benchmark cases, the inputs the benchmarks time and the tests replay against a real socket: an operation without an example is an operation without a case, and the executable does not compile in that state. `x-majordomus-benchmark` and `x-majordomus-cache` carry the policies; `x-majordomus-stability` and `x-majordomus-provenance` say how far a capability is proved and where it was declared.\n\n**Generated, committed, checked.** This document is rendered from the registry at every request and committed as `docs/generated/openapi.json`; `majordomus generate --check` derives it again and refuses a stale copy, and CI runs that check on every push, so the committed document, the served one and the reference on the site are the same document."
   license:
@@ -21196,6 +21196,11 @@ components:
           items:
             "$ref": "#/components/schemas/RefusedView"
           description: "Candidates refused, by endpoint."
+        unlinked:
+          type: array
+          items:
+            "$ref": "#/components/schemas/UnlinkedView"
+          description: "Every trusted, present runtime of this repository that this runtime holds no link to,\neach with the reason the link is absent (I3835)."
         counters:
           "$ref": "#/components/schemas/CooperationCounters"
           description: Counters.
@@ -36135,6 +36140,16 @@ components:
           items:
             "$ref": "#/components/schemas/NodeRecord"
           description: "The nodes, in node-id order — the one canonical order every surface shows."
+        linked:
+          type: array
+          items:
+            type: string
+          description: "The runtime keys (`<node>-<runtime>`) among them this runtime holds a live link to."
+        unlinked:
+          type: array
+          items:
+            "$ref": "#/components/schemas/UnlinkedView"
+          description: "The trusted, present runtimes of this repository among them that this runtime holds\nno link to, each with the reason (I3835): discovery and linking read together."
       required:
         - count
         - nodes
@@ -37559,6 +37574,11 @@ components:
           items:
             "$ref": "#/components/schemas/RefusedView"
           description: "Candidates refused, with the rule."
+        unlinked:
+          type: array
+          items:
+            "$ref": "#/components/schemas/UnlinkedView"
+          description: "Trusted, present runtimes of this repository with no link from here, each with the\nreason (I3835): the runtimes discovery promises and the link table does not hold."
         digest:
           type:
             - string
@@ -50321,6 +50341,83 @@ components:
         - enabled
         - active
       description: "One unit file, as found."
+    UnlinkedReason:
+      oneOf:
+        - type: string
+          const: link_expired
+          description: "There was a link, and no exchange within the expiry ended it."
+        - type: string
+          const: hello_refused
+          description: "This runtime refused the peer's hello: the refusal names the rule."
+        - type: string
+          const: dial_refused
+          description: "A dial reached the peer and one side refused the welcome: the refusal names the rule."
+        - type: string
+          const: unreachable
+          description: A dial was made and no endpoint answered.
+        - type: string
+          const: no_reachable_endpoint
+          description: "The record advertises no endpoint this runtime could reach: none at all, or\nloopback alone on another machine."
+        - type: string
+          const: no_runtime_slot
+          description: "A version-1 advertisement: it names no runtime slot, so there is nothing to link."
+        - type: string
+          const: not_a_target
+          description: "The runtime is beyond the number of one node's runtimes this runtime dials."
+        - type: string
+          const: waiting_for_its_dial
+          description: "Its key sorts below this runtime's, so it is the one that dials; nothing has arrived."
+        - type: string
+          const: never_dialed
+          description: "Discovered, and the dialer has not reached it yet."
+      description: "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason.\n\n```rust\nuse majordomus_cli::mesh::unlinked::UnlinkedReason;\n\n// the order is the precedence: an expired link outranks a dial that is merely due\nassert!(UnlinkedReason::LinkExpired < UnlinkedReason::NeverDialed);\nassert_eq!(serde_json::to_value(UnlinkedReason::HelloRefused).unwrap(), \"hello_refused\");\n```"
+    UnlinkedView:
+      type: object
+      properties:
+        runtime:
+          type: string
+          description: "`<node>-<runtime>`: the runtime's durable identity."
+        node:
+          type: string
+          description: The node (machine key digest).
+        name:
+          type: string
+          description: "The node's display name, as it advertised."
+        version:
+          type: string
+          description: The executable version it advertised.
+        trust:
+          "$ref": "#/components/schemas/TrustState"
+          description: "The trust verdict the registry holds for its key: always trusted here, by definition."
+        presence:
+          "$ref": "#/components/schemas/Presence"
+          description: "Whether it is answering now: always present here, by definition."
+        endpoints:
+          type: array
+          items:
+            type: string
+          description: The endpoints it advertised.
+        last_seen:
+          type: string
+          description: "When discovery last saw it, RFC 3339."
+        reason:
+          "$ref": "#/components/schemas/UnlinkedReason"
+          description: Why there is no link.
+        detail:
+          type: string
+          description: "The reason, in words a person reads: what was tried, when, and what answered."
+      required:
+        - runtime
+        - node
+        - name
+        - version
+        - trust
+        - presence
+        - endpoints
+        - last_seen
+        - reason
+        - detail
+      description: "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with.\n\n```rust\nuse majordomus_cli::mesh::registry::Presence;\nuse majordomus_cli::mesh::trust::TrustState;\nuse majordomus_cli::mesh::unlinked::{UnlinkedReason, UnlinkedView};\n\nlet view = UnlinkedView {\n    runtime: \"5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6\".into(),\n    node: \"5d81b5c94b02767fc07b181613a7fc71\".into(),\n    name: \"mbp\".into(),\n    version: \"1.5.0\".into(),\n    trust: TrustState::Trusted(\"allowlist\".into()),\n    presence: Presence::Present,\n    endpoints: vec![\"10.0.0.7:8741\".into()],\n    last_seen: \"2026-10-21T21:49:55Z\".into(),\n    reason: UnlinkedReason::Unreachable,\n    detail: \"dialed, and no endpoint answered: connection refused\".into(),\n};\nassert_eq!(serde_json::to_value(&view).unwrap()[\"reason\"], \"unreachable\");\n```"
     UnreadSource:
       type: object
       properties:
@@ -51282,7 +51379,7 @@ components:
         - lamport
       description: "What an operation wrote, as its answer to the caller. Every mesh operation is an event\nappended to this runtime's journal, and the caller is handed the three facts it cannot\nwork out for itself: the mesh-wide key of the thing it created, the event that says so,\nand the Lamport stamp that places it against everyone else's events.\n\nThe key is what a later operation is addressed by — a claim is released by the key its\nacquisition returned, never by the local name it was given — and the stamp is what a\ncaller waiting for a peer to catch up compares against.\n\n```\n# use std::sync::Arc;\n# use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};\n# use majordomus_cli::mesh::cooperation::{CheckoutFacts, Cooperation, CooperationSetup};\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::HttpTransport;\n# use majordomus_cli::mesh::registry::MeshRegistry;\n# use majordomus_cli::mesh::repository::of_root_commits;\n# let cooperation = Cooperation::new(CooperationSetup {\n#     identity: Arc::new(NodeIdentity::ephemeral().unwrap()), runtime: \"0000000000000001\".into(),\n#     repository: of_root_commits(&[\"root\".into()]), endpoints: vec![\"127.0.0.1:9\".into()],\n#     version: \"doc\".into(), config: CooperationConfig::default(), trust: TrustConfig::default(),\n#     journal_path: None, registry: Arc::new(MeshRegistry::new()),\n#     transport: Arc::new(HttpTransport), board: None, checkout: CheckoutFacts::default(),\n# }).unwrap();\nuse majordomus_cli::mesh::cooperation::Written;\nuse majordomus_cli::mesh::journal::{ClaimMode, Durability, SessionInfo};\n\nlet session = SessionInfo::named(\"s1\", \"cli\");\nlet written: Written = cooperation\n    .claim(&session, vec![\"docs\".into()], None, ClaimMode::Advisory, None)\n    .unwrap();\nassert!(written.lamport > 0, \"placed against every other runtime's events\");\nassert_eq!(written.durability, Durability::Memory, \"this journal has no file\");\n\n// and the key it returned is how the claim is addressed from here on\ncooperation.release(&written.key).unwrap();\n```"
 x-majordomus:
-  generator: majordomus-cli 1.5.1
+  generator: majordomus-cli 1.6.0
   infrastructure:
     - id: home
       path: /
@@ -51334,4 +51431,4 @@ x-majordomus:
       code: internal
       reason: The capability failed for a reason of its own; the message names it.
 x-majordomus-generated: "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical Majordomus capability registry; regenerate with `majordomus generate`"
-x-majordomus-generator: majordomus-cli 1.5.1
+x-majordomus-generator: majordomus-cli 1.6.0

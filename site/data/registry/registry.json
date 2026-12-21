@@ -3,26 +3,26 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "2d576843a11666afc58a28c86b9aee70fccbb8c4d89bbe1313f079e48774a8b8",
+    "fingerprint": "5f88d968203d3142cb43497cf33691425dbecd4f469b5a7e764a88e27f030c9b",
     "summary": {
-      "total": 4412,
+      "total": 4413,
       "builtin": 241,
-      "declarative": 4171,
+      "declarative": 4172,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4171
+        "resource": 4172
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4181
+        "implemented": 4182
       },
       "mcp_tools": 220,
-      "mcp_resources": 4229,
+      "mcp_resources": 4230,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -53824,6 +53824,13 @@
                 },
                 "description": "Candidates refused, by endpoint."
               },
+              "unlinked": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/UnlinkedView"
+                },
+                "description": "Every trusted, present runtime of this repository that this runtime holds no link to,\neach with the reason the link is absent (I3835)."
+              },
               "counters": {
                 "$ref": "#/$defs/CooperationCounters",
                 "description": "Counters."
@@ -54284,6 +54291,132 @@
                   }
                 ],
                 "description": "Why a link message was turned down. Every refusal is typed, counted and shown: a mesh\nthat refuses a peer says which rule did, instead of dropping a socket.\n\nThe codes are the diagnosis a person needs when two runtimes will not link, and they\nare deliberately distinct where the remedies differ: `Untrusted` is a key to add,\n`RepositoryMismatch` is two different repositories, `SelfLink` is a configuration that\ndials its own endpoint, and `UnknownLink` is not a failure at all but an instruction to\nsay hello again.\n\n```\nuse majordomus_cli::mesh::link::RefusalCode;\n\n// the wire word is the code's identity across surfaces, and it is stable\nassert_eq!(RefusalCode::RepositoryMismatch.as_str(), \"repository_mismatch\");\nassert_eq!(\n    serde_json::to_value(RefusalCode::Untrusted).unwrap(),\n    serde_json::json!(\"untrusted\"),\n);\nassert_ne!(RefusalCode::Untrusted, RefusalCode::RepositoryMismatch);\n```"
+              },
+              "UnlinkedView": {
+                "type": "object",
+                "properties": {
+                  "runtime": {
+                    "type": "string",
+                    "description": "`<node>-<runtime>`: the runtime's durable identity."
+                  },
+                  "node": {
+                    "type": "string",
+                    "description": "The node (machine key digest)."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The node's display name, as it advertised."
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "The executable version it advertised."
+                  },
+                  "trust": {
+                    "$ref": "#/$defs/TrustState",
+                    "description": "The trust verdict the registry holds for its key: always trusted here, by definition."
+                  },
+                  "presence": {
+                    "$ref": "#/$defs/Presence",
+                    "description": "Whether it is answering now: always present here, by definition."
+                  },
+                  "endpoints": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The endpoints it advertised."
+                  },
+                  "last_seen": {
+                    "type": "string",
+                    "description": "When discovery last saw it, RFC 3339."
+                  },
+                  "reason": {
+                    "$ref": "#/$defs/UnlinkedReason",
+                    "description": "Why there is no link."
+                  },
+                  "detail": {
+                    "type": "string",
+                    "description": "The reason, in words a person reads: what was tried, when, and what answered."
+                  }
+                },
+                "required": [
+                  "runtime",
+                  "node",
+                  "name",
+                  "version",
+                  "trust",
+                  "presence",
+                  "endpoints",
+                  "last_seen",
+                  "reason",
+                  "detail"
+                ],
+                "description": "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with.\n\n```rust\nuse majordomus_cli::mesh::registry::Presence;\nuse majordomus_cli::mesh::trust::TrustState;\nuse majordomus_cli::mesh::unlinked::{UnlinkedReason, UnlinkedView};\n\nlet view = UnlinkedView {\n    runtime: \"5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6\".into(),\n    node: \"5d81b5c94b02767fc07b181613a7fc71\".into(),\n    name: \"mbp\".into(),\n    version: \"1.5.0\".into(),\n    trust: TrustState::Trusted(\"allowlist\".into()),\n    presence: Presence::Present,\n    endpoints: vec![\"10.0.0.7:8741\".into()],\n    last_seen: \"2026-10-21T21:49:55Z\".into(),\n    reason: UnlinkedReason::Unreachable,\n    detail: \"dialed, and no endpoint answered: connection refused\".into(),\n};\nassert_eq!(serde_json::to_value(&view).unwrap()[\"reason\"], \"unreachable\");\n```"
+              },
+              "Presence": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "present",
+                    "description": "An advertisement arrived within `PRESENCE_TTL`."
+                  },
+                  {
+                    "type": "string",
+                    "const": "absent",
+                    "description": "Nothing within the TTL; the node may be gone or unreachable. It stays listed\nuntil `RETENTION` passes, then expires out entirely."
+                  }
+                ],
+                "description": "Whether the node is answering now, by its own announcements."
+              },
+              "UnlinkedReason": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "link_expired",
+                    "description": "There was a link, and no exchange within the expiry ended it."
+                  },
+                  {
+                    "type": "string",
+                    "const": "hello_refused",
+                    "description": "This runtime refused the peer's hello: the refusal names the rule."
+                  },
+                  {
+                    "type": "string",
+                    "const": "dial_refused",
+                    "description": "A dial reached the peer and one side refused the welcome: the refusal names the rule."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unreachable",
+                    "description": "A dial was made and no endpoint answered."
+                  },
+                  {
+                    "type": "string",
+                    "const": "no_reachable_endpoint",
+                    "description": "The record advertises no endpoint this runtime could reach: none at all, or\nloopback alone on another machine."
+                  },
+                  {
+                    "type": "string",
+                    "const": "no_runtime_slot",
+                    "description": "A version-1 advertisement: it names no runtime slot, so there is nothing to link."
+                  },
+                  {
+                    "type": "string",
+                    "const": "not_a_target",
+                    "description": "The runtime is beyond the number of one node's runtimes this runtime dials."
+                  },
+                  {
+                    "type": "string",
+                    "const": "waiting_for_its_dial",
+                    "description": "Its key sorts below this runtime's, so it is the one that dials; nothing has arrived."
+                  },
+                  {
+                    "type": "string",
+                    "const": "never_dialed",
+                    "description": "Discovered, and the dialer has not reached it yet."
+                  }
+                ],
+                "description": "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason.\n\n```rust\nuse majordomus_cli::mesh::unlinked::UnlinkedReason;\n\n// the order is the precedence: an expired link outranks a dial that is merely due\nassert!(UnlinkedReason::LinkExpired < UnlinkedReason::NeverDialed);\nassert_eq!(serde_json::to_value(UnlinkedReason::HelloRefused).unwrap(), \"hello_refused\");\n```"
               },
               "CooperationCounters": {
                 "type": "object",
@@ -58117,6 +58250,20 @@
                   "$ref": "#/$defs/NodeRecord"
                 },
                 "description": "The nodes, in node-id order — the one canonical order every surface shows."
+              },
+              "linked": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The runtime keys (`<node>-<runtime>`) among them this runtime holds a live link to."
+              },
+              "unlinked": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/UnlinkedView"
+                },
+                "description": "The trusted, present runtimes of this repository among them that this runtime holds\nno link to, each with the reason (I3835): discovery and linking read together."
               }
             },
             "required": [
@@ -58374,6 +58521,117 @@
                   }
                 ],
                 "description": "Where an observation came from. A record accumulates these; provenance is the answer\nto \"why do I see this node\"."
+              },
+              "UnlinkedView": {
+                "type": "object",
+                "properties": {
+                  "runtime": {
+                    "type": "string",
+                    "description": "`<node>-<runtime>`: the runtime's durable identity."
+                  },
+                  "node": {
+                    "type": "string",
+                    "description": "The node (machine key digest)."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The node's display name, as it advertised."
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "The executable version it advertised."
+                  },
+                  "trust": {
+                    "$ref": "#/$defs/TrustState",
+                    "description": "The trust verdict the registry holds for its key: always trusted here, by definition."
+                  },
+                  "presence": {
+                    "$ref": "#/$defs/Presence",
+                    "description": "Whether it is answering now: always present here, by definition."
+                  },
+                  "endpoints": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The endpoints it advertised."
+                  },
+                  "last_seen": {
+                    "type": "string",
+                    "description": "When discovery last saw it, RFC 3339."
+                  },
+                  "reason": {
+                    "$ref": "#/$defs/UnlinkedReason",
+                    "description": "Why there is no link."
+                  },
+                  "detail": {
+                    "type": "string",
+                    "description": "The reason, in words a person reads: what was tried, when, and what answered."
+                  }
+                },
+                "required": [
+                  "runtime",
+                  "node",
+                  "name",
+                  "version",
+                  "trust",
+                  "presence",
+                  "endpoints",
+                  "last_seen",
+                  "reason",
+                  "detail"
+                ],
+                "description": "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with.\n\n```rust\nuse majordomus_cli::mesh::registry::Presence;\nuse majordomus_cli::mesh::trust::TrustState;\nuse majordomus_cli::mesh::unlinked::{UnlinkedReason, UnlinkedView};\n\nlet view = UnlinkedView {\n    runtime: \"5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6\".into(),\n    node: \"5d81b5c94b02767fc07b181613a7fc71\".into(),\n    name: \"mbp\".into(),\n    version: \"1.5.0\".into(),\n    trust: TrustState::Trusted(\"allowlist\".into()),\n    presence: Presence::Present,\n    endpoints: vec![\"10.0.0.7:8741\".into()],\n    last_seen: \"2026-10-21T21:49:55Z\".into(),\n    reason: UnlinkedReason::Unreachable,\n    detail: \"dialed, and no endpoint answered: connection refused\".into(),\n};\nassert_eq!(serde_json::to_value(&view).unwrap()[\"reason\"], \"unreachable\");\n```"
+              },
+              "UnlinkedReason": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "link_expired",
+                    "description": "There was a link, and no exchange within the expiry ended it."
+                  },
+                  {
+                    "type": "string",
+                    "const": "hello_refused",
+                    "description": "This runtime refused the peer's hello: the refusal names the rule."
+                  },
+                  {
+                    "type": "string",
+                    "const": "dial_refused",
+                    "description": "A dial reached the peer and one side refused the welcome: the refusal names the rule."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unreachable",
+                    "description": "A dial was made and no endpoint answered."
+                  },
+                  {
+                    "type": "string",
+                    "const": "no_reachable_endpoint",
+                    "description": "The record advertises no endpoint this runtime could reach: none at all, or\nloopback alone on another machine."
+                  },
+                  {
+                    "type": "string",
+                    "const": "no_runtime_slot",
+                    "description": "A version-1 advertisement: it names no runtime slot, so there is nothing to link."
+                  },
+                  {
+                    "type": "string",
+                    "const": "not_a_target",
+                    "description": "The runtime is beyond the number of one node's runtimes this runtime dials."
+                  },
+                  {
+                    "type": "string",
+                    "const": "waiting_for_its_dial",
+                    "description": "Its key sorts below this runtime's, so it is the one that dials; nothing has arrived."
+                  },
+                  {
+                    "type": "string",
+                    "const": "never_dialed",
+                    "description": "Discovered, and the dialer has not reached it yet."
+                  }
+                ],
+                "description": "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason.\n\n```rust\nuse majordomus_cli::mesh::unlinked::UnlinkedReason;\n\n// the order is the precedence: an expired link outranks a dial that is merely due\nassert!(UnlinkedReason::LinkExpired < UnlinkedReason::NeverDialed);\nassert_eq!(serde_json::to_value(UnlinkedReason::HelloRefused).unwrap(), \"hello_refused\");\n```"
               }
             }
           }
@@ -59637,6 +59895,13 @@
                 },
                 "description": "Candidates refused, with the rule."
               },
+              "unlinked": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/UnlinkedView"
+                },
+                "description": "Trusted, present runtimes of this repository with no link from here, each with the\nreason (I3835): the runtimes discovery promises and the link table does not hold."
+              },
               "digest": {
                 "type": [
                   "string",
@@ -60601,6 +60866,132 @@
                   }
                 ],
                 "description": "Why a link message was turned down. Every refusal is typed, counted and shown: a mesh\nthat refuses a peer says which rule did, instead of dropping a socket.\n\nThe codes are the diagnosis a person needs when two runtimes will not link, and they\nare deliberately distinct where the remedies differ: `Untrusted` is a key to add,\n`RepositoryMismatch` is two different repositories, `SelfLink` is a configuration that\ndials its own endpoint, and `UnknownLink` is not a failure at all but an instruction to\nsay hello again.\n\n```\nuse majordomus_cli::mesh::link::RefusalCode;\n\n// the wire word is the code's identity across surfaces, and it is stable\nassert_eq!(RefusalCode::RepositoryMismatch.as_str(), \"repository_mismatch\");\nassert_eq!(\n    serde_json::to_value(RefusalCode::Untrusted).unwrap(),\n    serde_json::json!(\"untrusted\"),\n);\nassert_ne!(RefusalCode::Untrusted, RefusalCode::RepositoryMismatch);\n```"
+              },
+              "UnlinkedView": {
+                "type": "object",
+                "properties": {
+                  "runtime": {
+                    "type": "string",
+                    "description": "`<node>-<runtime>`: the runtime's durable identity."
+                  },
+                  "node": {
+                    "type": "string",
+                    "description": "The node (machine key digest)."
+                  },
+                  "name": {
+                    "type": "string",
+                    "description": "The node's display name, as it advertised."
+                  },
+                  "version": {
+                    "type": "string",
+                    "description": "The executable version it advertised."
+                  },
+                  "trust": {
+                    "$ref": "#/$defs/TrustState",
+                    "description": "The trust verdict the registry holds for its key: always trusted here, by definition."
+                  },
+                  "presence": {
+                    "$ref": "#/$defs/Presence",
+                    "description": "Whether it is answering now: always present here, by definition."
+                  },
+                  "endpoints": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The endpoints it advertised."
+                  },
+                  "last_seen": {
+                    "type": "string",
+                    "description": "When discovery last saw it, RFC 3339."
+                  },
+                  "reason": {
+                    "$ref": "#/$defs/UnlinkedReason",
+                    "description": "Why there is no link."
+                  },
+                  "detail": {
+                    "type": "string",
+                    "description": "The reason, in words a person reads: what was tried, when, and what answered."
+                  }
+                },
+                "required": [
+                  "runtime",
+                  "node",
+                  "name",
+                  "version",
+                  "trust",
+                  "presence",
+                  "endpoints",
+                  "last_seen",
+                  "reason",
+                  "detail"
+                ],
+                "description": "One trusted, present runtime of this repository that this runtime holds no link to, with\nthe reason: what `mesh nodes`, `mesh peers`, `mesh peer` and `mesh doctor` list, and what\na request aimed at it is refused with.\n\n```rust\nuse majordomus_cli::mesh::registry::Presence;\nuse majordomus_cli::mesh::trust::TrustState;\nuse majordomus_cli::mesh::unlinked::{UnlinkedReason, UnlinkedView};\n\nlet view = UnlinkedView {\n    runtime: \"5d81b5c94b02767fc07b181613a7fc71-b10f19aa2cd888a6\".into(),\n    node: \"5d81b5c94b02767fc07b181613a7fc71\".into(),\n    name: \"mbp\".into(),\n    version: \"1.5.0\".into(),\n    trust: TrustState::Trusted(\"allowlist\".into()),\n    presence: Presence::Present,\n    endpoints: vec![\"10.0.0.7:8741\".into()],\n    last_seen: \"2026-10-21T21:49:55Z\".into(),\n    reason: UnlinkedReason::Unreachable,\n    detail: \"dialed, and no endpoint answered: connection refused\".into(),\n};\nassert_eq!(serde_json::to_value(&view).unwrap()[\"reason\"], \"unreachable\");\n```"
+              },
+              "Presence": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "present",
+                    "description": "An advertisement arrived within `PRESENCE_TTL`."
+                  },
+                  {
+                    "type": "string",
+                    "const": "absent",
+                    "description": "Nothing within the TTL; the node may be gone or unreachable. It stays listed\nuntil `RETENTION` passes, then expires out entirely."
+                  }
+                ],
+                "description": "Whether the node is answering now, by its own announcements."
+              },
+              "UnlinkedReason": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "link_expired",
+                    "description": "There was a link, and no exchange within the expiry ended it."
+                  },
+                  {
+                    "type": "string",
+                    "const": "hello_refused",
+                    "description": "This runtime refused the peer's hello: the refusal names the rule."
+                  },
+                  {
+                    "type": "string",
+                    "const": "dial_refused",
+                    "description": "A dial reached the peer and one side refused the welcome: the refusal names the rule."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unreachable",
+                    "description": "A dial was made and no endpoint answered."
+                  },
+                  {
+                    "type": "string",
+                    "const": "no_reachable_endpoint",
+                    "description": "The record advertises no endpoint this runtime could reach: none at all, or\nloopback alone on another machine."
+                  },
+                  {
+                    "type": "string",
+                    "const": "no_runtime_slot",
+                    "description": "A version-1 advertisement: it names no runtime slot, so there is nothing to link."
+                  },
+                  {
+                    "type": "string",
+                    "const": "not_a_target",
+                    "description": "The runtime is beyond the number of one node's runtimes this runtime dials."
+                  },
+                  {
+                    "type": "string",
+                    "const": "waiting_for_its_dial",
+                    "description": "Its key sorts below this runtime's, so it is the one that dials; nothing has arrived."
+                  },
+                  {
+                    "type": "string",
+                    "const": "never_dialed",
+                    "description": "Discovered, and the dialer has not reached it yet."
+                  }
+                ],
+                "description": "Why a trusted, present runtime of this repository is not linked from here. The variants\nare ordered by how much evidence stands behind them: a reason lower in the list is\nchosen only when nothing above it applies, so the same recorded facts always name the\nsame reason.\n\n```rust\nuse majordomus_cli::mesh::unlinked::UnlinkedReason;\n\n// the order is the precedence: an expired link outranks a dial that is merely due\nassert!(UnlinkedReason::LinkExpired < UnlinkedReason::NeverDialed);\nassert_eq!(serde_json::to_value(UnlinkedReason::HelloRefused).unwrap(), \"hello_refused\");\n```"
               }
             }
           }
@@ -102897,7 +103288,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 740,
+        "capabilities": 741,
         "capability_ids": []
       },
       {
@@ -102991,7 +103382,7 @@
     ]
   },
   "index": {
-    "fingerprint": "68aa2addb5bb9934cafaaca6f5cdbc8f1c48592f362f693fd5f39c0d6e0c9348",
+    "fingerprint": "f8a625666b9319bddc0197087968d3ae71008b3f036a195e15309f4812dde504",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103436,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 740,
+      "test": 741,
       "use-case": 50,
       "workspace": 1
     },
@@ -110819,7 +111210,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118594
+        "bytes": 120605
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110900,7 +111291,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160287
+        "bytes": 160119
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -125522,7 +125913,7 @@
         "path": ".ai/repo/project/issues/I3835.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2374
+        "bytes": 2504
       },
       {
         "uri": "majordomus://issue/I3836",
@@ -145585,6 +145976,14 @@
         "bytes": 3180
       },
       {
+        "uri": "majordomus://test/test/cases/3835_a_present_node_that_cannot_be_linked_says_why.sh",
+        "kind": "test",
+        "identity": "test/cases/3835_a_present_node_that_cannot_be_linked_says_why.sh",
+        "path": "test/cases/3835_a_present_node_that_cannot_be_linked_says_why.sh",
+        "source_class": "case",
+        "bytes": 11137
+      },
+      {
         "uri": "majordomus://test/test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh",
         "kind": "test",
         "identity": "test/cases/3836_a_repeated_scenario_is_read_from_its_cache.sh",
@@ -149336,7 +149735,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 740
+      "objects": 741
     },
     {
       "name": "use-case",

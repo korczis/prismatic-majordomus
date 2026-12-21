@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-mesh-works-out-of-the-box](https://majordomus.dev/plan/the-mesh-works-out-of-the-box/) | ACTIVE | 8/17 | 9 | 0 | 0 | 0 | 0 | A trusted machine that starts any Majordomus surface in a repository with the mesh declared is linked to every other trusted machine on the LAN or tailnet without a hand-written address, every worktree takes part, and what the mesh holds can be read in one tool answer. |
+| [the-mesh-works-out-of-the-box](https://majordomus.dev/plan/the-mesh-works-out-of-the-box/) | ACTIVE | 8/17 | 8 | 0 | 1 | 0 | 0 | A trusted machine that starts any Majordomus surface in a repository with the mesh declared is linked to every other trusted machine on the LAN or tailnet without a hand-written address, every worktree takes part, and what the mesh holds can be read in one tool answer. |
 
 ## Issues
 
@@ -22,7 +22,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2414](https://majordomus.dev/plan/i2414/) | DONE | 0 | — | mesh.state and mesh.peers answer a filtered summary that fits one tool answer |
 | [I2415](https://majordomus.dev/plan/i2415/) | DONE | 0 | — | A mesh review request carries a body, can be withdrawn, and expires |
 | [I3770](https://majordomus.dev/plan/i3770/) | READY | 0 | — | A server that lost its checkout lease answers every mesh read by naming the server that holds it, never with an empty mesh |
-| [I3835](https://majordomus.dev/plan/i3835/) | READY | 0 | — | A node the mesh lists as trusted and present but cannot link is said so, with why, on every surface that names it |
+| [I3835](https://majordomus.dev/plan/i3835/) | ACTIVE | 0 | — | A node the mesh lists as trusted and present but cannot link is said so, with why, on every surface that names it |
 | [I3837](https://majordomus.dev/plan/i3837/) | READY | 1 | I2410 | A case that enables the mesh declares its tailnet provider off, so it stays hermetic on a machine that runs Tailscale |
 | [I4327](https://majordomus.dev/plan/i4327/) | READY | 0 | — | A session can declare that it takes reviews, an open review request lists who may answer it, and a repository with no eligible reviewer is a finding |
 | [I4571](https://majordomus.dev/plan/i4571/) | DONE | 0 | — | A server whose own key was not trusted opens its mesh when the trunk's trust.allow gains the key, without a restart |
