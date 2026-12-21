@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://majordomus.dev/images/social-card.png">
 <meta name="twitter:image:alt" content="Prismatic Majordomus — Your AI agents say the work is done. Majordomus makes them prove it.">
 <link rel="icon" href="https://majordomus.dev/images/logo-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://majordomus.dev/app.css?h=d85a5d16003ce86eef94">
+<link rel="stylesheet" href="https://majordomus.dev/app.css?h=1fb520cc3412e4382058">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-light.css">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-dark.css"><script>try{var t=localStorage.getItem('color-theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}</script>
 <script>(function(){try{var K="mj-lang",L=["en","cs"],S="en",B="https://majordomus.dev",d=document.documentElement,k;try{k=localStorage.getItem(K)}catch(e){}
@@ -40,6 +40,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
 
 
+<a href="https://majordomus.dev/cs/changelog/" class="flex min-h-11 items-center justify-center border-b border-default bg-neutral-secondary-soft px-3 text-center font-mono text-xs text-fg-brand hover:underline" data-source-version="1.5.1" data-version-role="source"><span class="sm:hidden"><span>v1.5.1</span> &middot; unreleased</span><span class="hidden sm:inline">This site is built from <span>v1.5.1</span>, not released yet: what changed since the last release</span></a>
 <nav class="sticky top-0 z-20 w-full border-b border-default bg-neutral-primary text-base" aria-label="Hlavní">
   <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-3 sm:p-4">
     <a href="https://majordomus.dev/cs/" class="flex min-w-0 items-center gap-1.5 sm:gap-2.5 rtl:space-x-reverse">
@@ -192,9 +193,9 @@ reads as not recorded, never as zero.</p>
   <h2 id="trends-read" class="text-xl font-semibold text-heading">What was read</h2>
   <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
     <div class="rounded-base border border-default bg-neutral-primary-soft p-3"><dt class="text-xs text-body-subtle">Runs of master</dt><dd class="mt-1 font-mono text-2xl font-semibold text-heading"><data value="60">60</data></dd></div>
-    <div class="rounded-base border border-default bg-neutral-primary-soft p-3"><dt class="text-xs text-body-subtle">With their coverage</dt><dd class="mt-1 font-mono text-2xl font-semibold text-heading"><data value="52">52</data></dd></div>
-    <div class="rounded-base border border-default bg-neutral-primary-soft p-3"><dt class="text-xs text-body-subtle">Oldest run</dt><dd class="mt-1 font-mono text-sm font-semibold text-heading"><data value="2026-11-29T13:22:20Z">2026-11-29T13:22:20Z</data></dd></div>
-    <div class="rounded-base border border-default bg-neutral-primary-soft p-3"><dt class="text-xs text-body-subtle">Newest run</dt><dd class="mt-1 font-mono text-sm font-semibold text-heading"><data value="2026-12-17T15:47:37Z">2026-12-17T15:47:37Z</data></dd></div>
+    <div class="rounded-base border border-default bg-neutral-primary-soft p-3"><dt class="text-xs text-body-subtle">With their coverage</dt><dd class="mt-1 font-mono text-2xl font-semibold text-heading"><data value="51">51</data></dd></div>
+    <div class="rounded-base border border-default bg-neutral-primary-soft p-3"><dt class="text-xs text-body-subtle">Oldest run</dt><dd class="mt-1 font-mono text-sm font-semibold text-heading"><data value="2026-12-03T13:47:44Z">2026-12-03T13:47:44Z</data></dd></div>
+    <div class="rounded-base border border-default bg-neutral-primary-soft p-3"><dt class="text-xs text-body-subtle">Newest run</dt><dd class="mt-1 font-mono text-sm font-semibold text-heading"><data value="2026-12-21T02:12:41Z">2026-12-21T02:12:41Z</data></dd></div>
   </dl>
 </section>
 
@@ -206,69 +207,6 @@ reads as not recorded, never as zero.</p>
       <table class="w-full text-left text-sm" tabindex="0">
         <thead><tr><th scope="col" class="p-2">Run started</th><th scope="col" class="p-2" data-series="lines">Lines</th><th scope="col" class="p-2" data-series="functions">Functions</th><th scope="col" class="p-2" data-series="regions">Regions</th><th scope="col" class="p-2">Commit</th></tr></thead>
         <tbody>
-          <tr id="chart-trends-coverage:46267101583" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46267101583">2026-11-29T13:22:20Z</a></td>
-            <td class="p-2 font-mono" data-value="93.45071662499561">93.45% <span class="text-body-subtle">(132686/141985)</span></td>
-            <td class="p-2 font-mono" data-value="92.8944618599791">92.89% <span class="text-body-subtle">(16002/17226)</span></td>
-            <td class="p-2 font-mono" data-value="92.60288629116184">92.6% <span class="text-body-subtle">(221570/239269)</span></td>
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/54fcf798031378b5cdb6a25ae1e824b6d0a7c550">54fcf7980313</a></td>
-          </tr>
-          <tr id="chart-trends-coverage:46450176678" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46450176678">2026-11-30T15:25:36Z</a></td>
-            <td class="p-2 font-mono" data-value="93.45071662499561">93.45% <span class="text-body-subtle">(132686/141985)</span></td>
-            <td class="p-2 font-mono" data-value="92.88865668176012">92.89% <span class="text-body-subtle">(16001/17226)</span></td>
-            <td class="p-2 font-mono" data-value="92.6012145325972">92.6% <span class="text-body-subtle">(221566/239269)</span></td>
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/54fcf798031378b5cdb6a25ae1e824b6d0a7c550">54fcf7980313</a></td>
-          </tr>
-          <tr id="chart-trends-coverage:46480673523" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46480673523">2026-11-30T22:06:22Z</a></td>
-            <td class="p-2 font-mono" data-value="93.44226502799592">93.44% <span class="text-body-subtle">(132674/141985)</span></td>
-            <td class="p-2 font-mono" data-value="92.88285150354116">92.88% <span class="text-body-subtle">(16000/17226)</span></td>
-            <td class="p-2 font-mono" data-value="92.59452749833869">92.59% <span class="text-body-subtle">(221550/239269)</span></td>
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/ce920ad21fc3dcf86610fa14458fd53721edbeb0">ce920ad21fc3</a></td>
-          </tr>
-          <tr id="chart-trends-coverage:46643140021" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46643140021">2026-12-01T16:31:15Z</a></td>
-            <td class="p-2 font-mono" data-value="93.4478994259957">93.45% <span class="text-body-subtle">(132682/141985)</span></td>
-            <td class="p-2 font-mono" data-value="92.88865668176012">92.89% <span class="text-body-subtle">(16001/17226)</span></td>
-            <td class="p-2 font-mono" data-value="92.59954277403257">92.6% <span class="text-body-subtle">(221562/239269)</span></td>
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/cbbca8e33aff6702cb01f9d84d414c5d3f6f128f">cbbca8e33aff</a></td>
-          </tr>
-          <tr id="chart-trends-coverage:46782765366" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46782765366">2026-12-02T04:59:02Z</a></td>
-            <td class="p-2 font-mono" data-value="93.45775962249533">93.46% <span class="text-body-subtle">(132696/141985)</span></td>
-            <td class="p-2 font-mono" data-value="92.8944618599791">92.89% <span class="text-body-subtle">(16002/17226)</span></td>
-            <td class="p-2 font-mono" data-value="92.60748362721456">92.61% <span class="text-body-subtle">(221581/239269)</span></td>
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/2e99e676e5efaf3de0b8ff14ebd6df540ca80877">2e99e676e5ef</a></td>
-          </tr>
-          <tr id="chart-trends-coverage:46761515731" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46761515731">2026-12-02T12:19:34Z</a></td>
-            <td class="p-2 font-mono" data-value="93.45494242349544">93.45% <span class="text-body-subtle">(132692/141985)</span></td>
-            <td class="p-2 font-mono" data-value="92.8944618599791">92.89% <span class="text-body-subtle">(16002/17226)</span></td>
-            <td class="p-2 font-mono" data-value="92.60455804972646">92.6% <span class="text-body-subtle">(221574/239269)</span></td>
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/cbbca8e33aff6702cb01f9d84d414c5d3f6f128f">cbbca8e33aff</a></td>
-          </tr>
-          <tr id="chart-trends-coverage:46947448155" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46947448155">2026-12-02T19:06:32Z</a></td>
-            <td class="p-2 font-mono" data-value="93.45518037680588">93.46% <span class="text-body-subtle">(132740/142036)</span></td>
-            <td class="p-2 font-mono" data-value="92.8940193746737">92.89% <span class="text-body-subtle">(16014/17239)</span></td>
-            <td class="p-2 font-mono" data-value="92.60433638300539">92.6% <span class="text-body-subtle">(221667/239370)</span></td>
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/97d6d97a26c185e312a0fc13cd2e4b5c8d93ee53">97d6d97a26c1</a></td>
-          </tr>
-          <tr id="chart-trends-coverage:46982849242" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46982849242">2026-12-02T22:14:10Z</a></td>
-            <td class="p-2 font-mono" data-value="93.45447632994453">93.45% <span class="text-body-subtle">(132739/142036)</span></td>
-            <td class="p-2 font-mono" data-value="92.8940193746737">92.89% <span class="text-body-subtle">(16014/17239)</span></td>
-            <td class="p-2 font-mono" data-value="92.60433638300539">92.6% <span class="text-body-subtle">(221667/239370)</span></td>
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/c3906241b2f3eb2c663a8c1747a85d62f84381f3">c3906241b2f3</a></td>
-          </tr>
-          <tr id="chart-trends-coverage:47030356734" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/47030356734">2026-12-03T03:47:40Z</a></td>
-            <td class="p-2 font-mono" data-value="93.44039539271733">93.44% <span class="text-body-subtle">(132719/142036)</span></td>
-            <td class="p-2 font-mono" data-value="92.88241777365276">92.88% <span class="text-body-subtle">(16012/17239)</span></td>
-            <td class="p-2 font-mono" data-value="92.59347453732715">92.59% <span class="text-body-subtle">(221641/239370)</span></td>
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/c3906241b2f3eb2c663a8c1747a85d62f84381f3">c3906241b2f3</a></td>
-          </tr>
           <tr id="chart-trends-coverage:47039290398" class="border-t border-default">
             <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/47039290398">2026-12-03T13:47:44Z</a></td>
             <td class="p-2 font-mono" data-value="93.46081275169675">93.46% <span class="text-body-subtle">(132748/142036)</span></td>
@@ -626,6 +564,69 @@ reads as not recorded, never as zero.</p>
             <td class="p-2 font-mono" data-value="92.7233974660552">92.72% <span class="text-body-subtle">(226654/244441)</span></td>
             <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/ced305d06185cf747629baddc3242ca62c9f2498">ced305d06185</a></td>
           </tr>
+          <tr id="chart-trends-coverage:50196305468" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50196305468">2026-12-18T06:42:12Z</a></td>
+            <td class="p-2 font-mono" data-value="93.55869191049914">93.56% <span class="text-body-subtle">(135894/145250)</span></td>
+            <td class="p-2 font-mono" data-value="92.99410029498524">92.99% <span class="text-body-subtle">(16393/17628)</span></td>
+            <td class="p-2 font-mono" data-value="92.71930649931886">92.72% <span class="text-body-subtle">(226644/244441)</span></td>
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/178d68a3808195d45abc1417a2619582e9cf9a19">178d68a38081</a></td>
+          </tr>
+          <tr id="chart-trends-coverage:50276790040" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50276790040">2026-12-18T10:31:45Z</a></td>
+            <td class="p-2 text-body-subtle">not recorded</td>
+            <td class="p-2 text-body-subtle">not recorded</td>
+            <td class="p-2 text-body-subtle">not recorded</td>
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/178d68a3808195d45abc1417a2619582e9cf9a19">178d68a38081</a></td>
+          </tr>
+          <tr id="chart-trends-coverage:50413142216" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50413142216">2026-12-18T23:48:09Z</a></td>
+            <td class="p-2 font-mono" data-value="93.65238878602452">93.65% <span class="text-body-subtle">(136061/145283)</span></td>
+            <td class="p-2 font-mono" data-value="93.0520106630367">93.05% <span class="text-body-subtle">(16406/17631)</span></td>
+            <td class="p-2 font-mono" data-value="92.80791240075753">92.81% <span class="text-body-subtle">(226894/244477)</span></td>
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/25668f227264bb66cfe1675964696844d3c4d340">25668f227264</a></td>
+          </tr>
+          <tr id="chart-trends-coverage:50473766149" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50473766149">2026-12-19T10:00:58Z</a></td>
+            <td class="p-2 font-mono" data-value="93.67785632179952">93.68% <span class="text-body-subtle">(136098/145283)</span></td>
+            <td class="p-2 font-mono" data-value="93.06902614712722">93.07% <span class="text-body-subtle">(16409/17631)</span></td>
+            <td class="p-2 font-mono" data-value="92.82509193093829">92.83% <span class="text-body-subtle">(226936/244477)</span></td>
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/25668f227264bb66cfe1675964696844d3c4d340">25668f227264</a></td>
+          </tr>
+          <tr id="chart-trends-coverage:50505958252" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50505958252">2026-12-19T15:37:54Z</a></td>
+            <td class="p-2 font-mono" data-value="93.67097320402249">93.67% <span class="text-body-subtle">(136088/145283)</span></td>
+            <td class="p-2 font-mono" data-value="93.06902614712722">93.07% <span class="text-body-subtle">(16409/17631)</span></td>
+            <td class="p-2 font-mono" data-value="92.82427385807253">92.82% <span class="text-body-subtle">(226934/244477)</span></td>
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/da89801bb0ebb24d1742dcd52d41faef54e8604e">da89801bb0eb</a></td>
+          </tr>
+          <tr id="chart-trends-coverage:50593389039" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50593389039">2026-12-20T06:52:32Z</a></td>
+            <td class="p-2 font-mono" data-value="93.66959658046709">93.67% <span class="text-body-subtle">(136086/145283)</span></td>
+            <td class="p-2 font-mono" data-value="93.06902614712722">93.07% <span class="text-body-subtle">(16409/17631)</span></td>
+            <td class="p-2 font-mono" data-value="92.82345578520679">92.82% <span class="text-body-subtle">(226932/244477)</span></td>
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/a4156864c9e39d21236728e0602ebd299d0020a6">a4156864c9e3</a></td>
+          </tr>
+          <tr id="chart-trends-coverage:50611364559" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50611364559">2026-12-20T10:07:13Z</a></td>
+            <td class="p-2 font-mono" data-value="93.65651865669074">93.66% <span class="text-body-subtle">(136067/145283)</span></td>
+            <td class="p-2 font-mono" data-value="93.06902614712722">93.07% <span class="text-body-subtle">(16409/17631)</span></td>
+            <td class="p-2 font-mono" data-value="92.81404794725067">92.81% <span class="text-body-subtle">(226909/244477)</span></td>
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/a4156864c9e39d21236728e0602ebd299d0020a6">a4156864c9e3</a></td>
+          </tr>
+          <tr id="chart-trends-coverage:50626607462" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50626607462">2026-12-20T12:42:27Z</a></td>
+            <td class="p-2 font-mono" data-value="93.66280070206835">93.66% <span class="text-body-subtle">(136078/145285)</span></td>
+            <td class="p-2 font-mono" data-value="93.06941923774956">93.07% <span class="text-body-subtle">(16410/17632)</span></td>
+            <td class="p-2 font-mono" data-value="92.82070999382364">92.82% <span class="text-body-subtle">(226929/244481)</span></td>
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/581422c729d23601628647107c4ae998459138d8">581422c729d2</a></td>
+          </tr>
+          <tr id="chart-trends-coverage:50712657413" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50712657413">2026-12-21T02:12:41Z</a></td>
+            <td class="p-2 font-mono" data-value="93.68139241987323">93.68% <span class="text-body-subtle">(136120/145301)</span></td>
+            <td class="p-2 font-mono" data-value="93.071384022226">93.07% <span class="text-body-subtle">(16415/17637)</span></td>
+            <td class="p-2 font-mono" data-value="92.82778588867487">92.83% <span class="text-body-subtle">(226989/244527)</span></td>
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/commit/ccd607570c3f72bdab625dae54126ec52df27fd2">ccd607570c3f</a></td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -640,69 +641,6 @@ reads as not recorded, never as zero.</p>
       <table class="w-full text-left text-sm" tabindex="0">
         <thead><tr><th scope="col" class="p-2">Run started</th><th scope="col" class="p-2" data-series="wall">Wall minutes</th><th scope="col" class="p-2" data-series="queued">Queued minutes</th><th scope="col" class="p-2">Jobs</th><th scope="col" class="p-2">Conclusion</th></tr></thead>
         <tbody>
-          <tr id="chart-trends-cost:46267101583" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46267101583">2026-11-29T13:22:20Z</a></td>
-            <td class="p-2 font-mono" data-value="178.71666666666667">178.7</td>
-            <td class="p-2 font-mono" data-value="270.9166666666667">270.9</td>
-            <td class="p-2 font-mono">44</td>
-            <td class="p-2">zrušeno</td>
-          </tr>
-          <tr id="chart-trends-cost:46450176678" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46450176678">2026-11-30T15:25:36Z</a></td>
-            <td class="p-2 font-mono" data-value="162.2">162.2</td>
-            <td class="p-2 font-mono" data-value="82.6">82.6</td>
-            <td class="p-2 font-mono">44</td>
-            <td class="p-2">zrušeno</td>
-          </tr>
-          <tr id="chart-trends-cost:46480673523" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46480673523">2026-11-30T22:06:22Z</a></td>
-            <td class="p-2 font-mono" data-value="119.4">119.4</td>
-            <td class="p-2 font-mono" data-value="63.43333333333333">63.4</td>
-            <td class="p-2 font-mono">43</td>
-            <td class="p-2">success</td>
-          </tr>
-          <tr id="chart-trends-cost:46643140021" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46643140021">2026-12-01T16:31:15Z</a></td>
-            <td class="p-2 font-mono" data-value="72.63333333333334">72.6</td>
-            <td class="p-2 font-mono" data-value="19.066666666666666">19.1</td>
-            <td class="p-2 font-mono">43</td>
-            <td class="p-2">success</td>
-          </tr>
-          <tr id="chart-trends-cost:46782765366" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46782765366">2026-12-02T04:59:02Z</a></td>
-            <td class="p-2 font-mono" data-value="8.833333333333334">8.8</td>
-            <td class="p-2 font-mono" data-value="0.15">0.2</td>
-            <td class="p-2 font-mono">43</td>
-            <td class="p-2">success</td>
-          </tr>
-          <tr id="chart-trends-cost:46761515731" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46761515731">2026-12-02T12:19:34Z</a></td>
-            <td class="p-2 font-mono" data-value="367.85">367.9</td>
-            <td class="p-2 font-mono" data-value="2398.5">2398.5</td>
-            <td class="p-2 font-mono">44</td>
-            <td class="p-2">selhání</td>
-          </tr>
-          <tr id="chart-trends-cost:46947448155" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46947448155">2026-12-02T19:06:32Z</a></td>
-            <td class="p-2 font-mono" data-value="576.55">576.6</td>
-            <td class="p-2 font-mono" data-value="3694.0833333333335">3694.1</td>
-            <td class="p-2 font-mono">43</td>
-            <td class="p-2">success</td>
-          </tr>
-          <tr id="chart-trends-cost:46982849242" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/46982849242">2026-12-02T22:14:10Z</a></td>
-            <td class="p-2 font-mono" data-value="640.0666666666667">640.1</td>
-            <td class="p-2 font-mono" data-value="3159.4333333333334">3159.4</td>
-            <td class="p-2 font-mono">43</td>
-            <td class="p-2">zrušeno</td>
-          </tr>
-          <tr id="chart-trends-cost:47030356734" class="border-t border-default">
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/47030356734">2026-12-03T03:47:40Z</a></td>
-            <td class="p-2 font-mono" data-value="306.55">306.6</td>
-            <td class="p-2 font-mono" data-value="1643.8166666666666">1643.8</td>
-            <td class="p-2 font-mono">44</td>
-            <td class="p-2">zrušeno</td>
-          </tr>
           <tr id="chart-trends-cost:47039290398" class="border-t border-default">
             <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/47039290398">2026-12-03T13:47:44Z</a></td>
             <td class="p-2 font-mono" data-value="703.5">703.5</td>
@@ -1060,6 +998,69 @@ reads as not recorded, never as zero.</p>
             <td class="p-2 font-mono">43</td>
             <td class="p-2">zrušeno</td>
           </tr>
+          <tr id="chart-trends-cost:50196305468" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50196305468">2026-12-18T06:42:12Z</a></td>
+            <td class="p-2 font-mono" data-value="175.56666666666666">175.6</td>
+            <td class="p-2 font-mono" data-value="315.1166666666667">315.1</td>
+            <td class="p-2 font-mono">43</td>
+            <td class="p-2">zrušeno</td>
+          </tr>
+          <tr id="chart-trends-cost:50276790040" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50276790040">2026-12-18T10:31:45Z</a></td>
+            <td class="p-2 font-mono" data-value="1130.2166666666667">1130.2</td>
+            <td class="p-2 font-mono" data-value="16551.9">16551.9</td>
+            <td class="p-2 font-mono">44</td>
+            <td class="p-2">selhání</td>
+          </tr>
+          <tr id="chart-trends-cost:50413142216" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50413142216">2026-12-18T23:48:09Z</a></td>
+            <td class="p-2 font-mono" data-value="379.1166666666667">379.1</td>
+            <td class="p-2 font-mono" data-value="2215.25">2215.3</td>
+            <td class="p-2 font-mono">43</td>
+            <td class="p-2">selhání</td>
+          </tr>
+          <tr id="chart-trends-cost:50473766149" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50473766149">2026-12-19T10:00:58Z</a></td>
+            <td class="p-2 font-mono" data-value="902.7666666666667">902.8</td>
+            <td class="p-2 font-mono" data-value="6334.6">6334.6</td>
+            <td class="p-2 font-mono">44</td>
+            <td class="p-2">zrušeno</td>
+          </tr>
+          <tr id="chart-trends-cost:50505958252" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50505958252">2026-12-19T15:37:54Z</a></td>
+            <td class="p-2 font-mono" data-value="617.85">617.9</td>
+            <td class="p-2 font-mono" data-value="3993.6">3993.6</td>
+            <td class="p-2 font-mono">43</td>
+            <td class="p-2">selhání</td>
+          </tr>
+          <tr id="chart-trends-cost:50593389039" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50593389039">2026-12-20T06:52:32Z</a></td>
+            <td class="p-2 font-mono" data-value="517.8166666666667">517.8</td>
+            <td class="p-2 font-mono" data-value="1121.75">1121.8</td>
+            <td class="p-2 font-mono">43</td>
+            <td class="p-2">selhání</td>
+          </tr>
+          <tr id="chart-trends-cost:50611364559" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50611364559">2026-12-20T10:07:13Z</a></td>
+            <td class="p-2 font-mono" data-value="560.3">560.3</td>
+            <td class="p-2 font-mono" data-value="3295.983333333333">3296.0</td>
+            <td class="p-2 font-mono">44</td>
+            <td class="p-2">zrušeno</td>
+          </tr>
+          <tr id="chart-trends-cost:50626607462" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50626607462">2026-12-20T12:42:27Z</a></td>
+            <td class="p-2 font-mono" data-value="426.01666666666665">426.0</td>
+            <td class="p-2 font-mono" data-value="1968.6">1968.6</td>
+            <td class="p-2 font-mono">43</td>
+            <td class="p-2">selhání</td>
+          </tr>
+          <tr id="chart-trends-cost:50712657413" class="border-t border-default">
+            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/actions/runs/50712657413">2026-12-21T02:12:41Z</a></td>
+            <td class="p-2 font-mono" data-value="276.28333333333336">276.3</td>
+            <td class="p-2 font-mono" data-value="1768.3333333333333">1768.3</td>
+            <td class="p-2 font-mono">43</td>
+            <td class="p-2">selhání</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -1075,92 +1076,92 @@ reads as not recorded, never as zero.</p>
         <tr class="border-t border-default">
           <td class="p-2 font-mono text-xs">macos</td>
           <td class="p-2 font-mono">110.4</td>
-          <td class="p-2 font-mono">19.0</td>
-          <td class="p-2 font-mono">19</td>
+          <td class="p-2 font-mono">25.0</td>
+          <td class="p-2 font-mono">18</td>
         </tr>
         <tr class="border-t border-default">
           <td class="p-2 font-mono text-xs">suite-shard (1)</td>
-          <td class="p-2 font-mono">99.9</td>
-          <td class="p-2 font-mono">58.9</td>
+          <td class="p-2 font-mono">99.1</td>
+          <td class="p-2 font-mono">101.2</td>
           <td class="p-2 font-mono">60</td>
         </tr>
         <tr class="border-t border-default">
           <td class="p-2 font-mono text-xs">suite-shard (3)</td>
-          <td class="p-2 font-mono">90.2</td>
-          <td class="p-2 font-mono">58.0</td>
+          <td class="p-2 font-mono">90.8</td>
+          <td class="p-2 font-mono">71.1</td>
           <td class="p-2 font-mono">60</td>
         </tr>
         <tr class="border-t border-default">
           <td class="p-2 font-mono text-xs">suite-shard (4)</td>
-          <td class="p-2 font-mono">87.2</td>
-          <td class="p-2 font-mono">69.5</td>
+          <td class="p-2 font-mono">88.9</td>
+          <td class="p-2 font-mono">79.0</td>
           <td class="p-2 font-mono">60</td>
         </tr>
         <tr class="border-t border-default">
           <td class="p-2 font-mono text-xs">suite-shard (2)</td>
-          <td class="p-2 font-mono">80.0</td>
-          <td class="p-2 font-mono">49.8</td>
+          <td class="p-2 font-mono">83.1</td>
+          <td class="p-2 font-mono">83.9</td>
           <td class="p-2 font-mono">60</td>
         </tr>
         <tr class="border-t border-default">
           <td class="p-2 font-mono text-xs">rust (1)</td>
-          <td class="p-2 font-mono">50.9</td>
-          <td class="p-2 font-mono">47.6</td>
+          <td class="p-2 font-mono">53.3</td>
+          <td class="p-2 font-mono">64.0</td>
           <td class="p-2 font-mono">60</td>
         </tr>
         <tr class="border-t border-default">
           <td class="p-2 font-mono text-xs">rust (3)</td>
           <td class="p-2 font-mono">49.3</td>
-          <td class="p-2 font-mono">40.9</td>
+          <td class="p-2 font-mono">46.6</td>
           <td class="p-2 font-mono">60</td>
         </tr>
         <tr class="border-t border-default">
           <td class="p-2 font-mono text-xs">coverage</td>
-          <td class="p-2 font-mono">41.1</td>
-          <td class="p-2 font-mono">26.5</td>
-          <td class="p-2 font-mono">60</td>
-        </tr>
-        <tr class="border-t border-default">
-          <td class="p-2 font-mono text-xs">web</td>
-          <td class="p-2 font-mono">33.1</td>
-          <td class="p-2 font-mono">44.0</td>
+          <td class="p-2 font-mono">41.4</td>
+          <td class="p-2 font-mono">35.5</td>
           <td class="p-2 font-mono">60</td>
         </tr>
         <tr class="border-t border-default">
           <td class="p-2 font-mono text-xs">ui-shard (3)</td>
-          <td class="p-2 font-mono">32.5</td>
-          <td class="p-2 font-mono">70.6</td>
+          <td class="p-2 font-mono">32.7</td>
+          <td class="p-2 font-mono">99.2</td>
+          <td class="p-2 font-mono">60</td>
+        </tr>
+        <tr class="border-t border-default">
+          <td class="p-2 font-mono text-xs">web</td>
+          <td class="p-2 font-mono">32.0</td>
+          <td class="p-2 font-mono">56.6</td>
           <td class="p-2 font-mono">60</td>
         </tr>
         <tr class="border-t border-default">
           <td class="p-2 font-mono text-xs">ui-shard (4)</td>
-          <td class="p-2 font-mono">30.4</td>
-          <td class="p-2 font-mono">57.5</td>
+          <td class="p-2 font-mono">31.8</td>
+          <td class="p-2 font-mono">78.4</td>
+          <td class="p-2 font-mono">60</td>
+        </tr>
+        <tr class="border-t border-default">
+          <td class="p-2 font-mono text-xs">ui-shard (1)</td>
+          <td class="p-2 font-mono">30.3</td>
+          <td class="p-2 font-mono">93.5</td>
           <td class="p-2 font-mono">60</td>
         </tr>
         <tr class="border-t border-default">
           <td class="p-2 font-mono text-xs">ui-shard (2)</td>
           <td class="p-2 font-mono">30.2</td>
-          <td class="p-2 font-mono">44.3</td>
-          <td class="p-2 font-mono">60</td>
-        </tr>
-        <tr class="border-t border-default">
-          <td class="p-2 font-mono text-xs">ui-shard (1)</td>
-          <td class="p-2 font-mono">29.8</td>
-          <td class="p-2 font-mono">61.0</td>
+          <td class="p-2 font-mono">70.2</td>
           <td class="p-2 font-mono">60</td>
         </tr>
         <tr class="border-t border-default">
           <td class="p-2 font-mono text-xs">struktura</td>
-          <td class="p-2 font-mono">25.7</td>
-          <td class="p-2 font-mono">47.9</td>
+          <td class="p-2 font-mono">25.8</td>
+          <td class="p-2 font-mono">74.3</td>
           <td class="p-2 font-mono">60</td>
         </tr>
         <tr class="border-t border-default">
           <td class="p-2 font-mono text-xs">bench</td>
           <td class="p-2 font-mono">25.4</td>
-          <td class="p-2 font-mono">21.8</td>
-          <td class="p-2 font-mono">19</td>
+          <td class="p-2 font-mono">24.8</td>
+          <td class="p-2 font-mono">18</td>
         </tr>
       </tbody>
     </table>
@@ -1214,16 +1215,16 @@ reads as not recorded, never as zero.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/178d68a3808195d45abc1417a2619582e9cf9a19/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/178d68a3808195d45abc1417a2619582e9cf9a19/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/178d68a3808195d45abc1417a2619582e9cf9a19/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/9ce3f90e5dfcc1d3d0a37a18ebe6d31dff70289d/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/9ce3f90e5dfcc1d3d0a37a18ebe6d31dff70289d/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/9ce3f90e5dfcc1d3d0a37a18ebe6d31dff70289d/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.1">v1.5.1</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/178d68a3808195d45abc1417a2619582e9cf9a19" class="font-mono underline">178d68a</a> · inputs <span class="font-mono">84e2d59e193d</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.1">v1.5.1</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/9ce3f90e5dfcc1d3d0a37a18ebe6d31dff70289d" class="font-mono underline">9ce3f90</a> · inputs <span class="font-mono">794061e94694</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>
