@@ -94050,6 +94050,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I5335",
+        "kind": "issue",
+        "label": "I5335",
+        "summary": "The observatory screen keeps half its budget on a slow hosted runner, and one slow tail does not fail the budget gate",
+        "route": "/cockpit/objects/issue/i5335",
+        "source": ".ai/repo/project/issues/I5335.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Five consecutive ui-checks runs on EPYC 7763 runners read system.http.live.ui.observatory warm p95 under 50 ms",
+            "A bench test with a target whose first reading is over its budget and whose second is under passes, and one over twice fails, naming both readings",
+            "docs/PERFORMANCE.md says a budget fails on two agreeing readings"
+          ],
+          "created_at": "2026-12-21",
+          "depends_on": [],
+          "evidence_required": [],
+          "milestone": "a-screen-is-fast-bounded-and-says-why",
+          "non_scope": [
+            "Raising the 100 ms budget of system.http.ui.* or system.http.live.ui.* (I2115, the owner's number)",
+            "Server-Timing (I3226) and concurrent readers (I4498)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/ui/observatory.rs",
+            "apps/majordomus-cli/src/ui/source.rs",
+            "apps/majordomus-cli/src/bench",
+            "docs/PERFORMANCE.md",
+            ".ai/repo/project/issues/I5335.yaml"
+          ],
+          "serves": [],
+          "slug": "the-observatory-keeps-half-its-budget",
+          "updated_at": "2026-12-21",
+          "validation": [
+            "majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib bench::",
+            "majordomus bench --check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -169582,6 +169623,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5335",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5335",
+        "target": "majordomus://milestone/a-screen-is-fast-bounded-and-says-why",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -183133,8 +183184,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4902,
-      "edges": 11062,
+      "nodes": 4903,
+      "edges": 11064,
       "acyclic": false,
       "truncated": false
     }
