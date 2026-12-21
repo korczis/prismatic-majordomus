@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "41b93c49e2907df3d05bd4089a0f8e7fb9e925e106c9741d5292f02ab6983c85",
+    "fingerprint": "66553b8f1ea7e66ece5a1626ab5653d054926cd6cf0c70c58301f545e67b2b36",
     "summary": {
-      "total": 4415,
+      "total": 4416,
       "builtin": 241,
-      "declarative": 4174,
+      "declarative": 4175,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4174
+        "resource": 4175
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4184
+        "implemented": 4185
       },
       "mcp_tools": 220,
-      "mcp_resources": 4232,
+      "mcp_resources": 4233,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102392,7 +102392,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1489,
+        "capabilities": 1490,
         "capability_ids": []
       },
       {
@@ -103123,7 +103123,7 @@
     ]
   },
   "index": {
-    "fingerprint": "7691306751805c44aa5584d8ecee52a174762a9c80c19dcec909663c22182632",
+    "fingerprint": "d2afc6066defa4ab66bce7fbe17a75fd76533f5277bda034b8259106157f9e70",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103163,7 +103163,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1489,
+      "issue": 1490,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -111032,7 +111032,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160570
+        "bytes": 160699
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131476,6 +131476,17 @@
         "bytes": 1738
       },
       {
+        "uri": "majordomus://issue/I5268",
+        "kind": "issue",
+        "identity": "I5268",
+        "title": "Self update's hand-over starts a freshly written launcher through the busy retry",
+        "description": "self_update's hand_over starts `<install_dir>/majordomus serve ensure` through crate::process::retrying_busy, so a launcher written a moment ago and still open in a forked child is waited for instead of reported as one that could not be run.",
+        "path": ".ai/repo/project/issues/I5268.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1913
+      },
+      {
         "uri": "majordomus://issue/I5274",
         "kind": "issue",
         "identity": "I5274",
@@ -149336,7 +149347,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1489
+      "objects": 1490
     },
     {
       "name": "knowledge",
