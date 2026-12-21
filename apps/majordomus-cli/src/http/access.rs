@@ -26,6 +26,29 @@
 //! request that carries one came through a proxy, so whoever sent it is a stranger, however
 //! local the proxy's own address and whatever address the header names.
 //!
+//! ```
+//! use majordomus_cli::http::access::Access;
+//! use majordomus_cli::http::Request;
+//! let token = "t".repeat(32);
+//! let access = Access::with_token(Some(&token)).unwrap();
+//! let from = |peer: &str, headers: &[(&str, &str)]| {
+//!     Request::parse_target("GET", "/ui/", vec![])
+//!         .with_headers(headers.iter().map(|(n, v)| (n.to_string(), v.to_string())).collect())
+//!         .with_remote(Some(peer.parse().unwrap()))
+//! };
+//! // this machine and its LAN: no token
+//! assert!(!access.stranger(&from("127.0.0.1", &[])));
+//! assert!(!access.stranger(&from("192.168.1.20", &[])));
+//! // beyond the LAN: the token, or 401
+//! assert!(access.stranger(&from("203.0.113.9", &[])));
+//! let bearer = format!("Bearer {token}");
+//! assert!(!access.stranger(&from("203.0.113.9", &[("Authorization", bearer.as_str())])));
+//! assert_eq!(access.refusal().status, 401);
+//! // a header claiming the LAN admits nobody
+//! assert!(access.stranger(&from("203.0.113.9", &[("X-Forwarded-For", "192.168.1.20")])));
+//! assert!(access.stranger(&from("192.168.1.30", &[("X-Forwarded-For", "192.168.1.20")])));
+//! ```
+//!
 //! On 2026-12-12 the hosted hub answered unauthenticated internet callers on every one of
 //! those surfaces, and its provider scaled it to zero
 //! (`.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md`). This
@@ -141,6 +164,23 @@ impl Access {
     /// [`MIN_TOKEN_BYTES`] is an error, so a typo cannot open a weak door. With
     /// [`BEHIND_PROXY_ENV`] set to `1`, no peer is taken for the caller: the operator of a
     /// proxy on this machine or its network that strips the forwarding headers says so there.
+    ///
+    /// ```
+    /// use majordomus_cli::http::access::{Access, BEHIND_PROXY_ENV, TOKEN_ENV};
+    /// use majordomus_cli::http::Request;
+    /// std::env::remove_var(BEHIND_PROXY_ENV);
+    /// std::env::set_var(TOKEN_ENV, "short");
+    /// assert!(Access::from_env().unwrap_err().contains("5 bytes"), "a weak token stops the start");
+    /// std::env::set_var(TOKEN_ENV, "t".repeat(32));
+    /// assert!(Access::from_env().unwrap().configured());
+    /// std::env::remove_var(TOKEN_ENV);
+    /// assert!(!Access::from_env().unwrap().configured());
+    /// // behind a proxy that strips the forwarding headers, loopback is a stranger too
+    /// std::env::set_var(BEHIND_PROXY_ENV, "1");
+    /// let loopback = Request::parse_target("GET", "/", vec![])
+    ///     .with_remote(Some("127.0.0.1".parse().unwrap()));
+    /// assert!(Access::from_env().unwrap().stranger(&loopback));
+    /// ```
     pub fn from_env() -> Result<Self, String> {
         let value = std::env::var(TOKEN_ENV).ok();
         let access = Self::with_token(value.as_deref())?;
@@ -152,7 +192,17 @@ impl Access {
         )
     }
 
-    /// The policy for `token`, with the same rules as [`Access::from_env`].
+    /// The policy for `token`: none is no token, and a value shorter than
+    /// [`MIN_TOKEN_BYTES`] or holding a character a header cannot carry is an error, so a
+    /// typo cannot open a weak door.
+    ///
+    /// ```
+    /// use majordomus_cli::http::access::Access;
+    /// assert!(Access::with_token(Some(&"t".repeat(32))).unwrap().configured());
+    /// assert!(!Access::with_token(None).unwrap().configured());
+    /// assert!(Access::with_token(Some("short")).unwrap_err().contains("5 bytes"));
+    /// assert!(Access::with_token(Some(&"\u{e9}".repeat(32))).is_err(), "not printable ASCII");
+    /// ```
     pub fn with_token(token: Option<&str>) -> Result<Self, String> {
         let token = token.map(str::trim).filter(|t| !t.is_empty());
         match token {
@@ -176,6 +226,15 @@ impl Access {
     /// The same policy for a process behind a platform's proxy (a hosted deployment): no
     /// peer is taken for the caller, loopback and the local network included, since a
     /// platform's proxy reaches its process from a private address of its own.
+    ///
+    /// ```
+    /// use majordomus_cli::http::access::Access;
+    /// use majordomus_cli::http::Request;
+    /// let loopback = Request::parse_target("GET", "/", vec![])
+    ///     .with_remote(Some("127.0.0.1".parse().unwrap()));
+    /// assert!(Access::default().classify(&loopback).is_none());
+    /// assert!(Access::default().behind_proxy().classify(&loopback).is_some());
+    /// ```
     pub fn behind_proxy(mut self) -> Self {
         self.peer_is_caller = false;
         self
@@ -246,12 +305,32 @@ impl Access {
         !local && !self.authenticated(req)
     }
 
-    /// Whether a token is configured.
+    /// Whether a token is configured, which is what decides whether a caller on another
+    /// host can be authenticated at all: without one every such caller is a stranger.
+    ///
+    /// ```
+    /// use majordomus_cli::http::access::Access;
+    /// assert!(!Access::default().configured());
+    /// ```
     pub fn configured(&self) -> bool {
         self.token.is_some()
     }
 
-    /// Whether `req` presents the configured token as `Authorization: Bearer <token>`.
+    /// Whether `req` presents the configured token as `Authorization: Bearer <token>`,
+    /// compared in constant time; no token configured authenticates nobody.
+    ///
+    /// ```
+    /// use majordomus_cli::http::access::Access;
+    /// use majordomus_cli::http::Request;
+    /// let token = "t".repeat(32);
+    /// let ask = |value: String| Request::parse_target("GET", "/", vec![])
+    ///     .with_headers(vec![("Authorization".to_string(), value)]);
+    /// let access = Access::with_token(Some(&token)).unwrap();
+    /// assert!(access.authenticated(&ask(format!("bearer {token}"))));
+    /// assert!(!access.authenticated(&ask(format!("Bearer {token}x"))));
+    /// assert!(!access.authenticated(&ask(token.clone())), "no scheme");
+    /// assert!(!Access::default().authenticated(&ask(format!("Bearer {token}"))));
+    /// ```
     pub fn authenticated(&self, req: &Request) -> bool {
         let Some(token) = self.token.as_deref() else {
             return false;

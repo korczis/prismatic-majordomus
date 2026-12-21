@@ -462,6 +462,18 @@ impl Router {
 
     /// The same router, answering a caller on another host by `access` (I5155). Without it
     /// a router answers such a caller nothing but its health and the signed mesh routes.
+    ///
+    /// ```no_run
+    /// use majordomus_cli::http::access::Access;
+    /// use majordomus_cli::http::Router;
+    /// # fn router() -> Router { unimplemented!() }
+    /// use majordomus_cli::http::Request;
+    /// let hosted = router().with_access(Access::default().behind_proxy());
+    /// // behind a platform's proxy even a loopback peer is a stranger
+    /// let req = Request::parse_target("GET", "/api/v1/repository", vec![])
+    ///     .with_remote(Some("127.0.0.1".parse().unwrap()));
+    /// assert_eq!(hosted.handle(&req).status, 401);
+    /// ```
     pub fn with_access(mut self, access: super::access::Access) -> Self {
         self.access = access;
         self
