@@ -70,8 +70,17 @@ waits = ["I3230", "I2984", "I2985", "I2999"]
 # the Czech page builds to 172,629 bytes (validate run 47520477080, site job). The list cannot
 # honestly shrink, and nothing else on the page changed. 174000 leaves about 1.4 kB, the size of
 # two more listed issues; the next raise needs the same measurement.
+#
+# Raised a third time on 2026-12-13 (#3642), from 174000 to 179000, on the owner's order for a
+# livelier landing page: a carousel of the product's own screens, a drawn backdrop and a stronger
+# call to action. Measured on a local build of that branch from the committed data: the Czech
+# homepage is 177,554 bytes and the English 174,514; the carousel's markup is 3,728 of them and
+# the two backdrop <img>s 464, so without them the Czech page is about 172.9 kB, under the old
+# budget. Its script is not inline: js/flowbite-carousel.js (14.8 kB) counts under assets_bytes,
+# which still holds. 179000 leaves about 1.4 kB, as the last raise did; the next raise needs the
+# same measurement.
 [budget]
-html_bytes = 174000
+html_bytes = 179000
 assets_bytes = 340000
 inline_json_bytes = 8000
 
