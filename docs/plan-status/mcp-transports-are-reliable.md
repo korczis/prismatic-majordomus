@@ -246,6 +246,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5295; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5296; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5327; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I5334; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I2901; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I2902; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I2903; they may not run concurrently |

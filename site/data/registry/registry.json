@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "7a9609b3888accca07a61e926668ccccf8cdde61ce726abfccaf6f86a0ee6d9e",
+    "fingerprint": "156c64794edad67a60c98275241504a3f60fd82ce486036b1cbc9df6bff8c129",
     "summary": {
-      "total": 4416,
+      "total": 4418,
       "builtin": 241,
-      "declarative": 4175,
+      "declarative": 4177,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4175
+        "resource": 4177
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4185
+        "implemented": 4187
       },
       "mcp_tools": 220,
-      "mcp_resources": 4233,
+      "mcp_resources": 4235,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1490,
+        "capabilities": 1491,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 741,
+        "capabilities": 742,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "83519c32f443e7b82e36eeb542dab5c97c35bcc324aba05f9e0202df1dca7dd9",
+    "fingerprint": "08e413863906916a6bf644d13628198ddfec94413df3a5598fbc5c7b5ded97ed",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1490,
+      "issue": 1491,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 741,
+      "test": 742,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160673
+        "bytes": 160829
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131421,6 +131421,17 @@
         "bytes": 1958
       },
       {
+        "uri": "majordomus://issue/I5334",
+        "kind": "issue",
+        "identity": "I5334",
+        "title": "pages-check refuses a trunk commit only for a publication that commit owes, not for one a later commit owes",
+        "description": "Section 3 of scripts/ci/pages-check notes, and does not refuse, an owed publication whose oldest unpublished change came after the commit named by --for; the commit that carries that change is still refused.",
+        "path": ".ai/repo/project/issues/I5334.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1979
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146954,6 +146965,14 @@
         "bytes": 3205
       },
       {
+        "uri": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "kind": "test",
+        "identity": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "path": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "source_class": "case",
+        "bytes": 2954
+      },
+      {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "kind": "test",
         "identity": "test/cases/53_status_vocabulary.sh",
@@ -149215,7 +149234,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1490
+      "objects": 1491
     },
     {
       "name": "knowledge",
@@ -149377,7 +149396,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 741
+      "objects": 742
     },
     {
       "name": "use-case",
