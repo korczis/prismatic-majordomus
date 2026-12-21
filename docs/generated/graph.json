@@ -123791,6 +123791,13 @@
         "source": "test/cases/536_the_coverage_gate_names_the_failing_test.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "kind": "test",
+        "label": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "route": "/cockpit/objects/test/test-cases-5377-a-head-off-the-trunk-is-not-refused-for-the-trunks-deploy-sh",
+        "source": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "kind": "test",
         "label": "test/cases/53_status_vocabulary.sh",
@@ -177874,6 +177881,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182915,8 +182927,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4898,
-      "edges": 11054,
+      "nodes": 4899,
+      "edges": 11055,
       "acyclic": false,
       "truncated": false
     }

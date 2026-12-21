@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "6a7799c8ad83f623ecc2d66a8dd1ed5acdf44532381fdb1910cc39eff5261d9f",
+    "fingerprint": "b11b08f94aa1d803a97c48793cb2c4826dcde1cf0bd71f4b456ce742a97e405b",
     "summary": {
-      "total": 4413,
+      "total": 4414,
       "builtin": 241,
-      "declarative": 4172,
+      "declarative": 4173,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4172
+        "resource": 4173
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4182
+        "implemented": 4183
       },
       "mcp_tools": 220,
-      "mcp_resources": 4230,
+      "mcp_resources": 4231,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 740,
+        "capabilities": 741,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "373e8136b4ca48228fc033feb622380c77965d7d383882a49b744f7337ccd09e",
+    "fingerprint": "7afb43497edcbacf088dbfe306b0f9e1e2247bfffb5c06be42dc72cab6b40b6e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 740,
+      "test": 741,
       "use-case": 50,
       "workspace": 1
     },
@@ -146924,6 +146924,14 @@
         "bytes": 7114
       },
       {
+        "uri": "majordomus://test/test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "kind": "test",
+        "identity": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "path": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "source_class": "case",
+        "bytes": 3205
+      },
+      {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "kind": "test",
         "identity": "test/cases/53_status_vocabulary.sh",
@@ -149347,7 +149355,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 740
+      "objects": 741
     },
     {
       "name": "use-case",
