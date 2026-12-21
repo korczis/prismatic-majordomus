@@ -9477,7 +9477,7 @@
           "type": "string | null"
         },
         {
-          "description": "Repository-relative paths.",
+          "description": "Repository-relative paths; `milestone:<id>` and `issue:<id>` stand for the files of\nthose records. Any other name before a colon is refused for an exclusive claim as\n`scope_not_a_path`.",
           "name": "scope",
           "refs": [],
           "required": true,
@@ -68370,6 +68370,13 @@
           "refs": [],
           "required": false,
           "type": "integer | null"
+        },
+        {
+          "description": "The paths a claim holds: the scope asked for, with `milestone:<id>` and `issue:<id>`\nas the files of those records (I3771). Absent for everything else.",
+          "name": "scope",
+          "refs": [],
+          "required": false,
+          "type": "array of string"
         }
       ],
       "type": "object",

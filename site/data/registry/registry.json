@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "7065356c3543fc4af029a725b192d0190fb257164554d5821c8541487f2087d5",
+    "fingerprint": "4edc5d269f6d4a1c115f59322db84d87ea6c754e30d45be7919720215cac64bc",
     "summary": {
-      "total": 4411,
+      "total": 4412,
       "builtin": 241,
-      "declarative": 4170,
+      "declarative": 4171,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4170
+        "resource": 4171
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4180
+        "implemented": 4181
       },
       "mcp_tools": 220,
-      "mcp_resources": 4228,
+      "mcp_resources": 4229,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -52168,6 +52168,13 @@
                 "format": "uint64",
                 "minimum": 0,
                 "description": "The fencing epoch an exclusive claim was admitted under: what a write made under the\nclaim names, and what a later holder exceeds (I3174). Absent for everything else."
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The paths a claim holds: the scope asked for, with `milestone:<id>` and `issue:<id>`\nas the files of those records (I3771). Absent for everything else."
               }
             },
             "required": [
@@ -53553,7 +53560,7 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "Repository-relative paths."
+                "description": "Repository-relative paths; `milestone:<id>` and `issue:<id>` stand for the files of\nthose records. Any other name before a colon is refused for an exclusive claim as\n`scope_not_a_path`."
               },
               "intent": {
                 "type": [
@@ -53644,6 +53651,13 @@
                 "format": "uint64",
                 "minimum": 0,
                 "description": "The fencing epoch an exclusive claim was admitted under: what a write made under the\nclaim names, and what a later holder exceeds (I3174). Absent for everything else."
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The paths a claim holds: the scope asked for, with `milestone:<id>` and `issue:<id>`\nas the files of those records (I3771). Absent for everything else."
               }
             },
             "required": [
@@ -56003,6 +56017,13 @@
                     "format": "uint64",
                     "minimum": 0,
                     "description": "The fencing epoch an exclusive claim was admitted under: what a write made under the\nclaim names, and what a later holder exceeds (I3174). Absent for everything else."
+                  },
+                  "scope": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The paths a claim holds: the scope asked for, with `milestone:<id>` and `issue:<id>`\nas the files of those records (I3771). Absent for everything else."
                   }
                 },
                 "required": [
@@ -56145,6 +56166,13 @@
                 "format": "uint64",
                 "minimum": 0,
                 "description": "The fencing epoch an exclusive claim was admitted under: what a write made under the\nclaim names, and what a later holder exceeds (I3174). Absent for everything else."
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The paths a claim holds: the scope asked for, with `milestone:<id>` and `issue:<id>`\nas the files of those records (I3771). Absent for everything else."
               }
             },
             "required": [
@@ -62236,6 +62264,13 @@
                 "format": "uint64",
                 "minimum": 0,
                 "description": "The fencing epoch an exclusive claim was admitted under: what a write made under the\nclaim names, and what a later holder exceeds (I3174). Absent for everything else."
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The paths a claim holds: the scope asked for, with `milestone:<id>` and `issue:<id>`\nas the files of those records (I3771). Absent for everything else."
               }
             },
             "required": [
@@ -62384,6 +62419,13 @@
                 "format": "uint64",
                 "minimum": 0,
                 "description": "The fencing epoch an exclusive claim was admitted under: what a write made under the\nclaim names, and what a later holder exceeds (I3174). Absent for everything else."
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The paths a claim holds: the scope asked for, with `milestone:<id>` and `issue:<id>`\nas the files of those records (I3771). Absent for everything else."
               }
             },
             "required": [
@@ -62549,6 +62591,13 @@
                 "format": "uint64",
                 "minimum": 0,
                 "description": "The fencing epoch an exclusive claim was admitted under: what a write made under the\nclaim names, and what a later holder exceeds (I3174). Absent for everything else."
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The paths a claim holds: the scope asked for, with `milestone:<id>` and `issue:<id>`\nas the files of those records (I3771). Absent for everything else."
               }
             },
             "required": [
@@ -62692,6 +62741,13 @@
                 "format": "uint64",
                 "minimum": 0,
                 "description": "The fencing epoch an exclusive claim was admitted under: what a write made under the\nclaim names, and what a later holder exceeds (I3174). Absent for everything else."
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The paths a claim holds: the scope asked for, with `milestone:<id>` and `issue:<id>`\nas the files of those records (I3771). Absent for everything else."
               }
             },
             "required": [
@@ -62821,6 +62877,13 @@
                 "format": "uint64",
                 "minimum": 0,
                 "description": "The fencing epoch an exclusive claim was admitted under: what a write made under the\nclaim names, and what a later holder exceeds (I3174). Absent for everything else."
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The paths a claim holds: the scope asked for, with `milestone:<id>` and `issue:<id>`\nas the files of those records (I3771). Absent for everything else."
               }
             },
             "required": [
@@ -63036,6 +63099,13 @@
                 "format": "uint64",
                 "minimum": 0,
                 "description": "The fencing epoch an exclusive claim was admitted under: what a write made under the\nclaim names, and what a later holder exceeds (I3174). Absent for everything else."
+              },
+              "scope": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The paths a claim holds: the scope asked for, with `milestone:<id>` and `issue:<id>`\nas the files of those records (I3771). Absent for everything else."
               }
             },
             "required": [
@@ -103089,7 +103159,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 740,
+        "capabilities": 741,
         "capability_ids": []
       },
       {
@@ -103183,7 +103253,7 @@
     ]
   },
   "index": {
-    "fingerprint": "689a005531f74b1aa8db7bad1aca8fbf633936cb6879c96119f64ec0211c3c09",
+    "fingerprint": "1dceb5315fe78b7e161ae8cfb52bb46e4d41ba4839b1b4c976521a274de574e9",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103237,7 +103307,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 740,
+      "test": 741,
       "use-case": 50,
       "workspace": 1
     },
@@ -111011,7 +111081,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 119656
+        "bytes": 120169
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -145646,6 +145716,14 @@
         "bytes": 14761
       },
       {
+        "uri": "majordomus://test/test/cases/3744_a_claim_scope_that_is_not_a_path_is_refused.sh",
+        "kind": "test",
+        "identity": "test/cases/3744_a_claim_scope_that_is_not_a_path_is_refused.sh",
+        "path": "test/cases/3744_a_claim_scope_that_is_not_a_path_is_refused.sh",
+        "source_class": "case",
+        "bytes": 3151
+      },
+      {
         "uri": "majordomus://test/test/cases/3747_a_gated_step_leaves_its_receipt.sh",
         "kind": "test",
         "identity": "test/cases/3747_a_gated_step_leaves_its_receipt.sh",
@@ -149517,7 +149595,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 740
+      "objects": 741
     },
     {
       "name": "use-case",
