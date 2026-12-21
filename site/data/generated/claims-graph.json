@@ -780,6 +780,60 @@
       "note": "The benchmark, its runner and its calculator exist; what is missing is enough evidence. The generated report states what the recorded runs show and why no claim follows yet."
     },
     {
+      "id": "claim:proof-t1-external-onboarding",
+      "kind": "claim",
+      "label": "A proof test will record whether a coding agent adopts Majordomus in a repository not built around it, from the published installer to an accepted finish, and what the adoption costs that repository",
+      "status": "planned",
+      "route": "/guarantees/proof-t1-external-onboarding/",
+      "external": false,
+      "note": "Settled by test t1-external-onboarding of .ai/repo/benchmarks/proof-plan.yaml. The test is registered before its protocol, so no record counts toward it and it reads not_run; its trials protocol and selection floors are registered by I3360."
+    },
+    {
+      "id": "claim:proof-t2-ab-workflow",
+      "kind": "claim",
+      "label": "A proof test will compare the accepted results of the same agents with and without Majordomus over a corpus of tasks registered before its first run",
+      "status": "planned",
+      "route": "/guarantees/proof-t2-ab-workflow/",
+      "external": false,
+      "note": "Settled by test t2-ab-workflow of .ai/repo/benchmarks/proof-plan.yaml. The test is registered before its protocol, so no record counts toward it and it reads not_run; its paired protocol names the corpus suite's registration block, registered by I3370, and acceptance is measured as I3133 defines it."
+    },
+    {
+      "id": "claim:proof-t3-delivery-economics",
+      "kind": "claim",
+      "label": "A proof test will state each task's wall time, human interventions, CI reruns and spend over a delivery window declared before it opens, with every field it cannot observe named as not observed",
+      "status": "planned",
+      "route": "/guarantees/proof-t3-delivery-economics/",
+      "external": false,
+      "note": "Settled by test t3-delivery-economics of .ai/repo/benchmarks/proof-plan.yaml. The test is registered before its protocol, so no record counts toward it and it reads not_run; its window protocol is registered by I3383."
+    },
+    {
+      "id": "claim:proof-t4-mesh-value",
+      "kind": "claim",
+      "label": "A proof test will compare the wall time of coordinated workers on the mesh with that of one agent on the same tasks, with the accepted share held to a margin registered in advance",
+      "status": "planned",
+      "route": "/guarantees/proof-t4-mesh-value/",
+      "external": false,
+      "note": "Settled by test t4-mesh-value of .ai/repo/benchmarks/proof-plan.yaml. The test is registered before its protocol, so no record counts toward it and it reads not_run; its paired protocol names the mesh suite's registration block, registered by I3388, and the topology arm is declared as I3298 declares it."
+    },
+    {
+      "id": "claim:proof-t5-resilience",
+      "kind": "claim",
+      "label": "A proof test will inject worker, connection and conflict faults into work in progress and record whether the work resumes to an accepted finish with no commit lost and no completion duplicated",
+      "status": "planned",
+      "route": "/guarantees/proof-t5-resilience/",
+      "external": false,
+      "note": "Settled by test t5-resilience of .ai/repo/benchmarks/proof-plan.yaml. The test is registered before its protocol, so no record counts toward it and it reads not_run; its trials protocol and fault kinds are registered by I3391."
+    },
+    {
+      "id": "claim:proof-t6-first-intent",
+      "kind": "claim",
+      "label": "A proof test will record whether a developer who has not contributed to Majordomus reaches a first verified intent in a repository of their own with only the public site",
+      "status": "planned",
+      "route": "/guarantees/proof-t6-first-intent/",
+      "external": false,
+      "note": "Settled by test t6-first-intent of .ai/repo/benchmarks/proof-plan.yaml. The test is registered before its protocol, so no record counts toward it and it reads not_run; who counts as a newcomer and how many trials decide are registered by I3398."
+    },
+    {
       "id": "claim:cost-per-outcome",
       "kind": "claim",
       "label": "Cost per accepted outcome will be reported from measured data only",
@@ -2274,6 +2328,15 @@
       "note": "the case builds a fixture site, runs the pass and scripts/ci/link-check over it, and plants an undeclared node, another diagram's node, an absent diagram and a duplicate declared name; the viewer's behaviour in a browser is the diagram spec of scripts/interaction-probe, which this claim does not cover."
     },
     {
+      "id": "claim:installer-installs-what-the-host-can-load",
+      "kind": "claim",
+      "label": "On Linux the installer runs the verified build's native executable before installing it, installs the release's musl build when the glibc build cannot start here, and installs nothing when neither starts",
+      "status": "guaranteed",
+      "route": "/guarantees/installer-installs-what-the-host-can-load/",
+      "external": false,
+      "note": "The launcher in bin/ is shell and answers version without loading the executable, so it proves nothing about the C library. A glibc build that asks for a newer glibc than the host has (GLIBC_2.32 against Ubuntu 18.04's 2.27) is replaced by the musl build of the same release, downloaded and verified like the first, and the loader's error is named; a glibc build that runs is installed with no word about musl; when no build starts the existing installation is untouched (I2106)."
+    },
+    {
       "id": "impl:.github/workflows/pages.yml",
       "kind": "implementation",
       "label": ".github/workflows/pages.yml",
@@ -3758,6 +3821,13 @@
       "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/08_no_forbidden_constructs.sh"
     },
     {
+      "id": "test:test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
+      "kind": "test",
+      "label": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
+      "external": true,
+      "route": "https://github.com/korczis/prismatic-majordomus/blob/master/test/cases/1017_the_installer_installs_what_the_libc_can_load.sh"
+    },
+    {
       "id": "test:test/cases/1037_the_closing_question_is_measured.sh",
       "kind": "test",
       "label": "test/cases/1037_the_closing_question_is_measured.sh",
@@ -5060,6 +5130,36 @@
       "kind": "specified_by"
     },
     {
+      "source": "claim:proof-t1-external-onboarding",
+      "target": "source:docs/ECONOMICS.md",
+      "kind": "specified_by"
+    },
+    {
+      "source": "claim:proof-t2-ab-workflow",
+      "target": "source:docs/ECONOMICS.md",
+      "kind": "specified_by"
+    },
+    {
+      "source": "claim:proof-t3-delivery-economics",
+      "target": "source:docs/ECONOMICS.md",
+      "kind": "specified_by"
+    },
+    {
+      "source": "claim:proof-t4-mesh-value",
+      "target": "source:docs/ECONOMICS.md",
+      "kind": "specified_by"
+    },
+    {
+      "source": "claim:proof-t5-resilience",
+      "target": "source:docs/ECONOMICS.md",
+      "kind": "specified_by"
+    },
+    {
+      "source": "claim:proof-t6-first-intent",
+      "target": "source:docs/ECONOMICS.md",
+      "kind": "specified_by"
+    },
+    {
       "source": "claim:cost-per-outcome",
       "target": "source:docs/DESIGN.md",
       "kind": "specified_by"
@@ -5887,6 +5987,11 @@
     {
       "source": "claim:a-diagram-is-named-linked-and-addressable",
       "target": "source:docs/DIAGRAMS.md",
+      "kind": "specified_by"
+    },
+    {
+      "source": "claim:installer-installs-what-the-host-can-load",
+      "target": "source:docs/INSTALL.md",
       "kind": "specified_by"
     },
     {
@@ -7085,6 +7190,11 @@
       "kind": "implemented_by"
     },
     {
+      "source": "claim:installer-installs-what-the-host-can-load",
+      "target": "impl:share/install/install.sh.in",
+      "kind": "implemented_by"
+    },
+    {
       "source": "claim:distribution-canonical-model",
       "target": "test:test/cases/84_distribution_model.sh",
       "kind": "proved_by"
@@ -8277,6 +8387,11 @@
     {
       "source": "claim:a-diagram-is-named-linked-and-addressable",
       "target": "test:test/cases/3006_diagrams_are_interactive_and_linkable.sh",
+      "kind": "proved_by"
+    },
+    {
+      "source": "claim:installer-installs-what-the-host-can-load",
+      "target": "test:test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
       "kind": "proved_by"
     }
   ]

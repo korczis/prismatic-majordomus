@@ -62,6 +62,7 @@ lanes:
       - repository-automation-is-typed
       - execution-telemetry
       - a-profile-is-resolved-once-and-enforced
+      - the-server-runs-on-an-async-stack
   - key: derive
     title: "Derive, build and performance"
     milestones:
@@ -152,6 +153,7 @@ lanes:
       - every-model-call-is-paid-from-a-declared-source
       - an-inference-names-its-source-and-budget
       - a-review-is-published-at-its-commit
+      - memory-and-context-intelligence
   - key: deploy
     title: "Deployment and identity"
     milestones:

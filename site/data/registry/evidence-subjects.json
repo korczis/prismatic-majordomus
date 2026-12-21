@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.0"
+    "version": "1.5.1"
   },
   "route": "/evidence/",
   "kinds": [
@@ -486,6 +486,11 @@
       "kind": "capability",
       "subject": "capability:health.report",
       "path": "/evidence/capabilities/health-report/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:integration.ci_janitor",
+      "path": "/evidence/capabilities/integration-ci-janitor/"
     },
     {
       "kind": "capability",
@@ -1734,6 +1739,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:installer-installs-what-the-host-can-load",
+      "path": "/evidence/claims/installer-installs-what-the-host-can-load/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:installer-verifies-before-installing",
       "path": "/evidence/claims/installer-verifies-before-installing/"
     },
@@ -2141,6 +2151,36 @@
       "kind": "claim",
       "subject": "claim:prompt-continuity",
       "path": "/evidence/claims/prompt-continuity/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t1-external-onboarding",
+      "path": "/evidence/claims/proof-t1-external-onboarding/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t2-ab-workflow",
+      "path": "/evidence/claims/proof-t2-ab-workflow/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t3-delivery-economics",
+      "path": "/evidence/claims/proof-t3-delivery-economics/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t4-mesh-value",
+      "path": "/evidence/claims/proof-t4-mesh-value/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t5-resilience",
+      "path": "/evidence/claims/proof-t5-resilience/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:proof-t6-first-intent",
+      "path": "/evidence/claims/proof-t6-first-intent/"
     },
     {
       "kind": "claim",
@@ -3376,6 +3416,11 @@
       "kind": "command",
       "subject": "command:prs explain",
       "path": "/evidence/commands/prs-explain/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:prs janitor",
+      "path": "/evidence/commands/prs-janitor/"
     },
     {
       "kind": "command",
@@ -5278,6 +5323,18 @@
       "page": "/evidence/capabilities/health-report/",
       "programs": [],
       "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:integration.ci_janitor": {
+      "kind": "capability",
+      "id": "integration.ci_janitor",
+      "page": "/evidence/capabilities/integration-ci-janitor/",
+      "programs": [],
+      "members": [
+        "command:prs janitor"
+      ],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -9337,6 +9394,29 @@
       "mechanisms": [],
       "findings": []
     },
+    "claim:installer-installs-what-the-host-can-load": {
+      "kind": "claim",
+      "id": "installer-installs-what-the-host-can-load",
+      "status": "guaranteed",
+      "page": "/evidence/claims/installer-installs-what-the-host-can-load/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:1017_the_installer_installs_what_the_libc_can_load",
+          "path": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/INSTALL.md",
+            "share/install/install.sh.in",
+            "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "claim:installer-verifies-before-installing": {
       "kind": "claim",
       "id": "installer-verifies-before-installing",
@@ -11213,6 +11293,114 @@
       "mechanisms": [],
       "findings": []
     },
+    "claim:proof-t1-external-onboarding": {
+      "kind": "claim",
+      "id": "proof-t1-external-onboarding",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t1-external-onboarding/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t2-ab-workflow": {
+      "kind": "claim",
+      "id": "proof-t2-ab-workflow",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t2-ab-workflow/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t3-delivery-economics": {
+      "kind": "claim",
+      "id": "proof-t3-delivery-economics",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t3-delivery-economics/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t4-mesh-value": {
+      "kind": "claim",
+      "id": "proof-t4-mesh-value",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t4-mesh-value/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t5-resilience": {
+      "kind": "claim",
+      "id": "proof-t5-resilience",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t5-resilience/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:proof-t6-first-intent": {
+      "kind": "claim",
+      "id": "proof-t6-first-intent",
+      "status": "planned",
+      "page": "/evidence/claims/proof-t6-first-intent/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "inputs": [
+            "docs/ECONOMICS.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "claim:provider-capability-evidence": {
       "kind": "claim",
       "id": "provider-capability-evidence",
@@ -12825,6 +13013,12 @@
           "via": "behaviour",
           "test": "suite:4264_adr_check_names_what_it_skipped",
           "path": "test/cases/4264_adr_check_names_what_it_skipped.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:5204_the_adr_identity_lock_holds_when_mkdir_lies",
+          "path": "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
           "category": "e2e"
         },
         {
@@ -17759,6 +17953,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:5047_evidence_is_written_as_the_reader_reads_it",
+          "path": "test/cases/5047_evidence_is_written_as_the_reader_reads_it.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:581_no_plan_stamp_without_its_event",
           "path": "test/cases/581_no_plan_stamp_without_its_event.sh",
           "category": "e2e"
@@ -17833,6 +18033,12 @@
           "via": "negative",
           "test": "suite:4778_plan_evidence_records_a_named_trunk_commit",
           "path": "test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:5047_evidence_is_written_as_the_reader_reads_it",
+          "path": "test/cases/5047_evidence_is_written_as_the_reader_reads_it.sh",
           "category": "e2e"
         },
         {
@@ -18190,6 +18396,25 @@
       "kind": "command",
       "id": "prs explain",
       "page": "/evidence/commands/prs-explain/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:prs janitor": {
+      "kind": "command",
+      "id": "prs janitor",
+      "page": "/evidence/commands/prs-janitor/",
       "programs": [
         "native"
       ],
@@ -21070,6 +21295,7 @@
       "members": [
         "claim:distribution-canonical-model",
         "claim:install-command-is-derived",
+        "claim:installer-installs-what-the-host-can-load",
         "claim:installer-verifies-before-installing",
         "claim:legacy-migration",
         "claim:no-network",
@@ -28693,6 +28919,16 @@
       "routes": [
         {
           "via": "rule",
+          "test": "crate:integration_executor",
+          "path": "apps/majordomus-cli/tests/integration_executor.rs",
+          "category": "integration",
+          "inputs": [
+            "apps/majordomus-cli/tests/integration_executor.rs",
+            ".ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
+          ]
+        },
+        {
+          "via": "rule",
           "test": "suite:2999_delivery_is_expedited_only_where_the_rule_says",
           "path": "test/cases/2999_delivery_is_expedited_only_where_the_rule_says.sh",
           "category": "e2e",
@@ -30887,6 +31123,7 @@
     "crate:board_snapshot",
     "crate:brief",
     "crate:capability_cache_switch",
+    "crate:changelog_staged_merge",
     "crate:cli",
     "crate:cli_docs",
     "crate:cli_validate_violations",
@@ -30921,7 +31158,6 @@
     "crate:integration_across_machines",
     "crate:integration_cleanup_read",
     "crate:integration_dry_run_proof",
-    "crate:integration_executor",
     "crate:integration_merged_branches",
     "crate:integration_record_reopen",
     "crate:integration_refresh_trail",
@@ -30981,7 +31217,6 @@
     "crate:ui_shared_scope",
     "crate:worktree",
     "suite:09_site_mobile_first",
-    "suite:1017_the_installer_installs_what_the_libc_can_load",
     "suite:1023_a_branch_cannot_widen_the_mesh_trust",
     "suite:1024_an_installed_release_serves_a_foreign_repository",
     "suite:102_completion_shell",
@@ -31223,16 +31458,25 @@
     "suite:48_roadmap_graph",
     "suite:491_the_mesh_is_on_here",
     "suite:4942_a_heading_is_named_by_its_text",
+    "suite:5010_the_queue_janitor_cancels_what_decides_nothing",
+    "suite:5011_a_slow_runner_is_not_a_failing_case",
     "suite:501_verdict_words_are_status_words",
     "suite:503_every_use_case_has_a_feature",
     "suite:504_public_text_is_redacted_once",
+    "suite:5057_the_shard_matrices_run_where_a_variable_says",
+    "suite:5059_a_checkouts_own_build_names_its_commit",
+    "suite:5060_a_visitor_checks_another_machine",
+    "suite:5067_every_forge_reference_is_pinned_and_proven",
     "suite:529_the_preflight_reads_the_one_verdict",
     "suite:531_an_entity_names_its_public_page",
     "suite:532_the_mcp_reference_links_its_capabilities",
     "suite:533_source_links_name_the_built_commit",
+    "suite:5343_proton_is_an_offload_host",
     "suite:534_the_overview_answers_four_questions",
     "suite:535_content_links_name_the_built_commit",
+    "suite:5360_a_hand_deploy_builds_from_the_committed_data",
     "suite:536_the_coverage_gate_names_the_failing_test",
+    "suite:5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy",
     "suite:53_status_vocabulary",
     "suite:540_the_cockpit_says_only_what_it_knows",
     "suite:543_a_declared_guarantee_is_not_coloured_as_proven",

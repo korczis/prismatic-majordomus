@@ -941,41 +941,48 @@ is committed (ADR 0137; the guarantee `mesh-off-by-default`).
 |---|---|
 | multicast | `239.255.77.77:7741`, TTL 1 — the local segment only; the sockets are bound with `SO_REUSEADDR` and `SO_REUSEPORT`, so every server on a machine hears the group |
 | broadcast | disabled |
-| rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`), the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`) and rpi4 (tailnet `100.122.140.61`), port 8791; and the hosted hub `https://prismatic-majordomus.gigalixirapp.com` (ADR 0220, I3827); every 30 s |
+| rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`), the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`), rpi4 (tailnet `100.122.140.61`) and proton (tailnet `100.111.146.102`), port 8791; every 30 s. The hosted hub is revoked (2026-12-12) |
 | seeds | none |
 | cooperation | the defaults: heartbeat 5 s, expiry 30 s |
-| trust | `deny_unknown` with seven keys: `641bdb94` (the owner's MacBook Pro), `5d81b5c9` (the owner's second MacBook Pro), `aaba18ea` (the owner's iMac), `9d652b2c` (jetson), `25c9758f` (lundra), `9bf817d5` (rpi4, the owner's Raspberry Pi 4), and the hosted hub's key `99ccc362…ff3e`, held on Gigalixir as `MAJORDOMUS_MESH_NODE_SEED` |
+| trust | `deny_unknown` with seven keys: `641bdb94` (the owner's MacBook Pro), `5d81b5c9` (the owner's second MacBook Pro), `aaba18ea` (the owner's iMac), `9d652b2c` (jetson), `25c9758f` (lundra), `9bf817d5` (rpi4, the owner's Raspberry Pi 4) and `320fa1cb` (proton, the owner's server). The hosted hub's key `99ccc362…ff3e` is revoked |
 
-**Who is trusted.** The owner's six machines and the hosted hub, and nothing else. The hub's
-key was minted for it on 2026-12-01 and committed by the owner's decision
-(`.ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md`); a leaked hub
-seed is a key compromise, and rotation is a new seed, a new key here, and the old one removed. The worktrees of one machine
+**Who is trusted.** The owner's seven machines, and nothing else. The hosted hub's key, minted
+on 2026-12-01 (`.ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md`),
+was revoked on 2026-12-12 after its public surface was found answering unauthenticated callers
+(`.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md`); case 491
+refuses that key and that URL coming back. The worktrees of one machine
 share that machine's key and link as itself; two machines link only when both keys are listed,
 which is why the MacBook's own key is on the list. Any other key on the segment is observed,
 trusted for nothing, and refused `untrusted` if it dials.
 
-**Where the hubs are.** A hub is a server of this repository on jetson, lundra, rpi4 or one of
-the owner's two MacBook Pros, listening beyond loopback on port 8791. jetson and lundra are
-listed by their LAN and their tailnet address; a MacBook and rpi4 by their tailnet address alone,
+**Where the hubs are.** A hub is a server of this repository on jetson, lundra, rpi4, proton or
+one of the owner's two MacBook Pros, listening beyond loopback on port 8791. jetson and lundra are
+listed by their LAN and their tailnet address; a MacBook, rpi4 and proton by their tailnet address alone,
 because their LAN address is a DHCP lease that moves — the first MacBook was declared at `192.168.100.93` and the
 router has since handed it `.91`, so for a while no Mac reached it. Multicast cannot cross
 the tailnet, and the macOS firewall drops it inbound, so the hubs are how machines on different
 segments find each other. Every server registers with every hub it can reach, one thread per
 hub with a 5-second bound per request. A hub that does not answer is asked less and less often
 — the 30-second interval doubles per failure, up to eight times — and delays nothing else: a
-server whose seven hub addresses are all unreachable starts, discovers and links over multicast, and
+server whose eight hub addresses are all unreachable starts, discovers and links over multicast, and
 answers requests, exactly as one with none (`mesh status` shows the `rendezvous` provider
 `running` with `sent 0`).
 
-**The hosted hub.** `https://prismatic-majordomus.gigalixirapp.com` is the one public hub: a
-server of this repository on Gigalixir's free tier, reached over TLS only, which every node
-registers with and links to, so that two nodes with no path between them see each other's
-sessions and claims through it (ADR 0220, I3827). It is optional and never a dependency: it
-is one instance on a platform that can restart it, so a node that cannot reach it backs off as
-from any hub and keeps every other path, and the mesh works without it. A caller it does not
-trust reads its liveness and its repository, never the mesh (ADR 0220 decision 4); an MCP
-session such a caller opens is never signed into the journal (I4927). A working tree that
-wants no public rendezvous removes the line from its copy of the declaration.
+**Where derives run.** The machines a derive is offloaded to are declared in
+`.ai/repo/offload/derive.yaml` ([OFFLOAD.md](OFFLOAD.md)) and reached at the same tailnet
+addresses as the hubs. proton has been declared there since 2026-12-14 as the mesh's
+build-disk tier, listed last until the probe honours a load ceiling (I5208). The shared sccache
+store is separate: it is published as a signed offer (Build-cache offers above) and is not part
+of the offload declaration.
+
+**The hosted hub.** Revoked. `https://prismatic-majordomus.gigalixirapp.com` was the one
+public hub (ADR 0220, I3827). On 2026-12-12 Gigalixir reported that it answered unauthenticated
+internet requests to `/mcp`, `/api/v1/*`, `/ui` and `/cockpit` with data, some of them from
+sources it considers malicious, and scaled it to zero. Its key is treated as compromised and is
+no longer trusted, and its URL is no longer a rendezvous. The mesh works without it: every
+other hub is on the owner's private network or tailnet. A hosted hub returns only with a new
+key and a surface that refuses every caller it cannot authenticate
+(`.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md`).
 
 **What travels.** What the security model above says: advertisements on the local segment and
 to the hubs; to linked runtimes of the owner's machines, session metadata, claim scopes, review
@@ -1003,7 +1010,7 @@ copied binary would not follow the release; `--executable` names one on purpose)
 
 <!-- majordomus:unrun it installs a service on the host it runs on; case 4783 runs install, its status and uninstall against a stub service manager in a home of its own -->
 ```bash
-git -C ~/dev/prismatic-majordomus worktree add --detach ~/dev/prismatic-majordomus-hub v1.4.0
+git -C ~/dev/prismatic-majordomus worktree add --detach ~/dev/prismatic-majordomus-hub v1.5.0
 cd ~/dev/prismatic-majordomus-hub
 majordomus mesh hub install            # the plan: every unit missing or drifted, every command owed
 majordomus mesh hub install --apply    # write and load them; a second --apply does nothing
@@ -1090,8 +1097,8 @@ systemd user unit `majordomus-hub.service`: `~/.local/bin/majordomus serve --rep
 ~/dev/prismatic-majordomus-hub --host 0.0.0.0 --port 8791 --idle 0`, `Restart=always`. Two
 facts of that machine decide how it is upgraded. Its glibc is older than the
 `aarch64-unknown-linux-gnu` archive needs — the 1.0.0-alpha.5 executable asks for `GLIBC_2.32`
-and stops before it starts — while the installer picks the gnu archive on any glibc machine; so
-jetson runs the `aarch64-unknown-linux-musl` archive, verified against its digest, unpacked
+and stops before it starts — while the installer then picked the gnu archive on any glibc
+machine; so jetson runs the `aarch64-unknown-linux-musl` archive, verified against its digest, unpacked
 beside the older trees under `~/.local/share/majordomus/versions/`, with both launchers in
 `~/.local/bin` pointed at it. And an executable refuses a manifest newer than itself
 (1.0.0-alpha.5 against the trunk of 2026-10-25: `unknown key(s): lifecycle`), so a hub's
@@ -1118,9 +1125,10 @@ majordomus-hub`), and both its hub and this MacBook's listed all five machines `
 leftovers of the hand-written unit were found on the way. systemd 237 cannot parse
 `ProtectHome=read-write` and logs that at every boot; a drop-in,
 `~/.config/systemd/user/majordomus-hub.service.d/10-systemd-237.conf`, sets `ProtectHome=no`,
-the same protection. And the installer still picks the gnu archive on glibc 2.27 (I2106), so a
-hub that follows the release by running the installer cannot follow it on jetson until the
-installer falls back to the musl build of the same release.
+the same protection. The installer used to pick the gnu archive on glibc 2.27, so a hub that
+follows the release by running the installer could not follow it on jetson; since I2106
+(pull request 3242) it runs the verified build before installing it and, when the glibc build
+does not start, installs the musl build of the same release, naming the loader's error.
 
 jetson also serves a build-cache store (ADR 0157): MinIO on `100.92.246.32:9000`, the systemd
 unit `majordomus-build-cache.service`, bucket `majordomus-build-cache` with a 200 GiB hard quota,
@@ -1201,8 +1209,9 @@ key link, and a machine whose key is missing is told so. `test/cases/494_the_mes
 tracked, enabled, `deny_unknown`, allowlists at least as many keys as the trust row above names
 machines, and names a hub — so adding a machine is a key under `trust.allow` and a node id in
 that row, in one commit — and a disposable repository proves every briefing answer and exit 10
-through the start event. The hubs are started by hand; an installer that runs one as a service
-is owed as a typed capability or a Rhai workflow (ADR 0059).
+through the start event. A hub runs as a service that `majordomus mesh hub install` writes
+([The hubs as services](#this-repository-s-mesh)), held by
+`test/cases/4783_the_hub_service_is_written_by_a_capability.sh`.
 
 ## The sccache client of a node
 

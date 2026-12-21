@@ -198,7 +198,7 @@
       "id": "intent-bound-work",
       "kind": "milestone",
       "label": "intent-bound-work",
-      "status": "ACTIVE",
+      "status": "DONE",
       "route": "/plan/intent-bound-work/",
       "external": false,
       "summary": "A task is bound to the intent it serves"
@@ -297,7 +297,7 @@
       "id": "architecture-is-enforced",
       "kind": "milestone",
       "label": "architecture-is-enforced",
-      "status": "ACTIVE",
+      "status": "VERIFY",
       "route": "/plan/architecture-is-enforced/",
       "external": false,
       "summary": "A violated invariant fails a gate, and green means every required check ran"
@@ -360,7 +360,7 @@
       "id": "a-test-fails-when-the-code-is-wrong",
       "kind": "milestone",
       "label": "a-test-fails-when-the-code-is-wrong",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "route": "/plan/a-test-fails-when-the-code-is-wrong/",
       "external": false,
       "summary": "The suites that guard critical predicates are shown to fail when those predicates are wrong"
@@ -801,7 +801,7 @@
       "id": "a-review-is-published-at-its-commit",
       "kind": "milestone",
       "label": "a-review-is-published-at-its-commit",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "route": "/plan/a-review-is-published-at-its-commit/",
       "external": false,
       "summary": "The quality report, its dependency evidence and the first due-diligence review are published at the commit they measured, every link pinned and proven"
@@ -819,7 +819,7 @@
       "id": "a-bounded-task-is-carried-to-accepted-work",
       "kind": "milestone",
       "label": "a-bounded-task-is-carried-to-accepted-work",
-      "status": "PLANNED",
+      "status": "ACTIVE",
       "route": "/plan/a-bounded-task-is-carried-to-accepted-work/",
       "external": false,
       "summary": "A bounded task is carried to accepted work: one integration map of the cycle, each break owned by an existing issue and closed by a case"
@@ -868,6 +868,24 @@
       "route": "/plan/the-ui-implements-through-the-mesh/",
       "external": false,
       "summary": "Implement on a /ui issue, milestone or intent page runs the work on the mesh, streamed, kept and watched from anywhere"
+    },
+    {
+      "id": "memory-and-context-intelligence",
+      "kind": "milestone",
+      "label": "memory-and-context-intelligence",
+      "status": "PLANNED",
+      "route": "/plan/memory-and-context-intelligence/",
+      "external": false,
+      "summary": "Majordomus Memory and Context Intelligence: the first memory result is validated, its budget frontier found, the best budget used by Majordomus itself and its effect on real agent work measured and published"
+    },
+    {
+      "id": "the-server-runs-on-an-async-stack",
+      "kind": "milestone",
+      "label": "the-server-runs-on-an-async-stack",
+      "status": "PLANNED",
+      "route": "/plan/the-server-runs-on-an-async-stack/",
+      "external": false,
+      "summary": "The server runs on tokio and axum: every route derived from the registry, every live stream on one WebSocket hub, reached in small delivered slices"
     },
     {
       "id": "runtime-adapters",

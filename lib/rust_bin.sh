@@ -171,7 +171,10 @@ MJ_RUST_CRATE_INPUTS='apps/majordomus-cli rust-toolchain.toml docs/COCKPIT.md si
 # executable for its build would load a whole index (1.5 s) to read one string. In order:
 #   MAJORDOMUS_BIN_COMMIT     when the executable is the one MAJORDOMUS_BIN names
 #   .../majordomus-master-bin/<sha>/...   the shared cache of master builds names its commit
-#   RELEASE.json              the stamp scripts/release-package writes at the root of a
+#   <checkout>/apps/majordomus-cli/target/<profile>/majordomus   a checkout's own build, when it
+#                             is no launcher, not older than its sources, and its crate holds
+#                             nothing uncommitted or untracked: that checkout's HEAD (I5076)
+#   RELEASE.json             the stamp scripts/release-package writes at the root of a
 #                             distribution: beside the executable's bin/, or beside the bin/ of
 #                             the version an installer's launcher execs
 # Prints nothing and fails (1) when none of them names it.
@@ -182,6 +185,22 @@ mj_rust_built_commit() {
   fi
   case "$mj_bc_exe" in */majordomus-master-bin/*/*)
     mj_bc_sha="${mj_bc_exe#*/majordomus-master-bin/}"; printf '%s\n' "${mj_bc_sha%%/*}"; return 0 ;;
+  esac
+  # A checkout's own build output is judged as mj_rust_sibling judges a worktree's. Borrowing
+  # one through MAJORDOMUS_BIN without MAJORDOMUS_BIN_COMMIT used to read as "unknown", and a
+  # derive then built in its place, below the disk floor (two sessions on 2026-12-05).
+  # mj_rust_stale trusts any MAJORDOMUS_BIN, so it is asked in a subshell without it.
+  case "$mj_bc_exe" in */apps/majordomus-cli/target/*/majordomus)
+    mj_bc_co="${mj_bc_exe%%/apps/majordomus-cli/target/*}"
+    # shellcheck disable=SC2086 # the inputs are one space-separated list of literal paths
+    if git -C "$mj_bc_co" rev-parse -q --verify HEAD >/dev/null 2>&1 \
+        && ! mj_rust_is_launcher "$mj_bc_exe" \
+        && ! ( unset MAJORDOMUS_BIN; mj_rust_stale "$mj_bc_co" "$mj_bc_exe" ) \
+        && git -C "$mj_bc_co" diff --quiet HEAD -- $MJ_RUST_CRATE_INPUTS 2>/dev/null \
+        && [ -z "$(git -C "$mj_bc_co" ls-files --others --exclude-standard -- \
+          $MJ_RUST_CRATE_INPUTS 2>/dev/null)" ]; then
+      git -C "$mj_bc_co" rev-parse HEAD; return 0
+    fi ;;
   esac
   mj_bc_target="$mj_bc_exe"
   # the installer's launcher is a two-line script that execs the version's bin/majordomus;
@@ -223,8 +242,16 @@ mj_rust_same_generation() {
     MJ_RUST_GENERATION_WHY="its commit $MJ_RUST_BUILT is not in this repository"
   elif ! git -C "$mj_sg_root" diff --quiet "$MJ_RUST_BUILT" -- $MJ_RUST_CRATE_INPUTS 2>/dev/null; then
     MJ_RUST_GENERATION_WHY="the crate differs from $(printf '%.11s' "$MJ_RUST_BUILT")"
-  elif [ -n "$(git -C "$mj_sg_root" ls-files --others --exclude-standard -- $MJ_RUST_CRATE_INPUTS 2>/dev/null)" ]; then
-    MJ_RUST_GENERATION_WHY="the crate has untracked files"
+  else
+    # The untracked paths are named, at most three and their count: on 2026-12-11 case 582
+    # failed in CI on every pull request at one master with "the crate has untracked files"
+    # alone, and the runner's tree is gone by the time anyone reads the log (I5153).
+    mj_sg_untracked="$(git -C "$mj_sg_root" ls-files --others --exclude-standard -- $MJ_RUST_CRATE_INPUTS 2>/dev/null)"
+    if [ -n "$mj_sg_untracked" ]; then
+      mj_sg_count="$(printf '%s\n' "$mj_sg_untracked" | wc -l | tr -d ' ')"
+      mj_sg_named="$(printf '%s\n' "$mj_sg_untracked" | head -n 3 | paste -sd ',' - | sed 's/,/, /g')"
+      MJ_RUST_GENERATION_WHY="the crate has untracked files ($mj_sg_count: $mj_sg_named)"
+    fi
   fi
   [ -z "$MJ_RUST_GENERATION_WHY" ]
 }
@@ -1136,7 +1163,11 @@ mj_rust_open_under() {
   mj_ou_rc=0
   # lsof names what is open by its physical path, so it is asked of the physical directory
   mj_ou_dir="$(mj_rust_physical "$1")" || { rm -f "$mj_ou_err"; return 1; }
-  mj_ou_out="$(lsof -n -P -F n +D "$mj_ou_dir" 2>"$mj_ou_err")" || mj_ou_rc=$?
+  # -w: no warnings. On a desktop Linux each FUSE mount lsof cannot stat (gvfs, the document
+  # portal) costs a WARNING line and an indented "Output information may be incomplete." that
+  # names no warning, which read as a hole on every call: lundra's runners never evicted, their
+  # shared builds reached 74 and 44 GB, and at 98 % a linker died of SIGBUS (2026-12-18).
+  mj_ou_out="$(lsof -w -n -P -F n +D "$mj_ou_dir" 2>"$mj_ou_err")" || mj_ou_rc=$?
   # lsof exits 1 when nothing is open; anything it says that is not a warning is a hole
   if [ "$mj_ou_rc" -gt 1 ] || grep -v 'WARNING' "$mj_ou_err" | grep -q .; then
     rm -f "$mj_ou_err"; return 1
@@ -2019,6 +2050,8 @@ mj_build_cache_start() {
   [ "${MAJORDOMUS_BUILD_CACHE:-}" = off ] && return 0
   command -v sccache >/dev/null 2>&1 || return 0
   [ -z "${RUSTC_WRAPPER+x}" ] && [ -z "${RUSTC_WORKSPACE_WRAPPER+x}" ] || return 0
+  # majordomus-rust-bin-direct: inside a build, which exists to replace the tree's executable;
+  # the previous build only names the cache store, so its staleness is expected here
   mj_bc_bin="$(mj_rust_bin "$1" 2>/dev/null || true)"
   if [ ! -x "$mj_bc_bin" ]; then
     printf 'majordomus: build cache: local-only: no majordomus executable yet (a cold node builds as before)\n' >&2
@@ -2182,7 +2215,7 @@ mj_cargo_bounded() {
 # where they coincide; the shell tool passes "$MJ_ROOT" "$MJ_HOME".
 mj_rust_reasoning_report() {
   mj_rr_root="$1"
-  mj_rr_bin="$(mj_rust_bin "${2:-$1}")"
+  mj_rr_bin="$(mj_rust_resolve "${2:-$1}" '' 2>/dev/null)" || mj_rr_bin=""
   [ -x "$mj_rr_bin" ] || return 0
   [ -d "$mj_rr_root/.ai/local/state/reasoning" ] || return 0
   mj_rr_share="$(mj_rust_share "$mj_rr_root")"
@@ -2208,7 +2241,7 @@ mj_rust_reasoning_report() {
 mj_rust_monitor_brief() {
   mj_mb_root="$1"
   command -v jq >/dev/null 2>&1 || return 0
-  mj_mb_bin="$(mj_rust_bin "${2:-$1}")"
+  mj_mb_bin="$(mj_rust_resolve "${2:-$1}" '' 2>/dev/null)" || mj_mb_bin=""
   [ -x "$mj_mb_bin" ] || return 0
   mj_mb_share="$(mj_rust_share "${2:-$1}")"
   mj_mb_out="$( ( [ -z "$mj_mb_share" ] || export MAJORDOMUS_SHARE="$mj_mb_share"
@@ -2224,7 +2257,7 @@ mj_rust_monitor_brief() {
 
 mj_rust_prs_brief() {
   mj_pb_root="$1"
-  mj_pb_bin="$(mj_rust_bin "${2:-$1}")"
+  mj_pb_bin="$(mj_rust_resolve "${2:-$1}" '' 2>/dev/null)" || mj_pb_bin=""
   [ -x "$mj_pb_bin" ] || return 0
   mj_pb_share="$(mj_rust_share "${2:-$1}")"
   ( [ -z "$mj_pb_share" ] || export MAJORDOMUS_SHARE="$mj_pb_share"

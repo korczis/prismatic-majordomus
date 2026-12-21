@@ -1,0 +1,37 @@
+id: I5067
+milestone: the-server-runs-on-an-async-stack
+title: "The terminal and the CLI followers read the hub: monitor --follow, mesh top and majordomus tui subscribe over a sync WebSocket client instead of re-reading on an interval"
+slug: terminal-and-cli-follow-the-hub
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Give the terminal and the CLI one live feed: a small blocking client over the sync tungstenite crate on a std thread (ADR 0245 keeps the terminal loop free of tokio) that subscribes to the hub's topics on the checkout's server and hands frames to majordomus monitor --follow and --until, and to the TUI's bounded sync_channel (I5042, I5044) for mesh top and majordomus tui. With no server reachable they fall back to today's interval read and say so."
+why: "The owner's \"cli\" and the TUI intent the-majordomus-tui-is-a-derived-surface (I5044: views fed live by the event stream). monitor --follow re-reads every --interval seconds (at least 1 s, commands/monitor.rs:161), so a signal reaches it up to an interval late and every idle follower keeps reading; a subscription makes it immediate and idle. The executions, blackboard and monitor topics exist from I5063, so this does not wait for I5065."
+current_state: "monitor --follow sleeps --interval between reads; mesh top reads mesh.overview on a timer (PR #3427); majordomus tui is planned (I5043, I5044) with a live feed of its own."
+desired_state: "monitor --follow, mesh top and majordomus tui subscribe and redraw on frames; the fallback is visible."
+scope:
+  - "apps/majordomus-cli/src/commands/monitor.rs"
+  - "apps/majordomus-cli/src/monitor/mod.rs"
+  - "apps/majordomus-cli/src/http/client_ws.rs"
+  - "apps/majordomus-cli/tests/monitor_follow_ws.rs"
+  - "docs/MONITOR.md"
+  - ".ai/repo/project/issues/I5067.yaml"
+non_scope:
+  - "The TUI's screens and renderer (I5042-I5046): this slice gives them the feed, and wires mesh top and majordomus tui only once PR #3427 and I5044 are on master"
+acceptance_criteria:
+  - "monitor --follow against an axum server prints a signal within 1 s of its publication with --interval 30, and does no capability read while nothing is published"
+  - "monitor --follow --until merged --match '#<pr>' exits on the event"
+  - "With no reachable server, monitor --follow says it is reading on an interval and still works"
+  - "Gate: once PR #3427 is on master, a pseudo-terminal test of mesh top redraws on a published frame"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --features axum-server --test monitor_follow_ws"
+evidence_required:
+  - "cli_follows_the_hub"
+depends_on:
+  - I5063
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#one-websocket-carries-every-live-stream"
+traces:
+  - "https://github.com/korczis/prismatic-majordomus/pull/3427"
+created_at: 2026-12-05
+updated_at: 2026-12-05
