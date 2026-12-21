@@ -161,7 +161,7 @@
         <span class="shrink-0 whitespace-nowrap font-mono text-xs text-body-subtle">{{ product.short_title }} &middot; {{ pw.mount }}</span>
         {#- the snapshot is read at this site's commit, so its badge names that commit's source,
             and says when no release carries it yet (I5296) -#}
-        {%- if offered and source.source_version != offered.version %}<a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="ms-auto hidden shrink-0 rounded border border-brand-subtle px-1.5 py-0.5 font-mono text-xs text-fg-brand hover:underline sm:inline" data-source-version="{{ source.source_version }}" data-version-role="source" title="The source this snapshot was read from, not released yet"><span>v{{ source.source_version }}</span> &middot; unreleased</a>
+        {%- if offered and source.source_version != offered.version %}<a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="ms-auto hidden shrink-0 rounded border border-brand-subtle px-1.5 py-0.5 font-mono text-xs text-fg-brand hover:underline sm:inline" data-source-version="{{ source.source_version }}" data-version-role="source"><span>v{{ source.source_version }}</span> &middot; unreleased</a>
         {%- elif offered %}<a href="{{ offered.notes_url }}" class="ms-auto hidden shrink-0 rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading hover:underline sm:inline" data-release="{{ offered.version }}" data-version-role="stable">v{{ offered.version }}</a>{% endif %}
       </figcaption>
       <div class="px-5 py-4">
