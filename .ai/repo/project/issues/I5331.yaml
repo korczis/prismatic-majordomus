@@ -1,0 +1,28 @@
+id: I5331
+milestone: ci-critical-path
+title: "A trunk commit is not refused for a publication a later commit owes"
+slug: a-trunk-commit-is-not-refused-for-a-later-commits-deploy
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "scripts/ci/pages-check refuses a trunk commit for an owed publication only when the unpublished change is in that commit's history; an earlier trunk commit gets a note."
+why: "On 2026-12-21 master's validate run 50774356594 on 9ce3f90e sat queued for four hours on GitHub-hosted runners. When its pages job ran at 15:01Z, 4eac9e44 (#3712) had landed 40 minutes earlier and its own deploy was waiting in the same queue: 'FAIL the site owes a publication: 4eac9e44e5b5 changed what it is built from 2388s ago', exit 10, and ci went red. 9ce3f90e was the commit production served; it neither caused that debt nor could pay it."
+current_state: "Section 3 of pages-check exempts a --for commit that is not on the trunk (case 5377) and refuses every trunk commit, including one that precedes the owed change."
+desired_state: "A --for commit that does not hold the owed change in its history gets a note naming the later commit. The commit that holds it, and the trunk's head, are refused as before."
+scope:
+  - "scripts/ci/pages-check"
+  - "test/cases/5379_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh"
+  - ".ai/repo/project/issues/I5331.yaml"
+non_scope:
+  - "Why validate jobs on ubuntu-latest waited hours while pr-meta was served: the queue starvation is I5266's subject"
+depends_on: []
+acceptance_criteria:
+  - "A trunk commit that precedes the owed change is not refused; the gate notes that the change landed after it"
+  - "The commit that holds the owed change is refused with the remedy named, as before"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 5379_a_trunk_commit_is_not_refused_for_a_later_commits_deploy"
+  - "MJ_TEST_JOBS=1 bash test/run.sh 5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy"
+evidence_required:
+  - "a_trunk_commit_is_not_refused_for_a_later_commits_deploy"
+created_at: 2026-12-21
+updated_at: 2026-12-21
