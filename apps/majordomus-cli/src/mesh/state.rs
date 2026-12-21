@@ -17,7 +17,8 @@
 //!   of a partition, or two runtimes in the same round — and then every runtime names the
 //!   same winner. Never "last packet wins".
 //! - Scopes meet by [`crate::peers::claims_meet`], the peer board's own predicate: one
-//!   semantics for a claim on this machine and on another.
+//!   semantics for a claim on this machine and on another. A scope that names a record of the
+//!   plan is the record's file first ([`scope_path`]), so it meets what it says.
 //!
 //! ```
 //! use majordomus_cli::mesh::journal::{ClaimMode, EventBody, Journal, StreamLiveness};
@@ -693,6 +694,12 @@ pub fn fold_with(
                 epoch,
             } => {
                 let k = key(&claim);
+                // A runtime that did not map the scope wrote it as it was given; what cannot
+                // be mapped stands as written, since nobody is here to refuse it.
+                let scope: Vec<String> = scope
+                    .into_iter()
+                    .map(|entry| scope_path(&entry).unwrap_or(entry))
+                    .collect();
                 let epoch = match (mode, epoch) {
                     (ClaimMode::Advisory, _) => 0,
                     // A runtime older than epochs admitted this one. It neither saw nor
@@ -1008,6 +1015,36 @@ fn digest(state: &CooperationState) -> String {
     hash.iter().take(16).map(|b| format!("{b:02x}")).collect()
 }
 
+/// The repository path a claim's scope entry stands for, or why it is none (I3771).
+///
+/// `milestone:<id>` and `issue:<id>` are the files of those records, so a claim on one meets
+/// a claim on the file. `id:<kind>/<n>`, a number reserved by `mesh allocate`, is a key of its
+/// own and stays what it is. Any other word before a colon names nothing a path can meet: a
+/// claim on it would exclude nobody while reading as held. A colon after a slash belongs to a
+/// file's name.
+///
+/// ```
+/// use majordomus_cli::mesh::state::scope_path;
+///
+/// assert_eq!(scope_path("docs/MESH.md").unwrap(), "docs/MESH.md");
+/// assert_eq!(scope_path("issue:I0001").unwrap(), ".ai/repo/project/issues/I0001.yaml");
+/// assert!(scope_path("intent:anything").unwrap_err().contains("milestone:<id>"));
+/// ```
+pub fn scope_path(entry: &str) -> Result<String, String> {
+    let Some((space, name)) = entry.split_once(':').filter(|(s, _)| !s.contains('/')) else {
+        return Ok(entry.to_string());
+    };
+    let record = !name.is_empty() && !name.contains(['/', ':']) && !name.starts_with('.');
+    match space {
+        "milestone" if record => Ok(format!(".ai/repo/project/milestones/{name}.yaml")),
+        "issue" if record => Ok(format!(".ai/repo/project/issues/{name}.yaml")),
+        "id" if !name.is_empty() => Ok(entry.to_string()),
+        _ => Err(format!(
+            "'{entry}' is not a repository path, and a claim on it would exclude nobody; a scope is a path, milestone:<id> or issue:<id>"
+        )),
+    }
+}
+
 /// The highest fencing epoch among the exclusive claims that meet `scope`, 0 when none does.
 /// Ended claims count: an epoch is never issued twice over one scope.
 fn highest_epoch<'a>(claims: impl Iterator<Item = &'a ClaimView>, scope: &[String]) -> u64 {
@@ -1136,6 +1173,57 @@ mod tests {
             epoch: 0,
         })
         .unwrap();
+    }
+
+    /// What a scope entry stands for: the record's file, the path it is, the number it
+    /// reserves, or nothing (I3771).
+    #[test]
+    fn a_scope_entry_is_a_path_a_record_or_refused() {
+        for (entry, path) in [
+            (
+                "milestone:idd-workspace",
+                ".ai/repo/project/milestones/idd-workspace.yaml",
+            ),
+            ("issue:I2781", ".ai/repo/project/issues/I2781.yaml"),
+            ("release/seat", "release/seat"),
+            ("campaign/c1/landing", "campaign/c1/landing"),
+            ("refs/heads/fix-x", "refs/heads/fix-x"),
+            ("id:adr/264", "id:adr/264"),
+            ("docs/a:b.md", "docs/a:b.md"),
+        ] {
+            assert_eq!(scope_path(entry).as_deref(), Ok(path));
+        }
+        for entry in [
+            "intent:anything",
+            "milestone:",
+            "issue:../x",
+            "issue:a/b",
+            "id:",
+            ":x",
+        ] {
+            let why = scope_path(entry).expect_err(entry);
+            assert!(why.contains(entry) && why.contains("issue:<id>"), "{why}");
+        }
+    }
+
+    /// A claim a runtime wrote without mapping its scope excludes the record's file here, and
+    /// one whose namespace means nothing stands as it was written (I3771).
+    #[test]
+    fn a_replicated_milestone_claim_excludes_its_record() {
+        let a = journal("0000000000000001");
+        let b = journal("0000000000000002");
+        claim(&a, "c1", "s1", &["milestone:x"], ClaimMode::Exclusive);
+        claim(&a, "c2", "s1", &["intent:y"], ClaimMode::Advisory);
+        sync(&a, &b);
+        let state = fold(&b.events(), &all_live);
+        let record = ".ai/repo/project/milestones/x.yaml".to_string();
+        assert_eq!(
+            claim_named(&state, "c1").scope,
+            std::slice::from_ref(&record)
+        );
+        assert_eq!(claim_named(&state, "c2").scope, ["intent:y"]);
+        let met = admission_conflicts(&state, "s9", &[record], ClaimMode::Exclusive);
+        assert_eq!(met.len(), 1);
     }
 
     /// An exclusive claim over `apps`, admitted by `j`'s runtime as it knows the claims now.

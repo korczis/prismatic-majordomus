@@ -716,6 +716,9 @@ pub(super) fn map_error(e: CooperationError) -> CapabilityError {
             CapabilityError::Refused(format!("stale_revision: {e}"))
         }
         CooperationError::OutOfScope(m) => CapabilityError::Refused(format!("out_of_scope: {m}")),
+        CooperationError::ScopeNotAPath(m) => {
+            CapabilityError::Refused(format!("scope_not_a_path: {m}"))
+        }
         CooperationError::StaleEpoch(m) => CapabilityError::Refused(format!("stale_epoch: {m}")),
         CooperationError::IdempotencyConflict(m) => {
             CapabilityError::Refused(format!("idempotency_conflict: {m}"))
@@ -1501,7 +1504,9 @@ pub struct ClaimInput {
     /// The client, for a session this opens; `cli` when omitted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub client: Option<String>,
-    /// Repository-relative paths.
+    /// Repository-relative paths; `milestone:<id>` and `issue:<id>` stand for the files of
+    /// those records. Any other name before a colon is refused for an exclusive claim as
+    /// `scope_not_a_path`.
     pub scope: Vec<String>,
     /// What the claim is for.
     #[serde(default, skip_serializing_if = "Option::is_none")]

@@ -461,7 +461,12 @@ lease's claims, the mesh-review advisor) ask again without it, and the answer is
 
 A claim is a scope — repository-relative paths — held by a session, `exclusive` (the default)
 or `advisory`. Paths meet by `peers::claims_meet`, the peer board's own predicate: `apps`
-meets `apps/majordomus-cli`; `app` does not.
+meets `apps/majordomus-cli`; `app` does not. `milestone:<id>` and `issue:<id>` stand for the
+files of those records (`.ai/repo/project/milestones/<id>.yaml`, `.ai/repo/project/issues/<id>.yaml`)
+at admission and in the fold, and `id:<kind>/<n>` is a number `mesh allocate` reserved. An
+exclusive claim on any other name before a colon is refused as `scope_not_a_path` and writes
+nothing: no path meets it, so it would read as held and exclude nobody (I3771). An advisory claim
+on one stands as it was written. The answer of a claim lists the paths it holds.
 
 - A claim **holds** while it is unreleased, its session is open, its stream's beat rose
   within the expiry. That is the lease: it is renewed by the holder's heartbeat and expires on

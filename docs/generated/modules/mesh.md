@@ -146,7 +146,9 @@ Claim repository paths for a session. An exclusive claim that meets a live exclu
 |---|---|---|---|
 | `session` | string or null | no | The claiming session; the calling MCP session's own when omitted. Opened when new. |
 | `client` | string or null | no | The client, for a session this opens; `cli` when omitted. |
-| `scope` | array | yes | Repository-relative paths. |
+| `scope` | array | yes | Repository-relative paths; `milestone:<id>` and `issue:<id>` stand for the files of
+those records. Any other name before a colon is refused for an exclusive claim as
+`scope_not_a_path`. |
 | `intent` | string or null | no | What the claim is for. |
 | `mode` | object | no | `exclusive` (the default) or `advisory`. |
 | `issue` | string or null | no | The issue the claim is for. |

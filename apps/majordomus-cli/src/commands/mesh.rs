@@ -1613,6 +1613,11 @@ fn render_written(v: &Value) -> String {
         s(v, "event"),
         v["lamport"]
     );
+    let scope = v["scope"].as_array().into_iter().flatten();
+    let held: Vec<&str> = scope.filter_map(Value::as_str).collect();
+    if !held.is_empty() {
+        out.push_str(&format!("\nscope      {}", held.join(", ")));
+    }
     if let Some(epoch) = v["epoch"].as_u64() {
         out.push_str(&format!("\nepoch      {epoch}"));
     }

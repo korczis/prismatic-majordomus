@@ -791,6 +791,9 @@ pub enum CooperationError {
     /// A record's scope lies outside the writing session's live claims (I4665).
     #[error("{0}")]
     OutOfScope(String),
+    /// An exclusive claim's scope names something that is no repository path (I3771).
+    #[error("{0}")]
+    ScopeNotAPath(String),
     /// A write under an exclusive claim another session has since been admitted over: the
     /// text names the current holder and its epoch (I3174).
     #[error("{0}")]
@@ -1068,6 +1071,10 @@ pub struct Written {
     /// claim names, and what a later holder exceeds (I3174). Absent for everything else.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub epoch: Option<u64>,
+    /// The paths a claim holds: the scope asked for, with `milestone:<id>` and `issue:<id>`
+    /// as the files of those records (I3771). Absent for everything else.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub scope: Vec<String>,
 }
 
 /// What a dial or a sync round did not do. The three are kept apart because they are acted
@@ -4243,6 +4250,7 @@ impl Cooperation {
             lamport: appended.event.lamport,
             durability: appended.durability,
             epoch: None,
+            scope: Vec::new(),
         })
     }
 
@@ -4469,6 +4477,16 @@ impl Cooperation {
         mode: ClaimMode,
         issue: Option<String>,
     ) -> Result<Written, CooperationError> {
+        // An advisory claim refuses nobody, so one on a name that is no path misleads nobody
+        // either and stands as written; an exclusive one would read as held and exclude none.
+        let scope = scope
+            .into_iter()
+            .map(|entry| match super::state::scope_path(&entry) {
+                Ok(path) => Ok(path),
+                Err(_) if mode == ClaimMode::Advisory => Ok(entry),
+                Err(why) => Err(CooperationError::ScopeNotAPath(why)),
+            })
+            .collect::<Result<Vec<String>, _>>()?;
         // Check and append under one lock: two callers of this runtime must not both pass
         // admission for one scope and leave the fold to name a conflict it could prevent.
         let _admission = self.admission.lock().expect("claim admission");
@@ -4490,7 +4508,7 @@ impl Cooperation {
             EventBody::ClaimAcquired {
                 claim: claim.clone(),
                 session: session.session.clone(),
-                scope,
+                scope: scope.clone(),
                 intent,
                 mode,
                 issue,
@@ -4499,6 +4517,7 @@ impl Cooperation {
             self.own(&claim),
         )?;
         written.epoch = epoch;
+        written.scope = scope;
         // A board session's exclusive claim lives by its worker's progress from the moment it
         // is taken: one beat now — unless one inside the interval already covers it — and
         // more only while the worker keeps working. An advisory claim refuses nobody and
@@ -6980,6 +6999,7 @@ mod tests {
             lamport: 1,
             durability: Durability::default(),
             epoch: None,
+            scope: Vec::new(),
         };
         let last = |at: Option<Instant>, marked: Option<&str>| LastBeat {
             at,
@@ -7288,6 +7308,38 @@ mod tests {
             ),
             "it claims again through admission, which the newcomer's claim refuses"
         );
+    }
+
+    /// I3771: an exclusive claim on a milestone holds the milestone's record, and says so; one
+    /// on a name that is no path is refused and writes nothing; an advisory one stands.
+    #[test]
+    fn a_claim_on_a_milestone_holds_its_record() {
+        let a = progress_runtime(0, None);
+        let take = |session: &str, scope: &str, mode: ClaimMode| {
+            a.claim(
+                &SessionInfo::named(session, "cli"),
+                vec![scope.into()],
+                None,
+                mode,
+                None,
+            )
+        };
+        let record = ".ai/repo/project/milestones/idd-workspace.yaml";
+        let held = take("s1", "milestone:idd-workspace", ClaimMode::Exclusive).unwrap();
+        assert_eq!(held.scope, [record]);
+        assert!(matches!(
+            take("s2", record, ClaimMode::Exclusive),
+            Err(CooperationError::Conflict(_))
+        ));
+        let events = a.journal().events().len();
+        let refused = take("s3", "intent:anything", ClaimMode::Exclusive).unwrap_err();
+        assert!(
+            matches!(&refused, CooperationError::ScopeNotAPath(m) if m.contains("'intent:anything'")),
+            "{refused}"
+        );
+        assert_eq!(a.journal().events().len(), events, "nothing was written");
+        let told = take("s3", "intent:anything", ClaimMode::Advisory).unwrap();
+        assert_eq!(told.scope, ["intent:anything"]);
     }
 
     /// I3174: a holder whose claim another session was admitted over writes nothing under it —
