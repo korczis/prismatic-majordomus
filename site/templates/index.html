@@ -101,9 +101,11 @@
   <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--mj-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--mj-line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-40 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]"></div>
   <div class="mx-auto grid max-w-screen-xl gap-12 px-4 pb-12 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14 lg:px-8 lg:pb-16 lg:pt-12">
     <div class="flex min-w-0 flex-col">
-      <p class="inline-flex max-w-full items-center gap-2 self-start rounded-full border border-default bg-neutral-primary-soft px-3 py-1 text-xs font-medium text-body">
-        <span aria-hidden="true" class="h-2 w-2 rounded-full bg-success"></span>
-        {%- if offered %}{% if offered.prerelease %}<a href="{{ offered.prerelease.notes_url }}" class="font-mono font-semibold text-heading hover:underline" data-prerelease="{{ offered.prerelease.version }}">{{ offered.prerelease.version }}</a> <span class="text-body-subtle">(pre-release)</span><span aria-hidden="true" class="text-body-subtle">&middot;</span><span class="text-body-subtle">stable</span> {% endif %}<a href="{{ offered.notes_url }}" class="font-mono font-semibold text-heading hover:underline" data-release="{{ offered.version }}">{{ offered.version }}</a><span aria-hidden="true" class="text-body-subtle">&middot;</span>{% endif %}
+      <p data-hero-status class="inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 self-start rounded-2xl border border-default bg-neutral-primary-soft px-3 py-1 text-xs font-medium text-body">
+        <span aria-hidden="true" class="h-2 w-2 shrink-0 rounded-full bg-success"></span>
+        {#- the source this site was built from leads when it is ahead of every release offered
+            (I5296): the stable release alone read as frozen while releases stalled -#}
+        {%- if offered %}{% set ahead = source.source_version != offered.version and not (offered.prerelease and offered.prerelease.version == source.source_version) %}{% if ahead %}<a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="font-mono font-semibold text-fg-brand hover:underline" data-source-version="{{ source.source_version }}" data-version-role="source">{{ source.source_version }}</a> <span class="text-body-subtle">(unreleased)</span><span aria-hidden="true" class="text-body-subtle">&middot;</span>{% endif %}{% if offered.prerelease %}<a href="{{ offered.prerelease.notes_url }}" class="font-mono font-semibold text-heading hover:underline" data-prerelease="{{ offered.prerelease.version }}">{{ offered.prerelease.version }}</a> <span class="text-body-subtle">(pre-release)</span><span aria-hidden="true" class="text-body-subtle">&middot;</span>{% endif %}{% if ahead or offered.prerelease %}<span class="text-body-subtle">stable</span> {% endif %}<a href="{{ offered.notes_url }}" class="font-mono font-semibold text-heading hover:underline" data-release="{{ offered.version }}">{{ offered.version }}</a><span aria-hidden="true" class="text-body-subtle">&middot;</span>{% endif %}
         <span class="min-w-0 font-mono uppercase tracking-[0.18em] sm:truncate">{{ m.hero.eyebrow }}</span>
       </p>
       <h1 class="mt-5 font-serif text-4xl font-medium leading-[1.05] tracking-tight text-balance text-heading sm:text-6xl">{{ m.hero.title }}<span class="mt-2 block italic text-fg-brand sm:mt-3"> {{ m.hero.subtitle }}</span></h1>
@@ -157,7 +159,10 @@
         <span class="inline-flex h-5 w-5 shrink-0 text-fg-brand [&>svg]:h-full [&>svg]:w-full" aria-hidden="true">{{ load_data(path="static/images/logo-mark.svg", format="plain") | safe }}</span>
         <span class="text-sm font-semibold text-heading">{{ project.short_name }}</span>
         <span class="shrink-0 whitespace-nowrap font-mono text-xs text-body-subtle">{{ product.short_title }} &middot; {{ pw.mount }}</span>
-        {%- if offered %}<a href="{{ offered.notes_url }}" class="ms-auto hidden shrink-0 rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading hover:underline sm:inline">v{{ offered.version }}</a>{% endif %}
+        {#- the snapshot is read at this site's commit, so its badge names that commit's source,
+            and says when no release carries it yet (I5296) -#}
+        {%- if offered and source.source_version != offered.version %}<a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="ms-auto hidden shrink-0 rounded border border-brand-subtle px-1.5 py-0.5 font-mono text-xs text-fg-brand hover:underline sm:inline" data-source-version="{{ source.source_version }}" data-version-role="source"><span>v{{ source.source_version }}</span> &middot; unreleased</a>
+        {%- elif offered %}<a href="{{ offered.notes_url }}" class="ms-auto hidden shrink-0 rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading hover:underline sm:inline" data-release="{{ offered.version }}" data-version-role="stable">v{{ offered.version }}</a>{% endif %}
       </figcaption>
       <div class="px-5 py-4">
         <p class="font-mono text-xs uppercase tracking-widest text-body-subtle">{{ m.hero.product_kicker }}</p>
