@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "2f00e2913e2556a75e882319c3c3c6ae7a8fff6b220bdd4112aad80e94694ed8",
+    "fingerprint": "8e34636ac05f748d2a516926888c8deed8648c3d8b0bd7d876259a978fcfcd83",
     "summary": {
-      "total": 4429,
+      "total": 4430,
       "builtin": 241,
-      "declarative": 4188,
+      "declarative": 4189,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4188
+        "resource": 4189
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4198
+        "implemented": 4199
       },
       "mcp_tools": 220,
-      "mcp_resources": 4246,
+      "mcp_resources": 4247,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1494,
+        "capabilities": 1495,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "6801087ee616becfc10065488dc2ef205e0acdac915be99570b06546846f9a00",
+    "fingerprint": "c8bb0451fc05b240a208206418217d9696460a27613a01992c5667739cda208c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1494,
+      "issue": 1495,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159834
+        "bytes": 160035
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131388,6 +131388,17 @@
         "bytes": 3868
       },
       {
+        "uri": "majordomus://issue/I5288",
+        "kind": "issue",
+        "identity": "I5288",
+        "title": "The shards' fan-ins run where a repository variable says",
+        "description": "Let the five fan-in jobs of .github/workflows/validate.yml (suite, site-probe, interactions, ui and evidence), which join and judge what their shard matrices uploaded, run where the repository variable MJ_FANIN_RUNNER points: a fork's pull request always on ubuntu-latest, otherwise vars.MJ_FANIN_RUNNER, otherwise ubuntu-latest, so that with the variable unset nothing moves.",
+        "path": ".ai/repo/project/issues/I5288.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2876
+      },
+      {
         "uri": "majordomus://issue/I5294",
         "kind": "issue",
         "identity": "I5294",
@@ -146953,7 +146964,7 @@
         "identity": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "path": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "source_class": "case",
-        "bytes": 8297
+        "bytes": 11147
       },
       {
         "uri": "majordomus://test/test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
@@ -149385,7 +149396,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1494
+      "objects": 1495
     },
     {
       "name": "knowledge",
