@@ -235,6 +235,16 @@ pub(crate) fn load<'a>(
 }
 
 impl Loaded {
+    /// Hands every diagnostic on to `sink`, each logged once with its code and its file, so
+    /// what the loader refused reaches the index and the log by one road and none is kept.
+    pub(crate) fn report_into(&mut self, sink: &mut Vec<Diagnostic>) {
+        for d in &self.diagnostics {
+            let path = d.path.as_deref().unwrap_or("-");
+            tracing::error!(code = %d.code, source_path = path, "{}", d.message);
+        }
+        sink.append(&mut self.diagnostics);
+    }
+
     fn refuse(&mut self, path: &str, reason: &str) {
         self.diagnostics.push(Diagnostic::error(
             "capability_refused",

@@ -180,11 +180,7 @@ impl App {
             callable.map(|e| &e.capability),
             uncommitted,
         );
-        for d in &loaded.diagnostics {
-            let path = d.path.as_deref().unwrap_or("-");
-            tracing::error!(code = %d.code, source_path = path, "{}", d.message);
-        }
-        index.diagnostics.append(&mut loaded.diagnostics);
+        loaded.report_into(&mut index.diagnostics);
         let registry = CapabilityRegistry::builder()
             .with_modules(modules)
             .with_scripted(loaded)

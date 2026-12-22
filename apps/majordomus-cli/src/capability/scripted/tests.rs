@@ -193,6 +193,22 @@ fn a_definition_that_does_not_hold_names_its_file_and_its_field() {
 }
 
 #[test]
+fn what_the_loader_refused_is_handed_on_once_and_not_kept() {
+    let body = "fn run(i) {\n    let = 3;\n}";
+    let mut loaded = Repository::with(&[("count.yaml", COUNT), ("count.rhai", body)]).load(true);
+    let mut sink = Vec::new();
+    loaded.report_into(&mut sink);
+    assert_eq!(sink.len(), 1, "{sink:#?}");
+    assert!(
+        sink[0].path.is_some(),
+        "a refusal names its file: {sink:#?}"
+    );
+    assert!(loaded.diagnostics.is_empty(), "handed on, not kept");
+    loaded.report_into(&mut sink);
+    assert_eq!(sink.len(), 1, "a second hand-over adds nothing");
+}
+
+#[test]
 fn a_script_that_does_not_compile_names_its_line_and_column() {
     let body = "fn run(i) {\n    let = 3;\n}";
     let e = Repository::with(&[("count.yaml", COUNT), ("count.rhai", body)]).refusal();
