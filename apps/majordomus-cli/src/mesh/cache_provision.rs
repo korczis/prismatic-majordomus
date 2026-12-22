@@ -2906,7 +2906,9 @@ mod tests {
             "{exec}"
         );
         assert!(
-            !service.iter().any(|l| l.contains("/home/") || l.contains("/Users/")),
+            !service
+                .iter()
+                .any(|l| l.contains("/home/") || l.contains("/Users/")),
             "the unit names no home directory: {service:?}"
         );
     }
