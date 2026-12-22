@@ -539,6 +539,16 @@ if [ "$on_trunk" = 1 ]; then
       note "the site owes a publication: ${owed_sha:0:12} changed what it is built from ${age}s ago"
       say "      $count commit(s) on $TRUNK since ${source_sha:0:12} touch the publication's inputs;"
       say "      that is $TRUNK's debt, not ${for_commit:0:12}'s, which is not on $TRUNK"
+    elif [ -n "$FOR" ] && for_commit="$(git rev-parse --verify -q "$FOR^{commit}" 2>/dev/null)" \
+         && ! git merge-base --is-ancestor "$owed_sha" "$for_commit" 2>/dev/null; then
+      # The oldest unpublished change came after the commit judged, so that commit carries
+      # none of the debt: everything it holds is published. A trunk commit's validate waits in
+      # the queue for hours, and refusing it for what landed meanwhile failed the very commit
+      # the deploy had just published (2026-12-21: 9ce3f90e's ci went red at its last job, on
+      # #3712's merge, while production served 9ce3f90e). The newer head is still refused.
+      note "the site owes a publication: ${owed_sha:0:12} changed what it is built from ${age}s ago"
+      say "      $count commit(s) on $TRUNK since ${source_sha:0:12} touch the publication's inputs;"
+      say "      all of them came after ${for_commit:0:12}, whose own inputs are published"
     else
       bad "the site owes a publication: ${owed_sha:0:12} changed what it is built from ${age}s ago"
       say "      $count commit(s) on $TRUNK since ${source_sha:0:12} touch the publication's inputs,"
