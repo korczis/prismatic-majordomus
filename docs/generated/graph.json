@@ -83727,6 +83727,46 @@
         }
       },
       {
+        "id": "majordomus://issue/I4593",
+        "kind": "issue",
+        "label": "I4593",
+        "summary": "Every start of a host command in offload goes through the busy retry, and the stand-ins a shell execs are written by a child, so a stand-in written a moment ago is waited for, not failed",
+        "route": "/cockpit/objects/issue/i4593",
+        "source": ".ai/repo/project/issues/I4593.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The offload and process tests pass, every Remote start going through retrying_busy",
+            "A host program that cannot start for another reason (not there, removed by itself) is still answered at once",
+            "offload::remote::tests::a_host_still_open_for_writing_is_waited_for_on_every_start passes on Linux"
+          ],
+          "created_at": "2026-11-15",
+          "depends_on": [],
+          "evidence_required": [
+            "rust"
+          ],
+          "milestone": "development-runtime",
+          "non_scope": [
+            "The stand-ins started through Remote, which stay as they are and are waited for by the retry",
+            "Other modules that start programs directly (I4486 makes one typed capability for that)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/offload/remote.rs",
+            "apps/majordomus-cli/src/offload/stop.rs",
+            "apps/majordomus-cli/src/offload/run.rs",
+            "apps/majordomus-cli/src/process.rs",
+            ".ai/repo/project/issues/I4593.yaml"
+          ],
+          "serves": [],
+          "slug": "offload-stubs-start-through-the-busy-retry",
+          "validation": [
+            "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib -- offload:: process::"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I4594",
         "kind": "issue",
         "label": "I4594",
@@ -93645,6 +93685,84 @@
         }
       },
       {
+        "id": "majordomus://issue/I5268",
+        "kind": "issue",
+        "label": "I5268",
+        "summary": "Self update's hand-over starts a freshly written launcher through the busy retry",
+        "route": "/cockpit/objects/issue/i5268",
+        "source": ".ai/repo/project/issues/I5268.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "hand_over starts the launcher through crate::process::retrying_busy",
+            "The self_update tests still pass, a missing launcher still answering 'could not be run'"
+          ],
+          "created_at": "2026-12-17",
+          "current_state": "hand_over runs Command::output() once and turns ExecutableFileBusy into 'could not be run'.",
+          "depends_on": [],
+          "desired_state": "hand_over runs the same command through crate::process::retrying_busy; a launcher that stays busy past the retry's bound, or does not exist, still answers 'could not be run'.",
+          "evidence_required": [
+            "self_update_hand_over_tests"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The busy retry's attempts and pause (crate::process)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability/builtin/self_update.rs",
+            ".ai/repo/project/issues/I5268.yaml"
+          ],
+          "serves": [],
+          "slug": "the-hand-over-waits-for-a-busy-launcher",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib capability::builtin::self_update"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5270",
+        "kind": "issue",
+        "label": "I5270",
+        "summary": "The release path's resume re-runs only the jobs a yield cancelled",
+        "route": "/cockpit/objects/issue/i5270",
+        "source": ".ai/repo/project/issues/I5270.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "resume posts to actions/runs/{id}/rerun-failed-jobs, never to actions/runs/{id}/rerun",
+            "resume says the run's passed jobs are kept"
+          ],
+          "created_at": "2026-12-17",
+          "current_state": "resume re-requests the cancelled newest validate run of a labelled head with POST actions/runs/{id}/rerun, re-running its passed jobs too.",
+          "depends_on": [],
+          "desired_state": "resume re-requests it with POST actions/runs/{id}/rerun-failed-jobs and says the passed jobs are kept; case 3027 asserts that endpoint and that line.",
+          "evidence_required": [
+            "case_3027_the_release_path_goes_first"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The janitor's starvation and yield decision (integration::janitor)",
+            "Which runner a job runs on"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ci/release-path",
+            "test/cases/3027_the_release_path_goes_first.sh",
+            "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
+            ".ai/repo/project/issues/I5270.yaml"
+          ],
+          "serves": [],
+          "slug": "resume-keeps-the-passed-jobs",
+          "validation": [
+            "bash test/run.sh 3027_the_release_path_goes_first",
+            "bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5274",
         "kind": "issue",
         "label": "I5274",
@@ -93802,6 +93920,46 @@
         }
       },
       {
+        "id": "majordomus://issue/I5327",
+        "kind": "issue",
+        "label": "I5327",
+        "summary": "A landing is judged by its age when GitHub was read, within a window the applies have measured",
+        "route": "/cockpit/objects/issue/i5327",
+        "source": ".ai/repo/project/issues/I5327.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A landing younger than the window when the gate starts is pending, however long the read of GitHub takes",
+            "A landing older than the window is refused, with the remedy named, as before",
+            "apply.window states the measurement it stands on"
+          ],
+          "created_at": "2026-12-19",
+          "depends_on": [],
+          "evidence_required": [
+            "a_head_is_judged_against_what_it_changes"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The time one read of GitHub takes (8 to 10 minutes in this run): scripts/github-sync is a subject of its own",
+            "A gate that asks whether the apply's own run is still under way: it needs the actions permission and a second remote read"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ci/github-check",
+            ".ai/repo/ci/github.yaml",
+            "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
+            ".ai/repo/rules/project/github-projection-gated.v1.md",
+            ".ai/repo/project/issues/I5327.yaml"
+          ],
+          "slug": "a-landing-is-judged-by-the-time-github-was-read",
+          "updated_at": "2026-12-19",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 1038_a_head_is_judged_against_what_it_changes"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5330",
         "kind": "issue",
         "label": "I5330",
@@ -93832,6 +93990,41 @@
           "validation": [
             "majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib lease::host"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5334",
+        "kind": "issue",
+        "label": "I5334",
+        "summary": "pages-check refuses a trunk commit only for a publication that commit owes, not for one a later commit owes",
+        "route": "/cockpit/objects/issue/i5334",
+        "source": ".ai/repo/project/issues/I5334.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 5382 passes: the published trunk commit gets a note, the trunk head carrying the unpublished change is refused",
+            "Case 5377 still passes"
+          ],
+          "created_at": "2026-12-21",
+          "current_state": "A --for commit on the trunk is refused whenever the trunk owes a publication older than the deploy window, including debt from commits that landed after it.",
+          "depends_on": [],
+          "desired_state": "A --for commit is refused only when the oldest unpublished input change is its ancestor (or itself); otherwise the debt is noted as the later commits'.",
+          "evidence_required": [],
+          "milestone": "ci-critical-path",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ci/pages-check",
+            "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+            ".ai/repo/project/issues/I5334.yaml"
+          ],
+          "serves": [],
+          "slug": "a-trunk-commit-is-not-refused-for-a-later-commits-deploy",
+          "updated_at": "2026-12-21",
+          "validation": [
+            "majordomus plan validate",
+            "bash test/run.sh 5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy 5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy"
           ]
         }
       },
@@ -123746,6 +123939,20 @@
         "label": "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
         "route": "/cockpit/objects/test/test-cases-536-the-coverage-gate-names-the-failing-test-sh",
         "source": "test/cases/536_the_coverage_gate_names_the_failing_test.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "kind": "test",
+        "label": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "route": "/cockpit/objects/test/test-cases-5377-a-head-off-the-trunk-is-not-refused-for-the-trunks-deploy-sh",
+        "source": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "kind": "test",
+        "label": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "route": "/cockpit/objects/test/test-cases-5382-a-trunk-commit-is-not-refused-for-a-later-commits-deploy-sh",
+        "source": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh"
       },
       {
         "id": "majordomus://test/test/cases/53_status_vocabulary.sh",
@@ -166526,6 +166733,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4593",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4593",
+        "target": "majordomus://milestone/development-runtime",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4594",
         "target": "kind:issue",
         "kind": "is_a"
@@ -169266,6 +169483,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5268",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5268",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5270",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5270",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5274",
         "target": "kind:issue",
         "kind": "is_a"
@@ -169306,12 +169543,32 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5327",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5327",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5330",
         "target": "kind:issue",
         "kind": "is_a"
       },
       {
         "source": "majordomus://issue/I5330",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5334",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5334",
         "target": "majordomus://milestone/ci-critical-path",
         "kind": "belongs_to"
       },
@@ -177821,6 +178078,16 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182862,8 +183129,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4897,
-      "edges": 11052,
+      "nodes": 4904,
+      "edges": 11064,
       "acyclic": false,
       "truncated": false
     }
