@@ -139,7 +139,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4329; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4331; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4333; they may not run concurrently |
-| WARN | `scope_conflict` | `I3318` | shares test/cases with I4336; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4337; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4349; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4357; they may not run concurrently |
@@ -169,7 +168,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4513; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4521; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4522; they may not run concurrently |
-| WARN | `scope_conflict` | `I3318` | shares test/cases with I4524; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4533; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I4569; they may not run concurrently |
@@ -253,14 +251,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I5089; they may not run concurrently |
-| WARN | `scope_conflict` | `I3318` | shares test/cases with I5161; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I5208; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I5262; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I5270; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I5274; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I5295; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I5296; they may not run concurrently |
-| WARN | `scope_conflict` | `I3318` | shares test/cases with I5327; they may not run concurrently |
 | WARN | `scope_conflict` | `I3318` | shares test/cases with I5334; they may not run concurrently |
 | WARN | `scope_conflict` | `I3447` | shares test/cases/3720_no_two_published_paths_differ_only_in_case.sh with I3448; they may not run concurrently |
 | WARN | `scope_conflict` | `I3447` | shares test/cases/3720_no_two_published_paths_differ_only_in_case.sh with I3607; they may not run concurrently |
@@ -327,7 +323,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I4330; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4331; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4333; they may not run concurrently |
-| WARN | `scope_conflict` | `I3607` | shares test/cases with I4336; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4337; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I4343; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I4349; they may not run concurrently |
@@ -358,7 +353,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4513; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4521; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I4522; they may not run concurrently |
-| WARN | `scope_conflict` | `I3607` | shares test/cases with I4524; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I4533; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I4568; they may not run concurrently |
@@ -450,7 +444,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I5142; they may not run concurrently |
-| WARN | `scope_conflict` | `I3607` | shares test/cases with I5161; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I5208; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I5262; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I5268; they may not run concurrently |
@@ -459,7 +452,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3607` | shares apps/majordomus-cli/src/capability/builtin with I5294; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I5295; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I5296; they may not run concurrently |
-| WARN | `scope_conflict` | `I3607` | shares test/cases with I5327; they may not run concurrently |
 | WARN | `scope_conflict` | `I3607` | shares test/cases with I5334; they may not run concurrently |
 | WARN | `scope_conflict` | `I3609` | shares apps/majordomus-cli/src/capability/builtin/peers.rs with I4002; they may not run concurrently |
 | WARN | `scope_conflict` | `I3609` | shares apps/majordomus-cli/src/capability/builtin/peers.rs with I4006; they may not run concurrently |
