@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "7e56e0d0babd65cf9733ebac5959498239b42a2e6aea5436c8425ac4d3a7e999",
+    "fingerprint": "add8f47402f03d4cdad945eb2d939d677bf002ae2921f67b310bac92141336e9",
     "summary": {
-      "total": 4416,
+      "total": 4419,
       "builtin": 241,
-      "declarative": 4175,
+      "declarative": 4178,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4175
+        "resource": 4178
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4185
+        "implemented": 4188
       },
       "mcp_tools": 220,
-      "mcp_resources": 4233,
+      "mcp_resources": 4236,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1490,
+        "capabilities": 1492,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 741,
+        "capabilities": 742,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "0d6a88c76722a02362e25149bfb8808512f40f8f25f06bba3ee01d80cd708a2b",
+    "fingerprint": "fd4f13fd9f6bbfe255d90337a60f1d37321a824016084c1f3e1d6ffb6d463e0c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1490,
+      "issue": 1492,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 741,
+      "test": 742,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160639
+        "bytes": 160909
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131344,6 +131344,17 @@
         "bytes": 1913
       },
       {
+        "uri": "majordomus://issue/I5270",
+        "kind": "issue",
+        "identity": "I5270",
+        "title": "The release path's resume re-runs only the jobs a yield cancelled",
+        "description": "scripts/ci/release-path resume re-requests a yielded validate run through POST actions/runs/{id}/rerun-failed-jobs, so the jobs that already passed keep their verdict and only the jobs the yield cancelled run again.",
+        "path": ".ai/repo/project/issues/I5270.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2041
+      },
+      {
         "uri": "majordomus://issue/I5274",
         "kind": "issue",
         "identity": "I5274",
@@ -131419,6 +131430,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 1958
+      },
+      {
+        "uri": "majordomus://issue/I5334",
+        "kind": "issue",
+        "identity": "I5334",
+        "title": "pages-check refuses a trunk commit only for a publication that commit owes, not for one a later commit owes",
+        "description": "Section 3 of scripts/ci/pages-check notes, and does not refuse, an owed publication whose oldest unpublished change came after the commit named by --for; the commit that carries that change is still refused.",
+        "path": ".ai/repo/project/issues/I5334.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1979
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -144183,7 +144205,7 @@
         "identity": "test/cases/3027_the_release_path_goes_first.sh",
         "path": "test/cases/3027_the_release_path_goes_first.sh",
         "source_class": "case",
-        "bytes": 24724
+        "bytes": 24974
       },
       {
         "uri": "majordomus://test/test/cases/3028_the_pages_job_waits_for_its_deployment.sh",
@@ -146727,7 +146749,7 @@
         "identity": "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
         "path": "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
         "source_class": "case",
-        "bytes": 18138
+        "bytes": 18152
       },
       {
         "uri": "majordomus://test/test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
@@ -146952,6 +146974,14 @@
         "path": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
         "source_class": "case",
         "bytes": 3205
+      },
+      {
+        "uri": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "kind": "test",
+        "identity": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "path": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "source_class": "case",
+        "bytes": 2954
       },
       {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
@@ -149215,7 +149245,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1490
+      "objects": 1492
     },
     {
       "name": "knowledge",
@@ -149377,7 +149407,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 741
+      "objects": 742
     },
     {
       "name": "use-case",
