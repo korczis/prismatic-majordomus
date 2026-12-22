@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "1fa9dce416330fe56cfb262008f91563262ea91c98036fda90c1586ff4b92cab",
+    "fingerprint": "1240a4d22665ed5b9a676df82a7b7002610ebed4fcac681b4b9eae088bc01eff",
     "summary": {
-      "total": 4428,
+      "total": 4431,
       "builtin": 241,
-      "declarative": 4187,
+      "declarative": 4190,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4187
+        "resource": 4190
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4197
+        "implemented": 4200
       },
       "mcp_tools": 220,
-      "mcp_resources": 4245,
+      "mcp_resources": 4248,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1493,
+        "capabilities": 1494,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 742,
+        "capabilities": 744,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5b208c9db63e0c8bd5bf21433ccdb357306726b9ade62963b8be8a2ec7a6f3a0",
+    "fingerprint": "85c094522f3256bb0cdf39300de32fe81f68e95b99b0b4aa577f8d86dd1640c6",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1493,
+      "issue": 1494,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 742,
+      "test": 744,
       "use-case": 50,
       "workspace": 1
     },
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 56989
+        "bytes": 62925
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159735
+        "bytes": 159742
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -126678,6 +126678,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3500
+      },
+      {
+        "uri": "majordomus://issue/I4242",
+        "kind": "issue",
+        "identity": "I4242",
+        "title": "Lundra is the first wave: the validate jobs of trusted events run on the repository's own runners",
+        "description": "The plan job of validate.yml chooses the runner of the first wave, the jobs that run once beside the critical path or are its cheap unions (the shards stay on GitHub-hosted runners, which take them twenty at once): the repository variable MJ_RUNNER (a label, or a JSON list of labels) for a push, the schedule, a dispatch and a pull request from a branch of this repository; GitHub-hosted ubuntu-latest for a pull request from a fork, for an unset or unreadable variable, and for the macOS jobs. A dispatch may name the runner for one run, so the self-hosted pool is proved on a branch before the variable sends every run to it.",
+        "path": ".ai/repo/project/issues/I4242.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5632
       },
       {
         "uri": "majordomus://issue/I4244",
@@ -143934,7 +143945,7 @@
         "identity": "test/cases/26_ci_wiring.sh",
         "path": "test/cases/26_ci_wiring.sh",
         "source_class": "case",
-        "bytes": 38928
+        "bytes": 39095
       },
       {
         "uri": "majordomus://test/test/cases/271_adr_allocation.sh",
@@ -145079,6 +145090,14 @@
         "path": "test/cases/3343_an_unobserved_mesh_is_never_zero.sh",
         "source_class": "case",
         "bytes": 2323
+      },
+      {
+        "uri": "majordomus://test/test/cases/3345_a_fleet_job_checks_the_floor_first.sh",
+        "kind": "test",
+        "identity": "test/cases/3345_a_fleet_job_checks_the_floor_first.sh",
+        "path": "test/cases/3345_a_fleet_job_checks_the_floor_first.sh",
+        "source_class": "case",
+        "bytes": 6654
       },
       {
         "uri": "majordomus://test/test/cases/334_ui_audit_hears_uncaught_errors.sh",
@@ -146337,6 +146356,14 @@
         "bytes": 1546
       },
       {
+        "uri": "majordomus://test/test/cases/4242_the_runner_is_planned.sh",
+        "kind": "test",
+        "identity": "test/cases/4242_the_runner_is_planned.sh",
+        "path": "test/cases/4242_the_runner_is_planned.sh",
+        "source_class": "case",
+        "bytes": 8114
+      },
+      {
         "uri": "majordomus://test/test/cases/4251_a_mod_links_nothing_outside_the_repository.sh",
         "kind": "test",
         "identity": "test/cases/4251_a_mod_links_nothing_outside_the_repository.sh",
@@ -146942,7 +146969,7 @@
         "identity": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "path": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "source_class": "case",
-        "bytes": 8297
+        "bytes": 9783
       },
       {
         "uri": "majordomus://test/test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
@@ -148374,7 +148401,7 @@
         "identity": "test/cases/94_ci_plan.sh",
         "path": "test/cases/94_ci_plan.sh",
         "source_class": "case",
-        "bytes": 53399
+        "bytes": 53504
       },
       {
         "uri": "majordomus://test/test/cases/94_use_cases.sh",
@@ -149374,7 +149401,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1493
+      "objects": 1494
     },
     {
       "name": "knowledge",
@@ -149536,7 +149563,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 742
+      "objects": 744
     },
     {
       "name": "use-case",

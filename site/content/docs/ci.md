@@ -394,6 +394,95 @@ No page is sampled, the Czech copies included. A finding still fails the shard t
 page and names the page and the spec. Case 3603 drives three shards of a fixture site in a
 browser. Reproduce one CI shard with `MJ_PROBE_SHARD=2/6 MJ_PROBE_JOBS=4 scripts/interaction-probe`.
 
+## Where the jobs run
+
+The plan job decides, once, the runner of the first wave, and each first-wave job reads it
+as `fromJSON(needs.plan.outputs.runner || '"ubuntu-latest"')` (I4242). The first wave is
+the jobs that run once per run, and the cheap unions of the sharded ones: suite, coverage,
+evidence, site-probe, interactions, ui, cockpit, mesh-lab, pages and ci (which an owner may
+instead point at `MJ_AGGREGATE_RUNNER`). The rust, suite, site-probe, interaction-probe and ui
+shards, and ui-checks with them, run where `MJ_SHARD_RUNNER` points, and the plan job where
+`MJ_PLAN_RUNNER` points (owner order 2026-12-10), each behind the fork guard and each
+GitHub-hosted while its variable is unset: three runners of one machine serialise a full run's
+thirty jobs into hours (run 40407809503) while GitHub-hosted runners take the shards twenty at
+once, so the owner sets them when the hosted pool starves and unsets them when the machine is
+past its limits (the values below). Build, rustdoc-surface and site stay on
+`ubuntu-latest`, and so do
+structure and structure-b, whose gates took 3214 s on lundra-3 against 36-48 minutes hosted,
+past the job's 55-minute bound (run 40613243708). The pool is the
+repository's own machines: the repository variable `MJ_RUNNER` names them, as a
+runner label (`lundra`, meaning `[self-hosted, lundra]`) or a JSON list of labels. They cost
+nothing per minute and do not share the account's hosted concurrency, which sixteen
+validate runs exhausted on 2026-10-26.
+
+<div class="overflow-x-auto" tabindex="0">
+
+| event | runner |
+|---|---|
+| push, schedule, a pull request from a branch of this repository | `MJ_RUNNER`, else `ubuntu-latest` |
+| a dispatch | its `runner` input, else `MJ_RUNNER`, else `ubuntu-latest` |
+| a pull request from a fork | `ubuntu-latest`, whatever `MJ_RUNNER` says: the repository is public and the pool is machines of the fleet |
+| the plan job itself | `MJ_PLAN_RUNNER`, else `ubuntu-latest`; a fork's pull request is hosted. It cannot read its own output; unset the variable and a verdict is planned while the pool is offline |
+| macOS and the install matrix | as written |
+
+</div>
+
+
+Routing is the owner's word, never a session's: a session changes a variable only on the
+owner's answer, and records the answer here. `gh variable list` reads the live values; these
+are the values the owner last set:
+
+<div class="overflow-x-auto" tabindex="0">
+
+| variable | jobs | value | the owner's word |
+|---|---|---|---|
+| `MJ_RUNNER` | the first wave, through the plan | unset: `ubuntu-latest` | no recorded answer sets it; a dispatch with `-f runner=lundra` proves the pool first |
+| `MJ_PLAN_RUNNER` | validate's `plan` | `lundra-1` | 2026-12-16, "Shards back to lundra"; on its own runner, lundra-1, since 2026-12-17 |
+| `MJ_AGGREGATE_RUNNER` | the `ci` verdict | `lundra` | 2026-12-17, "One lundra shard + ci on lundra" |
+| `MJ_SHARD_RUNNER` | the five Linux matrices and ui-checks | `ubuntu-latest` | 2026-12-18, "Repair to hosted"; back to `shards` once master is green |
+| `MJ_PAGES_RUNNER` | pages.yml's `owed`, `rustdoc`, `ui-snapshot`, `deploy` | `ubuntu-latest` | 2026-12-18, "Pages to hosted too", then "Keep hosted until #3715" |
+
+</div>
+
+
+The plan's fork rule is routing, not the security control. A fork's `pull_request` run
+executes the workflow file of the pull request, so its author could name
+`[self-hosted, lundra]` directly. What keeps a stranger's code off the fleet is the
+repository's fork setting, `approval_policy: all_external_contributors` (read it with
+`gh api repos/{owner}/{repo}/actions/permissions/fork-pr-contributor-approval`): no outside
+contributor's run starts until the owner approves it, and a fork run that changes
+`.github/workflows/` is never approved. A user-owned repository has no runner groups; if
+that changes, restrict the pool's group to this repository's push and same-repository
+events.
+
+An offline pool queues jobs rather than failing them, so the remedy is
+`gh variable delete MJ_RUNNER`: the next run is hosted, with no other change. A pool is
+proved on a branch first with `gh workflow run validate.yml --ref <branch> -f runner=lundra`.
+`release.yml` holds the release credentials and stays hosted. `pages.yml` has no
+`pull_request` trigger, so it runs no pull request's code: its `owed`, `rustdoc`,
+`ui-snapshot` and `deploy` jobs run where `MJ_PAGES_RUNNER` points, else `ubuntu-latest`
+(owner decision 2026-12-09, case 5057). A
+GitHub-hosted image carries Node and the pool need not, so every first-wave job sets Node up
+on a self-hosted runner: `setup-site`, or `actions/setup-node` guarded by
+`runner.environment == 'self-hosted'` (structure, then of the first wave, failed on lundra
+without it, run 40416931397). Case 4242 holds every job to the planned runner and to that
+Node, and drives the plan's runner step with a fork's event. The first wave checks out one
+commit, or a blobless history where a gate needs one (I3241): the first trial's full clones
+(`fetch-depth: 0` of a 2.8 GB repository, three runners at once) timed out in
+`actions/checkout`.
+
+A machine of the fleet is shared, and a run must not fill its disk. The workflow declares the
+floor once, at its top: `MJ_FLEET_FLOOR_GIB` (35, the cooperation rule's "none starts below 35
+GiB free") and `MJ_FLEET_TEST_FLOOR_GIB` (45, for a test or coverage build). The first step of
+every first-wave job is "the fleet's disk floor", guarded by `runner.environment ==
+'self-hosted'`: under its floor the job exits 75 and names the runner, its free space and the
+floor. Coverage builds there in a directory of its own, `$RUNNER_TEMP/coverage-build-<run id>`,
+never the persistent `build-shared` (a self-hosted job has no cache, so nothing bounds it, and
+its reaper pulls files from under a running build), and an `always()` step removes it and the
+`llvm-cov-target` before the last step. Without them, the first trial of the pool (run
+41976073596) wrote 72 GB of instrumented build into `build-shared` and took lundra from 76 GiB
+free to none. Case 3345 holds both.
+
 ## Caches and artifacts
 
 Caches hold reusable dependency and build state; artifacts carry a job's outputs to a
