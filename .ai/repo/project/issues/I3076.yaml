@@ -29,4 +29,15 @@ validation:
 evidence_required:
   - "case_the_release_follows_the_work"
 created_at: 2026-10-19
-updated_at: 2026-10-21
+updated_at: 2026-12-13T01:19:03Z
+started_at: 2026-12-13T01:09:49Z
+started_event: sha256:2b53a3c29b431e581533a30e96c935aba8169a7b149726f8a4177ffee2fa85fa
+completed_at: 2026-12-13T01:19:03Z
+completed_event: sha256:0d481f89c2db602fba5f1ca20a7827cc58b8d5b1b872287c3b3e0e5930d12365
+evidence:
+  - covers: "case_the_release_follows_the_work"
+    type: test
+    command: "bash test/run.sh 3470_the_release_follows_the_work"
+    result: "exit 0 at origin/master 3332d7b19e36 (2026-12-13): 1 passed; the fresh clone answers landed_at commit with a wait of at most the commit's age while its origin's clone reads the reflog (step 5c), and the version decided over a committed registry equals release version's 0.2.1 (step 5b). docs/RELEASE.md states the measured reason the forge is not read and what a fresh clone reads (landed with 35f852d9ed72)."
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T01:16:34Z

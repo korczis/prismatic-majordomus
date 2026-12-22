@@ -29,3 +29,18 @@ evidence_required:
   - rust
 serves: []
 created_at: 2026-11-15
+updated_at: 2026-12-21T16:56:21Z
+started_at: 2026-12-21T16:55:22Z
+started_event: sha256:202a1bc9ec14e09e395d1c8c6073faafc989b93ffe4b38269bbd50a1a3996adb
+verified_at: 2026-12-21T16:55:52Z
+verified_event: sha256:b422f1fc69f44d81113bcd7f35355a021eaa63c4d0d1917bcde035cfbdd27df9
+completed_at: 2026-12-21T16:56:21Z
+completed_event: sha256:d7805124b79a95ecb2ebaa5386886054b2b755c869657b6df7b30e92e44c2134
+evidence:
+  - covers: "rust"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib -- offload:: process::"
+    result: "master validate run 50793775701 at 9ce3f90 (carries ccd6075 of #3036), on Linux: rust (2) job 156754162444 printed test offload::remote::tests::a_host_still_open_for_writing_is_waited_for_on_every_start ... ok; 88 offload:: and process:: tests ok across the three rust shards, none failed"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50793775701"
+    commit: 9ce3f90e5dfcc1d3d0a37a18ebe6d31dff70289d
+    recorded_at: 2026-12-21T16:48:20Z
