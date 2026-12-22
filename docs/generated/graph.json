@@ -93595,6 +93595,43 @@
         }
       },
       {
+        "id": "majordomus://issue/I5207",
+        "kind": "issue",
+        "label": "I5207",
+        "summary": "Two updates at once meet at the lock however far apart the runner lets them arrive",
+        "route": "/cockpit/objects/issue/i5207",
+        "source": ".ai/repo/project/issues/I5207.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The shim's hold is bounded by HOLD_LIMIT (default 300 tenths, as before) and race() passes RACE_LIMIT to both installers and bounds its watch by it",
+            "test/cases/4798_an_interrupted_update_recovers.sh passes, its two race steps reporting exactly one wait each",
+            "Negative control: with the second installer delayed past the old 30 s bound, the old case fails with no wait in either output and the new one passes"
+          ],
+          "created_at": "2026-12-14",
+          "depends_on": [],
+          "evidence_required": [
+            "two_updates_meet_at_the_lock"
+          ],
+          "milestone": "safe-self-update",
+          "non_scope": [
+            "site/static/install.sh: the installer's lock is not at fault",
+            "The other red master gates (12_site_build, ui-shard (3)): separate causes"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "verification",
+          "scope": [
+            ".ai/repo/project/issues/I5207.yaml",
+            "test/cases/4798_an_interrupted_update_recovers.sh"
+          ],
+          "slug": "the-race-holds-until-the-other-update-waits",
+          "validation": [
+            "bin/majordomus plan validate",
+            "bin/majordomus shell check"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5208",
         "kind": "issue",
         "label": "I5208",
@@ -169789,6 +169826,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5207",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5207",
+        "target": "majordomus://milestone/safe-self-update",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5208",
         "target": "kind:issue",
         "kind": "is_a"
@@ -183540,8 +183587,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4915,
-      "edges": 11079,
+      "nodes": 4916,
+      "edges": 11081,
       "acyclic": false,
       "truncated": false
     }
