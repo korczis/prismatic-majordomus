@@ -186,18 +186,22 @@ impl Default for Access {
 /// the access token (decision 2026-12-19): loopback, the private IPv4 ranges of RFC 1918
 /// (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), IPv4 link-local `169.254.0.0/16`, the
 /// IPv6 unique local range `fc00::/7` and IPv6 link-local `fe80::/10`, in either family and in
-/// the IPv4-mapped IPv6 form a dual-stack socket reports. The tailnet's IPv4 range
-/// (`100.64.0.0/10`, shared address space) and every public address are not.
+/// the IPv4-mapped IPv6 form a dual-stack socket reports. The tailnet is not the LAN, on
+/// either family: its IPv4 range (`100.64.0.0/10`, shared address space) is not private, and
+/// its IPv6 prefix [`TAILNET_IPV6_PREFIX`] is cut out of `fc00::/7`, so one peer is never
+/// admitted by one family and refused by the other. Every public address is not local either.
 ///
 /// ```
 /// use majordomus_cli::http::access::is_local_network;
 /// let local = |a: &str| is_local_network(a.parse().unwrap());
 /// for a in ["127.0.0.1", "::1", "10.1.2.3", "172.16.0.5", "172.31.255.254", "192.168.1.20",
-///           "169.254.10.1", "fd12:3456::1", "fc00::1", "fe80::1", "::ffff:192.168.1.20"] {
+///           "169.254.10.1", "fd12:3456::1", "fd00::1", "fdab::7", "fc00::1", "fe80::1",
+///           "::ffff:192.168.1.20"] {
 ///     assert!(local(a), "{a}");
 /// }
 /// for a in ["203.0.113.9", "8.8.8.8", "172.32.0.1", "100.92.246.32", "2001:db8::1",
-///           "0.0.0.0", "::", "::ffff:203.0.113.9"] {
+///           "fd7a:115c:a1e0::1", "fd7a:115c:a1e0:ab12::5", "0.0.0.0", "::",
+///           "::ffff:203.0.113.9"] {
 ///     assert!(!local(a), "{a}");
 /// }
 /// ```
@@ -205,9 +209,21 @@ pub fn is_local_network(ip: std::net::IpAddr) -> bool {
     match ip.to_canonical() {
         std::net::IpAddr::V4(v4) => v4.is_loopback() || v4.is_private() || v4.is_link_local(),
         std::net::IpAddr::V6(v6) => {
-            v6.is_loopback() || v6.is_unique_local() || v6.is_unicast_link_local()
+            v6.is_loopback()
+                || (v6.is_unique_local() && !on_the_tailnet(v6))
+                || v6.is_unicast_link_local()
         }
     }
+}
+
+/// The first three segments of Tailscale's IPv6 prefix, `fd7a:115c:a1e0::/48`. It lies inside
+/// the unique local range `fc00::/7`, and a tailnet peer is not on the LAN: it needs the token
+/// on IPv6 as on IPv4 (`100.64.0.0/10`).
+pub const TAILNET_IPV6_PREFIX: [u16; 3] = [0xfd7a, 0x115c, 0xa1e0];
+
+/// Whether `v6` is in [`TAILNET_IPV6_PREFIX`].
+fn on_the_tailnet(v6: std::net::Ipv6Addr) -> bool {
+    v6.segments()[..3] == TAILNET_IPV6_PREFIX
 }
 
 /// The headers a forwarding proxy adds. A request that carries one came through a proxy, and
@@ -541,6 +557,9 @@ mod tests {
         "100.92.246.32",
         "2001:db8::1",
         "::ffff:203.0.113.9",
+        // the tailnet, on both families: not the LAN (100.92.246.32 above)
+        "fd7a:115c:a1e0::1",
+        "fd7a:115c:a1e0:ab12::5",
     ];
     const LAN: &[&str] = &[
         "10.0.0.2",
@@ -548,7 +567,8 @@ mod tests {
         "172.31.255.254",
         "192.168.1.20",
         "169.254.10.1",
-        "fd7a:115c:a1e0::1",
+        "fd00::1",
+        "fdab::7",
         "fc00::1",
         "fe80::1",
         "::ffff:192.168.1.20",

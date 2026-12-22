@@ -40,8 +40,9 @@ never what a request says about itself.
 
 1. `Router::handle` and `Router::websocket` judge every request through
    `http::access::Access` before any surface answers. A caller whose peer is neither
-   loopback nor on the local network (RFC 1918, `169.254.0.0/16`, `fc00::/7`, `fe80::/10`,
-   `http::access::is_local_network`), or whose request a proxy forwarded, or any caller of a
+   loopback nor on the local network (RFC 1918, `169.254.0.0/16`, `fc00::/7` less the
+   tailnet's `fd7a:115c:a1e0::/48`, `fe80::/10`, `http::access::is_local_network`; the
+   tailnet needs the token on both families), or whose request a proxy forwarded, or any caller of a
    process behind an ingress, that
    does not present the declared access token, is answered 401 with `WWW-Authenticate:
    Bearer` and a body that names why, unless the route is one of the allowlist:

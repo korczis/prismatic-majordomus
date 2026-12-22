@@ -245,9 +245,15 @@ fn the_boundary_admits_a_stranger_only_the_allowlist() {
     let ctx = repo.context().expect("a context");
     let forwarded = [("X-Forwarded-For", STRANGER)];
     let claims_the_lan = [("X-Forwarded-For", LAN)];
-    let cases: [Arrival; 8] = [
+    let cases: [Arrival; 9] = [
         ("no token configured", Access::default(), STRANGER, &[]),
         ("a token not presented", with_token(), "100.92.246.32", &[]),
+        (
+            "the tailnet's IPv6, which is not the LAN",
+            Access::default(),
+            "fd7a:115c:a1e0::1",
+            &[],
+        ),
         (
             "a header claiming the LAN",
             Access::default(),

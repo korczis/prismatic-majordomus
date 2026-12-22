@@ -32,12 +32,13 @@ it is described as real.
   mesh routes whose input is a signed message the handler verifies; everything else, `/mcp`,
   the API, the UI and the Cockpit included, answers 401. A caller on the local network
   (loopback, the private IPv4 ranges of RFC 1918, link-local, IPv6 unique local `fc00::/7`)
-  needs no token (owner decision 2026-12-19, "LAN allowed, outside refused"); it is judged by
-  the socket's peer address, never by a forwarding header, and a request that carries one is
-  a stranger's. The token opens nothing by being exported: it is honoured only where
-  `.ai/repo/policy.yaml` declares `remote_callers.reads: token` with a reason, and never by a
-  process behind an ingress (ADR 0256, below). A LAN caller and a holder of the token read
-  and still write nothing but through a signed mesh message. Every response is marked
+  needs no token (owner decision 2026-12-19, "LAN allowed, outside refused"); the tailnet is
+  not the LAN and needs it on IPv4 and IPv6 alike. A caller is judged by the socket's peer
+  address, never by a forwarding header, and a request that carries one is a stranger's. The
+  token opens nothing by being exported: it is honoured only where `.ai/repo/policy.yaml`
+  declares `remote_callers.reads: token` with a reason, and never by a process behind an
+  ingress (ADR 0256, below). A LAN caller and a holder of the token read and still write
+  nothing but through a signed mesh message. Every response is marked
   `X-Robots-Tag: noindex`. Until
   2026-12-12 the surface had no authentication, and the hosted hub served it to the internet
   until its provider scaled it to zero

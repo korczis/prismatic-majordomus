@@ -726,7 +726,7 @@ fn a_caller_on_the_lan_needs_no_token_and_still_writes_nothing() {
         "172.31.255.254",
         "169.254.10.1",
         "fd00::1",
-        "fd7a:115c:a1e0::2",
+        "fdab::7",
         "fe80::1",
         "::ffff:10.0.0.2",
     ] {
@@ -759,6 +759,18 @@ fn a_caller_on_the_lan_needs_no_token_and_still_writes_nothing() {
             Request::parse_target("GET", "/api/v1/repository", Vec::new()),
         ));
         assert_eq!(r.status, 401, "{address}: {}", r.body.text());
+    }
+    // the tailnet is not the LAN, on either family: its IPv6 prefix lies inside fc00::/7 and
+    // still needs the token, exactly like its IPv4 range
+    let (_, with_token, _) = router(&f);
+    for address in [TAILNET, "fd7a:115c:a1e0::1", "fd7a:115c:a1e0:ab12::5"] {
+        let read = || Request::parse_target("GET", "/api/v1/repository", Vec::new());
+        let refused = without_token.handle(&stranger(address, read()));
+        assert_eq!(refused.status, 401, "{address}: {}", refused.body.text());
+        let refused = with_token.handle(&stranger(address, read()));
+        assert_eq!(refused.status, 401, "{address}: {}", refused.body.text());
+        let admitted = with_token.handle(&from(address, read()));
+        assert_eq!(admitted.status, 200, "{address}: {}", admitted.body.text());
     }
 }
 

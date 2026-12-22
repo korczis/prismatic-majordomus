@@ -436,15 +436,16 @@ export MAJORDOMUS_HTTP_HOST=0.0.0.0     # every interface; or one address of thi
 Binding an interface no longer opens the surface on it (I5155). A caller on this machine's
 local network reads with no token: the socket's peer is loopback, in a private IPv4 range of
 RFC 1918 (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), IPv4 link-local
-(`169.254.0.0/16`), IPv6 unique local (`fc00::/7`, which holds the tailnet's IPv6 addresses)
+(`169.254.0.0/16`), IPv6 unique local (`fc00::/7`, less the tailnet's `fd7a:115c:a1e0::/48`)
 or IPv6 link-local (`fe80::/10`). The owner decided so on 2026-12-19 ("LAN allowed, outside
 refused"), so that `/ui` opens in a browser on another machine of the house. Such a caller is
 still another host's: every command a remote caller is refused stays refused to it.
 
-Every other caller, the tailnet's IPv4 range (`100.64.0.0/10`) and the internet included,
-reaches only `GET /api/v1/live`, `GET /api/v1/ready`, `/robots.txt` and the three mesh routes
-whose input is a signed message (`mesh.register`, `mesh.link.hello`, `mesh.link.sync`), so
-machines still find and link to each other with no token anywhere. Everything else, `/mcp`,
+Every other caller, the tailnet on both families (`100.64.0.0/10` and `fd7a:115c:a1e0::/48`:
+the tailnet is not the LAN) and the internet included, reaches only `GET /api/v1/live`,
+`GET /api/v1/ready`, `/robots.txt` and the three mesh routes whose input is a signed message
+(`mesh.register`, `mesh.link.hello`, `mesh.link.sync`), so machines still find and link to
+each other with no token anywhere. Everything else, `/mcp`,
 the API, the UI, the Cockpit, OpenAPI and Swagger included, answers `401 unauthorized` unless
 the request presents the token the server was started with:
 

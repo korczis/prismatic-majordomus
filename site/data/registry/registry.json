@@ -6,7 +6,7 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "66d24af7e100143d20a06f4b6f13753170ee60f2d1903ff21e2b522c55319bf3",
+    "fingerprint": "81d10c8b71138a4d3b6f456d4397690b9c44b18831c3e01165af986095f616a7",
     "summary": {
       "total": 4424,
       "builtin": 241,
@@ -102994,7 +102994,7 @@
     ]
   },
   "index": {
-    "fingerprint": "767f7e737c7f9c91ca3004c284270dd9f13c44894d4164c5650583d10ed0d9ab",
+    "fingerprint": "d5d9b99c35617b09a6e8f509662e71eefb501d8c7d73bb30d27cf140d9faf587",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -105922,7 +105922,7 @@
         "path": ".ai/repo/adrs/0256-remote-callers-are-denied-by-default-at-the-boundary.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 12987,
+        "bytes": 13203,
         "tags": [
           "security",
           "http",
@@ -110398,7 +110398,7 @@
         "title": "Security",
         "path": "SECURITY.md",
         "source_class": "readme",
-        "bytes": 13755
+        "bytes": 13827
       },
       {
         "uri": "majordomus://document/docs/ACCESS.md",
@@ -110839,7 +110839,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 94541
+        "bytes": 94599
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -131311,11 +131311,11 @@
         "kind": "issue",
         "identity": "I5155",
         "title": "A caller beyond the local network without the access token reaches only the health and the signed mesh routes",
-        "description": "One gate at the top of Router::handle (apps/majordomus-cli/src/http/router.rs): a request whose socket peer is neither loopback nor on the local network (RFC 1918 IPv4, IPv4 link-local 169.254.0.0/16, IPv6 unique local fc00::/7, IPv6 link-local fe80::/10), or that carries a forwarding header, and that does not present MAJORDOMUS_HTTP_TOKEN as `Authorization: Bearer` is answered 401 unless its route belongs to health.live, health.ready or a capability whose input is signed (mesh.register, mesh.link.hello, mesh.link.sync). The token is read once at SharedServer::start (src/shared.rs) by src/http/access.rs; a token shorter than 32 bytes stops the start. Every response carries `X-Robots-Tag: noindex, nofollow` and /robots.txt disallows everything.",
+        "description": "One gate at the top of Router::handle (apps/majordomus-cli/src/http/router.rs): a request whose socket peer is neither loopback nor on the local network (RFC 1918 IPv4, IPv4 link-local 169.254.0.0/16, IPv6 unique local fc00::/7 less the tailnet's fd7a:115c:a1e0::/48, IPv6 link-local fe80::/10), or that carries a forwarding header, and that does not present MAJORDOMUS_HTTP_TOKEN as `Authorization: Bearer` is answered 401 unless its route belongs to health.live, health.ready or a capability whose input is signed (mesh.register, mesh.link.hello, mesh.link.sync). The token is read once at SharedServer::start (src/shared.rs) by src/http/access.rs; a token shorter than 32 bytes stops the start. Every response carries `X-Robots-Tag: noindex, nofollow` and /robots.txt disallows everything.",
         "path": ".ai/repo/project/issues/I5155.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6031
+        "bytes": 6269
       },
       {
         "uri": "majordomus://issue/I5156",
@@ -131337,7 +131337,7 @@
         "path": ".ai/repo/project/issues/I5159.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 6517
+        "bytes": 6556
       },
       {
         "uri": "majordomus://issue/I5160",
@@ -140592,7 +140592,7 @@
         "path": ".ai/repo/rules/project/remote-callers-are-denied-by-default.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 6342,
+        "bytes": 6432,
         "tags": [
           "security",
           "http",
