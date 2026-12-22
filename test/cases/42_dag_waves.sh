@@ -41,6 +41,30 @@ printf '%s' "$g" | grep -q 'I0001\[.*\]:::ready' || { echo "    node styling doe
 pj_issue I0009 M000 I9999
 expect_exit 10 "$MJ" plan validate
 expect_grep 'depends on I9999, which is not an issue'
+# Doctor consumes the same rows as plan. Check the batch renderer, watch's
+# severity, JSON escaping and the parent shell's failure count on the same error.
+(
+  export MJ_BIN_DIR="$ROOT/bin" MJ_LIB_DIR="$ROOT/lib" MJ_SELF="$MJ"
+  . "$ROOT/lib/common.sh"
+  . "$ROOT/lib/doctor.sh"
+  mj_require_installed
+  mj_load_policy
+  export MJ_DOCTRINE_CLASS=blocking MJ_DOCTRINE_CMD=doctor
+  mj_validate_dag > "$T/dag-text"
+  grep -q '^FAIL dag .*I0009 .*depends on I9999, which is not an issue' "$T/dag-text"
+  grep -q '^FAIL dag .*graph .*1 dependency-graph failure(s)' "$T/dag-text"
+  [ "$MJ_FAILS" = 1 ]
+  MJ_DOCTRINE_CMD=watch
+  mj_validate_dag > "$T/dag-watch"
+  grep -q '^DRIFT dag .*I0009 .*depends on I9999' "$T/dag-watch"
+  MJ_JSON=1 MJ_DOCTRINE_CMD=doctor
+  mj_validate_dag > "$T/dag-json"
+  grep -q '"level":"FAIL","category":"dag","subject":"I0009","message":"depends on I9999' "$T/dag-json"
+  # A subsequent plan reader can still obtain the original fields.
+  mj_project_load
+  [ "$(mj_yv pj_I0009 id)" = I0009 ]
+  mj_project_unload
+)
 rm .ai/repo/project/issues/I0009.yaml
 
 # --- a self-dependency is a distinct finding, not a cycle report

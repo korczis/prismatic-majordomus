@@ -267,10 +267,39 @@ mj_ctxd_load() {
   return 0
 }
 
+# The flat variables have already been loaded. Read list fields in this shell:
+# most documents have none, so even an empty list must not cost a new process.
+mj_ctxd_words() {
+  local ix=0 key
+  MJ_CTXD_WORDS=""
+  while key="ctxd__docs__${1}__${2}__$ix"; [ -n "${!key:-}" ]; do
+    MJ_CTXD_WORDS="$MJ_CTXD_WORDS ${!key}"
+    ix=$((ix+1))
+  done
+}
+
+# Have Git judge every ordinary pathspec in one read of the index. On failure
+# ask about each path as before, so the exact document and entry are reported.
+# Magic pathspecs, notably exclusions, can affect other entries in a group.
+mj_ctxd_tracks_match() {
+  local i=0 spec MJ_CTXD_WORDS
+  set --
+  while [ "$i" -lt "$MJ_CTXD_COUNT" ]; do
+    mj_ctxd_words "$i" tracks
+    for spec in $MJ_CTXD_WORDS; do
+      case "$spec" in :*) return 1 ;; esac
+      set -- "$@" "$spec"
+    done
+    i=$((i + 1))
+  done
+  [ "$#" -eq 0 ] || mj_git ls-files --error-unmatch -- "$@" >/dev/null 2>&1
+}
+
 mj_ctxd_cross_check() {
   local noglob=0; case "$-" in *f*) noglob=1 ;; esac; set -f   # list values such as "*" are words, not globs
-  local i j id other p rel tree
+  local i j id other p rel tree key MJ_CTXD_WORDS tracks_ok=0
   tree="$(mj_ctxd_tree)"
+  mj_ctxd_tracks_match && tracks_ok=1
   # one id, one file
   awk -F= '/^docs\.[0-9]+\.id=/ { print $2 }' "$MJ_CTXD_FLAT" | LC_ALL=C sort | uniq -d | while IFS= read -r id; do
     p="$(awk -F= -v id="$id" '/^docs\.[0-9]+\.id=/ && $2 == id { split($1, a, "."); n = a[2]; print n }' "$MJ_CTXD_FLAT" \
@@ -279,9 +308,10 @@ mj_ctxd_cross_check() {
   done
   i=0
   while [ "$i" -lt "$MJ_CTXD_COUNT" ]; do
-    rel="$(mj_ctxd "$i" path)"
+    key="ctxd__docs__${i}__path"; rel="${!key}"
     # explicit paths exist, are directories, and lie inside the tree
-    for p in $(mj_ctxd_list "$i" paths); do
+    mj_ctxd_words "$i" paths
+    for p in $MJ_CTXD_WORDS; do
       if ! other="$(mj_norm_path "$p")"; then mj_ctxd_problem broken-reference "$rel" "paths entry '$p' is not a repository-relative path" "head -n 20 '$rel'"; continue; fi
       mj_path_contains "$tree" "$other" || { mj_ctxd_problem broken-reference "$rel" "paths entry '$p' lies outside the tree $tree/" "head -n 20 '$rel'"; continue; }
       [ -d "$MJ_ROOT/$other" ] || mj_ctxd_problem broken-reference "$rel" "paths entry '$p' is not a directory in this repository" "ls -d '$p'"
@@ -289,19 +319,24 @@ mj_ctxd_cross_check() {
     # an exempted subtree exists and lies inside the scope of the document that exempts it:
     # a contract may release the directories it governs and no others, or the narrowing
     # rule could be escaped by exempting a subtree from the side
-    for p in $(mj_ctxd_list "$i" children_exempt); do
+    mj_ctxd_words "$i" children_exempt
+    for p in $MJ_CTXD_WORDS; do
       if ! other="$(mj_norm_path "$p")"; then mj_ctxd_problem broken-reference "$rel" "children.exempt entry '$p' is not a repository-relative path" "head -n 20 '$rel'"; continue; fi
       mj_path_contains "$(mj_ctxd "$i" dir)" "$other" || { mj_ctxd_problem illegal-override "$rel" "children.exempt entry '$p' lies outside the subtree this document governs ($(mj_ctxd "$i" dir)/); a contract releases the directories it governs and no others" "majordomus context explain $other"; continue; }
       [ "$other" = "$(mj_ctxd "$i" dir)" ] && { mj_ctxd_problem illegal-override "$rel" "children.exempt entry '$p' is this document's own directory; write children.require_contract: false to exempt the whole subtree" "head -n 20 '$rel'"; continue; }
       [ -d "$MJ_ROOT/$other" ] || mj_ctxd_problem broken-reference "$rel" "children.exempt entry '$p' is not a directory in this repository" "ls -d '$p'"
     done
     # every tracked pathspec covers at least one file the index knows
-    for p in $(mj_ctxd_list "$i" tracks); do
-      [ -n "$(mj_git ls-files -- "$p" 2>/dev/null | head -n 1)" ] \
-        || mj_ctxd_problem broken-reference "$rel" "tracks '$p', which matches no tracked file" "git ls-files -- '$p'"
-    done
+    if [ "$tracks_ok" = 0 ]; then
+      mj_ctxd_words "$i" tracks
+      for p in $MJ_CTXD_WORDS; do
+        [ -n "$(mj_git ls-files -- "$p" 2>/dev/null | head -n 1)" ] \
+          || mj_ctxd_problem broken-reference "$rel" "tracks '$p', which matches no tracked file" "git ls-files -- '$p'"
+      done
+    fi
     # supersedes: the target exists, is a proper ancestor-scope document, and is not final
-    for id in $(mj_ctxd_list "$i" supersedes); do
+    mj_ctxd_words "$i" supersedes
+    for id in $MJ_CTXD_WORDS; do
       if ! j="$(mj_ctxd_index "$id")"; then mj_ctxd_problem broken-reference "$rel" "supersedes '$id', which no document declares" "majordomus context list"; continue; fi
       [ "$j" = "$i" ] && { mj_ctxd_problem cycle "$rel" "supersedes itself" "head -n 20 '$rel'"; continue; }
       if ! mj_path_contains "$(mj_ctxd "$j" dir)" "$(mj_ctxd "$i" dir)"; then
@@ -391,12 +426,13 @@ mj_ctxd_directories() {
 # contract that governs the subtree (children.require_contract: false), never by a list at
 # the root: it moves with the tree it describes. ADR 0011.
 mj_ctxd_coverage() {
-  local tree local_rel d gov val path i
+  local tree local_rel d gov val path i key
   tree="$(mj_ctxd_tree)"; local_rel="$(mj_rel "$MJ_AI_LOCAL_DIR")"
   # narrowing only: false may become true below, true may not become false
   i=0
   while [ "$i" -lt "$MJ_CTXD_COUNT" ]; do
-    if [ "$(mj_ctxd "$i" children_require_contract)" = false ]; then
+    key="ctxd__docs__${i}__children_require_contract"
+    if [ "${!key:-}" = false ]; then
       gov="$(mj_ctxd_require_at "$(mj_ctxd "$i" dir)" 1)"; val="${gov%%"$MJ_CTXD_TAB"*}"; path="${gov#*"$MJ_CTXD_TAB"}"
       [ "$val" = true ] && mj_ctxd_problem illegal-override "$(mj_ctxd "$i" path)" \
         "declares children.require_contract: false under $path, which requires one; a descendant may narrow an inherited constraint, never weaken it" \

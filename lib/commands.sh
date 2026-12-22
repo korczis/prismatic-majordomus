@@ -65,11 +65,14 @@ mj_cmdreg_effective() {
 # over the flat file: the previous shape ran one awk per index per field, and was called
 # from inside loops, which is where the command-coverage validator spent three seconds.
 mj_cmdreg_public() {
-  awk -F= '/^commands\.[0-9]+\.(id|visibility)=/ {
+  awk -F= -v mode="${1:-}" '/^commands\.[0-9]+\.(id|visibility)=/ {
       split($1, k, "."); v = $0; sub(/^[^=]*=/, "", v)
       if (k[3] == "id") id[k[2]] = v; else vis[k[2]] = v
       if (k[2] + 0 > max) max = k[2] + 0 }
-    END { for (i = 0; i <= max; i++) if ((i in id) && vis[i] == "public") print id[i] }' "$MJ_CMDREG_FLAT"
+    END { for (i = 0; i <= max; i++) if (i in id) {
+      if (mode == "--all") print (vis[i] == "public" ? "public" : "other") "\t" id[i]
+      else if (vis[i] == "public") print id[i]
+    } }' "$MJ_CMDREG_FLAT"
 }
 mj_cmdreg_ids() {
   awk -F= '/^commands\.[0-9]+\.id=/ { split($1, k, "."); v = $0; sub(/^[^=]*=/, "", v); id[k[2]] = v; if (k[2] + 0 > max) max = k[2] + 0 }
@@ -77,7 +80,14 @@ mj_cmdreg_ids() {
 }
 # the commands the binary actually dispatches, read from the dispatch table
 mj_dispatched() {
-  grep -oE '^  [a-z|]+\)$' "$MJ_BIN_DIR/majordomus" | tr -d ' )' | tr '|' '\n' | LC_ALL=C sort -u
+  awk -v mode="${1:-}" '
+    /^  [a-z|]+\)$/ {
+      n = split(substr($0, 3, length($0) - 3), word, /[|]/)
+      for (i = 1; i <= n; i++) print (mode == "--with-usage" ? "dispatch\t" : "") word[i]
+    }
+    mode == "--with-usage" && /^  [^ ]+( |$)/ {
+      name = substr($0, 3); sub(/ .*/, "", name); print "usage\t" name
+    }' "$MJ_BIN_DIR/majordomus" | LC_ALL=C sort -u
 }
 
 # ---------------------------------------------------------------- command_surface_complete
@@ -89,33 +99,39 @@ mj_validate_command_surface() {
     mj_doctrine_skip command "surface" "no share/commands.yaml in this installation" "ls share/commands.yaml"
     return 0
   fi
-  local ids public dispatched c bad=0 dupes
-  ids="$(mj_cmdreg_ids)"; public="$(mj_cmdreg_public)"; dispatched="$(mj_dispatched)"
+  # Read the table and the help lines together. Sets are space-delimited command
+  # words, so a prefix of another command can never satisfy a lookup.
+  local ids=" " public="" dispatched=" " usage=" " c bad=0 dupes=() kind
+  while IFS="$MJ_TAB" read -r kind c; do
+    case "$kind" in
+      dispatch) dispatched="$dispatched$c " ;;
+      usage) usage="$usage$c " ;;
+    esac
+  done < <(mj_dispatched --with-usage)
 
-  dupes="$(printf '%s\n' "$ids" | LC_ALL=C sort | uniq -d)"
-  if [ -n "$dupes" ]; then
-    mj_doctrine_fail command "registry" "duplicate command id(s): $(printf '%s' "$dupes" | tr '\n' ' ')" "grep -n 'id:' share/commands.yaml"
+  # Keep the registry's order for public commands and the dispatcher's sorted
+  # order for undeclared commands. Only an actual duplicate needs sorting.
+  while IFS="$MJ_TAB" read -r kind c; do
+    case "$ids" in *" $c "*) dupes+=("$c") ;; esac
+    ids="$ids$c "
+    if [ "$kind" = public ]; then public="$public $c"; fi
+  done < <(mj_cmdreg_public --all)
+  if [ "${#dupes[@]}" -gt 0 ]; then
+    mj_doctrine_fail command "registry" "duplicate command id(s): $(printf '%s\n' "${dupes[@]}" | LC_ALL=C sort -u | paste -sd' ' -)" "grep -n 'id:' share/commands.yaml"
     bad=1
   fi
-
-  # A here-string rather than `printf | grep -q`: grep exits at the first match and closes
-  # the pipe, and the printf behind it then writes to a closed descriptor. The EPIPE
-  # diagnostic that bash prints is harmless, appears only when the timing is unlucky, and
-  # lands in the middle of doctor's output — which is recorded as evidence, so a committed
-  # artifact ended up differing between machines by whether the race happened to fire.
   for c in $dispatched; do
-    grep -Fxq "$c" <<<"$ids" || {
-      mj_doctrine_fail command "$c" "dispatched by bin/majordomus but absent from share/commands.yaml" "grep -n 'id: $c' share/commands.yaml"; bad=1; }
+    case "$ids" in *" $c "*) continue ;; esac
+    mj_doctrine_fail command "$c" "dispatched by bin/majordomus but absent from share/commands.yaml" "grep -n 'id: $c' share/commands.yaml"; bad=1
   done
   for c in $public; do
     [ "$c" = version ] && continue      # dispatched ahead of the option parser
-    grep -Fxq "$c" <<<"$dispatched" || {
-      mj_doctrine_fail command "$c" "declared public but bin/majordomus does not dispatch it" "grep -n '$c)' bin/majordomus"; bad=1; }
+    case "$dispatched" in *" $c "*) continue ;; esac
+    mj_doctrine_fail command "$c" "declared public but bin/majordomus does not dispatch it" "grep -n '$c)' bin/majordomus"; bad=1
   done
-  # a command is public exactly when the usage text lists it, in both directions
   for c in $public; do
-    grep -qE "^  $c( |\$)" "$MJ_BIN_DIR/majordomus" || {
-      mj_doctrine_fail command "$c" "declared public but the usage text does not list it" "bin/majordomus --help"; bad=1; }
+    case "$usage" in *" $c "*) continue ;; esac
+    mj_doctrine_fail command "$c" "declared public but the usage text does not list it" "bin/majordomus --help"; bad=1
   done
 
   # An effect names something the command takes and a class the registry knows. A subcommand
