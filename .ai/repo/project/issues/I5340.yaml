@@ -1,0 +1,27 @@
+id: I5340
+milestone: ci-critical-path
+title: "Case 115 asks again when a missed lease probe reads absent, as it already does when it reads stale"
+slug: case-115-retries-a-missed-probe-that-reads-absent
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "test/cases/115_server_state_drift.sh section 3 retries `serve status` a bounded number of times while the standing is `stale` or `absent`, so one probe that misses its two-second answer on a loaded runner does not fail master, while a server that is really gone still fails."
+why: "Master validate 50973017088 on 33d8b9d8 (2026-12-22) went red in suite shard 1 on case 115: expected `standing   outdated`, got `standing   absent`, with the lease's server listed as not answering. The case already retries while the answer is `stale`, because a loaded runner misses the 2 s probe (lease::PROBE_TIMEOUT; PR #825, job 113788989371). The same miss can read `absent`, which ended the loop on its first reading. Mesh review r-67543fd993ac proposed this; there was no objection."
+current_state: "Measured at 33d8b9d8: the loop breaks unless the answer matches `^standing   stale`."
+desired_state: "The loop continues while the answer matches `^standing   (stale|absent)`, still at most 5 tries 2 s apart; the assertions after it are unchanged."
+scope:
+  - "test/cases/115_server_state_drift.sh"
+  - ".ai/repo/project/issues/I5340.yaml"
+non_scope:
+  - "lease::PROBE_TIMEOUT and serve status's own standings, which stay as they are"
+  - "Case 4798's `two updates at once` red in the same run, which #3674 (I5207) fixes"
+acceptance_criteria:
+  - "Case 115 passes; a missed probe that reads `absent` is asked again within the same bound as `stale`"
+  - "A server that does not answer through all five tries still fails the case's `outdated` assertion"
+validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 115_server_state_drift"
+evidence_required:
+  - "case_115_retries_a_missed_probe_that_reads_absent"
+depends_on: []
+created_at: 2026-12-22
+updated_at: 2026-12-22T08:15:00Z

@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "ed02d1aa520ad1a93834a2e27d687d9f386d57c807a577e0772a29641a7b1d78",
+    "fingerprint": "2ec03c1362a817e367e66ee128a3cb3f1ffa6eb2dc24defdf494af1236cbb43a",
     "summary": {
-      "total": 4419,
+      "total": 4420,
       "builtin": 241,
-      "declarative": 4178,
+      "declarative": 4179,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4178
+        "resource": 4179
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4188
+        "implemented": 4189
       },
       "mcp_tools": 220,
-      "mcp_resources": 4236,
+      "mcp_resources": 4237,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1491,
+        "capabilities": 1492,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "73d7167537d44b42944d657f461c2108aba38475dd51210231469f81cfd2a08b",
+    "fingerprint": "585c7c1852751974192d457b12fd6d0bd699c6374bc261a4e07f410110f63fcf",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1491,
+      "issue": 1492,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160829
+        "bytes": 160976
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131432,6 +131432,17 @@
         "bytes": 1979
       },
       {
+        "uri": "majordomus://issue/I5340",
+        "kind": "issue",
+        "identity": "I5340",
+        "title": "Case 115 asks again when a missed lease probe reads absent, as it already does when it reads stale",
+        "description": "test/cases/115_server_state_drift.sh section 3 retries `serve status` a bounded number of times while the standing is `stale` or `absent`, so one probe that misses its two-second answer on a loaded runner does not fail master, while a server that is really gone still fails.",
+        "path": ".ai/repo/project/issues/I5340.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2075
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -143228,7 +143239,7 @@
         "identity": "test/cases/115_server_state_drift.sh",
         "path": "test/cases/115_server_state_drift.sh",
         "source_class": "case",
-        "bytes": 7285
+        "bytes": 7547
       },
       {
         "uri": "majordomus://test/test/cases/118_entry_converges_by_rule.sh",
@@ -149244,7 +149255,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1491
+      "objects": 1492
     },
     {
       "name": "knowledge",
