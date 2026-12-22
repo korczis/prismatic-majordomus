@@ -171,7 +171,7 @@ re-plans it. To see why a gate ran or did not, read the `plan` job's summary or 
 `ci-plan` artifact, or run the planner on the same diff locally.
 
 Any other label starts no second verdict (I4347). `labeled` starts validate for every label,
-and only `ci:full` and `hold` change what a run does; in the seven days to 2026-11-01, 128 of
+and only `ci:full`, `hold` and `collision:accepted` change what a run does; in the seven days to 2026-11-01, 128 of
 436 pull-request validate runs were a further run of a head that had already been run, most
 of them started by the label a train or a records branch is opened with. So a run started by
 another label, on a head that already carries a verdict, gives its runners back in the plan
@@ -266,6 +266,13 @@ runs the whole `cargo test` as before. Each lane keeps its own `cargo-test-<lane
 the `evidence` job joins them. Every binary's record starts at a `Running` line or a
 `Doc-tests` line, which the recorder treats as a boundary, so joining the files cannot credit
 one lane's result to another lane's binary.
+
+The lanes run on the runner label the repository variable `MJ_RUST_RUNNER` names, else where
+`MJ_SHARD_RUNNER` sends the shards, else on `ubuntu-latest`; a fork's pull request is always
+hosted. The variable is separate because the two kinds of job need different machines: a lane
+peaks at a 5 GB `rustc`, so two of them exhaust a 16 GB host (2026-12-22), and a browser shard
+is too slow on an emulated runner that a lane is content with. A job keeps the label it was
+queued with. Case 5057 holds the expression (I5341).
 
 ## The suite in shards
 

@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "16bc5a727abca6e77cbf545ec28b8ea355d6867220063330bc3809b5ceb068e8",
+    "fingerprint": "3cc8ee411ead576c6516bd178df29f79e01805cd9e46fad2851da0a3265e7746",
     "summary": {
-      "total": 4431,
+      "total": 4432,
       "builtin": 241,
-      "declarative": 4190,
+      "declarative": 4191,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4190
+        "resource": 4191
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4200
+        "implemented": 4201
       },
       "mcp_tools": 220,
-      "mcp_resources": 4248,
+      "mcp_resources": 4249,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1494,
+        "capabilities": 1495,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "2edc0057d11daced791ee1b607a9ca1f8b8a90d98da06a1a12ed379bc12e882a",
+    "fingerprint": "2e4ddc03d21d740b95ad8c582b1459a2c4bc3a9d459f779dd860f5a8872b631e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1494,
+      "issue": 1495,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 56989
+        "bytes": 57532
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159026
+        "bytes": 159128
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131465,6 +131465,17 @@
         "bytes": 2787
       },
       {
+        "uri": "majordomus://issue/I5341",
+        "kind": "issue",
+        "identity": "I5341",
+        "title": "The rust lanes run where a variable of their own says",
+        "description": "Let validate.yml's rust matrix read the repository variable MJ_RUST_RUNNER before MJ_SHARD_RUNNER, so that the rust lanes can run on a machine the browser shards must not reach, and nothing moves while the variable is unset.",
+        "path": ".ai/repo/project/issues/I5341.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2236
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -143945,7 +143956,7 @@
         "identity": "test/cases/26_ci_wiring.sh",
         "path": "test/cases/26_ci_wiring.sh",
         "source_class": "case",
-        "bytes": 38928
+        "bytes": 39151
       },
       {
         "uri": "majordomus://test/test/cases/271_adr_allocation.sh",
@@ -146969,7 +146980,7 @@
         "identity": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "path": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "source_class": "case",
-        "bytes": 8297
+        "bytes": 9416
       },
       {
         "uri": "majordomus://test/test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
@@ -149401,7 +149412,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1494
+      "objects": 1495
     },
     {
       "name": "knowledge",

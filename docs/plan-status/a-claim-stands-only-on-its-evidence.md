@@ -281,3 +281,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4682` | shares lib/plan.sh with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4682` | shares lib/plan.sh with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4682` | shares test/cases/4682_a_done_claims_mechanism_is_called.sh with I5272; they may not run concurrently |
+| WARN | `scope_conflict` | `I5272` | shares .github/workflows/validate.yml with I5341; they may not run concurrently |

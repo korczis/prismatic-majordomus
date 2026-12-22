@@ -201,7 +201,8 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         run: scripts/ci/record-run-approve --branch "$BRANCH" --sha "$GITHUB_SHA" || echo "::warning::the record's pull request run was not approved (exit $?); approve it on its page, or close and reopen the pull request"
       # I4347: a label that changes nothing starts no second verdict. `labeled` starts this
-      # workflow for every label, and only ci:full and hold change what a run does; any other
+      # workflow for every label, and only ci:full, hold and collision:accepted (read by
+      # scripts/ci/collision-gate) change what a run does; any other
       # label on a head that already carries a verdict gives the runners back here, before any
       # gate job asks for one, and the ci job writes that verdict again rather than skipping
       # (a skipped required check reads as passing). A head with no verdict yet runs its plan.
@@ -833,8 +834,10 @@ jobs:
     # at 21:28 after 10 of its minutes. 90 leaves that gate about 25 minutes and a slow runner
     # its margin; lanes 1 and 2 finish far inside it.
     timeout-minutes: 90
-    # where the lanes run: vars.MJ_SHARD_RUNNER, hosted when unset or a fork's (suite-shard, I5074)
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
+    # where the lanes run: vars.MJ_RUST_RUNNER, else vars.MJ_SHARD_RUNNER, hosted when both are
+    # unset or the pull request is a fork's (suite-shard, I5074). A lane peaks at a 5 GB rustc
+    # and drives no browser, so it may run on a machine the browser shards are too slow on.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_RUST_RUNNER || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv

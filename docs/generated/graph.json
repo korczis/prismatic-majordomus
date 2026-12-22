@@ -94249,6 +94249,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I5341",
+        "kind": "issue",
+        "label": "I5341",
+        "summary": "The rust lanes run where a variable of their own says",
+        "route": "/cockpit/objects/issue/i5341",
+        "source": ".ai/repo/project/issues/I5341.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "The rust matrix runs on the fork guard, then vars.MJ_RUST_RUNNER, then vars.MJ_SHARD_RUNNER, then 'ubuntu-latest'; with MJ_RUST_RUNNER unset it runs exactly where it ran before",
+            "Case 5057 refuses, on a mutated copy, a rust matrix without the fork guard, one that does not fall back to vars.MJ_SHARD_RUNNER, and a browser matrix that reads vars.MJ_RUST_RUNNER",
+            "docs/CI.md names the variable, what it moves and why it is separate"
+          ],
+          "created_at": "2026-12-22",
+          "current_state": "The five Linux matrices share MJ_SHARD_RUNNER (I5074), so a runner takes all of them or none.",
+          "depends_on": [],
+          "evidence_required": [
+            "rust_runner_is_its_own_variable_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Setting MJ_RUST_RUNNER or labelling a runner: done after this lands, on the owner's decision of 2026-12-22",
+            "Making the browser shards fast enough for an emulated runner"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5341.yaml",
+            ".github/workflows/validate.yml",
+            "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
+            "docs/CI.md"
+          ],
+          "serves": [],
+          "slug": "the-rust-lanes-have-their-own-runner-variable",
+          "validation": [
+            "bash test/run.sh 5057_the_shard_matrices_run_where_a_variable_says",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -169988,6 +170029,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5341",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5341",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -183594,8 +183645,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4916,
-      "edges": 11079,
+      "nodes": 4917,
+      "edges": 11081,
       "acyclic": false,
       "truncated": false
     }
