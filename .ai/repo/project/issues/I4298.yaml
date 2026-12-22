@@ -54,6 +54,25 @@ evidence_required:
   - "release_pointer_is_named_where_cited"
 risk: "Medium. Stale #925 and #1358 edit site templates and scripts/site-build; this issue re-reads them before starting. If I4315 lands with a different pointer path, the pages that print it follow whatever plan delivery reports rather than a path of their own."
 created_at: 2026-10-28
-updated_at: 2026-12-06T00:14:10Z
+updated_at: 2026-12-22T16:54:54Z
 started_at: 2026-12-06T00:14:10Z
 started_event: sha256:49dbc0ddbe9d48ed3732c74e8316d2ee13d48b8a87cbd157cd9896b70683695a
+verified_at: 2026-12-22T16:53:01Z
+verified_event: sha256:543db8e6bb248e708ca7820cbdd80b72de22d22e7c86a9c76bfa5369d72d2387
+completed_at: 2026-12-22T16:54:54Z
+completed_event: sha256:19940c4f391105833878a8b871cca3b5908b0deba9bbe6d976bf3602864b02c2
+evidence:
+  - covers: "forge_links_are_pinned_and_proven"
+    type: ci
+    command: "bash test/run.sh 5067_every_forge_reference_is_pinned_and_proven 533_source_links_name_the_built_commit"
+    result: "master validate 50928773723 (head baa84356e5d2): case 5067 ok in suite-shard (2) (job 157217648045) and the site job (157217647782), case 533 ok in suite-shard (1) (job 157217648250); 533:80 source-pin-check passes the tree with index, footer, plan-section, registry-benchmarks and trends baselined (non_scope), 533:124-135 refuses and names a planted inline commit/ and pull/ copy; 5067 parts 1-3: link-check refuses an unproved pull/<n> and a #L past the file's end, --settle renders unproved references as text listed in /unresolved-links.json, a dirty build emits no blob/ or tree/ link; no scoped template but plan-section keeps an inline commit/ copy (e955bb3f, #3503)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50928773723/job/157217648045"
+    commit: e955bb3f96f102f0b41ca15eae1641f8312438d7
+    recorded_at: 2026-12-22T16:54:03Z
+  - covers: "release_pointer_is_named_where_cited"
+    type: ci
+    command: "bash test/run.sh 5067_every_forge_reference_is_pinned_and_proven"
+    result: "case 5067 ok in master validate 50928773723 (job 157217648045): 5067:145 and :167 assert the changelog prints data-release-pointer-path and data-release-pointer-commit for the published pointer and for the record; site/templates/changelog.html is the only template that cites a release pointer (e955bb3f, #3503)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50928773723/job/157217648045"
+    commit: e955bb3f96f102f0b41ca15eae1641f8312438d7
+    recorded_at: 2026-12-22T16:54:27Z

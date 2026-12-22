@@ -74900,6 +74900,8 @@
             "A reference that cannot be proved is rendered as text and appears in the build's unresolved-link report",
             "Every page that cites a release pointer prints the commit and path it read"
           ],
+          "completed_at": "2026-12-22T16:54:54Z",
+          "completed_event": "sha256:19940c4f391105833878a8b871cca3b5908b0deba9bbe6d976bf3602864b02c2",
           "created_at": "2026-10-28",
           "depends_on": [],
           "evidence_required": [
@@ -74936,12 +74938,14 @@
           "slug": "one-forge-link-component-pins-every-reference",
           "started_at": "2026-12-06T00:14:10Z",
           "started_event": "sha256:49dbc0ddbe9d48ed3732c74e8316d2ee13d48b8a87cbd157cd9896b70683695a",
-          "updated_at": "2026-12-06T00:14:10Z",
+          "updated_at": "2026-12-22T16:54:54Z",
           "validation": [
             "scripts/ci/link-check --sources",
             "scripts/ci/source-pin-check",
             "bin/majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-22T16:53:01Z",
+          "verified_event": "sha256:543db8e6bb248e708ca7820cbdd80b72de22d22e7c86a9c76bfa5369d72d2387"
         }
       },
       {
@@ -93702,6 +93706,8 @@
             "Case 545 passes when the Health page shows a git read later than G2",
             "Case 545 still fails when the page keeps showing a read before G2 past its 10 s bound, or shows none"
           ],
+          "completed_at": "2026-12-22T16:27:34Z",
+          "completed_event": "sha256:b4465a562844e3d34d1ba5edbdda387190a147e3787054aa76f2490574d80216",
           "created_at": "2026-12-16",
           "current_state": "The loop breaks only on 'git read as of G2' and fails at once on any shown read later than G2.",
           "depends_on": [],
@@ -93723,9 +93729,14 @@
           ],
           "serves": [],
           "slug": "case-545-accepts-a-later-git-read",
+          "started_at": "2026-12-22T16:24:50Z",
+          "started_event": "sha256:5821cd73f9ab37e107747455c234982a24ef9aa618dfac810d097c4bcf7cf0ac",
+          "updated_at": "2026-12-22T16:27:34Z",
           "validation": [
             "MJ_TEST_JOBS=1 bash test/run.sh 545_every_answer_says_when_it_was_observed"
-          ]
+          ],
+          "verified_at": "2026-12-22T16:25:43Z",
+          "verified_event": "sha256:d9f761598a5b4dd355a263c6fe97ba0623658b199e390b9637b3841a5dcea06d"
         }
       },
       {
@@ -93740,6 +93751,8 @@
             "hand_over starts the launcher through crate::process::retrying_busy",
             "The self_update tests still pass, a missing launcher still answering 'could not be run'"
           ],
+          "completed_at": "2026-12-22T16:32:57Z",
+          "completed_event": "sha256:775b5cd15f14460a52091bc431392498c6d489606ca98adf0b54241a2fdfe5db",
           "created_at": "2026-12-17",
           "current_state": "hand_over runs Command::output() once and turns ExecutableFileBusy into 'could not be run'.",
           "depends_on": [],
@@ -93760,9 +93773,14 @@
           ],
           "serves": [],
           "slug": "the-hand-over-waits-for-a-busy-launcher",
+          "started_at": "2026-12-22T16:30:11Z",
+          "started_event": "sha256:31330c9ccf314974f5d5e70874a57928b5752a67847f685c930f0ec97d7719c6",
+          "updated_at": "2026-12-22T16:32:57Z",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib capability::builtin::self_update"
-          ]
+          ],
+          "verified_at": "2026-12-22T16:31:15Z",
+          "verified_event": "sha256:819743fda7a97b005810833576f27377e31d1edac17ca43e045d2da71f5fe8e1"
         }
       },
       {
@@ -93777,6 +93795,8 @@
             "resume posts to actions/runs/{id}/rerun-failed-jobs, never to actions/runs/{id}/rerun",
             "resume says the run's passed jobs are kept"
           ],
+          "completed_at": "2026-12-22T16:36:33Z",
+          "completed_event": "sha256:64936df453373d218764c4f9c4fa90152a381db488b4a0b0ca7ec212c224b656",
           "created_at": "2026-12-17",
           "current_state": "resume re-requests the cancelled newest validate run of a labelled head with POST actions/runs/{id}/rerun, re-running its passed jobs too.",
           "depends_on": [],
@@ -93800,10 +93820,15 @@
           ],
           "serves": [],
           "slug": "resume-keeps-the-passed-jobs",
+          "started_at": "2026-12-22T16:34:03Z",
+          "started_event": "sha256:036a637c3484df0efccb4a7907b44b45b8bed04d883ddc168f037ea438db78a9",
+          "updated_at": "2026-12-22T16:36:33Z",
           "validation": [
             "bash test/run.sh 3027_the_release_path_goes_first",
             "bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing"
-          ]
+          ],
+          "verified_at": "2026-12-22T16:35:04Z",
+          "verified_event": "sha256:1085a9d5450b5d503f325defb28a131c565036f62962aa3137b068349f4d16a6"
         }
       },
       {
@@ -93819,6 +93844,8 @@
             "Case 5360 fails on the script as it was at ced305d and passes on the fix",
             "Case 12_site_build fails at master ced305d as it was (site-check 374 failures) and passes there with the fix"
           ],
+          "completed_at": "2026-12-22T16:40:56Z",
+          "completed_event": "sha256:e9f2685c966cc7b3530b445cef6672fb9340617acfffa3e5161a0c7914d42b15",
           "created_at": "2026-12-17",
           "depends_on": [],
           "evidence_required": [
@@ -93840,10 +93867,14 @@
           ],
           "serves": [],
           "slug": "a-hand-deploy-builds-from-the-committed-data",
-          "updated_at": "2026-12-17",
+          "started_at": "2026-12-22T16:37:38Z",
+          "started_event": "sha256:b9a1f769cacecbba19c7583d403a05105d6b2424266ff6aff8d2c4a7f510fc5a",
+          "updated_at": "2026-12-22T16:40:56Z",
           "validation": [
             "MJ_TEST_JOBS=4 bash test/run.sh 5360_a_hand_deploy_builds_from_the_committed_data 12_site_build 96_site_deploy"
-          ]
+          ],
+          "verified_at": "2026-12-22T16:38:51Z",
+          "verified_event": "sha256:1e26a5ab559c5119812d6c2e801327f6104d5b52bd917d9ce62b82e952ee6c06"
         }
       },
       {
@@ -93897,6 +93928,8 @@
             "Two UI audits started on one host each drive the server they started, and one whose server cannot bind exits 12 without driving another's",
             "An eviction on a host whose lsof warns about FUSE mounts evicts stale units, and an lsof error still evicts nothing"
           ],
+          "completed_at": "2026-12-22T16:44:48Z",
+          "completed_event": "sha256:f2373d6b5b4cad0a9bc894403f1cd6930af2edba2a4b7f90df05e1b720b79ac4",
           "created_at": "2026-12-18",
           "depends_on": [],
           "evidence_required": [
@@ -93918,10 +93951,15 @@
             "test/cases/3196_stale_crate_artifacts_are_pruned_under_cargos_lock.sh"
           ],
           "slug": "ui-audit-binds-its-own-port",
+          "started_at": "2026-12-22T16:42:03Z",
+          "started_event": "sha256:504ef2dc7bd35b674c291b4e4516f75bd3eb10b94c871f85785f602ffa29d540",
+          "updated_at": "2026-12-22T16:44:48Z",
           "validation": [
             "test/run.sh 3940_every_ui_visit_is_driven_by_exactly_one_shard",
             "test/run.sh 3196_stale_crate_artifacts_are_pruned_under_cargos_lock"
-          ]
+          ],
+          "verified_at": "2026-12-22T16:43:07Z",
+          "verified_event": "sha256:94561fc77cc79c5ae6f31902db858c2078dc11804e1580431b7852a0944365a9"
         }
       },
       {
@@ -93932,6 +93970,8 @@
         "route": "/cockpit/objects/issue/i5296",
         "source": ".ai/repo/project/issues/I5296.yaml",
         "facts": {
+          "completed_at": "2026-12-22T16:48:33Z",
+          "completed_event": "sha256:1ea30b31a01c2e529d20620a97ec20af79aa442f47f3afa693074dcefaa85992",
           "created_at": "2026-12-18",
           "depends_on": [],
           "evidence_required": [
@@ -93957,10 +93997,14 @@
             ".ai/repo/project/issues/I5296.yaml"
           ],
           "slug": "the-site-names-the-version-it-serves",
-          "updated_at": "2026-12-18",
+          "started_at": "2026-12-22T16:45:55Z",
+          "started_event": "sha256:67eab4fb0d3112dc764c667e71be925c693902ec80c642c25cddd884963aad0a",
+          "updated_at": "2026-12-22T16:48:33Z",
           "validation": [
             "MJ_TEST_JOBS=1 bash test/run.sh 3727_the_pages_name_the_pre_release_beside_the_stable_one"
-          ]
+          ],
+          "verified_at": "2026-12-22T16:47:02Z",
+          "verified_event": "sha256:247c8eef8d98acb667280afef013fb8caffb36f16c754bf9128a5902a3c8c2f2"
         }
       },
       {
@@ -94061,6 +94105,8 @@
             "Case 5382 passes: the published trunk commit gets a note, the trunk head carrying the unpublished change is refused",
             "Case 5377 still passes"
           ],
+          "completed_at": "2026-12-22T16:51:55Z",
+          "completed_event": "sha256:828fa12db749db255f5daee8f30e3d45f43363914e65fbf6c6906285371d7abe",
           "created_at": "2026-12-21",
           "current_state": "A --for commit on the trunk is refused whenever the trunk owes a publication older than the deploy window, including debt from commits that landed after it.",
           "depends_on": [],
@@ -94077,11 +94123,15 @@
           ],
           "serves": [],
           "slug": "a-trunk-commit-is-not-refused-for-a-later-commits-deploy",
-          "updated_at": "2026-12-21",
+          "started_at": "2026-12-22T16:49:28Z",
+          "started_event": "sha256:b060f36e445766d5118cb0e0a7648efc74579ba7c9c845c4d840f2ffe0b5097d",
+          "updated_at": "2026-12-22T16:51:55Z",
           "validation": [
             "majordomus plan validate",
             "bash test/run.sh 5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy 5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy"
-          ]
+          ],
+          "verified_at": "2026-12-22T16:50:25Z",
+          "verified_event": "sha256:f4eb20fa07dfa04b7199f947ef0e7fd8cff11409f5ec291f554b9eca215b764f"
         }
       },
       {
