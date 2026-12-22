@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "1fa9dce416330fe56cfb262008f91563262ea91c98036fda90c1586ff4b92cab",
+    "fingerprint": "8f4983ccea3f4af02e1275ed8921617b43de041e6cce778993f11d76b4e39e7a",
     "summary": {
-      "total": 4428,
+      "total": 4429,
       "builtin": 241,
-      "declarative": 4187,
+      "declarative": 4188,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4187
+        "resource": 4188
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4197
+        "implemented": 4198
       },
       "mcp_tools": 220,
-      "mcp_resources": 4245,
+      "mcp_resources": 4246,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 742,
+        "capabilities": 743,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5b208c9db63e0c8bd5bf21433ccdb357306726b9ade62963b8be8a2ec7a6f3a0",
+    "fingerprint": "300f8eddc8dbce5d2017823ed5ecdb98707f34f21398ffe246cfecd61792d4ce",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 742,
+      "test": 743,
       "use-case": 50,
       "workspace": 1
     },
@@ -110873,7 +110873,7 @@
         "title": "Performance truth",
         "path": "docs/PERFORMANCE.md",
         "source_class": "document",
-        "bytes": 14853
+        "bytes": 17424
       },
       {
         "uri": "majordomus://document/docs/PERSONAL_MODE.md",
@@ -146681,6 +146681,14 @@
         "bytes": 5013
       },
       {
+        "uri": "majordomus://test/test/cases/4663_fabric_legacy_baseline.sh",
+        "kind": "test",
+        "identity": "test/cases/4663_fabric_legacy_baseline.sh",
+        "path": "test/cases/4663_fabric_legacy_baseline.sh",
+        "source_class": "case",
+        "bytes": 6234
+      },
+      {
         "uri": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
         "kind": "test",
         "identity": "test/cases/4665_a_host_lists_its_runtimes.sh",
@@ -149536,7 +149544,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 742
+      "objects": 743
     },
     {
       "name": "use-case",
