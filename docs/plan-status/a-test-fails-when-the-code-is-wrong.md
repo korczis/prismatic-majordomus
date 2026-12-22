@@ -41,7 +41,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/adrs/0190-mutation-testing-is-scheduled-evidence-over-declared-critical-pr.md with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4488; they may not run concurrently |
-| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4524; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4533; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4534; they may not run concurrently |

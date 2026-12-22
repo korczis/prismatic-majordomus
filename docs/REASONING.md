@@ -235,6 +235,17 @@ an advisor list of its own.
   `MAJORDOMUS_REASONING_COOLDOWN_SECONDS=0` to try again at once.
 - **A client tool exits with an error** — the diagnostic in the consultation record is the
   last line of its standard error, with control characters removed.
+- **A local runtime's advisor answers `empty`, saying the model spent its budget thinking** —
+  a reasoning model draws its thinking from the same token budget as its answer, and with no
+  think level declared it can spend all of it before it writes a word. Declare what the
+  machine's member is asked for in the adapter's own variables (`OLLAMA_THINK=low`, and an
+  answer budget in `OLLAMA_NUM_PREDICT`; `scripts/lib/advisors/ollama-chat.mjs` says which
+  values it takes; a model with levels takes a level and ignores `true` or `false`). Neither is
+  sent unless declared, because a model without thinking refuses a think level, and that
+  refusal names the variable. An invalid value is `error` and recurs after every cooldown
+  until a person fixes it. A local advisor on a loaded host that cannot answer within the
+  deadline is `timeout` with its reason, and repeated timeouts open its circuit as in
+  [Availability is state](#availability-is-state).
 - **Nothing is consulted** — read the plan: every advisor left out carries its reason, and
   the mode and the materiality decide the budget.
 

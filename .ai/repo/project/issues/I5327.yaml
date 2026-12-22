@@ -28,4 +28,18 @@ validation:
 evidence_required:
   - "a_head_is_judged_against_what_it_changes"
 created_at: 2026-12-19
-updated_at: 2026-12-19
+updated_at: 2026-12-21T16:53:22Z
+started_at: 2026-12-21T16:52:24Z
+started_event: sha256:5d50464d759f4fef874114fad3966e979ad749c775a79e791457346beea3db8c
+verified_at: 2026-12-21T16:52:52Z
+verified_event: sha256:b47b1ddf4fbe70f5375d87cdd403dba49da2ae636fd4bc4a6a656c86f7fcce49
+completed_at: 2026-12-21T16:53:22Z
+completed_event: sha256:208f57899bcf764bfb3748c111e65d540aaf1ee934ce24c2e08988e3c477aa2b
+evidence:
+  - covers: "a_head_is_judged_against_what_it_changes"
+    type: ci
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 1038_a_head_is_judged_against_what_it_changes"
+    result: "master validate run 50793775701 at 9ce3f90 (the merge of #3731): suite-shard job 156776886383 printed ok 1038_a_head_is_judged_against_what_it_changes (25s); apply.window and its measurement are in .ai/repo/ci/github.yaml"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50793775701"
+    commit: 9ce3f90e5dfcc1d3d0a37a18ebe6d31dff70289d
+    recorded_at: 2026-12-21T16:47:50Z

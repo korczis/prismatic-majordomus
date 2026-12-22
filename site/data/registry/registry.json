@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "81d10c8b71138a4d3b6f456d4397690b9c44b18831c3e01165af986095f616a7",
+    "fingerprint": "4de3a6d0f9a05c689d31a13e80d25ca5ed19a5c3da7c1a311452d1f057b72e1b",
     "summary": {
-      "total": 4424,
+      "total": 4436,
       "builtin": 241,
-      "declarative": 4183,
+      "declarative": 4195,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4183
+        "resource": 4195
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4193
+        "implemented": 4205
       },
       "mcp_tools": 220,
-      "mcp_resources": 4241,
+      "mcp_resources": 4253,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102263,7 +102263,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1494,
+        "capabilities": 1497,
         "capability_ids": []
       },
       {
@@ -102271,7 +102271,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 267,
+        "capabilities": 274,
         "capability_ids": []
       },
       {
@@ -102711,7 +102711,7 @@
         "title": "release-record",
         "description": "Declarative objects of kind 'release-record' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 47,
+        "capabilities": 48,
         "capability_ids": []
       },
       {
@@ -102900,7 +102900,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 742,
+        "capabilities": 743,
         "capability_ids": []
       },
       {
@@ -102994,7 +102994,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d5d9b99c35617b09a6e8f509662e71eefb501d8c7d73bb30d27cf140d9faf587",
+    "fingerprint": "b5e474a52118496a92930001c7d4ce20af2b18594ec23b226ce41a9157493343",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103034,21 +103034,21 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1494,
-      "knowledge": 267,
+      "issue": 1497,
+      "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
       "policy": 1,
       "profile": 4,
       "prompt": 5,
-      "release-record": 47,
+      "release-record": 48,
       "rule": 196,
       "scope": 1,
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 742,
+      "test": 743,
       "use-case": 50,
       "workspace": 1
     },
@@ -110785,7 +110785,7 @@
         "title": "Installing Majordomus",
         "path": "docs/INSTALL.md",
         "source_class": "document",
-        "bytes": 18397
+        "bytes": 18499
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION.md",
@@ -110929,7 +110929,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161230
+        "bytes": 160292
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110992,7 +110992,7 @@
         "title": "Reasoning",
         "path": "docs/REASONING.md",
         "source_class": "document",
-        "bytes": 14281
+        "bytes": 15242
       },
       {
         "uri": "majordomus://document/docs/RELEASE.md",
@@ -119270,7 +119270,7 @@
         "path": ".ai/repo/project/issues/I2661.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2477
+        "bytes": 3427
       },
       {
         "uri": "majordomus://issue/I2662",
@@ -121294,7 +121294,7 @@
         "path": ".ai/repo/project/issues/I3076.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3362
+        "bytes": 4269
       },
       {
         "uri": "majordomus://issue/I3077",
@@ -125683,7 +125683,7 @@
         "path": ".ai/repo/project/issues/I3902.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2916
+        "bytes": 3308
       },
       {
         "uri": "majordomus://issue/I3903",
@@ -126486,7 +126486,7 @@
         "path": ".ai/repo/project/issues/I4013.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1784
+        "bytes": 2291
       },
       {
         "uri": "majordomus://issue/I4154",
@@ -127399,7 +127399,7 @@
         "path": ".ai/repo/project/issues/I4336.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 7994
+        "bytes": 9131
       },
       {
         "uri": "majordomus://issue/I4337",
@@ -127476,7 +127476,7 @@
         "path": ".ai/repo/project/issues/I4343.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5770
+        "bytes": 6605
       },
       {
         "uri": "majordomus://issue/I4344",
@@ -128499,7 +128499,7 @@
         "path": ".ai/repo/project/issues/I4524.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4525
+        "bytes": 5418
       },
       {
         "uri": "majordomus://issue/I4527",
@@ -128994,7 +128994,7 @@
         "path": ".ai/repo/project/issues/I4593.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3345
+        "bytes": 4380
       },
       {
         "uri": "majordomus://issue/I4594",
@@ -131260,7 +131260,7 @@
         "path": ".ai/repo/project/issues/I5100.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3209
+        "bytes": 4302
       },
       {
         "uri": "majordomus://issue/I5142",
@@ -131359,7 +131359,7 @@
         "path": ".ai/repo/project/issues/I5161.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4008
+        "bytes": 5066
       },
       {
         "uri": "majordomus://issue/I5193",
@@ -131393,6 +131393,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4328
+      },
+      {
+        "uri": "majordomus://issue/I5244",
+        "kind": "issue",
+        "identity": "I5244",
+        "title": "A run a restart replaced is compacted at the expiry, and a capacity refusal compacts at once",
+        "description": "Shorten the time a node's stream quota stays full after server restarts: a stream whose runtime has since beaten under a newer, live instance is due for compaction once the expiry has passed (not the expiry plus the 15-minute retention), and the cooperation supervisor compacts on the next heartbeat after a live ingest refused an event for capacity instead of waiting for its sixtieth beat.",
+        "path": ".ai/repo/project/issues/I5244.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3535
       },
       {
         "uri": "majordomus://issue/I5262",
@@ -131480,7 +131491,7 @@
         "path": ".ai/repo/project/issues/I5327.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2622
+        "bytes": 3585
       },
       {
         "uri": "majordomus://issue/I5330",
@@ -131491,7 +131502,29 @@
         "path": ".ai/repo/project/issues/I5330.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1958
+        "bytes": 2334
+      },
+      {
+        "uri": "majordomus://issue/I5334",
+        "kind": "issue",
+        "identity": "I5334",
+        "title": "pages-check refuses a trunk commit only for a publication that commit owes, not for one a later commit owes",
+        "description": "Section 3 of scripts/ci/pages-check notes, and does not refuse, an owed publication whose oldest unpublished change came after the commit named by --for; the commit that carries that change is still refused.",
+        "path": ".ai/repo/project/issues/I5334.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1979
+      },
+      {
+        "uri": "majordomus://issue/I5335",
+        "kind": "issue",
+        "identity": "I5335",
+        "title": "The observatory screen keeps half its budget on a slow hosted runner, and one slow tail does not fail the budget gate",
+        "description": "Bring /ui/observatory's warm p95 under 50 ms on the EPYC 7763 hosted runner type, and make bench --check measure a target that reads OVER its budget a second time, failing only when the second reading is also over, as baseline.rs already refuses a regression on fewer than AGREEING_SAMPLES agreeing samples.",
+        "path": ".ai/repo/project/issues/I5335.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2787
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -132111,6 +132144,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/openttd-94-releases-v1-2-0",
+        "kind": "knowledge",
+        "identity": "openttd-94-releases-v1-2-0",
+        "title": "Owner decision 2026-11-22: the asking session (openttd-94, through its worker) takes the release seat for v1.2.0 only and releases it once validate on master is green",
+        "description": "When a session asks who cuts the release of a version the landing seat will not tag, or which session held the release seat for v1.2.0",
+        "path": ".ai/repo/knowledge/curated/openttd-94-releases-v1-2-0.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3162,
+        "tags": [
+          "decision",
+          "release",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/overview-first-evidence-one-click-away",
         "kind": "knowledge",
         "identity": "overview-first-evidence-one-click-away",
@@ -132143,6 +132192,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/owner-answers-2026-12-19-the-lan-reaches-the-ui-and-1-5-1-builds-on-macbook-2",
+        "kind": "knowledge",
+        "identity": "owner-answers-2026-12-19-the-lan-reaches-the-ui-and-1-5-1-builds-on-macbook-2",
+        "title": "Owner answers 2026-12-19: a caller on the private LAN reaches the server without a token and only an outside caller is refused (I5155); the 1.5.1 executable the hooks need is built on macbook-2",
+        "description": "When a session reworks or reviews the access gate of I5155 (#3621) or I5159 (#3625), or needs an executable of this tree's generation on a machine that may not build",
+        "path": ".ai/repo/knowledge/curated/owner-answers-2026-12-19-the-lan-reaches-the-ui-and-1-5-1-builds-on-macbook-2.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3206,
+        "tags": [
+          "decision",
+          "security",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
         "kind": "knowledge",
         "identity": "owner-disk-answers-of-the-mothership-session",
@@ -132155,6 +132220,22 @@
         "tags": [
           "decision",
           "disk",
+          "owner-answer"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/parked-pull-requests-land-in-small-batches",
+        "kind": "knowledge",
+        "identity": "parked-pull-requests-land-in-small-batches",
+        "title": "Owner decision 2026-12-19: the pull requests parked on 2026-12-17 and 18 are brought current and landed in small batches, three or four at a time",
+        "description": "When a session brings the pull requests closed under the conflicting-with-master decision back, or decides how many of them to put on the runners at once",
+        "path": ".ai/repo/knowledge/curated/parked-pull-requests-land-in-small-batches.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2459,
+        "tags": [
+          "decision",
+          "landing",
           "owner-answer"
         ]
       },
@@ -135325,6 +135406,66 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261217205303-3081-0da3d9cad1a9",
+        "kind": "knowledge",
+        "identity": "s-20261217205303-3081-0da3d9cad1a9",
+        "title": "A repository's own vocabulary is entity data, and its relations are derived, never listed. An adopter that already gave every machine and service a page added three entity kinds with one page each: a term from its glossary file (term, aliases, definition, see references), a rule from its .ai rules' front matter (id, class, depends_on), and a recipe from a parse of its justfile (group, doc comment, parameters, dependencies, and the recipes its body calls with 'just <name>'; private and underscore recipes skipped). Every relation comes from the data: where a term is mentioned is a whole-word, alias-aware, case-insensitive match over every page's text; what a rule builds on is its depends_on and what builds on it the inverse; what a recipe needs and calls is its parse; and a see reference that resolves to no page is listed by one function the site's tests require to be empty. The words a repository uses about itself belong to the catalogue its site derives pages from, as the tool's own site does for its entities (docs/GITHUB_PAGES_ARCHITECTURE.md).",
+        "description": "Observed as repetition about docs/GITHUB_PAGES_ARCHITECTURE.md in episode s-20261217205303-3081.",
+        "path": ".ai/repo/knowledge/curated/s-20261217205303-3081-0da3d9cad1a9.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3743,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217205303-3081-444116d1e2f8",
+        "kind": "knowledge",
+        "identity": "s-20261217205303-3081-444116d1e2f8",
+        "title": "A reasoning model on a local Ollama runtime answers nothing when it is not told how much to think: it draws its thinking from the same token budget as its answer. An adopter's model quorum got empty answers from a gpt-oss member until each member declared its think level (low) and its own answer budget, and the tool's Ollama advisor sent neither, so it reported such an answer only as the contract's generic empty. The adapter now sends OLLAMA_THINK (low, medium, high, true or false) and OLLAMA_NUM_PREDICT when they are declared and nothing otherwise, since a model without thinking refuses a think level; that refusal and an invalid declaration are errors that name the variable, and an answer that is empty while the model thought is empty with the cause and the remedy.",
+        "description": "Observed as defect about scripts/lib/advisors/ollama-chat.mjs in episode s-20261217205303-3081.",
+        "path": ".ai/repo/knowledge/curated/s-20261217205303-3081-444116d1e2f8.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3537,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217205303-3081-8ecf2a104354",
+        "kind": "knowledge",
+        "identity": "s-20261217205303-3081-8ecf2a104354",
+        "title": "A static-export site writes its HTML5 Boilerplate files after the build instead of through route handlers. Under Next.js 16 with output 'export', app/manifest.ts and icon.tsx asked for a route config (export const dynamic = 'force-static') or emitted icon links of the form /icon?<hash>, without the basePath and without an extension, which on a site served from a sub-path point outside it. An adopter whose rule forbids route handlers and route config kept the rule: a step after next build writes the web manifest, the icons (drawn by next/og ImageResponse, imported as 'next/og.js' from a plain Node script), humans.txt and .well-known/security.txt (RFC 9116, Expires one year after the data's last update) from the same data module the pages read, and the pages link them through metadata; a unit test pins the set of files written and a browser test fetches them from the built site.",
+        "description": "Observed as workaround about docs/GITHUB_PAGES_ARCHITECTURE.md in episode s-20261217205303-3081.",
+        "path": ".ai/repo/knowledge/curated/s-20261217205303-3081-8ecf2a104354.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3757,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217205303-3081-e2a17da15ce1",
+        "kind": "knowledge",
+        "identity": "s-20261217205303-3081-e2a17da15ce1",
+        "title": "A deploy guard can hold back its own fix. An adopter's single CI runner queued several pipelines; the merge request that registers a second runner waited in that same queue, and the adopter's deploy refuses anything not on the trunk, so the capacity that would shorten the queue could land only after the queue had drained. The inference: capacity that drains a queue is provisioned while the queue is short, by counting the runners per label against the rate at which merge requests open. The guard's off-trunk override (a variable carrying a stated reason) would let the fix through early, and it is the owner's to grant: an agent that sets it for its own change has approved itself, so it hands the choice to the owner.",
+        "description": "Observed as friction about rule:project.an-expedited-landing-is-the-owners-word in episode s-20261217205303-3081.",
+        "path": ".ai/repo/knowledge/curated/s-20261217205303-3081-e2a17da15ce1.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3136,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "identity": "six-open-design-questions-reasoned-2026-11-28",
@@ -138122,6 +138263,16 @@
         "identity": "v1.5.0",
         "title": "v1.5.0",
         "path": ".ai/repo/releases/v1.5.0.yaml",
+        "section": "releases",
+        "source_class": "release",
+        "bytes": 2421
+      },
+      {
+        "uri": "majordomus://release-record/v1.5.1",
+        "kind": "release-record",
+        "identity": "v1.5.1",
+        "title": "v1.5.1",
+        "path": ".ai/repo/releases/v1.5.1.yaml",
         "section": "releases",
         "source_class": "release",
         "bytes": 2421
@@ -147054,6 +147205,14 @@
         "bytes": 3205
       },
       {
+        "uri": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "kind": "test",
+        "identity": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "path": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "source_class": "case",
+        "bytes": 2954
+      },
+      {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "kind": "test",
         "identity": "test/cases/53_status_vocabulary.sh",
@@ -149315,7 +149474,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1494
+      "objects": 1497
     },
     {
       "name": "knowledge",
@@ -149325,7 +149484,7 @@
       "identity": [
         "id"
       ],
-      "objects": 267
+      "objects": 274
     },
     {
       "name": "mesh-declaration",
@@ -149401,7 +149560,7 @@
       "identity": [
         "tag"
       ],
-      "objects": 47
+      "objects": 48
     },
     {
       "name": "rule",
@@ -149477,7 +149636,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 742
+      "objects": 743
     },
     {
       "name": "use-case",
