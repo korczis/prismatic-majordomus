@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.1",
-  "source_hash": "05332efa6a7747b1f4b7abd301f81bb2e1468379bb6581432d1da548cd81b599",
+  "source_hash": "744f7d9a8c4b2f8a5226400d78f880ccd713eb3d02d54563f5b0a209d04f4754",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -800,6 +800,7 @@
     "test/cases/3440_an_id_is_taken_by_one_atomic_claim.sh",
     "test/cases/3441_the_choice_ranks_by_what_it_unblocks.sh",
     "test/cases/3460_a_session_end_hook_fits_its_budget.sh",
+    "test/cases/3461_a_subprocess_session_is_not_the_worker.sh",
     "test/cases/3470_the_release_follows_the_work.sh",
     "test/cases/3471_the_delivery_screen_shows_what_waits_for_a_release.sh",
     "test/cases/3480_the_shell_floor_is_bash_3_2_and_bsd_userland.sh",
@@ -959,6 +960,7 @@
     "test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
     "test/cases/4618_the_resolver_borrows_a_sibling_executable.sh",
     "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
+    "test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
     "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
     "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
     "test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
@@ -3139,6 +3141,7 @@
     ".ai/repo/project/issues/I5262.yaml",
     ".ai/repo/project/issues/I5268.yaml",
     ".ai/repo/project/issues/I5270.yaml",
+    ".ai/repo/project/issues/I5272.yaml",
     ".ai/repo/project/issues/I5274.yaml",
     ".ai/repo/project/issues/I5294.yaml",
     ".ai/repo/project/issues/I5295.yaml",

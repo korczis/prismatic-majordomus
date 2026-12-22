@@ -43040,6 +43040,8 @@
             "No offers selects none and says so",
             "The serialized form cannot carry a credential"
           ],
+          "completed_at": "2026-12-22T17:54:33Z",
+          "completed_event": "sha256:d9f5a3fe16d188d07669365785b6cfabcac2d4a456097afe4384e4147d4b9d0c",
           "created_at": "2026-10-13",
           "evidence_required": [
             "build_cache_model_unit_tests"
@@ -43058,11 +43060,15 @@
             "share/schemas/majordomus/mesh-declaration/"
           ],
           "slug": "a-build-cache-offer-is-a-typed-model-and-selection-is-a-pure-function",
-          "updated_at": "2026-10-13",
+          "started_at": "2026-12-22T17:51:59Z",
+          "started_event": "sha256:89d2f7ce75884cce36492df197ad895f2df19fc6299affee0dff224fb750af21",
+          "updated_at": "2026-12-22T17:54:33Z",
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::build_cache"
-          ]
+          ],
+          "verified_at": "2026-12-22T17:54:26Z",
+          "verified_event": "sha256:3f8be1cc0453f9f64153f0ff90f3b9b49a0ee0e2ace8ec51f7fd7405aa40a2c7"
         }
       },
       {
@@ -43079,6 +43085,8 @@
             "A record from a key that is not trusted is not an offer (mesh-is-observation-not-authority)",
             "The record carries no secret"
           ],
+          "completed_at": "2026-12-22T18:05:05Z",
+          "completed_event": "sha256:e7621c376105d50e3fa652252d1d0829697956709719b29c77a0489e666f23b2",
           "created_at": "2026-10-13",
           "current_state": "Measured on master b29cf4e487 on 2026-10-13: the advertisement datagram carries transports only and is size-bound; no generic service event exists in the journal.",
           "depends_on": [
@@ -43101,11 +43109,15 @@
             "docs/MESH.md"
           ],
           "slug": "a-provider-offers-its-cache-as-an-expiring-mesh-record",
-          "updated_at": "2026-10-22",
+          "started_at": "2026-12-22T17:59:53Z",
+          "started_event": "sha256:67d6b0fd6d32b5bd82f1a2c1a44bcfd54599077befd94acc87b13f041a0f06c2",
+          "updated_at": "2026-12-22T18:05:05Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 3954_a_store_is_offered_in_a_signed_record"
-          ]
+          ],
+          "verified_at": "2026-12-22T18:04:43Z",
+          "verified_event": "sha256:c92f58a07513d8862d6741a8fd3cfaaf66d3dca4b0f8ea0395e6a8d8a61353ac"
         }
       },
       {
@@ -72441,6 +72453,8 @@
             "Every event carries a schema version and an older reader refuses a newer one by name",
             "An execution whose outcome cannot be read ends UnknownOutcome, never completed"
           ],
+          "completed_at": "2026-12-22T17:55:54Z",
+          "completed_event": "sha256:edeb4e1becc87af0bcdb0c7fd5695081167affcef020d118a68dfcd3ea33646e",
           "created_at": "2026-10-23",
           "current_state": "Built on #2522: the execution state machine names Authorizing, Claimed, Verifying, Refused and UnknownOutcome (case 4001).",
           "depends_on": [
@@ -72467,10 +72481,14 @@
             "a-session-proceeds-through-the-mesh#an-implement-request-runs-once"
           ],
           "slug": "the-execution-state-machine-names-authorizing-to-unknown-outcome",
-          "updated_at": "2026-10-23",
+          "started_at": "2026-12-22T17:54:43Z",
+          "started_event": "sha256:22c5a46aa9fbfbccc1890c86a592f2d89bdcc6156d344b4266d5f4d955c75a2b",
+          "updated_at": "2026-12-22T17:55:54Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4001_the_execution_state_machine_names_authorizing_to_unknown_outcome"
           ],
+          "verified_at": "2026-12-22T17:55:52Z",
+          "verified_event": "sha256:bd15fe4b1a5ee981cca71a85e65fa963e33111d2c69b45d15358702a43f40e07",
           "why": "The executor knows only running and its terminal states, so a refused start, a claimed-but-not-started item and a run whose outcome is unknown are indistinguishable."
         }
       },
@@ -72487,6 +72505,8 @@
             "It wraps WorktreeService's ensure (apps/majordomus-cli/src/worktree), the path `majordomus worktree create` takes, and adds no second implementation of worktree creation",
             "Its declaration projects to the command, the MCP tool and the skill from one definition"
           ],
+          "completed_at": "2026-12-22T17:56:47Z",
+          "completed_event": "sha256:70d9c3dbea4307e1dbfb17cfe202359e4336ab2882eae51080a2792a4d70e37e",
           "created_at": "2026-10-23",
           "current_state": "Built on #2522: worktree.create is a typed writing capability that plans and applies the canonical <repository>-wt/<branch> path (case 4002).",
           "desired_state": "The acceptance criteria below hold and case 4002 proves them.",
@@ -72509,10 +72529,14 @@
             "a-session-proceeds-through-the-mesh#an-implement-request-runs-once"
           ],
           "slug": "worktree-create-is-a-typed-writing-capability",
-          "updated_at": "2026-10-23",
+          "started_at": "2026-12-22T17:55:57Z",
+          "started_event": "sha256:27f63b9ba220f7b9b63f18cce451c549c8ba985701ba98e7679ab75022332c18",
+          "updated_at": "2026-12-22T17:56:47Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4002_a_worktree_is_created_by_one_capability"
           ],
+          "verified_at": "2026-12-22T17:56:45Z",
+          "verified_event": "sha256:201a4fba8d6717ff4b24fe625819d63fdd75eced3539be45def5e11f91b8b64e",
           "why": "Creating the worktree is a shell step of the CLI; a loop that proceeds unasked cannot do it as a declared, refusable, audited act."
         }
       },
@@ -72530,6 +72554,8 @@
             "No attached worker answers pending, not failed",
             "The same request twice answers the same execution (I4000)"
           ],
+          "completed_at": "2026-12-22T17:59:50Z",
+          "completed_event": "sha256:a243d5d44a7875ada46b4081e3e682a7578838c93907ba823917425abae3ed88",
           "created_at": "2026-10-23",
           "current_state": "Built on #2522: devtask.implement runs readiness, preflight, the issue claim, worktree create and one execution (case 4003).",
           "depends_on": [
@@ -72557,10 +72583,14 @@
             "a-session-proceeds-through-the-mesh#an-implement-request-runs-once"
           ],
           "slug": "devtask-implement-claims-creates-and-starts-once",
-          "updated_at": "2026-10-23",
+          "started_at": "2026-12-22T17:57:51Z",
+          "started_event": "sha256:9b13ad94e789d7ab4cf232d8879c35cfa85da40f5698f3905583b70af9ca3732",
+          "updated_at": "2026-12-22T17:59:50Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4003_devtask_implement_claims_creates_and_starts_once"
           ],
+          "verified_at": "2026-12-22T17:59:46Z",
+          "verified_event": "sha256:6fa0fc59d10dd789900da191370838e8c16f2d5402d6ee3a024d78609953501d",
           "why": "Taking an issue is a hand-run sequence; two sessions can follow it at once and a double request starts two runs."
         }
       },
@@ -72572,6 +72602,8 @@
         "route": "/cockpit/objects/issue/i4004",
         "source": ".ai/repo/project/issues/I4004.yaml",
         "facts": {
+          "completed_at": "2026-12-22T17:57:47Z",
+          "completed_event": "sha256:edb02f68e114e56195285fdd93e4495d0d8d50064ca10edc3ea96db78524ed1f",
           "created_at": "2026-10-23",
           "current_state": "Built on #2522: an execution takes the issue's mesh claim in the handler, releases it at every final state and keeps it on an unknown outcome (case 4004).",
           "depends_on": [
@@ -72597,10 +72629,14 @@
             "a-session-proceeds-through-the-mesh#two-sessions-never-share-an-item"
           ],
           "slug": "the-executor-holds-the-issues-claim-while-it-runs",
-          "updated_at": "2026-10-23",
+          "started_at": "2026-12-22T17:56:50Z",
+          "started_event": "sha256:8f2b71276922a43c7ea0ffb27f33040393dd3dcbbbc0b5250c6aa1bf994b3f05",
+          "updated_at": "2026-12-22T17:57:47Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 4004_an_execution_holds_its_issue_claim"
           ],
+          "verified_at": "2026-12-22T17:57:45Z",
+          "verified_event": "sha256:5cc5e4a733a99379e4f847f91321866f429bbb1d4b5ebe3aad75948637796fbf",
           "why": "A claim taken by the caller outlives a caller that died and is not tied to the run that holds the work."
         }
       },
@@ -74900,8 +74936,6 @@
             "A reference that cannot be proved is rendered as text and appears in the build's unresolved-link report",
             "Every page that cites a release pointer prints the commit and path it read"
           ],
-          "completed_at": "2026-12-22T16:54:54Z",
-          "completed_event": "sha256:19940c4f391105833878a8b871cca3b5908b0deba9bbe6d976bf3602864b02c2",
           "created_at": "2026-10-28",
           "depends_on": [],
           "evidence_required": [
@@ -74938,14 +74972,12 @@
           "slug": "one-forge-link-component-pins-every-reference",
           "started_at": "2026-12-06T00:14:10Z",
           "started_event": "sha256:49dbc0ddbe9d48ed3732c74e8316d2ee13d48b8a87cbd157cd9896b70683695a",
-          "updated_at": "2026-12-22T16:54:54Z",
+          "updated_at": "2026-12-06T00:14:10Z",
           "validation": [
             "scripts/ci/link-check --sources",
             "scripts/ci/source-pin-check",
             "bin/majordomus plan validate"
-          ],
-          "verified_at": "2026-12-22T16:53:01Z",
-          "verified_event": "sha256:543db8e6bb248e708ca7820cbdd80b72de22d22e7c86a9c76bfa5369d72d2387"
+          ]
         }
       },
       {
@@ -93832,6 +93864,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I5272",
+        "kind": "issue",
+        "label": "I5272",
+        "summary": "A scheduled full-plan validate that ends red or cancelled is raised the day it happens, naming its failing jobs",
+        "route": "/cockpit/objects/issue/i5272",
+        "source": ".ai/repo/project/issues/I5272.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A scheduled validate run that ends red or cancelled produces, the same day, a visible record naming the run, its commit and its failing or cancelled jobs",
+            "The record is written once per run, however often the alarm runs",
+            "majordomus brief shows the last full-plan verdict and how old it is",
+            "A case feeds a fixture run summary that is red, one that is cancelled and one that is green, and only the first two raise a record"
+          ],
+          "created_at": "2026-12-17",
+          "current_state": "No mechanism. A scheduled validate run's verdict is visible only on its Actions page. Project rule never-reported-is-not-green is review-only.",
+          "depends_on": [],
+          "evidence_required": [
+            "full_plan_alarm"
+          ],
+          "milestone": "a-claim-stands-only-on-its-evidence",
+          "non_scope": [
+            "Raising pull-request runs: only the scheduled full plan selects every gate",
+            "Making the scheduled run green, which is its own work"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5272.yaml",
+            ".github/workflows/validate.yml",
+            "scripts/ci",
+            "test/cases"
+          ],
+          "serves": [],
+          "slug": "a-red-full-plan-is-raised",
+          "validation": [
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5274",
         "kind": "issue",
         "label": "I5274",
@@ -101537,17 +101610,13 @@
         "source": ".ai/repo/project/milestones/architecture-is-enforced.yaml",
         "facts": {
           "acceptance_criteria": [
-            "A scheduled run that ends red or cancelled produces a visible record naming the failing jobs",
-            "rule-proof reports each rule from recorded runs, and the not-run count of blocking rules is printed",
             "A credential-shaped value sent to the server never appears in a response, an MCP error or server.log",
             "CI installs a release archive, starts its shared server in a fresh foreign repository and reads its readiness"
           ],
           "created_at": "2026-10-09",
           "depends_on": [],
-          "desired_state": "Each row of the audit's enforcement table (plan/RUNTIME_BASELINE.md) is gated in CI with a fixture that makes the gate fail, and the session briefing shows the last full-plan verdict.",
+          "desired_state": "Each row of the audit's enforcement table (plan/RUNTIME_BASELINE.md) this milestone keeps is gated in CI with a fixture that makes the gate fail; the briefing's last full-plan verdict is I5272.",
           "evidence_required": [
-            "full_plan_alarm",
-            "rule_proof_from_runs",
             "secret_never_echoed",
             "installed_release_dogfood"
           ],
@@ -101579,7 +101648,7 @@
             "docs/DISTRIBUTION.md"
           ],
           "slug": "architecture-is-enforced",
-          "updated_at": "2026-10-09",
+          "updated_at": "2026-12-17T17:54:33Z",
           "validation": [
             "bin/majordomus plan validate",
             "scripts/ci/core-check",
@@ -122736,6 +122805,13 @@
         "source": "test/cases/3460_a_session_end_hook_fits_its_budget.sh"
       },
       {
+        "id": "majordomus://test/test/cases/3461_a_subprocess_session_is_not_the_worker.sh",
+        "kind": "test",
+        "label": "test/cases/3461_a_subprocess_session_is_not_the_worker.sh",
+        "route": "/cockpit/objects/test/test-cases-3461-a-subprocess-session-is-not-the-worker-sh",
+        "source": "test/cases/3461_a_subprocess_session_is_not_the_worker.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/3470_the_release_follows_the_work.sh",
         "kind": "test",
         "label": "test/cases/3470_the_release_follows_the_work.sh",
@@ -123847,6 +123923,13 @@
         "label": "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
         "route": "/cockpit/objects/test/test-cases-4627-a-merge-does-not-borrow-a-foreign-executable-sh",
         "source": "test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
+        "kind": "test",
+        "label": "test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
+        "route": "/cockpit/objects/test/test-cases-4628-a-finish-over-uncommitted-work-says-so-sh",
+        "source": "test/cases/4628_a_finish_over_uncommitted_work_says_so.sh"
       },
       {
         "id": "majordomus://test/test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
@@ -169815,6 +169898,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5272",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5272",
+        "target": "majordomus://milestone/a-claim-stands-only-on-its-evidence",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5274",
         "target": "kind:issue",
         "kind": "is_a"
@@ -177360,6 +177453,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/3461_a_subprocess_session_is_not_the_worker.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/3470_the_release_follows_the_work.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -178151,6 +178249,11 @@
       },
       {
         "source": "majordomus://test/test/cases/4627_a_merge_does_not_borrow_a_foreign_executable.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -183491,8 +183594,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4913,
-      "edges": 11075,
+      "nodes": 4916,
+      "edges": 11079,
       "acyclic": false,
       "truncated": false
     }

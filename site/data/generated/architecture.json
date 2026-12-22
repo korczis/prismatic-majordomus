@@ -180,6 +180,16 @@
       "external": false
     },
     {
+      "id": ".ai/local/state/ledger.jsonl",
+      "kind": "artifact",
+      "label": "local/state/ledger.jsonl",
+      "command": null,
+      "summary": null,
+      "read_only": null,
+      "route": null,
+      "external": false
+    },
+    {
       "id": "lib/derive.sh",
       "kind": "module",
       "label": "derive",
@@ -313,16 +323,6 @@
       "id": ".ai/local/state/open-questions.md",
       "kind": "artifact",
       "label": "local/state/open-questions.md",
-      "command": null,
-      "summary": null,
-      "read_only": null,
-      "route": null,
-      "external": false
-    },
-    {
-      "id": ".ai/local/state/ledger.jsonl",
-      "kind": "artifact",
-      "label": "local/state/ledger.jsonl",
       "command": null,
       "summary": null,
       "read_only": null,
@@ -994,6 +994,11 @@
     {
       "source": "lib/archive.sh",
       "target": ".ai/repo/archive.yaml",
+      "kind": "reads"
+    },
+    {
+      "source": "lib/capture.sh",
+      "target": ".ai/local/state/ledger.jsonl",
       "kind": "reads"
     },
     {
