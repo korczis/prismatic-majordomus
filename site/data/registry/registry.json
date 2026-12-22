@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "728322440f017a7e305767587d43ab42f4a8b02e9e8ba7e848c3b4726e0958d1",
+    "fingerprint": "a6a8453b01a441f4879f81e670fe21c3393180b3e157dfc64618bbd7b8e62c6b",
     "summary": {
-      "total": 4435,
+      "total": 4436,
       "builtin": 241,
-      "declarative": 4194,
+      "declarative": 4195,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4194
+        "resource": 4195
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4204
+        "implemented": 4205
       },
       "mcp_tools": 220,
-      "mcp_resources": 4252,
+      "mcp_resources": 4253,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -68357,7 +68357,7 @@
         "module": "observatory",
         "kind": "query",
         "title": "Observatory capture",
-        "description": "The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, sessions and events by ordinal, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.",
+        "description": "The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, workers and events by ordinal, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.",
         "input": {
           "name": "Empty",
           "schema": {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 742,
+        "capabilities": 743,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "9a3b45b6df225d576784b17e11d4e4d8ec67b82a34bcb60376c7750029a975f1",
+    "fingerprint": "4fe0add42cf9749979f8caa079d3599bfe3f2cd7c4ccb22900902da40850c940",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 742,
+      "test": 743,
       "use-case": 50,
       "workspace": 1
     },
@@ -109324,7 +109324,7 @@
         "description": "The recording of the mesh scenes the published Observatory replays where no mesh runs, captured from a running server and committed.",
         "path": ".ai/repo/observatory/README.md",
         "source_class": "context",
-        "bytes": 1457
+        "bytes": 1726
       },
       {
         "uri": "majordomus://context/ai.repo.offload",
@@ -110423,7 +110423,7 @@
         "title": "The peer blackboard",
         "path": "docs/BLACKBOARD.md",
         "source_class": "document",
-        "bytes": 15106
+        "bytes": 15990
       },
       {
         "uri": "majordomus://document/docs/BRIEF.md",
@@ -110801,7 +110801,7 @@
         "title": "`majordomus ui` — the product",
         "path": "docs/MAJORDOMUS_UI.md",
         "source_class": "document",
-        "bytes": 44548
+        "bytes": 47153
       },
       {
         "uri": "majordomus://document/docs/MCP.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160613
+        "bytes": 160482
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -120858,7 +120858,7 @@
         "path": ".ai/repo/project/issues/I2985.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2247
+        "bytes": 2377
       },
       {
         "uri": "majordomus://issue/I2987",
@@ -147074,6 +147074,14 @@
         "bytes": 12807
       },
       {
+        "uri": "majordomus://test/test/cases/5074_the_observatory_draws_the_blackboard.sh",
+        "kind": "test",
+        "identity": "test/cases/5074_the_observatory_draws_the_blackboard.sh",
+        "path": "test/cases/5074_the_observatory_draws_the_blackboard.sh",
+        "source_class": "case",
+        "bytes": 16570
+      },
+      {
         "uri": "majordomus://test/test/cases/507_evidence_subjects_are_derived.sh",
         "kind": "test",
         "identity": "test/cases/507_evidence_subjects_are_derived.sh",
@@ -149625,7 +149633,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 742
+      "objects": 743
     },
     {
       "name": "use-case",
@@ -189596,7 +189604,7 @@
         "name": "majordomus_observatory_capture",
         "id": "observatory.capture",
         "title": "Observatory capture",
-        "description": "The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, sessions and events by ordinal, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.",
+        "description": "The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, workers and events by ordinal, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.",
         "kind": "query",
         "read_only": true,
         "effect": "read",

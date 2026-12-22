@@ -11,10 +11,12 @@
 //!   scenes it has live, pseudonymized. It writes nothing; whoever publishes it commits it.
 //! - `observatory.replay` answers the recording the repository carries at [`RECORDING`].
 //!
-//! Fit for publication means that a recording names no machine, runtime, session or event by
+//! Fit for publication means that a recording names no machine, runtime, worker or event by
 //! its identity: machines are `machine 1`, `machine 2` in the order the mesh listed them,
-//! runtimes and sessions are ordinals, and an event keeps only its kind, its logical clock and
-//! its time. What remains is the shape of the cooperation, which is what the scene draws.
+//! runtimes are ordinals, the cooperation scene's workers (the blackboard's, I2985) are
+//! `worker 1`, `worker 2` in the order the blackboard listed them, and an event keeps only its
+//! kind, its logical clock and its time. What remains is the shape of the cooperation, which
+//! is what the scene draws.
 //!
 //! The lifecycle, from capture to replay: a process that runs the mesh projects its scenes,
 //! the projection is redacted with a manifest, the recording is committed, and a process that
@@ -138,6 +140,7 @@ pub struct RecordingWindow {
 /// to infer it from what is missing.
 pub const REMOVED: &[&str] = &[
     "machine, runtime and session identities: replaced by ordinals, because a node id names a machine and a session key names a person's work",
+    "worker keys and names: replaced by `worker N` in the order the blackboard listed them, because a key names a checkout and a session",
     "machine names: replaced by `machine N` in the order the mesh listed them",
     "event bodies: an intent, a path or a message is the capability's to show to a reader of the repository, not a public page's",
     "event identities (stream and sequence): replaced by ordinals in the recorded order",
@@ -145,7 +148,7 @@ pub const REMOVED: &[&str] = &[
 
 /// The manifest of a set of redacted scenes.
 fn manifest(scenes: &BTreeMap<String, Value>) -> RecordingManifest {
-    let sources = ["mesh.peers", "mesh.events", "mesh.state"]
+    let sources = ["mesh.peers", "mesh.events", "blackboard.snapshot"]
         .into_iter()
         .zip(RECORDED)
         .filter(|(_, scene)| scenes.contains_key(**scene))
@@ -291,21 +294,68 @@ pub fn redact(scenes: &BTreeMap<String, Value>) -> BTreeMap<String, Value> {
         );
     }
     if let Some(coop) = scenes.get("coop") {
-        let sessions: Vec<Value> = list(coop, "sessions")
+        // a worker is named by the order the blackboard listed it, and every reference to its
+        // key (a conflict's side, a review's thread) is to that ordinal or is dropped
+        let listed = list(coop, "workers");
+        let ordinal: BTreeMap<String, String> = listed
             .iter()
             .enumerate()
-            .map(|(k, s)| {
+            .filter_map(|(k, w)| {
+                let key = w.get("key").and_then(Value::as_str)?;
+                Some((key.to_string(), format!("w{}", k + 1)))
+            })
+            .collect();
+        let named = |v: Option<&Value>| {
+            v.and_then(Value::as_str)
+                .and_then(|key| ordinal.get(key))
+                .cloned()
+        };
+        let workers: Vec<Value> = listed
+            .iter()
+            .enumerate()
+            .map(|(k, w)| {
                 serde_json::json!({
-                    "id": format!("s{}", k + 1),
-                    "node": machine(s.get("node").and_then(Value::as_str)),
-                    "state": s.get("state").cloned().unwrap_or(Value::Null),
-                    "claims": s.get("claims").cloned().unwrap_or(Value::Null),
-                    "reviews": s.get("reviews").cloned().unwrap_or(Value::Null),
+                    "key": format!("w{}", k + 1),
+                    "label": format!("worker {}", k + 1),
+                    "origin": w.get("origin").cloned().unwrap_or(Value::Null),
+                    "presence": w.get("presence").cloned().unwrap_or(Value::Null),
+                    "client": w.get("client").cloned().unwrap_or(Value::Null),
+                    "claims": w.get("claims").cloned().unwrap_or(Value::Array(Vec::new())),
+                    "asked": w.get("asked").cloned().unwrap_or(Value::Null),
+                    "addressed": w.get("addressed").cloned().unwrap_or(Value::Null),
                 })
             })
             .collect();
-        let mut model = serde_json::json!({ "sessions": sessions });
-        for key in ["claims", "overlaps", "handovers", "reviews"] {
+        let conflicts: Vec<Value> = list(coop, "conflicts")
+            .iter()
+            .filter_map(|c| {
+                Some(serde_json::json!({
+                    "certainty": c.get("certainty").cloned().unwrap_or(Value::Null),
+                    "first": named(c.get("first"))?,
+                    "second": named(c.get("second"))?,
+                }))
+            })
+            .collect();
+        let threads: Vec<Value> = list(coop, "threads")
+            .iter()
+            .filter_map(|t| {
+                Some(
+                    serde_json::json!({ "from": named(t.get("from"))?, "to": named(t.get("to"))? }),
+                )
+            })
+            .collect();
+        let mut model =
+            serde_json::json!({ "workers": workers, "conflicts": conflicts, "threads": threads });
+        for key in [
+            "known",
+            "present",
+            "conflicts_total",
+            "reviews",
+            "unaddressed",
+            "handovers",
+            "complete",
+            "unread",
+        ] {
             model[key] = coop.get(key).cloned().unwrap_or(Value::Null);
         }
         out.insert("coop".to_string(), model);
@@ -543,7 +593,7 @@ pub fn module() -> ModuleDescriptor {
             capability! {
                 id: "observatory.capture",
                 title: "Observatory capture",
-                description: "The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, sessions and events by ordinal, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.",
+                description: "The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, workers and events by ordinal, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.",
                 input: Empty,
                 output: ObservatoryRecording,
                 stability: Stability::BehaviorallyVerified,
@@ -601,8 +651,19 @@ mod tests {
             ),
             (
                 "coop".to_string(),
-                json!({ "sessions": [{ "id": "sess-secret", "node": "aaaaaaaaaaaa", "state": "active", "claims": 3, "reviews": 0 }],
-                        "claims": 3, "overlaps": 0, "handovers": 1, "reviews": 0 }),
+                json!({ "workers": [
+                            { "key": "board:sess-secret/p1", "label": "p1-secret", "origin": "board", "presence": "attached",
+                              "client": "claude-code", "claims": [{ "mode": "advisory", "conflicted": false }], "asked": 0, "addressed": 1 },
+                            { "key": "mesh:aaaaaaaaaaaa-x/seat-secret", "label": "seat-secret", "origin": "mesh", "presence": "active",
+                              "client": "codex", "claims": [{ "mode": "exclusive", "conflicted": true }], "asked": 1, "addressed": 0 },
+                        ],
+                        "conflicts": [
+                            { "certainty": "confirmed", "first": "board:sess-secret/p1", "second": "mesh:aaaaaaaaaaaa-x/seat-secret" },
+                            { "certainty": "potential", "first": "board:sess-secret/p1", "second": "mesh:not-drawn-secret/s" },
+                        ],
+                        "threads": [{ "from": "mesh:aaaaaaaaaaaa-x/seat-secret", "to": "board:sess-secret/p1" }],
+                        "known": 2, "present": 2, "conflicts_total": 2, "reviews": 1, "unaddressed": 0,
+                        "handovers": 1, "complete": true, "unread": [] }),
             ),
             ("heartbeat".to_string(), json!({ "checks": [] })),
         ]
@@ -617,7 +678,7 @@ mod tests {
     fn a_recording_names_nothing_by_its_identity() {
         let out = redact(&scenes());
         let text = serde_json::to_string(&out).unwrap();
-        for secret in ["aaaaaaaa", "bbbbbbbb", "cccc", "rt-secret", "sess-secret"] {
+        for secret in ["aaaaaaaa", "bbbbbbbb", "cccc", "rt-secret", "secret"] {
             assert!(!text.contains(secret), "{secret} survived: {text}");
         }
         assert_eq!(out.keys().collect::<Vec<_>>(), ["activity", "coop", "mesh"]);
@@ -627,8 +688,23 @@ mod tests {
         assert_eq!(out["activity"]["events"][1]["node"], "another machine");
         assert_eq!(out["activity"]["events"][0]["kind"], "claim_acquired");
         assert_eq!(out["activity"]["events"][1]["lamport"], 10);
-        assert_eq!(out["coop"]["sessions"][0]["node"], "machine 1");
+        // the cooperation scene's workers are ordinals, and so is every side of a conflict
+        // and a thread; a reference to a worker the scene did not draw is dropped
+        assert_eq!(out["coop"]["workers"][1]["key"], "w2");
+        assert_eq!(out["coop"]["workers"][1]["label"], "worker 2");
+        assert_eq!(out["coop"]["workers"][1]["client"], "codex");
+        assert_eq!(out["coop"]["workers"][1]["claims"][0]["conflicted"], true);
+        assert_eq!(out["coop"]["workers"][0]["addressed"], 1);
+        assert_eq!(
+            out["coop"]["conflicts"],
+            json!([{ "certainty": "confirmed", "first": "w1", "second": "w2" }])
+        );
+        assert_eq!(
+            out["coop"]["threads"],
+            json!([{ "from": "w2", "to": "w1" }])
+        );
         assert_eq!(out["coop"]["handovers"], 1);
+        assert_eq!(out["coop"]["conflicts_total"], 2);
     }
 
     /// No file is no recording; a file that is not a recording, or carries a scene a
@@ -653,7 +729,7 @@ mod tests {
         // the manifest names what was read, the window held and what was removed
         assert_eq!(
             recording.manifest.sources,
-            ["mesh.peers", "mesh.events", "mesh.state"]
+            ["mesh.peers", "mesh.events", "blackboard.snapshot"]
         );
         let window = recording.manifest.window.clone().expect("a window");
         assert_eq!(

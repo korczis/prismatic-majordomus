@@ -78,7 +78,7 @@ lists it), declared beside the Cockpit in `apps/majordomus-cli/src/web/discover.
 | Knowledge | `/ui/knowledge` | `knowledge_base.status`, `knowledge_base.candidates`: the candidates awaiting review, newest first and bounded with what is left out counted, the subjects they are about, and whether the deriver is still writing. The review's commands are named as text; the screen promotes and rejects nothing |
 | Documentation | `/ui/docs` | `objects.list` (features, documents), `web.surfaces` |
 | Governance | `/ui/governance` | `rules.report`, each rule named and leading to its inspector; one rule (`?rule=`) from `rules.show`: what it states, how it is enforced, the tests that prove it, what is missing, and the rules around it |
-| Observatory | `/ui/observatory`, and `/ui/kiosk` as its preset | `mesh.peers`, `mesh.events`, `mesh.state`, `plan.roadmap`, `distribution.releases`, `release.version`, `health.report`, `economics.runs`, `repository.info`, `rules.report`, `evidence.report`, `quality.report`, `plan.waves`, `distribution.status`, `capabilities.list`: fifteen scenes, each drawn from what its sources answered or named as unavailable with the source's reason ([The Observatory](#the-observatory)) |
+| Observatory | `/ui/observatory`, and `/ui/kiosk` as its preset | `mesh.peers`, `mesh.events`, `blackboard.snapshot`, `plan.roadmap`, `distribution.releases`, `release.version`, `health.report`, `economics.runs`, `repository.info`, `rules.report`, `evidence.report`, `quality.report`, `plan.waves`, `distribution.status`, `capabilities.list`: fifteen scenes, each drawn from what its sources answered or named as unavailable with the source's reason ([The Observatory](#the-observatory)) |
 
 The navigation is `SCREENS` in `apps/majordomus-cli/src/ui/mod.rs` and nothing else. A test
 compares it with the dispatcher's arms, so a screen without a route, or a route without a
@@ -366,7 +366,7 @@ the same facts as rows, how long it stays, and its character:
 | `tokens` | Token Spectrum | `economics.runs` | Evidence |
 | `heartbeat` | System Pulse | `health.report` | Dashboard |
 | `delivery` | Delivery Tree | `distribution.releases` | CI/CD & Releases |
-| `coop` | Cooperation Choreography | `mesh.state` | Mesh |
+| `coop` | Cooperation Choreography | `blackboard.snapshot` | Peers |
 | `proof` | Proof Lattice | `rules.report` | Governance |
 | `claims` | Claim Ledger | `evidence.report` | Evidence |
 | `surface` | Surface Atlas | `quality.report` | Capabilities |
@@ -378,6 +378,31 @@ the same facts as rows, how long it stays, and its character:
 
 The table is a reading aid; the list in the module is what the page, the script and case 3011
 read, and the page prints each scene's own `requires`.
+
+The cooperation scene (`coop`) is the blackboard's (I2985, ADR 0176). It asks
+`blackboard.snapshot` exactly as `/ui/peers` asks it and joins no journal of its own, so the
+wall display shows the workers that screen shows: a board peer with no mesh session is a dancer,
+and a peer and a session are one dancer only where the blackboard joined them. Board peers stand
+on the inner ring and mesh sessions on the outer one, bright while they are here. A ribbon is a
+claim, thick when exclusive and rose when the mesh marked it conflicted; a line joins two workers
+whose claims meet, solid when the conflict is confirmed and dashed while it is potential; a
+thread carries a review from the worker who asked to the worker it asks; the sparks at the
+centre are the untaken handovers and the reviews asked of nobody the blackboard found, because
+the journal names no recipient for a handover. The scene carries each worker's key, a short name
+(its board position or its session's own name), where it was found, whether it is here, its
+client and the kind of each claim, and never an intent, a scope, a path, a worktree, a branch or
+a machine; a source the blackboard could not read is named with its state, not its reason. Those
+are `/ui/peers`'s to show, and the scene links to it.
+
+The scene declares the channel it follows (`follows` in `SCENES`): the blackboard's,
+`/events?follow=blackboard&frames=snapshot`. The script opens it through the UI's one socket
+client, where the page names the live channel, and reads its page again on every snapshot frame,
+a connection's first one included, one reading at a time. A reading whose blackboard was read
+before the change that asked comes back `catching_up`, and the page is read again after 400 ms,
+doubling to 6.4 s, until it is current. The status says how the scene is fed: pushed by the
+server, opening or reconnecting its channel, or read every minute once the channel is closed;
+the stage carries the same word in `data-channel`. Case 5074 holds it in a real browser: an
+announcement made after the page loaded is drawn without a reload, at desktop and phone width.
 
 The last seven (`proof` to `ladder`, ADR 0160) read what the repository proves and need no
 mesh, so they are drawn on the public site too. They are counted, never estimated: a mark is a
@@ -433,17 +458,21 @@ The display's own state is readable for an inspector or an evidence run: the sec
 and `trace()` (the last 24 choices of the rotation with their reasons). The evidence of the
 gates is taken through it by `scripts/lib/ui-observatory.mjs`.
 
-On the public site the process that takes the snapshot runs no mesh. There `mesh`, `activity`
-and `coop` draw the recording the repository carries (`.ai/repo/observatory/recording.json`,
-read by `observatory.replay`), and the status says `REPLAY` with the time it was recorded and
-`not live`. A scene the recording does not carry is unavailable and says why; a recording that
-cannot be read is a failed source, never a scene. `tokens` is unavailable while no run is
-recorded.
+On the public site the process that takes the snapshot runs no mesh and no server, so the
+blackboard it reads holds no worker. There `mesh`, `activity` and `coop` draw the recording the
+repository carries (`.ai/repo/observatory/recording.json`, read by `observatory.replay`), and
+the status says `REPLAY` with the time it was recorded and `not live`. A scene the recording
+does not carry is unavailable and says why; a recording that cannot be read is a failed source,
+never a scene. The cooperation scene replays only a recording of the blackboard's model: the
+recording committed on 2026-10-14 predates it, so the scene says that its recording is of an
+earlier model and is not drawn until it is captured again. `tokens` is unavailable while no run
+is recorded.
 
 The recording is the answer of `observatory.capture` on a server that runs the mesh, saved as
 it came and committed. It names nothing by its identity: machines are `machine 1`, `machine 2`
-in the order the mesh listed them, runtimes and sessions are ordinals, and an event keeps its
-kind, its logical clock and its time. Its manifest names the capabilities it was read from,
+in the order the mesh listed them, runtimes are ordinals, the blackboard's workers are
+`worker 1`, `worker 2` in the order it listed them (a conflict's sides and a review's thread
+name those ordinals), and an event keeps its kind, its logical clock and its time. Its manifest names the capabilities it was read from,
 the window of events it holds (first and last time and logical clock) and what was removed
 and why; `observatory.replay` refuses a recording with an event that lacks its kind, clock or
 time, naming the event. A recording is a moment; it is replaced by capturing again. What is still open is in [What it does not do yet](#what-it-does-not-do-yet).
@@ -586,7 +615,8 @@ probe refuses a published first screen with an undecided figure, and
   drawn.
 - Milestones carry no dates, so the roadmap is a sequence and a graph, never a calendar.
 - The Observatory's replay on the public site is as old as the last capture that was
-  committed; nothing captures one on a schedule. Between readings of its page it follows the
-  journal by asking for the events above its cursor; nothing is pushed to it. Its gates and
+  committed; nothing captures one on a schedule. Between readings of its page the river
+  follows the journal by asking for the events above its cursor, and only the cooperation
+  scene is pushed (the blackboard's channel). Its gates and
   the measurements behind them are in `.ai/repo/benchmarks/observatory/manifest.json`; a
   frame rate there is headless Chromium's on the machine it names, not a panel's.

@@ -17,6 +17,10 @@
 //!   its stream and its clock, never its body: an intent's text, a path or a host name stays
 //!   in the capability that owns it, behind the link the scene carries.
 //!
+//! The cooperation scene is the blackboard's (ADR 0176): it reads `blackboard.snapshot` as
+//! `/ui/peers` reads it and joins nothing itself, and it follows the blackboard's live
+//! channel, so a change the server pushes is drawn without a reload ([`Scene::follows`]).
+//!
 //! A published snapshot of the UI (ADR 0141) carries this page like any other: the
 //! projection is then the one reading taken at the published commit, the script reads nothing
 //! again, and the page says it is a snapshot. A process that runs no mesh, which is what
@@ -84,7 +88,9 @@ impl Libs {
 
 const PEERS: Source = Source::of("mesh.peers");
 const EVENTS: Source = Source::with("mesh.events", r#"{"limit":200,"newest":true}"#);
-const STATE: Source = Source::with("mesh.state", r#"{"view":"full"}"#);
+/// The blackboard, asked exactly as `/ui/peers` asks it (every checkout, no signals), so that
+/// one reading serves both screens and the wall display shows the workers that screen shows.
+const BLACKBOARD: Source = Source::with("blackboard.snapshot", r#"{"signals":0}"#);
 const ROADMAP: Source = Source::of("plan.roadmap");
 const RELEASES: Source = Source::of("distribution.releases");
 const VERSION: Source = Source::of("release.version");
@@ -103,7 +109,7 @@ const REPLAY: Source = Source::of("observatory.replay");
 pub const SOURCES: &[Source] = &[
     PEERS,
     EVENTS,
-    STATE,
+    BLACKBOARD,
     ROADMAP,
     RELEASES,
     VERSION,
@@ -163,6 +169,10 @@ pub struct Scene {
     pub meaning: &'static str,
     /// The screen of the UI that holds the same facts as rows.
     pub href: &'static str,
+    /// The live channel whose frames say that what the scene draws changed, when its source
+    /// has one: the script reads the page again on each frame instead of waiting for its
+    /// minute. `None` for a scene the minute's reading keeps.
+    pub follows: Option<&'static str>,
     /// How many seconds the rotation shows it.
     pub dwell_seconds: u32,
 }
@@ -176,6 +186,7 @@ pub const SCENES: &[Scene] = &[
         requires: &[PEERS],
         meaning: "A body is a machine the mesh runtime knows; a satellite is one of its runtimes, lit by the liveness the runtime observed. No line is drawn between machines: the source reports none.",
         href: super::mesh::ROUTE,
+        follows: None,
         dwell_seconds: 45,
     },
     Scene {
@@ -185,6 +196,7 @@ pub const SCENES: &[Scene] = &[
         requires: &[EVENTS],
         meaning: "A mark is one event of the mesh journal, placed by its time and banded by its kind. A quiet journal is a quiet river.",
         href: super::mesh::ROUTE,
+        follows: None,
         dwell_seconds: 45,
     },
     Scene {
@@ -194,6 +206,7 @@ pub const SCENES: &[Scene] = &[
         requires: &[ROADMAP],
         meaning: "A cluster is a milestone of the plan; its filled arc is the share of its issues that are done, and a line joins a milestone to one it depends on.",
         href: super::roadmap::ROUTE,
+        follows: None,
         dwell_seconds: 40,
     },
     Scene {
@@ -203,6 +216,7 @@ pub const SCENES: &[Scene] = &[
         requires: &[ECONOMICS],
         meaning: "A band is one recorded run, as wide as the tokens it reports. Without a recorded run there is no spectrum.",
         href: super::evidence::ROUTE,
+        follows: None,
         dwell_seconds: 30,
     },
     Scene {
@@ -212,6 +226,7 @@ pub const SCENES: &[Scene] = &[
         requires: &[HEALTH],
         meaning: "A ring is one dimension of the health report, coloured by the word its engine decided. Unknown is drawn as unknown, never as healthy.",
         href: super::PREFIX,
+        follows: None,
         dwell_seconds: 35,
     },
     Scene {
@@ -221,15 +236,17 @@ pub const SCENES: &[Scene] = &[
         requires: &[RELEASES],
         meaning: "A branch is a published release, in the order they were published; the bud at the tip is the version the trunk declares next.",
         href: super::delivery::ROUTE,
+        follows: None,
         dwell_seconds: 40,
     },
     Scene {
         id: "coop",
         label: "Cooperation Choreography",
         character: Character::Semantic,
-        requires: &[STATE],
-        meaning: "A dancer is a session of the mesh; a ribbon is a claim it holds, a spark a handover or a review it asked for. Sessions are joined only by what the journal records between them.",
-        href: super::mesh::ROUTE,
+        requires: &[BLACKBOARD],
+        meaning: "A dancer is a worker of the blackboard: a board peer on the inner ring, a mesh session on the outer one, one dancer where the blackboard joined them, bright while it is here. A ribbon is a claim it holds, thick when exclusive, rose when conflicted; a line joins two workers whose claims meet, solid when confirmed. A thread carries a review from the worker who asked to the one it asks; the sparks at the centre are the handovers and reviews that wait for anyone.",
+        href: super::peers::ROUTE,
+        follows: Some(super::peers::CHANNEL),
         dwell_seconds: 40,
     },
     Scene {
@@ -239,6 +256,7 @@ pub const SCENES: &[Scene] = &[
         requires: &[RULES],
         meaning: "A cell is one rule of the repository, coloured by the word the proof report decided for it: gated, reviewed, not run, stale or unproven. A rule that no run has proved is never drawn as passing.",
         href: super::governance::ROUTE,
+        follows: None,
         dwell_seconds: 45,
     },
     Scene {
@@ -248,6 +266,7 @@ pub const SCENES: &[Scene] = &[
         requires: &[EVIDENCE],
         meaning: "A row is one kind of claim the documents make; its bar is split by what the evidence says of those claims: not run, stale or without a test. The width is a count of claims.",
         href: super::evidence::ROUTE,
+        follows: None,
         dwell_seconds: 40,
     },
     Scene {
@@ -257,6 +276,7 @@ pub const SCENES: &[Scene] = &[
         requires: &[QUALITY],
         meaning: "An arc is a count the quality report measured: the operations each surface projects, and how much of the public API is documented, shown by an example and tested. Nothing is estimated.",
         href: super::capabilities::ROUTE,
+        follows: None,
         dwell_seconds: 40,
     },
     Scene {
@@ -266,6 +286,7 @@ pub const SCENES: &[Scene] = &[
         requires: &[WAVES],
         meaning: "A column is a wave of the plan: the issues that may run at the same time once the earlier waves are done. Its height is a count of issues, split by their recorded status.",
         href: super::roadmap::ROUTE,
+        follows: None,
         dwell_seconds: 40,
     },
     Scene {
@@ -275,6 +296,7 @@ pub const SCENES: &[Scene] = &[
         requires: &[DISTRIBUTION],
         meaning: "A tile is one check of the published installation: model, version, release, artifacts, metadata and public site, each in the word the check decided. Unknown is drawn as unknown.",
         href: super::delivery::ROUTE,
+        follows: None,
         dwell_seconds: 35,
     },
     Scene {
@@ -284,6 +306,7 @@ pub const SCENES: &[Scene] = &[
         requires: &[CAPABILITIES],
         meaning: "A tile is one module of the capability registry, as large as the number of capabilities it declares: the tests, issues, documents, claims, rules and decisions the repository is made of, and the operations it serves.",
         href: super::capabilities::ROUTE,
+        follows: None,
         dwell_seconds: 40,
     },
     Scene {
@@ -293,6 +316,7 @@ pub const SCENES: &[Scene] = &[
         requires: &[ROADMAP],
         meaning: "A rung is one milestone of the plan; its bar is as long as its issues are many and is split by their recorded status. The number beside it is the share that is done.",
         href: super::roadmap::ROUTE,
+        follows: None,
         dwell_seconds: 40,
     },
     Scene {
@@ -302,6 +326,7 @@ pub const SCENES: &[Scene] = &[
         requires: &[],
         meaning: "Decorative motion. The only facts on this scene are the words beside each source: whether it answered.",
         href: super::PREFIX,
+        follows: None,
         dwell_seconds: 60,
     },
 ];
@@ -337,6 +362,13 @@ pub struct SceneProjection {
     pub meaning: &'static str,
     /// Where the same facts are rows.
     pub href: &'static str,
+    /// The live channel the script follows for this scene ([`Scene::follows`]).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub follows: Option<&'static str>,
+    /// Whether a source it requires was read before what it reads last changed and is being
+    /// read again: the script reads the page again shortly, because no other frame may come.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub catching_up: bool,
     /// Seconds in the rotation.
     pub dwell_seconds: u32,
     /// Whether there is something true to draw.
@@ -412,12 +444,25 @@ pub fn project_from(answers: &Answers, observed_at: String) -> Projection {
             // repository carries, as a replay; a source that failed is not "no mesh here"
             let mut replay = None;
             if model.is_none() && no_mesh_here(scene, answers) {
-                if let Some((recorded, standing)) = recorded(scene.id, answers) {
-                    model = Some(recorded);
-                    reason = None;
-                    replay = Some(standing);
+                match recorded(scene.id, answers) {
+                    Some(Ok((recorded, standing))) => {
+                        model = Some(recorded);
+                        reason = None;
+                        replay = Some(standing);
+                    }
+                    Some(Err(why)) => {
+                        reason = Some(match reason {
+                            Some(reason) => format!("{reason}; {why}"),
+                            None => why,
+                        })
+                    }
+                    None => {}
                 }
             }
+            let catching_up = scene
+                .requires
+                .iter()
+                .any(|s| answers.get(s).is_some_and(|a| a.standing.catching_up()));
             SceneProjection {
                 id: scene.id,
                 label: scene.label,
@@ -425,6 +470,8 @@ pub fn project_from(answers: &Answers, observed_at: String) -> Projection {
                 requires: scene.requires.iter().map(|s| s.capability).collect(),
                 meaning: scene.meaning,
                 href: scene.href,
+                follows: scene.follows,
+                catching_up,
                 dwell_seconds: scene.dwell_seconds,
                 available: model.is_some(),
                 reason,
@@ -483,25 +530,45 @@ fn word(value: &Value, key: &str) -> String {
         .to_string()
 }
 
-/// A source that says it is not running here: its own reason, or the plain fact.
-/// Whether every source the scene requires answered, and one of them answered that no mesh
-/// runs in this process: the one case a recording may stand in for.
+/// Whether every source the scene requires answered, and each answered that no mesh runs in
+/// this process: the one case a recording may stand in for. A mesh source says so with
+/// `active: false`; the blackboard says so when its own `mesh` source was not read whole.
 fn no_mesh_here(scene: &Scene, answers: &Answers) -> bool {
     crate::capability::builtin::observatory::RECORDED.contains(&scene.id)
         && scene.requires.iter().all(|s| {
             answers.get(s).is_some_and(|a| {
-                a.value
-                    .as_ref()
-                    .is_ok_and(|v| v.get("active") == Some(&Value::Bool(false)))
+                a.value.as_ref().is_ok_and(|v| {
+                    v.get("active") == Some(&Value::Bool(false))
+                        || items(v, "/sources")
+                            .iter()
+                            .any(|s| word(s, "source") == "mesh" && word(s, "state") != "ok")
+                })
             })
         })
 }
 
-/// The repository's recording of one scene, with when it was recorded.
-fn recorded(id: &str, answers: &Answers) -> Option<(Value, ReplayStanding)> {
+/// The list of marks a recorded scene's model must carry to be drawn by today's script.
+fn marks(id: &str) -> &'static str {
+    match id {
+        "mesh" => "machines",
+        "activity" => "events",
+        _ => "workers",
+    }
+}
+
+/// The repository's recording of one scene, with when it was recorded; `None` when it
+/// carries none, and why not when what it carries is of a model the script no longer draws
+/// (a cooperation scene recorded before it read the blackboard).
+fn recorded(id: &str, answers: &Answers) -> Option<Result<(Value, ReplayStanding), String>> {
     let replay = answers.get(&REPLAY)?.value.as_ref().ok()?;
     let recording = replay.get("recording")?;
     let model = recording.get("scenes")?.get(id)?.clone();
+    if !model.get(marks(id)).is_some_and(Value::is_array) {
+        return Some(Err(format!(
+            "the recording's {id} scene, recorded {}, is of an earlier model and is not drawn: capture it again",
+            word(recording, "recorded_at")
+        )));
+    }
     let standing = ReplayStanding {
         recorded_at: recording.get("recorded_at")?.as_str()?.to_string(),
         revision: recording
@@ -515,7 +582,7 @@ fn recorded(id: &str, answers: &Answers) -> Option<(Value, ReplayStanding)> {
             .filter_map(|v| v.as_str().map(str::to_string))
             .collect(),
     };
-    Some((model, standing))
+    Some(Ok((model, standing)))
 }
 
 fn inactive(value: &Value, capability: &str) -> Option<String> {
@@ -562,6 +629,119 @@ pub fn event_marks(listed: &[Value]) -> Vec<Value> {
             }))
         })
         .collect()
+}
+
+/// What a wall calls a worker: its position on its board (`p3`), else its mesh session's own
+/// name (the part of the key after the stream), cut to what a label holds. A name the worker
+/// chose for its session is part of its key, which the scene carries anyway.
+fn worker_name(w: &Value) -> String {
+    let peer = word(w, "board_peer");
+    let name = if peer.is_empty() {
+        let session = word(w, "session");
+        let key = word(w, "key");
+        let whole = if session.is_empty() { key } else { session };
+        whole.rsplit('/').next().unwrap_or_default().to_string()
+    } else {
+        peer
+    };
+    name.chars().take(24).collect()
+}
+
+/// The cooperation scene's model: the blackboard's workers, the claims that meet and what
+/// waits, as `blackboard.snapshot` answered them (ADR 0176). Nothing is joined here: a dancer
+/// is a worker of the answer, so a board peer with no mesh session is a dancer, and a peer and
+/// a session are one dancer only where the blackboard made them one worker.
+///
+/// A worker is carried as its key, a short name, where it was found, whether it is here, its
+/// client and the kind of each claim it holds, conflicted or not. An intent, a scope, a path,
+/// a worktree, a branch or a machine is never carried, and a source the blackboard could not
+/// read is named with its state, never with its reason: those are `/ui/peers`'s to show.
+fn cooperation(board: &Value) -> Result<Value, String> {
+    // who is here is the boards' and the mesh's to say; the monitor's sources do not decide it
+    let unread: Vec<String> = items(board, "/sources")
+        .iter()
+        .filter(|s| matches!(word(s, "source").as_str(), "board" | "mesh"))
+        .filter(|s| matches!(word(s, "state").as_str(), "partial" | "absent"))
+        .map(|s| format!("{} ({})", word(s, "source"), word(s, "state")))
+        .collect();
+    let listed = items(board, "/workers");
+    if listed.is_empty() {
+        return Err(if unread.is_empty() {
+            "blackboard.snapshot holds no worker: nobody is attached to a board and no mesh session is active".into()
+        } else {
+            format!(
+                "blackboard.snapshot holds no worker, and could not read every source that would know one: {}",
+                unread.join(", ")
+            )
+        });
+    }
+    let workers = &listed[..listed.len().min(BOUND)];
+    let keys: std::collections::BTreeSet<String> = workers.iter().map(|w| word(w, "key")).collect();
+    let reviews = items(board, "/reviews");
+    // a review relation names its requester and the worker it asks, when the request named one
+    let asks: Vec<&Value> = items(board, "/relations")
+        .iter()
+        .filter(|r| word(r, "kind") == "review")
+        .collect();
+    let threads: Vec<Value> = asks
+        .iter()
+        .filter(|r| {
+            let (from, to) = (word(r, "from"), word(r, "to"));
+            from != to && keys.contains(&from) && keys.contains(&to)
+        })
+        .take(BOUND)
+        .map(|r| serde_json::json!({ "from": word(r, "from"), "to": word(r, "to") }))
+        .collect();
+    // what waits for anyone: an untaken handover names no recipient, and a review whose
+    // request names no worker the blackboard could find is addressed to nobody drawn
+    let unaddressed = reviews
+        .iter()
+        .filter(|review| {
+            !asks
+                .iter()
+                .any(|r| word(r, "record") == word(review, "key") && keys.contains(&word(r, "to")))
+        })
+        .count();
+    let conflicts: Vec<Value> = items(board, "/conflicts")
+        .iter()
+        .take(BOUND)
+        .map(|c| {
+            let side = |p: &str| c.pointer(p).and_then(Value::as_str).unwrap_or_default();
+            serde_json::json!({
+                "certainty": word(c, "certainty"),
+                "first": side("/first/worker"),
+                "second": side("/second/worker"),
+            })
+        })
+        .collect();
+    Ok(serde_json::json!({
+        "workers": workers.iter().map(|w| {
+            let key = word(w, "key");
+            serde_json::json!({
+                "key": key,
+                "label": worker_name(w),
+                "origin": word(w, "origin"),
+                "presence": word(w, "presence"),
+                "client": word(w, "client").chars().take(32).collect::<String>(),
+                "claims": items(w, "/claims").iter().take(BOUND).map(|c| serde_json::json!({
+                    "mode": word(c, "mode"),
+                    "conflicted": c.get("conflicted").and_then(Value::as_bool).unwrap_or(false),
+                })).collect::<Vec<_>>(),
+                "asked": reviews.iter().filter(|r| word(r, "from") == key).count(),
+                "addressed": asks.iter().filter(|r| word(r, "to") == key).count(),
+            })
+        }).collect::<Vec<_>>(),
+        "known": listed.len(),
+        "present": board.get("present").and_then(Value::as_u64),
+        "conflicts": conflicts,
+        "conflicts_total": board.get("conflicts_total").and_then(Value::as_u64),
+        "threads": threads,
+        "reviews": reviews.len(),
+        "unaddressed": unaddressed,
+        "handovers": items(board, "/handovers").len(),
+        "complete": board.get("complete").and_then(Value::as_bool),
+        "unread": unread,
+    }))
 }
 
 /// The model one scene draws, or why there is nothing true to draw.
@@ -687,37 +867,7 @@ fn model(id: &str, answers: &Answers, sources: &[SourceStanding]) -> Result<Valu
                 "changes": version.get("changes").and_then(Value::as_array).map(Vec::len),
             }))
         }
-        "coop" => {
-            let state = answer(answers, STATE);
-            if let Some(reason) = inactive(state, STATE.capability) {
-                return Err(reason);
-            }
-            let sessions = items(state, "/state/sessions");
-            if sessions.is_empty() {
-                return Err("mesh.state holds no session".into());
-            }
-            let of = |list: &[Value], key: &str, session: &str| {
-                list.iter().filter(|c| word(c, key) == session).count()
-            };
-            let claims = items(state, "/state/claims");
-            let reviews = items(state, "/state/reviews");
-            Ok(serde_json::json!({
-                "sessions": sessions.iter().take(BOUND).map(|s| {
-                    let key = word(s, "key");
-                    serde_json::json!({
-                        "id": tail(&key),
-                        "node": short(&word(s, "node")),
-                        "state": word(s, "state"),
-                        "claims": of(claims, "session", &key),
-                        "reviews": of(reviews, "session", &key),
-                    })
-                }).collect::<Vec<_>>(),
-                "claims": claims.len(),
-                "overlaps": items(state, "/state/overlaps").len(),
-                "handovers": items(state, "/state/handovers").len(),
-                "reviews": reviews.len(),
-            }))
-        }
+        "coop" => cooperation(answer(answers, BLACKBOARD)),
         "proof" => {
             let report = answer(answers, RULES);
             let rules = items(report, "/rules");
@@ -1079,7 +1229,7 @@ mod tests {
                     EVENTS,
                     Ok(serde_json::json!({ "active": false, "events": [] })),
                 ),
-                (STATE, Err("refused".into())),
+                (BLACKBOARD, Err("refused".into())),
             ]),
             "2026-10-14T00:00:00Z".into(),
         );
@@ -1096,7 +1246,7 @@ mod tests {
             .contains("no mesh runtime active"));
         assert_eq!(
             scene(&p, "coop").reason.as_deref(),
-            Some("mesh.state did not answer: refused")
+            Some("blackboard.snapshot did not answer: refused")
         );
         assert!(scene(&p, "tokens")
             .reason
@@ -1113,7 +1263,7 @@ mod tests {
         let failed = p
             .sources
             .iter()
-            .find(|s| s.capability == "mesh.state")
+            .find(|s| s.capability == "blackboard.snapshot")
             .unwrap();
         assert_eq!(
             (failed.state, failed.reason.as_deref()),
@@ -1350,6 +1500,291 @@ mod tests {
             assert_eq!(s.model, Value::Null, "{id}");
             assert!(s.reason.is_some(), "{id}");
         }
+    }
+
+    /// A blackboard as `blackboard.snapshot` answers it: a board peer of this checkout with no
+    /// mesh session, a mesh session of another machine whose claim meets the peer's, a departed
+    /// peer still holding its place, a review the session asked of the peer and one it asked of
+    /// nobody the blackboard could find, and a handover nobody took. Every field the scene must
+    /// never carry holds the word `private`.
+    fn blackboard() -> Value {
+        serde_json::json!({
+            "at": "2026-12-10T00:00:00Z", "checkout": "c1", "complete": true, "present": 2,
+            "sources": [
+                { "source": "board", "state": "ok" }, { "source": "mesh", "state": "ok" },
+                { "source": "monitor.github", "state": "absent", "reason": "private: gh absent" },
+            ],
+            "workers": [
+                { "key": "board:c1/p1", "origin": "board", "presence": "attached", "client": "claude-code",
+                  "intent": "a private intent", "worktree": "/home/someone/private-tree",
+                  "branch": "feature/private-branch", "machine": "private-host.local", "board_peer": "p1",
+                  "claims": [{ "intent": "a private claim", "scope": ["docs/private-path"], "mode": "advisory" }] },
+                { "key": "mesh:aa11-bb22-cc33/seat-1", "origin": "mesh", "presence": "active", "client": "codex",
+                  "session": "aa11-bb22-cc33/seat-1", "machine": "private-host.local", "task": "private-task",
+                  "claims": [
+                      { "scope": ["docs/private-path/x"], "mode": "exclusive", "record": "aa11/c-1", "conflicted": true },
+                      { "scope": ["site/private"], "mode": "advisory", "record": "aa11/c-2" },
+                  ] },
+                { "key": "board:c1/p2", "origin": "board", "presence": "departed", "client": "gemini", "board_peer": "p2" },
+            ],
+            "conflicts": [{ "certainty": "potential", "first": { "worker": "board:c1/p1" },
+                            "second": { "worker": "mesh:aa11-bb22-cc33/seat-1", "record": "aa11/c-1" },
+                            "paths": [{ "yours": "docs/private-path", "theirs": "docs/private-path/x" }] }],
+            "conflicts_total": 1,
+            "reviews": [
+                { "key": "aa11/r-1", "from": "mesh:aa11-bb22-cc33/seat-1", "subject": "a private subject", "reviewer": "board:c1/p1" },
+                { "key": "aa11/r-2", "from": "mesh:aa11-bb22-cc33/seat-1", "subject": "private too", "reviewer": "board-p9" },
+            ],
+            "handovers": [{ "id": "h1", "runtime": "aa11-bb22", "name": "private-handover.md", "branch": "private-branch" }],
+            "relations": [
+                { "kind": "same_worker", "evidence": "candidate", "from": "board:c1/p2", "to": "mesh:aa11-bb22-cc33/seat-1", "record": "x" },
+                { "kind": "review", "evidence": "verified", "from": "mesh:aa11-bb22-cc33/seat-1", "to": "board:c1/p1", "record": "aa11/r-1" },
+                { "kind": "review", "evidence": "verified", "from": "mesh:aa11-bb22-cc33/seat-1", "to": "board-p9", "record": "aa11/r-2" },
+            ],
+            "boards": [], "covered": 1, "signals": [], "for_you": 0, "cursor": "",
+        })
+    }
+
+    /// The cooperation scene is the blackboard (I2985): it asks `blackboard.snapshot` as
+    /// `/ui/peers` does and no mesh journal of its own, follows the blackboard's channel, and
+    /// draws the answer's workers, the claims that meet and what waits as the blackboard
+    /// joined them, with nothing of an intent, a scope, a path, a worktree or a machine.
+    #[test]
+    fn the_cooperation_scene_draws_the_blackboard_and_joins_nothing() {
+        assert!(
+            SOURCES.iter().all(|s| s.capability != "mesh.state"),
+            "the Observatory still reads the mesh journal for itself"
+        );
+        let declared = SCENES.iter().find(|s| s.id == "coop").unwrap();
+        assert_eq!(declared.requires, &[BLACKBOARD]);
+        assert_eq!(
+            BLACKBOARD.input, r#"{"signals":0}"#,
+            "the source /ui/peers reads"
+        );
+        assert_eq!(
+            (declared.href, declared.follows),
+            (
+                super::super::peers::ROUTE,
+                Some(super::super::peers::CHANNEL)
+            )
+        );
+        for s in SCENES.iter().filter(|s| s.id != "coop") {
+            assert_eq!(s.follows, None, "{} follows a channel", s.id);
+        }
+
+        let p = project_from(
+            &all(&[(BLACKBOARD, Ok(blackboard()))]),
+            "2026-12-10T00:00:00Z".into(),
+        );
+        let coop = scene(&p, "coop");
+        assert!(coop.available && coop.reason.is_none(), "{:?}", coop.reason);
+        assert_eq!(coop.follows, Some(super::super::peers::CHANNEL));
+        assert!(!coop.catching_up);
+        let m = &coop.model;
+        assert_eq!(m["workers"].as_array().map(Vec::len), Some(3));
+        let peer = &m["workers"][0];
+        assert_eq!(peer["key"], "board:c1/p1");
+        assert_eq!(peer["label"], "p1");
+        assert_eq!(
+            (&peer["origin"], &peer["presence"], &peer["client"]),
+            (
+                &Value::from("board"),
+                &Value::from("attached"),
+                &Value::from("claude-code")
+            )
+        );
+        assert_eq!(
+            peer["claims"],
+            serde_json::json!([{ "mode": "advisory", "conflicted": false }])
+        );
+        assert_eq!(
+            (&peer["asked"], &peer["addressed"]),
+            (&Value::from(0), &Value::from(1))
+        );
+        let session = &m["workers"][1];
+        assert_eq!(session["label"], "seat-1");
+        assert_eq!(session["origin"], "mesh");
+        assert_eq!(
+            session["claims"][0],
+            serde_json::json!({ "mode": "exclusive", "conflicted": true })
+        );
+        assert_eq!(session["asked"], 2);
+        let departed = &m["workers"][2];
+        assert_eq!(departed["presence"], "departed");
+        assert_eq!(departed["claims"], serde_json::json!([]));
+        assert_eq!(
+            m["conflicts"],
+            serde_json::json!([{ "certainty": "potential", "first": "board:c1/p1",
+                                 "second": "mesh:aa11-bb22-cc33/seat-1" }])
+        );
+        // a review is a thread between the two workers it joins; the other waits for anyone
+        assert_eq!(
+            m["threads"],
+            serde_json::json!([{ "from": "mesh:aa11-bb22-cc33/seat-1", "to": "board:c1/p1" }])
+        );
+        assert_eq!(
+            (&m["reviews"], &m["unaddressed"]),
+            (&Value::from(2), &Value::from(1))
+        );
+        assert_eq!(
+            (&m["handovers"], &m["known"], &m["present"]),
+            (&Value::from(1), &Value::from(3), &Value::from(2))
+        );
+        assert_eq!(
+            (&m["conflicts_total"], &m["complete"]),
+            (&Value::from(1), &Value::Bool(true))
+        );
+        assert_eq!(
+            m["unread"],
+            serde_json::json!([]),
+            "the monitor's sources do not decide who is here"
+        );
+        let text = serde_json::to_string(&p).unwrap();
+        assert!(
+            !text.contains("private"),
+            "the projection carries what the scene may not: {text}"
+        );
+    }
+
+    /// A worker attached to a board with no mesh session is a dancer, which the scene's own
+    /// join of the journal never drew; and a source the blackboard could not read is named by
+    /// its state, never drawn as nobody being here and never by its reason.
+    #[test]
+    fn a_board_peer_alone_is_a_dancer_and_no_worker_is_no_scene() {
+        let alone = serde_json::json!({
+            "complete": true, "present": 1,
+            "sources": [{ "source": "board", "state": "ok" }, { "source": "mesh", "state": "skipped", "reason": "no mesh is declared" }],
+            "workers": [{ "key": "board:c1/p1", "origin": "board", "presence": "attached", "client": "case", "board_peer": "p1" }],
+            "conflicts": [], "conflicts_total": 0, "reviews": [], "handovers": [], "relations": [],
+        });
+        let p = project_from(
+            &all(&[(BLACKBOARD, Ok(alone))]),
+            "2026-12-10T00:00:00Z".into(),
+        );
+        let coop = scene(&p, "coop");
+        assert!(coop.available, "{:?}", coop.reason);
+        assert_eq!(coop.model["workers"][0]["origin"], "board");
+        assert_eq!(coop.model["workers"][0]["claims"], serde_json::json!([]));
+
+        let nobody = serde_json::json!({
+            "complete": true, "present": 0,
+            "sources": [{ "source": "board", "state": "ok" }, { "source": "mesh", "state": "ok" }],
+            "workers": [], "conflicts": [], "reviews": [], "handovers": [], "relations": [],
+        });
+        let p = project_from(
+            &all(&[(BLACKBOARD, Ok(nobody))]),
+            "2026-12-10T00:00:00Z".into(),
+        );
+        let coop = scene(&p, "coop");
+        assert!(!coop.available && coop.model.is_null());
+        assert_eq!(
+            coop.reason.as_deref(),
+            Some("blackboard.snapshot holds no worker: nobody is attached to a board and no mesh session is active")
+        );
+
+        let unread = serde_json::json!({
+            "complete": false, "present": 0,
+            "sources": [
+                { "source": "board", "state": "partial", "reason": "the server at private-host:8741 did not answer" },
+                { "source": "mesh", "state": "absent", "reason": "private: not running" },
+            ],
+            "workers": [], "conflicts": [], "reviews": [], "handovers": [], "relations": [],
+        });
+        let p = project_from(
+            &all(&[(BLACKBOARD, Ok(unread))]),
+            "2026-12-10T00:00:00Z".into(),
+        );
+        let reason = scene(&p, "coop").reason.clone().unwrap();
+        assert_eq!(
+            reason,
+            "blackboard.snapshot holds no worker, and could not read every source that would know one: board (partial), mesh (absent)"
+        );
+        assert!(!serde_json::to_string(&p).unwrap().contains("private"));
+    }
+
+    /// A scene whose source was read before what it reads last changed says it is catching
+    /// up, so the script reads the page again; a current one says nothing.
+    #[test]
+    fn a_scene_read_before_its_change_says_it_is_catching_up() {
+        let mut answers = all(&[(BLACKBOARD, Ok(blackboard()))]);
+        answers.get_mut(&BLACKBOARD).unwrap().standing = Standing {
+            age: Some(Duration::from_millis(900)),
+            freshness: crate::capability::readings::Freshness::Stale,
+            refreshing: true,
+        };
+        let p = project_from(&answers, "2026-12-10T00:00:00Z".into());
+        assert!(scene(&p, "coop").catching_up);
+        assert!(p
+            .scenes
+            .iter()
+            .filter(|s| s.id != "coop")
+            .all(|s| !s.catching_up));
+        let carried = serde_json::to_value(&p).unwrap();
+        let scenes = carried["scenes"].as_array().unwrap();
+        let coop = scenes.iter().find(|s| s["id"] == "coop").unwrap();
+        assert_eq!(coop["catching_up"], true);
+        assert_eq!(coop["follows"], super::super::peers::CHANNEL);
+        let heartbeat = scenes.iter().find(|s| s["id"] == "heartbeat").unwrap();
+        assert!(heartbeat.get("catching_up").is_none() && heartbeat.get("follows").is_none());
+    }
+
+    /// Where the blackboard reads no mesh and no worker, the cooperation scene may replay the
+    /// repository's recording of it, but only a recording of the blackboard's model: one taken
+    /// before the scene read the blackboard is not drawn, and the scene says so. Where the
+    /// mesh was read, nothing recorded stands in for the workers it did not find.
+    #[test]
+    fn the_cooperation_scene_replays_only_a_recording_of_the_blackboard() {
+        let quiet = serde_json::json!({
+            "complete": true, "present": 0,
+            "sources": [{ "source": "board", "state": "ok" }, { "source": "mesh", "state": "skipped" }],
+            "workers": [], "conflicts": [], "reviews": [], "handovers": [], "relations": [],
+        });
+        let recording = |coop: Value| {
+            serde_json::json!({ "present": true, "path": "x", "recording": {
+                "schema": "observatory-recording/v1", "recorded_at": "2026-10-14T11:39:44Z",
+                "scenes": { "coop": coop },
+                "manifest": { "sources": ["blackboard.snapshot"], "removed": ["identities"] },
+            }})
+        };
+        let earlier = recording(
+            serde_json::json!({ "sessions": [{ "id": "s1", "state": "active" }], "claims": 1 }),
+        );
+        let p = project_from(
+            &all(&[(BLACKBOARD, Ok(quiet.clone())), (REPLAY, Ok(earlier))]),
+            "2026-12-10T00:00:00Z".into(),
+        );
+        let coop = scene(&p, "coop");
+        assert!(!coop.available && coop.replay.is_none());
+        assert_eq!(
+            coop.reason.as_deref(),
+            Some("blackboard.snapshot holds no worker: nobody is attached to a board and no mesh session is active; the recording's coop scene, recorded 2026-10-14T11:39:44Z, is of an earlier model and is not drawn: capture it again")
+        );
+        let current = recording(
+            serde_json::json!({ "workers": [{ "key": "w1", "label": "worker 1",
+            "origin": "board", "presence": "attached", "client": "c", "claims": [] }], "known": 1 }),
+        );
+        let p = project_from(
+            &all(&[
+                (BLACKBOARD, Ok(quiet.clone())),
+                (REPLAY, Ok(current.clone())),
+            ]),
+            "2026-12-10T00:00:00Z".into(),
+        );
+        let coop = scene(&p, "coop");
+        assert!(coop.available && coop.reason.is_none());
+        assert_eq!(coop.model["workers"][0]["label"], "worker 1");
+        assert_eq!(
+            coop.replay.as_ref().map(|r| r.sources.clone()),
+            Some(vec!["blackboard.snapshot".to_string()])
+        );
+        // the mesh was read and holds nobody: that is the fact, and no recording replaces it
+        let mut read = quiet;
+        read["sources"][1]["state"] = Value::from("ok");
+        let p = project_from(
+            &all(&[(BLACKBOARD, Ok(read)), (REPLAY, Ok(current))]),
+            "2026-12-10T00:00:00Z".into(),
+        );
+        assert!(!scene(&p, "coop").available && scene(&p, "coop").replay.is_none());
     }
 
     /// The screen renders in a process that runs no mesh, which is what reads a published
