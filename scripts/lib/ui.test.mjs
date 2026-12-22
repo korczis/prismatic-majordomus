@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 
 import { breakpointsFromCss, commonPrefix, criticalWidths, discoverPages, languageSample, tierPages, viewports, REFLOW_FLOOR } from './ui-discover.mjs';
-import { alignCells, escapes, nameTaskCheckboxes, normalise, normaliseRendered, plainClasses, scan, scrollingTags, textOf } from './ui-static.mjs';
+import { alignCells, escapes, nameTaskCheckboxes, normalise, normaliseRendered, plainClasses, scan, scrollingTags, tags, textOf } from './ui-static.mjs';
 import { contrast, enforce, measure, raise, MINIMUM } from './ui-contrast.mjs';
 import { sample, siblingFamilies } from './ui-routes.mjs';
 import { compare, cut, fragment, GENERATED, VERSION_SLOT } from './ui-navbar.mjs';
@@ -17,6 +17,29 @@ import { audit, auditPage } from './ui-audit.mjs';
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
+
+test('opening lines count intervening text and quoted attributes exactly once', () => {
+  const text = '\r\n<div title=">\n">\r\n<a></a><span>\n\n</span></div>\n<hr>';
+  assert.deepEqual(tags(text).map(({ name, line }) => [name, line]), [
+    ['div', 2], ['a', 4], ['span', 4], ['hr', 7],
+  ]);
+  assert.deepEqual(tags('plain text'), []);
+});
+
+test('one scan retains tag, class and escape findings in diagnostic order', () => {
+  const page = [
+    '<div class="overflow-x-auto box">',
+    '  <span class="sr-only">offscreen</span></div>',
+    '<div class="ready" tabindex="0"></div>',
+    '<style>.box{overflow-x:auto}.ready{overflow-x:scroll}</style>',
+  ].join('\n');
+  assert.deepEqual(scan(page).map(({ rule, line }) => [rule, line]), [
+    ['ui.scrollable-region-focusable', 1],
+    ['ui.scrollable-class-declared', 4],
+    ['ui.positioned-escapes-scroller', 2],
+  ]);
+  assert.deepEqual(escapes(page), scan(page).slice(-1));
+});
 
 // ------------------------------------------------------------------ language copies
 test('a language copy is sampled per section at the root and under a mount alike', () => {
