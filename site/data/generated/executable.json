@@ -5054,9 +5054,11 @@
     ]
   },
   "counts": {
+    "builtin_modules": 64,
     "capabilities": 249,
     "claims": 95,
-    "modules": 64
+    "modules": 66,
+    "scripted_modules": 2
   },
   "generator": "majordomus-cli 1.6.0",
   "modules": [
@@ -5075,6 +5077,22 @@
       "source_path": "apps/majordomus-cli/src/capability/builtin/artifacts.rs",
       "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/artifacts.rs",
       "title": "Generated artifacts"
+    },
+    {
+      "capabilities": [
+        {
+          "id": "attention.list",
+          "route": "/registry/capabilities/attention-list/",
+          "slug": "attention-list"
+        }
+      ],
+      "claims": [],
+      "id": "attention",
+      "route": "/registry/modules/attention/",
+      "slug": "attention",
+      "source_path": "share/capabilities/attention.list.yaml",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/share/capabilities/attention.list.yaml",
+      "title": "attention"
     },
     {
       "capabilities": [
@@ -6755,6 +6773,37 @@
       "source_path": "apps/majordomus-cli/src/capability/builtin/saver.rs",
       "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/saver.rs",
       "title": "The saver"
+    },
+    {
+      "capabilities": [
+        {
+          "id": "saver-scene.plasma",
+          "route": "/registry/capabilities/saver-scene-plasma/",
+          "slug": "saver-scene-plasma"
+        },
+        {
+          "id": "saver-scene.rain",
+          "route": "/registry/capabilities/saver-scene-rain/",
+          "slug": "saver-scene-rain"
+        },
+        {
+          "id": "saver-scene.scope",
+          "route": "/registry/capabilities/saver-scene-scope/",
+          "slug": "saver-scene-scope"
+        },
+        {
+          "id": "saver-scene.spectrum",
+          "route": "/registry/capabilities/saver-scene-spectrum/",
+          "slug": "saver-scene-spectrum"
+        }
+      ],
+      "claims": [],
+      "id": "saver-scene",
+      "route": "/registry/modules/saver-scene/",
+      "slug": "saver-scene",
+      "source_path": "share/capabilities/saver-scene.plasma.yaml",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/share/capabilities/saver-scene.plasma.yaml",
+      "title": "saver-scene"
     },
     {
       "capabilities": [

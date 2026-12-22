@@ -44,7 +44,10 @@ def surface_of($p):
 def claim_ref: { id: .id, status: .status, route: ("/guarantees/" + .id + "/"), test: (.test // ""), implementation: (.implementation // "") };
 
 . as $reg
-| ($reg.modules | map(select(.source == "builtin"))) as $modules
+# a module of the executable and a module whose capabilities are files (a definition and the
+# script it runs, ADR 0264) both have a page; only a declarative one, a generated resource per
+# object, has none
+| ($reg.modules | map(select(.source == "builtin" or .source == "scripted"))) as $modules
 | ($caps[0].claims | map(select((.implementation // "") | startswith(crate)) | . + { surface: surface_of(.implementation) })) as $crate_claims
 | {
     schema: 1,
@@ -98,5 +101,8 @@ def claim_ref: { id: .id, status: .status, route: ("/guarantees/" + .id + "/"), 
           cli: (if .exposure.cli then ("majordomus " + (.exposure.cli.path | join(" "))) else null end),
           claims: [ $crate_claims[] | select(.surface == ("module:" + $m)) | claim_ref ],
           tests: ([ $crate_claims[] | select(.surface == ("module:" + $m)) | .test // empty ] | unique) } ],
-    counts: { modules: ($modules | length), capabilities: ($reg.capabilities | length), claims: ($crate_claims | length) }
+    counts: { modules: ($modules | length),
+              builtin_modules: ($modules | map(select(.source == "builtin")) | length),
+              scripted_modules: ($modules | map(select(.source == "scripted")) | length),
+              capabilities: ($reg.capabilities | length), claims: ($crate_claims | length) }
   }

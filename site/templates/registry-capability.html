@@ -19,12 +19,7 @@
     <ul class="mt-4 flex flex-wrap gap-2 font-mono text-xs">
       <li><span class="rounded border border-default bg-neutral-secondary-medium px-1.5 py-0.5 text-heading">{{ c.kind }}</span></li>
       <li><span class="rounded border border-default bg-neutral-primary-soft px-1.5 py-0.5 text-body">{{ c.stability }}</span></li>
-      {%- if c.provenance.module is defined -%}
       <li><a href="{{ get_url(path=link.module_route, trailing_slash=true) }}" class="rounded border border-default bg-neutral-primary-soft px-1.5 py-0.5 text-fg-brand hover:underline">module {{ c.module }}</a></li>
-      {%- else -%}
-      {#- a scripted capability has a definition and a script, and no Rust module page to link (ADR 0264) -#}
-      <li><span class="rounded border border-default bg-neutral-primary-soft px-1.5 py-0.5 text-body">scripted {{ c.module }}</span></li>
-      {%- endif -%}
       {%- for t in c.tags %}<li><span class="rounded border border-default bg-neutral-primary-soft px-1.5 py-0.5 text-body">#{{ t }}</span></li>{% endfor -%}
     </ul>
 
