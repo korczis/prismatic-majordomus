@@ -597,7 +597,7 @@ impl Scope {
 
     /// Judge a path the name admits by its size: a fixture over its limit, a file over
     /// the limit. `None` when the size changes nothing.
-    fn judge_size(&self, path: &str, bytes: u64) -> Option<Classification> {
+    pub(crate) fn judge_size(&self, path: &str, bytes: u64) -> Option<Classification> {
         if let (Some(f), Some(rule)) = (&self.declaration.out.fixtures, self.fixture_rule(path)) {
             if bytes > f.max_bytes {
                 return Some(Classification::out(

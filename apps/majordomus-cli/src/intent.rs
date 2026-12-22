@@ -2403,6 +2403,7 @@ fn yaml_scalar(s: &str) -> String {
 /// let receipt = CriterionAdded {
 ///     id: "build".into(), criterion: "the-build-passes".into(),
 ///     verify: "check".into(), path: ".ai/repo/project/intents/build.yaml".into(),
+///     warning: None,
 /// };
 /// assert_eq!(serde_json::to_value(receipt).unwrap()["verify"], "check");
 /// ```
@@ -2416,6 +2417,9 @@ pub struct CriterionAdded {
     pub verify: String,
     /// Repository-relative record path.
     pub path: String,
+    /// What remains unplanned when the intent names no milestone (ADR 0144).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub warning: Option<String>,
 }
 
 /// Link a criterion to a declared verification without executing it. Read
@@ -2484,6 +2488,12 @@ pub fn add_criterion(
         }
     }
 
+    let scope = &ctx.index.scoped.scope;
+    let current = scope.classify(root, &rel);
+    if !current.is_in() {
+        return Err(Invalid(format!("{rel} is outside the repository scope")));
+    }
+
     let declared = declared_verifications(root).map_err(|e| Write(e.to_string()))?;
     if declared
         .command(verify)
@@ -2502,11 +2512,33 @@ pub fn add_criterion(
         .and_then(|kind| kinds.schema_for(kind))
         .ok_or_else(|| Invalid("no schema declared for intent records".into()))?;
     let today = crate::ledger::now();
+    let mut warning = None;
     replace_criterion_record(&path, |before| {
         let changed = with_criterion(before, id, &key, criterion, verify, &today[..10])?;
+        let bytes = changed.len() as u64;
+        if let Some(exclusion) = scope.judge_size(&rel, bytes) {
+            return Err(Invalid(format!(
+                "{rel} would exceed the repository scope limit ({})",
+                exclusion.rule.as_deref().unwrap_or("max_bytes")
+            )));
+        }
+        if bytes > crate::index::MAX_FILE_BYTES {
+            return Err(Invalid(format!(
+                "{rel} would exceed the index file size limit"
+            )));
+        }
         let document = parse_intent_document(&changed)?;
         if let Some(error) = schema.validate_document(&document).first() {
             return Err(Invalid(format!("{rel} {}: {}", error.path, error.message)));
+        }
+        if document["milestones"].as_array().is_some_and(Vec::is_empty) {
+            warning = Some(
+                concat!(
+                    "`majordomus intent validate` will fail with intent_without_milestone ",
+                    "until you link a milestone, even if the verdict is satisfied."
+                )
+                .into(),
+            );
         }
         Ok(changed)
     })?;
@@ -2515,6 +2547,7 @@ pub fn add_criterion(
         criterion: key,
         verify: verify.into(),
         path: rel,
+        warning,
     })
 }
 
@@ -2615,45 +2648,85 @@ fn with_criterion(
     Ok(changed)
 }
 
-// The exclusive sibling doubles as the write lock across processes. Only its
-// creator can clean up a failed write. A successful rename releases it.
+// Check the open descriptor, not just the spelling of a sibling that may
+// have been replaced. A link to the same inode is still a symlink.
+fn names_criterion_file(path: &Path, file: &std::fs::File) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    match (path.symlink_metadata(), file.metadata()) {
+        (Ok(a), Ok(b)) => a.is_file() && a.dev() == b.dev() && a.ino() == b.ino(),
+        _ => false,
+    }
+}
+
+// Hold the original inode locked through publication. A racing writer that
+// opened the old inode before the rename must still prove the path names it.
 fn replace_criterion_record(
     path: &Path,
     update: impl FnOnce(&str) -> Result<String, ProposeError>,
 ) -> Result<(), ProposeError> {
     use std::fs;
-    use std::io::Write as _;
-    let temp = path.with_extension("yaml.criterion.tmp");
+    use std::io::{Read as _, Write as _};
+    use std::os::unix::{fs::OpenOptionsExt, io::AsRawFd};
     let io = |e: std::io::Error| ProposeError::Write(format!("cannot update intent: {e}"));
-    let mut file = fs::File::create_new(&temp).map_err(|e| match e.kind() {
-        std::io::ErrorKind::AlreadyExists => ProposeError::Exists(
-            "another criterion write is pending, inspect the temporary file before retrying".into(),
-        ),
-        _ => io(e),
-    })?;
+    let source = fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+        .open(path)
+        .map_err(io)?;
+    let meta = source.metadata().map_err(io)?;
+    if !meta.is_file() || meta.permissions().readonly() {
+        return Err(ProposeError::Invalid(
+            "expected a writable intent file".into(),
+        ));
+    }
+    // SAFETY: source owns this descriptor until the function returns.
+    if unsafe { libc::flock(source.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
+        let error = std::io::Error::last_os_error();
+        return Err(if error.kind() == std::io::ErrorKind::WouldBlock {
+            ProposeError::Exists("another criterion write is pending, retry".into())
+        } else {
+            io(error)
+        });
+    }
+    let mut before = String::new();
+    (&source)
+        .take(crate::index::MAX_FILE_BYTES + 1)
+        .read_to_string(&mut before)
+        .map_err(io)?;
+    if before.len() as u64 > crate::index::MAX_FILE_BYTES {
+        return Err(ProposeError::Invalid(
+            "intent exceeds the index file size limit".into(),
+        ));
+    }
+    let mut nonce = [0; 16];
+    getrandom::getrandom(&mut nonce).map_err(|e| ProposeError::Write(e.to_string()))?;
+    let temp = path.with_file_name(format!(
+        ".criterion-{:032x}.tmp",
+        u128::from_le_bytes(nonce)
+    ));
+    let mut file = fs::OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .mode(0o600)
+        .open(&temp)
+        .map_err(io)?;
     let result = (|| {
-        let meta = fs::symlink_metadata(path).map_err(io)?;
-        if !meta.is_file() || meta.permissions().readonly() {
-            return Err(ProposeError::Invalid(
-                "expected a writable intent file".into(),
-            ));
-        }
-        let before = fs::read_to_string(path).map_err(io)?;
         let after = update(&before)?;
-        file.set_permissions(meta.permissions()).map_err(io)?;
         file.write_all(after.as_bytes()).map_err(io)?;
+        file.set_permissions(meta.permissions()).map_err(io)?;
         file.sync_all().map_err(io)?;
-        drop(file);
-        if !path.symlink_metadata().map_err(io)?.is_file()
+        if !names_criterion_file(path, &source)
             || fs::read(path).map_err(io)? != before.as_bytes()
+            || !names_criterion_file(&temp, &file)
+            || fs::read(&temp).map_err(io)? != after.as_bytes()
         {
             return Err(ProposeError::Exists(
-                "intent changed, review it and retry".into(),
+                "intent or temporary file changed, review it and retry".into(),
             ));
         }
         fs::rename(&temp, path).map_err(io)
     })();
-    if result.is_err() {
+    if result.is_err() && names_criterion_file(&temp, &file) {
         let _ = fs::remove_file(temp);
     }
     result
@@ -3288,6 +3361,52 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("mj-propose-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
+    }
+
+    #[test]
+    fn a_replaced_criterion_sibling_is_never_published_or_removed() {
+        use std::fs;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("intent.yaml");
+        fs::write(&path, "original").unwrap();
+        let sentinel = dir.path().join("sentinel");
+        let result = replace_criterion_record(&path, |_| {
+            let temp = fs::read_dir(dir.path())
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .find(|p| p.extension().is_some_and(|ext| ext == "tmp"))
+                .unwrap();
+            fs::remove_file(&temp).unwrap();
+            fs::write(&temp, "somebody else's file").unwrap();
+            fs::hard_link(&temp, &sentinel).unwrap();
+            Ok("updated".into())
+        });
+        assert!(matches!(result, Err(ProposeError::Exists(_))));
+        assert_eq!(fs::read_to_string(&path).unwrap(), "original");
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 3);
+        assert_eq!(
+            fs::read_to_string(sentinel).unwrap(),
+            "somebody else's file"
+        );
+    }
+
+    #[test]
+    fn a_criterion_writer_refuses_contention_and_concurrent_edits() {
+        use std::fs;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("intent.yaml");
+        fs::write(&path, "original").unwrap();
+        let result = replace_criterion_record(&path, |_| {
+            let other = replace_criterion_record(&path, |_| panic!("already locked"));
+            assert!(matches!(other, Err(ProposeError::Exists(_))));
+            fs::write(&path, "edited").unwrap();
+            Ok("updated".into())
+        });
+        assert!(matches!(result, Err(ProposeError::Exists(_))));
+        assert_eq!(fs::read_to_string(&path).unwrap(), "edited");
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+        replace_criterion_record(&path, |_| Ok("retry".into())).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "retry");
     }
 
     /// The record reads back as what was given, whatever the statement holds, and its

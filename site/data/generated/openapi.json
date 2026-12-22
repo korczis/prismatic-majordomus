@@ -1492,7 +1492,7 @@
     "description": "The API reference, rendered from this document.",
     "url": "https://majordomus.dev/docs/api/"
   },
-  "generated_by": "majordomus-cli 1.5.1",
+  "generated_by": "majordomus-cli 1.6.0",
   "generator": "scripts/generate-site-data (scripts/lib/openapi-site.jq)",
   "info": {
     "contact_name": "Majordomus",
@@ -1501,7 +1501,7 @@
     "license": "MIT",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "title": "Majordomus",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "infrastructure": [
     {
@@ -14353,7 +14353,7 @@
       "variants": []
     },
     {
-      "description": "Receipt for one criterion written to an intent. A declaration is not\nevidence. The verdict still reads the verification ledger.\n\n```\nuse majordomus_cli::intent::CriterionAdded;\nlet receipt = CriterionAdded {\n    id: \"build\".into(), criterion: \"the-build-passes\".into(),\n    verify: \"check\".into(), path: \".ai/repo/project/intents/build.yaml\".into(),\n};\nassert_eq!(serde_json::to_value(receipt).unwrap()[\"verify\"], \"check\");\n```",
+      "description": "Receipt for one criterion written to an intent. A declaration is not\nevidence. The verdict still reads the verification ledger.\n\n```\nuse majordomus_cli::intent::CriterionAdded;\nlet receipt = CriterionAdded {\n    id: \"build\".into(), criterion: \"the-build-passes\".into(),\n    verify: \"check\".into(), path: \".ai/repo/project/intents/build.yaml\".into(),\n    warning: None,\n};\nassert_eq!(serde_json::to_value(receipt).unwrap()[\"verify\"], \"check\");\n```",
       "home": "intents",
       "is_enum": false,
       "name": "CriterionAdded",
@@ -14385,6 +14385,13 @@
           "refs": [],
           "required": true,
           "type": "string"
+        },
+        {
+          "description": "What remains unplanned when the intent names no milestone (ADR 0144).",
+          "name": "warning",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
         }
       ],
       "type": "object",

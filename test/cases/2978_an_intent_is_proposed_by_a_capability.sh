@@ -129,7 +129,9 @@ tool majordomus_intent_criterion \
   > "$S/added.json" || note "the criterion tool failed"
 [ "$TOOL_ERR" = false ] || note "the criterion tool refused a declared check: $TOOL_TEXT"
 jq -e --arg path "$DIR/peers-see-changes.yaml" \
-  '. == {id:"peers-see-changes",criterion:"peers-see-every-change",verify:"peer-check",path:$path}' \
+  '(.warning | contains("intent_without_milestone")) and
+   (del(.warning) == {id:"peers-see-changes",criterion:"peers-see-every-change",
+                      verify:"peer-check",path:$path})' \
   "$S/added.json" >/dev/null || note "unexpected criterion result: $(cat "$S/added.json")"
 "$RB" intent show peers-see-changes --format json > "$S/show.json" 2>"$S/show.err" \
   || note "the CLI could not read the edited intent: $(cat "$S/show.err")"

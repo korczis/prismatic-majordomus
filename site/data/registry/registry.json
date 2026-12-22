@@ -3,10 +3,10 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "5931ef85640b6751abc72cd8b02b1880370e3cff487eaafd4a07b9a9e665e156",
+    "fingerprint": "d21e3880ee30e39717027c824cae6ff867b20f577f684c38e5ec7de9304661fb",
     "summary": {
       "total": 4429,
       "builtin": 242,
@@ -47941,6 +47941,13 @@
               "path": {
                 "type": "string",
                 "description": "Repository-relative record path."
+              },
+              "warning": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "What remains unplanned when the intent names no milestone (ADR 0144)."
               }
             },
             "required": [
@@ -47949,7 +47956,7 @@
               "verify",
               "path"
             ],
-            "description": "Receipt for one criterion written to an intent. A declaration is not\nevidence. The verdict still reads the verification ledger.\n\n```\nuse majordomus_cli::intent::CriterionAdded;\nlet receipt = CriterionAdded {\n    id: \"build\".into(), criterion: \"the-build-passes\".into(),\n    verify: \"check\".into(), path: \".ai/repo/project/intents/build.yaml\".into(),\n};\nassert_eq!(serde_json::to_value(receipt).unwrap()[\"verify\"], \"check\");\n```",
+            "description": "Receipt for one criterion written to an intent. A declaration is not\nevidence. The verdict still reads the verification ledger.\n\n```\nuse majordomus_cli::intent::CriterionAdded;\nlet receipt = CriterionAdded {\n    id: \"build\".into(), criterion: \"the-build-passes\".into(),\n    verify: \"check\".into(), path: \".ai/repo/project/intents/build.yaml\".into(),\n    warning: None,\n};\nassert_eq!(serde_json::to_value(receipt).unwrap()[\"verify\"], \"check\");\n```",
             "title": "CriterionAdded"
           }
         },
@@ -103098,7 +103105,7 @@
     ]
   },
   "index": {
-    "fingerprint": "7fa57ab0875dc70433d535dc927eef8669b0999d450bd7011d1eaba0770501f1",
+    "fingerprint": "3c168eb703e214a8817b511d948d5b273065465a920af907892f114c87979d2c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -104820,7 +104827,7 @@
         "path": ".ai/repo/adrs/0144-an-intent-is-proposed-by-a-capability-and-its-stage-stays-derived.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 4835,
+        "bytes": 5292,
         "tags": [
           "intent",
           "project",
@@ -113868,7 +113875,7 @@
         "path": ".ai/repo/features/interfaces.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 3805,
+        "bytes": 3826,
         "tags": [
           "mcp",
           "http",
@@ -114904,7 +114911,7 @@
         "path": ".ai/repo/project/intents/intent-lifecycle.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 2225
+        "bytes": 2258
       },
       {
         "uri": "majordomus://intent/intent-planning",
@@ -144193,7 +144200,7 @@
         "identity": "test/cases/2978_an_intent_is_proposed_by_a_capability.sh",
         "path": "test/cases/2978_an_intent_is_proposed_by_a_capability.sh",
         "source_class": "case",
-        "bytes": 10718
+        "bytes": 10812
       },
       {
         "uri": "majordomus://test/test/cases/2979_a_personal_layer_changes_nothing_shared.sh",

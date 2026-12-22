@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `intents` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.1 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Module `intents` — Intent
 
 Propose an intent, add a criterion backed by a declared verification, and inspect its progress. The plan determines the stage, the evidence ledger determines each criterion's state, and the criteria determine the verdict.

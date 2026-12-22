@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-registry/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical capability registry; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.1",
+  "generator": "majordomus-cli 1.6.0",
   "modules": [
     {
       "id": "artifacts",
@@ -48419,6 +48419,13 @@
             "path": {
               "type": "string",
               "description": "Repository-relative record path."
+            },
+            "warning": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "What remains unplanned when the intent names no milestone (ADR 0144)."
             }
           },
           "required": [
@@ -48427,7 +48434,7 @@
             "verify",
             "path"
           ],
-          "description": "Receipt for one criterion written to an intent. A declaration is not\nevidence. The verdict still reads the verification ledger.\n\n```\nuse majordomus_cli::intent::CriterionAdded;\nlet receipt = CriterionAdded {\n    id: \"build\".into(), criterion: \"the-build-passes\".into(),\n    verify: \"check\".into(), path: \".ai/repo/project/intents/build.yaml\".into(),\n};\nassert_eq!(serde_json::to_value(receipt).unwrap()[\"verify\"], \"check\");\n```",
+          "description": "Receipt for one criterion written to an intent. A declaration is not\nevidence. The verdict still reads the verification ledger.\n\n```\nuse majordomus_cli::intent::CriterionAdded;\nlet receipt = CriterionAdded {\n    id: \"build\".into(), criterion: \"the-build-passes\".into(),\n    verify: \"check\".into(), path: \".ai/repo/project/intents/build.yaml\".into(),\n    warning: None,\n};\nassert_eq!(serde_json::to_value(receipt).unwrap()[\"verify\"], \"check\");\n```",
           "title": "CriterionAdded"
         }
       },

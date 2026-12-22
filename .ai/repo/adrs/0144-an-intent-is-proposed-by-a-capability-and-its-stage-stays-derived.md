@@ -54,10 +54,16 @@ no milestone to place work under and no criterion to serve, so the preflight ref
 that claims it. Planning a proposal stays a separate act. A person, or a later capability,
 adds the milestones, the criteria and the invariants.
 
-**What ADR 0070 keeps.** No intent status is stored, nothing transitions an intent, and the
-stage stays a derivation. The sentence "no intent capability writes the repository" becomes
-"one intent capability writes, and only a new record". The invariant of the
-`intent-lifecycle` intent changes with it.
+**A check can be linked before planning (I3396).** After a proposal, a separate
+`intents.criterion` command may append one criterion backed by a verification command
+declared in the active profile. It preserves the statement and existing criteria.
+It neither runs the command nor records a passing result. If no milestone is linked,
+the response warns that `intent validate` will fail even after the evidence satisfies
+the criterion. The planning gate still applies.
+
+**What ADR 0070 keeps.** No intent status is stored, nothing transitions an intent, and
+the stage stays a derivation. The two permitted writes are creating a proposal and
+appending a verification criterion, as recorded in the `intent-lifecycle` invariant.
 
 This step writes no ledger event. The event vocabulary (`share/events.yaml`) is reconciled
 against the shell module that emits each event (case 33), and this writer is Rust only.
@@ -85,7 +91,7 @@ which ADR 0070 rejected for the reasons it gives.
   its case is the example the projections show.
 - `intent validate` stays green on a repository that holds proposals and reports each
   proposal's two warnings. The `intent-check` gate fails on a half-planned intent as before.
-- The test that held the module read-only now holds that exactly one capability writes, and
-  that it is the proposal.
+- The module test restricts repository writes to proposal and criterion. Case 2978
+  exercises both through MCP and reads back the result through the CLI.
 - This decision is `proposed`. The owner allowed building on it before accepting it
   (2026-10-12). If it is rejected, the capability is removed with it.

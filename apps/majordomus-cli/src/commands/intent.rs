@@ -149,13 +149,17 @@ fn propose_text(v: &Value) -> String {
 
 /// The link an issue can cite and the verification the criterion references.
 fn criterion_text(v: &Value) -> String {
-    format!(
+    let mut text = format!(
         "added {}#{}  verify:{}\n  {}\n",
         s(v, "id"),
         s(v, "criterion"),
         s(v, "verify"),
         s(v, "path"),
-    )
+    );
+    if let Some(warning) = v["warning"].as_str() {
+        text.push_str(&format!("  warning: {warning}\n"));
+    }
+    text
 }
 
 /// Each intent with how far reality is from it and who realises it, then every unit of work
@@ -779,6 +783,11 @@ mod tests {
             output,
             "added fast-ui#the-page-opens  verify:tests\n  .ai/repo/project/intents/fast-ui.yaml\n"
         );
+        let unplanned = criterion_text(&json!({
+            "id": "fast-ui", "criterion": "the-page-opens", "verify": "tests",
+            "path": ".ai/repo/project/intents/fast-ui.yaml", "warning": "Link a milestone."
+        }));
+        assert_eq!(unplanned, format!("{output}  warning: Link a milestone.\n"));
     }
 
     #[test]

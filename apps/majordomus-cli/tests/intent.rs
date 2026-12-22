@@ -932,10 +932,7 @@ fn governance_claims_files_and_deployments_resolve_against_the_repository_itself
     assert_eq!(state("it-is-deployed-nowhere"), "unresolved");
 }
 
-/// A newcomer can attach evidence to a proposal immediately. An unsuccessful
-/// command leaves the original bytes intact, including any previous criterion.
-#[test]
-fn test_intent_criterion_writer() {
+fn criterion_fixture() -> Fixture {
     let f = Fixture::new();
     f.write("tests/state.txt", "pass\n");
     f.write(
@@ -952,7 +949,14 @@ fn test_intent_criterion_writer() {
         ),
     );
     f.commit("declare a check for the first proposal");
+    f
+}
 
+/// A newcomer can attach evidence to a proposal immediately. An unsuccessful
+/// command leaves the original bytes intact, including any previous criterion.
+#[test]
+fn test_intent_criterion_writer() {
+    let f = criterion_fixture();
     let statement = "The probe reports a passing check";
     let (code, proposed) = cli_json(
         &f,
@@ -984,7 +988,11 @@ fn test_intent_criterion_writer() {
     assert_eq!(code, 0, "{added:#}");
     assert_eq!(
         added,
-        json!({"id": "first-check", "criterion": "the-probe-checks-pass-1", "verify": "tests", "path": path})
+        json!({
+            "id": "first-check", "criterion": "the-probe-checks-pass-1", "verify": "tests",
+            "path": path,
+            "warning": "`majordomus intent validate` will fail with intent_without_milestone until you link a milestone, even if the verdict is satisfied."
+        })
     );
 
     let saved = std::fs::read(f.path(path)).unwrap();
@@ -1022,6 +1030,17 @@ fn test_intent_criterion_writer() {
     let verified = show();
     assert_eq!(verified["satisfaction"][0]["state"], "current");
     assert_eq!(verified["verdict"]["state"], "satisfied");
+    // ADR 0144 keeps planning separate from the verdict on the evidence.
+    let (code, validation) = cli_json(&f, &["intent", "validate"]);
+    assert_eq!(code, 10, "{validation}");
+    assert!(
+        validation["findings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|finding| finding["level"] == "FAIL"
+                && finding["code"] == "intent_without_milestone")
+    );
     assert_eq!(std::fs::read(f.path(path)).unwrap(), saved);
     // Append to an indentationless list without changing the existing order.
     let flat = String::from_utf8(saved)
@@ -1054,6 +1073,62 @@ fn test_intent_criterion_writer() {
     let checks = show();
     assert_eq!(checks["satisfaction"][0]["id"], added["criterion"]);
     assert_eq!(checks["satisfaction"][1]["criterion"], "It's repeatable");
+}
+
+#[test]
+fn a_criterion_must_leave_the_record_within_the_index_scope() {
+    let f = criterion_fixture();
+    let path = ".ai/repo/project/intents/fixture-intent.yaml";
+    let args = [
+        "intent",
+        "criterion",
+        "fixture-intent",
+        "--criterion",
+        "A test passes",
+        "--verify",
+        "tests",
+    ];
+    f.write(
+        ".ai/manifest.yaml",
+        &common::MANIFEST.replace("sections:\n", "sections:\n  scope: repo/scope.yaml\n"),
+    );
+    let scope = |out: &str| {
+        f.write(
+            ".ai/repo/scope.yaml",
+            &format!("version: 1\nin: ['**']\nout:\n{out}\n"),
+        );
+        f.commit("set the scope of the fixture");
+    };
+    for (out, message) in [
+        (format!("  paths: [{path}]"), "outside the repository scope"),
+        (
+            format!("  max_bytes: {}", common::INTENT.len() + 1),
+            "max_bytes",
+        ),
+        (
+            format!(
+                "  fixtures:\n    paths: [{path}]\n    max_bytes: {}",
+                common::INTENT.len() + 1
+            ),
+            "fixtures.max_bytes",
+        ),
+    ] {
+        scope(&out);
+        let (code, stdout, stderr) = run_in(&f.root(), &args, "");
+        assert_ne!(code, 0, "{stdout}");
+        assert!(stderr.contains(message), "{stderr}");
+        assert_eq!(
+            std::fs::read_to_string(f.path(path)).unwrap(),
+            common::INTENT
+        );
+    }
+    let (code, view) = cli_json(&f, &["intent", "show", "fixture-intent"]);
+    assert_eq!(code, 0, "{view}");
+    assert_eq!(view["satisfaction"].as_array().unwrap().len(), 1);
+    scope("  max_bytes: 4096");
+    let (code, added) = cli_json(&f, &args);
+    assert_eq!(code, 0, "{added}");
+    assert!(added.get("warning").is_none(), "{added}");
 }
 
 /// A repository whose tests are none of the kinds this executable runs — pytest-style files
