@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.5.1"
   },
-  "fingerprint": "d92db4c1930644d9ac47af7841ad6dc473fe555dc0f64feaf9bc5ebcd9f92489",
+  "fingerprint": "49badc10cabef1640e15182ef8dc30be93e3e5aaba44ac8975ca362963177197",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -13207,7 +13207,7 @@
         },
         {
           "name": "release-record",
-          "objects": 47
+          "objects": 48
         }
       ],
       "rule_refs": [
@@ -13381,11 +13381,11 @@
       "counts": {
         "capabilities": 10,
         "mcp_tools": 10,
-        "mcp_resources": 49,
+        "mcp_resources": 50,
         "http_routes": 10,
         "cli_paths": 5,
         "commands": 4,
-        "objects": 48,
+        "objects": 49,
         "rules": 4,
         "enforced_rules": 4,
         "docs": 3,
@@ -18049,7 +18049,7 @@
       },
       {
         "id": "release-record",
-        "title": "release-record (47)",
+        "title": "release-record (48)",
         "features": [
           "install"
         ]
@@ -19053,17 +19053,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4419,
+    "capabilities": 4420,
     "builtin": 241,
-    "declarative": 4178,
+    "declarative": 4179,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4236,
+    "mcp_resources": 4237,
     "http_routes": 224,
     "cli_commands": 237,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4178,
+    "objects": 4179,
     "by_kind": {
       "adr": 176,
       "application": 5,
@@ -19090,7 +19090,7 @@
       "policy": 1,
       "profile": 4,
       "prompt": 5,
-      "release-record": 47,
+      "release-record": 48,
       "rule": 195,
       "scope": 1,
       "session": 96,
