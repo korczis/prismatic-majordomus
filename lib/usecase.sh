@@ -288,10 +288,59 @@ mj_uc_cmd_show() {
 # command print the same lines. Returns the number of failures in MJ_UC_BAD.
 MJ_UC_BAD=0
 mj_uc_bad() { mj_doctrine_fail use-case "$1" "$2" "${3:-}"; MJ_UC_BAD=$((MJ_UC_BAD+1)); }
+# Read the same loaded fields as mj_uc_list and mj_ap_list without spawning a
+# shell per field. Validation uses the words only for iteration and membership.
+mj_uc_words() {
+  local ix=0 name
+  MJ_UC_WORDS=""
+  while name="${1}__${2}__$ix"; [ -n "${!name:-}" ]; do
+    MJ_UC_WORDS="$MJ_UC_WORDS ${!name}"
+    ix=$((ix+1))
+  done
+}
+
+# One scan of the generated allow-list and the whole catalogue. The positional
+# assignments preserve the use case's index even if a record failed to parse.
+mj_uc_unknown_keys() {
+  local i=0 key inputs=()
+  while [ "$i" -lt "$MJ_UC_N" ]; do
+    key="MJ_UC_FLAT_$i"
+    [ -z "${!key}" ] || inputs+=("doc=$i" "${!key}")
+    i=$((i+1))
+  done
+  [ "${#inputs[@]}" -gt 0 ] || return 0
+  awk -F= '
+    FILENAME == ARGV[1] { if ($0 !~ /^#/) allowed[++n] = $0; next }
+    /^scenario\./ { next }
+    { for (i = 1; i <= n; i++) if ($1 ~ allowed[i]) next
+      print doc "\t" $1 }' "$MJ_ALLOW_DIR/use-case.txt" "${inputs[@]}"
+}
+
+# Only headings in the body count. Scan in this shell rather than starting an
+# awk process for every record, keeping the same substring checks as before.
+mj_uc_body_headings() {
+  local line fences=0
+  MJ_UC_WORDS=""
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [ "$fences" -lt 2 ]; then
+      if [ "$line" = '---' ]; then fences=$((fences+1)); fi
+    else
+      case "$line" in *'# '*) MJ_UC_WORDS="$MJ_UC_WORDS$line"$'\n' ;; esac
+    fi
+  done < "$1"
+}
+
 mj_uc_validate_all() {
-  local i j id f base ref k cats cmds dispatch fix stdin_dir body claims resp sid seen="" cmd_list found cmd unk flatn sids st
+  local i j id f base ref k cats cmds dispatch fix stdin_dir body claims resp sid seen="" cmd_list found cmd unk key sids st
   MJ_UC_BAD=0
   mj_uc_load
+  local MJ_UC_WORDS unknown=() index field docs=" " row
+  while IFS="$MJ_TAB" read -r index field; do
+    unknown[index]="${unknown[index]:-}$field "
+  done < <(mj_uc_unknown_keys)
+  for row in "${MJ_DOC_ROW[@]+"${MJ_DOC_ROW[@]}"}"; do
+    row="${row#*"$MJ_DOC_SEP"}"; docs="$docs${row%%"$MJ_DOC_SEP"*} "
+  done
   # the universes a reference may name, each one string tested with a pattern, no process
   cats=" $(mj_uc_categories | tr '\n' ' ') "
   dispatch=" $(grep -oE '^  [a-z|-]+\)$' "$MJ_BIN_DIR/majordomus" | tr -d ' )' | tr '|\n' '  ') "
@@ -303,7 +352,7 @@ mj_uc_validate_all() {
   [ -f "$MJ_UC_DIR/taxonomy.yaml" ] || mj_uc_bad "$(mj_rel "$MJ_UC_DIR")/taxonomy.yaml" "absent; the categories use cases are filed under are declared there" "majordomus init --extend"
   i=0
   while [ "$i" -lt "$MJ_UC_N" ]; do
-    f="$(mj_uc_file "$i")"; base="${f##*/}"; base="${base%.md}"; mj_uc_get "$i" id; id="$MJ_V"
+    key="MJ_UC_FILE_$i"; f="${!key}"; base="${f##*/}"; base="${base%.md}"; mj_uc_get "$i" id; id="$MJ_V"
     if [ -z "$id" ]; then mj_uc_bad "$(mj_rel "$f")" "front matter does not parse or declares no id" "majordomus usecase validate"; i=$((i+1)); continue; fi
     [ "$id" = "$base" ] || mj_uc_bad "$(mj_rel "$f")" "id '$id' is not the file name" "mv $(mj_rel "$f") $(mj_rel "$MJ_UC_DIR")/$id.md"
     case " $seen " in *" $id "*) mj_uc_bad "$id" "declared twice" "majordomus usecase list" ;; esac; seen="$seen $id"
@@ -315,31 +364,30 @@ mj_uc_validate_all() {
     # covers the front matter only. The scenario the loader folded in under `scenario.`
     # came from the body, where the section list is what governs it, so it is dropped here
     # rather than measured against a list that deliberately no longer mentions it.
-    flatn="MJ_UC_FLAT_$i"
-    unk="$(grep -v '^scenario\.' "${!flatn}" 2>/dev/null | mj_yaml_unknown_keys /dev/stdin "$MJ_ALLOW_DIR/use-case.txt" || true)"
-    [ -z "$unk" ] || mj_uc_bad "$id" "unknown key(s): $(printf '%s' "$unk" | tr '\n' ' ')" "share/schemas/majordomus/use-case/use-case.v1.proto"
+    unk="${unknown[i]:-}"
+    [ -z "$unk" ] || mj_uc_bad "$id" "unknown key(s): ${unk% }" "share/schemas/majordomus/use-case/use-case.v1.proto"
     mj_uc_get "$i" category; case "$cats" in *" $MJ_V "*) ;; *) mj_uc_bad "$id" "category '$MJ_V' is not in taxonomy.yaml" "$(mj_rel "$MJ_UC_DIR")/taxonomy.yaml" ;; esac
-    cmd_list="$(mj_uc_list "$i" commands)"
+    mj_uc_words "MJUC$i" commands; cmd_list="$MJ_UC_WORDS"
     [ -n "$cmd_list" ] || mj_uc_bad "$id" "names no command; a use case that runs nothing is a description" ""
     for ref in $cmd_list; do case "$dispatch" in *" $ref "*) ;; *) mj_uc_bad "$id" "names command '$ref', which bin/majordomus does not dispatch" "majordomus --help" ;; esac; done
-    for ref in $(mj_uc_list "$i" doctrines); do mj_doc_index "$ref" >/dev/null || mj_uc_bad "$id" "names doctrine '$ref', which no rule declares" "majordomus doctrine list"; done
-    for ref in $(mj_uc_list "$i" claims); do case "$claims" in *" $ref "*) ;; *) mj_uc_bad "$id" "names claim '$ref', which docs/CLAIMS.yaml does not have" "grep -n 'id: ' docs/CLAIMS.yaml" ;; esac; done
-    for ref in $(mj_uc_list "$i" responsibilities); do case "$resp" in *" $ref "*) ;; *) mj_uc_bad "$id" "names responsibility '$ref', which docs/RESPONSIBILITIES.yaml does not have" "" ;; esac; done
-    for ref in $(mj_uc_list "$i" applications); do
+    mj_uc_words "MJUC$i" doctrines; for ref in $MJ_UC_WORDS; do case "$docs" in *" $ref "*) continue ;; esac; mj_uc_bad "$id" "names doctrine '$ref', which no rule declares" "majordomus doctrine list"; done
+    mj_uc_words "MJUC$i" claims; for ref in $MJ_UC_WORDS; do case "$claims" in *" $ref "*) ;; *) mj_uc_bad "$id" "names claim '$ref', which docs/CLAIMS.yaml does not have" "grep -n 'id: ' docs/CLAIMS.yaml" ;; esac; done
+    mj_uc_words "MJUC$i" responsibilities; for ref in $MJ_UC_WORDS; do case "$resp" in *" $ref "*) ;; *) mj_uc_bad "$id" "names responsibility '$ref', which docs/RESPONSIBILITIES.yaml does not have" "" ;; esac; done
+    mj_uc_words "MJUC$i" applications; for ref in $MJ_UC_WORDS; do
       j="$(mj_ap_index "$ref")" || { mj_uc_bad "$id" "names application '$ref', which does not exist" "ls $(mj_rel "$MJ_AP_DIR")"; continue; }
-      case " $(mj_ap_list "$j" use_cases | tr '\n' ' ') " in *" $id "*) ;; *) mj_uc_bad "$id" "names application '$ref', which does not name it back" "$(mj_rel "$(mj_ap_file "$j")")" ;; esac
+      mj_uc_words "MJAP$j" use_cases; case " $MJ_UC_WORDS " in *" $id "*) ;; *) mj_uc_bad "$id" "names application '$ref', which does not name it back" "$(mj_rel "$(mj_ap_file "$j")")" ;; esac
     done
     if [ -n "$tools" ]; then
-      for ref in $(mj_uc_list "$i" mcp_tools); do case "$tools" in *" $ref "*) ;; *) mj_uc_bad "$id" "names MCP tool '$ref', which the registry does not project" "docs/generated/registry.json" ;; esac; done
+      mj_uc_words "MJUC$i" mcp_tools; for ref in $MJ_UC_WORDS; do case "$tools" in *" $ref "*) ;; *) mj_uc_bad "$id" "names MCP tool '$ref', which the registry does not project" "docs/generated/registry.json" ;; esac; done
     fi
     # the body carries the sections a reader expects
-    body="$(mj_record_body "$f")"
+    mj_uc_body_headings "$f"; body="$MJ_UC_WORDS"
     for k in "# Situation" "# Scenario" "# Outcome"; do case "$body" in *"$k"*) ;; *) mj_uc_bad "$id" "body has no '$k' heading" "" ;; esac; done
     # the scenario: setup exists, stdin bodies exist, every step names a declared command,
     # step ids are unique, every step expects an exit code
     if mj_uc_has_scenario "$i"; then
       local mode obl wrk
-      mode="$(mj_uc_mode "$i")"
+      mj_uc_get "$i" scenario.mode; mode="${MJ_V:-fixture}"
       case "$mode" in
         fixture)
           mj_uc_get "$i" scenario.setup
@@ -375,7 +423,7 @@ mj_uc_validate_all() {
           mj_obligation_known "$obl" || mj_uc_bad "$id" "step '$sid' asserts obligation '$obl', which share/obligations.yaml does not declare" "majordomus evidence --help"
         else
           [ -n "$cmd" ] || mj_uc_bad "$id" "step '$sid' runs nothing" ""
-          case " $(printf '%s' "$cmd_list" | tr '\n' ' ') " in *" $cmd "*) ;; *) mj_uc_bad "$id" "step '$sid' runs '$cmd', which the use case does not list under commands" "" ;; esac
+          case " $cmd_list " in *" $cmd "*) ;; *) mj_uc_bad "$id" "step '$sid' runs '$cmd', which the use case does not list under commands" "" ;; esac
           mj_uc_get "$i" "scenario.steps.$k.expect.exit"; case "$MJ_V" in ''|*[!0-9]*) mj_uc_bad "$id" "step '$sid' expects no exit code" "" ;; esac
           mj_uc_get "$i" "scenario.steps.$k.stdin"; found="$MJ_V"
           [ -z "$found" ] || [ -f "$stdin_dir/$found" ] || mj_uc_bad "$id" "step '$sid' names stdin '$found', which $(mj_rel "$stdin_dir")/ does not have" ""
@@ -405,17 +453,17 @@ mj_uc_validate_all() {
   # applications: mutual references, both lists present
   j=0
   while [ "$j" -lt "$MJ_AP_N" ]; do
-    f="$(mj_ap_file "$j")"; mj_ap_get "$j" id; id="$MJ_V"
+    key="MJ_AP_FILE_$j"; f="${!key}"; mj_ap_get "$j" id; id="$MJ_V"
     [ -n "$id" ] || { mj_uc_bad "$(mj_rel "$f")" "application front matter does not parse or declares no id" ""; j=$((j+1)); continue; }
     base="${f##*/}"; [ "$id" = "${base%.md}" ] || mj_uc_bad "$id" "application id is not the file name" ""
     mj_ap_get "$j" fits_when.0; [ -n "$MJ_V" ] || mj_uc_bad "$id" "application declares no fits_when" ""
     mj_ap_get "$j" does_not_fit_when.0; [ -n "$MJ_V" ] || mj_uc_bad "$id" "application declares no does_not_fit_when; a catalogue that only lists fits is marketing" ""
-    for ref in $(mj_ap_list "$j" use_cases); do
+    mj_uc_words "MJAP$j" use_cases; for ref in $MJ_UC_WORDS; do
       k="$(mj_uc_index "$ref")" || { mj_uc_bad "$id" "application names use case '$ref', which does not exist" ""; continue; }
       mj_uc_has "$k" applications "$id" || mj_uc_bad "$id" "application names use case '$ref', which does not name it back" ""
     done
-    for ref in $(mj_ap_list "$j" doctrines); do mj_doc_index "$ref" >/dev/null || mj_uc_bad "$id" "application names doctrine '$ref', which no rule declares" ""; done
-    case "$(mj_record_body "$f")" in *"# Context"*) ;; *) mj_uc_bad "$id" "application body has no '# Context' heading" "" ;; esac
+    mj_uc_words "MJAP$j" doctrines; for ref in $MJ_UC_WORDS; do case "$docs" in *" $ref "*) continue ;; esac; mj_uc_bad "$id" "application names doctrine '$ref', which no rule declares" ""; done
+    mj_uc_body_headings "$f"; case "$MJ_UC_WORDS" in *"# Context"*) ;; *) mj_uc_bad "$id" "application body has no '# Context' heading" "" ;; esac
     j=$((j+1))
   done
   return 0

@@ -1611,7 +1611,7 @@ mj_watch_policy() {
 # adopting Majordomus does not turn an installation red for a feature nobody opted into.
 mj_project_doctrine_load() {
   mj_project_present || { MJ_DOCTRINE_SKIPPED=1; mj_doctrine_skip project "$(mj_rel "$MJ_PROJECT_DIR")" "no canonical project model here; nothing to validate"; return 1; }
-  local rc=0; mj_project_load || rc=$?
+  local rc=0; mj_project_model_load || rc=$?
   [ "$rc" = 0 ] && return 0
   mj_doctrine_fail project "$(mj_rel "$MJ_PROJECT_DIR")" "the canonical model does not load; a file does not parse or two records claim one id" "majordomus plan validate"
   return 1
@@ -1682,16 +1682,36 @@ mj_validate_roadmap() {
 }
 
 mj_validate_dag() {
-  local lvl subj msg n
+  local lvl subj msg n waves warn="" fail=""
   mj_project_doctrine_load || return 0
-  mj_pj_findings | while IFS="$MJ_TAB" read -r _ lvl _ subj msg; do
-    case "$lvl" in
-      FAIL) mj_doctrine_fail dag "$subj" "$msg" "majordomus plan validate" ;;
-      *)    mj_warn dag "$subj" "$msg" "majordomus plan show $subj" ;;
-    esac
-  done
-  n="$(mj_pj_fail_count)"
-  [ "$n" = 0 ] && mj_doctrine_ok dag "$(mj_pj_rows W | wc -l | tr -d ' ') wave(s)" "acyclic, every edge resolves, nothing running ahead of a dependency"
+  # The model can carry thousands of findings. Make the ordinary text templates
+  # with the canonical reporter (including watch/advisory severity) and pass
+  # subjects and messages only as data. JSON still needs the reporter's escaping.
+  if [ "$MJ_JSON" != 1 ]; then
+    warn="$(mj_warn dag '%s' '%s' 'majordomus plan show %s')"
+    fail="$(mj_doctrine_fail dag '%s' '%s' 'majordomus plan validate')"
+  fi
+  awk -F'\t' -v warn="$warn" -v fail="$fail" -v counts="$MJ_PJ/dag.counts" '
+    $1 == "W" { waves++ }
+    $1 == "V" {
+      if ($2 == "FAIL") n++
+      if (warn == "") { print; next }
+      if ($2 == "FAIL") printf fail "\n", $4, $5
+      else printf warn "\n", $4, $5, $4
+    }
+    END { print n+0, waves+0 > counts }' "$MJ_PJ/model.tsv" |
+    if [ "$MJ_JSON" = 1 ]; then
+      while IFS="$MJ_TAB" read -r _ lvl _ subj msg; do
+        case "$lvl" in
+          FAIL) mj_doctrine_fail dag "$subj" "$msg" "majordomus plan validate" ;;
+          *)    mj_warn dag "$subj" "$msg" "majordomus plan show $subj" ;;
+        esac
+      done
+    else
+      cat
+    fi
+  read -r n waves < "$MJ_PJ/dag.counts"
+  [ "$n" = 0 ] && mj_doctrine_ok dag "$waves wave(s)" "acyclic, every edge resolves, nothing running ahead of a dependency"
   # The findings above were printed in a subshell, so the failure has to be raised here.
   [ "$n" = 0 ] || mj_doctrine_fail dag "graph" "$n dependency-graph failure(s)" "majordomus plan validate"
   return 0

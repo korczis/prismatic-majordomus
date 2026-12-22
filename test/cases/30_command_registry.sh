@@ -142,3 +142,21 @@ pids="$(sed -n 's|^commands\.[0-9]*\.id=||p' "$T/probe.flat")"
 
 printf 'ok   registry: %s commands, %s public, reconciled against the dispatch table\n' \
   "$count" "$(printf '%s\n' $public | wc -w | tr -d ' ')"
+
+# Run the production validator against a private copy. A longer command name in
+# help cannot satisfy a shorter one, and a dispatch-only name needs a record.
+(
+  . "$ROOT/lib/doctrine.sh"
+  . "$ROOT/lib/commands.sh"
+  MJ_CMDREG_FLAT="$FLAT"
+  MJ_BIN_DIR="$T/command-bin"
+  mkdir "$MJ_BIN_DIR"
+  sed 's/^  doctor /  doctoring /' "$ROOT/bin/majordomus" > "$MJ_BIN_DIR/majordomus"
+  printf '\n  missingcommand)\n' >> "$MJ_BIN_DIR/majordomus"
+  mj_validate_command_surface > "$T/bad-surface"
+  grep -q 'missingcommand .*dispatched by bin/majordomus but absent' "$T/bad-surface"
+  grep -q 'doctor .*usage text does not list it' "$T/bad-surface"
+  MJ_CMDREG_FLAT="$T/probe.flat"
+  mj_validate_command_surface > "$T/bad-registry"
+  grep -q 'duplicate command id(s): init' "$T/bad-registry"
+)

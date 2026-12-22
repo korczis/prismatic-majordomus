@@ -21,13 +21,14 @@
 # which then sources lib/plan.sh. Re-initialising here would discard an already loaded model.
 : "${MJ_PJ:=}"          # temp workspace: raw.tsv, model.tsv, flat/
 : "${MJ_PJ_LOADED:=0}"
+: "${MJ_PJ_FIELDS_LOADED:=0}"
 
 mj_project_dir() { printf '%s' "$MJ_PROJECT_DIR"; }
 mj_project_present() { [ -f "$MJ_PROJECT_DIR/project.yaml" ]; }
 
 # Load the canonical model. 0 loaded · 1 no project here · 2 a canonical file does not parse.
 # Parse failures are reported on stderr with the file that caused them; nothing is guessed.
-mj_project_load() {
+mj_project_model_load() {
   [ "$MJ_PJ_LOADED" = 1 ] && return 0
   mj_project_present || return 1
   local dir raw flat f id rc=0 msg
@@ -49,32 +50,33 @@ mj_project_load() {
   # and the row order of the model must not depend on who loaded it
   # (the ids are collated, not the filenames: with the suffix in, `m-x.yaml` sorts before
   # `m.yaml` where the executable's order puts m first)
-  set -- ; for id in $(cd "$dir/milestones" 2>/dev/null && ls -1 2>/dev/null | sed -n 's/\.yaml$//p' | LC_ALL=C sort); do
-    [ -f "$dir/milestones/$id.yaml" ] && set -- "$@" "$dir/milestones/$id.yaml"
+  local files=() flats=()
+  for id in $(cd "$dir/milestones" 2>/dev/null && ls -1 2>/dev/null | sed -n 's/\.yaml$//p' | LC_ALL=C sort); do
+    [ -f "$dir/milestones/$id.yaml" ] || continue
+    files+=("$dir/milestones/$id.yaml"); flats+=("$MJ_PJ/flat/$id")
+    MJ_PJ_MILESTONES="$MJ_PJ_MILESTONES $id"
   done
-  for f in "$@"; do MJ_PJ_MILESTONES="$MJ_PJ_MILESTONES $(basename "$f" .yaml)"; done
-  for f in $(cd "$dir/issues" 2>/dev/null && ls -1 2>/dev/null | sed -n 's/\.yaml$//p' | LC_ALL=C sort); do
-    f="$dir/issues/$f.yaml"
+  for id in $(cd "$dir/issues" 2>/dev/null && ls -1 2>/dev/null | sed -n 's/\.yaml$//p' | LC_ALL=C sort); do
+    f="$dir/issues/$id.yaml"
     [ -f "$f" ] || continue
-    id="$(basename "$f" .yaml)"
     # one id, one record: the flat directory is keyed by the filename, so a milestone and
     # an issue with one name would otherwise collapse into one flat file silently
     case " $MJ_PJ_MILESTONES " in *" $id "*) mj_err "duplicate id $id ($f)"; rc=2; continue ;; esac
-    set -- "$@" "$f"; MJ_PJ_ISSUES="$MJ_PJ_ISSUES $id"
+    files+=("$f"); flats+=("$MJ_PJ/flat/$id")
+    MJ_PJ_ISSUES="$MJ_PJ_ISSUES $id"
   done
-  [ $# -gt 0 ] && mj_yaml_flatten_many "$MJ_PJ/flat" "$@"
+  [ "${#files[@]}" -gt 0 ] && mj_yaml_flatten_many "$MJ_PJ/flat" "${files[@]}"
   if [ -f "$MJ_PJ/flat/.errors" ]; then
     while IFS="$MJ_TAB" read -r id msg; do mj_err "$dir/$id: does not parse ($msg)"; done < "$MJ_PJ/flat/.errors"
     rc=2
   fi
-  set -- ; for id in $MJ_PJ_MILESTONES $MJ_PJ_ISSUES; do set -- "$@" "$MJ_PJ/flat/$id"; done
   awk -v ms=" $MJ_PJ_MILESTONES " 'FNR == 1 {
       if (id != "" && seen != id) { printf "%s\t%s\n", id, seen > "/dev/stderr"; bad = 1 }
       id = FILENAME; sub(/.*\//, "", id); seen = ""; tag = index(ms, " " id " ") ? "M" : "I" }
     $1 == "id" && seen == "" { v = $0; sub(/^[^=]*=/, "", v); seen = v }
     { k = $1; sub(/^[^=]*=/, "", $0); printf "%s\t%s\t%s\t%s\n", tag, id, k, $0 }
     END { if (id != "" && seen != id) { printf "%s\t%s\n", id, seen > "/dev/stderr"; bad = 1 }; exit bad }' \
-    FS='=' "$@" >> "$raw" 2>"$MJ_PJ/id.err" || rc=2
+    FS='=' "${flats[@]+"${flats[@]}"}" >> "$raw" 2>"$MJ_PJ/id.err" || rc=2
   if [ -s "$MJ_PJ/id.err" ]; then
     while IFS="$MJ_TAB" read -r id msg; do
       f="$dir/milestones/$id.yaml"; [ -f "$f" ] || f="$dir/issues/$id.yaml"
@@ -84,12 +86,19 @@ mj_project_load() {
   [ "$rc" = 0 ] || return 2
   mj_pj_seal_rows "$raw" >> "$raw" || return 2
   awk -f "$MJ_LIB_DIR/project.awk" "$raw" > "$MJ_PJ/model.tsv" || return 2
-  # every record's fields and every model row become variables once, so the readers
-  # below expand them instead of running one awk per field or per row
-  mj_yload_dir "$MJ_PJ/flat" pj
+  # The graph and roadmap readers need only the model rows, not every YAML field.
   mj_yassign < <(awk -F'\t' '$1 == "M" || $1 == "I" { id = $2; gsub(/-/, "___", id); gsub(/\./, "__", id)
       printf "pjrow_%s_%s\t%s\n", $1, id, $0 }' "$MJ_PJ/model.tsv")
   MJ_PJ_LOADED=1
+  return 0
+}
+# Plan commands also need individual YAML fields. If a doctrine already read
+# the model, reuse it and materialise just the missing fields once.
+mj_project_load() {
+  mj_project_model_load || return $?
+  [ "$MJ_PJ_FIELDS_LOADED" = 1 ] && return 0
+  mj_yload_dir "$MJ_PJ/flat" pj
+  MJ_PJ_FIELDS_LOADED=1
   return 0
 }
 # The seal every stamp of every issue would carry had its transition written it, one row
@@ -111,7 +120,7 @@ mj_pj_seal_rows() { # <raw.tsv>
     | awk -F'\t' '{ p = $2; sub(/.*\//, "", p); at = index(p, "@")
         printf "X\t%s\t%s\t%s\n", substr(p, 1, at - 1), substr(p, at + 1), $1 }'
 }
-mj_project_unload() { [ -n "$MJ_PJ" ] && rm -rf "$MJ_PJ"; MJ_PJ=""; MJ_PJ_LOADED=0; }
+mj_project_unload() { [ -n "$MJ_PJ" ] && rm -rf "$MJ_PJ"; MJ_PJ=""; MJ_PJ_LOADED=0; MJ_PJ_FIELDS_LOADED=0; }
 
 # ---------------------------------------------------------------- model accessors
 # Every one of these reads model.tsv. None recomputes anything.

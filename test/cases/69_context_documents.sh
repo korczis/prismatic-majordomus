@@ -171,6 +171,14 @@ expect_grep 'invalid-front-matter.*never closes'
 mv "$f.keep" "$f"
 bad "$f" 'invalid-front-matter.*does not parse' 's/^title: .*/ title: odd indentation/'
 bad "$f" 'broken-reference.*tracks .nowhere' 's|^tracks: .*|tracks: [nowhere/at/all]|'
+# A tracked sibling and a matching directory do not make a local-only file tracked.
+printf 'local\\n' > lib/local-only.sh
+bad "$f" 'broken-reference.*tracks .lib/local-only[.]sh' 's|^tracks: .*|tracks: [lib, lib/thing.sh, lib/local-only.sh]|'
+git add lib/local-only.sh
+cp "$f" "$f.keep"
+sed 's|^tracks: .*|tracks: [lib, lib/thing.sh, lib/local-only.sh, lib/*.sh]|' "$f.keep" > "$f"
+expect_exit 0 "$MJ" context validate
+mv "$f.keep" "$f"
 bad "$A/gamma/only.md" 'broken-reference.*paths entry' 's|^paths: .*|paths: [.ai/repo/areas/missing]|'
 bad "$A/gamma/only.md" 'broken-reference.*outside the tree' 's|^paths: .*|paths: [lib]|'
 cp "$A/beta/guide.md" "$A/beta/twin.md"
