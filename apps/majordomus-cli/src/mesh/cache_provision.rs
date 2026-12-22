@@ -2888,16 +2888,27 @@ mod tests {
                 .iter()
                 .find_map(|l| l.strip_prefix(key).and_then(|r| r.strip_prefix('=')))
         };
-        let user = value("User").expect("the observe unit names its user");
-        let dir = value("WorkingDirectory").expect("the observe unit names the checkout");
-        assert_eq!(value("StateDirectory"), Some("majordomus"));
-        assert!(
-            dir.starts_with(&format!("/home/{user}/")),
-            "the checkout {dir} belongs to {user}"
+        assert!(value("User").is_some(), "the observe unit names its user");
+        assert_eq!(
+            value("WorkingDirectory"),
+            Some("~"),
+            "the unit starts in its user's home, named by no machine's path"
         );
+        assert_eq!(value("StateDirectory"), Some("majordomus"));
         let exec = value("ExecStart").expect("the observe unit starts the doctor");
-        assert!(exec.starts_with(&format!("/home/{user}/")), "{exec}");
-        assert!(exec.ends_with("mesh doctor --build-host"), "{exec}");
+        assert!(exec.starts_with("/bin/sh -c '"), "{exec}");
+        assert!(
+            exec.contains(r#"cd "$$HOME/dev/prismatic-majordomus" && "#),
+            "the doctor runs from inside the user's checkout: {exec}"
+        );
+        assert!(
+            exec.ends_with(r#"exec "$$HOME/.local/bin/majordomus" mesh doctor --build-host'"#),
+            "{exec}"
+        );
+        assert!(
+            !service.iter().any(|l| l.contains("/home/") || l.contains("/Users/")),
+            "the unit names no home directory: {service:?}"
+        );
     }
 
     /// The provision plan installs build-host-observe.service and build-host-observe.timer
