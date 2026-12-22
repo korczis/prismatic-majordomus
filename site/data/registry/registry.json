@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "ed02d1aa520ad1a93834a2e27d687d9f386d57c807a577e0772a29641a7b1d78",
+    "fingerprint": "3e2b26b0adbd1c6edb6bddfe800dfb55acb98cd5e0cd60ea16790f51184dd347",
     "summary": {
-      "total": 4419,
+      "total": 4421,
       "builtin": 241,
-      "declarative": 4178,
+      "declarative": 4180,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4178
+        "resource": 4180
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4188
+        "implemented": 4190
       },
       "mcp_tools": 220,
-      "mcp_resources": 4236,
+      "mcp_resources": 4238,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1491,
+        "capabilities": 1493,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "73d7167537d44b42944d657f461c2108aba38475dd51210231469f81cfd2a08b",
+    "fingerprint": "a30273a2add5f43c97f88b1e853a74f760a7ef75b8df4e3ac18a826e1795b79f",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1491,
+      "issue": 1493,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160829
+        "bytes": 159735
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -119241,7 +119241,7 @@
         "path": ".ai/repo/project/issues/I2661.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2477
+        "bytes": 3427
       },
       {
         "uri": "majordomus://issue/I2662",
@@ -121265,7 +121265,7 @@
         "path": ".ai/repo/project/issues/I3076.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3362
+        "bytes": 4269
       },
       {
         "uri": "majordomus://issue/I3077",
@@ -125654,7 +125654,7 @@
         "path": ".ai/repo/project/issues/I3902.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2916
+        "bytes": 3308
       },
       {
         "uri": "majordomus://issue/I3903",
@@ -126457,7 +126457,7 @@
         "path": ".ai/repo/project/issues/I4013.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1784
+        "bytes": 2291
       },
       {
         "uri": "majordomus://issue/I4154",
@@ -127370,7 +127370,7 @@
         "path": ".ai/repo/project/issues/I4336.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 7994
+        "bytes": 9131
       },
       {
         "uri": "majordomus://issue/I4337",
@@ -127447,7 +127447,7 @@
         "path": ".ai/repo/project/issues/I4343.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5770
+        "bytes": 6605
       },
       {
         "uri": "majordomus://issue/I4344",
@@ -128470,7 +128470,7 @@
         "path": ".ai/repo/project/issues/I4524.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4525
+        "bytes": 5418
       },
       {
         "uri": "majordomus://issue/I4527",
@@ -128965,7 +128965,7 @@
         "path": ".ai/repo/project/issues/I4593.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3345
+        "bytes": 4380
       },
       {
         "uri": "majordomus://issue/I4594",
@@ -131231,7 +131231,7 @@
         "path": ".ai/repo/project/issues/I5100.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3209
+        "bytes": 4302
       },
       {
         "uri": "majordomus://issue/I5142",
@@ -131286,7 +131286,7 @@
         "path": ".ai/repo/project/issues/I5161.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4008
+        "bytes": 5066
       },
       {
         "uri": "majordomus://issue/I5193",
@@ -131320,6 +131320,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4328
+      },
+      {
+        "uri": "majordomus://issue/I5244",
+        "kind": "issue",
+        "identity": "I5244",
+        "title": "A run a restart replaced is compacted at the expiry, and a capacity refusal compacts at once",
+        "description": "Shorten the time a node's stream quota stays full after server restarts: a stream whose runtime has since beaten under a newer, live instance is due for compaction once the expiry has passed (not the expiry plus the 15-minute retention), and the cooperation supervisor compacts on the next heartbeat after a live ingest refused an event for capacity instead of waiting for its sixtieth beat.",
+        "path": ".ai/repo/project/issues/I5244.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3535
       },
       {
         "uri": "majordomus://issue/I5262",
@@ -131407,7 +131418,7 @@
         "path": ".ai/repo/project/issues/I5327.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2622
+        "bytes": 3585
       },
       {
         "uri": "majordomus://issue/I5330",
@@ -131418,7 +131429,7 @@
         "path": ".ai/repo/project/issues/I5330.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1958
+        "bytes": 2334
       },
       {
         "uri": "majordomus://issue/I5334",
@@ -131430,6 +131441,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 1979
+      },
+      {
+        "uri": "majordomus://issue/I5335",
+        "kind": "issue",
+        "identity": "I5335",
+        "title": "The observatory screen keeps half its budget on a slow hosted runner, and one slow tail does not fail the budget gate",
+        "description": "Bring /ui/observatory's warm p95 under 50 ms on the EPYC 7763 hosted runner type, and make bench --check measure a target that reads OVER its budget a second time, failing only when the second reading is also over, as baseline.rs already refuses a regression on fewer than AGREEING_SAMPLES agreeing samples.",
+        "path": ".ai/repo/project/issues/I5335.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2787
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -149244,7 +149266,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1491
+      "objects": 1493
     },
     {
       "name": "knowledge",

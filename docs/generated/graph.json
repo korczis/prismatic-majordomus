@@ -42874,12 +42874,16 @@
             ".ai/repo/project/issues/I2661.yaml"
           ],
           "slug": "a-publication-that-did-not-arrive-is-a-finding",
-          "updated_at": "2026-10-13",
+          "started_at": "2026-12-11T19:27:21Z",
+          "started_event": "sha256:5de6ed7a423264ef0524d890658f97160c1e9ee90b35a4da2ff203301dddcd96",
+          "updated_at": "2026-12-11T19:28:07Z",
           "validation": [
             "bin/majordomus plan validate",
             "scripts/ci/shell-lint",
             "bash test/run.sh <the new case>"
-          ]
+          ],
+          "verified_at": "2026-12-11T19:28:07Z",
+          "verified_event": "sha256:b7077e0db9246991a56b11db103f33ab4fb39b7d65765f8c946a185cae482b42"
         }
       },
       {
@@ -51086,6 +51090,8 @@
             "Case 3470 shows a fresh clone of the origin answering landed_at commit with an at-most wait no shorter than the commit's age, while the clone it came from answers by its reflog",
             "Case 3470 shows a version decided over a committed registry at the trunk, equal to release version's next"
           ],
+          "completed_at": "2026-12-13T01:19:03Z",
+          "completed_event": "sha256:0d481f89c2db602fba5f1ca20a7827cc58b8d5b1b872287c3b3e0e5930d12365",
           "created_at": "2026-10-19",
           "depends_on": [
             "I3070"
@@ -51109,7 +51115,9 @@
             "a-version-follows-every-session#measured"
           ],
           "slug": "a-landing-is-dated-by-the-forge",
-          "updated_at": "2026-10-21",
+          "started_at": "2026-12-13T01:09:49Z",
+          "started_event": "sha256:2b53a3c29b431e581533a30e96c935aba8169a7b149726f8a4177ffee2fa85fa",
+          "updated_at": "2026-12-13T01:19:03Z",
           "validation": [
             "bin/majordomus plan validate",
             "bash test/run.sh 3470_the_release_follows_the_work"
@@ -69520,7 +69528,7 @@
             "nothing-in-the-mesh-waits-on-something-dead#repair-is-bounded"
           ],
           "slug": "a-deploy-is-done-when-the-site-serves-it",
-          "updated_at": "2026-10-22",
+          "updated_at": "2026-12-01T13:56:15Z",
           "validation": [
             "bash test/run.sh 625_a_rebuild_is_asked_only_when_it_helps"
           ]
@@ -72886,7 +72894,7 @@
             "an-authorised-node-connects-from-anywhere#path-is-explained"
           ],
           "slug": "a-hub-advertises-the-address-it-has-now",
-          "updated_at": "2026-10-23",
+          "updated_at": "2026-12-01T13:59:25Z",
           "validation": [
             "cargo test --doc mesh::provider",
             "cargo test --lib shared::"
@@ -76707,13 +76715,18 @@
           ],
           "serves": [],
           "slug": "the-fleet-pack-delivers-the-kit-and-keeps-licensed-sources-private",
+          "started_at": "2026-12-11T19:29:53Z",
+          "started_event": "sha256:6e314d6c5298dbdaf4d5965d37b9e107fcf9b173c3481548f95a164719e5497c",
+          "updated_at": "2026-12-11T19:31:03Z",
           "validation": [
             "bash test/run.sh <the new licence, fleet-pack, projection and evidence cases>",
             "bash test/run.sh 08_no_forbidden_constructs",
             "bash test/run.sh 28_no_hardcoded_values",
             "bash test/run.sh 3022_the_rule_package_is_stamped_and_adopter_neutral",
             "majordomus doctor"
-          ]
+          ],
+          "verified_at": "2026-12-11T19:31:03Z",
+          "verified_event": "sha256:ac30478a051352020e7213e35427c59f54ea60e6dd5f341521b6475f91beeb1c"
         }
       },
       {
@@ -77025,7 +77038,7 @@
           ],
           "serves": [],
           "slug": "a-build-hosts-disk-guard-is-observed-live",
-          "updated_at": "2026-10-29",
+          "updated_at": "2026-12-21",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::",
             "bin/majordomus mesh doctor --build-host (on lundra, exit 0 after the apply)",
@@ -81738,6 +81751,8 @@
         "route": "/cockpit/objects/issue/i4524",
         "source": ".ai/repo/project/issues/I4524.yaml",
         "facts": {
+          "completed_at": "2026-12-01T14:02:42Z",
+          "completed_event": "sha256:61fb0c956adb1fa6d89865becb46ddfa9eb2852562182f55625b5efc9e3fe770",
           "created_at": "2026-10-30",
           "depends_on": [],
           "evidence_required": [
@@ -81765,12 +81780,16 @@
             "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
           ],
           "slug": "telemetry-does-not-run-for-a-cancelled-validate-run",
-          "updated_at": "2026-11-18",
+          "started_at": "2026-12-01T14:00:17Z",
+          "started_event": "sha256:0be7e844cde517575ea54eca670dae5b2acf61e9ecf3a75eb0ecdb8602930a2b",
+          "updated_at": "2026-12-01T14:02:42Z",
           "validation": [
             "bash test/run.sh 4653_telemetry_does_not_run_for_a_cancelled_validate_run",
             "actionlint .github/workflows/telemetry.yml",
             "bin/majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-01T14:01:12Z",
+          "verified_event": "sha256:ab22fbb282635762ca3057333abb35ab3d4357d46fb044a83adf9c645a47f2fc"
         }
       },
       {
@@ -83739,6 +83758,8 @@
             "A host program that cannot start for another reason (not there, removed by itself) is still answered at once",
             "offload::remote::tests::a_host_still_open_for_writing_is_waited_for_on_every_start passes on Linux"
           ],
+          "completed_at": "2026-12-21T16:56:21Z",
+          "completed_event": "sha256:d7805124b79a95ecb2ebaa5386886054b2b755c869657b6df7b30e92e44c2134",
           "created_at": "2026-11-15",
           "depends_on": [],
           "evidence_required": [
@@ -83761,9 +83782,14 @@
           ],
           "serves": [],
           "slug": "offload-stubs-start-through-the-busy-retry",
+          "started_at": "2026-12-21T16:55:22Z",
+          "started_event": "sha256:202a1bc9ec14e09e395d1c8c6073faafc989b93ffe4b38269bbd50a1a3996adb",
+          "updated_at": "2026-12-21T16:56:21Z",
           "validation": [
             "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib -- offload:: process::"
-          ]
+          ],
+          "verified_at": "2026-12-21T16:55:52Z",
+          "verified_event": "sha256:b422f1fc69f44d81113bcd7f35355a021eaa63c4d0d1917bcde035cfbdd27df9"
         }
       },
       {
@@ -93226,6 +93252,8 @@
             "A verify that never passes prints a JSON line with ok, the peer count and the failed checks to stderr before the scenario fails",
             "bash -n test/mesh-lab/run passes, and the mesh-lab job passes on this pull request"
           ],
+          "completed_at": "2026-12-11T19:26:09Z",
+          "completed_event": "sha256:112c7093899675c265f620f1b5faebba3eddc5411049d049f1bde5fe88242e9c",
           "created_at": "2026-12-05",
           "depends_on": [],
           "evidence_required": [
@@ -93248,13 +93276,17 @@
             "a-change-is-judged-in-minutes#pr-verdict-within-five-minutes"
           ],
           "slug": "the-mesh-lab-cli-verify-waits",
-          "updated_at": "2026-12-05",
+          "started_at": "2026-12-11T19:22:37Z",
+          "started_event": "sha256:02c53672412e7e89f5901c590e46acc0a5929926c445bbfa5a37790b52b86d65",
+          "updated_at": "2026-12-11T19:26:09Z",
           "validation": [
             "bash -n test/mesh-lab/run",
             "test/mesh-lab/run",
             "bin/majordomus plan validate",
             "bin/majordomus intent validate"
-          ]
+          ],
+          "verified_at": "2026-12-11T19:23:22Z",
+          "verified_event": "sha256:8149438d3ab89131e5973360bd4c39749f9c68d5c4266217654eb7d85bedd1ab"
         }
       },
       {
@@ -93453,6 +93485,8 @@
         "route": "/cockpit/objects/issue/i5161",
         "source": ".ai/repo/project/issues/I5161.yaml",
         "facts": {
+          "completed_at": "2026-12-21T16:51:54Z",
+          "completed_event": "sha256:57ce698fdde563880fcb0f4b1ab2db1246dfaaef5fbbd50dae9dfd02c3752dfe",
           "created_at": "2026-12-12",
           "depends_on": [],
           "evidence_required": [
@@ -93474,12 +93508,16 @@
           ],
           "serves": [],
           "slug": "the-adr-identity-lock-holds-on-a-saturated-runner",
-          "updated_at": "2026-12-12",
+          "started_at": "2026-12-21T16:50:53Z",
+          "started_event": "sha256:be9f7653c508b0a7a7341ba2e3922e6fa42fc2a89a3c267b975fcd670ec4b252",
+          "updated_at": "2026-12-21T16:51:54Z",
           "validation": [
             "bash test/run.sh 5204_the_adr_identity_lock_holds_when_mkdir_lies",
             "bash test/run.sh 99_adr 271_adr_allocation 4264_adr_check_names_what_it_skipped",
             "majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-21T16:51:24Z",
+          "verified_event": "sha256:61b170b7a51059fd92bce590e2194b2b3f8930a3ea064ccee48a479ab8759e2d"
         }
       },
       {
@@ -93606,6 +93644,49 @@
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5244",
+        "kind": "issue",
+        "label": "I5244",
+        "summary": "A run a restart replaced is compacted at the expiry, and a capacity refusal compacts at once",
+        "route": "/cockpit/objects/issue/i5244",
+        "source": ".ai/repo/project/issues/I5244.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A stream silent past the expiry whose runtime beats under a newer instance is compacted at the expiry; a stream with no newer instance, or whose newer instance is silent too, keeps the full retention",
+            "A replaced run that published a handover nobody has taken is kept",
+            "An event refused for capacity by a live ingest is counted, and the supervisor compacts on its next beat after the count grows, not at its scheduled pass"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [
+            "I2825"
+          ],
+          "evidence_required": [
+            "ci"
+          ],
+          "milestone": "mesh-journal-converges",
+          "non_scope": [
+            "The claim-release convergence, stale-link recovery and rejection-storm reporting I2825 delivered",
+            "Changing the expiry, the retention or the per-node quotas themselves"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5244.yaml",
+            "apps/majordomus-cli/src/mesh/journal.rs",
+            "apps/majordomus-cli/src/mesh/cooperation.rs",
+            "docs/MESH.md",
+            "site/content/docs/mesh.md"
+          ],
+          "slug": "a-restart-replaced-run-is-compacted-at-the-expiry",
+          "validation": [
+            "bin/majordomus plan validate",
+            "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::journal",
+            "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::cooperation"
           ]
         }
       },
@@ -93895,6 +93976,8 @@
             "A landing older than the window is refused, with the remedy named, as before",
             "apply.window states the measurement it stands on"
           ],
+          "completed_at": "2026-12-21T16:53:22Z",
+          "completed_event": "sha256:208f57899bcf764bfb3748c111e65d540aaf1ee934ce24c2e08988e3c477aa2b",
           "created_at": "2026-12-19",
           "depends_on": [],
           "evidence_required": [
@@ -93916,10 +93999,14 @@
             ".ai/repo/project/issues/I5327.yaml"
           ],
           "slug": "a-landing-is-judged-by-the-time-github-was-read",
-          "updated_at": "2026-12-19",
+          "started_at": "2026-12-21T16:52:24Z",
+          "started_event": "sha256:5d50464d759f4fef874114fad3966e979ad749c775a79e791457346beea3db8c",
+          "updated_at": "2026-12-21T16:53:22Z",
           "validation": [
             "MJ_TEST_JOBS=1 bash test/run.sh 1038_a_head_is_judged_against_what_it_changes"
-          ]
+          ],
+          "verified_at": "2026-12-21T16:52:52Z",
+          "verified_event": "sha256:b47b1ddf4fbe70f5375d87cdd403dba49da2ae636fd4bc4a6a656c86f7fcce49"
         }
       },
       {
@@ -93934,6 +94021,8 @@
             "Every Command start in apps/majordomus-cli/src/lease/host.rs goes through crate::process::retrying_busy",
             "lease::host::tests::working_directories_from_proc_or_from_lsof passes"
           ],
+          "completed_at": "2026-12-21T16:54:52Z",
+          "completed_event": "sha256:18912391e153135044aa550c2d6c769748278a4ad3f862ab1e38965132db914e",
           "created_at": "2026-12-20",
           "current_state": "working_directories_from calls Command::new(lsof).output() directly and returns an empty map on any start error, ETXTBSY included.",
           "depends_on": [],
@@ -93949,11 +94038,15 @@
           ],
           "serves": [],
           "slug": "the-cwd-probe-starts-lsof-through-the-busy-retry",
-          "updated_at": "2026-12-20",
+          "started_at": "2026-12-21T16:53:51Z",
+          "started_event": "sha256:c1c168cdeb0ecea405d20946bc56f73c727dd9d20f15a7a73e3bdc3500da15c4",
+          "updated_at": "2026-12-21T16:54:52Z",
           "validation": [
             "majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib lease::host"
-          ]
+          ],
+          "verified_at": "2026-12-21T16:54:20Z",
+          "verified_event": "sha256:8488e77ed62c51be1c860c798f20638b47d68f26a1878880f7c6ad7e81347c38"
         }
       },
       {
@@ -93988,6 +94081,47 @@
           "validation": [
             "majordomus plan validate",
             "bash test/run.sh 5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy 5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5335",
+        "kind": "issue",
+        "label": "I5335",
+        "summary": "The observatory screen keeps half its budget on a slow hosted runner, and one slow tail does not fail the budget gate",
+        "route": "/cockpit/objects/issue/i5335",
+        "source": ".ai/repo/project/issues/I5335.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Five consecutive ui-checks runs on EPYC 7763 runners read system.http.live.ui.observatory warm p95 under 50 ms",
+            "A bench test with a target whose first reading is over its budget and whose second is under passes, and one over twice fails, naming both readings",
+            "docs/PERFORMANCE.md says a budget fails on two agreeing readings"
+          ],
+          "created_at": "2026-12-21",
+          "depends_on": [],
+          "evidence_required": [],
+          "milestone": "a-screen-is-fast-bounded-and-says-why",
+          "non_scope": [
+            "Raising the 100 ms budget of system.http.ui.* or system.http.live.ui.* (I2115, the owner's number)",
+            "Server-Timing (I3226) and concurrent readers (I4498)"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/ui/observatory.rs",
+            "apps/majordomus-cli/src/ui/source.rs",
+            "apps/majordomus-cli/src/bench",
+            "docs/PERFORMANCE.md",
+            ".ai/repo/project/issues/I5335.yaml"
+          ],
+          "serves": [],
+          "slug": "the-observatory-keeps-half-its-budget",
+          "updated_at": "2026-12-21",
+          "validation": [
+            "majordomus plan validate",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib bench::",
+            "majordomus bench --check"
           ]
         }
       },
@@ -169449,6 +169583,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5244",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5244",
+        "target": "majordomus://issue/I2825",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5244",
+        "target": "majordomus://milestone/mesh-journal-converges",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5262",
         "target": "kind:issue",
         "kind": "is_a"
@@ -169546,6 +169695,16 @@
       {
         "source": "majordomus://issue/I5334",
         "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5335",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5335",
+        "target": "majordomus://milestone/a-screen-is-fast-bounded-and-says-why",
         "kind": "belongs_to"
       },
       {
@@ -183110,8 +183269,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4904,
-      "edges": 11063,
+      "nodes": 4906,
+      "edges": 11068,
       "acyclic": false,
       "truncated": false
     }
