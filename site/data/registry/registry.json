@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "cf86d7364ecab8e14850b840c19e97791a33cde3ef2e6e4e9b07757080f766ee",
+    "fingerprint": "dc8806150ed80f2e81d8eacba4bc67e7f3718dfea4b1b656440798f513191d38",
     "summary": {
-      "total": 4433,
+      "total": 4435,
       "builtin": 241,
-      "declarative": 4192,
+      "declarative": 4194,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4192
+        "resource": 4194
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4202
+        "implemented": 4204
       },
       "mcp_tools": 220,
-      "mcp_resources": 4250,
+      "mcp_resources": 4252,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1497,
+        "capabilities": 1498,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 743,
+        "capabilities": 744,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5e97a73b255df613a23356ec5c5f6800377b8d1a3e26bfffc2208c7856806b7d",
+    "fingerprint": "b7e63ff4a9bcf4450a17f0cfed6450f83b02aed7f82376ea39163a74011dde67",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1497,
+      "issue": 1498,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 743,
+      "test": 744,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160281
+        "bytes": 160396
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131355,6 +131355,17 @@
         "bytes": 2345
       },
       {
+        "uri": "majordomus://issue/I5257",
+        "kind": "issue",
+        "identity": "I5257",
+        "title": "A job on a self-hosted runner is bounded for the runner it runs on",
+        "description": "A validate shard that runs on the self-hosted label is not stopped by bounds measured on a hosted runner: scripts/ci/timed multiplies its bound by MJ_CI_BOUND_SCALE, ui-shard sets it to 2 on a self-hosted label, and the rust and ui-shard jobs' timeout-minutes hold the slower runs.",
+        "path": ".ai/repo/project/issues/I5257.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2792
+      },
+      {
         "uri": "majordomus://issue/I5262",
         "kind": "issue",
         "identity": "I5262",
@@ -147125,6 +147136,14 @@
         "bytes": 2397
       },
       {
+        "uri": "majordomus://test/test/cases/5356_a_timed_bound_scales_with_its_runner.sh",
+        "kind": "test",
+        "identity": "test/cases/5356_a_timed_bound_scales_with_its_runner.sh",
+        "path": "test/cases/5356_a_timed_bound_scales_with_its_runner.sh",
+        "source_class": "case",
+        "bytes": 2460
+      },
+      {
         "uri": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/535_content_links_name_the_built_commit.sh",
@@ -149426,7 +149445,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1497
+      "objects": 1498
     },
     {
       "name": "knowledge",
@@ -149588,7 +149607,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 743
+      "objects": 744
     },
     {
       "name": "use-case",
