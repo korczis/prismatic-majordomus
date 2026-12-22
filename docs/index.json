@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "0016791cb291fdb2a4e78cd23c61613dffe2c0b4",
+  "commit": "baa84356e5d22841fce89c6dd8c137447f95a44b",
   "source_version": "1.5.1",
-  "registry_fingerprint": "7a9609b3888accca07a61e926668ccccf8cdde61ce726abfccaf6f86a0ee6d9e"
+  "registry_fingerprint": "156c64794edad67a60c98275241504a3f60fd82ce486036b1cbc9df6bff8c129"
  },
  "counts": {
-  "pages": 7104,
-  "capabilities": 4416,
+  "pages": 7106,
+  "capabilities": 4418,
   "cli_commands": 136,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4233,
+  "mcp_resources": 4235,
   "modules": 97
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1490
+   "count": 1491
   },
   {
    "kind": "knowledge",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 741
+   "count": 742
   },
   {
    "kind": "use-case",
@@ -17682,6 +17682,12 @@
    "route": "/cs/plan/i5330/",
    "title": "I5330 — The working-directory probe starts lsof through the busy retry, so a stand-in written a moment ago is waited for, not read as no answer",
    "description": "lease::host::working_directories_from starts its lsof through crate::process::retrying_busy, as the other two starts in lease/host.rs already do, so an ETXTBSY refusal is waited out instead of being returned as an empty map.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5334/",
+   "title": "I5334 — pages-check refuses a trunk commit only for a publication that commit owes, not for one a later commit owes",
+   "description": "Section 3 of scripts/ci/pages-check notes, and does not refuse, an owed publication whose oldest unpublished change came after the commit named by --for; the commit that carries that change is still refused.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -36801,6 +36807,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5334/",
+   "title": "I5334 — pages-check refuses a trunk commit only for a publication that commit owes, not for one a later commit owes",
+   "description": "Section 3 of scripts/ci/pages-check notes, and does not refuse, an owed publication whose oldest unpublished change came after the commit named by --for; the commit that carries that change is still refused.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -40874,7 +40886,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.1 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.1, built from commit 0016791cb291fdb2a4e78cd23c61613dffe2c0b4: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.1, built from commit baa84356e5d22841fce89c6dd8c137447f95a44b: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.1 — Rust API reference"
   },
   {
