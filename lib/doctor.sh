@@ -1063,13 +1063,15 @@ mj_report_wait_loops() {
   local bound="${MAJORDOMUS_WAIT_LOOP_BOUND_SECONDS:-1800}" rows pid age rss cmd
   case "$bound" in
     ''|*[!0-9]*)
-      mj_warn process wait-loops "MAJORDOMUS_WAIT_LOOP_BOUND_SECONDS='$bound' is not a number of seconds; the default 1800 is used"
+      mj_warn process wait-loops "MAJORDOMUS_WAIT_LOOP_BOUND_SECONDS='$bound' is not a number of seconds; the default 1800 is used" \
+        'printenv MAJORDOMUS_WAIT_LOOP_BOUND_SECONDS'
       bound=1800 ;;
   esac
   # this process is in the table, so an empty one is a read that failed, never "no loop"
   rows="$(ps -U "$(id -u)" -o pid=,etime=,rss=,args= 2>/dev/null)" || rows=""
   if [ -z "$rows" ]; then
-    mj_warn process wait-loops "the account's processes could not be read (ps), so no shell wait loop was looked for"
+    mj_warn process wait-loops "the account's processes could not be read (ps), so no shell wait loop was looked for" \
+      'ps -U "$(id -u)" -o pid=,etime=,rss=,args='
     return 0
   fi
   rows="$(printf '%s\n' "$rows" | mj_wait_loop_rows "$bound" "$$")"
