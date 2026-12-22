@@ -1268,6 +1268,13 @@
       ]
     },
     {
+      "id": "release/v1.5.1",
+      "source": "the release record v1.5.1",
+      "formats": [
+        "json"
+      ]
+    },
+    {
       "id": "schemas/majordomus.adr/v1",
       "source": "the document schema `share/schemas/majordomus/adr/adr.v1.proto`",
       "formats": [
@@ -2324,8 +2331,8 @@
       "document": "install-guide",
       "format": "markdown",
       "source": "share/install/INSTALL.md.in (the prose) and share/distribution.yaml (every platform, name and URL)",
-      "bytes": 18397,
-      "sha256": "2781f98ab9394fe4dd8dabd641a64d398f1475769ac2b26ed54da943657e3938"
+      "bytes": 18499,
+      "sha256": "2fd85830daaf6f919c102f03d856077129f868e7f3347466bb6e7e78fad32c75"
     },
     {
       "path": "docs/generated/artifacts.json",
@@ -2390,16 +2397,16 @@
       "format": "json",
       "schema": "majordomus/changelog/v1",
       "source": "the layer's release records, the decisions dated in each release's window, and the commits in its range",
-      "bytes": 2224798,
-      "sha256": "7dced80fc2067948bed9ab2b2741b2c7fc7c96827fc4ed0927a2ae3a6fb348c2"
+      "bytes": 2359580,
+      "sha256": "4a932d37d9d8e12d74117c066168bad61791d85dca883cf34daa0d583c9b484f"
     },
     {
       "path": "docs/generated/changelog.md",
       "document": "changelog",
       "format": "markdown",
       "source": "the layer's release records, the decisions dated in each release's window, and the commits in its range",
-      "bytes": 398526,
-      "sha256": "2158f2f2a82bd18f91cf9e4b9e957be0b27083cc76325f6c7fb252ec7ae4f28f"
+      "bytes": 415113,
+      "sha256": "3f2545ff65593a2d07fb470e9ff388ce90ec0cb8c84c501185b96c01d5940290"
     },
     {
       "path": "docs/generated/changelog.yaml",
@@ -2407,8 +2414,8 @@
       "format": "yaml",
       "schema": "majordomus/changelog/v1",
       "source": "the layer's release records, the decisions dated in each release's window, and the commits in its range",
-      "bytes": 1748330,
-      "sha256": "ddd075e2ce6302be1ec9b5e91b76576830955495d29a36dd965e6ae9a4983cf1"
+      "bytes": 1853632,
+      "sha256": "6d5d90a00aae6483713ec5ed00ea9267dc7b99c23f721b44707515f4ff2d58aa"
     },
     {
       "path": "docs/generated/cli.json",
@@ -2502,7 +2509,7 @@
       "format": "json",
       "source": "the composed graph under site/data/publication.toml",
       "bytes": 766386,
-      "sha256": "5f08de7316fefcab45376ca3551d504beeb710d343f01d3dd7a2b1881b9ab063"
+      "sha256": "a5e99105a5bac0b2f905a92593926c9c45699f6188cca60ceba8eb3a6cb37d45"
     },
     {
       "path": "docs/generated/graph.json",
@@ -2510,8 +2517,8 @@
       "format": "json",
       "schema": "majordomus/capability-graph/v1",
       "source": "the composed graph of the registry and the index",
-      "bytes": 7450168,
-      "sha256": "b3aeb256e92fd60f5ded042823841e77cd2627b09e5fa62dc24b5e6d49283cdf"
+      "bytes": 7451101,
+      "sha256": "11811f84f2359e9ffd05d6c1b6c677a65c00ad0693d8bbc8a6aaa8eaab876843"
     },
     {
       "path": "docs/generated/graph.schema.json",
@@ -3582,7 +3589,7 @@
       "format": "json",
       "source": "share/distribution.yaml and the release records",
       "bytes": 3001,
-      "sha256": "254e74c11dc8413fa99251f1ad5113c7e913905db6d14f25c10dede02c5e2eb3"
+      "sha256": "ee6eef6c647cdbf6d4dd8571510793b402e126c081671c29e358c097a8f964c8"
     },
     {
       "path": "site/data/registry/evidence-subjects.json",
@@ -3599,7 +3606,7 @@
       "format": "json",
       "source": "the features, what they are made of, and the interfaces that follow, as the derived `product` graph",
       "bytes": 116126,
-      "sha256": "89e37622eb5b2e7df1e6f29879b48dc031c9baa2001779055531b1ad23b95251"
+      "sha256": "e76607134c64b21fb29c840d2ac21d737400dc3a44e184bef2e6667cfbb57e1b"
     },
     {
       "path": "site/data/registry/product.json",
@@ -3608,7 +3615,7 @@
       "schema": "majordomus-site-product/v1",
       "source": "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology",
       "bytes": 828931,
-      "sha256": "26ad2cf7fad81138fae67c03862924e51572e548348d865f18b8193ded211346"
+      "sha256": "94a860ae017b2263fde1f7b45ee609e2c1b5aab691c83cb952aba0df8b9560fb"
     },
     {
       "path": "site/data/registry/registry.json",
@@ -3616,8 +3623,8 @@
       "format": "json",
       "schema": "majordomus-site-registry/v2",
       "source": "the capability registry and the index of this repository's layer",
-      "bytes": 9871719,
-      "sha256": "ecc6f93d6bd6e1423f83c3a90edcbe8b6cf6df49e4d61173cb96c3eb7be66b1e"
+      "bytes": 9872017,
+      "sha256": "4405b6259e5db74b91a3b877187c15926da4d2808b38a8a72168ace1eb74c379"
     },
     {
       "path": "site/data/registry/why-graph.json",
@@ -3674,7 +3681,7 @@
       "format": "json",
       "source": "the latest stable release record",
       "bytes": 2375,
-      "sha256": "49a9d95fb19adb528c982b6aee9e8d3696e175896fbcd4cc433dd10101607f79"
+      "sha256": "d199b7d4126fa6c174ae4801147df52bba67cbe6929ca51cc58a8a816a1b3934"
     },
     {
       "path": "site/static/releases/v0.10.0.json",
@@ -4051,6 +4058,14 @@
       "source": "the release record v1.5.0",
       "bytes": 2375,
       "sha256": "49a9d95fb19adb528c982b6aee9e8d3696e175896fbcd4cc433dd10101607f79"
+    },
+    {
+      "path": "site/static/releases/v1.5.1.json",
+      "document": "release/v1.5.1",
+      "format": "json",
+      "source": "the release record v1.5.1",
+      "bytes": 2375,
+      "sha256": "d199b7d4126fa6c174ae4801147df52bba67cbe6929ca51cc58a8a816a1b3934"
     }
   ]
 }
