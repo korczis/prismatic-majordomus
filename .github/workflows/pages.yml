@@ -519,7 +519,7 @@ jobs:
     needs: [owed, rustdoc, ui-snapshot]
     if: ${{ !cancelled() && needs.rustdoc.result == 'success' }}
     runs-on: ${{ vars.MJ_PAGES_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 80
+    timeout-minutes: 90
     steps:
       # when the push was accepted, so that queue and runner allocation are measured as what
       # they are — GitHub's latency, reported beside this repository's and never mixed into it
@@ -841,12 +841,18 @@ jobs:
       # homepage. Until 2026-10-12 the pages read the record alone and offered the previous
       # release for hours with every check here green. Runs once the site serves this commit, so
       # what it finds is this build's; a disagreement past the window fails the deployment.
+      # "Serves this commit" does not tell a release's deploy from the one before it when both are
+      # built from the same commit: on 2026-12-22 v1.5.1's deploy (gh-pages ec30b0dd, from
+      # baa8435 like the deploy before it) was read 54 s after its push, the CDN still served the
+      # previous homepage and /build.json naming 1.5.0, the step failed, and the homepage named
+      # 1.5.1 minutes later (I5339). So it reads again for up to five minutes before a
+      # disagreement counts; one that outlasts them still fails.
       - name: the release it offers
         if: steps.public.outcome == 'success'
-        timeout-minutes: 2
+        timeout-minutes: 7
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/pages release-live
+        run: scripts/pages release-live --wait 300
 
       # The same page as a browser renders it, held to what was published (I4530): the trust
       # strip, the navbar badge, /releases/latest.json and GitHub name one release; the hero

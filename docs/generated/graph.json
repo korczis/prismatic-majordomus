@@ -93992,6 +93992,44 @@
         }
       },
       {
+        "id": "majordomus://issue/I5339",
+        "kind": "issue",
+        "label": "I5339",
+        "summary": "The release's live probe waits for the deploy it asked for, and the deploy's own reading waits for the CDN",
+        "route": "/cockpit/objects/issue/i5339",
+        "source": ".ai/repo/project/issues/I5339.yaml",
+        "facts": {
+          "created_at": "2026-12-22",
+          "depends_on": [
+            "I4530"
+          ],
+          "evidence_required": [
+            "the_release_probe_waits_for_the_deploy_it_asked_for"
+          ],
+          "milestone": "a-visitor-understands-and-checks-majordomus",
+          "non_scope": [
+            "Why a pages run waits up to hours in the Actions queue (runner capacity and MJ_* routing are the owner's settings)",
+            "deploy.release_window and the judgement of scripts/pages release-live, which stay as they are",
+            "Re-running v1.5.1's release run, which belongs to the release seat"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/release-probe",
+            ".github/workflows/release.yml",
+            ".github/workflows/pages.yml",
+            "test/cases/5385_the_release_probe_waits_for_the_deploy_it_asked_for.sh",
+            ".ai/repo/project/issues/I5339.yaml"
+          ],
+          "serves": [
+            "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
+          ],
+          "slug": "the-release-probe-waits-for-the-deploy-it-asked-for",
+          "updated_at": "2026-12-22T05:45:00Z"
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -123939,6 +123977,13 @@
         "label": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
         "route": "/cockpit/objects/test/test-cases-5382-a-trunk-commit-is-not-refused-for-a-later-commits-deploy-sh",
         "source": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5385_the_release_probe_waits_for_the_deploy_it_asked_for.sh",
+        "kind": "test",
+        "label": "test/cases/5385_the_release_probe_waits_for_the_deploy_it_asked_for.sh",
+        "route": "/cockpit/objects/test/test-cases-5385-the-release-probe-waits-for-the-deploy-it-asked-for-sh",
+        "source": "test/cases/5385_the_release_probe_waits_for_the_deploy_it_asked_for.sh"
       },
       {
         "id": "majordomus://test/test/cases/53_status_vocabulary.sh",
@@ -169549,6 +169594,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5339",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5339",
+        "target": "majordomus://issue/I4530",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5339",
+        "target": "majordomus://milestone/a-visitor-understands-and-checks-majordomus",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -178069,6 +178129,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5385_the_release_probe_waits_for_the_deploy_it_asked_for.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -183110,8 +183175,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4904,
-      "edges": 11063,
+      "nodes": 4906,
+      "edges": 11067,
       "acyclic": false,
       "truncated": false
     }
