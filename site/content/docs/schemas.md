@@ -1729,6 +1729,30 @@ record of the same name is already archived.
 
 ---
 
+## The mesh's cooperation journal
+
+Append-only, one signed event a line, written only by the shared server and replicated to linked
+runtimes. The envelope, the kinds and the guarantees are in `docs/MESH.md`; every field of every kind,
+with whether it is redacted before signing, is listed in `.ai/repo/ci/mesh-event-fields.yaml`.
+
+`notice_published` (I2874) says what a session did:
+
+<div class="overflow-x-auto" tabindex="0">
+
+| field | required | meaning |
+|---|---|---|
+| `session` | yes | the publishing session within the stream |
+| `subject` | yes | what it did it to: one line, at most 256 bytes, redacted |
+| `text` | yes | what it did: at most 1 KiB, redacted |
+| `bytes` | no | the bytes it freed or moved |
+
+</div>
+
+
+A notice is kept for as long as its stream lives.
+
+---
+
 ## `.ai/local/benchmarks/runs/<run-id>.json` — a benchmark run
 
 Written by `majordomus bench`, one file per run, plus `latest.json` (the newest run) and

@@ -4,7 +4,7 @@ description = "The delivery board's documents, derived: meta, milestones, intent
 sort_by = "weight"
 template = "docs-cli-group.html"
 page_template = "docs-cli-command.html"
-weight = 256
+weight = 257
 [extra]
 route = "/docs/cli/board/"
 command = "majordomus board"

@@ -518,7 +518,8 @@ pub struct CooperationState {
     pub handovers: Vec<HandoverView>,
     /// Every review request.
     pub reviews: Vec<ReviewView>,
-    /// Events of kinds this executable does not interpret.
+    /// Events this state folds nothing from: those of kinds this executable does not
+    /// interpret, and notices, which have a view of their own.
     pub opaque_events: usize,
     /// Every typed coordination record (I4665), with its history, links and standing.
     /// Absent from the JSON while there are none, so a fold without records digests as it
@@ -782,6 +783,9 @@ pub fn fold_with(
             // and `monitor` as the host's latest observation, the same as the offer above.
             EventBody::BuildHostObserved { .. } => {}
             EventBody::RecordWritten { record } => records.apply(event, record, &closed_at),
+            // Read by mesh::notices into a view of its own (I2874). Counted as a runtime older
+            // than the kind counts it, so a mesh of mixed versions keeps one digest.
+            EventBody::NoticePublished { .. } => opaque += 1,
         }
     }
 

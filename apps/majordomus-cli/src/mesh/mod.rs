@@ -58,6 +58,7 @@ pub mod journal;
 pub mod link;
 pub mod manager;
 pub mod multicast;
+pub mod notices;
 pub mod page;
 pub mod protocol;
 pub mod provider;

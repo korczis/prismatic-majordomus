@@ -1159,6 +1159,8 @@ pub enum MeshCommand {
     Handover(MeshHandoverArgs),
     /// Ask the mesh for a review, or answer a request
     Review(MeshReviewArgs),
+    /// Tell every linked machine what a session did, once: a cleanup, a prune and its bytes
+    Notice(MeshNoticeArgs),
     /// The mesh build cache: what each dependency install and build directory is cached under
     BuildCache(MeshBuildCacheArgs),
     /// Who runs this: the session, board peer, issue and address behind a pid, host:pid, run tag, issue or path; exits 10 when no evidence names one
@@ -1713,7 +1715,7 @@ pub struct MeshViewArgs {
     /// Only this runtime (`<node>-<runtime>`), or every runtime of a node id
     #[arg(long)]
     pub runtime: Option<String>,
-    /// Only this collection: sessions, claims, overlaps, handovers or reviews
+    /// Only this collection: sessions, claims, overlaps, handovers, reviews, records or notices
     #[arg(long)]
     pub kind: Option<String>,
     /// At most this many of each collection, the newest first kept
@@ -2519,6 +2521,37 @@ pub struct MeshReviewWithdrawArgs {
     /// What came of it, or why it is void (up to 8 KiB)
     #[arg(long)]
     pub note: Option<String>,
+    #[command(flatten)]
+    /// Where the repository is and how to answer.
+    pub query: MeshQueryArgs,
+}
+
+#[derive(Debug, Args)]
+/// `mesh notice`: what a session did, and to what, said once to every linked machine. One per
+/// run and at most one a minute, because a notice stays in the journal for its stream's life.
+///
+/// ```
+/// use clap::Parser;
+/// use majordomus_cli::cli::{Cli, Command, MeshCommand, MeshNoticeArgs};
+///
+/// let cli = Cli::try_parse_from(["majordomus", "mesh", "notice", "disk prune",
+///     "one run, 3 caches", "--session", "s1", "--bytes", "4096"]).unwrap();
+/// let Command::Mesh(mesh) = cli.command else { panic!("expected `mesh`") };
+/// let MeshCommand::Notice(notice) = mesh.command else { panic!("expected `notice`") };
+/// let notice: MeshNoticeArgs = notice;
+/// assert_eq!((notice.subject.as_str(), notice.bytes), ("disk prune", Some(4096)));
+/// ```
+pub struct MeshNoticeArgs {
+    /// What the session did it to, one line of up to 256 bytes
+    pub subject: String,
+    /// What it did, up to 1 KiB
+    pub text: String,
+    /// The session that did it, within this runtime
+    #[arg(long)]
+    pub session: String,
+    /// The bytes it freed or moved
+    #[arg(long)]
+    pub bytes: Option<u64>,
     #[command(flatten)]
     /// Where the repository is and how to answer.
     pub query: MeshQueryArgs,
@@ -9101,6 +9134,17 @@ pub const EXAMPLES: &[CommandExamples] = &[
             title: "Withdraw a review request with its result",
             description: "Only the runtime that asked may withdraw its request, from any of its sessions; the note is the requester's own result and never an answer. It needs the running server; without one it exits 10.",
             argv: &["mesh", "review", "withdraw", "stream/r-000000000000", "--session", "s1", "--note", "superseded"],
+            setup: &[],
+            expect: Expect::ExitCode(10),
+        }],
+    },
+    CommandExamples {
+        command: "mesh notice",
+        examples: &[ExampleDoc {
+            id: "mesh-notice",
+            title: "Tell every linked machine what a session did",
+            description: "One notice per run: what was done, to what, and the bytes when there are any. It needs the running server; without one it says the notice was not sent and exits 10, and a caller that reports through it keeps its own exit status.",
+            argv: &["mesh", "notice", "disk prune", "one run, 3 caches", "--session", "s1", "--bytes", "4096"],
             setup: &[],
             expect: Expect::ExitCode(10),
         }],

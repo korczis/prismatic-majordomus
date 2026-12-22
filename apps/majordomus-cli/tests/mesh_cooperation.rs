@@ -318,6 +318,19 @@ fn two_runtimes_link_and_share_sessions_claims_reviews_and_a_handover() {
         })
     });
 
+    // A says what it did; B reads it once, with its bytes, and the two digests still agree.
+    let told = json!({"session": "a1", "subject": "disk prune", "text": "3 caches", "bytes": 4096});
+    let (status, sent) = post(&sa, "/api/v1/mesh/notices", told.clone());
+    assert_eq!(status, 200, "{sent}");
+    let (status, refused) = post(&sa, "/api/v1/mesh/notices", told);
+    assert_eq!(status, 400, "a second within the minute: {refused}");
+    wait_until("B reads A's notice", Duration::from_secs(10), || {
+        let there = sb.get("/api/v1/mesh/state?kind=notices").1;
+        there["notices"].as_array().is_some_and(|n| {
+            n.len() == 1 && n[0]["event"] == sent["event"] && n[0]["bytes"] == json!(4096)
+        })
+    });
+
     // A publishes its handover; B consumes it into its own handovers directory.
     a.fixture.write(
         ".ai/local/state/handovers/20260915T120000Z--feature-mesh--0123456--00000000000000aa.md",

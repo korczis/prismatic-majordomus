@@ -96,6 +96,15 @@ mcp 6 tools/call '{"name":"majordomus_mesh_beat","arguments":{"session":"legacy"
 grep -q 'not_own' "$T/beat-other.out" \
   || { echo "    an MCP client beat for another session:"; cat "$T/beat-other.out"; exit 1; }
 
+# a client says what it did for its own session over MCP, and the mesh state shows it (I2874)
+mcp 50 tools/call '{"name":"majordomus_mesh_notice","arguments":{"subject":"disk prune","text":"freed the build cache","bytes":4096}}' \
+  -H "mcp-session-id: $sid" > "$T/notice.out" || { echo "    the MCP notice failed"; cat "$T/notice.out"; exit 1; }
+grep -q '"isError":true' "$T/notice.out" && { echo "    the MCP notice was refused:"; cat "$T/notice.out"; exit 1; }
+notices() { "$RB" mesh state --kind notices --format json 2>/dev/null; }
+notices | jq -e '[.notices[]? | select(.subject == "disk prune" and .text == "freed the build cache"
+    and .bytes == 4096 and (.session | test("/board-p[0-9]+$")))] | length == 1' >/dev/null \
+  || { echo "    the notice is not in mesh state --kind notices once:"; notices | jq '.notices'; exit 1; }
+
 # a command-line claim whose session never beats, and one a long-running process keeps
 expect_exit 0 "$RB" mesh claim tools --session legacy
 expect_grep '^written '

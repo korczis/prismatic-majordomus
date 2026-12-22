@@ -375,12 +375,31 @@ Three layers, deliberately separate:
   older than marks reads a mark as a phase like any other, so on it a mark keeps the claims
   of a session that is already waiting for up to one more ttl.
 
+## Notices
+
+A session tells every linked machine what it did with one notice (I2874): `majordomus mesh notice
+<subject> <text> --session <id> [--bytes n]`, `POST /api/v1/mesh/notices`, MCP
+`majordomus_mesh_notice`. It is a `notice_published` event with `session`, `subject` (one line, at
+most 256 bytes), `text` (at most 1 KiB) and, when there are any, `bytes`. Credential shapes in the
+subject and the text are redacted before it is signed.
+
+`majordomus mesh state --kind notices` and `majordomus monitor` show it: the newest 64 of each
+stream. It decides nothing. The folded state and its digest carry no notice, only a count of events
+nothing is folded from, so a runtime older than the kind relays it and still agrees on the digest.
+
+**A notice is permanent for its stream's life.** Compaction removes only whole dead streams, so each
+one counts against its node's event quota until its runtime is gone. A session therefore publishes at
+most one a minute, and a caller publishes one per run, never one per item.
+
+With no running server the command says the notice was not sent, and why, and exits 10. A command that
+reports its own work through a notice keeps its own exit status whether or not it was sent.
+
 ## Events, ordering and deduplication
 
 Everything cooperative is an event of the journal: `session_opened`, `session_closed`,
 `claim_acquired`, `claim_released`, `handover_published`, `handover_consumed`,
 `review_requested`, `review_answered`, `review_withdrawn`, `session_beat` (a working session's progress and phase, left out of `mesh events` unless `--beats` asks and never a monitor signal), and a node's offer of its build
-cache, `build_cache_offered` and `build_cache_withdrawn` ([Build-cache offers](#build-cache-offers)), and a typed coordination record, `record_written` ([Typed records](#typed-records)). A person or an agent reads the journal folded, not raw, through `majordomus monitor`
+cache, `build_cache_offered` and `build_cache_withdrawn` ([Build-cache offers](#build-cache-offers)), and a typed coordination record, `record_written` ([Typed records](#typed-records)), and `notice_published`, what a session did ([Notices](#notices)). A person or an agent reads the journal folded, not raw, through `majordomus monitor`
 (`docs/MONITOR.md`, ADR 0133). It drops a board session's unchanged re-projection on each
 heartbeat, marks what names the reader, and pages with the full causal key rather than the
 Lamport stamp alone. An event carries its stream, a dense sequence, a
@@ -1385,6 +1404,7 @@ majordomus mesh handover consume <id> --session s2
 majordomus mesh review request feature/x --session s1 --reviewer <runtime>
 majordomus mesh review answer <request-key> --session s2 --verdict approved
 majordomus mesh review withdraw <request-key> --session s1 --note 'superseded by the rebuilt head'
+majordomus mesh notice 'disk prune' 'one run, 3 caches' --session s1 --bytes 4096   # once per run
 ```
 
 Every command has `--format json`, which prints the capability's answer unchanged.
@@ -1410,13 +1430,13 @@ and the cursor of everything held, from which a reader follows what comes next.
 **HTTP and OpenAPI.** `GET /api/v1/mesh`, `/nodes`, `/identity`, `/doctor`, `/firewall?port=`, `/cooperation`,
 `/peers`, `/peer?runtime=`, `/state`, `/events?cursor=&after=&limit=&newest=`; `POST /api/v1/mesh/register`,
 `/verify`, `/sessions`, `/sessions/close`, `/claims`, `/claims/release`, `/handovers`,
-`/handovers/consume`, `/reviews`, `/reviews/answer`, `/reviews/withdraw`, `/link/hello`, `/link/sync`. The schemas
+`/handovers/consume`, `/reviews`, `/reviews/answer`, `/reviews/withdraw`, `/notices`, `/link/hello`, `/link/sync`. The schemas
 are in `/openapi.json`, generated from the capability declarations.
 
 **MCP.** `majordomus_mesh`, `_nodes`, `_identity`, `_doctor`, `_firewall`, `_register`, `_cooperation`, `_peers`,
 `_peer`, `_state`, `_events`, `_verify`, `_session_open`, `_session_close`, `_claim`,
 `_release`, `_handover_publish`, `_handover_consume`, `_review_request`, `_review_answer`,
-`_review_withdraw`. An
+`_review_withdraw`, `_notice`. An
 agent claims work with `majordomus_mesh_claim` instead of inventing a coordination channel;
 without a `session` the call acts for the agent's own board session.
 

@@ -446,6 +446,11 @@ pub const LOCAL: &[LocalCommand] = &[
         note: "runs mesh.review.withdraw on this checkout's running server, whose journal holds the request.",
     },
     LocalCommand {
+        command: "mesh notice",
+        reason: LocalReason::RendersCapability("mesh.notice"),
+        note: "runs mesh.notice on this checkout's running server, whose journal carries the notice to every linked runtime.",
+    },
+    LocalCommand {
         command: "capabilities validate",
         reason: LocalReason::RendersCapability("repository.info"),
         note: "reports the registry's own validation, which repository.info answers as the diagnostics of the process that built it.",

@@ -58,7 +58,7 @@ Kinds, by source:
 - **mesh**: `session_joined`, `session_changed`, `session_left`, `claimed`, `released`,
   `handover`, `handover_taken`, `review_requested`, `review_answered`, `review_withdrawn`,
   `record` (a typed coordination record written or revised, I4665; a blocker, decision or
-  handoff asks for attention).
+  handoff asks for attention), `notice` (what a session did, and its bytes, I2874).
 - **executor**: `merged`, `merge_failed`, `verification_failed`, `refreshed`,
   `refresh_failed`, `closed`, `close_failed`, `repaired`, `repair_refused`, `lane_taken`,
   `lane_released`, `observe_failed`.

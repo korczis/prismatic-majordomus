@@ -70,6 +70,11 @@ fields:
   # an offer names a store and nothing secret: BuildCacheOffer::validate refuses user
   # information, a path, a query or a fragment in the endpoint (mesh/journal.rs, I2671)
   EventBody.BuildCacheOffered.offer: clear
+  # mesh::cooperation::publish_notice passes subject and text through redact_secrets (I2874)
+  EventBody.NoticePublished.session: clear
+  EventBody.NoticePublished.subject: redacted
+  EventBody.NoticePublished.text: redacted
+  EventBody.NoticePublished.bytes: clear
   # a reason from the fixed vocabulary of mesh::build_cache::offer::current, one line
   EventBody.BuildCacheWithdrawn.reason: clear
   EventBody.BuildHostObserved.ok: clear

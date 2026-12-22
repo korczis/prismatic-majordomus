@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-registry/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical capability registry; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.1",
+  "generator": "majordomus-cli 1.6.0",
   "modules": [
     {
       "id": "artifacts",
@@ -289,7 +289,7 @@
       "description": "The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.",
       "stability": "experimental",
       "source": "builtin",
-      "capabilities": 37
+      "capabilities": 38
     },
     {
       "id": "models",
@@ -58892,6 +58892,147 @@
       "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
     },
     {
+      "id": "mesh.notice",
+      "module": "mesh",
+      "kind": "command",
+      "title": "Say what a session did",
+      "description": "Publish one notice of what a session did and to what — a worktree cleanup run, a disk prune run with its bytes — signed and replicated to every linked runtime, and shown by mesh.state with kind notices and by the monitor. It decides nothing and is no part of the folded state or its digest. A session publishes at most one a minute, and a notice stays in the journal for its stream's life: one per run, not one per item. Writes this runtime's journal only.",
+      "input": {
+        "name": "NoticeInput",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "session": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The session that did it; the calling MCP session's own when omitted."
+            },
+            "subject": {
+              "type": "string",
+              "description": "What it did it to, one line of up to 256 bytes: `worktree cleanup`, `disk prune`."
+            },
+            "text": {
+              "type": "string",
+              "description": "What it did, up to 1 KiB."
+            },
+            "bytes": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "uint64",
+              "minimum": 0,
+              "description": "The bytes it freed or moved."
+            }
+          },
+          "required": [
+            "subject",
+            "text"
+          ],
+          "description": "The input of `mesh.notice`.",
+          "title": "NoticeInput"
+        }
+      },
+      "output": {
+        "name": "Written",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "description": "`<stream>/<local id>` of what was created or changed."
+            },
+            "event": {
+              "type": "string",
+              "description": "`<stream>/<seq>` of the event that says so."
+            },
+            "lamport": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0,
+              "description": "The event's Lamport stamp."
+            },
+            "durability": {
+              "$ref": "#/$defs/Durability",
+              "description": "Whether the event reached this machine's disk: `synced`, `memory` (a journal with no\nfile, by configuration), or `not_durable` — held and replicated to peers, not on disk\nhere, and not acknowledged as durable. `unknown` from an executable that predates it.",
+              "default": "unknown"
+            }
+          },
+          "required": [
+            "key",
+            "event",
+            "lamport"
+          ],
+          "description": "What an operation wrote, as its answer to the caller. Every mesh operation is an event\nappended to this runtime's journal, and the caller is handed the three facts it cannot\nwork out for itself: the mesh-wide key of the thing it created, the event that says so,\nand the Lamport stamp that places it against everyone else's events.\n\nThe key is what a later operation is addressed by — a claim is released by the key its\nacquisition returned, never by the local name it was given — and the stamp is what a\ncaller waiting for a peer to catch up compares against.\n\n```\n# use std::sync::Arc;\n# use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};\n# use majordomus_cli::mesh::cooperation::{CheckoutFacts, Cooperation, CooperationSetup};\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::HttpTransport;\n# use majordomus_cli::mesh::registry::MeshRegistry;\n# use majordomus_cli::mesh::repository::of_root_commits;\n# let cooperation = Cooperation::new(CooperationSetup {\n#     identity: Arc::new(NodeIdentity::ephemeral().unwrap()), runtime: \"0000000000000001\".into(),\n#     repository: of_root_commits(&[\"root\".into()]), endpoints: vec![\"127.0.0.1:9\".into()],\n#     version: \"doc\".into(), config: CooperationConfig::default(), trust: TrustConfig::default(),\n#     journal_path: None, registry: Arc::new(MeshRegistry::new()),\n#     transport: Arc::new(HttpTransport), board: None, checkout: CheckoutFacts::default(),\n# }).unwrap();\nuse majordomus_cli::mesh::cooperation::Written;\nuse majordomus_cli::mesh::journal::{ClaimMode, Durability, SessionInfo};\n\nlet session = SessionInfo::named(\"s1\", \"cli\");\nlet written: Written = cooperation\n    .claim(&session, vec![\"docs\".into()], None, ClaimMode::Advisory, None)\n    .unwrap();\nassert!(written.lamport > 0, \"placed against every other runtime's events\");\nassert_eq!(written.durability, Durability::Memory, \"this journal has no file\");\n\n// and the key it returned is how the claim is addressed from here on\ncooperation.release(&written.key).unwrap();\n```",
+          "title": "Written",
+          "$defs": {
+            "Durability": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "const": "synced",
+                  "description": "Appended to the journal file and synced (`fsync` of its data) before the append\nreturned."
+                },
+                {
+                  "type": "string",
+                  "const": "memory",
+                  "description": "The journal has no file: it lives in memory and its peers, by configuration."
+                },
+                {
+                  "type": "string",
+                  "const": "not_durable",
+                  "description": "The write to the journal file failed. The event is held in memory and replicated to\npeers, and is lost to this machine when the runtime restarts unless a peer still holds\nit. It is not acknowledged as durable."
+                },
+                {
+                  "type": "string",
+                  "const": "unknown",
+                  "description": "Not reported: an answer from an executable that predates this field."
+                }
+              ],
+              "description": "Whether an event this runtime wrote reached this machine's disk: what an append\nacknowledges, and the only thing a caller may say about it.\n\n```\nuse majordomus_cli::mesh::journal::Durability;\nassert_eq!(serde_json::to_value(Durability::NotDurable).unwrap(), \"not_durable\");\nassert_eq!(Durability::default(), Durability::Unknown, \"an answer that did not say\");\nassert!(Durability::Synced.is_on_disk() && !Durability::NotDurable.is_on_disk());\n```"
+            }
+          }
+        }
+      },
+      "provenance": {
+        "source": "builtin",
+        "module": "majordomus_cli::capability::builtin::mesh"
+      },
+      "exposure": {
+        "mcp": {
+          "tool": "majordomus_mesh_notice"
+        },
+        "http": {
+          "method": "POST",
+          "path": "/api/v1/mesh/notices"
+        }
+      },
+      "availability": "runtime",
+      "visibility": "public",
+      "stability": "experimental",
+      "tags": [
+        "mesh",
+        "coordination",
+        "cooperation"
+      ],
+      "benchmark": {
+        "policy": "waived",
+        "reason": "transient_state"
+      },
+      "cache": {
+        "policy": "disabled"
+      },
+      "execution": {
+        "effect": "process_state",
+        "cancellable": false,
+        "concurrency": "serial"
+      },
+      "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs"
+    },
+    {
       "id": "mesh.peer",
       "module": "mesh",
       "kind": "query",
@@ -60060,6 +60201,11 @@
                   "type": "string",
                   "const": "records",
                   "description": "The typed coordination records, their conflicts and the writes the fold ignored."
+                },
+                {
+                  "type": "string",
+                  "const": "notices",
+                  "description": "The notices sessions published of what they did: answered beside the state, never in it."
                 }
               ],
               "description": "One collection of the folded state, as `kind` names it: a reader that wants only the\nreviews is not sent the claims.\n\n```\nuse majordomus_cli::mesh::page::Kind;\n\nassert_eq!(serde_json::from_str::<Kind>(r#\"\"reviews\"\"#).unwrap(), Kind::Reviews);\nassert!(serde_json::from_str::<Kind>(r#\"\"everything\"\"#).is_err());\n```"
@@ -63589,6 +63735,11 @@
                   "type": "string",
                   "const": "records",
                   "description": "The typed coordination records, their conflicts and the writes the fold ignored."
+                },
+                {
+                  "type": "string",
+                  "const": "notices",
+                  "description": "The notices sessions published of what they did: answered beside the state, never in it."
                 }
               ],
               "description": "One collection of the folded state, as `kind` names it: a reader that wants only the\nreviews is not sent the claims.\n\n```\nuse majordomus_cli::mesh::page::Kind;\n\nassert_eq!(serde_json::from_str::<Kind>(r#\"\"reviews\"\"#).unwrap(), Kind::Reviews);\nassert!(serde_json::from_str::<Kind>(r#\"\"everything\"\"#).is_err());\n```"
@@ -63655,6 +63806,13 @@
                 }
               ],
               "description": "The build-cache offers this runtime reads from the journal, and every record it does\nnot read as one with why (I2671); absent when the journal holds none."
+            },
+            "notices": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/MeshNotice"
+              },
+              "description": "What sessions said they did, the newest 64 of each stream: only when `kind` is\n`notices`, and no part of the state or its digest."
             }
           },
           "required": [
@@ -64092,7 +64250,7 @@
                   "type": "integer",
                   "format": "uint",
                   "minimum": 0,
-                  "description": "Events of kinds this executable does not interpret."
+                  "description": "Events this state folds nothing from: those of kinds this executable does not\ninterpret, and notices, which have a view of their own."
                 },
                 "records": {
                   "type": "array",
@@ -65431,6 +65589,60 @@
                 "why"
               ],
               "description": "An offer that was not chosen, and the rule that said no.\n\n# Example\n\n```\nuse majordomus_cli::mesh::build_cache::{select, PassedOver, Policy};\nlet answer = select(&[], &Policy::default());\nlet passed: Vec<PassedOver> = answer.passed_over;\nassert!(passed.is_empty());\n```"
+            },
+            "MeshNotice": {
+              "type": "object",
+              "properties": {
+                "event": {
+                  "type": "string",
+                  "description": "The event that carries it: one event is one notice, whatever road it took here."
+                },
+                "session": {
+                  "type": "string",
+                  "description": "The session that published it, `<stream>/<session>`."
+                },
+                "runtime": {
+                  "type": "string",
+                  "description": "The runtime it published it on."
+                },
+                "published_at": {
+                  "type": "string",
+                  "description": "When, RFC 3339, by that runtime's clock."
+                },
+                "published_lamport": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Its Lamport stamp."
+                },
+                "subject": {
+                  "type": "string",
+                  "description": "What the session did it to."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "What it did."
+                },
+                "bytes": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "The bytes it freed or moved, when that is what it did."
+                }
+              },
+              "required": [
+                "event",
+                "session",
+                "runtime",
+                "published_at",
+                "published_lamport",
+                "subject",
+                "text"
+              ],
+              "description": "One notice as a reader sees it.\n\n```\nuse majordomus_cli::mesh::notices::Notice;\n\nlet notice = Notice { event: \"n-r-1/7\".into(), session: \"n-r-1/s1\".into(),\n    runtime: \"n-r\".into(), published_at: \"2026-12-20T10:00:00Z\".into(),\n    published_lamport: 7, subject: \"disk prune\".into(), text: \"one run\".into(),\n    bytes: None };\nassert!(serde_json::to_value(&notice).unwrap().get(\"bytes\").is_none(), \"absent, not null\");\n```"
             }
           }
         }
