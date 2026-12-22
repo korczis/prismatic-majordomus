@@ -399,11 +399,24 @@ pub fn decide(s: &JanitorSnapshot) -> JanitorDecision {
         survivors.push(first);
     }
 
-    // The trunk's verdict, waiting longest.
+    // The trunk's verdict, waiting longest, among the runs of the trunk's newest commit only: a
+    // run of a commit the trunk has moved past judges nothing a merge is decided on, so it never
+    // holds pull requests back (I5266: on 2026-12-16 master's validate of 8ded34f kept every
+    // pull-request validate yielding for hours after master had moved on to 82623c4).
+    let is_trunk_verdict =
+        |r: &&JanitorRun| r.path == p.verdict && r.head_branch == p.trunk && r.event == "push";
+    let trunk_head = s
+        .runs
+        .iter()
+        .filter(is_trunk_verdict)
+        .filter(|r| UNFINISHED.contains(&r.status.as_str()))
+        .max_by(|a, b| (a.created_at.as_str(), a.id).cmp(&(b.created_at.as_str(), b.id)))
+        .map(|r| r.head_sha.as_str());
     let trunk = s
         .runs
         .iter()
-        .filter(|r| r.path == p.verdict && r.head_branch == p.trunk && r.event == "push")
+        .filter(is_trunk_verdict)
+        .filter(|r| Some(r.head_sha.as_str()) == trunk_head)
         .filter(|r| Some(r.id) != s.self_run && UNFINISHED.contains(&r.status.as_str()))
         .filter_map(|r| waiting_since(r).map(|(t, at)| (t, at, r.id)))
         .min_by_key(|(t, _, id)| (*t, *id))
@@ -1017,6 +1030,60 @@ mod tests {
         assert!(kept(&d, 2).unwrap().contains("does not hold"));
         assert_eq!(act(&d, 3), None, "a train top never yields");
         assert_eq!(act(&d, 6), None, "master itself");
+    }
+
+    /// A trunk run of a commit the trunk has moved past starves nothing (I5266): master's run
+    /// of the old commit has waited eighteen hours, its run of the new commit ten minutes, so
+    /// the trunk is the new run, it is not starved, and the pull request's validate is kept.
+    #[test]
+    fn a_trunk_run_of_a_superseded_commit_starves_nothing() {
+        let d = decide(&snapshot(
+            vec![
+                run(1, V, "push", "master", "old", "queued", "01:30:00", None),
+                run(2, V, "push", "master", "new", "queued", "19:20:00", None),
+                run(
+                    3,
+                    V,
+                    "pull_request",
+                    "a",
+                    "a",
+                    "queued",
+                    "19:00:00",
+                    Some(7),
+                ),
+            ],
+            vec![pull(7, "a", "a", &[])],
+        ));
+        let t = d.trunk.as_ref().unwrap();
+        assert_eq!(
+            (t.run, t.waited_minutes, t.starved),
+            (2, 10, false),
+            "the trunk's newest commit"
+        );
+        assert!(!d.trunk_starved);
+        assert_eq!(act(&d, 3), None, "nothing to yield to");
+        assert_eq!(act(&d, 1), None, "the trunk's runs are never cancelled");
+        // with the new commit's run alone past the minutes, the trunk starves again
+        let d = decide(&snapshot(
+            vec![
+                run(1, V, "push", "master", "old", "queued", "01:30:00", None),
+                run(2, V, "push", "master", "new", "queued", "18:30:00", None),
+                run(
+                    3,
+                    V,
+                    "pull_request",
+                    "a",
+                    "a",
+                    "queued",
+                    "19:00:00",
+                    Some(7),
+                ),
+            ],
+            vec![pull(7, "a", "a", &[])],
+        ));
+        let t = d.trunk.as_ref().unwrap();
+        assert_eq!((t.run, t.waited_minutes, t.starved), (2, 60, true));
+        assert_eq!(act(&d, 3), Some(JanitorActKind::Yield));
     }
 
     /// No trunk validate waiting, or a clock that cannot be read, starves nothing.
