@@ -123834,6 +123834,13 @@
         "source": "test/cases/4655_a_mesh_read_does_not_wait_on_a_build.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4663_fabric_legacy_baseline.sh",
+        "kind": "test",
+        "label": "test/cases/4663_fabric_legacy_baseline.sh",
+        "route": "/cockpit/objects/test/test-cases-4663-fabric-legacy-baseline-sh",
+        "source": "test/cases/4663_fabric_legacy_baseline.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
         "kind": "test",
         "label": "test/cases/4665_a_host_lists_its_runtimes.sh",
@@ -178130,6 +178137,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4663_fabric_legacy_baseline.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -183441,8 +183453,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4913,
-      "edges": 11075,
+      "nodes": 4914,
+      "edges": 11076,
       "acyclic": false,
       "truncated": false
     }
