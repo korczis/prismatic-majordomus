@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "0bc265120efa2c06eeae03c00a39715de124c17c34fa051c117fb321a2c308b8",
+    "fingerprint": "cf86d7364ecab8e14850b840c19e97791a33cde3ef2e6e4e9b07757080f766ee",
     "summary": {
-      "total": 4431,
+      "total": 4433,
       "builtin": 241,
-      "declarative": 4190,
+      "declarative": 4192,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4190
+        "resource": 4192
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4200
+        "implemented": 4202
       },
       "mcp_tools": 220,
-      "mcp_resources": 4248,
+      "mcp_resources": 4250,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1496,
+        "capabilities": 1497,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 742,
+        "capabilities": 743,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "927f99762923babe68f938de3c65e66ca75e50ce6d5acabf1961e79800807620",
+    "fingerprint": "5e97a73b255df613a23356ec5c5f6800377b8d1a3e26bfffc2208c7856806b7d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1496,
+      "issue": 1497,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 742,
+      "test": 743,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160166
+        "bytes": 160281
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131344,6 +131344,17 @@
         "bytes": 3535
       },
       {
+        "uri": "majordomus://issue/I5256",
+        "kind": "issue",
+        "identity": "I5256",
+        "title": "The UI audit waits for its server by time, not by a count of polls",
+        "description": "scripts/ui waits for the server it starts until a deadline of MJ_UI_READY_SECONDS (default 180), and a server that has not answered by then is named with the seconds it was given.",
+        "path": ".ai/repo/project/issues/I5256.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2345
+      },
+      {
         "uri": "majordomus://issue/I5262",
         "kind": "issue",
         "identity": "I5262",
@@ -147106,6 +147117,14 @@
         "bytes": 6860
       },
       {
+        "uri": "majordomus://test/test/cases/5355_the_ui_audit_waits_for_its_server_by_time.sh",
+        "kind": "test",
+        "identity": "test/cases/5355_the_ui_audit_waits_for_its_server_by_time.sh",
+        "path": "test/cases/5355_the_ui_audit_waits_for_its_server_by_time.sh",
+        "source_class": "case",
+        "bytes": 2397
+      },
+      {
         "uri": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/535_content_links_name_the_built_commit.sh",
@@ -149407,7 +149426,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1496
+      "objects": 1497
     },
     {
       "name": "knowledge",
@@ -149569,7 +149588,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 742
+      "objects": 743
     },
     {
       "name": "use-case",

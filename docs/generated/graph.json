@@ -93727,6 +93727,48 @@
         }
       },
       {
+        "id": "majordomus://issue/I5256",
+        "kind": "issue",
+        "label": "I5256",
+        "summary": "The UI audit waits for its server by time, not by a count of polls",
+        "route": "/cockpit/objects/issue/i5256",
+        "source": ".ai/repo/project/issues/I5256.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "start_server waits until MJ_UI_READY_SECONDS seconds after the server started, 180 when unset",
+            "A server that does not answer in time is refused with exit 12 and a message naming the seconds",
+            "Case 5355 fails if the wait is shorter than the configured seconds or ignores them"
+          ],
+          "created_at": "2026-12-16",
+          "current_state": "start_server in scripts/ui polls the origin 150 times with a 0.2 s sleep and refuses with exit 12 when none answered; the time it allows depends on how fast each curl is refused.",
+          "depends_on": [],
+          "evidence_required": [
+            "ui_audit_waits_by_time_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The timed bounds of the ui-audit steps in validate.yml",
+            "How a timed-bound breach on a self-hosted runner is judged (yielded or red)",
+            "Where the shards run (vars.MJ_SHARD_RUNNER)"
+          ],
+          "objective": "scripts/ui waits for the server it starts until a deadline of MJ_UI_READY_SECONDS (default 180), and a server that has not answered by then is named with the seconds it was given.",
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ui",
+            "test/cases/5355_the_ui_audit_waits_for_its_server_by_time.sh",
+            ".ai/repo/project/issues/I5256.yaml"
+          ],
+          "serves": [],
+          "slug": "the-ui-audit-waits-for-its-server-by-time",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 5355_the_ui_audit_waits_for_its_server_by_time",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5262",
         "kind": "issue",
         "label": "I5262",
@@ -124291,6 +124333,13 @@
         "label": "test/cases/534_the_overview_answers_four_questions.sh",
         "route": "/cockpit/objects/test/test-cases-534-the-overview-answers-four-questions-sh",
         "source": "test/cases/534_the_overview_answers_four_questions.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5355_the_ui_audit_waits_for_its_server_by_time.sh",
+        "kind": "test",
+        "label": "test/cases/5355_the_ui_audit_waits_for_its_server_by_time.sh",
+        "route": "/cockpit/objects/test/test-cases-5355-the-ui-audit-waits-for-its-server-by-time-sh",
+        "source": "test/cases/5355_the_ui_audit_waits_for_its_server_by_time.sh"
       },
       {
         "id": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
@@ -169861,6 +169910,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5256",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5256",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5262",
         "target": "kind:issue",
         "kind": "is_a"
@@ -178521,6 +178580,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5355_the_ui_audit_waits_for_its_server_by_time.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -183587,8 +183651,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4916,
-      "edges": 11081,
+      "nodes": 4918,
+      "edges": 11084,
       "acyclic": false,
       "truncated": false
     }
