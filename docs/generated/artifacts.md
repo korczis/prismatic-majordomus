@@ -475,7 +475,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 907326 | `e47d2d74ef7e0041` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `c62a03d2e650dc5e` |
 | `site/data/registry/product.json` | `site-product` | json | 796185 | `2c237fa691b1d5fc` |
-| `site/data/registry/registry.json` | `site-registry` | json | 9729123 | `85d0e6a6e90ca1a3` |
+| `site/data/registry/registry.json` | `site-registry` | json | 9729123 | `3b4c4107c96aa8b3` |
 | `site/data/registry/why-graph.json` | `site-why-graph` | json | 180162 | `022fa9d2dff3a8c6` |
 | `site/data/registry/why.json` | `site-why` | json | 349923 | `8e3dc840f776702b` |
 | `site/static/favicon.svg` | `design-mark` | text | 903 | `12e940ffc1837450` |
