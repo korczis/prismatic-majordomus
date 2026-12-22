@@ -94050,6 +94050,41 @@
         }
       },
       {
+        "id": "majordomus://issue/I5334",
+        "kind": "issue",
+        "label": "I5334",
+        "summary": "pages-check refuses a trunk commit only for a publication that commit owes, not for one a later commit owes",
+        "route": "/cockpit/objects/issue/i5334",
+        "source": ".ai/repo/project/issues/I5334.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 5382 passes: the published trunk commit gets a note, the trunk head carrying the unpublished change is refused",
+            "Case 5377 still passes"
+          ],
+          "created_at": "2026-12-21",
+          "current_state": "A --for commit on the trunk is refused whenever the trunk owes a publication older than the deploy window, including debt from commits that landed after it.",
+          "depends_on": [],
+          "desired_state": "A --for commit is refused only when the oldest unpublished input change is its ancestor (or itself); otherwise the debt is noted as the later commits'.",
+          "evidence_required": [],
+          "milestone": "ci-critical-path",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ci/pages-check",
+            "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+            ".ai/repo/project/issues/I5334.yaml"
+          ],
+          "serves": [],
+          "slug": "a-trunk-commit-is-not-refused-for-a-later-commits-deploy",
+          "updated_at": "2026-12-21",
+          "validation": [
+            "majordomus plan validate",
+            "bash test/run.sh 5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy 5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5335",
         "kind": "issue",
         "label": "I5335",
@@ -124008,6 +124043,13 @@
         "label": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
         "route": "/cockpit/objects/test/test-cases-5377-a-head-off-the-trunk-is-not-refused-for-the-trunks-deploy-sh",
         "source": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "kind": "test",
+        "label": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "route": "/cockpit/objects/test/test-cases-5382-a-trunk-commit-is-not-refused-for-a-later-commits-deploy-sh",
+        "source": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh"
       },
       {
         "id": "majordomus://test/test/cases/53_status_vocabulary.sh",
@@ -169623,6 +169665,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5334",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5334",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5335",
         "target": "kind:issue",
         "kind": "is_a"
@@ -178143,6 +178195,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -183184,8 +183241,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4903,
-      "edges": 11064,
+      "nodes": 4905,
+      "edges": 11067,
       "acyclic": false,
       "truncated": false
     }
