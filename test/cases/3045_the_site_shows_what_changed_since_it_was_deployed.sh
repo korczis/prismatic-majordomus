@@ -134,6 +134,10 @@ render() {
   mkdir -p "$site/templates/partials" "$site/content" "$site/data"
   printf 'base_url = "https://fixture.test"\n' > "$site/config.toml"
   cp "$PARTIAL" "$site/templates/partials/since-deploy.html"
+  # the component the partial links a commit through, over a build that names its commit (I4298)
+  cp "$ROOT/site/templates/source-links.html" "$site/templates/"; mkdir -p "$site/data/generated"
+  printf '{"repository_url": "https://github.com/example/fixture"}\n' > "$site/data/generated/project.json"
+  printf '{"commit": "%s", "dirty": false}\n' "$C3" > "$site/data/build.json"
   printf '{%% include "partials/since-deploy.html" %%}\n' > "$site/templates/page.html"
   printf '+++\ntitle = "changelog"\n+++\n' > "$site/content/changelog.md"
   [ -z "$1" ] || cp "$1" "$site/data/since-deploy.json"

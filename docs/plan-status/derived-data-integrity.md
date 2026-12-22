@@ -30,9 +30,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I3775` | shares site/content/roadmap.md with I3841; they may not run concurrently |
-| WARN | `scope_conflict` | `I3775` | shares scripts/ci/derived-attributes-check with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I3775` | shares scripts/ci/derived-attributes-check with I4812; they may not run concurrently |
-| WARN | `scope_conflict` | `I3775` | shares scripts/ci/derived-attributes-check with I5272; they may not run concurrently |
+| WARN | `scope_conflict` | `I3775` | shares docs/SURFACES.md with I4255; they may not run concurrently |
+| WARN | `scope_conflict` | `I3775` | shares docs/SURFACES.md with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I3775` | shares test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh with I5272; they may not run concurrently |
+| WARN | `scope_conflict` | `I4521` | shares lib/usecase.sh with I4584; they may not run concurrently |
 | WARN | `scope_conflict` | `I4521` | shares lib/fleet.sh with I4606; they may not run concurrently |
 | WARN | `scope_conflict` | `I4521` | shares test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares scripts/derive with I4588; they may not run concurrently |

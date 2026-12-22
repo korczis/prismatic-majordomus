@@ -63479,11 +63479,12 @@
       "dependents": [],
       "scope": [
         ".gitattributes",
+        "scripts/gitattributes",
         "scripts/merge-derived",
-        "scripts/ci/derived-attributes-check",
         "site/content/roadmap.md",
         "site/content-src",
-        "test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh"
+        "docs/SURFACES.md",
+        "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh"
       ],
       "non_scope": [
         "Changing how scripts/merge-derived resolves a path that is derived",
@@ -63499,7 +63500,7 @@
         "Negative: a fixture checkout with a hand-written file under a merge=derived glob fails the gate, which names the file"
       ],
       "validation": [
-        "bash test/run.sh 3725_a_hand_written_page_is_never_resolved_as_derived",
+        "bash test/run.sh 5217_a_hand_written_page_is_never_resolved_as_derived",
         "majordomus plan validate"
       ],
       "evidence_required": [
@@ -83182,7 +83183,9 @@
         "lib/doctor.sh",
         ".ai/repo/rules/project/every-wait-is-bounded.v2.md",
         "docs/DOCTRINE.md",
-        "test/cases/4584_a_shell_wait_loop_is_a_finding.sh"
+        "test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+        "test/run.sh",
+        "lib/usecase.sh"
       ],
       "non_scope": [
         "Killing a loop; the finding names it and its owner decides"
@@ -121213,6 +121216,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2867",
+      "message": "shares lib/usecase.sh with I4584; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2867",
       "message": "shares .github/workflows/validate.yml with I4812; they may not run concurrently"
     },
     {
@@ -122179,7 +122188,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2901",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -123835,7 +123844,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2902",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -125473,7 +125482,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2903",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -127105,7 +127114,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2904",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -128749,7 +128758,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2908",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -130369,7 +130378,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2909",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -131989,7 +131998,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2910",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -133597,7 +133606,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2911",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -135211,7 +135220,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2912",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -136807,7 +136816,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2913",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -138397,7 +138406,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2914",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -139981,7 +139990,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2918",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -141559,7 +141568,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2919",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -143185,7 +143194,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3003",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -144751,7 +144760,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3004",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -146311,7 +146320,7 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3005",
-      "message": "shares site with I3775; they may not run concurrently"
+      "message": "shares docs with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -148400,6 +148409,12 @@
       "code": "scope_conflict",
       "subject": "I3087",
       "message": "shares .ai/repo/project/issues/I3087.yaml with I3373; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3087",
+      "message": "shares docs/SURFACES.md with I3775; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -162697,19 +162712,19 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3775",
-      "message": "shares scripts/ci/derived-attributes-check with I4468; they may not run concurrently"
+      "message": "shares docs/SURFACES.md with I4255; they may not run concurrently"
     },
     {
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3775",
-      "message": "shares scripts/ci/derived-attributes-check with I4812; they may not run concurrently"
+      "message": "shares docs/SURFACES.md with I5059; they may not run concurrently"
     },
     {
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3775",
-      "message": "shares scripts/ci/derived-attributes-check with I5272; they may not run concurrently"
+      "message": "shares test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh with I5272; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -163682,6 +163697,12 @@
       "code": "scope_conflict",
       "subject": "I3930",
       "message": "shares .github/workflows/validate.yml with I4569; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3930",
+      "message": "shares test/run.sh with I4584; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -169189,6 +169210,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4462",
+      "message": "shares lib/usecase.sh with I4584; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4462",
       "message": "shares docs/CLI.md with I4632; they may not run concurrently"
     },
     {
@@ -170989,6 +171016,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I4488",
+      "message": "shares test/run.sh with I4584; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4488",
       "message": "shares .ai/repo/ci with I4674; they may not run concurrently"
     },
     {
@@ -171158,6 +171191,12 @@
       "code": "scope_conflict",
       "subject": "I4513",
       "message": "shares test/cases/4513_a_derived_merge_commits_in_one_go.sh with I5272; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4521",
+      "message": "shares lib/usecase.sh with I4584; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -171746,6 +171785,12 @@
       "code": "scope_conflict",
       "subject": "I4584",
       "message": "shares lib/doctor.sh with I4850; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I4584",
+      "message": "shares test/run.sh with I4859; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -175298,7 +175343,7 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "count": 12127,
+      "count": 12134,
       "examples": [
         {
           "level": "WARN",

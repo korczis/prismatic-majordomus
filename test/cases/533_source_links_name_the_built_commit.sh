@@ -78,6 +78,7 @@ fi
 # ---------------------------------------------------------------- 2. the ratchet
 rc=0; out="$("$CHECK" 2>&1)" || rc=$?
 [ "$rc" = 0 ] || { echo "    source-pin-check fails on this tree ($rc): $out"; exit 1; }
+out_tree="$out"
 
 # At zero the gate still answers. Every template link was converted on 2026-10-08, and the
 # gate then exited 1 without a word: with nothing measured and nothing allowed both of its
@@ -134,13 +135,22 @@ printf '<a href="{{ repo }}/pull/{{ n }}">x</a>\n' >> "$R/site/templates/roadmap
 rc=0; MJ_ROOT="$R" "$CHECK" >/dev/null 2>&1 || rc=$?
 [ "$rc" = 10 ] || { echo "    source-pin-check accepted an inline pull/ copy (exit $rc)"; exit 1; }
 cp "$ROOT/site/templates/roadmap.html" "$R/site/templates/roadmap.html"
-fc="$(awk '!/^#/ && NF == 3 && $3 == "commit" { print $1; exit }' "$BASE")"
-[ -n "$fc" ] || { echo "    the baseline records no inline commit copy; the remaining ones are baselined (I4298)"; exit 1; }
-printf '<a href="{{ r }}/commit/{{ c }}">x</a>\n' >> "$R/$fc"
+# the last inline copies were paid on 2026-12-22 (I4298): none is left and none is allowed
+[ -z "$(awk '!/^#/ && NF == 3 && $3 == "commit"' "$BASE")" ] \
+  || { echo "    the baseline allows an inline commit or pull request copy again; it was paid to zero"; exit 1; }
+printf '%s\n' "$out_tree" | grep -q '; 0 inline commit/pull copy(ies)' \
+  || { echo "    the gate counts an inline commit or pull request copy: $out_tree"; exit 1; }
+# and one more in a file a baseline allows one in is refused, so an allowance is a ceiling
+cp "$ROOT/site/templates/entity.html" "$R/site/templates/entity.html"
+printf 'site/templates/entity.html 1 commit\n' >> "$R/.ai/repo/source-pin-baseline.txt"
+printf '<a href="{{ r }}/commit/{{ c }}">x</a>\n' >> "$R/site/templates/entity.html"
 rc=0; MJ_ROOT="$R" "$CHECK" >/dev/null 2>&1 || rc=$?
-[ "$rc" = 10 ] || { echo "    source-pin-check accepted one more inline commit copy in $fc (exit $rc)"; exit 1; }
+[ "$rc" = 0 ] || { echo "    source-pin-check refused the one inline copy its baseline allows (exit $rc)"; exit 1; }
+printf '<a href="{{ r }}/commit/{{ c }}">x</a>\n' >> "$R/site/templates/entity.html"
+rc=0; MJ_ROOT="$R" "$CHECK" >/dev/null 2>&1 || rc=$?
+[ "$rc" = 10 ] || { echo "    source-pin-check accepted one more inline commit copy than its baseline allows (exit $rc)"; exit 1; }
 # the component itself is the one place those URLs are made, and is never counted
-cp "$BASE" "$R/.ai/repo/source-pin-baseline.txt"; cp "$ROOT/$fc" "$R/$fc"
+cp "$BASE" "$R/.ai/repo/source-pin-baseline.txt"; cp "$ROOT/site/templates/entity.html" "$R/site/templates/entity.html"
 printf '<a href="{{ r }}/commit/{{ c }}">x</a>\n' >> "$R/site/templates/source-links.html"
 rc=0; MJ_ROOT="$R" "$CHECK" >/dev/null 2>&1 || rc=$?
 [ "$rc" = 0 ] || { echo "    source-pin-check counted the component's own commit URL (exit $rc)"; exit 1; }

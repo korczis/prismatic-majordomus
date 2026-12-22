@@ -44,7 +44,7 @@
     <div class="rounded-base border border-default bg-neutral-primary-soft p-4 text-sm">
       <span class="mb-2 block font-mono text-xs uppercase tracking-wide text-body-subtle">provenance</span>
       <dl class="space-y-2">
-        <div><dt class="text-body-subtle">source</dt><dd class="min-w-0 break-all"><a href="{{ link.source_url }}" class="break-all font-mono text-fg-brand hover:underline inline-block py-1">{{ link.source_path }}</a></dd></div>
+        <div><dt class="text-body-subtle">source</dt><dd class="min-w-0 break-all">{{ <source_file path={link.source_path} class="break-all font-mono text-fg-brand hover:underline inline-block py-1" /> }}</dd></div>
         <div><dt class="text-body-subtle">reference on GitHub</dt><dd class="min-w-0 break-all"><a href="{{ <source_blob path={"docs/generated/modules/" ~ m.id ~ ".md"} /> }}" class="break-all font-mono text-fg-brand hover:underline inline-block py-1">docs/generated/modules/{{ m.id }}.md</a></dd></div>
         {%- if build and m.rustdoc -%}{%- for s in build.surfaces -%}{%- if s.id == m.rustdoc.surface %}
         <div><dt class="text-body-subtle">crate reference</dt><dd class="min-w-0 break-all"><a href="{{ get_url(path=s.mount ~ "/" ~ m.rustdoc.path) }}" class="break-all font-mono text-fg-brand hover:underline inline-block py-1">{{ m.rustdoc.module }}</a></dd></div>

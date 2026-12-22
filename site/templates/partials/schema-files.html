@@ -15,7 +15,7 @@
     {%- for f in sch.files -%}
     <tr class="border-t border-default align-top" data-schema-file="{{ f.path }}">
       <td class="px-3 py-2 font-mono text-xs text-heading">{% if f.id %}{{ f.id }}{% else %}—{% endif %}</td>
-      <td class="px-3 py-2"><a href="{{ f.url }}" class="break-all font-mono text-xs text-fg-brand hover:underline inline-block py-1">{{ f.path }}</a></td>
+      <td class="px-3 py-2">{{ <source_file path={f.path} class="break-all font-mono text-xs text-fg-brand hover:underline inline-block py-1" /> }}</td>
       <td class="px-3 py-2 font-mono text-xs text-body">{{ f.format }}</td>
       <td class="px-3 py-2 font-mono text-xs text-body">
         {%- if f.id -%}

@@ -179,6 +179,39 @@ gate_executable() {
   rm -f "$plan.resolve"
 }
 
+# ---------------------------------------------------------------- a failing gate says why
+# A failure names three things beside its log (I2350): why the plan selected the gate (its
+# `reason`: always, the changed path and the class it fell in, or the full plan), the command
+# that reproduces it from the repository root (its `runs`, exactly as the model states it), and
+# what it answers to. That last one is derived, never listed: the rules under .ai/repo/rules
+# whose text names the gate's id as a word or the path its command runs; a gate no rule names
+# answers to the model itself, which says so with its job and lane.
+gate_rules() {  # gate_rules <id> <path of its command> — rule ids, one per line
+  local g="$1" path="$2" pat f
+  [ -d "$ROOT/.ai/repo/rules" ] || return 0
+  pat="$(printf '%s' "$g" | sed 's/[.]/[.]/g')"
+  { grep -rlE --include='*.md' -- "(^|[^[:alnum:]_.-])$pat([^[:alnum:]_-]|$)" "$ROOT/.ai/repo/rules"
+    case "$path" in */*) [ ! -f "$ROOT/$path" ] || grep -rlF --include='*.md' -- "$path" "$ROOT/.ai/repo/rules" ;; esac
+  } 2>/dev/null | LC_ALL=C sort -u | while IFS= read -r f; do
+    awk 'NR > 1 && /^---$/ { exit } /^id: / { print $2; exit }' "$f"
+  done | LC_ALL=C sort -u
+}
+gate_failure() {  # gate_failure <id> <command> — the three lines under a failed gate
+  local g="$1" cmd="$2" why where rules n
+  why="$(jq -r --arg g "$g" 'first(.gates[] | select(.id == $g) | .reason) // "the plan does not say"' "$plan")"
+  where="$(jq -r --arg g "$g" 'first(.gates[] | select(.id == $g) | "job \(.job // "?"), lane \(.lane // "?")") // "not in the plan"' "$plan")"
+  rules="$(gate_rules "$g" "${cmd%% *}")"
+  printf '    selected because: %s\n' "$why"
+  printf '    reproduce:        %s   (from the repository root)\n' "$cmd"
+  if [ -n "$rules" ]; then
+    n="$(printf '%s\n' "$rules" | wc -l | tr -d ' ')"
+    printf '    answers to:       %s%s\n' "$(printf '%s\n' "$rules" | head -n 6 | awk 'NR > 1 { printf ", " } { printf "%s", $0 }')" \
+      "$( [ "$n" -le 6 ] || printf ' and %s more rule(s)' "$(( n - 6 ))")"
+  else
+    printf '    answers to:       no rule names it; the model owns it (.ai/repo/ci/gates.yaml, %s)\n' "$where"
+  fi
+}
+
 # ---------------------------------------------------------------- before a push
 if [ "$before_push" = 1 ]; then
   # MJ_PUSH_DURATIONS and MJ_PUSH_CASES read other files in their place (a case's fixture)
@@ -219,6 +252,7 @@ if [ "$before_push" = 1 ]; then
       unjudged="$unjudged $g"
     else printf '  FAILED %s (%ss): %s\n' "$g" "$(( $(date +%s) - t0 ))" "$cmd"; sed 's/^/         | /' "$plan.$g.log" | tail -n 15
       [ -z "$fix" ] || printf '         | fix: %s\n' "$fix"
+      ! jq -e --arg g "$g" 'any(.gates[]; .id == $g)' "$plan" > /dev/null || gate_failure "$g" "$cmd"
       failed="$failed $g"; fi
     rm -f "$plan.$g.log"
   }
@@ -317,7 +351,8 @@ for g in $gates; do
   printf '\n==> %s: %s\n' "$g" "$cmd"
   t0="$(date +%s)"
   if bash -c "$cmd" < /dev/null; then printf '==> %s: ok (%ss)\n' "$g" "$(( $(date +%s) - t0 ))"; outcome=success
-  else printf '==> %s: FAILED (%ss)\n' "$g" "$(( $(date +%s) - t0 ))"; failed="$failed $g"; outcome=failure; fi
+  else printf '==> %s: FAILED (%ss)\n' "$g" "$(( $(date +%s) - t0 ))"; gate_failure "$g" "$cmd"
+    failed="$failed $g"; outcome=failure; fi
   [ -z "${MJ_CI_RECEIPTS:-}" ] || printf '%s\t%s\t%s/run-plan\n' "$g" "$outcome" "${job:-plan}" >> "$MJ_CI_RECEIPTS"
   [ -n "${MJ_CI_TIMINGS:-}" ] && printf '%s\t%s\t%s\n' "${job:-plan}" "$g" "$(( $(date +%s) - t0 ))" >> "$MJ_CI_TIMINGS"
   ran=$((ran+1))

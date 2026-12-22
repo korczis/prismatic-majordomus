@@ -11,11 +11,12 @@ current_state: "The .gitattributes line site/content/*.md merge=derived covers e
 desired_state: "Each merge=derived pattern matches only paths a derive writes, and a gate refuses a tracked path the attribute resolves as derived when a derive does not write it, naming the path. Hand-written pages either move to site/content-src, so the derive projects them, or are excluded from the glob."
 scope:
   - ".gitattributes"
+  - "scripts/gitattributes"
   - "scripts/merge-derived"
-  - "scripts/ci/derived-attributes-check"
   - "site/content/roadmap.md"
   - "site/content-src"
-  - "test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh"
+  - "docs/SURFACES.md"
+  - "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh"
 non_scope:
   - "Changing how scripts/merge-derived resolves a path that is derived"
   - "Moving the generated pages out of site/content"
@@ -24,7 +25,7 @@ acceptance_criteria:
   - "site/content/roadmap.md is either projected from site/content-src or merged as text, and a merge of two branches that edit its prose differently conflicts instead of keeping one side"
   - "Negative: a fixture checkout with a hand-written file under a merge=derived glob fails the gate, which names the file"
 validation:
-  - "bash test/run.sh 3725_a_hand_written_page_is_never_resolved_as_derived"
+  - "bash test/run.sh 5217_a_hand_written_page_is_never_resolved_as_derived"
   - "majordomus plan validate"
 evidence_required:
   - "test_a_hand_written_page_is_never_resolved_as_derived"

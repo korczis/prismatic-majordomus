@@ -82,6 +82,7 @@ mj_cmd_doctor() {
   mj_report_environment
   mj_report_reasoning
   mj_report_layout
+  mj_report_wait_loops
   mj_fleet_report_licence
   mj_report_budget doctor "$t_start"
   mj_finish_doctor
@@ -1045,6 +1046,77 @@ EOF
 $(printf '%s' "$out" | jq -r '.findings[]')
 EOF
   return 0
+}
+
+# A shell wait loop that has outlived its bound is a finding (I4584, rule
+# project.every-wait-is-bounded). Background `until grep ...; do sleep ...; done` loops grew
+# to 11-12 GB each on this machine in 2026-10 and to about 49 GB in an adopter's session in
+# 2026-11, and were found only when the disk was full. This reads the account's processes,
+# once: a shell (bash, zsh, sh, dash, ksh) whose command line holds a `while` or `until` loop
+# that sleeps, older than the bound, is named with its pid, age, resident size and command.
+# Nothing is killed: the loop's owner decides. A machine holding none prints nothing.
+#   MAJORDOMUS_WAIT_LOOP_BOUND_SECONDS   the bound (default 1800, 30 minutes)
+#   MAJORDOMUS_WAIT_LOOPS=off            not read: a use-case scenario's recorded output may
+#                                        not depend on what else this machine runs
+mj_report_wait_loops() {
+  [ "${MAJORDOMUS_WAIT_LOOPS:-}" = off ] && return 0
+  local bound="${MAJORDOMUS_WAIT_LOOP_BOUND_SECONDS:-1800}" rows pid age rss cmd
+  case "$bound" in
+    ''|*[!0-9]*)
+      mj_warn process wait-loops "MAJORDOMUS_WAIT_LOOP_BOUND_SECONDS='$bound' is not a number of seconds; the default 1800 is used"
+      bound=1800 ;;
+  esac
+  # this process is in the table, so an empty one is a read that failed, never "no loop"
+  rows="$(ps -U "$(id -u)" -o pid=,etime=,rss=,args= 2>/dev/null)" || rows=""
+  if [ -z "$rows" ]; then
+    mj_warn process wait-loops "the account's processes could not be read (ps), so no shell wait loop was looked for"
+    return 0
+  fi
+  rows="$(printf '%s\n' "$rows" | mj_wait_loop_rows "$bound" "$$")"
+  [ -n "$rows" ] || return 0
+  # A wait loop often carries a credential in its command line (`until curl -H ...`), and
+  # doctor's output is pasted and kept: redacted by the table the prompt archive uses, before
+  # the line is cut, so that no cut leaves half a token no pattern recognises.
+  # shellcheck source=capture.sh
+  [ -n "${MJ_LIB_capture:-}" ] || . "$MJ_LIB_DIR/capture.sh"
+  rows="$(printf '%s\n' "$rows" | mj_capture_redact)"
+  while IFS="$(printf '\t')" read -r pid age rss cmd; do
+    [ -n "$pid" ] || continue
+    [ "${#cmd}" -le 160 ] || cmd="${cmd:0:157}..."
+    mj_warn process "pid $pid" \
+      "a shell wait loop has run for $age (bound ${bound}s), resident $rss: $cmd — rule project.every-wait-is-bounded" \
+      "replace it with one bounded wait or a completion notification; its owner stops it (kill $pid)"
+  done <<EOF
+$rows
+EOF
+  return 0
+}
+# stdin: `ps -o pid=,etime=,rss=,args=` lines; out: pid<TAB>age<TAB>size<TAB>command of every
+# shell wait loop older than the bound (seconds), the caller's own pid left out
+mj_wait_loop_rows() { # bound, own pid
+  awk -v bound="$1" -v self="$2" '
+    function secs(e,   d, n, p, i, s) {
+      d = 0; if (index(e, "-")) { split(e, p, "-"); d = p[1]; e = p[2] }
+      n = split(e, p, ":"); s = 0
+      for (i = 1; i <= n; i++) s = s * 60 + p[i]
+      return d * 86400 + s
+    }
+    function human(s) {
+      if (s >= 86400) return sprintf("%dd%02dh", s / 86400, (s % 86400) / 3600)
+      if (s >= 3600) return sprintf("%dh%02dm", s / 3600, (s % 3600) / 60)
+      return sprintf("%dm%02ds", s / 60, s % 60)
+    }
+    {
+      pid = $1; et = $2; rss = $3
+      cmd = $0; sub(/^[ \t]*[0-9]+[ \t]+[^ \t]+[ \t]+[0-9]+[ \t]+/, "", cmd)
+      if (pid == self) next
+      sh = cmd; sub(/[ \t].*$/, "", sh); sub(/^.*\//, "", sh); sub(/^-/, "", sh)
+      if (sh !~ /^(bash|zsh|sh|dash|ksh)$/) next
+      if (cmd !~ /(^|[;&|({ \t])(while|until)[ \t]/ || cmd !~ /sleep/) next
+      age = secs(et)
+      if (age <= bound) next
+      printf "%s\t%s\t%.1f MiB\t%s\n", pid, human(age), rss / 1024, cmd
+    }'
 }
 
 # a hook file plus every file in its <hook>.d/ dispatch directory, in dispatch order

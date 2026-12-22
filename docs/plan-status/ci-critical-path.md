@@ -506,6 +506,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3930` | shares .github/workflows/validate.yml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I3930` | shares .github/workflows/validate.yml with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I3930` | shares .github/workflows/validate.yml with I4569; they may not run concurrently |
+| WARN | `scope_conflict` | `I3930` | shares test/run.sh with I4584; they may not run concurrently |
 | WARN | `scope_conflict` | `I3930` | shares scripts/ci/suite-budget with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I3930` | shares test/run.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I3930` | shares test/run.sh with I4859; they may not run concurrently |

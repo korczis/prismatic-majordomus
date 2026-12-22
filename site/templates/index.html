@@ -177,9 +177,9 @@
             byte-equal), and the build commit is the trunk this page was rendered from, which is what
             "current" means. Read as one date, the first looked stale on 2026-11-06 while the site
             was a day old. -#}
-        <p class="mt-4 text-xs text-body-subtle">Delivery the history proves, inferred at <a href="{{ project.repository_url }}/commit/{{ delivery.observed.commit }}" class="font-mono hover:underline" data-product-delivery-commit="{{ delivery.observed.commit }}">{{ delivery.observed.commit | truncate(length=7, end="") }}</a></p>
+        <p class="mt-4 text-xs text-body-subtle" data-product-delivery-commit="{{ delivery.observed.commit }}">Delivery the history proves, inferred at {{ <source_commit sha={delivery.observed.commit} label={delivery.observed.commit | truncate(length=7, end="")} class="font-mono hover:underline" /> }}</p>
         {%- if build and build.commit and build.commit != "unknown" and not build.delivery %}
-        <p class="mt-1 text-xs text-body-subtle">Verified at <a href="{{ project.repository_url }}/commit/{{ build.commit }}" class="font-mono hover:underline" data-product-verified-commit="{{ build.commit }}">{{ build.commit | truncate(length=7, end="") }}</a>{% if build.commit_time %}, committed <time datetime="{{ build.commit_time }}" class="font-mono" translate="no">{{ build.commit_time }}</time>{% endif %}</p>
+        <p class="mt-1 text-xs text-body-subtle" data-product-verified-commit="{{ build.commit }}">Verified at {{ <source_built length={7} class="font-mono hover:underline" /> }}{% if build.commit_time %}, committed <time datetime="{{ build.commit_time }}" class="font-mono" translate="no">{{ build.commit_time }}</time>{% endif %}</p>
         {%- endif %}
         <dl class="mt-2 flex flex-wrap gap-2" data-product-delivery>
           {%- for stage in delivery.stages %}{% set n = delivery.tallies[stage] | default(value=0) %}{% if n > 0 and stage != "none" %}
@@ -197,7 +197,7 @@
         <p class="mt-2 text-xs"><a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="text-fg-brand hover:underline">Every change, release by release &rarr;</a></p>
         {%- endif %}
       </div>
-      <p class="border-t border-default px-5 py-3 text-sm font-medium"><a href="{{ p_href }}" class="text-fg-brand hover:underline" data-product-open="{{ product.id }}">{{ m.hero.cta_product }} &rarr;</a>{% if p_published %} <span class="ms-1 text-xs font-normal text-body-subtle">{{ m.hero.product_snapshot }}{% if build and build.commit and build.commit != "unknown" %} <a href="{{ project.repository_url }}/commit/{{ build.commit }}" class="font-mono hover:underline" data-product-commit="{{ build.commit }}">{{ build.commit | truncate(length=7, end="") }}</a>{% endif %}</span>{% endif %}</p>
+      <p class="border-t border-default px-5 py-3 text-sm font-medium"><a href="{{ p_href }}" class="text-fg-brand hover:underline" data-product-open="{{ product.id }}">{{ m.hero.cta_product }} &rarr;</a>{% if p_published %} <span class="ms-1 text-xs font-normal text-body-subtle"{% if build and build.commit and build.commit != "unknown" %} data-product-commit="{{ build.commit }}"{% endif %}>{{ m.hero.product_snapshot }}{% if build and build.commit and build.commit != "unknown" %} {{ <source_built length={7} class="font-mono hover:underline" /> }}{% endif %}</span>{% endif %}</p>
     </figure>
     {%- endif %}
   </div>
@@ -436,7 +436,7 @@
         <h3 class="text-lg font-bold tracking-tight text-heading">On this site</h3>
         <p class="mt-2 text-sm leading-relaxed text-body">{{ m.blackboard.published }}</p>
         {%- if build and build.commit and build.commit != "unknown" %}
-        <p class="mt-auto pt-4 text-xs text-body-subtle">Built from <a href="{{ project.repository_url }}/commit/{{ build.commit }}" class="font-mono text-heading hover:underline" data-blackboard-commit="{{ build.commit }}">{{ build.commit | truncate(length=7, end="") }}</a>{% if build.dirty %}, with uncommitted changes{% endif %}</p>
+        <p class="mt-auto pt-4 text-xs text-body-subtle" data-blackboard-commit="{{ build.commit }}">Built from {{ <source_built length={7} class="font-mono text-heading hover:underline" /> }}{% if build.dirty %}, with uncommitted changes{% endif %}</p>
         {%- endif %}
       </div>
     </div>
@@ -584,12 +584,14 @@
     <dl class="mt-6 grid grid-cols-2 gap-3 md:mt-0 lg:grid-cols-4" data-trust>
       <div class="min-w-0 rounded-base border border-default bg-neutral-primary p-4" data-trust-key="release"{% if offered %} data-release="{{ offered.version }}"{% endif %}><dt class="text-xs text-body">latest release the installer resolves</dt>
         {%- if offered %}<dd class="mt-1 font-mono text-2xl font-bold text-heading"><a href="{{ offered.notes_url }}" class="hover:underline">{{ offered.version }}</a></dd><dd class="mt-1 text-xs text-body">published {{ offered.published_at | truncate(length=10, end="") }}</dd>
+        {#- the pointer that names it, with the path and the commit it was read at (I4298) -#}
+        <dd class="mt-1 break-words text-xs text-body">{{ <release_pointer /> }}</dd>
         {%- if offered.prerelease %}<dd class="mt-2 text-xs text-body" data-prerelease="{{ offered.prerelease.version }}">pre-release <a href="{{ offered.prerelease.notes_url }}" class="font-mono text-heading hover:underline">{{ offered.prerelease.version }}</a>, installed only by name{% if offered.prerelease.install_command %}: <code class="break-all font-mono text-heading">{{ offered.prerelease.install_command }}</code>{% endif %}</dd>{% endif %}
         {%- else %}<dd class="mt-1 font-mono text-2xl font-bold text-body-subtle">unknown</dd>{% endif %}</div>
       <div class="min-w-0 rounded-base border border-default bg-neutral-primary p-4" data-trust-key="verify"><dt class="text-xs text-body">confirm what you installed</dt><dd class="mt-2 break-all font-mono text-sm text-heading">{{ dist.verify_command }}</dd></div>
       <div class="min-w-0 rounded-base border border-default bg-neutral-primary p-4" data-trust-key="commit"><dt class="text-xs text-body">commit this page was built from</dt>
-        {%- if build and build.commit and build.commit != "unknown" %}<dd class="mt-1 font-mono text-2xl font-bold text-heading"><a href="{{ project.repository_url }}/commit/{{ build.commit }}" class="hover:underline">{{ build.commit | truncate(length=7, end="") }}</a></dd><dd class="mt-1 text-xs text-body">{% if build.dirty %}with uncommitted changes · {% endif %}<a href="{{ get_url(path="build.json") }}" class="text-fg-brand underline">served as build.json</a> · <a href="{{ get_url(path="/changelog/", trailing_slash=true) }}#since-deploy" class="text-fg-brand underline" data-since-deploy-link>what changed since the last deploy</a></dd>
-        {%- else %}<dd class="mt-1 font-mono text-2xl font-bold text-body-subtle">unknown</dd>{% endif %}</div>
+        {%- if build and build.commit and build.commit != "unknown" %}<dd class="mt-1 font-mono text-2xl font-bold text-heading">{{ <source_built length={7} class="hover:underline" /> }}</dd><dd class="mt-1 text-xs text-body">{% if build.dirty %}with uncommitted changes · {% endif %}<a href="{{ get_url(path="build.json") }}" class="text-fg-brand underline">served as build.json</a> · <a href="{{ get_url(path="/changelog/", trailing_slash=true) }}#since-deploy" class="text-fg-brand underline" data-since-deploy-link>what changed since the last deploy</a></dd>
+        {%- else %}<dd class="mt-1 font-mono text-2xl font-bold text-body-subtle">{{ <source_built length={7} /> }}</dd><dd class="mt-1 text-xs text-body">{{ <source_unpinned /> }}</dd>{% endif %}</div>
       <div class="min-w-0 rounded-base border border-default bg-neutral-primary p-4" data-trust-key="use-cases"><dt class="text-xs text-body">executable use cases, across areas of work</dt><dd class="mt-1 font-mono text-2xl font-bold text-heading"><a href="{{ get_url(path="/use-cases/", trailing_slash=true) }}" class="hover:underline">{{ cat.use_cases | length }}</a></dd><dd class="mt-1 text-xs text-body">{{ cat.categories | length }} areas</dd></div>
     </dl>
     {#- what is built and what is not, said in its title and opened by whoever wants the list:

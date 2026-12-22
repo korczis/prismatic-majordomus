@@ -415,7 +415,13 @@ flowchart TD
 - `.gitattributes` marks every derived path `merge=derived`. `scripts/merge-derived` keeps
   "ours" and prints that the file is now stale, so a merge never hand-merges a projection;
   derive regenerates it afterwards. `doctor` fails a clone that has not registered the
-  driver.
+  driver. The marked set is the generators' own and nothing wider: `scripts/gitattributes`
+  names each top-level site page the generator projects from `site/content-src/` one by one
+  (never a `site/content/*.md` glob, which claimed the hand-written roadmap, policy and
+  limitations pages and dropped one side of every merge of their prose), takes a root name's
+  claim back below the root (`AGENTS.md` alone is every directory's to git), and its `--check`
+  refuses, naming each, a tracked path git resolves as `merge=derived` that the managed block
+  does not claim (I3775, `test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh`).
 
 ### 8.3 How a document becomes a page
 

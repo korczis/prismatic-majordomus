@@ -34,9 +34,10 @@
 # (site/content, site/data/generated), and a committed file cannot name the commit it is in, so the
 # link cannot carry that commit here; naming master instead links a page to whatever master holds on
 # the day it is followed, not the text the page was rendered from. scripts/site-build replaces the
-# placeholder in the built site with the commit data/build.json records (master for a dirty or
-# unknown build), the same ref site/templates/source-links.html gives the template-made links, and
-# refuses a build that still carries one; scripts/ci/link-check refuses one too.
+# placeholder in the built site with the commit data/build.json records, the same ref
+# site/templates/source-links.html gives the template-made links (a dirty or unknown build has none,
+# and its links lead to /build.json, which says why), and refuses a build that still carries one;
+# scripts/ci/link-check refuses one too.
 # What a link is, where a fence ends and how a target is read are scripts/lib/markdown-scan.awk's,
 # loaded first (awk -f markdown-scan.awk -f project-links.awk), so that scripts/ci/reference-check,
 # which reads links with the same functions, refuses every link this would refuse.

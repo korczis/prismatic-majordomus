@@ -67759,15 +67759,16 @@
           "profile": "implementation",
           "scope": [
             ".gitattributes",
+            "scripts/gitattributes",
             "scripts/merge-derived",
-            "scripts/ci/derived-attributes-check",
             "site/content/roadmap.md",
             "site/content-src",
-            "test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh"
+            "docs/SURFACES.md",
+            "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh"
           ],
           "slug": "a-hand-written-page-is-never-resolved-as-derived",
           "validation": [
-            "bash test/run.sh 3725_a_hand_written_page_is_never_resolved_as_derived",
+            "bash test/run.sh 5217_a_hand_written_page_is_never_resolved_as_derived",
             "majordomus plan validate"
           ]
         }
@@ -83524,7 +83525,9 @@
             "lib/doctor.sh",
             ".ai/repo/rules/project/every-wait-is-bounded.v2.md",
             "docs/DOCTRINE.md",
-            "test/cases/4584_a_shell_wait_loop_is_a_finding.sh"
+            "test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+            "test/run.sh",
+            "lib/usecase.sh"
           ],
           "serves": [],
           "slug": "a-shell-wait-loop-is-a-finding",
@@ -123869,6 +123872,13 @@
         "source": "test/cases/4577_mj_ms_reads_any_decimal_separator.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+        "kind": "test",
+        "label": "test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+        "route": "/cockpit/objects/test/test-cases-4584-a-shell-wait-loop-is-a-finding-sh",
+        "source": "test/cases/4584_a_shell_wait_loop_is_a_finding.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4592_the_projection_apply_checkout_is_blobless_and_bounded.sh",
         "kind": "test",
         "label": "test/cases/4592_the_projection_apply_checkout_is_blobless_and_bounded.sh",
@@ -124261,6 +124271,13 @@
         "source": "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
+        "kind": "test",
+        "label": "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
+        "route": "/cockpit/objects/test/test-cases-5217-a-hand-written-page-is-never-resolved-as-derived-sh",
+        "source": "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "label": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -124273,6 +124290,13 @@
         "label": "test/cases/52_generated_artifact_typing.sh",
         "route": "/cockpit/objects/test/test-cases-52-generated-artifact-typing-sh",
         "source": "test/cases/52_generated_artifact_typing.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5300_a_failing_gate_says_why_it_ran.sh",
+        "kind": "test",
+        "label": "test/cases/5300_a_failing_gate_says_why_it_ran.sh",
+        "route": "/cockpit/objects/test/test-cases-5300-a-failing-gate-says-why-it-ran-sh",
+        "source": "test/cases/5300_a_failing_gate_says_why_it_ran.sh"
       },
       {
         "id": "majordomus://test/test/cases/531_an_entity_names_its_public_page.sh",
@@ -178213,6 +178237,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4592_the_projection_apply_checkout_is_blobless_and_bounded.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -178493,12 +178522,22 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
       {
         "source": "majordomus://test/test/cases/52_generated_artifact_typing.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5300_a_failing_gate_says_why_it_ran.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -183594,8 +183633,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4916,
-      "edges": 11079,
+      "nodes": 4919,
+      "edges": 11082,
       "acyclic": false,
       "truncated": false
     }

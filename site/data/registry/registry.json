@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "16bc5a727abca6e77cbf545ec28b8ea355d6867220063330bc3809b5ceb068e8",
+    "fingerprint": "29230f8276cb64930d0a658d21548b6f281c2c019517c8e6068bd9fb252248d0",
     "summary": {
-      "total": 4431,
+      "total": 4434,
       "builtin": 241,
-      "declarative": 4190,
+      "declarative": 4193,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4190
+        "resource": 4193
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4200
+        "implemented": 4203
       },
       "mcp_tools": 220,
-      "mcp_resources": 4248,
+      "mcp_resources": 4251,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 744,
+        "capabilities": 747,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "2edc0057d11daced791ee1b607a9ca1f8b8a90d98da06a1a12ed379bc12e882a",
+    "fingerprint": "0df89272d59cb6c4c0b08a67f10483d1b14cb5fc86cba1e91c655d606e5ab318",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 744,
+      "test": 747,
       "use-case": 50,
       "workspace": 1
     },
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 56989
+        "bytes": 57905
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110612,7 +110612,7 @@
         "title": "Doctrine",
         "path": "docs/DOCTRINE.md",
         "source_class": "document",
-        "bytes": 24460
+        "bytes": 25054
       },
       {
         "uri": "majordomus://document/docs/DOGFOODING.md",
@@ -111044,7 +111044,7 @@
         "title": "How Majordomus derives its surfaces — one typed reality, many projections",
         "path": "docs/SURFACES.md",
         "source_class": "document",
-        "bytes": 82736
+        "bytes": 83376
       },
       {
         "uri": "majordomus://document/docs/TWO_FOLDER_CONSOLIDATION.md",
@@ -111062,7 +111062,7 @@
         "title": "UI conformance — `scripts/ui`",
         "path": "docs/UI.md",
         "source_class": "document",
-        "bytes": 25672
+        "bytes": 25947
       },
       {
         "uri": "majordomus://document/docs/USE_CASES.md",
@@ -114190,7 +114190,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 121811
+        "bytes": 125527
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -114470,7 +114470,7 @@
         "identity": "lib/usecase.sh",
         "path": "lib/usecase.sh",
         "source_class": "library",
-        "bytes": 75791
+        "bytes": 76030
       },
       {
         "uri": "majordomus://implementation/lib/watch.sh",
@@ -125225,7 +125225,7 @@
         "path": ".ai/repo/project/issues/I3775.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2887
+        "bytes": 2896
       },
       {
         "uri": "majordomus://issue/I3777",
@@ -128888,7 +128888,7 @@
         "path": ".ai/repo/project/issues/I4584.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2463
+        "bytes": 2502
       },
       {
         "uri": "majordomus://issue/I4585",
@@ -139982,7 +139982,7 @@
         "path": ".ai/repo/rules/project/every-wait-is-bounded.v2.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 5164,
+        "bytes": 6236,
         "tags": [
           "process",
           "shell",
@@ -144449,7 +144449,7 @@
         "identity": "test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh",
         "path": "test/cases/3045_the_site_shows_what_changed_since_it_was_deployed.sh",
         "source_class": "case",
-        "bytes": 15871
+        "bytes": 16252
       },
       {
         "uri": "majordomus://test/test/cases/3047_a_leak_finding_names_where_it_is.sh",
@@ -146596,6 +146596,14 @@
         "bytes": 3463
       },
       {
+        "uri": "majordomus://test/test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+        "kind": "test",
+        "identity": "test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+        "path": "test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+        "source_class": "case",
+        "bytes": 5040
+      },
+      {
         "uri": "majordomus://test/test/cases/4592_the_projection_apply_checkout_is_blobless_and_bounded.sh",
         "kind": "test",
         "identity": "test/cases/4592_the_projection_apply_checkout_is_blobless_and_bounded.sh",
@@ -147001,7 +147009,7 @@
         "identity": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
         "path": "test/cases/5067_every_forge_reference_is_pinned_and_proven.sh",
         "source_class": "case",
-        "bytes": 12761
+        "bytes": 15656
       },
       {
         "uri": "majordomus://test/test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
@@ -147044,6 +147052,14 @@
         "bytes": 5899
       },
       {
+        "uri": "majordomus://test/test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
+        "kind": "test",
+        "identity": "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
+        "path": "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
+        "source_class": "case",
+        "bytes": 7626
+      },
+      {
         "uri": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "identity": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -147060,6 +147076,14 @@
         "bytes": 9232
       },
       {
+        "uri": "majordomus://test/test/cases/5300_a_failing_gate_says_why_it_ran.sh",
+        "kind": "test",
+        "identity": "test/cases/5300_a_failing_gate_says_why_it_ran.sh",
+        "path": "test/cases/5300_a_failing_gate_says_why_it_ran.sh",
+        "source_class": "case",
+        "bytes": 3425
+      },
+      {
         "uri": "majordomus://test/test/cases/531_an_entity_names_its_public_page.sh",
         "kind": "test",
         "identity": "test/cases/531_an_entity_names_its_public_page.sh",
@@ -147073,7 +147097,7 @@
         "identity": "test/cases/532_the_mcp_reference_links_its_capabilities.sh",
         "path": "test/cases/532_the_mcp_reference_links_its_capabilities.sh",
         "source_class": "case",
-        "bytes": 5726
+        "bytes": 6386
       },
       {
         "uri": "majordomus://test/test/cases/533_source_links_name_the_built_commit.sh",
@@ -147081,7 +147105,7 @@
         "identity": "test/cases/533_source_links_name_the_built_commit.sh",
         "path": "test/cases/533_source_links_name_the_built_commit.sh",
         "source_class": "case",
-        "bytes": 9891
+        "bytes": 10732
       },
       {
         "uri": "majordomus://test/test/cases/5343_proton_is_an_offload_host.sh",
@@ -147105,7 +147129,7 @@
         "identity": "test/cases/535_content_links_name_the_built_commit.sh",
         "path": "test/cases/535_content_links_name_the_built_commit.sh",
         "source_class": "case",
-        "bytes": 11086
+        "bytes": 12064
       },
       {
         "uri": "majordomus://test/test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
@@ -149563,7 +149587,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 744
+      "objects": 747
     },
     {
       "name": "use-case",

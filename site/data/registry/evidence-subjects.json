@@ -15038,6 +15038,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4584_a_shell_wait_loop_is_a_finding",
+          "path": "test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:4595_doctor_names_an_install_behind_its_lockfile",
           "path": "test/cases/4595_doctor_names_an_install_behind_its_lockfile.sh",
           "category": "e2e"
@@ -27144,6 +27150,16 @@
             "test/cases/122_liveness_gate.sh",
             ".ai/repo/rules/project/every-wait-is-bounded.v2.md"
           ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:4584_a_shell_wait_loop_is_a_finding",
+          "path": "test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+            ".ai/repo/rules/project/every-wait-is-bounded.v2.md"
+          ]
         }
       ],
       "mechanisms": [],
@@ -31491,7 +31507,9 @@
     "suite:5059_a_checkouts_own_build_names_its_commit",
     "suite:5060_a_visitor_checks_another_machine",
     "suite:5067_every_forge_reference_is_pinned_and_proven",
+    "suite:5217_a_hand_written_page_is_never_resolved_as_derived",
     "suite:529_the_preflight_reads_the_one_verdict",
+    "suite:5300_a_failing_gate_says_why_it_ran",
     "suite:531_an_entity_names_its_public_page",
     "suite:532_the_mcp_reference_links_its_capabilities",
     "suite:533_source_links_name_the_built_commit",

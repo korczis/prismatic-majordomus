@@ -319,7 +319,10 @@ A template's own link into the forge is made by one component, `site/templates/s
 `source_file` and `source_line` give a whole `<a data-forge>` element, and `release_pointer` prints the release
 pointer a page cites with the path and the commit it was read at. No branch is ever named: when the build has no
 commit to name (dirty, unknown, or no `data/build.json`), the URL forms answer `/build.json`, which says why, and
-the element forms render their label as text carrying the reason (`<span data-unresolved-link>`).
+the element forms render their label as text carrying the reason (`<span data-unresolved-link>`). That holds for
+every form, a commit or a pull request the history does hold included. `source_url` does the same for a forge URL
+the page's data already carries, and `scripts/site-build` answers `/build.json` for a committed document's own
+source links by the same decision.
 `scripts/site-build` then runs `scripts/ci/link-check --settle`: every `<a data-forge>` that git or the build's
 delivery data does not prove (a commit outside the history, a pull request no merged issue names, a `#L<n>` past
 the end of its file) becomes that text, and every unresolved reference is listed in `/unresolved-links.json`,

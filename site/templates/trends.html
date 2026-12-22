@@ -44,7 +44,7 @@
             <td class="p-2 text-body-subtle">not recorded</td>
             {%- endif %}
             {%- endfor %}
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="{{ project.repository_url }}/commit/{{ r.head_sha }}">{{ r.head_sha | truncate(length=12, end="") }}</a></td>
+            <td class="p-2 font-mono text-xs">{{ <source_commit sha={r.head_sha} label={r.head_sha | truncate(length=12, end="")} class="underline inline-block py-1" /> }}</td>
           </tr>
         {%- endfor %}
         </tbody>
