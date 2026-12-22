@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "1fa9dce416330fe56cfb262008f91563262ea91c98036fda90c1586ff4b92cab",
+    "fingerprint": "cd366f291a4d6c15e9350c496d8b47d1746ebe06cfb0063f2df00004cbf7d4c5",
     "summary": {
-      "total": 4428,
+      "total": 4429,
       "builtin": 241,
-      "declarative": 4187,
+      "declarative": 4188,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4187
+        "resource": 4188
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4197
+        "implemented": 4198
       },
       "mcp_tools": 220,
-      "mcp_resources": 4245,
+      "mcp_resources": 4246,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 742,
+        "capabilities": 743,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5b208c9db63e0c8bd5bf21433ccdb357306726b9ade62963b8be8a2ec7a6f3a0",
+    "fingerprint": "f4a34165908586f2ca2805862670fb6b39e928a7d49be4f7daf153fce2d357f9",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 742,
+      "test": 743,
       "use-case": 50,
       "workspace": 1
     },
@@ -148601,6 +148601,14 @@
         "bytes": 10029
       },
       {
+        "uri": "majordomus://test/test/cases/998_shipped_front_matter_is_portable_yaml.sh",
+        "kind": "test",
+        "identity": "test/cases/998_shipped_front_matter_is_portable_yaml.sh",
+        "path": "test/cases/998_shipped_front_matter_is_portable_yaml.sh",
+        "source_class": "case",
+        "bytes": 1894
+      },
+      {
         "uri": "majordomus://test/test/cases/999_a_parser_that_cannot_run_is_not_a_verdict.sh",
         "kind": "test",
         "identity": "test/cases/999_a_parser_that_cannot_run_is_not_a_verdict.sh",
@@ -149536,7 +149544,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 742
+      "objects": 743
     },
     {
       "name": "use-case",
