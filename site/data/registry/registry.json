@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "dc8806150ed80f2e81d8eacba4bc67e7f3718dfea4b1b656440798f513191d38",
+    "fingerprint": "acc10c220e9e79fcabf2675e944c7fdea12cae752eb4eebaa7c6d05bfaf6c02d",
     "summary": {
-      "total": 4435,
+      "total": 4436,
       "builtin": 241,
-      "declarative": 4194,
+      "declarative": 4195,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4194
+        "resource": 4195
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4204
+        "implemented": 4205
       },
       "mcp_tools": 220,
-      "mcp_resources": 4252,
+      "mcp_resources": 4253,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1498,
+        "capabilities": 1499,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b7e63ff4a9bcf4450a17f0cfed6450f83b02aed7f82376ea39163a74011dde67",
+    "fingerprint": "816c5b526550cd033d9b172cb74765149fd56240709108ad16ccda4902a59236",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1498,
+      "issue": 1499,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110441,7 +110441,7 @@
         "title": "The build cache, as a person sees it",
         "path": "docs/BUILD_CACHE.md",
         "source_class": "document",
-        "bytes": 8342
+        "bytes": 8392
       },
       {
         "uri": "majordomus://document/docs/CAPABILITIES.md",
@@ -110819,7 +110819,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118594
+        "bytes": 118865
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110846,7 +110846,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 21746
+        "bytes": 21876
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160396
+        "bytes": 160576
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111098,7 +111098,7 @@
         "title": "Worktrees",
         "path": "docs/WORKTREES.md",
         "source_class": "document",
-        "bytes": 63372
+        "bytes": 64076
       },
       {
         "uri": "majordomus://document/docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
@@ -129221,6 +129221,17 @@
         "bytes": 9370
       },
       {
+        "uri": "majordomus://issue/I4635",
+        "kind": "issue",
+        "identity": "I4635",
+        "title": "mesh verify names the reason of an answer that carries no check and no peer, so its \\\"see above\\\" points at something",
+        "description": "When `majordomus mesh verify` receives an answer with no check and no peer, its text output prints one FAIL line above the verdict that names the answer's reason. This happens when no server runs the mesh and the answer is `{active: false, reason}`, or when a reply carries only a reason. The verdict stays a failure (exit 10), because a mesh nobody can verify is a failed verification. It no longer says \\\"see above\\\" over an empty screen.",
+        "path": ".ai/repo/project/issues/I4635.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3180
+      },
+      {
         "uri": "majordomus://issue/I4652",
         "kind": "issue",
         "identity": "I4652",
@@ -144829,7 +144840,7 @@
         "identity": "test/cases/3131_a_new_worktree_starts_from_the_remote_trunk.sh",
         "path": "test/cases/3131_a_new_worktree_starts_from_the_remote_trunk.sh",
         "source_class": "case",
-        "bytes": 5604
+        "bytes": 7808
       },
       {
         "uri": "majordomus://test/test/cases/3150_the_cooperation_model_is_one_record.sh",
@@ -149445,7 +149456,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1498
+      "objects": 1499
     },
     {
       "name": "knowledge",

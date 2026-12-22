@@ -2872,6 +2872,34 @@ mod tests {
         );
     }
 
+    /// The observe unit runs the doctor as the user who owns the checkout, from inside it, and
+    /// owns the state directory it writes: run as root from `/` it exited 12 on every run on
+    /// lundra and never wrote build-host.json (I4343, 2026-12-21).
+    #[test]
+    fn the_observe_unit_runs_as_the_user_in_the_checkout() {
+        let service: Vec<&str> = OBSERVE_SERVICE
+            .lines()
+            .skip_while(|l| l.trim() != "[Service]")
+            .map(str::trim)
+            .filter(|l| !l.starts_with('#'))
+            .collect();
+        let value = |key: &str| {
+            service
+                .iter()
+                .find_map(|l| l.strip_prefix(key).and_then(|r| r.strip_prefix('=')))
+        };
+        let user = value("User").expect("the observe unit names its user");
+        let dir = value("WorkingDirectory").expect("the observe unit names the checkout");
+        assert_eq!(value("StateDirectory"), Some("majordomus"));
+        assert!(
+            dir.starts_with(&format!("/home/{user}/")),
+            "the checkout {dir} belongs to {user}"
+        );
+        let exec = value("ExecStart").expect("the observe unit starts the doctor");
+        assert!(exec.starts_with(&format!("/home/{user}/")), "{exec}");
+        assert!(exec.ends_with("mesh doctor --build-host"), "{exec}");
+    }
+
     /// The provision plan installs build-host-observe.service and build-host-observe.timer
     /// and enables the timer; a second plan over the applied fixture owes nothing
     /// (I4343's acceptance criterion 3).

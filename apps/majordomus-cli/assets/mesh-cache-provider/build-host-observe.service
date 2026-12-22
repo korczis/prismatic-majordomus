@@ -5,6 +5,14 @@ After=disk-guard.timer
 
 [Service]
 Type=oneshot
+# The doctor reads its repository from the working directory and asks that checkout's server,
+# so it runs as the user who owns the checkout, in it. Run as root from /, it exited 12 on every
+# run ("no Majordomus repository found from /") and never wrote its verdict (lundra,
+# 2026-12-21, I4343). StateDirectory hands /var/lib/majordomus to that user, so the server can
+# write build-host.json beside the guard's own state; the guard runs as root and still can.
+User=korczis
+WorkingDirectory=/home/korczis/dev/prismatic-majordomus
+StateDirectory=majordomus
 ExecStart=/home/korczis/.local/bin/majordomus mesh doctor --build-host
 Nice=10
 IOSchedulingClass=idle
