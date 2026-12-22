@@ -13,6 +13,8 @@
 #      shard expression: a fork's pull request on ubuntu-latest, otherwise
 #      vars.MJ_SHARD_RUNNER, otherwise ubuntu-latest — so unset, nothing moves. Derived from
 #      the workflow, not from a list, so a new Linux matrix cannot be added without it.
+#      The rust lanes alone read vars.MJ_RUST_RUNNER before it, so they can run on a machine
+#      the browser shards are too slow on; unset, they run with the shards
 #   2  the jobs that read the variable are exactly the five named below, each a matrix job;
 #      the install matrix (ubuntu-latest and macos-latest from matrix.runner, proving the
 #      published installer on clean hosted runners) and the macOS jobs (bench, macos) never
@@ -31,6 +33,7 @@
 SHARDS="suite-shard rust site-probe-shard interaction-probe-shard ui-shard"
 GUARD="github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest'"
 SHARD_EXPR="\${{ $GUARD || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}"
+RUST_EXPR="\${{ $GUARD || vars.MJ_RUST_RUNNER || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}"
 AGG_EXPR="\${{ $GUARD || vars.MJ_AGGREGATE_RUNNER || 'ubuntu-latest' }}"
 
 # job name, matrix (1 or 0) and runs-on of every job, one tab-separated line each
@@ -47,7 +50,7 @@ jobs_of() {
 }
 
 holds() {
-  local v="${MJ_5057_VALIDATE_YML:-$ROOT/.github/workflows/validate.yml}" rows job m r n
+  local v="${MJ_5057_VALIDATE_YML:-$ROOT/.github/workflows/validate.yml}" rows job m r n want
   [ -f "$v" ] || { echo "    no workflow at $v"; return 1; }
   rows="$(jobs_of "$v")"
   [ -n "$rows" ] || { echo "    no jobs read from $v"; return 1; }
@@ -55,7 +58,8 @@ holds() {
   while IFS="$(printf '\t')" read -r job m r; do
     [ "$m" = 1 ] || continue
     case "$r" in *'matrix.'*) continue ;; esac
-    [ "$r" = "$SHARD_EXPR" ] || { echo "    matrix job $job runs on '$r', not on the shard expression '$SHARD_EXPR'"; return 1; }
+    want="$SHARD_EXPR"; [ "$job" = rust ] && want="$RUST_EXPR"
+    [ "$r" = "$want" ] || { echo "    matrix job $job runs on '$r', not on the shard expression '$want'"; return 1; }
   done <<<"$rows"
   # 2. exactly the five read the variable, each a matrix job; nothing on macOS does
   n=0
@@ -90,6 +94,14 @@ refused() { # <label> <copy>
 # a shard without the fork guard: a fork's pull request would reach the repository's machines
 awk '/^  rust:$/{f=1} f && /^    runs-on: /{print "    runs-on: ${{ vars.MJ_SHARD_RUNNER || '"'"'ubuntu-latest'"'"' }}"; f=0; next} {print}' "$V" > "$T/no-guard.yml"
 refused "the rust lanes' fork guard removed" "$T/no-guard.yml"
+# the rust lanes no longer following the shards when their own variable is unset
+awk '/^  rust:$/{f=1} f && /^    runs-on: /{sub(/vars.MJ_SHARD_RUNNER \|\| /, ""); f=0} {print}' "$V" > "$T/rust-alone.yml"
+cmp -s "$V" "$T/rust-alone.yml" && { echo "    the rust fallback mutation changed nothing"; exit 1; }
+refused "the rust lanes not falling back to the shard variable" "$T/rust-alone.yml"
+# a browser matrix reading the rust variable: it would reach a machine too slow for a browser
+awk '/^  ui-shard:$/{f=1} f && /^    runs-on: /{sub(/vars.MJ_SHARD_RUNNER/, "vars.MJ_RUST_RUNNER || vars.MJ_SHARD_RUNNER"); f=0} {print}' "$V" > "$T/ui-rust.yml"
+cmp -s "$V" "$T/ui-rust.yml" && { echo "    the ui mutation changed nothing"; exit 1; }
+refused "the ui shards reading the rust variable" "$T/ui-rust.yml"
 # a shard whose fallback is not hosted: unset, it would no longer run where it ran
 awk '/^  suite-shard:$/{f=1} f && /^    runs-on: /{sub(/vars.MJ_SHARD_RUNNER \|\| .ubuntu-latest./, "vars.MJ_SHARD_RUNNER || '"'"'lundra'"'"'"); f=0} {print}' "$V" > "$T/fallback.yml"
 cmp -s "$V" "$T/fallback.yml" && { echo "    the fallback mutation changed nothing"; exit 1; }

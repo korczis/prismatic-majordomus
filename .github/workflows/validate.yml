@@ -833,8 +833,10 @@ jobs:
     # at 21:28 after 10 of its minutes. 90 leaves that gate about 25 minutes and a slow runner
     # its margin; lanes 1 and 2 finish far inside it.
     timeout-minutes: 90
-    # where the lanes run: vars.MJ_SHARD_RUNNER, hosted when unset or a fork's (suite-shard, I5074)
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
+    # where the lanes run: vars.MJ_RUST_RUNNER, else vars.MJ_SHARD_RUNNER, hosted when both are
+    # unset or the pull request is a fork's (suite-shard, I5074). A lane peaks at a 5 GB rustc
+    # and drives no browser, so it may run on a machine the browser shards are too slow on.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_RUST_RUNNER || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
