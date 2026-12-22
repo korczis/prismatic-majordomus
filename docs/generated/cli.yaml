@@ -21837,7 +21837,7 @@ cli:
       route: /docs/cli/intent/
       executable: false
       usage: "majordomus intent [OPTIONS] <COMMAND>"
-      about: "What must become true above the milestones: every intent with its stage derived from the plan and its satisfaction from the recorded evidence, one intent, the model's own validation, and which intent a piece of work serves"
+      about: "Propose and inspect intents, add criteria, and check progress against the plan and recorded evidence"
       args:
         - name: repo
           long: repo
@@ -22799,6 +22799,121 @@ cli:
               command: "majordomus intent propose --statement 'Every page answers within 100 ms when warm'"
               setup: []
               expectation: "exits 0; prints proposed every-page-answers-within-100-ms-when-warm, .ai/repo/project/intents/every-page-answers-within-100-ms-when-warm.yaml"
+          subcommands: []
+        - path:
+            - majordomus
+            - intent
+            - criterion
+          route: /docs/cli/intent/criterion/
+          executable: true
+          usage: "majordomus intent criterion [OPTIONS] <ID>"
+          about: Add a satisfaction criterion to an existing intent using a declared verification
+          args:
+            - name: id
+              positional: true
+              help: "The intent's id"
+              value_name: ID
+              takes_value: true
+              required: true
+              global: false
+              possible_values: []
+              defaults: []
+            - name: criterion
+              long: criterion
+              positional: false
+              help: "What must hold. The criterion's id is derived from this text"
+              value_name: CRITERION
+              takes_value: true
+              required: true
+              global: false
+              possible_values: []
+              defaults: []
+            - name: verify
+              long: verify
+              positional: false
+              help: "A verification name from the default profile, without the `verify:` prefix"
+              value_name: VERIFY
+              takes_value: true
+              required: true
+              global: false
+              possible_values: []
+              defaults: []
+            - name: repo
+              long: repo
+              positional: false
+              help: "Start the search for the repository root here (default: the current directory)"
+              value_name: PATH
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: discovery
+              long: discovery
+              positional: false
+              help: How declarative files are enumerated
+              value_name: DISCOVERY
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: vcs
+                  help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                - name: filesystem
+                  help: A walk of the work tree with the same glob semantics; untracked files included
+              defaults:
+                - vcs
+            - name: strict
+              long: strict
+              positional: false
+              help: Refuse to proceed when any file of the layer carries an error diagnostic
+              value_name: STRICT
+              takes_value: false
+              required: false
+              global: true
+              possible_values: []
+              defaults:
+                - "false"
+            - name: share
+              long: share
+              positional: false
+              help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+              value_name: DIR
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: format
+              long: format
+              positional: false
+              help: Output shape
+              value_name: FORMAT
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: text
+                  help: Lines for a person
+                - name: json
+                  help: "One JSON document, deterministic"
+              defaults:
+                - text
+          examples:
+            - id: intent-criterion
+              title: Add a criterion backed by a declared verification
+              description: "Use a name from the default profile's `verification.commands`. This writes a criterion referencing `verify:tests` when the profile declares `tests`. The example repository has no such command, so the writer refuses the change and exits 13."
+              argv:
+                - intent
+                - criterion
+                - fixture-intent
+                - "--criterion"
+                - The integration tests pass
+                - "--verify"
+                - tests
+              command: "majordomus intent criterion fixture-intent --criterion 'The integration tests pass' --verify tests"
+              setup: []
+              expectation: exits 13
           subcommands: []
     - path:
         - majordomus

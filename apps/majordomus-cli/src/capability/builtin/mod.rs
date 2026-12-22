@@ -351,6 +351,8 @@ mod tests {
                 "devtask.implement",
                 // runs any executable capability, writers included (ADR 0126)
                 "executions.start",
+                // adds a criterion referencing a declared verification (I3396)
+                "intents.criterion",
                 // writes one new intent record, never a stage (ADR 0144)
                 "intents.propose",
                 // lists this machine's key in the mesh declaration's trust.allow (I2412)

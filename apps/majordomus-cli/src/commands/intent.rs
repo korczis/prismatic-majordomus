@@ -1,4 +1,4 @@
-//! `majordomus intent`: the intents, through the registry's own `intent.*` capabilities.
+//! `majordomus intent` invokes the registry's `intents.*` capabilities.
 //!
 //! This file renders; it decides nothing. Every answer is the output of the capability the
 //! CLI exposure names, executed through the one executor, so the command line, the HTTP
@@ -123,6 +123,16 @@ pub fn run(args: IntentArgs) -> Result<u8> {
                 .and_then(|v| emit(format, &v, propose_text))
                 .map(|()| 0)
         }
+        IntentCommand::Criterion {
+            id,
+            criterion,
+            verify,
+        } => {
+            let input = json!({ "id": id, "criterion": criterion, "verify": verify });
+            let v = call(&app.context, &["intent", "criterion"], input)?;
+            emit(format, &v, criterion_text)?;
+            Ok(0)
+        }
     }
 }
 
@@ -134,6 +144,17 @@ fn propose_text(v: &Value) -> String {
         s(v, "title"),
         s(v, "path"),
         s(v, "id"),
+    )
+}
+
+/// The link an issue can cite and the verification the criterion references.
+fn criterion_text(v: &Value) -> String {
+    format!(
+        "added {}#{}  verify:{}\n  {}\n",
+        s(v, "id"),
+        s(v, "criterion"),
+        s(v, "verify"),
+        s(v, "path"),
     )
 }
 
@@ -746,6 +767,18 @@ mod tests {
         assert!(said
             .starts_with("proposed fast-ui  Fast UI\n  .ai/repo/project/intents/fast-ui.yaml\n"));
         assert!(said.contains("`majordomus intent show fast-ui`"));
+    }
+
+    #[test]
+    fn a_criterion_names_the_link_its_verification_and_the_record() {
+        let output = criterion_text(&json!({
+            "id": "fast-ui", "criterion": "the-page-opens", "verify": "tests",
+            "path": ".ai/repo/project/intents/fast-ui.yaml"
+        }));
+        assert_eq!(
+            output,
+            "added fast-ui#the-page-opens  verify:tests\n  .ai/repo/project/intents/fast-ui.yaml\n"
+        );
     }
 
     #[test]

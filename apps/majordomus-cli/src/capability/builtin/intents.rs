@@ -7,13 +7,13 @@
 //!
 //! What it answers: what must become true, derived against the plan and the evidence.
 //!
-//! Every capability here reads [`crate::intent::Intents`], built on demand from the index,
+//! Six capabilities read [`crate::intent::Intents`], built on demand from the index,
 //! the plan [`crate::plan::Plan::build`] derives from the same index, and the evidence
-//! ledger. Six are read-only: there is no intent status to write, because the stage is
+//! ledger. There is no intent status to write, because the stage is
 //! derived, and no transition, because the plan already owns the lifecycle of the work an
 //! intent is realised by (ADR 0070), and the coverage of its criteria by the plan (ADR 0073).
-//! One writes, and only a new record: `intents.propose` declares what must become true and
-//! leaves the intent unplanned, its stage still derived (ADR 0144).
+//! `intents.propose` declares what must become true and leaves the intent unplanned
+//! (ADR 0144). `intents.criterion` adds a criterion tied to a declared verification.
 //!
 //! ```
 //! use majordomus_cli::capability::builtin::intents;
@@ -21,7 +21,7 @@
 //! let ids: Vec<&str> = m.capabilities.iter().map(|e| e.capability.id.as_str()).collect();
 //! assert_eq!(ids, ["intents.list", "intents.record", "intents.validate",
 //!                  "intents.coverage", "intents.preflight", "intents.binding",
-//!                  "intents.propose"]);
+//!                  "intents.propose", "intents.criterion"]);
 //! ```
 
 use schemars::JsonSchema;
@@ -455,16 +455,65 @@ fn intent_propose(
         input.id.as_deref(),
         &today[..10],
     )
-    .map_err(|e| match e {
+    .map_err(write_error)
+}
+
+fn write_error(error: crate::intent::ProposeError) -> CapabilityError {
+    match error {
         crate::intent::ProposeError::Invalid(m) => CapabilityError::InvalidInput(m),
         crate::intent::ProposeError::Exists(m) => CapabilityError::Refused(m),
         crate::intent::ProposeError::Write(m) => CapabilityError::Internal(m),
-    })
+    }
 }
 
-/// The module the registry composes: six read-only capabilities over one derivation and one
-/// that proposes a new intent, each declared once here and projected to the command line,
-/// HTTP, MCP and OpenAPI from that declaration.
+// ---------------------------------------------------------------- intents.criterion
+
+/// One satisfaction criterion for an existing intent and the verification that proves it.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::intents::IntentCriterionInput;
+/// let input: IntentCriterionInput = serde_json::from_str(
+///     r#"{"id":"fast-ui","criterion":"The page opens in 100 ms","verify":"tests"}"#,
+/// ).unwrap();
+/// assert_eq!(input.verify, "tests");
+/// assert!(serde_json::from_str::<IntentCriterionInput>(
+///     r#"{"id":"fast-ui","criterion":"The page opens in 100 ms"}"#,
+/// ).is_err());
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct IntentCriterionInput {
+    /// The existing intent's id.
+    pub id: String,
+    /// What must hold. The criterion's id is derived from this text.
+    pub criterion: String,
+    /// A name under `verification.commands` in the default profile, without `verify:`.
+    pub verify: String,
+}
+
+impl BenchmarkCases for IntentCriterionInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        vec![NamedCase::new(
+            "a declared verification",
+            Self {
+                id: "fast-ui".into(),
+                criterion: "The page opens in 100 ms".into(),
+                verify: "tests".into(),
+            },
+        )]
+    }
+}
+
+fn intent_criterion(
+    ctx: &Context,
+    input: IntentCriterionInput,
+) -> Result<crate::intent::CriterionAdded, CapabilityError> {
+    crate::intent::add_criterion(ctx, &input.id, &input.criterion, &input.verify)
+        .map_err(write_error)
+}
+
+/// The registry projects the intent readers and writers to the command line, HTTP, MCP
+/// and OpenAPI from these declarations.
 ///
 /// ```
 /// use majordomus_cli::capability::builtin::intents;
@@ -480,7 +529,7 @@ pub fn module() -> ModuleDescriptor {
     module! {
         id: "intents",
         title: "Intent",
-        description: "What must become true above the milestones that realise it: each intent's statement, invariants and satisfaction criteria, its stage derived from the plan's milestone status, each criterion's state derived from the evidence ledger, and its verdict derived from those criteria alone. Nothing is stored and nothing transitions; an intent added under the project model is answered by all of these without a registration anywhere.",
+        description: "Propose an intent, add a criterion backed by a declared verification, and inspect its progress. The plan determines the stage, the evidence ledger determines each criterion's state, and the criteria determine the verdict.",
         stability: Stability::BehaviorallyVerified,
         capabilities: [
             capability! {
@@ -605,6 +654,25 @@ pub fn module() -> ModuleDescriptor {
             .writes_repository()
             // `/intent <sentence>`: the sentence is the statement, verbatim.
             .skill("intent", "statement"),
+            capability! {
+                id: "intents.criterion",
+                kind: CapabilityKind::Command,
+                title: "Add a verification criterion to an intent",
+                description: "Add one satisfaction criterion to an existing intent. Its text determines its id. The verification name must be declared in the default profile's `verification.commands`. This operation records the reference without running the command. An unknown intent, duplicate criterion id or unresolved verification leaves the record unchanged. The answer names the intent, criterion, verification and file.",
+                input: IntentCriterionInput,
+                output: crate::intent::CriterionAdded,
+                stability: Stability::Experimental,
+                exposure: Exposure {
+                    mcp: mcp("majordomus_intent_criterion"),
+                    http: post("/api/v1/intents/criterion"),
+                    cli: Some(crate::capability::CliExposure { path: vec!["intent".into(), "criterion".into()] }),
+                },
+                tags: ["intent", "project"],
+                cache: CachePolicy::Disabled,
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::Destructive },
+                handler: intent_criterion,
+            }
+            .writes_repository(),
         ],
     }
 }
@@ -663,6 +731,12 @@ mod tests {
                 "/api/v1/intents/propose",
                 &["intent", "propose"],
             ),
+            (
+                "intents.criterion",
+                "majordomus_intent_criterion",
+                "/api/v1/intents/criterion",
+                &["intent", "criterion"],
+            ),
         ];
         let ids: Vec<&str> = m
             .capabilities
@@ -694,10 +768,9 @@ mod tests {
         }
     }
 
-    /// One capability writes, and it only proposes: the stage is derived, so there is no
-    /// status to record and no transition (ADR 0070, ADR 0144).
+    /// The two writers change the record. The stage still derives from the plan (ADR 0070).
     #[test]
-    fn only_the_proposal_writes_the_repository() {
+    fn only_proposing_and_adding_a_criterion_write_the_repository() {
         let writers: Vec<String> = module()
             .capabilities
             .iter()
@@ -706,6 +779,6 @@ mod tests {
             })
             .map(|e| e.capability.id.as_str().to_string())
             .collect();
-        assert_eq!(writers, ["intents.propose"]);
+        assert_eq!(writers, ["intents.propose", "intents.criterion"]);
     }
 }

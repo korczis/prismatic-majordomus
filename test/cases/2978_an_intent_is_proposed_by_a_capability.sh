@@ -2,7 +2,8 @@
 #
 # Until this case every intent was written by hand: six capabilities read intents and none
 # created one, so nothing that speaks to the registry — an MCP client, an HTTP caller, a
-# generated skill — could say what must become true. `intents.propose` is the one writer.
+# generated skill — could say what must become true. `intents.propose` creates the
+# record. `intents.criterion` names a check the effective profile declares.
 #
 # What is held here, through the built executable:
 #
@@ -13,7 +14,9 @@
 #   3  a half-planned intent — a milestone and no criterion — still fails, exit 10;
 #   4  a refusal writes nothing: an identity that exists, an empty statement, an id that is
 #      not a slug, a field the input does not have;
-#   5  nothing about a proposal's standing is stored: the record carries no stage or status.
+#   5  MCP adds a criterion, refuses each invalid addition without touching a record
+#      and the command line can append a second criterion without losing the first;
+#   6  nothing about a proposal's standing is stored: the record carries no stage or status.
 #
 # Skips itself when there is neither cargo nor MAJORDOMUS_BIN, as every Rust case does.
 . "$ROOT/test/lib.sh"
@@ -46,6 +49,11 @@ note() { printf '    %s\n' "$1"; fail=1; }
 "$MJ" init >/dev/null 2>&1
 pj_init
 pj_milestone M000 0
+profile=.ai/repo/profiles/implementation.yaml
+awk '{ print } /^verification:$/ { print "  commands:"; print "    - name: peer-check";
+  print "      command: \"test -f .ai/repo/policy.yaml\""; print "    - name: replay-check";
+  print "      command: \"test -f .ai/repo/profiles/implementation.yaml\"" }' "$profile" > "$S/profile.yaml"
+cp "$S/profile.yaml" "$profile"
 git add -A >/dev/null 2>&1
 git commit -qm "fixture" >/dev/null 2>&1
 
@@ -115,9 +123,45 @@ st=0; "$RB" intent propose --statement "again" --id peers-see-changes >/dev/null
 [ "$(cat "$DIR"/*.yaml | cksum) $(find "$DIR" | wc -l | tr -d ' ')" = "$before" ] \
   || note "a refused proposal changed the intents directory"
 
-# ---------------------------------------------------------------- 5. no standing is stored
+# ---------------------------------------------------------------- 5. a criterion from MCP
+tool majordomus_intent_criterion \
+  '{"id":"peers-see-changes","criterion":"Peers see every change","verify":"peer-check"}' \
+  > "$S/added.json" || note "the criterion tool failed"
+[ "$TOOL_ERR" = false ] || note "the criterion tool refused a declared check: $TOOL_TEXT"
+jq -e --arg path "$DIR/peers-see-changes.yaml" \
+  '. == {id:"peers-see-changes",criterion:"peers-see-every-change",verify:"peer-check",path:$path}' \
+  "$S/added.json" >/dev/null || note "unexpected criterion result: $(cat "$S/added.json")"
+"$RB" intent show peers-see-changes --format json > "$S/show.json" 2>"$S/show.err" \
+  || note "the CLI could not read the edited intent: $(cat "$S/show.err")"
+jq -e '.statement == "Every peer sees a change without replaying it" and
+  (.satisfaction | length) == 1 and
+  (.satisfaction[0] | .id == "peers-see-every-change" and .criterion == "Peers see every change" and
+   .evidence == "command" and .ref == "verify:peer-check" and .state == "not_run")' \
+  "$S/show.json" >/dev/null || note "the CLI did not resolve exactly the criterion written over MCP"
+
+cp -R "$DIR" "$S/accepted"
+criterion_refused() {
+  tool majordomus_intent_criterion "$2" > /dev/null || { note "$1: the server failed"; return; }
+  [ "$TOOL_ERR" = true ] || note "$1: the criterion was accepted"
+  diff -r "$S/accepted" "$DIR" >/dev/null || note "$1: the refusal changed the intent records"
+}
+criterion_refused "unknown intent" '{"id":"unknown-intent","criterion":"Peers see every change","verify":"peer-check"}'
+criterion_refused "duplicate slug" '{"id":"peers-see-changes","criterion":"Peers see every change!","verify":"peer-check"}'
+criterion_refused "unknown verification" '{"id":"peers-see-changes","criterion":"Peers see no replay","verify":"undeclared"}'
+
+# Append through the other surface. A writer that replaces the list would
+# pass the empty-list case above and silently discard the earlier criterion.
+"$RB" intent criterion peers-see-changes --criterion "Peers see no replay" --verify replay-check \
+  > "$S/append.txt" 2>"$S/append.err" || note "the CLI refused a second criterion: $(cat "$S/append.err")"
+"$RB" intent show peers-see-changes --format json > "$S/both.json" 2>"$S/both.err" \
+  || note "the CLI could not read the two criteria: $(cat "$S/both.err")"
+jq -e '[.satisfaction[] | [.id, .ref]] ==
+  [["peers-see-every-change","verify:peer-check"],["peers-see-no-replay","verify:replay-check"]]' \
+  "$S/both.json" >/dev/null || note "adding the second criterion did not preserve both references"
+
+# ---------------------------------------------------------------- 6. no standing is stored
 grep -lE '^(stage|status|state|verdict):' "$DIR"/*.yaml > "$S/stored" 2>/dev/null || true
 [ ! -s "$S/stored" ] || note "a record stores its own standing: $(tr '\n' ' ' < "$S/stored")"
 
 [ "$fail" = 0 ] || exit 1
-echo "    one capability proposes: the command line and MCP write the same unplanned record, it is valid and declared, half a plan still fails, and a refusal writes nothing"
+echo "    CLI and MCP propose the same record, MCP attaches a declared check, and refusals leave the records unchanged"

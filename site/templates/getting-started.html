@@ -13,14 +13,33 @@ majordomus init
 majordomus update
 majordomus doctor
 {% </code> %}<p class="mt-2 text-sm text-body"><code class="font-mono text-heading">init</code> writes <code class="font-mono text-heading">.ai/</code> and refuses to overwrite one that exists. <code class="font-mono text-heading">update</code> generates {% for pr in policy.projections %}<code class="font-mono text-heading">{{ pr.target }}</code>{% if not loop.last %}, {% endif %}{% endfor %} from the policy. <code class="font-mono text-heading">doctor</code> prints the {{ policy.enforcement | length }} hook lines still missing; add them and run it again until it reports zero failures.</p></li>
-      <li class="min-w-0"><h2 class="mb-2 text-lg font-semibold text-heading"><span class="font-mono text-fg-brand">3</span> Start a scoped task</h2>{% <code label="per task"> %}
+      <li class="min-w-0"><h2 class="mb-2 text-lg font-semibold text-heading"><span class="font-mono text-fg-brand">3</span> Verify a first intent</h2>
+        <p class="mb-2 text-sm text-body">Find <code>profiles.default</code> in <code>.ai/repo/policy.yaml</code>. With the initial <code>implementation</code> profile, add this list under the existing <code>verification:</code> key in <code>.ai/repo/profiles/implementation.yaml</code>. Keep the other settings. If there is already a list, add only the entry.</p>
+{% <code label="inside verification"> %}
+  commands:
+    - name: tests
+      command: "make test"
+{% </code> %}
+        <p class="my-2 text-sm text-body">Use your own test command in place of <code>make test</code>, or use the name of an existing check in both <code>--verify</code> arguments. Adjust the profile path if needed. Review each change before staging it so Git discovery can find the intent.</p>
+{% <code label="in your project"> %}
+majordomus intent propose --id project-tests --statement "The project tests pass."
+git add -- .ai/repo/profiles/implementation.yaml .ai/repo/project/intents/project-tests.yaml
+majordomus intent criterion project-tests --criterion "The test suite passes" --verify tests
+git add -- .ai/repo/project/intents/project-tests.yaml
+majordomus evidence record --verify tests
+majordomus intent show project-tests
+majordomus intent explain project-tests
+{% </code> %}
+        <p class="mt-2 text-sm text-body">Check the recorded exit even if recording succeeded. When the check passes at the current tree, the criterion reads <code>current</code> and the verdict reads <code>satisfied</code>. The stage stays <code>declared</code> and <code>intent validate</code> reports the missing milestone until you plan the work. Record the check again when the measured tree changes.</p>
+      </li>
+      <li class="min-w-0"><h2 class="mb-2 text-lg font-semibold text-heading"><span class="font-mono text-fg-brand">4</span> Start a scoped task</h2>{% <code label="per task"> %}
 majordomus start "fix OAuth callback" --scope lib/auth --profile debugging
 {% </code> %}<p class="mt-2 text-sm text-body">Scope is the set of paths the worker may touch. Profile defaults to <code class="font-mono text-heading">{{ policy.profiles.default }}</code>. Identity fields are computed from git; a worker never writes them.</p></li>
-      <li class="min-w-0"><h2 class="mb-2 text-lg font-semibold text-heading"><span class="font-mono text-fg-brand">4</span> Work, checkpoint, check</h2>{% <code label="during the task"> %}
+      <li class="min-w-0"><h2 class="mb-2 text-lg font-semibold text-heading"><span class="font-mono text-fg-brand">5</span> Work, checkpoint, check</h2>{% <code label="during the task"> %}
 majordomus check --checkpoint
 majordomus check --explain   # the effective policy and profile
 {% </code> %}<p class="mt-2 text-sm text-body">A file outside the scope is a failure, not a warning. A stale checkpoint is a warning and never blocks.</p></li>
-      <li class="min-w-0"><h2 class="mb-2 text-lg font-semibold text-heading"><span class="font-mono text-fg-brand">5</span> Hand over or finish</h2>{% <code label="end of session"> %}
+      <li class="min-w-0"><h2 class="mb-2 text-lg font-semibold text-heading"><span class="font-mono text-fg-brand">6</span> Hand over or finish</h2>{% <code label="end of session"> %}
 printf '# Objective\
 …\
 # Current State\

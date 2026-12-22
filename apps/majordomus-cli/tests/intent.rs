@@ -932,6 +932,130 @@ fn governance_claims_files_and_deployments_resolve_against_the_repository_itself
     assert_eq!(state("it-is-deployed-nowhere"), "unresolved");
 }
 
+/// A newcomer can attach evidence to a proposal immediately. An unsuccessful
+/// command leaves the original bytes intact, including any previous criterion.
+#[test]
+fn test_intent_criterion_writer() {
+    let f = Fixture::new();
+    f.write("tests/state.txt", "pass\n");
+    f.write(
+        ".ai/repo/profiles/implementation.yaml",
+        &format!(
+            "{}{}",
+            common::PROFILE,
+            concat!(
+                "verification:\n",
+                "  commands:\n",
+                "    - name: tests\n",
+                "      command: \"grep -q pass tests/state.txt\"\n",
+            )
+        ),
+    );
+    f.commit("declare a check for the first proposal");
+
+    let statement = "The probe reports a passing check";
+    let (code, proposed) = cli_json(
+        &f,
+        &[
+            "intent",
+            "propose",
+            "--id",
+            "first-check",
+            "--statement",
+            statement,
+        ],
+    );
+    assert_eq!(code, 0, "{proposed:#}");
+    let path = ".ai/repo/project/intents/first-check.yaml";
+    assert_eq!(proposed["path"], path);
+    let args = |id, text, verify| {
+        [
+            "intent",
+            "criterion",
+            id,
+            "--criterion",
+            text,
+            "--verify",
+            verify,
+        ]
+    };
+    let criterion = r#"The "probe": checks pass #1"#;
+    let (code, added) = cli_json(&f, &args("first-check", criterion, "tests"));
+    assert_eq!(code, 0, "{added:#}");
+    assert_eq!(
+        added,
+        json!({"id": "first-check", "criterion": "the-probe-checks-pass-1", "verify": "tests", "path": path})
+    );
+
+    let saved = std::fs::read(f.path(path)).unwrap();
+    for invalid in [
+        args("unknown-intent", "A different check", "tests"),
+        // Different wording and punctuation, same criterion identity.
+        args("first-check", "THE probe checks pass 1!", "tests"),
+        args("first-check", "Another check passes", "missing-check"),
+    ] {
+        let (code, out, err) = run_in(&f.root(), &invalid, "");
+        assert!(code > 0, "{invalid:?} exited {code}: {out} {err}");
+        assert_eq!(std::fs::read(f.path(path)).unwrap(), saved, "{invalid:?}");
+        assert!(!f
+            .path(".ai/repo/project/intents/unknown-intent.yaml")
+            .exists());
+    }
+
+    f.commit("the proposal and its first criterion");
+    let show = || cli_json(&f, &["intent", "show", "first-check"]).1;
+    let view = show();
+    assert_eq!(view["statement"], statement);
+    assert_eq!(view["milestones"], json!([]));
+    let checks = view["satisfaction"].as_array().unwrap();
+    assert_eq!(checks.len(), 1);
+    assert_eq!(checks[0]["id"], added["criterion"]);
+    assert_eq!(checks[0]["criterion"], criterion);
+    assert_eq!(checks[0]["evidence"], "command");
+    assert_eq!(checks[0]["ref"], "verify:tests");
+    assert_eq!(checks[0]["state"], "not_run");
+    assert_eq!(view["verdict"]["state"], "unsatisfied");
+
+    let (code, rec) = cli_json(&f, &["evidence", "record", "--verify", "tests"]);
+    assert_eq!(code, 0, "{rec:#}");
+    assert_eq!(rec["verification"]["outcome"], "pass");
+    let verified = show();
+    assert_eq!(verified["satisfaction"][0]["state"], "current");
+    assert_eq!(verified["verdict"]["state"], "satisfied");
+    assert_eq!(std::fs::read(f.path(path)).unwrap(), saved);
+    // Append to an indentationless list without changing the existing order.
+    let flat = String::from_utf8(saved)
+        .unwrap()
+        .lines()
+        .map(|line| {
+            if line.starts_with("updated_at:") {
+                format!("{line} # keep the note")
+            } else {
+                line.strip_prefix("  ").unwrap_or(line).to_owned()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\r\n");
+    f.write(path, &flat);
+    let more = [
+        "intent",
+        "criterion",
+        "first-check",
+        "--criterion",
+        "It's repeatable",
+        "--verify",
+        "tests",
+    ];
+    let (code, receipt) = cli_json(&f, &more);
+    assert_eq!(code, 0, "{receipt}");
+    let after = std::fs::read_to_string(f.path(path)).unwrap();
+    assert_eq!(after.matches("\r\n- id: ").count(), 2);
+    assert!(after.contains(" # keep the note"));
+    let checks = show();
+    assert_eq!(checks["satisfaction"][0]["id"], added["criterion"]);
+    assert_eq!(checks["satisfaction"][1]["criterion"], "It's repeatable");
+}
+
 /// A repository whose tests are none of the kinds this executable runs — pytest-style files
 /// under `tests/` — settles an intent with its own check (I3395): the profile declares the
 /// command under a name, a criterion cites it as `verify:<name>`, and `evidence record

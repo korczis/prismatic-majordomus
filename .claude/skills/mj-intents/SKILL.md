@@ -1,6 +1,6 @@
 ---
 name: mj-intents
-description: "Majordomus intents: What a piece of work is bound to before it starts; Which work carries which criterion, and why each issue exists; Every intent, with its derived stage and verdict; Which intent a piece of work serves, or why it may not proceed; Propose an intent: what must become true; One…"
+description: "Majordomus intents: What a piece of work is bound to before it starts; Which work carries which criterion, and why each issue exists; Add a verification criterion to an intent; Every intent, with its derived stage and verdict; Which intent a piece of work serves, or why it may not proceed; Propose…"
 argument-hint: "[request]"
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
@@ -17,6 +17,7 @@ $ARGUMENTS
 |---|---|---|---|---|
 | `intents.binding` | What a piece of work is bound to before it starts | `majordomus_intent_binding` | `majordomus intent binding` | reads |
 | `intents.coverage` | Which work carries which criterion, and why each issue exists | `majordomus_intent_coverage` | `majordomus intent coverage` | reads |
+| `intents.criterion` | Add a verification criterion to an intent | `majordomus_intent_criterion` | `majordomus intent criterion` | changes |
 | `intents.list` | Every intent, with its derived stage and verdict | `majordomus_intents` | `majordomus intent list` | reads |
 | `intents.preflight` | Which intent a piece of work serves, or why it may not proceed | `majordomus_intent_preflight` | `majordomus intent preflight` | reads |
 | `intents.propose` | Propose an intent: what must become true | `majordomus_intent_propose` | `majordomus intent propose` | changes |

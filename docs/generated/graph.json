@@ -979,6 +979,15 @@
         "status": "query"
       },
       {
+        "id": "capability:intents.criterion",
+        "kind": "capability",
+        "label": "intents.criterion",
+        "summary": "Add a verification criterion to an intent",
+        "route": "/cockpit/capabilities/intents.criterion",
+        "source": "apps/majordomus-cli/src/capability/builtin/intents.rs",
+        "status": "command"
+      },
+      {
         "id": "capability:intents.list",
         "kind": "capability",
         "label": "intents.list",
@@ -129805,6 +129814,26 @@
         "kind": "projects"
       },
       {
+        "source": "capability:intents.criterion",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:intents.criterion",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:intents.criterion",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:intents.criterion",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
         "source": "capability:intents.list",
         "target": "projection:cli",
         "kind": "projects"
@@ -182741,6 +182770,11 @@
       },
       {
         "source": "module:intents",
+        "target": "capability:intents.criterion",
+        "kind": "composes"
+      },
+      {
+        "source": "module:intents",
         "target": "capability:intents.list",
         "kind": "composes"
       },
@@ -183441,8 +183475,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4913,
-      "edges": 11075,
+      "nodes": 4914,
+      "edges": 11080,
       "acyclic": false,
       "truncated": false
     }

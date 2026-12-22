@@ -93,6 +93,7 @@
     "op-intent_realization-work": "docs/api/intent-realization/",
     "op-intents-binding": "docs/api/intents/",
     "op-intents-coverage": "docs/api/intents/",
+    "op-intents-criterion": "docs/api/intents/",
     "op-intents-list": "docs/api/intents/",
     "op-intents-preflight": "docs/api/intents/",
     "op-intents-propose": "docs/api/intents/",
@@ -430,6 +431,7 @@
     "schema-CpuKind": "docs/api/deploy/",
     "schema-CreateInput": "docs/api/worktree/",
     "schema-CreateReport": "docs/api/worktree/",
+    "schema-CriterionAdded": "docs/api/intents/",
     "schema-CriterionCoverage": "docs/api/shared/",
     "schema-CriticalBlocker": "docs/api/devtask/",
     "schema-CritiqueClass": "docs/api/intents/",
@@ -730,6 +732,7 @@
     "schema-IntentBinding": "docs/api/intents/",
     "schema-IntentCoverage": "docs/api/intents/",
     "schema-IntentCriterion": "docs/api/shared/",
+    "schema-IntentCriterionInput": "docs/api/intents/",
     "schema-IntentEpisode": "docs/api/intent-realization/",
     "schema-IntentEvidenceState": "docs/api/shared/",
     "schema-IntentExplanation": "docs/api/intent-realization/",
@@ -1453,8 +1456,8 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 224,
-    "schemas": 1164,
+    "operations": 225,
+    "schemas": 1166,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1644,6 +1647,7 @@
     "intent_realization.work": "intent-realization",
     "intents.binding": "intents",
     "intents.coverage": "intents",
+    "intents.criterion": "intents",
     "intents.list": "intents",
     "intents.preflight": "intents",
     "intents.propose": "intents",
@@ -1985,6 +1989,7 @@
     "CpuKind": "deploy",
     "CreateInput": "worktree",
     "CreateReport": "worktree",
+    "CriterionAdded": "intents",
     "CriterionCoverage": "shared",
     "CriticalBlocker": "devtask",
     "CritiqueClass": "intents",
@@ -2285,6 +2290,7 @@
     "IntentBinding": "intents",
     "IntentCoverage": "intents",
     "IntentCriterion": "shared",
+    "IntentCriterionInput": "intents",
     "IntentEpisode": "intent-realization",
     "IntentEvidenceState": "shared",
     "IntentExplanation": "intent-realization",
@@ -14347,6 +14353,49 @@
       "variants": []
     },
     {
+      "description": "Receipt for one criterion written to an intent. A declaration is not\nevidence. The verdict still reads the verification ledger.\n\n```\nuse majordomus_cli::intent::CriterionAdded;\nlet receipt = CriterionAdded {\n    id: \"build\".into(), criterion: \"the-build-passes\".into(),\n    verify: \"check\".into(), path: \".ai/repo/project/intents/build.yaml\".into(),\n};\nassert_eq!(serde_json::to_value(receipt).unwrap()[\"verify\"], \"check\");\n```",
+      "home": "intents",
+      "is_enum": false,
+      "name": "CriterionAdded",
+      "properties": [
+        {
+          "description": "Intent identity.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The new criterion's identity within that intent.",
+          "name": "criterion",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Verification name from the effective profile.",
+          "name": "verify",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Repository-relative record path.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "intents.criterion"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One criterion of one intent, and the work that carries it: the live issues that serve it,\nthe milestones those issues sit under, and the strength derived from them.\n\n```\nuse majordomus_cli::intent_plan::{CoverageStrength, CriterionCoverage};\nlet c = CriterionCoverage {\n    intent: \"intent-planning\".into(),\n    criterion: \"gap-is-recorded\".into(),\n    strength: CoverageStrength::Uncovered,\n    issues: vec![],\n    milestones: vec![],\n};\n// nothing serves it, so nothing in the plan will make it true\nassert_eq!(c.strength, CoverageStrength::Uncovered);\nassert!(c.issues.is_empty());\n```",
       "home": "shared",
       "is_enum": false,
@@ -22538,6 +22587,7 @@
         "intents.list",
         "intents.binding",
         "intents.coverage",
+        "intents.criterion",
         "intent_realization.explain",
         "intents.preflight",
         "intents.propose",
@@ -31564,6 +31614,42 @@
         "IntentPreflightIntent",
         "IntentView"
       ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One satisfaction criterion for an existing intent and the verification that proves it.\n\n```\nuse majordomus_cli::capability::builtin::intents::IntentCriterionInput;\nlet input: IntentCriterionInput = serde_json::from_str(\n    r#\"{\"id\":\"fast-ui\",\"criterion\":\"The page opens in 100 ms\",\"verify\":\"tests\"}\"#,\n).unwrap();\nassert_eq!(input.verify, \"tests\");\nassert!(serde_json::from_str::<IntentCriterionInput>(\n    r#\"{\"id\":\"fast-ui\",\"criterion\":\"The page opens in 100 ms\"}\"#,\n).is_err());\n```",
+      "home": "intents",
+      "is_enum": false,
+      "name": "IntentCriterionInput",
+      "properties": [
+        {
+          "description": "The existing intent's id.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What must hold. The criterion's id is derived from this text.",
+          "name": "criterion",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "A name under `verification.commands` in the default profile, without `verify:`.",
+          "name": "verify",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "intents.criterion"
+      ],
+      "used_by_schemas": [],
       "values": [],
       "variants": []
     },
@@ -74834,7 +74920,7 @@
       "slug": "intent-realization"
     },
     {
-      "description": "What must become true above the milestones that realise it: each intent's statement, invariants and satisfaction criteria, its stage derived from the plan's milestone status, each criterion's state derived from the evidence ledger, and its verdict derived from those criteria alone. Nothing is stored and nothing transitions; an intent added under the project model is answered by all of these without a registration anywhere.",
+      "description": "Propose an intent, add a criterion backed by a declared verification, and inspect its progress. The plan determines the stage, the evidence ledger determines each criterion's state, and the criteria determine the verdict.",
       "name": "intents",
       "operations": [
         {
@@ -75047,6 +75133,75 @@
           "result_schema": "IntentCoverage",
           "stability": "behaviorally_verified",
           "summary": "Which work carries which criterion, and why each issue exists"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "destructive",
+          "body_examples": [
+            {
+              "case": "a declared verification",
+              "json": "{\"id\":\"fast-ui\",\"criterion\":\"The page opens in 100 ms\",\"verify\":\"tests\"}"
+            }
+          ],
+          "body_schema": "IntentCriterionInput",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "intent criterion",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/intents/criterion\" -H \"content-type: application/json\" -d '{\"id\":\"fast-ui\",\"criterion\":\"The page opens in 100 ms\",\"verify\":\"tests\"}'",
+          "description": "Add one satisfaction criterion to an existing intent. Its text determines its id. The verification name must be declared in the default profile's `verification.commands`. This operation records the reference without running the command. An unknown intent, duplicate criterion id or unresolved verification leaves the record unchanged. The answer names the intent, criterion, verification and file.",
+          "home": "intents",
+          "id": "intents.criterion",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_intent_criterion",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/intents/criterion",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::intents",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Add a verification criterion to an intent: the result.",
+              "schema": "CriterionAdded",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "CriterionAdded",
+          "stability": "experimental",
+          "summary": "Add a verification criterion to an intent"
         },
         {
           "benchmark": "required",

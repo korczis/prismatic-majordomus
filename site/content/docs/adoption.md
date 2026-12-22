@@ -83,7 +83,45 @@ Commit `.ai/repo/` and the generated files. `.ai/local/` is this checkout's own
 state — the task record, ledger, checkpoints, handovers — and `init` ignores it; it never
 travels through git, and a fresh clone starts without it.
 
-From then on:
+### Verify a first intent
+
+Choose a check you trust to run from the repository root. Read `profiles.default`
+in `.ai/repo/policy.yaml`. The initial value is `implementation`, so the profile is
+`.ai/repo/profiles/implementation.yaml`. If yours differs, use that profile's file
+below. The example uses a project with a `make test` target.
+
+Under the profile's existing `verification:` key, add this block. Keep the other
+settings. If `commands:` already exists, append only the list item. To reuse an
+existing check instead, use its name in both `--verify` arguments.
+
+```yaml
+  commands:
+    - name: tests
+      command: "make test"
+```
+
+Replace `make test` with your project's test command. Review the profile and each
+change to the intent before staging. Git discovery needs the new file in the index.
+The proposal creates the record, and the criterion links it to the named check.
+
+<!-- majordomus:unrun The adopting project supplies its own make test target and declares tests in its default profile. This checkout declares no such verification. -->
+```bash
+majordomus intent propose --id project-tests --statement "The project tests pass."
+git add -- .ai/repo/profiles/implementation.yaml .ai/repo/project/intents/project-tests.yaml
+majordomus intent criterion project-tests --criterion "The test suite passes" --verify tests
+git add -- .ai/repo/project/intents/project-tests.yaml
+majordomus evidence record --verify tests
+majordomus intent show project-tests
+majordomus intent explain project-tests
+```
+
+Read the check's reported exit and the verdict. Recording can succeed even when
+the tests fail. A passing run at the current tree makes this single criterion
+`current` and the verdict `satisfied`. After a change to the measured tree,
+record the check again. The planning stage remains `declared` until the intent has
+a milestone. Until then, `intent validate` reports the missing milestone.
+
+### Start a scoped task
 
 ```bash
 majordomus start "<task>" --scope <paths> [--profile <name>]

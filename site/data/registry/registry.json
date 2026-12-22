@@ -6,28 +6,28 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "1fa9dce416330fe56cfb262008f91563262ea91c98036fda90c1586ff4b92cab",
+    "fingerprint": "5931ef85640b6751abc72cd8b02b1880370e3cff487eaafd4a07b9a9e665e156",
     "summary": {
-      "total": 4428,
-      "builtin": 241,
+      "total": 4429,
+      "builtin": 242,
       "declarative": 4187,
       "by_kind": {
-        "command": 46,
+        "command": 47,
         "query": 195,
         "resource": 4187
       },
       "by_stability": {
         "behaviorally_verified": 156,
-        "experimental": 75,
+        "experimental": 76,
         "implemented": 4197
       },
-      "mcp_tools": 220,
+      "mcp_tools": 221,
       "mcp_resources": 4245,
-      "http_routes": 224,
-      "cli_commands": 136,
+      "http_routes": 225,
+      "cli_commands": 137,
       "modules": 97,
       "benchmark_required": 189,
-      "benchmark_waived": 52,
+      "benchmark_waived": 53,
       "cached": 55
     },
     "builtin": [
@@ -47884,6 +47884,112 @@
           "effect": "read",
           "cancellable": false,
           "concurrency": "unrestricted"
+        },
+        "source_path": "apps/majordomus-cli/src/capability/builtin/intents.rs"
+      },
+      {
+        "id": "intents.criterion",
+        "module": "intents",
+        "kind": "command",
+        "title": "Add a verification criterion to an intent",
+        "description": "Add one satisfaction criterion to an existing intent. Its text determines its id. The verification name must be declared in the default profile's `verification.commands`. This operation records the reference without running the command. An unknown intent, duplicate criterion id or unresolved verification leaves the record unchanged. The answer names the intent, criterion, verification and file.",
+        "input": {
+          "name": "IntentCriterionInput",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The existing intent's id."
+              },
+              "criterion": {
+                "type": "string",
+                "description": "What must hold. The criterion's id is derived from this text."
+              },
+              "verify": {
+                "type": "string",
+                "description": "A name under `verification.commands` in the default profile, without `verify:`."
+              }
+            },
+            "required": [
+              "id",
+              "criterion",
+              "verify"
+            ],
+            "description": "One satisfaction criterion for an existing intent and the verification that proves it.\n\n```\nuse majordomus_cli::capability::builtin::intents::IntentCriterionInput;\nlet input: IntentCriterionInput = serde_json::from_str(\n    r#\"{\"id\":\"fast-ui\",\"criterion\":\"The page opens in 100 ms\",\"verify\":\"tests\"}\"#,\n).unwrap();\nassert_eq!(input.verify, \"tests\");\nassert!(serde_json::from_str::<IntentCriterionInput>(\n    r#\"{\"id\":\"fast-ui\",\"criterion\":\"The page opens in 100 ms\"}\"#,\n).is_err());\n```",
+            "title": "IntentCriterionInput"
+          }
+        },
+        "output": {
+          "name": "CriterionAdded",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Intent identity."
+              },
+              "criterion": {
+                "type": "string",
+                "description": "The new criterion's identity within that intent."
+              },
+              "verify": {
+                "type": "string",
+                "description": "Verification name from the effective profile."
+              },
+              "path": {
+                "type": "string",
+                "description": "Repository-relative record path."
+              }
+            },
+            "required": [
+              "id",
+              "criterion",
+              "verify",
+              "path"
+            ],
+            "description": "Receipt for one criterion written to an intent. A declaration is not\nevidence. The verdict still reads the verification ledger.\n\n```\nuse majordomus_cli::intent::CriterionAdded;\nlet receipt = CriterionAdded {\n    id: \"build\".into(), criterion: \"the-build-passes\".into(),\n    verify: \"check\".into(), path: \".ai/repo/project/intents/build.yaml\".into(),\n};\nassert_eq!(serde_json::to_value(receipt).unwrap()[\"verify\"], \"check\");\n```",
+            "title": "CriterionAdded"
+          }
+        },
+        "provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::intents"
+        },
+        "exposure": {
+          "mcp": {
+            "tool": "majordomus_intent_criterion"
+          },
+          "http": {
+            "method": "POST",
+            "path": "/api/v1/intents/criterion"
+          },
+          "cli": {
+            "path": [
+              "intent",
+              "criterion"
+            ]
+          }
+        },
+        "availability": "runtime",
+        "visibility": "public",
+        "stability": "experimental",
+        "tags": [
+          "intent",
+          "project"
+        ],
+        "benchmark": {
+          "policy": "waived",
+          "reason": "destructive"
+        },
+        "cache": {
+          "policy": "disabled"
+        },
+        "execution": {
+          "effect": "repository_mutation",
+          "cancellable": false,
+          "concurrency": "serial"
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/intents.rs"
       },
@@ -102235,13 +102341,14 @@
       {
         "id": "intents",
         "title": "Intent",
-        "description": "What must become true above the milestones that realise it: each intent's statement, invariants and satisfaction criteria, its stage derived from the plan's milestone status, each criterion's state derived from the evidence ledger, and its verdict derived from those criteria alone. Nothing is stored and nothing transitions; an intent added under the project model is answered by all of these without a registration anywhere.",
+        "description": "Propose an intent, add a criterion backed by a declared verification, and inspect its progress. The plan determines the stage, the evidence ledger determines each criterion's state, and the criteria determine the verdict.",
         "stability": "behaviorally_verified",
         "source": "builtin",
-        "capabilities": 7,
+        "capabilities": 8,
         "capability_ids": [
           "intents.binding",
           "intents.coverage",
+          "intents.criterion",
           "intents.list",
           "intents.preflight",
           "intents.propose",
@@ -102991,7 +103098,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5b208c9db63e0c8bd5bf21433ccdb357306726b9ade62963b8be8a2ec7a6f3a0",
+    "fingerprint": "7fa57ab0875dc70433d535dc927eef8669b0999d450bd7011d1eaba0770501f1",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110387,7 +110494,7 @@
         "title": "Adoption",
         "path": "docs/ADOPTION.md",
         "source_class": "document",
-        "bytes": 9210
+        "bytes": 11121
       },
       {
         "uri": "majordomus://document/docs/ADOPTION_FIRST_RUN.md",
@@ -144086,7 +144193,7 @@
         "identity": "test/cases/2978_an_intent_is_proposed_by_a_capability.sh",
         "path": "test/cases/2978_an_intent_is_proposed_by_a_capability.sh",
         "source_class": "case",
-        "bytes": 7564
+        "bytes": 10718
       },
       {
         "uri": "majordomus://test/test/cases/2979_a_personal_layer_changes_nothing_shared.sh",
@@ -178895,7 +179002,7 @@
         "route": "/docs/cli/intent/",
         "executable": false,
         "usage": "majordomus intent [OPTIONS] <COMMAND>",
-        "about": "What must become true above the milestones: every intent with its stage derived from the plan and its satisfaction from the recorded evidence, one intent, the model's own validation, and which intent a piece of work serves",
+        "about": "Propose and inspect intents, add criteria, and check progress against the plan and recorded evidence",
         "args": [
           {
             "name": "repo",
@@ -180192,6 +180299,158 @@
                 "command": "majordomus intent propose --statement 'Every page answers within 100 ms when warm'",
                 "setup": [],
                 "expectation": "exits 0; prints proposed every-page-answers-within-100-ms-when-warm, .ai/repo/project/intents/every-page-answers-within-100-ms-when-warm.yaml"
+              }
+            ],
+            "subcommands": []
+          },
+          {
+            "path": [
+              "majordomus",
+              "intent",
+              "criterion"
+            ],
+            "route": "/docs/cli/intent/criterion/",
+            "executable": true,
+            "usage": "majordomus intent criterion [OPTIONS] <ID>",
+            "about": "Add a satisfaction criterion to an existing intent using a declared verification",
+            "args": [
+              {
+                "name": "id",
+                "positional": true,
+                "help": "The intent's id",
+                "value_name": "ID",
+                "takes_value": true,
+                "required": true,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "criterion",
+                "long": "criterion",
+                "positional": false,
+                "help": "What must hold. The criterion's id is derived from this text",
+                "value_name": "CRITERION",
+                "takes_value": true,
+                "required": true,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "verify",
+                "long": "verify",
+                "positional": false,
+                "help": "A verification name from the default profile, without the `verify:` prefix",
+                "value_name": "VERIFY",
+                "takes_value": true,
+                "required": true,
+                "global": false,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "Output shape",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "intent-criterion",
+                "title": "Add a criterion backed by a declared verification",
+                "description": "Use a name from the default profile's `verification.commands`. This writes a criterion referencing `verify:tests` when the profile declares `tests`. The example repository has no such command, so the writer refuses the change and exits 13.",
+                "argv": [
+                  "intent",
+                  "criterion",
+                  "fixture-intent",
+                  "--criterion",
+                  "The integration tests pass",
+                  "--verify",
+                  "tests"
+                ],
+                "command": "majordomus intent criterion fixture-intent --criterion 'The integration tests pass' --verify tests",
+                "setup": [],
+                "expectation": "exits 13"
               }
             ],
             "subcommands": []
@@ -188603,6 +188862,23 @@
         "output": "IntentCoverage"
       },
       {
+        "name": "majordomus_intent_criterion",
+        "id": "intents.criterion",
+        "title": "Add a verification criterion to an intent",
+        "description": "Add one satisfaction criterion to an existing intent. Its text determines its id. The verification name must be declared in the default profile's `verification.commands`. This operation records the reference without running the command. An unknown intent, duplicate criterion id or unresolved verification leaves the record unchanged. The answer names the intent, criterion, verification and file.",
+        "kind": "command",
+        "read_only": false,
+        "effect": "repository_mutation",
+        "hints": {
+          "read_only": false,
+          "destructive": true,
+          "idempotent": false,
+          "open_world": false
+        },
+        "input": "IntentCriterionInput",
+        "output": "CriterionAdded"
+      },
+      {
         "name": "majordomus_intents",
         "id": "intents.list",
         "title": "Every intent, with its derived stage and verdict",
@@ -191765,6 +192041,12 @@
         "path": "/api/v1/intents/coverage",
         "id": "intents.coverage",
         "kind": "query"
+      },
+      {
+        "method": "POST",
+        "path": "/api/v1/intents/criterion",
+        "id": "intents.criterion",
+        "kind": "command"
       },
       {
         "method": "GET",
@@ -202872,6 +203154,30 @@
           "cases": 1
         },
         {
+          "subject": "intents.criterion",
+          "module": "intents",
+          "transport": "direct",
+          "state": "waived",
+          "cases": 0,
+          "reason": "destructive"
+        },
+        {
+          "subject": "intents.criterion",
+          "module": "intents",
+          "transport": "mcp",
+          "state": "waived",
+          "cases": 0,
+          "reason": "destructive"
+        },
+        {
+          "subject": "intents.criterion",
+          "module": "intents",
+          "transport": "http",
+          "state": "waived",
+          "cases": 0,
+          "reason": "destructive"
+        },
+        {
           "subject": "intents.list",
           "module": "intents",
           "transport": "direct",
@@ -205853,24 +206159,24 @@
       ],
       "tallies": {
         "direct": {
-          "required": 241,
+          "required": 242,
           "covered": 189,
           "missing": 0,
-          "waived": 52,
+          "waived": 53,
           "inapplicable": 0
         },
         "http": {
-          "required": 224,
+          "required": 225,
           "covered": 187,
           "missing": 0,
-          "waived": 37,
+          "waived": 38,
           "inapplicable": 0
         },
         "mcp": {
-          "required": 220,
+          "required": 221,
           "covered": 184,
           "missing": 0,
-          "waived": 36,
+          "waived": 37,
           "inapplicable": 0
         },
         "system": {
@@ -205881,10 +206187,10 @@
           "inapplicable": 0
         },
         "total": {
-          "required": 699,
+          "required": 702,
           "covered": 574,
           "missing": 0,
-          "waived": 125,
+          "waived": 128,
           "inapplicable": 0
         }
       }

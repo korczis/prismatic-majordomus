@@ -1,6 +1,6 @@
 +++
 title = "majordomus intent"
-description = "What must become true above the milestones: every intent with its stage derived from the plan and its satisfaction from the recorded evidence, one intent, the model's own validation, and which intent a piece of work serves"
+description = "Propose and inspect intents, add criteria, and check progress against the plan and recorded evidence"
 sort_by = "weight"
 template = "docs-cli-group.html"
 page_template = "docs-cli-command.html"

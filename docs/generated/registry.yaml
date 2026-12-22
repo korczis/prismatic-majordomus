@@ -187,10 +187,10 @@ modules:
     capabilities: 2
   - id: intents
     title: Intent
-    description: "What must become true above the milestones that realise it: each intent's statement, invariants and satisfaction criteria, its stage derived from the plan's milestone status, each criterion's state derived from the evidence ledger, and its verdict derived from those criteria alone. Nothing is stored and nothing transitions; an intent added under the project model is answered by all of these without a registration anywhere."
+    description: "Propose an intent, add a criterion backed by a declared verification, and inspect its progress. The plan determines the stage, the evidence ledger determines each criterion's state, and the criteria determine the verdict."
     stability: behaviorally_verified
     source: builtin
-    capabilities: 7
+    capabilities: 8
   - id: knowledge_base
     title: Knowledge base
     description: "What the knowledge deriver left for review and whether it is still writing: the candidate records awaiting promotion with the branch of the episode each came from, one record by id with every reference it names resolved against the index, the ledger and git, and the derivation status of this checkout judged against the policy's freshness thresholds. Read from the index and the ledger; written by nothing here — the deriver is the shell tool's, and a person promotes."
@@ -34062,6 +34062,85 @@ capabilities:
       effect: read
       cancellable: false
       concurrency: unrestricted
+    source_path: apps/majordomus-cli/src/capability/builtin/intents.rs
+  - id: intents.criterion
+    module: intents
+    kind: command
+    title: Add a verification criterion to an intent
+    description: "Add one satisfaction criterion to an existing intent. Its text determines its id. The verification name must be declared in the default profile's `verification.commands`. This operation records the reference without running the command. An unknown intent, duplicate criterion id or unresolved verification leaves the record unchanged. The answer names the intent, criterion, verification and file."
+    input:
+      name: IntentCriterionInput
+      schema:
+        type: object
+        additionalProperties: false
+        properties:
+          id:
+            type: string
+            description: "The existing intent's id."
+          criterion:
+            type: string
+            description: "What must hold. The criterion's id is derived from this text."
+          verify:
+            type: string
+            description: "A name under `verification.commands` in the default profile, without `verify:`."
+        required:
+          - id
+          - criterion
+          - verify
+        description: "One satisfaction criterion for an existing intent and the verification that proves it.\n\n```\nuse majordomus_cli::capability::builtin::intents::IntentCriterionInput;\nlet input: IntentCriterionInput = serde_json::from_str(\n    r#\"{\"id\":\"fast-ui\",\"criterion\":\"The page opens in 100 ms\",\"verify\":\"tests\"}\"#,\n).unwrap();\nassert_eq!(input.verify, \"tests\");\nassert!(serde_json::from_str::<IntentCriterionInput>(\n    r#\"{\"id\":\"fast-ui\",\"criterion\":\"The page opens in 100 ms\"}\"#,\n).is_err());\n```"
+        title: IntentCriterionInput
+    output:
+      name: CriterionAdded
+      schema:
+        type: object
+        properties:
+          id:
+            type: string
+            description: Intent identity.
+          criterion:
+            type: string
+            description: "The new criterion's identity within that intent."
+          verify:
+            type: string
+            description: Verification name from the effective profile.
+          path:
+            type: string
+            description: Repository-relative record path.
+        required:
+          - id
+          - criterion
+          - verify
+          - path
+        description: "Receipt for one criterion written to an intent. A declaration is not\nevidence. The verdict still reads the verification ledger.\n\n```\nuse majordomus_cli::intent::CriterionAdded;\nlet receipt = CriterionAdded {\n    id: \"build\".into(), criterion: \"the-build-passes\".into(),\n    verify: \"check\".into(), path: \".ai/repo/project/intents/build.yaml\".into(),\n};\nassert_eq!(serde_json::to_value(receipt).unwrap()[\"verify\"], \"check\");\n```"
+        title: CriterionAdded
+    provenance:
+      source: builtin
+      module: majordomus_cli::capability::builtin::intents
+    exposure:
+      mcp:
+        tool: majordomus_intent_criterion
+      http:
+        method: POST
+        path: /api/v1/intents/criterion
+      cli:
+        path:
+          - intent
+          - criterion
+    availability: runtime
+    visibility: public
+    stability: experimental
+    tags:
+      - intent
+      - project
+    benchmark:
+      policy: waived
+      reason: destructive
+    cache:
+      policy: disabled
+    execution:
+      effect: repository_mutation
+      cancellable: false
+      concurrency: serial
     source_path: apps/majordomus-cli/src/capability/builtin/intents.rs
   - id: intents.list
     module: intents

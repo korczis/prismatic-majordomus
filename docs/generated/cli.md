@@ -222,7 +222,7 @@ Every command below is declared once, in [`apps/majordomus-cli/src/cli.rs`](../.
 | [`majordomus rules report`](#majordomus-rules-report) | `/docs/cli/rules/report/` | Every rule against the proof there is for it |
 | [`majordomus rules show`](#majordomus-rules-show) | `/docs/cli/rules/show/` | One rule: what proves it, what it depends on, and what is missing |
 | [`majordomus rules proves`](#majordomus-rules-proves) | `/docs/cli/rules/proves/` | One test: every rule it proves, and the rules that would be left with none |
-| [`majordomus intent`](#majordomus-intent) | `/docs/cli/intent/` | What must become true above the milestones: every intent with its stage derived from the plan and its satisfaction from the recorded evidence, one intent, the model's own validation, and which intent a piece of work serves |
+| [`majordomus intent`](#majordomus-intent) | `/docs/cli/intent/` | Propose and inspect intents, add criteria, and check progress against the plan and recorded evidence |
 | [`majordomus intent list`](#majordomus-intent-list) | `/docs/cli/intent/list/` | Every intent, with the stage derived from its milestones and its evidence |
 | [`majordomus intent show`](#majordomus-intent-show) | `/docs/cli/intent/show/` | One intent in full: each milestone's derived status and each criterion's evidence state |
 | [`majordomus intent validate`](#majordomus-intent-validate) | `/docs/cli/intent/validate/` | Every finding over the intents; exit 10 when any is a failure |
@@ -232,6 +232,7 @@ Every command below is declared once, in [`apps/majordomus-cli/src/cli.rs`](../.
 | [`majordomus intent realization`](#majordomus-intent-realization) | `/docs/cli/intent/realization/` | Which work realises which intent — tasks, episodes, providers, handovers, peer claims — each link with its provenance, and each intent's unmet criteria and drift; exit 10 when an intent whose milestones are all DONE is contradicted by its evidence |
 | [`majordomus intent explain`](#majordomus-intent-explain) | `/docs/cli/intent/explain/` | Why an intent stands where it stands: its stage, each criterion, the work realising it |
 | [`majordomus intent propose`](#majordomus-intent-propose) | `/docs/cli/intent/propose/` | Write a new, unplanned intent: what must become true (ADR 0144) |
+| [`majordomus intent criterion`](#majordomus-intent-criterion) | `/docs/cli/intent/criterion/` | Add a satisfaction criterion to an existing intent using a declared verification |
 | [`majordomus delivery`](#majordomus-delivery) | `/docs/cli/delivery/` | Whether each product feature exists: on master, deployed, publicly verified, tested, its evidence published and linked — every dimension computed, unknown never a pass |
 | [`majordomus delivery report`](#majordomus-delivery-report) | `/docs/cli/delivery/report/` | Every feature against every dimension, with the development stage of what does not exist |
 | [`majordomus delivery show`](#majordomus-delivery-show) | `/docs/cli/delivery/show/` | One feature: every dimension with its reason and remediation |
@@ -6422,9 +6423,9 @@ Examples:
 <a id="majordomus-intent"></a>
 ## `majordomus intent`
 
-What must become true above the milestones: every intent with its stage derived from the plan and its satisfaction from the recorded evidence, one intent, the model's own validation, and which intent a piece of work serves
+Propose and inspect intents, add criteria, and check progress against the plan and recorded evidence
 
-Subcommands: [`majordomus intent list`](#majordomus-intent-list), [`majordomus intent show`](#majordomus-intent-show), [`majordomus intent validate`](#majordomus-intent-validate), [`majordomus intent coverage`](#majordomus-intent-coverage), [`majordomus intent preflight`](#majordomus-intent-preflight), [`majordomus intent binding`](#majordomus-intent-binding), [`majordomus intent realization`](#majordomus-intent-realization), [`majordomus intent explain`](#majordomus-intent-explain), [`majordomus intent propose`](#majordomus-intent-propose).
+Subcommands: [`majordomus intent list`](#majordomus-intent-list), [`majordomus intent show`](#majordomus-intent-show), [`majordomus intent validate`](#majordomus-intent-validate), [`majordomus intent coverage`](#majordomus-intent-coverage), [`majordomus intent preflight`](#majordomus-intent-preflight), [`majordomus intent binding`](#majordomus-intent-binding), [`majordomus intent realization`](#majordomus-intent-realization), [`majordomus intent explain`](#majordomus-intent-explain), [`majordomus intent propose`](#majordomus-intent-propose), [`majordomus intent criterion`](#majordomus-intent-criterion).
 
 ```text
 majordomus intent [OPTIONS] <COMMAND>
@@ -6717,6 +6718,36 @@ Examples:
   ```
 
   Verified: exits 0; prints proposed every-page-answers-within-100-ms-when-warm, .ai/repo/project/intents/every-page-answers-within-100-ms-when-warm.yaml.
+
+<a id="majordomus-intent-criterion"></a>
+## `majordomus intent criterion`
+
+Add a satisfaction criterion to an existing intent using a declared verification
+
+```text
+majordomus intent criterion [OPTIONS] <ID>
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `<ID>` | `<ID>` | required | The intent's id |
+| `--criterion` | `<CRITERION>` | required | What must hold. The criterion's id is derived from this text |
+| `--verify` | `<VERIFY>` | required | A verification name from the default profile, without the `verify:` prefix |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | Output shape (accepted by every subcommand) — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **Add a criterion backed by a declared verification** — Use a name from the default profile's `verification.commands`. This writes a criterion referencing `verify:tests` when the profile declares `tests`. The example repository has no such command, so the writer refuses the change and exits 13.
+
+  ```console
+  $ majordomus intent criterion fixture-intent --criterion 'The integration tests pass' --verify tests
+  ```
+
+  Verified: exits 13.
 
 <a id="majordomus-delivery"></a>
 ## `majordomus delivery`
