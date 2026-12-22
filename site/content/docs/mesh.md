@@ -680,12 +680,18 @@ A review request ends in one of three ways, and the fold says which:
 - `withdrawn`: the runtime that asked ends it with `mesh review withdraw` (done, void or
   superseded). Any session of that runtime may, because an MCP session is one connection and
   an asker that reconnects is another session of the same runtime. No other runtime may. The
-  note is the requester's own `result` and never an answer.
+  note is the requester's own `result` and never an answer. The runtime itself also withdraws a
+  request nobody can act on any more, with a reason in `lapsed` (I3608): `session_closed` when the
+  session that asked closed `cooperation.review_grace_seconds` ago (default an hour) and has not
+  opened again, `unanswered` when nobody answered within `cooperation.review_ttl_seconds` (default a
+  day; 0 turns that rule off).
 - `expired`: nobody answered and the asking runtime has stopped beating.
 
 Expiry is a reading of liveness like a claim's, so no runtime reads another's clock. A runtime
 that sleeps and beats again reads `open` again, and the asking session closing does not end a
-request, since a lane request outlives many connections. A consumer that takes only `open`
+request at once, since a lane request outlives many connections: that is what the grace is for.
+Every review carries `requested_at`, by the asking runtime's clock; the open list is in that
+order, the longest waiting first, and nothing is decided by comparing it with another clock. A consumer that takes only `open`
 requests (`ReviewState::is_waiting`), such as an executor's lane intake, therefore skips
 expired ones: it should name them rather than drop them silently. A request may carry a `body` of up to 8 KiB
 beside its one-line subject: the evidence, the commands and the question. A runtime older
@@ -925,6 +931,8 @@ cooperation:
   enabled: true               # default once the mesh is enabled
   heartbeat_seconds: 5
   expiry_seconds: 30          # at least three heartbeats
+  # review_ttl_seconds: 86400   # an unanswered review request lapses; 0 never
+  # review_grace_seconds: 3600  # after its asking session closed
   seeds: [http://10.0.0.12:8741]   # dial these whether or not discovery hears them
   # repository: my-project    # required for a shallow clone; separates a fork
 self_update:                  # ADR 0235; every key optional, these are the defaults

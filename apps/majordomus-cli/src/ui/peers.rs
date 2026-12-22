@@ -241,6 +241,7 @@ fn waiting(answer: &Answer) -> El {
                         reviewer
                     }))
                     .child(el("td").text(joined(&[text(r, "issue"), text(r, "subject")])))
+                    .child(el("td").text(text(r, "requested_at")))
             })
             .collect::<Vec<_>>();
         rows.extend(list(answer, "/handovers").iter().map(|h| {
@@ -257,9 +258,10 @@ fn waiting(answer: &Answer) -> El {
                     text(h, "name"),
                     text(h, "branch"),
                 ])))
+                .child(el("td").class("mj-ui-dim").text("not recorded"))
         }));
         table(
-            &["What", "From", "For", "About"],
+            &["What", "From", "For", "About", "Asked at"],
             rows,
             "No review and no handover waits.",
         )
@@ -366,7 +368,7 @@ mod tests {
             }],
             "reviews": [
                 { "from": "mesh:s/one", "reviewer": "1b", "issue": "I1", "subject": "read #1" },
-                { "from": "mesh:s/one", "subject": "anyone, please" },
+                { "from": "mesh:s/one", "subject": "anyone, please", "requested_at": "2026-12-20T10:00:00Z" },
             ],
             "handovers": [{ "runtime": "r-1", "issue": "I2", "name": "the rest", "branch": "b" }],
             "relations": [{

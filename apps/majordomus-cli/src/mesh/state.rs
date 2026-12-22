@@ -38,8 +38,8 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::journal::{
-    canonical_json, causal_key, ClaimMode, EventBody, HandoverBody, MeshEvent, SessionInfo,
-    SessionProgress, StreamId, StreamLiveness,
+    canonical_json, causal_key, ClaimMode, EventBody, HandoverBody, MeshEvent, ReviewLapse,
+    SessionInfo, SessionProgress, StreamId, StreamLiveness,
 };
 use super::records::{IgnoredRecordWrite, RecordConflict, RecordFold, RecordView};
 
@@ -475,6 +475,23 @@ pub struct ReviewView {
     /// answer: a review is another session's verdict.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub result: Option<String>,
+    /// When it was asked, RFC 3339, by the clock of the runtime that asked (I3608). It orders
+    /// the open list and says an age; no verdict between runtimes rests on it.
+    #[serde(default)]
+    pub requested_at: String,
+    /// Why the runtime that asked ended it when no session did: its state then reads
+    /// `withdrawn`, as it does for a runtime older than the reason.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lapsed: Option<ReviewLapse>,
+}
+
+/// The open list is read by who has waited longest: ordered by when the review was asked
+/// (RFC 3339, fixed width, so the natural comparison is the chronological one), then by its
+/// key, which makes the order total.
+impl crate::order::Ordered for ReviewView {
+    fn order_key(&self) -> crate::order::OrderKey<'_> {
+        crate::order::OrderKey::plain(&self.requested_at, &self.key)
+    }
 }
 
 /// The whole folded state, every collection in key order, and its digest: two runtimes
@@ -732,6 +749,10 @@ pub fn fold_with(
                     state: ReviewState::Open,
                     answers: Vec::new(),
                     result: None,
+                    requested_at: crate::peers::rfc3339(
+                        std::time::UNIX_EPOCH + std::time::Duration::from_secs(event.at),
+                    ),
+                    lapsed: None,
                 });
             }
             EventBody::ReviewAnswered {
@@ -760,6 +781,7 @@ pub fn fold_with(
                 request,
                 session: _,
                 note,
+                lapsed,
             } => {
                 // Only the runtime that asked ends its request — any of its sessions, because
                 // an MCP session is one connection and a reconnected asker is another
@@ -772,6 +794,7 @@ pub fn fold_with(
                 {
                     view.state = ReviewState::Withdrawn;
                     view.result = note;
+                    view.lapsed = lapsed;
                 }
             }
             // An offer's freshness is the age of its stream's beat on the reader's clock,
@@ -786,8 +809,9 @@ pub fn fold_with(
     }
 
     // A request nobody answered ends with the runtime that asked: when its stream stops
-    // beating. Not when the asking session closes — an MCP session is one connection, and a
-    // lane request outlives many of them. This is a reading of liveness, like a claim's: a
+    // beating. Not at once when the asking session closes — an MCP session is one connection,
+    // and a lane request outlives many of them: the runtime that asked ends it after a declared
+    // grace, with the reason (I3608, `Cooperation::lapse_reviews`). This is a reading of liveness, like a claim's: a
     // runtime that sleeps and beats again reads open again.
     for view in reviews.values_mut() {
         if view.state != ReviewState::Open {
@@ -934,7 +958,15 @@ pub fn judge_record_leases(state: &mut CooperationState, now: u64) {
 
 fn digest(state: &CooperationState) -> String {
     use sha2::{Digest, Sha256};
-    let value = serde_json::to_value(state).unwrap_or_default();
+    let mut value = serde_json::to_value(state).unwrap_or_default();
+    // Facts of the events both sides hold, read into the view for a person (I3608). A runtime
+    // older than the fields does not print them, and must still digest the same state the same.
+    for review in value["reviews"].as_array_mut().into_iter().flatten() {
+        if let Some(review) = review.as_object_mut() {
+            review.remove("requested_at");
+            review.remove("lapsed");
+        }
+    }
     let hash = Sha256::digest(canonical_json(&value));
     hash.iter().take(16).map(|b| format!("{b:02x}")).collect()
 }
@@ -1434,12 +1466,14 @@ mod tests {
             request: r("r1"),
             session: "s1".into(),
             note: Some("superseded by the rebuilt head".into()),
+            lapsed: None,
         })
         .unwrap();
         a.append_own(EventBody::ReviewWithdrawn {
             request: r("r2"),
             session: "s2".into(),
             note: None,
+            lapsed: None,
         })
         .unwrap();
         sync(&a, &b);
@@ -1447,6 +1481,7 @@ mod tests {
             request: r("r4"),
             session: "s1".into(),
             note: Some("not mine to end".into()),
+            lapsed: None,
         })
         .unwrap();
         b.append_own(EventBody::ReviewAnswered {
@@ -1537,6 +1572,7 @@ mod tests {
             request: "a/r1".into(),
             session: "s1".into(),
             note: Some(over),
+            lapsed: None,
         };
         assert!(withdrawn.validate().is_err());
         assert_eq!(withdrawn.kind(), "review_withdrawn");

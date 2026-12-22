@@ -101,7 +101,7 @@ use super::config::{CooperationConfig, TrustConfig};
 use super::identity::{node_id_of_key, NodeIdentity};
 use super::journal::{
     ClaimMode, Durability, EventBody, HandoverBody, IngestReport, Journal, JournalTallies, Marks,
-    MeshEvent, Rejection, SessionInfo, StreamId, StreamLiveness, HANDOVER_RETENTION,
+    MeshEvent, Rejection, ReviewLapse, SessionInfo, StreamId, StreamLiveness, HANDOVER_RETENTION,
 };
 use super::link::{
     fresh_token, negotiate, sign, verify_signed, Domain, Hello, LinkRefusal, LinkReply,
@@ -2163,6 +2163,7 @@ impl Cooperation {
                     me.expire_links();
                     if tick % 12 == 11 {
                         me.close_ended_clients();
+                        me.lapse_reviews_at(super::protocol::now());
                     }
                     if tick % 60 == 59 {
                         me.journal
@@ -4881,9 +4882,70 @@ impl Cooperation {
                 request: request.into(),
                 session: session.into(),
                 note: note.map(redacted),
+                lapsed: None,
             },
             request.into(),
         )
+    }
+
+    /// End the requests of this runtime that nobody can act on any more, each with its reason
+    /// (I3608): the asking session closed `cooperation.review_grace_seconds` ago, or nobody
+    /// answered within `cooperation.review_ttl_seconds`. Returns the keys it ended.
+    ///
+    /// The runtime that asked decides, by its own clock and over events it wrote itself, and
+    /// writes the withdrawal every version of the protocol reads; so every runtime agrees that
+    /// the request ended, and no two clocks are compared. The grace exists because an MCP
+    /// session is one connection: an asker that reconnects is another session of this runtime
+    /// and may still be waiting for the answer.
+    pub(crate) fn lapse_reviews_at(&self, now: u64) -> Vec<String> {
+        let state = self.state();
+        let own = format!("{}/", self.journal.own_stream());
+        let open: Vec<_> = state
+            .reviews
+            .iter()
+            .filter(|r| r.state.is_waiting() && r.key.starts_with(&own))
+            .collect();
+        if open.is_empty() {
+            return Vec::new();
+        }
+        let mut closed: BTreeMap<String, u64> = BTreeMap::new();
+        for event in self.journal.events() {
+            if let Some(EventBody::SessionClosed { session }) = event.body() {
+                closed.insert(format!("{}/{session}", event.stream), event.at);
+            }
+        }
+        // a session that opened again after it closed is not a closed one
+        for s in &state.sessions {
+            if s.state == super::state::SessionState::Active {
+                closed.remove(&s.key);
+            }
+        }
+        let past = |since: u64, bound: u64| now.saturating_sub(since) >= bound;
+        let mut ended = Vec::new();
+        for review in open {
+            let asked = crate::peers::parse_rfc3339(&review.requested_at).unwrap_or(now);
+            let gone = closed
+                .get(&review.session)
+                .is_some_and(|at| past(*at, self.config.review_grace_seconds));
+            let ttl = self.config.review_ttl_seconds;
+            let why = match gone {
+                true => ReviewLapse::SessionClosed,
+                false if ttl > 0 && past(asked, ttl) => ReviewLapse::Unanswered,
+                false => continue,
+            };
+            let written = self.write(
+                EventBody::ReviewWithdrawn {
+                    request: review.key.clone(),
+                    session: review.session[own.len()..].to_string(),
+                    note: None,
+                    lapsed: Some(why),
+                },
+                review.key.clone(),
+            );
+            tracing::info!(runtime_id = %self.own_key, review = %review.key, reason = why.as_str(), written = written.is_ok(), "a review request nobody can answer has lapsed");
+            ended.extend(written.ok().map(|_| review.key.clone()));
+        }
+        ended
     }
 }
 
@@ -5453,6 +5515,79 @@ mod tests {
 
     fn session(name: &str) -> SessionInfo {
         SessionInfo::named(name, "test")
+    }
+
+    /// I3608: a request nobody can answer any more ends, with its reason, on every runtime that
+    /// holds it, and stays readable by its key; one whose asker only reconnected, one that is
+    /// answered and one of another runtime are left alone.
+    #[test]
+    fn an_open_review_lapses_test() {
+        use crate::mesh::protocol::now;
+        use crate::mesh::state::ReviewState;
+        let net = Arc::new(InProcess::default());
+        let a = runtime(&net, "a:1", "root", TrustPolicy::Tofu);
+        let b = runtime(&net, "b:1", "root", TrustPolicy::Tofu);
+        let link = a.dial(&["b:1".into()]).unwrap();
+        let ask = |c: &Cooperation, name: &str| {
+            c.open_session(session(name)).unwrap();
+            c.request_review(name, format!("subject of {name}"), vec![], None, None, None)
+                .unwrap()
+                .key
+        };
+        let exchange = || {
+            a.journal.beat_own();
+            b.journal.beat_own();
+            a.sync_with(&link).unwrap();
+        };
+        let (closed, open, answered, back) = (
+            ask(&a, "closed"),
+            ask(&a, "open"),
+            ask(&a, "answered"),
+            ask(&a, "back"),
+        );
+        let foreign = ask(&b, "foreign");
+        a.close_session("closed").unwrap();
+        a.close_session("back").unwrap();
+        a.open_session(session("back")).unwrap();
+        exchange();
+        b.open_session(session("reader")).unwrap();
+        b.answer_review(&answered, "reader", "approved".into(), None)
+            .unwrap();
+        exchange();
+
+        let (ttl, grace) = (a.config.review_ttl_seconds, a.config.review_grace_seconds);
+        assert!(
+            a.lapse_reviews_at(now() + grace / 2).is_empty(),
+            "within the grace"
+        );
+        assert_eq!(
+            a.lapse_reviews_at(now() + grace + 1),
+            std::slice::from_ref(&closed)
+        );
+        let mut late = a.lapse_reviews_at(now() + ttl + 1);
+        late.sort();
+        let mut unanswered = [open.clone(), back.clone()];
+        unanswered.sort();
+        assert_eq!(late, unanswered);
+        assert!(a.lapse_reviews_at(now() + ttl + 1).is_empty(), "each once");
+        exchange();
+
+        let (at_a, at_b) = (a.state(), b.state());
+        assert_eq!(at_a.digest, at_b.digest);
+        for state in [&at_a, &at_b] {
+            let read = |key: &str| {
+                let r = state.reviews.iter().find(|r| r.key == key);
+                let r = r.expect("a lapsed review is still readable");
+                assert!(crate::peers::parse_rfc3339(&r.requested_at).is_some());
+                (r.state, r.lapsed)
+            };
+            let ended = |why| (ReviewState::Withdrawn, Some(why));
+            assert_eq!(read(&closed), ended(ReviewLapse::SessionClosed));
+            assert_eq!(read(&open), ended(ReviewLapse::Unanswered));
+            assert_eq!(read(&back), ended(ReviewLapse::Unanswered));
+            assert_eq!(read(&answered), (ReviewState::Answered, None));
+            assert_eq!(read(&foreign), (ReviewState::Open, None), "b's own to end");
+        }
     }
 
     #[test]

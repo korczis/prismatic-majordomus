@@ -1146,6 +1146,7 @@
     "schema-Resumed": "docs/api/continuity/",
     "schema-ReviewAnswer": "docs/api/mesh/",
     "schema-ReviewAnswerInput": "docs/api/mesh/",
+    "schema-ReviewLapse": "docs/api/mesh/",
     "schema-ReviewPlan": "docs/api/reasoning/",
     "schema-ReviewPolicy": "docs/api/integration/",
     "schema-ReviewRequestInput": "docs/api/mesh/",
@@ -1454,7 +1455,7 @@
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
     "operations": 224,
-    "schemas": 1164,
+    "schemas": 1165,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1489,7 +1490,7 @@
     "description": "The API reference, rendered from this document.",
     "url": "https://majordomus.dev/docs/api/"
   },
-  "generated_by": "majordomus-cli 1.5.1",
+  "generated_by": "majordomus-cli 1.6.0",
   "generator": "scripts/generate-site-data (scripts/lib/openapi-site.jq)",
   "info": {
     "contact_name": "Majordomus",
@@ -1498,7 +1499,7 @@
     "license": "MIT",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "title": "Majordomus",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "infrastructure": [
     {
@@ -2701,6 +2702,7 @@
     "Resumed": "continuity",
     "ReviewAnswer": "mesh",
     "ReviewAnswerInput": "mesh",
+    "ReviewLapse": "mesh",
     "ReviewPlan": "reasoning",
     "ReviewPolicy": "integration",
     "ReviewRequestInput": "mesh",
@@ -6192,6 +6194,13 @@
         {
           "description": "The review's key in the journal.",
           "name": "key",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "When it was asked, RFC 3339. The longest waiting is first.",
+          "name": "requested_at",
           "refs": [],
           "required": true,
           "type": "string"
@@ -38624,7 +38633,7 @@
       "variants": []
     },
     {
-      "description": "An open review request, told briefly: its key, what is to be reviewed and whom it asks.\nOnly requests nobody has answered are listed in the summary.\n\n```\nuse majordomus_cli::mesh::page::ReviewBrief;\n\nlet brief = ReviewBrief { key: \"s/r1\".into(), subject: \"feature/x\".into(), issue: None,\n    reviewer: None };\nassert!(serde_json::to_value(&brief).unwrap().get(\"issue\").is_none(), \"absent, not null\");\n```",
+      "description": "An open review request, told briefly: its key, what is to be reviewed and whom it asks.\nOnly requests nobody has answered are listed in the summary.\n\n```\nuse majordomus_cli::mesh::page::ReviewBrief;\n\nlet brief = ReviewBrief { key: \"s/r1\".into(), requested_at: \"2026-12-20T10:00:00Z\".into(), subject: \"feature/x\".into(), issue: None,\n    reviewer: None };\nassert!(serde_json::to_value(&brief).unwrap().get(\"issue\").is_none(), \"absent, not null\");\n```",
       "home": "mesh",
       "is_enum": false,
       "name": "MeshReviewBrief",
@@ -38632,6 +38641,13 @@
         {
           "description": "`<stream>/<review>`.",
           "name": "key",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "When it was asked, RFC 3339; the list is in this order, the longest waiting first.",
+          "name": "requested_at",
           "refs": [],
           "required": true,
           "type": "string"
@@ -55312,6 +55328,29 @@
       "variants": []
     },
     {
+      "description": "Why a review request nobody answered was ended by the runtime that asked it (I3608).\n\n```\nuse majordomus_cli::mesh::journal::ReviewLapse;\nassert_eq!(serde_json::to_value(ReviewLapse::Unanswered).unwrap(), \"unanswered\");\nassert_eq!(ReviewLapse::SessionClosed.as_str(), \"session_closed\");\n```",
+      "home": "mesh",
+      "is_enum": true,
+      "name": "ReviewLapse",
+      "properties": [],
+      "type": "\"session_closed\" | \"unanswered\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "ReviewView"
+      ],
+      "values": [
+        {
+          "description": "The session that asked closed, and the declared grace passed with no answer.",
+          "value": "session_closed"
+        },
+        {
+          "description": "Nobody answered within the declared bound.",
+          "value": "unanswered"
+        }
+      ],
+      "variants": []
+    },
+    {
       "description": "The plan: the decision with its reasons attached. It carries what it answered (mode,\nmateriality, confidence, capabilities), the budget, the outcome with one sentence of\nwhy, every advisor selected or excluded, and the local review when one is due.\n\n```\nuse majordomus_cli::reasoning::availability::{ModeResolution, ReasoningMode};\nuse majordomus_cli::reasoning::policy::{plan, Materiality, PlanRequest, ReviewPlan, LOCAL_REVIEW};\n\nlet mode = ModeResolution { mode: ReasoningMode::Offline, source: \"MAJORDOMUS_REASONING_MODE\".into() };\nlet request = PlanRequest { materiality: Materiality::Material, ..Default::default() };\nlet p: ReviewPlan = plan(&request, &mode, &[]);\nassert_eq!(p.mode_source, \"MAJORDOMUS_REASONING_MODE\");\nassert_eq!(p.capabilities, [\"independent_reasoning\"]);\nassert_eq!((p.budget, p.available), (1, 0));\nassert_eq!(p.local_review.len(), LOCAL_REVIEW.len());\nassert!(p.reason.starts_with(\"no available advisor offers\"));\n```",
       "home": "reasoning",
       "is_enum": false,
@@ -55627,6 +55666,22 @@
           "refs": [],
           "required": false,
           "type": "string | null"
+        },
+        {
+          "description": "When it was asked, RFC 3339, by the clock of the runtime that asked (I3608). It orders\nthe open list and says an age; no verdict between runtimes rests on it.",
+          "name": "requested_at",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "Why the runtime that asked ended it when no session did: its state then reads\n`withdrawn`, as it does for a runtime older than the reason.",
+          "name": "lapsed",
+          "refs": [
+            "ReviewLapse"
+          ],
+          "required": false,
+          "type": "ReviewLapse | null"
         }
       ],
       "type": "object",

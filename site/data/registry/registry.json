@@ -3,10 +3,10 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and the index of this repository's layer; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "828d8be117a098f2ce8737128ed42566733ce7d3b02fd36fd29b2ca1818ba925",
+    "fingerprint": "a41722c66da09e4f8336af074d50afe4f669df244683e374c75e91b1a7e623d6",
     "summary": {
       "total": 4411,
       "builtin": 241,
@@ -1161,6 +1161,10 @@
                     "type": "string",
                     "description": "The review's key in the journal."
                   },
+                  "requested_at": {
+                    "type": "string",
+                    "description": "When it was asked, RFC 3339. The longest waiting is first."
+                  },
                   "from": {
                     "type": "string",
                     "description": "The requesting worker's key, or its session key when no worker holds it."
@@ -1186,6 +1190,7 @@
                 },
                 "required": [
                   "key",
+                  "requested_at",
                   "from",
                   "subject"
                 ],
@@ -63508,6 +63513,10 @@
                     "type": "string",
                     "description": "`<stream>/<review>`."
                   },
+                  "requested_at": {
+                    "type": "string",
+                    "description": "When it was asked, RFC 3339; the list is in this order, the longest waiting first."
+                  },
                   "subject": {
                     "type": "string",
                     "description": "What is to be reviewed, cut to `SUMMARY_TEXT` characters."
@@ -63529,9 +63538,10 @@
                 },
                 "required": [
                   "key",
+                  "requested_at",
                   "subject"
                 ],
-                "description": "An open review request, told briefly: its key, what is to be reviewed and whom it asks.\nOnly requests nobody has answered are listed in the summary.\n\n```\nuse majordomus_cli::mesh::page::ReviewBrief;\n\nlet brief = ReviewBrief { key: \"s/r1\".into(), subject: \"feature/x\".into(), issue: None,\n    reviewer: None };\nassert!(serde_json::to_value(&brief).unwrap().get(\"issue\").is_none(), \"absent, not null\");\n```"
+                "description": "An open review request, told briefly: its key, what is to be reviewed and whom it asks.\nOnly requests nobody has answered are listed in the summary.\n\n```\nuse majordomus_cli::mesh::page::ReviewBrief;\n\nlet brief = ReviewBrief { key: \"s/r1\".into(), requested_at: \"2026-12-20T10:00:00Z\".into(), subject: \"feature/x\".into(), issue: None,\n    reviewer: None };\nassert!(serde_json::to_value(&brief).unwrap().get(\"issue\").is_none(), \"absent, not null\");\n```"
               },
               "MeshHandoverBrief": {
                 "type": "object",
@@ -64188,6 +64198,22 @@
                       "null"
                     ],
                     "description": "The requester's own result or reason, written when it withdrew the request. Never an\nanswer: a review is another session's verdict."
+                  },
+                  "requested_at": {
+                    "type": "string",
+                    "description": "When it was asked, RFC 3339, by the clock of the runtime that asked (I3608). It orders\nthe open list and says an age; no verdict between runtimes rests on it.",
+                    "default": ""
+                  },
+                  "lapsed": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ReviewLapse"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Why the runtime that asked ended it when no session did: its state then reads\n`withdrawn`, as it does for a runtime older than the reason."
                   }
                 },
                 "required": [
@@ -64249,6 +64275,21 @@
                   "verdict"
                 ],
                 "description": "One answer to a review request: who answered, what they decided, and why. The verdict\nis one of the three declared words, so a requester can act on it without reading the\nnote; the note is where the reasoning goes and is optional, because \"approved\" often\nneeds none.\n\n```\nuse majordomus_cli::mesh::state::ReviewAnswer;\n\nlet answer = ReviewAnswer {\n    session: \"a1b2c3d4-r1-0f/s2\".into(),\n    verdict: \"changes_requested\".into(),\n    note: Some(\"the fold is not deterministic\".into()),\n};\nassert_eq!(answer.verdict, \"changes_requested\");\n\n// the note is omitted rather than carried empty when there is nothing to say\nlet bare = ReviewAnswer { note: None, ..answer };\nlet value = serde_json::to_value(&bare).unwrap();\nassert!(value.get(\"note\").is_none());\n```"
+              },
+              "ReviewLapse": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "session_closed",
+                    "description": "The session that asked closed, and the declared grace passed with no answer."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unanswered",
+                    "description": "Nobody answered within the declared bound."
+                  }
+                ],
+                "description": "Why a review request nobody answered was ended by the runtime that asked it (I3608).\n\n```\nuse majordomus_cli::mesh::journal::ReviewLapse;\nassert_eq!(serde_json::to_value(ReviewLapse::Unanswered).unwrap(), \"unanswered\");\nassert_eq!(ReviewLapse::SessionClosed.as_str(), \"session_closed\");\n```"
               },
               "MeshRecordView": {
                 "type": "object",
@@ -102991,7 +103032,7 @@
     ]
   },
   "index": {
-    "fingerprint": "da863d7ee6d9dcb88e48ab5cb6244d33bbc010b15b2f44ae0e9b64f5ffb38fd9",
+    "fingerprint": "cf28c6f875397cde859020f9dd0443f5c1696a720ce1895f908d8c4a494c7aca",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110819,7 +110860,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118594
+        "bytes": 119328
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
