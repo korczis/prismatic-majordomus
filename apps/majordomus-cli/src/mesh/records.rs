@@ -2458,6 +2458,55 @@ mod tests {
         .unwrap()
     }
 
+    /// I3174: a write naming an epoch over a scope that no live exclusive claim holds is
+    /// refused, and the refusal says what stands there: the newest claim, ended, or nobody.
+    #[test]
+    fn a_named_epoch_over_a_scope_nobody_holds_is_refused_saying_what_stands_there() {
+        let j = journal();
+        let scope = vec!["docs/MESH.md".to_string()];
+        let author = format!("{}/s1", j.own_stream());
+        let refusal = |claims: &[crate::mesh::state::ClaimView]| match epoch_of_write(
+            claims,
+            &author,
+            &scope,
+            Some(1),
+        ) {
+            Err(RecordRefusal::StaleEpoch(m)) => m,
+            other => panic!("expected a stale epoch, got {other:?}"),
+        };
+        let nobody = refusal(&[]);
+        assert!(
+            nobody.contains("nobody has claimed it exclusively"),
+            "{nobody}"
+        );
+        assert!(nobody.contains("under epoch 1"), "{nobody}");
+
+        j.append_own(EventBody::ClaimAcquired {
+            claim: "c1".into(),
+            session: "s1".into(),
+            scope: vec!["docs".into()],
+            intent: None,
+            mode: ClaimMode::Exclusive,
+            issue: None,
+            epoch: 1,
+        })
+        .unwrap();
+        j.append_own(EventBody::ClaimReleased {
+            claim: "c1".into(),
+            reason: None,
+        })
+        .unwrap();
+        let state = fold(&j.events(), &|_| StreamLiveness::Own);
+        let ended = refusal(&state.claims);
+        assert!(
+            ended.contains(&format!(
+                "the newest claim over it, {}/c1 of {author} under epoch 1, is not live",
+                j.own_stream()
+            )),
+            "{ended}"
+        );
+    }
+
     fn written(j: &Journal, record: RecordBody) {
         j.append_own(EventBody::RecordWritten { record }).unwrap();
     }

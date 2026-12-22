@@ -2552,6 +2552,18 @@ mod tests {
         assert_eq!(synced, text, "a durable write says nothing more");
     }
 
+    /// I3174: a write made under a fencing epoch names the epoch on a line of its own.
+    #[test]
+    fn a_write_under_an_epoch_names_the_epoch() {
+        let text = render_written(&json!({
+            "key": "s/c1", "event": "s/4", "lamport": 17, "epoch": 3,
+        }));
+        assert_eq!(
+            text,
+            "written    s/c1\nevent      s/4 (lamport 17)\nepoch      3"
+        );
+    }
+
     #[test]
     fn a_write_the_disk_did_not_take_is_said_not_to_be_durable() {
         let text = render_written(&json!({

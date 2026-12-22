@@ -7290,6 +7290,59 @@ mod tests {
         );
     }
 
+    /// I3174: a session whose exclusive claim another session was admitted over under a higher
+    /// epoch lets that claim go, saying it was overtaken, the next time it beats; it is not
+    /// beaten for again, and the newcomer keeps the scope.
+    #[test]
+    fn a_beat_releases_an_own_claim_superseded_under_a_higher_epoch() {
+        let a = progress_runtime(8, None);
+        let old = a
+            .claim(
+                &SessionInfo::named("s1", "cli"),
+                vec!["docs".into()],
+                None,
+                ClaimMode::Exclusive,
+                None,
+            )
+            .unwrap();
+        assert_eq!(old.epoch, Some(1));
+        a.journal()
+            .append_own(EventBody::ClaimAcquired {
+                claim: "c-new".into(),
+                session: "s2".into(),
+                scope: vec!["docs".into()],
+                intent: None,
+                mode: ClaimMode::Exclusive,
+                issue: None,
+                epoch: 2,
+            })
+            .unwrap();
+        let state_of = |key: &str| {
+            a.state()
+                .claims
+                .into_iter()
+                .find(|c| c.key == key)
+                .map(|c| c.state)
+                .unwrap()
+        };
+        assert!(matches!(state_of(&old.key), ClaimState::Superseded(_)));
+        let beats = session_beats(&a).len();
+        let _ = a.beat_at("s1", None, None, Instant::now());
+        assert_eq!(state_of(&old.key), ClaimState::Released);
+        let newcomer = format!("{}/c-new", a.journal().own_stream());
+        assert_eq!(state_of(&newcomer), ClaimState::Held);
+        assert_eq!(
+            session_beats(&a).len(),
+            beats,
+            "nothing was left to beat for"
+        );
+        let reason = a.journal().events().iter().find_map(|e| match e.body() {
+            Some(EventBody::ClaimReleased { reason, .. }) => reason,
+            _ => None,
+        });
+        assert_eq!(reason.as_deref(), Some(OVERTAKEN));
+    }
+
     /// I3174: a holder whose claim another session was admitted over writes nothing under it —
     /// not when it names its old epoch, and not when it names none — and is told who holds the
     /// scope now. A write under the current epoch is admitted and carries it. Letting the old

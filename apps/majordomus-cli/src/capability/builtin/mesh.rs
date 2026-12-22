@@ -2655,6 +2655,19 @@ pub fn module() -> ModuleDescriptor {
 mod tests {
     use super::*;
 
+    /// I3174: a write under an epoch that no longer holds reaches the caller refused, with
+    /// the `stale_epoch` code and the cooperation's reason.
+    #[test]
+    fn a_stale_epoch_is_refused_with_its_code() {
+        let mapped = map_error(CooperationError::StaleEpoch(
+            "s2 holds it under epoch 2".into(),
+        ));
+        assert!(
+            matches!(&mapped, CapabilityError::Refused(m) if m == "stale_epoch: s2 holds it under epoch 2"),
+            "{mapped}"
+        );
+    }
+
     /// The declaration is the only place these names exist; this is the assertion a
     /// refactor that dropped a projection would fail.
     #[test]

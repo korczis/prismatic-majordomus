@@ -8602,6 +8602,52 @@ mod tests {
         );
     }
 
+    /// I3174: an exclusive claim another session was admitted over under a higher epoch is
+    /// drawn superseded by the claim that holds the scope, and listed as lost to it.
+    #[test]
+    fn a_mesh_page_draws_a_superseded_claim_and_what_it_lost_to() {
+        use crate::mesh::journal::{ClaimMode, EventBody, SessionInfo};
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = context_without(&repo, &[]);
+        let c = crate::mesh::testing::cooperation();
+        crate::mesh::testing::attach(&ctx, std::sync::Arc::clone(&c));
+        let old = c
+            .claim(
+                &SessionInfo::named("lander", "cli"),
+                vec!["integration".into()],
+                None,
+                ClaimMode::Exclusive,
+                None,
+            )
+            .unwrap();
+        c.journal()
+            .append_own(EventBody::ClaimAcquired {
+                claim: "c-new".into(),
+                session: "s2".into(),
+                scope: vec!["integration".into()],
+                intent: None,
+                mode: ClaimMode::Exclusive,
+                issue: None,
+                epoch: 2,
+            })
+            .unwrap();
+        let winner = format!("{}/c-new", c.journal().own_stream());
+        let page = mesh(&ctx);
+        assert_eq!(page.status, 200);
+        let html = page.main.render();
+        assert!(
+            html.contains(&format!(
+                "integration [exclusive, superseded by {}]",
+                winner.to_lowercase()
+            )),
+            "{html}"
+        );
+        assert!(
+            html.contains(&format!("{} (integration) lost to {winner}", old.key)),
+            "{html}"
+        );
+    }
+
     /// Each trust a node can hold is named on the mesh page: by whom it is trusted, why it was
     /// rejected, and for a retired node the key that succeeded it.
     #[test]

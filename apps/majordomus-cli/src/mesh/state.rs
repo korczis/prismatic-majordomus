@@ -895,9 +895,10 @@ pub fn fold_with(
         })
         .collect();
     for (key, by) in fenced {
-        if let Some(claim) = claims.get_mut(&key) {
-            claim.state = ClaimState::Superseded(by);
-        }
+        claims
+            .get_mut(&key)
+            .into_iter()
+            .for_each(|claim| claim.state = ClaimState::Superseded(by.clone()));
     }
 
     // Exclusivity: live exclusive claims, the higher epoch first and then in acquisition
@@ -999,11 +1000,14 @@ fn digest(state: &CooperationState) -> String {
     let mut value = serde_json::to_value(state).unwrap_or_default();
     // The epoch is a fact of the events both sides hold, and what it decides is in the
     // states; left out, a runtime older than the field digests the same claims the same.
-    for claim in value["claims"].as_array_mut().into_iter().flatten() {
-        if let Some(claim) = claim.as_object_mut() {
+    value["claims"]
+        .as_array_mut()
+        .into_iter()
+        .flatten()
+        .filter_map(|claim| claim.as_object_mut())
+        .for_each(|claim| {
             claim.remove("epoch");
-        }
-    }
+        });
     let hash = Sha256::digest(canonical_json(&value));
     hash.iter().take(16).map(|b| format!("{b:02x}")).collect()
 }
