@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "33d8b9d84832bea0d1d9a3c7a1245c9fc8dbf261",
+  "commit": "a4d11b9b7453e6cf51aeea451587c1d544b6027b",
   "source_version": "1.5.1",
-  "registry_fingerprint": "ed02d1aa520ad1a93834a2e27d687d9f386d57c807a577e0772a29641a7b1d78"
+  "registry_fingerprint": "1fa9dce416330fe56cfb262008f91563262ea91c98036fda90c1586ff4b92cab"
  },
  "counts": {
-  "pages": 7106,
-  "capabilities": 4419,
+  "pages": 7110,
+  "capabilities": 4428,
   "cli_commands": 136,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4236,
+  "mcp_resources": 4245,
   "modules": 97
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1491
+   "count": 1493
   },
   {
    "kind": "knowledge",
@@ -166,7 +166,7 @@
    "route": null,
    "title": null,
    "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-   "count": 267
+   "count": 274
   },
   {
    "kind": "mesh-declaration",
@@ -17631,6 +17631,12 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/plan/i5244/",
+   "title": "I5244 — A run a restart replaced is compacted at the expiry, and a capacity refusal compacts at once",
+   "description": "Shorten the time a node's stream quota stays full after server restarts: a stream whose runtime has since beaten under a newer, live instance is due for compaction once the expiry has passed (not the expiry plus the 15-minute retention), and the cooperation supervisor compacts on the next heartbeat after a live ingest refused an event for capacity instead of waiting for its sixtieth beat.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/plan/i5262/",
    "title": "I5262 — Case 545 accepts a git read later than the one it waited for",
    "description": "Case 545's Health page loop ends when the page shows the git read G2 the repository answer carried or any later one, waits while it shows an earlier one, and fails only when the page shows no git read.",
@@ -17688,6 +17694,12 @@
    "route": "/cs/plan/i5334/",
    "title": "I5334 — pages-check refuses a trunk commit only for a publication that commit owes, not for one a later commit owes",
    "description": "Section 3 of scripts/ci/pages-check notes, and does not refuse, an owed publication whose oldest unpublished change came after the commit named by --for; the commit that carries that change is still refused.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5335/",
+   "title": "I5335 — The observatory screen keeps half its budget on a slow hosted runner, and one slow tail does not fail the budget gate",
+   "description": "Bring /ui/observatory's warm p95 under 50 ms on the EPYC 7763 hosted runner type, and make bench --check measure a target that reads OVER its budget a second time, failing only when the second reading is also over, as baseline.rs already refuses a regression on fewer than AGREEING_SAMPLES agreeing samples.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -36753,6 +36765,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5244/",
+   "title": "I5244 — A run a restart replaced is compacted at the expiry, and a capacity refusal compacts at once",
+   "description": "Shorten the time a node's stream quota stays full after server restarts: a stream whose runtime has since beaten under a newer, live instance is due for compaction once the expiry has passed (not the expiry plus the 15-minute retention), and the cooperation supervisor compacts on the next heartbeat after a live ingest refused an event for capacity instead of waiting for its sixtieth beat.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i5262/",
    "title": "I5262 — Case 545 accepts a git read later than the one it waited for",
    "description": "Case 545's Health page loop ends when the page shows the git read G2 the repository answer carried or any later one, waits while it shows an earlier one, and fails only when the page shows no git read.",
@@ -36810,6 +36828,12 @@
    "route": "/plan/i5334/",
    "title": "I5334 — pages-check refuses a trunk commit only for a publication that commit owes, not for one a later commit owes",
    "description": "Section 3 of scripts/ci/pages-check notes, and does not refuse, an owed publication whose oldest unpublished change came after the commit named by --for; the commit that carries that change is still refused.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5335/",
+   "title": "I5335 — The observatory screen keeps half its budget on a slow hosted runner, and one slow tail does not fail the budget gate",
+   "description": "Bring /ui/observatory's warm p95 under 50 ms on the EPYC 7763 hosted runner type, and make bench --check measure a target that reads OVER its budget a second time, failing only when the second reading is also over, as baseline.rs already refuses a regression on fewer than AGREEING_SAMPLES agreeing samples.",
    "section": "The plan"
   },
   {
@@ -40886,7 +40910,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.1 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.1, built from commit 33d8b9d84832bea0d1d9a3c7a1245c9fc8dbf261: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.1, built from commit a4d11b9b7453e6cf51aeea451587c1d544b6027b: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.1 — Rust API reference"
   },
   {

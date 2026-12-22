@@ -191,12 +191,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </div>
 <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
   <div class="min-w-0">
-  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span>
+  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>DONE</span>
 <span class="text-sm text-body">wave 0 · p0 · implementation profile · parallel safe</span></p>
   <p class="mt-3 text-sm text-body">Part of <a href="https://majordomus.dev/plan/ci-critical-path/" class="text-fg-brand underline">ci-critical-path — The critical path from a change to its verdict, and from a merge to its verified deploy, runs under a minute warm</a>.</p>
-  <div class="mt-6 rounded-base border border-default bg-neutral-primary-soft p-4">
-    <p class="text-sm text-body">Ready. Every dependency is done, so <code class="font-mono text-heading">majordomus plan start I5161</code> will be accepted.</p>
-  </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Objective</h2>
   <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">adr propose takes the identity lock .ai/repo/adrs/.id.lock and its .break only when this process created the owner file inside with bash&#39;s noclobber redirection (O_CREAT|O_EXCL), so of every proposer whose mkdir answered 0 exactly one goes in, whatever the mkdir binary says; case 99_adr&#39;s sixteen concurrent proposers all succeed on GitHub&#39;s ubuntu-latest.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Why</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Master 84f3d183a009&#39;s validate run 48971524017 failed suite-shard 4 on 2026-12-12 with case 99_adr: &#39;concurrent proposer 9 of 16 exited 13: adr propose: adr-0005 was taken while this proposer held the identity lock .ai/repo/adrs/.id.lock, which the lock exists to prevent; nothing was written&#39;. The runner image is ubuntu-26.04 (ubuntu-latest), whose /usr/bin/mkdir is uutils coreutils 0.8.0: it stats the path, calls mkdir(2) and, when the call fails, exits 0 if the path is a directory (uutils issue #13970, &#39;breaks mkdir-as-mutex&#39;, fixed upstream in bf423f388d on 2026-08-28, after 0.8.0). Two proposers racing for an absent lock both exit 0 from mkdir; the loser moves its owner file over the winner&#39;s, both read the directory, and the refusal under the lock fires. The same message failed master 1bec8ef9f83 on 2026-12-04 (I5041, whose PR #3454 guards ps instead and does not close this). It is the third hole in this lock after issue #715 (release under .break) and the survey moved outside the lock.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Current state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Measured at origin/master 84f3d183a009 on 2026-12-12: lib/adr.sh mj_adr_lock_take loops on `mkdir \&quot;$lock\&quot;` and then writes the owner beside and moves it into place, and mj_adr_lock_release and mj_adr_lock_break_dead take `&lt;lock&gt;.break` with a bare mkdir. With a mkdir on PATH that models uutils 0.8.0 (stat, a 20 ms window, mkdir(2), exit 0 for a directory), 16 concurrent proposers in one fixture: 36 refusals in 3 rounds, every one with the CI message; with the host&#39;s mkdir, 0 failures in 4 rounds of 16 with a ps that sleeps up to 300 ms. A mkdir that answers 0 for an existing directory lets a proposer write adr-0001 through a live holder&#39;s lock.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Desired state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">mj_adr_dir_take creates the directory and then the owner file with noclobber, and only the process that created the owner holds the lock or the break; mj_adr_dir_drop gives either up. Case 5204 puts such a mkdir on PATH: a live holder&#39;s lock and a live breaker&#39;s .break are waited on and refused with nothing written, a release that meets a live breaker leaves the lock and says so, and sixteen proposers racing through the 0.8.0 window take sixteen identities.</p>
@@ -222,17 +219,22 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">suite</li></ul>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Evidence</h2>
-  <p class="mt-2 text-sm text-body">None recorded. Every token above needs a command or an artifact behind it before this issue can be completed; narrative is refused.</p>
+  <div class="mt-4 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[34rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-soft text-xs uppercase tracking-wide text-body-subtle"><tr><th scope="col" class="px-4 py-2">covers</th><th scope="col" class="px-4 py-2">type</th><th scope="col" class="px-4 py-2">command</th><th scope="col" class="px-4 py-2">result</th><th scope="col" class="px-4 py-2">at commit</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top"><td class="px-4 py-2 font-mono text-xs text-heading">suite</td><td class="px-4 py-2 font-mono text-xs text-body">ci</td><td class="px-4 py-2 font-mono text-xs text-body break-words">bash test/run.sh 5204_the_adr_identity_lock_holds_when_mkdir_lies 99_adr 271_adr_allocation 4264_adr_check_names_what_it_skipped</td><td class="px-4 py-2 text-body">master validate run 50793775701 at 9ce3f90 (carries a4156864 of #3626): suite-shard jobs 156776886383, 156776886412, 156776886323 printed ok for 5204_the_adr_identity_lock_holds_when_mkdir_lies (17s), 99_adr (447s), 271_adr_allocation and 4264_adr_check_names_what_it_skipped; the suite job succeeded</td><td class="px-4 py-2 font-mono text-xs text-body-subtle"><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/9ce3f90e5dfcc1d3d0a37a18ebe6d31dff70289d" class="underline">9ce3f90</a></td></tr></tbody>
+    </table>
+  </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Timeline</h2>
   <dl class="mt-3 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">started</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verified</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">completed</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">started</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-21T16:50:53Z</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verified</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-21T16:51:24Z</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">completed</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-21T16:51:54Z</dd></div>
   </dl>
   <p class="mt-3 max-w-3xl text-sm text-body">Those three fields, the evidence above and the state of the dependencies are all the status is made of. There is no status field to disagree with them.</p>
 
-  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/33d8b9d84832bea0d1d9a3c7a1245c9fc8dbf261/.ai/repo/project/issues/I5161.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I5161.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I5161</code>.</p>
+  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/a4d11b9b7453e6cf51aeea451587c1d544b6027b/.ai/repo/project/issues/I5161.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I5161.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I5161</code>.</p>
 </div>
 
 </div>
@@ -282,16 +284,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/33d8b9d84832bea0d1d9a3c7a1245c9fc8dbf261/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/33d8b9d84832bea0d1d9a3c7a1245c9fc8dbf261/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/33d8b9d84832bea0d1d9a3c7a1245c9fc8dbf261/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/a4d11b9b7453e6cf51aeea451587c1d544b6027b/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/a4d11b9b7453e6cf51aeea451587c1d544b6027b/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/a4d11b9b7453e6cf51aeea451587c1d544b6027b/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.1">v1.5.1</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/33d8b9d84832bea0d1d9a3c7a1245c9fc8dbf261" class="font-mono underline">33d8b9d</a> · inputs <span class="font-mono">34e761e4193b</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.1">v1.5.1</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/a4d11b9b7453e6cf51aeea451587c1d544b6027b" class="font-mono underline">a4d11b9</a> · inputs <span class="font-mono">d9cd1d991341</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>
