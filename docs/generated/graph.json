@@ -94985,6 +94985,25 @@
         }
       },
       {
+        "id": "majordomus://knowledge/owner-answers-2026-12-22-i4242-lands-alone-and-proves-lundra-once",
+        "kind": "knowledge",
+        "label": "owner-answers-2026-12-22-i4242-lands-alone-and-proves-lundra-once",
+        "summary": "Owner answers 2026-12-22: I4242 lands alone after its stale copies are rescued and removed, one dispatch proves the first wave on lundra, and ui-checks follows the shards",
+        "route": "/cockpit/objects/knowledge/owner-answers-2026-12-22-i4242-lands-alone-and-proves-lundra-once",
+        "source": ".ai/repo/knowledge/curated/owner-answers-2026-12-22-i4242-lands-alone-and-proves-lundra-once.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-22",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "ci",
+            "owner-answer"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
         "kind": "knowledge",
         "label": "owner-disk-answers-of-the-mothership-session",
@@ -170135,6 +170154,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/owner-answers-2026-12-22-i4242-lands-alone-and-proves-lundra-once",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -183521,8 +183545,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4916,
-      "edges": 11079,
+      "nodes": 4917,
+      "edges": 11080,
       "acyclic": false,
       "truncated": false
     }

@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "1240a4d22665ed5b9a676df82a7b7002610ebed4fcac681b4b9eae088bc01eff",
+    "fingerprint": "1e62c1dd11516f88e0b6a450040ab3fc22309f61a259a90f8bed9bbbb5463441",
     "summary": {
-      "total": 4431,
+      "total": 4432,
       "builtin": 241,
-      "declarative": 4190,
+      "declarative": 4191,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4190
+        "resource": 4191
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4200
+        "implemented": 4201
       },
       "mcp_tools": 220,
-      "mcp_resources": 4248,
+      "mcp_resources": 4249,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 274,
+        "capabilities": 275,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "85c094522f3256bb0cdf39300de32fe81f68e95b99b0b4aa577f8d86dd1640c6",
+    "fingerprint": "a579f7c2fd2720d84f901bb59649017b370e2cee9bd14095c7847cd983493fb1",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1494,
-      "knowledge": 274,
+      "knowledge": 275,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 62925
+        "bytes": 62981
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -132146,6 +132146,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/owner-answers-2026-12-22-i4242-lands-alone-and-proves-lundra-once",
+        "kind": "knowledge",
+        "identity": "owner-answers-2026-12-22-i4242-lands-alone-and-proves-lundra-once",
+        "title": "Owner answers 2026-12-22: I4242 lands alone after its stale copies are rescued and removed, one dispatch proves the first wave on lundra, and ui-checks follows the shards",
+        "description": "When a session lands, reviews or routes I4242 (the plan and the first wave on their variables), meets a collision on I4242's paths, or asks whether ui-checks gets a runner variable of its own",
+        "path": ".ai/repo/knowledge/curated/owner-answers-2026-12-22-i4242-lands-alone-and-proves-lundra-once.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3894,
+        "tags": [
+          "decision",
+          "ci",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
         "kind": "knowledge",
         "identity": "owner-disk-answers-of-the-mothership-session",
@@ -149411,7 +149427,7 @@
       "identity": [
         "id"
       ],
-      "objects": 274
+      "objects": 275
     },
     {
       "name": "mesh-declaration",

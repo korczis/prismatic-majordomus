@@ -422,7 +422,7 @@ are the values the owner last set:
 | `MJ_RUNNER` | the first wave, through the plan | unset: `ubuntu-latest` | no recorded answer sets it; a dispatch with `-f runner=lundra` proves the pool first |
 | `MJ_PLAN_RUNNER` | validate's `plan` | `lundra-1` | 2026-12-16, "Shards back to lundra"; on its own runner, lundra-1, since 2026-12-17 |
 | `MJ_AGGREGATE_RUNNER` | the `ci` verdict | `lundra` | 2026-12-17, "One lundra shard + ci on lundra" |
-| `MJ_SHARD_RUNNER` | the five Linux matrices and ui-checks | `ubuntu-latest` | 2026-12-18, "Repair to hosted"; back to `shards` once master is green |
+| `MJ_SHARD_RUNNER` | the five Linux matrices and ui-checks | `shards` | 2026-12-22, "route MJ_SHARD_RUNNER back to lundra" (after 2026-12-18, "Repair to hosted"); ui-checks follows the shards (2026-12-22) |
 | `MJ_PAGES_RUNNER` | pages.yml's `owed`, `rustdoc`, `ui-snapshot`, `deploy` | `ubuntu-latest` | 2026-12-18, "Pages to hosted too", then "Keep hosted until #3715" |
 
 The plan's fork rule is routing, not the security control. A fork's `pull_request` run
