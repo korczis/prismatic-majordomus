@@ -10,10 +10,12 @@ Type=oneshot
 # run ("no Majordomus repository found from /") and never wrote its verdict (lundra,
 # 2026-12-21, I4343). StateDirectory hands /var/lib/majordomus to that user, so the server can
 # write build-host.json beside the guard's own state; the guard runs as root and still can.
+# Every path is read from that user's home ("~" in WorkingDirectory=, $HOME in the command,
+# written "$$" so systemd hands it to the shell), so the unit names no machine's directory.
 User=korczis
-WorkingDirectory=/home/korczis/dev/prismatic-majordomus
+WorkingDirectory=~
 StateDirectory=majordomus
-ExecStart=/home/korczis/.local/bin/majordomus mesh doctor --build-host
+ExecStart=/bin/sh -c 'cd "$$HOME/dev/prismatic-majordomus" && exec "$$HOME/.local/bin/majordomus" mesh doctor --build-host'
 Nice=10
 IOSchedulingClass=idle
 TimeoutStartSec=2min
