@@ -1305,12 +1305,26 @@ alias:
     fn a_status_text_colour_resolves_in_each_theme_through_the_role_it_names() {
         let d = DesignSystem::parse(&small()).unwrap();
         // a status that names palette entries: the entry of the theme asked for
-        assert_eq!(d.status_fg("ok", false).as_deref(), d.palette_value("green-9"));
-        assert_eq!(d.status_fg("ok", true).as_deref(), d.palette_value("green-1"));
+        assert_eq!(
+            d.status_fg("ok", false).as_deref(),
+            d.palette_value("green-9")
+        );
+        assert_eq!(
+            d.status_fg("ok", true).as_deref(),
+            d.palette_value("green-1")
+        );
         // a status that names a role: the literal that role holds in that theme
-        assert_eq!(d.status_fg("neutral", false).as_deref(), d.palette_value("gray-900"));
-        assert_eq!(d.status_fg("neutral", true).as_deref(), d.palette_value("white"));
-        assert!(d.status_fg("ok", true).is_some_and(|c| contrast::srgb8(&c).is_some()));
+        assert_eq!(
+            d.status_fg("neutral", false).as_deref(),
+            d.palette_value("gray-900")
+        );
+        assert_eq!(
+            d.status_fg("neutral", true).as_deref(),
+            d.palette_value("white")
+        );
+        assert!(d
+            .status_fg("ok", true)
+            .is_some_and(|c| contrast::srgb8(&c).is_some()));
         assert_eq!(d.status_fg("no-such-status", true), None);
     }
 
