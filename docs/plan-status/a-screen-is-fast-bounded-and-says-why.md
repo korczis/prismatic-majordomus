@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-screen-is-fast-bounded-and-says-why](https://majordomus.dev/plan/a-screen-is-fast-bounded-and-says-why/) | PLANNED | 0/7 | 6 | 1 | 0 | 0 | 0 | Every screen of majordomus ui answers a conditional request without rendering, draws no more rows or nodes than a stated bound, and explains each of its readings over a capability. A move of the repository reads again only the sources that read what moved, the bench measures 1, 20 and 100 readers at once, and the Cockpit's pages are drawn from readings as the UI's are. |
+| [a-screen-is-fast-bounded-and-says-why](https://majordomus.dev/plan/a-screen-is-fast-bounded-and-says-why/) | PLANNED | 0/8 | 7 | 1 | 0 | 0 | 0 | Every screen of majordomus ui answers a conditional request without rendering, draws no more rows or nodes than a stated bound, and explains each of its readings over a capability. A move of the repository reads again only the sources that read what moved, the bench measures 1, 20 and 100 readers at once, and the Cockpit's pages are drawn from readings as the UI's are. |
 
 ## Issues
 
@@ -22,11 +22,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4497](https://majordomus.dev/plan/i4497/) | BLOCKED | 3 | I4496 | A move of the repository reads again only the sources that read what moved |
 | [I4498](https://majordomus.dev/plan/i4498/) | READY | 2 | I2486 | The bench reads a screen from 1, 20 and 100 readers at once, and a hundred readers of an unread source run its handler once |
 | [I4499](https://majordomus.dev/plan/i4499/) | READY | 2 | I2486 | The Cockpit's pages ask for readings: no page of the technical layer computes on the request |
+| [I5335](https://majordomus.dev/plan/i5335/) | READY | 0 | — | The observatory screen keeps half its budget on a slow hosted runner, and one slow tail does not fail the budget gate |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
+| WARN | `no_evidence_required` | `I5335` | requires no evidence; nothing gates its completion |
 | WARN | `scope_conflict` | `I4493` | shares apps/majordomus-cli/src/capability/readings.rs with I4496; they may not run concurrently |
 | WARN | `scope_conflict` | `I4493` | shares apps/majordomus-cli/src/ui/source.rs with I4499; they may not run concurrently |
 | WARN | `scope_conflict` | `I4494` | shares apps/majordomus-cli/src/ui/view.rs with I4495; they may not run concurrently |
