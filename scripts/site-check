@@ -843,9 +843,10 @@ if [ -f "$PD" ]; then
     n="$(jq -r --arg k "$k" '.telemetry[$k]' "$PD")"
     grep -qF ">$n</dd>" "$PUB/index.html" || { bad product "the homepage does not print the derived $k ($n)"; prod_bad=1; }
   done
-  # the total is its two parts: builtin capabilities plus one generated resource per object
-  [ "$(jq -r '.telemetry.capabilities - .telemetry.builtin - .telemetry.declarative' "$PD")" = 0 ] \
-    || { bad product "telemetry: capabilities is not builtin plus declarative"; prod_bad=1; }
+  # the total is its three parts: builtin capabilities, scripted ones (a definition and its
+  # script, ADR 0264), and one generated resource per object
+  [ "$(jq -r '.telemetry.capabilities - .telemetry.builtin - (.telemetry.scripted // 0) - .telemetry.declarative' "$PD")" = 0 ] \
+    || { bad product "telemetry: capabilities is not builtin plus scripted plus declarative"; prod_bad=1; }
   [ "$(jq -r '.telemetry.declarative - .telemetry.objects' "$PD")" = 0 ] \
     || { bad product "telemetry: the generated resources are not one per object"; prod_bad=1; }
   # nothing enumerates the product by hand. A feature's route typed into a template, the
