@@ -43,4 +43,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4872` | shares apps/majordomus-cli/src/ui with I4880; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/data/marketing.toml with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4873` | shares site/templates/index.html with I5296; they may not run concurrently |
+| WARN | `scope_conflict` | `I4896` | shares test/cases/4896_the_published_mesh_snapshot_leads_to_the_live_view.sh with I5077; they may not run concurrently |
+| WARN | `scope_conflict` | `I4896` | shares apps/majordomus-cli/src/ui with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I4896` | shares scripts/site-build with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I4896` | shares test/cases/4896_the_published_mesh_snapshot_leads_to_the_live_view.sh with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I4896` | shares apps/majordomus-cli/src/ui with I5335; they may not run concurrently |

@@ -1,0 +1,36 @@
+id: I5127
+milestone: the-server-runs-on-an-async-stack
+title: "The provider deployment is verified after each deploy by a real browser on another host, walking the deployment's own links"
+slug: the-hosted-deployment-is-verified-from-another-host
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "After provider.yml's wait sees /api/v1/live answer the deployed commit, a verify job opens the hosted deployment in Playwright from the runner, which is another host than the deployment. It walks /ui, /ui/idd and /cockpit from their own navigation links, follows one intent and one Cockpit object by a real click, initializes MCP over HTTPS with its session and calls a read tool, and fails on any page error, console error or refused socket."
+why: "On 2026-12-10 the hosted deployment (Gigalixir, 1.5.0 at 207ceb4e) logged a refused WebSocket on every /ui screen and said 'executions reconnecting' indefinitely (I5125). Every check of the UI runs against a server on the same machine, where Request::is_remote is false and the router admits the live channel, so no test could see what a hosted reader sees. provider.yml's last step reads only /api/v1/live. The defect was found only by a Playwright run against production from a workstation. The same run first read MCP as 0 tools because it did not carry the Mcp-Session-Id that initialize returns, so the verify step must speak the protocol as a client does."
+current_state: "Measured at df45c5240d2: provider.yml ends after the deployment answers its commit on /api/v1/live. No job opens the deployment in a browser. The UI's Playwright cases (interaction-probe, site-probe) run against a loopback server."
+desired_state: "provider.yml's publish job is followed by a verify job that runs a Playwright check of the deployment URL named in .ai/repo/deployments/majordomus.yaml. It fails the run on a page error, a console error, a refused upgrade, an MCP call refused for want of a session, or a link of the walked navigation that does not answer 200."
+scope:
+  - ".ai/repo/project/issues/I5127.yaml"
+  - ".github/workflows/provider.yml"
+  - "scripts/ci/hosted-verify.mjs"
+  - "test/cases"
+non_scope:
+  - "What the router lets a remote caller do (ADR 0220 decision 4)"
+  - "majordomus.dev, which the pages workflow verifies"
+acceptance_criteria:
+  - "provider.yml has a verify job that needs the publish job and runs scripts/ci/hosted-verify.mjs against the declared provider URL"
+  - "The verify fails against a build whose /ui shell names the live channel to a remote caller (I5125 reverted), naming the refused socket"
+  - "The verify fails when MCP is called without the session initialize returned, and passes when it carries it"
+  - "The pages it walks are the deployment's own navigation links, and a 404 among them fails it"
+validation:
+  - "node scripts/ci/hosted-verify.mjs --url https://prismatic-majordomus.gigalixirapp.com"
+  - "bin/majordomus plan validate"
+  - "bin/majordomus intent validate"
+evidence_required:
+  - "a provider run whose verify job passed on the deployed commit"
+  - "the verify job refusing a planted defect"
+depends_on: []
+serves:
+  - "the-server-is-an-async-web-server-with-websockets-and-routes#production-serves-axum-and-tiny-http-is-gone"
+created_at: 2026-12-10
+updated_at: 2026-12-10
