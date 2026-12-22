@@ -94863,6 +94863,25 @@
         }
       },
       {
+        "id": "majordomus://knowledge/openttd-94-releases-v1-2-0",
+        "kind": "knowledge",
+        "label": "openttd-94-releases-v1-2-0",
+        "summary": "Owner decision 2026-11-22: the asking session (openttd-94, through its worker) takes the release seat for v1.2.0 only and releases it once validate on master is green",
+        "route": "/cockpit/objects/knowledge/openttd-94-releases-v1-2-0",
+        "source": ".ai/repo/knowledge/curated/openttd-94-releases-v1-2-0.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-11-22",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "release",
+            "owner-answer"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/overview-first-evidence-one-click-away",
         "kind": "knowledge",
         "label": "overview-first-evidence-one-click-away",
@@ -94901,6 +94920,25 @@
         }
       },
       {
+        "id": "majordomus://knowledge/owner-answers-2026-12-19-the-lan-reaches-the-ui-and-1-5-1-builds-on-macbook-2",
+        "kind": "knowledge",
+        "label": "owner-answers-2026-12-19-the-lan-reaches-the-ui-and-1-5-1-builds-on-macbook-2",
+        "summary": "Owner answers 2026-12-19: a caller on the private LAN reaches the server without a token and only an outside caller is refused (I5155); the 1.5.1 executable the hooks need is built on macbook-2",
+        "route": "/cockpit/objects/knowledge/owner-answers-2026-12-19-the-lan-reaches-the-ui-and-1-5-1-builds-on-macbook-2",
+        "source": ".ai/repo/knowledge/curated/owner-answers-2026-12-19-the-lan-reaches-the-ui-and-1-5-1-builds-on-macbook-2.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-19",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "security",
+            "owner-answer"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
         "kind": "knowledge",
         "label": "owner-disk-answers-of-the-mothership-session",
@@ -94915,6 +94953,25 @@
           "tags": [
             "decision",
             "disk",
+            "owner-answer"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/parked-pull-requests-land-in-small-batches",
+        "kind": "knowledge",
+        "label": "parked-pull-requests-land-in-small-batches",
+        "summary": "Owner decision 2026-12-19: the pull requests parked on 2026-12-17 and 18 are brought current and landed in small batches, three or four at a time",
+        "route": "/cockpit/objects/knowledge/parked-pull-requests-land-in-small-batches",
+        "source": ".ai/repo/knowledge/curated/parked-pull-requests-land-in-small-batches.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-19",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "landing",
             "owner-answer"
           ]
         }
@@ -169908,6 +169965,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/openttd-94-releases-v1-2-0",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/overview-first-evidence-one-click-away",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -169918,7 +169980,17 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/owner-answers-2026-12-19-the-lan-reaches-the-ui-and-1-5-1-builds-on-macbook-2",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/parked-pull-requests-land-in-small-batches",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -183269,8 +183341,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4906,
-      "edges": 11068,
+      "nodes": 4909,
+      "edges": 11071,
       "acyclic": false,
       "truncated": false
     }

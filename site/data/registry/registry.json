@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "3e2b26b0adbd1c6edb6bddfe800dfb55acb98cd5e0cd60ea16790f51184dd347",
+    "fingerprint": "154fe8d250eb0c684907535425b0cdf1815c5232ec5173196e5054b4f5f5ac6e",
     "summary": {
-      "total": 4421,
+      "total": 4424,
       "builtin": 241,
-      "declarative": 4180,
+      "declarative": 4183,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4180
+        "resource": 4183
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4190
+        "implemented": 4193
       },
       "mcp_tools": 220,
-      "mcp_resources": 4238,
+      "mcp_resources": 4241,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 267,
+        "capabilities": 270,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "a30273a2add5f43c97f88b1e853a74f760a7ef75b8df4e3ac18a826e1795b79f",
+    "fingerprint": "085a0fb8c5583282bb4b0b650d63ab88a4b9c89cdfaacd6d121adae1e4eebbf3",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1493,
-      "knowledge": 267,
+      "knowledge": 270,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -132071,6 +132071,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/openttd-94-releases-v1-2-0",
+        "kind": "knowledge",
+        "identity": "openttd-94-releases-v1-2-0",
+        "title": "Owner decision 2026-11-22: the asking session (openttd-94, through its worker) takes the release seat for v1.2.0 only and releases it once validate on master is green",
+        "description": "When a session asks who cuts the release of a version the landing seat will not tag, or which session held the release seat for v1.2.0",
+        "path": ".ai/repo/knowledge/curated/openttd-94-releases-v1-2-0.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3162,
+        "tags": [
+          "decision",
+          "release",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/overview-first-evidence-one-click-away",
         "kind": "knowledge",
         "identity": "overview-first-evidence-one-click-away",
@@ -132103,6 +132119,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/owner-answers-2026-12-19-the-lan-reaches-the-ui-and-1-5-1-builds-on-macbook-2",
+        "kind": "knowledge",
+        "identity": "owner-answers-2026-12-19-the-lan-reaches-the-ui-and-1-5-1-builds-on-macbook-2",
+        "title": "Owner answers 2026-12-19: a caller on the private LAN reaches the server without a token and only an outside caller is refused (I5155); the 1.5.1 executable the hooks need is built on macbook-2",
+        "description": "When a session reworks or reviews the access gate of I5155 (#3621) or I5159 (#3625), or needs an executable of this tree's generation on a machine that may not build",
+        "path": ".ai/repo/knowledge/curated/owner-answers-2026-12-19-the-lan-reaches-the-ui-and-1-5-1-builds-on-macbook-2.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3206,
+        "tags": [
+          "decision",
+          "security",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
         "kind": "knowledge",
         "identity": "owner-disk-answers-of-the-mothership-session",
@@ -132115,6 +132147,22 @@
         "tags": [
           "decision",
           "disk",
+          "owner-answer"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/parked-pull-requests-land-in-small-batches",
+        "kind": "knowledge",
+        "identity": "parked-pull-requests-land-in-small-batches",
+        "title": "Owner decision 2026-12-19: the pull requests parked on 2026-12-17 and 18 are brought current and landed in small batches, three or four at a time",
+        "description": "When a session brings the pull requests closed under the conflicting-with-master decision back, or decides how many of them to put on the runners at once",
+        "path": ".ai/repo/knowledge/curated/parked-pull-requests-land-in-small-batches.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2459,
+        "tags": [
+          "decision",
+          "landing",
           "owner-answer"
         ]
       },
@@ -149276,7 +149324,7 @@
       "identity": [
         "id"
       ],
-      "objects": 267
+      "objects": 270
     },
     {
       "name": "mesh-declaration",
