@@ -28676,7 +28676,17 @@
         "tier_selection_case",
         "no_second_gate_list_check"
       ],
-      "evidence": [],
+      "evidence": [
+        {
+          "covers": "no_second_gate_list_check",
+          "type": "test",
+          "command": "MJ_TEST_JOBS=1 bash test/run.sh 3943_a_second_gate_list_is_found && scripts/ci-plan --inventory",
+          "result": "case 3943 passed: a gate list put back outside the model is found (exit 10); inventory of the tree: 9 finding(s), 9 in the baseline, 0 to fix",
+          "artifact": "",
+          "commit": "baa84356e5d22841fce89c6dd8c137447f95a44b",
+          "recorded_at": "2026-12-22T03:20:54Z"
+        }
+      ],
       "risk": "",
       "completion": "",
       "started_at": "",
