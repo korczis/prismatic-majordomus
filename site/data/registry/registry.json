@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "ed02d1aa520ad1a93834a2e27d687d9f386d57c807a577e0772a29641a7b1d78",
+    "fingerprint": "63419c8f8c3e49c000e3dcccff3c2062c9d0df4df99169af8cbcc451209c6dd3",
     "summary": {
-      "total": 4419,
+      "total": 4421,
       "builtin": 241,
-      "declarative": 4178,
+      "declarative": 4180,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4178
+        "resource": 4180
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4188
+        "implemented": 4190
       },
       "mcp_tools": 220,
-      "mcp_resources": 4236,
+      "mcp_resources": 4238,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1491,
+        "capabilities": 1492,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 742,
+        "capabilities": 743,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "73d7167537d44b42944d657f461c2108aba38475dd51210231469f81cfd2a08b",
+    "fingerprint": "50bb382678ec967dc0dffa563539ca3b71dd8b1c6ef76f2eb7d2926aac0020f8",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1491,
+      "issue": 1492,
       "knowledge": 267,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 742,
+      "test": 743,
       "use-case": 50,
       "workspace": 1
     },
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160829
+        "bytes": 161011
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131432,6 +131432,17 @@
         "bytes": 1979
       },
       {
+        "uri": "majordomus://issue/I5339",
+        "kind": "issue",
+        "identity": "I5339",
+        "title": "The release's live probe waits for the deploy it asked for, and the deploy's own reading waits for the CDN",
+        "description": "A correctly published release is not failed by the clock. release.yml's `live` job waits for the pages run its publish dispatched to conclude and probes the homepage after it: a failed pages run fails the job, a successful one is followed by the reading. pages.yml's `the release it offers` step reads release-live again for the CDN before a disagreement counts.",
+        "path": ".ai/repo/project/issues/I5339.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4823
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -146983,6 +146994,14 @@
         "bytes": 2954
       },
       {
+        "uri": "majordomus://test/test/cases/5385_the_release_probe_waits_for_the_deploy_it_asked_for.sh",
+        "kind": "test",
+        "identity": "test/cases/5385_the_release_probe_waits_for_the_deploy_it_asked_for.sh",
+        "path": "test/cases/5385_the_release_probe_waits_for_the_deploy_it_asked_for.sh",
+        "source_class": "case",
+        "bytes": 7561
+      },
+      {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "kind": "test",
         "identity": "test/cases/53_status_vocabulary.sh",
@@ -149244,7 +149263,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1491
+      "objects": 1492
     },
     {
       "name": "knowledge",
@@ -149406,7 +149425,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 742
+      "objects": 743
     },
     {
       "name": "use-case",

@@ -1,0 +1,37 @@
+id: I5339
+milestone: a-visitor-understands-and-checks-majordomus
+serves:
+  - "a-visitor-understands-and-checks-majordomus#the-published-page-is-probed"
+title: "The release's live probe waits for the deploy it asked for, and the deploy's own reading waits for the CDN"
+slug: the-release-probe-waits-for-the-deploy-it-asked-for
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A correctly published release is not failed by the clock. release.yml's `live` job waits for the pages run its publish dispatched to conclude and probes the homepage after it: a failed pages run fails the job, a successful one is followed by the reading. pages.yml's `the release it offers` step reads release-live again for the CDN before a disagreement counts."
+why: "On 2026-12-22 v1.5.1 was published correctly and its release run (50957953273) went red at `live`: scripts/release-probe --wait 600 read the homepage offering 1.5.0 while /releases/latest.json and GitHub named 1.5.1. The pages run the publish had dispatched at 04:03:19Z (50968536237) waited in the Actions queue and pushed gh-pages ec30b0dd at 04:54:49Z, 51 minutes later. Over the 40 latest successful pages runs on master the duration was p50 119 min, p90 281 min, max 423 min; 5 of 40 finished within ten minutes. That pages run then failed too: its `the release it offers` step read the CDN once, 54 s after the push, still serving the previous homepage and /build.json (both deploys were built from baa8435, so the served commit could not tell them apart), past the 1800 s release window. Minutes later the homepage named 1.5.1. Two red runs on a good release, and the janitor held pull request CI for the release path meanwhile."
+current_state: "Measured at 33d8b9d8: release.yml `live` (timeout 20 min, step 12) runs scripts/release-probe --expect <tag> --wait 600 with no knowledge of the pages run publish dispatched; pages.yml `the release it offers` (timeout 2 min) runs scripts/pages release-live with no --wait, so it reads every surface once."
+desired_state: "scripts/release-probe --after-pages <UTC time> [--pages-wait SECONDS] waits for the newest pages run dispatched at or after the time (gh run list, polled every MJ_RP_PAGES_POLL seconds): queued and in progress are waited through, failure is a FAIL (10) naming the run, success is followed by the reading, no such run concluding within --pages-wait (default six hours) or a listing unreadable five times in a row is NOT DETERMINED (12), a malformed time is usage (2). release.yml's publish records when it asked for pages (output pages_requested_at); `live` passes it as --after-pages with --pages-wait 19800, actions: read, step bound 340 min and job bound 350 min. pages.yml's release-live step passes --wait 300 within a 7 min bound, and the deploy job's bound rises from 80 to 90 min to stay above its steps' (case 26)."
+scope:
+  - "scripts/release-probe"
+  - ".github/workflows/release.yml"
+  - ".github/workflows/pages.yml"
+  - "test/cases/5385_the_release_probe_waits_for_the_deploy_it_asked_for.sh"
+  - ".ai/repo/project/issues/I5339.yaml"
+non_scope:
+  - "Why a pages run waits up to hours in the Actions queue (runner capacity and MJ_* routing are the owner's settings)"
+  - "deploy.release_window and the judgement of scripts/pages release-live, which stay as they are"
+  - "Re-running v1.5.1's release run, which belongs to the release seat"
+acceptance_criteria:
+  - "Over a gh on PATH answering gh run list from a sequence: queued, in progress, then failure waits through both and is a FAIL (10) naming the run; in progress then success is followed by the reading; a run dispatched before the time is not the one; a run unfinished past --pages-wait is 12; five unreadable listings are 12; a malformed time or bound is 2 (case 5385)"
+  - "release.yml's publish records the time it asked for pages as an output; `live` waits for that run with actions: read, and --pages-wait plus the reading fits the step's bound, which fits the job's, which fits GitHub's 360 min (case 5385)"
+  - "pages.yml's release-live step reads again for the CDN (--wait) within its bound (case 5385); the job's bound still exceeds the sum of its steps' (case 26)"
+  - "The next release's `live` job waits for its pages run and ends green on a release that reaches the homepage"
+validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5385_the_release_probe_waits_for_the_deploy_it_asked_for"
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 1087_the_site_offers_the_release_it_published 4563_the_live_site_is_probed_in_a_real_browser 26_ci_wiring 08_no_forbidden_constructs"
+evidence_required:
+  - "the_release_probe_waits_for_the_deploy_it_asked_for"
+depends_on:
+  - I4530
+created_at: 2026-12-22
+updated_at: 2026-12-22T05:45:00Z

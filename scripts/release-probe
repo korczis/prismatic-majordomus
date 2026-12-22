@@ -10,6 +10,11 @@
 #   scripts/release-probe --wait SECONDS        retry until the readings agree or the seconds are up (a CDN lags)
 #   scripts/release-probe --out DIR             home.png and result.json land here (default target/release-probe)
 #   scripts/release-probe --repo OWNER/NAME     where the releases are published (default: the distribution model's)
+#   scripts/release-probe --after-pages TIME    first wait for the pages run dispatched at or after TIME (UTC,
+#                                               YYYY-MM-DDTHH:MM:SSZ) to conclude: one that fails is a FAIL (10),
+#                                               one that succeeds is followed by the reading (I5339)
+#   scripts/release-probe --pages-wait SECONDS  how long --after-pages waits for that run (default 21600, six hours);
+#                                               past it the reading is NOT DETERMINED (12), never a pass
 #
 # What it holds, on the homepage as a browser renders it with its cache bypassed:
 #   - the trust strip's data-release, /releases/latest.json and GitHub's newest non-pre-release release name
@@ -18,6 +23,9 @@
 #     version, or absent when none is ahead; the hero names no other pre-release;
 #   - the footer's data-blackboard-commit is /build.json's commit;
 #   - with --expect, that tag is GitHub's newest release and the page names its version.
+# A release's homepage is the pages run the release asks for, and that run waits in the Actions queue: on
+# 2026-12-22 v1.5.1's waited 51 minutes while this probe gave up after ten and failed a good release (I5339).
+# --after-pages waits for that run itself, so a slow queue is waited out and a failed deploy is named.
 # Until 2026-11-06 the only live reading was scripts/pages release-live: curl and sed over the stable channel.
 # The hero named a superseded pre-release for hours after every release and every check stayed green, which
 # is the owner's screenshot this exists for.
@@ -30,7 +38,7 @@ LIB="$ROOT/scripts/lib"
 # shellcheck source=../lib/runnable.sh
 . "$ROOT/lib/runnable.sh" 2>/dev/null || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; }
 
-URL="" PUBLIC="" GITHUB="" EXPECT="" WAIT=0 OUT="$ROOT/target/release-probe" REPO=""
+URL="" PUBLIC="" GITHUB="" EXPECT="" WAIT=0 OUT="$ROOT/target/release-probe" REPO="" AFTER_PAGES="" PAGES_WAIT=21600
 while [ $# -gt 0 ]; do case "$1" in
   --url) URL="${2:?--url needs a value}"; shift 2 ;;
   --public) PUBLIC="${2:?--public needs a directory}"; shift 2 ;;
@@ -39,10 +47,16 @@ while [ $# -gt 0 ]; do case "$1" in
   --wait) WAIT="${2:?--wait needs seconds}"; shift 2 ;;
   --out) OUT="${2:?--out needs a directory}"; shift 2 ;;
   --repo) REPO="${2:?--repo needs owner/name}"; shift 2 ;;
-  -h|--help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  --after-pages) AFTER_PAGES="${2:?--after-pages needs a UTC time}"; shift 2 ;;
+  --pages-wait) PAGES_WAIT="${2:?--pages-wait needs seconds}"; shift 2 ;;
+  -h|--help) sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
   *) echo "release-probe: unknown option $1" >&2; exit 2 ;;
 esac; done
 case "$WAIT" in *[!0-9]*) echo "release-probe: --wait takes seconds" >&2; exit 2 ;; esac
+case "$PAGES_WAIT" in ''|*[!0-9]*) echo "release-probe: --pages-wait takes seconds" >&2; exit 2 ;; esac
+if [ -n "$AFTER_PAGES" ] && ! printf '%s' "$AFTER_PAGES" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'; then
+  echo "release-probe: --after-pages takes a UTC time as YYYY-MM-DDTHH:MM:SSZ, not '$AFTER_PAGES'" >&2; exit 2
+fi
 [ -n "$URL" ] || URL="$(sed -n 's/^base_url = "\(.*\)"/\1/p' "$ROOT/site/config.toml")"
 [ -n "$URL" ] || { echo "release-probe: site/config.toml declares no base_url and no --url was given" >&2; exit 12; }
 if [ -n "$PUBLIC" ]; then
@@ -56,6 +70,40 @@ fi
 [ -n "$REPO" ] || REPO="$(jq -r '.repository // empty' "$ROOT/site/data/registry/distribution.json" 2>/dev/null || true)"
 [ -n "$REPO" ] || REPO="${GITHUB_REPOSITORY:-}"
 [ -n "$REPO" ] || REPO="$(git -C "$ROOT" remote get-url origin 2>/dev/null | sed -n 's|.*[:/]\([^/][^/]*/[^/][^/]*\)$|\1|p' | sed 's|\.git$||')"
+# ---- the deploy the release asked for (I5339). The newest pages run dispatched at or after the time is
+# the one; it is waited for until it concludes, polled every MJ_RP_PAGES_POLL seconds (default 30). A
+# listing that cannot be read five times in a row, or a run still unfinished past --pages-wait, is 12.
+if [ -n "$AFTER_PAGES" ]; then
+  command -v gh >/dev/null 2>&1 || { echo "release-probe: --after-pages needs gh to read the pages runs" >&2; exit 12; }
+  [ -n "$REPO" ] || { echo "release-probe: --after-pages needs a repository (--repo)" >&2; exit 12; }
+  poll="${MJ_RP_PAGES_POLL:-30}"; t0="$(date +%s)"; unread=0
+  while :; do
+    runs="$(gh run list --repo "$REPO" --workflow pages.yml --event workflow_dispatch --limit 30 \
+      --json databaseId,createdAt,status,conclusion 2>/dev/null)" || runs=""
+    run="$(printf '%s' "$runs" | jq -r --arg t "$AFTER_PAGES" \
+      '[.[] | select(.createdAt >= $t)] | sort_by(.createdAt) | last
+       | if . == null then "none" else "\(.databaseId) \(.status) \(.conclusion // "")" end' 2>/dev/null)" || run=""
+    if [ -z "$run" ]; then
+      unread=$((unread + 1))
+      [ "$unread" -lt 5 ] || { echo "release-probe: NOT DETERMINED — the pages runs of $REPO could not be read (gh run list), five times in a row" >&2; exit 12; }
+    else
+      unread=0
+      rid="" rstatus="" rconc=""; read -r rid rstatus rconc <<<"$run" || true
+      if [ "$rid" != none ] && [ "$rstatus" = completed ]; then
+        [ "$rconc" = success ] || {
+          echo "release-probe: FAIL the pages run $rid dispatched at or after $AFTER_PAGES ended ${rconc:-without a conclusion}; the homepage was not deployed (https://github.com/$REPO/actions/runs/$rid)"
+          exit 10; }
+        echo "release-probe: the pages run $rid dispatched at or after $AFTER_PAGES concluded success after $(( $(date +%s) - t0 ))s; reading the site"
+        break
+      fi
+    fi
+    if [ $(( $(date +%s) - t0 )) -ge "$PAGES_WAIT" ]; then
+      echo "release-probe: NOT DETERMINED — no pages run dispatched at or after $AFTER_PAGES concluded within ${PAGES_WAIT}s (last reading: ${run:-unread})" >&2
+      exit 12
+    fi
+    sleep "$poll"
+  done
+fi
 mj_runs node || { echo "release-probe: node is required: $(mj_runs_why node)" >&2; exit 12; }
 [ -d "$ROOT/node_modules/playwright" ] || { echo "release-probe: playwright is not installed in $ROOT (npm ci)" >&2; [ "${CI:-}" = true ] && exit 12; echo "SKIP release-probe: no playwright"; exit 0; }
 mkdir -p "$OUT"

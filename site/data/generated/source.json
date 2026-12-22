@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.1",
-  "source_hash": "34e761e4193b5456cf72054ca91907d88c9f47196ffdf23dfe76c9faa4aa463b",
+  "source_hash": "1baa0e5a419107265bd5c1664a1e0a154edb2853eb063c4e1ac1c196fd3ed208",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -1018,6 +1018,7 @@
     "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
     "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
     "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+    "test/cases/5385_the_release_probe_waits_for_the_deploy_it_asked_for.sh",
     "test/cases/53_status_vocabulary.sh",
     "test/cases/540_the_cockpit_says_only_what_it_knows.sh",
     "test/cases/543_a_declared_guarantee_is_not_coloured_as_proven.sh",
@@ -3144,6 +3145,7 @@
     ".ai/repo/project/issues/I5296.yaml",
     ".ai/repo/project/issues/I5327.yaml",
     ".ai/repo/project/issues/I5330.yaml",
-    ".ai/repo/project/issues/I5334.yaml"
+    ".ai/repo/project/issues/I5334.yaml",
+    ".ai/repo/project/issues/I5339.yaml"
   ]
 }
