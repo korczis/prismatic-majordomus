@@ -1,6 +1,6 @@
 +++
 title = "HTTP API: intents"
-description = "What must become true above the milestones that realise it: each intent's statement, invariants and satisfaction criteria, its stage derived from the plan's milestone status, each criterion's state derived from the evidence ledger, and its verdict derived from those criteria alone. Nothing is stored and nothing transitions; an intent added under the project model is answered by all of these without a registration anywhere."
+description = "Propose an intent, add a criterion backed by a declared verification, and inspect its progress. The plan determines the stage, the evidence ledger determines each criterion's state, and the criteria determine the verdict."
 weight = 1030
 path = "docs/api/intents"
 template = "api-tag.html"

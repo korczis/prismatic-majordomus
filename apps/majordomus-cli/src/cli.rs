@@ -110,7 +110,7 @@ pub enum Command {
     Deploy(DeployArgs),
     /// Every rule against the proof there is for it: what each one names, whether it is in the tree, whether a runner drives it, whether anything ran, and whether what ran is older than what it is about
     Rules(RulesArgs),
-    /// What must become true above the milestones: every intent with its stage derived from the plan and its satisfaction from the recorded evidence, one intent, the model's own validation, and which intent a piece of work serves
+    /// Propose and inspect intents, add criteria, and check progress against the plan and recorded evidence
     Intent(IntentArgs),
     /// Whether each product feature exists: on master, deployed, publicly verified, tested, its evidence published and linked — every dimension computed, unknown never a pass
     Delivery(DeliveryArgs),
@@ -167,7 +167,7 @@ pub struct IntentArgs {
 
     #[command(subcommand)]
     /// `list`, `show`, `validate`, `coverage`, `preflight`, `binding`, `realization`,
-    /// `explain` or `propose`.
+    /// `explain`, `propose` or `criterion`.
     pub command: IntentCommand,
 
     #[arg(long, value_enum, default_value_t = OutputFormat::Text, global = true)]
@@ -176,8 +176,7 @@ pub struct IntentArgs {
 }
 
 #[derive(Debug, Subcommand)]
-/// The subcommands of `majordomus intent`: the command line of `intents.list`,
-/// `intents.record`, `intents.validate` and `intents.preflight`.
+/// The subcommands of `majordomus intent` each invoke the capability registered for that path.
 ///
 /// ```
 /// use majordomus_cli::cli::{Cli, Command, IntentCommand};
@@ -253,6 +252,17 @@ pub enum IntentCommand {
         /// The identity and file name; the title's slug when absent
         #[arg(long)]
         id: Option<String>,
+    },
+    /// Add a satisfaction criterion to an existing intent using a declared verification
+    Criterion {
+        /// The intent's id
+        id: String,
+        /// What must hold. The criterion's id is derived from this text
+        #[arg(long)]
+        criterion: String,
+        /// A verification name from the default profile, without the `verify:` prefix
+        #[arg(long)]
+        verify: String,
     },
 }
 
@@ -8129,6 +8139,17 @@ pub const EXAMPLES: &[CommandExamples] = &[
                 "proposed every-page-answers-within-100-ms-when-warm",
                 ".ai/repo/project/intents/every-page-answers-within-100-ms-when-warm.yaml",
             ]),
+        }],
+    },
+    CommandExamples {
+        command: "intent criterion",
+        examples: &[ExampleDoc {
+            id: "intent-criterion",
+            title: "Add a criterion backed by a declared verification",
+            description: "Use a name from the default profile's `verification.commands`. This writes a criterion referencing `verify:tests` when the profile declares `tests`. The example repository has no such command, so the writer refuses the change and exits 13.",
+            argv: &["intent", "criterion", "fixture-intent", "--criterion", "The integration tests pass", "--verify", "tests"],
+            setup: &[],
+            expect: Expect::ExitCode(13),
         }],
     },
     CommandExamples {

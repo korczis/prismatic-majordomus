@@ -1,11 +1,11 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `intents` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.1 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Module `intents` — Intent
 
-What must become true above the milestones that realise it: each intent's statement, invariants and satisfaction criteria, its stage derived from the plan's milestone status, each criterion's state derived from the evidence ledger, and its verdict derived from those criteria alone. Nothing is stored and nothing transitions; an intent added under the project model is answered by all of these without a registration anywhere.
+Propose an intent, add a criterion backed by a declared verification, and inspect its progress. The plan determines the stage, the evidence ledger determines each criterion's state, and the criteria determine the verdict.
 
-Stability: behaviorally_verified. Capabilities: 7.
+Stability: behaviorally_verified. Capabilities: 8.
 
 ## `intents.binding` — What a piece of work is bound to before it starts
 
@@ -52,6 +52,30 @@ The plan read against the intents (ADR 0073): every criterion of every live inte
 Input: none.
 
 Output: `IntentCoverage`.
+
+## `intents.criterion` — Add a verification criterion to an intent
+
+Add one satisfaction criterion to an existing intent. Its text determines its id. The verification name must be declared in the default profile's `verification.commands`. This operation records the reference without running the command. An unknown intent, duplicate criterion id or unresolved verification leaves the record unchanged. The answer names the intent, criterion, verification and file.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| MCP tool | `majordomus_intent_criterion` |
+| HTTP | `POST /api/v1/intents/criterion` |
+| CLI | `majordomus intent criterion` |
+| cache | — |
+| benchmark | waived (destructive) |
+| provenance | builtin majordomus_cli::capability::builtin::intents |
+| tags | intent, project |
+
+| input | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | The existing intent's id. |
+| `criterion` | string | yes | What must hold. The criterion's id is derived from this text. |
+| `verify` | string | yes | A name under `verification.commands` in the default profile, without `verify:`. |
+
+Output: `CriterionAdded`.
 
 ## `intents.list` — Every intent, with its derived stage and verdict
 

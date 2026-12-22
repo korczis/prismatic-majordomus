@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-graph/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and every object of the index; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.1",
+  "generator": "majordomus-cli 1.6.0",
   "graph": {
     "id": "composed",
     "title": "Everything, composed",
@@ -977,6 +977,15 @@
         "route": "/cockpit/capabilities/intents.coverage",
         "source": "apps/majordomus-cli/src/capability/builtin/intents.rs",
         "status": "query"
+      },
+      {
+        "id": "capability:intents.criterion",
+        "kind": "capability",
+        "label": "intents.criterion",
+        "summary": "Add a verification criterion to an intent",
+        "route": "/cockpit/capabilities/intents.criterion",
+        "source": "apps/majordomus-cli/src/capability/builtin/intents.rs",
+        "status": "command"
       },
       {
         "id": "capability:intents.list",
@@ -23783,7 +23792,8 @@
           ],
           "invariants": [
             "No intent status is stored and nothing transitions an intent; the plan remains the only lifecycle of work",
-            "Every intent capability is read-only on every surface but intents.propose, which writes only a new record and never a stage (ADR 0144)",
+            "Only intents.propose and intents.criterion write intent records (ADR 0144)",
+            "A proposal creates one record and a criterion links one check without recording evidence",
             "An intent whose milestones or evidence do not resolve is refused by a gate, never silently read as planned"
           ],
           "milestones": [
@@ -129805,6 +129815,26 @@
         "kind": "projects"
       },
       {
+        "source": "capability:intents.criterion",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:intents.criterion",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:intents.criterion",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:intents.criterion",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
         "source": "capability:intents.list",
         "target": "projection:cli",
         "kind": "projects"
@@ -182741,6 +182771,11 @@
       },
       {
         "source": "module:intents",
+        "target": "capability:intents.criterion",
+        "kind": "composes"
+      },
+      {
+        "source": "module:intents",
         "target": "capability:intents.list",
         "kind": "composes"
       },
@@ -183441,8 +183476,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4913,
-      "edges": 11075,
+      "nodes": 4914,
+      "edges": 11080,
       "acyclic": false,
       "truncated": false
     }

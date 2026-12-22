@@ -3,9 +3,9 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
-  "fingerprint": "cef5f2f951471432af544d20740a027860ed8858c8449bbd613d3a29c32b227d",
+  "fingerprint": "f2a6ed956c5308a7c77ba62737fae6669cf408015149aa1f7e1cab58304d853f",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 98,
+        "capabilities": 99,
         "moments": 17
       },
       "evidence": {
@@ -3240,7 +3240,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 161,
+        "capabilities": 162,
         "moments": 38
       },
       "evidence": {
@@ -11038,7 +11038,7 @@
         {
           "id": "intents",
           "title": "Intent",
-          "description": "What must become true above the milestones that realise it: each intent's statement, invariants and satisfaction criteria, its stage derived from the plan's milestone status, each criterion's state derived from the evidence ledger, and its verdict derived from those criteria alone. Nothing is stored and nothing transitions; an intent added under the project model is answered by all of these without a registration anywhere.",
+          "description": "Propose an intent, add a criterion backed by a declared verification, and inspect its progress. The plan determines the stage, the evidence ledger determines each criterion's state, and the criteria determine the verdict.",
           "stability": "behaviorally_verified",
           "source_path": "apps/majordomus-cli/src/capability/builtin/intents.rs",
           "capabilities": [
@@ -11059,6 +11059,15 @@
               "tool": "majordomus_intent_coverage",
               "route": "GET /api/v1/intents/coverage",
               "cli": "majordomus intent coverage"
+            },
+            {
+              "id": "intents.criterion",
+              "title": "Add a verification criterion to an intent",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_intent_criterion",
+              "route": "POST /api/v1/intents/criterion",
+              "cli": "majordomus intent criterion"
             },
             {
               "id": "intents.list",
@@ -12193,11 +12202,11 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 120,
-        "mcp_tools": 104,
+        "capabilities": 121,
+        "mcp_tools": 105,
         "mcp_resources": 18,
-        "http_routes": 110,
-        "cli_paths": 55,
+        "http_routes": 111,
+        "cli_paths": 56,
         "commands": 0,
         "objects": 0,
         "rules": 3,
@@ -13690,7 +13699,7 @@
         {
           "id": "intents",
           "title": "Intent",
-          "description": "What must become true above the milestones that realise it: each intent's statement, invariants and satisfaction criteria, its stage derived from the plan's milestone status, each criterion's state derived from the evidence ledger, and its verdict derived from those criteria alone. Nothing is stored and nothing transitions; an intent added under the project model is answered by all of these without a registration anywhere.",
+          "description": "Propose an intent, add a criterion backed by a declared verification, and inspect its progress. The plan determines the stage, the evidence ledger determines each criterion's state, and the criteria determine the verdict.",
           "stability": "behaviorally_verified",
           "source_path": "apps/majordomus-cli/src/capability/builtin/intents.rs",
           "capabilities": [
@@ -13711,6 +13720,15 @@
               "tool": "majordomus_intent_coverage",
               "route": "GET /api/v1/intents/coverage",
               "cli": "majordomus intent coverage"
+            },
+            {
+              "id": "intents.criterion",
+              "title": "Add a verification criterion to an intent",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_intent_criterion",
+              "route": "POST /api/v1/intents/criterion",
+              "cli": "majordomus intent criterion"
             },
             {
               "id": "intents.list",
@@ -14029,11 +14047,11 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 30,
-        "mcp_tools": 29,
+        "capabilities": 31,
+        "mcp_tools": 30,
         "mcp_resources": 1722,
-        "http_routes": 29,
-        "cli_paths": 14,
+        "http_routes": 30,
+        "cli_paths": 15,
         "commands": 1,
         "objects": 1719,
         "rules": 3,
@@ -19053,14 +19071,14 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4428,
-    "builtin": 241,
+    "capabilities": 4429,
+    "builtin": 242,
     "declarative": 4187,
     "modules": 63,
-    "mcp_tools": 220,
+    "mcp_tools": 221,
     "mcp_resources": 4245,
-    "http_routes": 224,
-    "cli_commands": 237,
+    "http_routes": 225,
+    "cli_commands": 238,
     "shell_commands": 31,
     "kinds": 34,
     "objects": 4187,

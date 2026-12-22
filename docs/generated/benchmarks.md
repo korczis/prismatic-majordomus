@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the benchmark projection of the canonical capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.1 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Benchmark targets and coverage
 
 Every externally callable operation is a benchmark target, derived from the registry: each executable capability directly and on every transport its exposure declares, with the cases its input type provides, plus the transports' own operations. Nothing below is listed by hand; `majordomus bench coverage` computes the same table live, `majordomus bench` times it, and `capabilities validate` fails when a requirement is missing.
@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 241 | 189 | 0 | 52 |
-| http | 224 | 187 | 0 | 37 |
-| mcp | 220 | 184 | 0 | 36 |
+| direct | 242 | 189 | 0 | 53 |
+| http | 225 | 187 | 0 | 38 |
+| mcp | 221 | 184 | 0 | 37 |
 | system | 14 | 14 | 0 | 0 |
-| total | 699 | 574 | 0 | 125 |
+| total | 702 | 574 | 0 | 128 |
 
 ## Capabilities
 
@@ -120,6 +120,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `intent_realization.work` | intent_realization | query | — | covered | covered | covered | `every-intent`, `first-intent` |
 | `intents.binding` | intents | query | — | covered | covered | covered | `first-issue` |
 | `intents.coverage` | intents | query | — | covered | covered | covered | `default` |
+| `intents.criterion` | intents | command | — | waived | waived | waived | — |
 | `intents.list` | intents | query | process, 2 entries, per checkout state | covered | covered | covered | `default` |
 | `intents.preflight` | intents | query | — | covered | covered | covered | `first-issue` |
 | `intents.propose` | intents | command | — | waived | waived | waived | — |

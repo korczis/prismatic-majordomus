@@ -2395,6 +2395,343 @@ fn yaml_scalar(s: &str) -> String {
     serde_json::to_string(s).unwrap_or_else(|_| "\"\"".into())
 }
 
+/// Receipt for one criterion written to an intent. A declaration is not
+/// evidence. The verdict still reads the verification ledger.
+///
+/// ```
+/// use majordomus_cli::intent::CriterionAdded;
+/// let receipt = CriterionAdded {
+///     id: "build".into(), criterion: "the-build-passes".into(),
+///     verify: "check".into(), path: ".ai/repo/project/intents/build.yaml".into(),
+///     warning: None,
+/// };
+/// assert_eq!(serde_json::to_value(receipt).unwrap()["verify"], "check");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct CriterionAdded {
+    /// Intent identity.
+    pub id: String,
+    /// The new criterion's identity within that intent.
+    pub criterion: String,
+    /// Verification name from the effective profile.
+    pub verify: String,
+    /// Repository-relative record path.
+    pub path: String,
+    /// What remains unplanned when the intent names no milestone (ADR 0144).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub warning: Option<String>,
+}
+
+/// Link a criterion to a declared verification without executing it. Read
+/// the record itself because a fresh proposal may still be untracked.
+///
+/// ```
+/// use majordomus_cli::intent::{add_criterion, ProposeError};
+/// use majordomus_cli::synthetic::SyntheticRepository;
+/// let repo = SyntheticRepository::small().unwrap();
+/// let ctx = repo.context().unwrap();
+/// assert!(matches!(add_criterion(&ctx, "../bad", "Build passes", "check"),
+///     Err(ProposeError::Invalid(_))));
+/// ```
+pub fn add_criterion(
+    ctx: &crate::capability::Context,
+    id: &str,
+    criterion: &str,
+    verify: &str,
+) -> Result<CriterionAdded, ProposeError> {
+    use crate::evidence::record::declared_verifications;
+    use crate::metadata::KindSchema;
+    use crate::repository::Repository;
+    use crate::share::Share;
+    use ProposeError::{Invalid, Write};
+
+    let root = Path::new(&ctx.index.repository.root);
+    let criterion = criterion.trim();
+    let verify = verify.trim();
+    if !id.starts_with(|c: char| c.is_ascii_lowercase())
+        || !id
+            .bytes()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
+    {
+        return Err(Invalid("expected an intent id, not a path".into()));
+    }
+    let mut key = proposed_id(criterion);
+    if criterion
+        .chars()
+        .chain(verify.chars())
+        .any(char::is_control)
+    {
+        return Err(Invalid(
+            "use a single line without control characters for a criterion and verification".into(),
+        ));
+    }
+    if key.is_empty() || verify.is_empty() {
+        return Err(Invalid(
+            "supply a criterion with a usable identity and a verification name".into(),
+        ));
+    }
+    if key.starts_with(|c: char| c.is_ascii_digit()) {
+        key = proposed_id(&format!("criterion-{key}"));
+    }
+    let rel = format!("{INTENTS_DIR}/{id}.yaml");
+    let mut path = root.to_path_buf();
+    for component in Path::new(&rel).components() {
+        path.push(component);
+        let meta = path.symlink_metadata().map_err(|e| match e.kind() {
+            std::io::ErrorKind::NotFound => Invalid(format!("unknown intent `{id}`")),
+            _ => Write(format!("{rel}: {e}")),
+        })?;
+        if meta.is_symlink() || (path == root.join(&rel) && !meta.is_file()) {
+            return Err(Invalid(format!(
+                "{rel}: expected a regular file without symlinks"
+            )));
+        }
+    }
+
+    let scope = &ctx.index.scoped.scope;
+    let current = scope.classify(root, &rel);
+    if !current.is_in() {
+        return Err(Invalid(format!("{rel} is outside the repository scope")));
+    }
+
+    let declared = declared_verifications(root).map_err(|e| Write(e.to_string()))?;
+    if declared
+        .command(verify)
+        .is_none_or(|command| command.trim().is_empty())
+    {
+        return Err(Invalid(format!(
+            "`{verify}` is not a verification the effective profile declares under verification.commands"
+        )));
+    }
+    let repo = Repository::open(root).map_err(|e| Write(e.to_string()))?;
+    let share =
+        Share::locate(ctx.index.share.as_deref(), root).map_err(|e| Write(e.to_string()))?;
+    let kinds = KindSchema::load(&share, &repo).map_err(|e| Write(e.to_string()))?;
+    let schema = kinds
+        .kind("intent")
+        .and_then(|kind| kinds.schema_for(kind))
+        .ok_or_else(|| Invalid("no schema declared for intent records".into()))?;
+    let today = crate::ledger::now();
+    let mut warning = None;
+    replace_criterion_record(&path, |before| {
+        let changed = with_criterion(before, id, &key, criterion, verify, &today[..10])?;
+        let bytes = changed.len() as u64;
+        if let Some(exclusion) = scope.judge_size(&rel, bytes) {
+            return Err(Invalid(format!(
+                "{rel} would exceed the repository scope limit ({})",
+                exclusion.rule.as_deref().unwrap_or("max_bytes")
+            )));
+        }
+        if bytes > crate::index::MAX_FILE_BYTES {
+            return Err(Invalid(format!(
+                "{rel} would exceed the index file size limit"
+            )));
+        }
+        let document = parse_intent_document(&changed)?;
+        if let Some(error) = schema.validate_document(&document).first() {
+            return Err(Invalid(format!("{rel} {}: {}", error.path, error.message)));
+        }
+        if document["milestones"].as_array().is_some_and(Vec::is_empty) {
+            warning = Some(
+                concat!(
+                    "`majordomus intent validate` will fail with intent_without_milestone ",
+                    "until you link a milestone, even if the verdict is satisfied."
+                )
+                .into(),
+            );
+        }
+        Ok(changed)
+    })?;
+    Ok(CriterionAdded {
+        id: id.into(),
+        criterion: key,
+        verify: verify.into(),
+        path: rel,
+        warning,
+    })
+}
+
+fn parse_intent_document(text: &str) -> Result<Value, ProposeError> {
+    crate::metadata::yaml::parse_mapping(text)
+        .map(Value::Object)
+        .map_err(ProposeError::Invalid)
+}
+
+// Preserve prose, comments and unknown formatting verbatim outside the two
+// changed fields. Verify the parsed result against the intended mutation.
+fn with_criterion(
+    before: &str,
+    id: &str,
+    key: &str,
+    criterion: &str,
+    verify: &str,
+    today: &str,
+) -> Result<String, ProposeError> {
+    use ProposeError::{Exists, Invalid};
+    let mut expected = parse_intent_document(before)?;
+    if expected["id"] != id {
+        return Err(Invalid(
+            "intent identity does not match the record path".into(),
+        ));
+    }
+    let criteria = expected["satisfaction"]
+        .as_array_mut()
+        .ok_or_else(|| Invalid("expected a satisfaction list".into()))?;
+    if criteria.iter().any(|item| item["id"] == key) {
+        return Err(Exists(format!(
+            "intent `{id}` already has criterion `{key}`"
+        )));
+    }
+    let reference = format!("{}{verify}", evidence::record::VERIFY_REF);
+    criteria.push(
+        serde_json::json!({"id":key, "criterion":criterion, "evidence":"command", "ref":reference}),
+    );
+    let newline = if before.contains("\r\n") {
+        "\r\n"
+    } else {
+        "\n"
+    };
+    let mut changed = String::new();
+    // The metadata reader decodes doubled single quotes. Backslashes in a
+    // double-quoted scalar are literal in this project's YAML subset.
+    let quote = |value: &str| format!("'{}'", value.replace('\'', "''"));
+    let mut lines = before.split_inclusive('\n').peekable();
+    while let Some(line) = lines.next() {
+        if let Some(tail) = line.strip_prefix("satisfaction:") {
+            let tail = tail.trim();
+            let empty_list = tail
+                .strip_prefix('[')
+                .and_then(|inside| inside.strip_suffix(']'))
+                .is_some_and(|inside| inside.trim().is_empty());
+            if !tail.is_empty() && !empty_list {
+                return Err(Invalid("expected a block satisfaction list or []".into()));
+            }
+            changed.push_str("satisfaction:");
+            changed.push_str(newline);
+            // Append in declaration order. The repository accepts lists whose
+            // items start in the key's own column as well as indented lists.
+            let mut indent = None;
+            while let Some(&next) = lines.peek() {
+                let item = next.trim_start();
+                if item.starts_with("- ") {
+                    indent.get_or_insert(&next[..next.len() - item.len()]);
+                } else if !next.starts_with(' ') && !item.is_empty() && !item.starts_with('#') {
+                    break;
+                }
+                changed.push_str(next);
+                lines.next();
+            }
+            if !changed.ends_with('\n') {
+                changed.push_str(newline);
+            }
+            let pad = indent.unwrap_or("  ");
+            changed.push_str(&format!(
+                "{pad}- id: {}{newline}{pad}  criterion: {}{newline}{pad}  evidence: command{newline}{pad}  ref: {}{newline}",
+                yaml_scalar(key), quote(criterion), quote(&reference)
+            ));
+        } else if line.starts_with("updated_at:") {
+            expected["updated_at"] = Value::String(today.into());
+            let note = line
+                .split_once('#')
+                .map(|(_, text)| format!(" #{}", text.trim_end()))
+                .unwrap_or_default();
+            changed.push_str(&format!("updated_at: {today}{note}{newline}"));
+        } else {
+            changed.push_str(line);
+        }
+    }
+    if parse_intent_document(&changed)? != expected {
+        return Err(Invalid(
+            "criterion would change unrelated record data".into(),
+        ));
+    }
+    Ok(changed)
+}
+
+// Check the open descriptor, not just the spelling of a sibling that may
+// have been replaced. A link to the same inode is still a symlink.
+fn names_criterion_file(path: &Path, file: &std::fs::File) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    match (path.symlink_metadata(), file.metadata()) {
+        (Ok(a), Ok(b)) => a.is_file() && a.dev() == b.dev() && a.ino() == b.ino(),
+        _ => false,
+    }
+}
+
+// Hold the original inode locked through publication. A racing writer that
+// opened the old inode before the rename must still prove the path names it.
+fn replace_criterion_record(
+    path: &Path,
+    update: impl FnOnce(&str) -> Result<String, ProposeError>,
+) -> Result<(), ProposeError> {
+    use std::fs;
+    use std::io::{Read as _, Write as _};
+    use std::os::unix::{fs::OpenOptionsExt, io::AsRawFd};
+    let io = |e: std::io::Error| ProposeError::Write(format!("cannot update intent: {e}"));
+    let source = fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+        .open(path)
+        .map_err(io)?;
+    let meta = source.metadata().map_err(io)?;
+    if !meta.is_file() || meta.permissions().readonly() {
+        return Err(ProposeError::Invalid(
+            "expected a writable intent file".into(),
+        ));
+    }
+    // SAFETY: source owns this descriptor until the function returns.
+    if unsafe { libc::flock(source.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
+        let error = std::io::Error::last_os_error();
+        return Err(if error.kind() == std::io::ErrorKind::WouldBlock {
+            ProposeError::Exists("another criterion write is pending, retry".into())
+        } else {
+            io(error)
+        });
+    }
+    let mut before = String::new();
+    (&source)
+        .take(crate::index::MAX_FILE_BYTES + 1)
+        .read_to_string(&mut before)
+        .map_err(io)?;
+    if before.len() as u64 > crate::index::MAX_FILE_BYTES {
+        return Err(ProposeError::Invalid(
+            "intent exceeds the index file size limit".into(),
+        ));
+    }
+    let mut nonce = [0; 16];
+    getrandom::getrandom(&mut nonce).map_err(|e| ProposeError::Write(e.to_string()))?;
+    let temp = path.with_file_name(format!(
+        ".criterion-{:032x}.tmp",
+        u128::from_le_bytes(nonce)
+    ));
+    let mut file = fs::OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .mode(0o600)
+        .open(&temp)
+        .map_err(io)?;
+    let result = (|| {
+        let after = update(&before)?;
+        file.write_all(after.as_bytes()).map_err(io)?;
+        file.set_permissions(meta.permissions()).map_err(io)?;
+        file.sync_all().map_err(io)?;
+        if !names_criterion_file(path, &source)
+            || fs::read(path).map_err(io)? != before.as_bytes()
+            || !names_criterion_file(&temp, &file)
+            || fs::read(&temp).map_err(io)? != after.as_bytes()
+        {
+            return Err(ProposeError::Exists(
+                "intent or temporary file changed, review it and retry".into(),
+            ));
+        }
+        fs::rename(&temp, path).map_err(io)
+    })();
+    if result.is_err() && names_criterion_file(&temp, &file) {
+        let _ = fs::remove_file(temp);
+    }
+    result
+}
+
 /// Write a new intent record that says what must become true and nothing else yet (ADR 0144).
 ///
 /// The record names no milestone and no criterion: its stage derives as `declared`, `intent
@@ -3024,6 +3361,52 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("mj-propose-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         dir
+    }
+
+    #[test]
+    fn a_replaced_criterion_sibling_is_never_published_or_removed() {
+        use std::fs;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("intent.yaml");
+        fs::write(&path, "original").unwrap();
+        let sentinel = dir.path().join("sentinel");
+        let result = replace_criterion_record(&path, |_| {
+            let temp = fs::read_dir(dir.path())
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .find(|p| p.extension().is_some_and(|ext| ext == "tmp"))
+                .unwrap();
+            fs::remove_file(&temp).unwrap();
+            fs::write(&temp, "somebody else's file").unwrap();
+            fs::hard_link(&temp, &sentinel).unwrap();
+            Ok("updated".into())
+        });
+        assert!(matches!(result, Err(ProposeError::Exists(_))));
+        assert_eq!(fs::read_to_string(&path).unwrap(), "original");
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 3);
+        assert_eq!(
+            fs::read_to_string(sentinel).unwrap(),
+            "somebody else's file"
+        );
+    }
+
+    #[test]
+    fn a_criterion_writer_refuses_contention_and_concurrent_edits() {
+        use std::fs;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("intent.yaml");
+        fs::write(&path, "original").unwrap();
+        let result = replace_criterion_record(&path, |_| {
+            let other = replace_criterion_record(&path, |_| panic!("already locked"));
+            assert!(matches!(other, Err(ProposeError::Exists(_))));
+            fs::write(&path, "edited").unwrap();
+            Ok("updated".into())
+        });
+        assert!(matches!(result, Err(ProposeError::Exists(_))));
+        assert_eq!(fs::read_to_string(&path).unwrap(), "edited");
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+        replace_criterion_record(&path, |_| Ok("retry".into())).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "retry");
     }
 
     /// The record reads back as what was given, whatever the statement holds, and its

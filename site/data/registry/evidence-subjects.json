@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -546,6 +546,11 @@
       "kind": "capability",
       "subject": "capability:intents.coverage",
       "path": "/evidence/capabilities/intents-coverage/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:intents.criterion",
+      "path": "/evidence/capabilities/intents-criterion/"
     },
     {
       "kind": "capability",
@@ -3049,6 +3054,11 @@
     },
     {
       "kind": "command",
+      "subject": "command:intent criterion",
+      "path": "/evidence/commands/intent-criterion/"
+    },
+    {
+      "kind": "command",
       "subject": "command:intent explain",
       "path": "/evidence/commands/intent-explain/"
     },
@@ -5462,6 +5472,18 @@
       "programs": [],
       "members": [
         "command:intent coverage"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:intents.criterion": {
+      "kind": "capability",
+      "id": "intents.criterion",
+      "page": "/evidence/capabilities/intents-criterion/",
+      "programs": [],
+      "members": [
+        "command:intent criterion"
       ],
       "routes": [],
       "mechanisms": [],
@@ -16572,6 +16594,25 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:intent criterion": {
+      "kind": "command",
+      "id": "intent criterion",
+      "page": "/evidence/commands/intent-criterion/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:intent explain": {
       "kind": "command",
       "id": "intent explain",
@@ -22647,6 +22688,18 @@
       "programs": [],
       "members": [
         "capability:intents.coverage"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_intent_criterion": {
+      "kind": "mcp",
+      "id": "majordomus_intent_criterion",
+      "alias_of": "capability:intents.criterion",
+      "programs": [],
+      "members": [
+        "capability:intents.criterion"
       ],
       "routes": [],
       "mechanisms": [],
