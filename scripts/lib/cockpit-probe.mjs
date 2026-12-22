@@ -198,7 +198,8 @@ async function shell(page, route, response) {
 
   const shape = await page.evaluate(() => ({
     title: document.title,
-    nav: document.querySelectorAll('.mj-sidebar a.mj-nav-link').length,
+    nav: document.querySelectorAll(location.pathname.replace(/\/+$/, '') === '/cockpit'
+        ? '.mj-ui-nav-list a' : '.mj-sidebar a.mj-nav-link').length,
     main: !!document.querySelector('main#main'),
     skip: !!document.querySelector('a.mj-skip'),
     h1: document.querySelector('h1')?.textContent || '',
@@ -206,7 +207,9 @@ async function shell(page, route, response) {
       getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)' &&
       getComputedStyle(document.querySelector('h1') || document.body).fontWeight !== '400',
   }));
-  if (!shape.title.endsWith('Majordomus Cockpit')) fail('shell', `${route}: title "${shape.title}"`);
+  const heading = new URL(route, BASE).pathname.replace(/\/+$/, '') === '/cockpit'
+    ? 'Technical overview · majordomus ui' : 'Majordomus Cockpit';
+  if (!shape.title.endsWith(heading)) fail('shell', `${route}: title "${shape.title}"`);
   if (!shape.main) fail('shell', `${route}: no <main id=main>`);
   if (!shape.skip) fail('a11y', `${route}: no skip link`);
   if (!shape.h1) fail('shell', `${route}: no heading`);
@@ -250,7 +253,18 @@ async function interactions(context) {
   const page = await context.newPage();
   watch(page, 'interactions');
   await page.setViewportSize({ width: 1600, height: 1000 });
-  await page.goto(BASE + '/cockpit', { waitUntil: 'networkidle' });
+  await page.goto(BASE + '/ui', { waitUntil: 'networkidle' });
+  await page.locator('a[href="/ui/capabilities?view=technical"]').first().click();
+  await page.waitForURL(BASE + '/ui/capabilities?view=technical');
+  await page.getByRole('navigation', { name: 'Technical tools' }).waitFor();
+  await page.keyboard.press('Control+k');
+  if (!await page.locator('#mj-ui-q').evaluate((input) => document.activeElement === input)) {
+    fail('search', 'the unified overview did not focus UI search');
+  }
+  await page.keyboard.press('Escape');
+  const tools = page.getByRole('navigation', { name: 'Technical tools' });
+  await tools.locator('a[href="/cockpit/capabilities"]').click();
+  await page.waitForURL(BASE + '/cockpit/capabilities', { waitUntil: 'networkidle' });
 
   // --- Alpine is the CSP build and it started: the component is bound
   const alpine = await page.evaluate(() => !!window.Alpine);
@@ -327,7 +341,7 @@ async function interactions(context) {
       fail('palette', `filtering for objects.search put "${first}" first of ${count}`);
     } else {
       await page.keyboard.press('Enter');
-      await page.waitForURL(/capabilities/, { timeout: 5000 }).catch(() => {});
+      await page.waitForURL(/capabilities\/objects\.search/, { timeout: 5000 }).catch(() => {});
       if (!page.url().includes('objects.search')) fail('palette', 'Enter did not navigate to the entry');
       else ok('palette', 'filtering and Enter navigate to the capability the entry names');
     }
@@ -568,7 +582,8 @@ async function withoutJavaScript(browser, derived) {
   for (const route of sampled) {
     const response = await page.goto(BASE + route, { waitUntil: 'domcontentloaded' });
     const shape = await page.evaluate(() => ({
-      nav: document.querySelectorAll('.mj-sidebar a.mj-nav-link').length,
+      nav: document.querySelectorAll(location.pathname.replace(/\/+$/, '') === '/cockpit'
+        ? '.mj-ui-nav-list a' : '.mj-sidebar a.mj-nav-link').length,
       rows: document.querySelectorAll('.mj-table tbody tr').length,
       text: document.body.innerText.length,
     }));
@@ -588,7 +603,7 @@ async function framing(context) {
   const reached = await page.evaluate(() => {
     const f = document.querySelector('iframe');
     try {
-      return !!f.contentDocument?.querySelector('.mj-sidebar');
+      return !!f.contentDocument?.querySelector('main#main');
     } catch (e) {
       return false;
     }

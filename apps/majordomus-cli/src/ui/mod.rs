@@ -1,11 +1,11 @@
 //! `majordomus ui`: the primary surface, a product of its own, server-rendered (ADR 0135).
 //!
-//! Two surfaces of this process are for a person. The UI (`/ui`) is the product: the
+//! The UI (`/ui`) is the product: the
 //! delivery in the project's own words — how the work stands, what is planned and blocked,
 //! what is in the queue, which release is live, who is on the mesh, what holds as evidence
-//! and which rules are proven. The Cockpit (`/cockpit`) is the technical layer beneath it,
-//! the registry rendered, and the UI refers to it only as the low-level reference of a value
-//! ("technical view" on a source line).
+//! and which rules are proven. The technical overview shares this frame.
+//! The original Cockpit entry point is an alias on a live server. Its individual
+//! technical inspectors, search, assets and API references keep their addresses.
 //!
 //! It is a projection, never an application. Every screen composes capabilities through the
 //! executor every transport calls, and every value carries the capability and pointer it
@@ -384,11 +384,22 @@ impl Ui {
         // the kiosk is the Observatory's screen under a second name, never a second screen
         let kiosk = path == observatory::KIOSK;
         let path = if kiosk { observatory::ROUTE } else { path };
-        let mut screen = self.view(&ctx, path, &req.query, kiosk);
+        let technical = path == crate::cockpit::PREFIX
+            || (path == capabilities::ROUTE
+                && req
+                    .query
+                    .iter()
+                    .any(|(k, v)| k == "view" && v == "technical"));
+        let snapshot = req.header(SNAPSHOT_HEADER).is_some();
+        let mut screen = if technical {
+            capabilities::technical(&ctx, snapshot || req.is_remote())
+        } else {
+            self.view(&ctx, path, &req.query, kiosk)
+        };
         // A snapshot has no script to fetch a slow panel after the screen has painted, so the
         // panel is read now and stands where its placeholder stood, as the script would have
         // put it: a published screen carries what the live one shows (ADR 0141).
-        if req.header(SNAPSHOT_HEADER).is_some() {
+        if snapshot {
             screen.main = screen.main.replacing("data-panel-src", &mut |src| {
                 let panel = Request::parse_target("GET", src, Vec::new());
                 let route = panel.path.trim_end_matches('/');
@@ -427,7 +438,12 @@ impl Ui {
             shell::page(
                 &ctx,
                 &shell::Frame {
-                    current: path,
+                    current: if technical { capabilities::ROUTE } else { path },
+                    technical_stylesheet: (technical
+                        && !snapshot
+                        && !req.is_remote()
+                        && self.cockpit_assets.has(crate::cockpit::STYLESHEET))
+                    .then(|| self.cockpit_assets.url(crate::cockpit::STYLESHEET)),
                     stylesheet: self.assets.url(STYLESHEET),
                     favicon: self.assets.url("favicon.svg"),
                     script: self.assets.url(SCRIPT),
@@ -509,6 +525,35 @@ impl Ui {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_local_live_overview_reads_the_session_brief() {
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let ui = Ui::new(repo.context().unwrap(), "0.0.0-test", None);
+        for route in [crate::cockpit::PREFIX, &capabilities::technical_href()] {
+            let req = Request::parse_target("GET", route, Vec::new());
+            let response = ui.handle(&req);
+            assert!(response.body.text().contains("Session brief"), "{route}");
+            assert!(!response.body.text().contains("/cockpit/assets/cockpit.css"));
+            let areas = crate::cockpit::nav::ordered_areas();
+            assert!(crate::order::is_canonical(&areas));
+            let html = response.body.text();
+            let mut remaining = html.as_ref();
+            for entry in areas {
+                if entry.area != crate::cockpit::nav::Area::Overview {
+                    let href = format!("href=\"{}\"", entry.href);
+                    remaining = remaining
+                        .split_once(href.as_str())
+                        .expect("technical link")
+                        .1;
+                }
+            }
+            let remote = req.with_remote(Some("192.0.2.1".parse().unwrap()));
+            let response = ui.handle(&remote);
+            assert!(!response.body.text().contains("Session brief"));
+            assert!(response.body.text().contains("Technical tools"));
+        }
+    }
 
     /// The navigation and the dispatcher describe one UI. The dispatcher's arms are read
     /// from this file's own source, so an arm added without a screen or a panel, or a

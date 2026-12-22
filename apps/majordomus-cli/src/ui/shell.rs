@@ -55,6 +55,8 @@ pub struct Frame<'a> {
     pub current: &'a str,
     /// The stylesheet URL, with its digest.
     pub stylesheet: String,
+    /// Styles of the existing technical cards, loaded only with the overview.
+    pub technical_stylesheet: Option<String>,
     /// The favicon URL, with its digest.
     pub favicon: String,
     /// The script URL, with its digest.
@@ -81,7 +83,7 @@ pub struct Frame<'a> {
 /// a screen's tree can hold the whole plan, and a copy of it per request is what kept /ui/issues
 /// at its warm budget (I4200).
 pub fn page(ctx: &Context, frame: &Frame<'_>, view: View) -> String {
-    let head: Vec<El> = vec![
+    let mut head: Vec<El> = vec![
         el("link")
             .attr("rel", "stylesheet")
             .attr("href", frame.stylesheet.clone()),
@@ -104,6 +106,14 @@ pub fn page(ctx: &Context, frame: &Frame<'_>, view: View) -> String {
             .map(|src| el("script").attr("src", src.clone()).flag("defer")),
     )
     .collect();
+    if let Some(css) = &frame.technical_stylesheet {
+        head.insert(
+            0,
+            el("link")
+                .attr("rel", "stylesheet")
+                .attr("href", css.clone()),
+        );
+    }
     let design = DesignSystem::compiled().ok();
     // the theme contract on the root too, where the site's theme script reads it
     let root: Vec<(&str, String)> = design
@@ -303,7 +313,7 @@ fn topbar(read_at: &str) -> El {
                 .attr("aria-label", "Other surfaces")
                 .child(tool(crate::web::discover::DOCS_MOUNT, "book", "Docs"))
                 .child(tool(crate::http::swagger::SWAGGER_PATH, "code", "API"))
-                .child(tool(crate::cockpit::PREFIX, "terminal", "Cockpit")),
+                .child(tool(&super::capabilities::technical_href(), "terminal", "Technical overview")),
         )
 }
 
@@ -346,6 +356,7 @@ mod tests {
         Frame {
             current,
             stylesheet: "/ui/assets/ui.css?v=1".into(),
+            technical_stylesheet: None,
             favicon: "/ui/assets/favicon.svg?v=1".into(),
             script: "/ui/assets/ui.js?v=1".into(),
             bar_scripts: vec![
@@ -425,11 +436,11 @@ mod tests {
         assert!(html.contains("<title>Dashboard · majordomus ui</title>"));
     }
 
-    /// The UI is its own product: the Cockpit appears in its frame only as the technical
-    /// reference among the other surfaces, never in its navigation.
+    /// The technical overview opens inside the UI.
     #[test]
-    fn the_cockpit_is_a_reference_not_a_destination() {
+    fn the_technical_overview_is_part_of_the_ui() {
         let html = render(PREFIX);
+        assert!(html.contains(r#"href="/ui/capabilities?view=technical""#));
         let nav = html.split("mj-ui-nav-list").nth(1).unwrap_or_default();
         let nav = nav.split("</ul>").next().unwrap_or_default();
         assert!(

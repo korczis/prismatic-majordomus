@@ -2,10 +2,9 @@
 #
 # Two executables share the name `majordomus`: the shell tool `bin/majordomus` (the task
 # lifecycle: init, start, check, finish, doctor, update, ...) and the Rust executable under
-# apps/majordomus-cli (the read-only interfaces: MCP, HTTP, OpenAPI, Swagger UI, the Cockpit,
-# introspection, generation). Everything the Rust executable can do is routed to it here;
-# the shell tool keeps what only it does. Every recipe is a thin call: the source of truth
-# for what a step does is the script or the command it names, never this file.
+# apps/majordomus-cli (the UI and its technical tools, MCP, HTTP, OpenAPI, Swagger UI,
+# introspection and generation). Each recipe calls the program or script responsible
+# for the operation.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 

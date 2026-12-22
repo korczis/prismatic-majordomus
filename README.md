@@ -683,7 +683,7 @@ just build                      # cargo build of apps/majordomus-cli (or: cargo 
 just mcp                        # MCP on stdio for the client that spawned it; the first one in a repository is the shared server
 just serve                      # the shared server alone: the home page at /, the UI at /ui, the docs at /docs/, the Cockpit at /cockpit, Swagger UI at /swagger, /openapi.json, /mcp
 just home                       # open the running server's home page: every surface it serves
-just cockpit                    # open the running server's Cockpit in a browser
+just cockpit                    # open the UI's technical overview
 just site-docs                  # build the documentation for the running server's /docs/ mount
 just cockpit-assets             # build the Cockpit's stylesheet and vendor its pinned libraries (needs npm ci)
 just capabilities               # every capability and its projections
@@ -719,8 +719,9 @@ fastest sources ([`docs/MAJORDOMUS_UI.md`](docs/MAJORDOMUS_UI.md),
 
 ![The UI's dashboard: health, releases, the plan and the mesh, each citing its source](site/static/images/ui/ui-dashboard-1440.png)
 
-**A control plane for a person.** Beneath the UI, the same server renders the registry as pages at
-`/cockpit`: what this repository holds, which capabilities exist and where each came from,
+**Technical overview.** The UI opens its technical tools at
+`/ui/capabilities?view=technical`. Existing links to `/cockpit` open the same overview.
+The inspectors show what this repository holds, which capabilities exist and where each came from,
 a form generated from every capability's own input schema that calls its real route, the
 graphs the layer already implies (rule dependencies, decisions and what they put in force,
 the shape of `.ai/`), and one health report whose every check names the engine that decided

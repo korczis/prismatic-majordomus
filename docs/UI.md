@@ -47,13 +47,18 @@ omits is an orphan and still has to work, and a page the sitemap advertises has 
 sitemap's entries carry the published base URL, so the common prefix is inferred and stripped
 rather than configured.
 
-**The pages of a surface the executable renders** — the Cockpit, the server's home page, the
+**The pages of a surface the executable renders** — the UI, the Cockpit, the home page, the
 Swagger shell — cannot come from a directory, because there is not one. They come from the
 surface itself: its own `<a href>` anchors, crawled from its mount and staying inside it. A
 page a reader can reach is a page something links to, so that closure *is* the page set, and
 a page linked from nowhere is out of the crawl's reach for the same reason it is out of a
 reader's. Reading anchors rather than every `href` is also why nothing needs a list of file
 extensions to tell a page from a stylesheet: the markup already made that distinction.
+
+The live `/cockpit` entry and `/ui/capabilities?view=technical` share the UI frame.
+Check the UI navigation and search shortcut there. Use `/cockpit/capabilities` for
+the technical command palette. The [screen guide](MAJORDOMUS_UI.md#the-screens)
+lists the data behind each screen, including the intent workspace at `/ui/idd`.
 
 Whether a surface has pages at all is the server's answer rather than a list here: a mount
 that returns a document to an `Accept: text/html` request is a page surface, and `/api/v1`,

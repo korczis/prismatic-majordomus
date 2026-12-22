@@ -29,7 +29,7 @@ fn the_dashboard_is_served_at_ui_under_the_cockpits_policy() {
     let (status, headers, page) = s.request("GET", "/ui", None);
     assert_eq!(status, 200, "{page}");
     assert!(header(&headers, "content-type").is_some_and(|v| v.starts_with("text/html")));
-    let (_, cockpit_headers, _) = s.request("GET", "/cockpit", None);
+    let (_, cockpit_headers, _) = s.request("GET", "/cockpit/capabilities", None);
     assert_eq!(
         header(&headers, "content-security-policy"),
         header(&cockpit_headers, "content-security-policy"),
@@ -40,8 +40,8 @@ fn the_dashboard_is_served_at_ui_under_the_cockpits_policy() {
     // the frame, the screen and its sources
     assert!(page.contains("<title>Dashboard · majordomus ui</title>"));
     assert!(
-        page.contains("href=\"/cockpit\""),
-        "the UI links down to the Cockpit"
+        page.contains("href=\"/ui/capabilities?view=technical\""),
+        "the UI links to its technical overview"
     );
     for capability in [
         "health.report",
@@ -104,4 +104,36 @@ fn the_ui_is_a_public_surface_and_answers_only_reads() {
     let (status, _, css) = s.request("GET", "/ui/assets/ui.css", None);
     assert_eq!(status, 200);
     assert!(!css.is_empty());
+}
+
+#[test]
+fn the_old_entry_and_the_technical_overview_share_the_ui_frame_and_keep_private_data_live() {
+    let f = Fixture::new();
+    let s = Served::start(&f.root(), &[]);
+    for target in ["/cockpit", "/cockpit/", "/ui/capabilities?view=technical"] {
+        let (status, _, page) = s.request("GET", target, None);
+        assert_eq!(status, 200, "{target}");
+        for expected in [
+            "<title>Technical overview · majordomus ui</title>",
+            "mj-ui-nav-list",
+            "Session brief",
+            "data-question=\"healthy\"",
+            "/cockpit/peers",
+            "/cockpit/assets/cockpit.css?v=",
+        ] {
+            assert!(page.contains(expected), "{target} lacks {expected}");
+        }
+        let (status, _, export) =
+            s.request_with("GET", target, None, &[("X-Majordomus-Snapshot", "1")]);
+        assert_eq!(status, 200);
+        assert!(!export.contains("Session brief"));
+        assert!(!export.contains("data-question=\"healthy\""));
+        assert!(export.contains("Open the live UI"));
+    }
+    let (status, _, fragment) = s.request("GET", "/cockpit?fragment", None);
+    assert_eq!(status, 200);
+    assert!(fragment.contains("Session brief"));
+    assert!(!fragment.contains("<html"));
+    assert_eq!(s.request("POST", "/cockpit", Some("{}")).0, 405);
+    assert_eq!(s.request("GET", "/cockpit/capabilities", None).0, 200);
 }
