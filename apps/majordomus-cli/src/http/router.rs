@@ -640,9 +640,15 @@ impl Router {
         }
         // a page of the UI is drawn from the generation there is and never waits for the next
         // one; every other request waits for the generation its caller saw
-        let page = req.method == "GET"
-            && (req.path == crate::ui::PREFIX
-                || req.path.starts_with(&format!("{}/", crate::ui::PREFIX)));
+        // Preserve the old entry point and its query. Only the overview shares
+        // the UI frame. Technical subroutes keep their own access checks and assets.
+        let overview = self.ui.as_ref().filter(|_| {
+            req.method == "GET" && req.path.trim_end_matches('/') == crate::cockpit::PREFIX
+        });
+        let page = overview.is_some()
+            || req.method == "GET"
+                && (req.path == crate::ui::PREFIX
+                    || req.path.starts_with(&format!("{}/", crate::ui::PREFIX)));
         let held = if page {
             self.resolution_without_waiting()
         } else {
@@ -730,9 +736,13 @@ impl Router {
                 ),
                 Err(response) => response,
             },
-            Bound::Route(Native::Cockpit) => match &self.cockpit {
-                Some(cockpit) => cockpit.handle(req),
-                None => error_response(
+            Bound::Route(Native::Cockpit) => match (overview, &self.cockpit) {
+                (Some(ui), _) => {
+                    Ui::warm_once(ui);
+                    ui.handle(req)
+                }
+                (_, Some(cockpit)) => cockpit.handle(req),
+                (None, None) => error_response(
                     500,
                     "internal",
                     "the Cockpit surface is served with no Cockpit behind it",

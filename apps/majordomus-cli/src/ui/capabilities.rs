@@ -19,6 +19,65 @@ use super::view::{
 /// The route of the screen.
 pub const ROUTE: &str = "/ui/capabilities";
 
+/// The live technical overview in the Capabilities screen. The historical Cockpit
+/// entry point opens this same view, with the original query intact.
+pub fn technical_href() -> String {
+    format!("{ROUTE}?view=technical")
+}
+
+/// Use the technical registry's own sections and live overview, in the UI frame.
+/// A static rendering must never ask for the checkout path or the session brief.
+pub fn technical(ctx: &Context, index_only: bool) -> View {
+    let title = "Technical overview";
+    let sections = crate::cockpit::nav::ordered_areas()
+        .iter()
+        .filter(|section| section.area != crate::cockpit::nav::Area::Overview)
+        .map(|section| {
+            el("a")
+                .class("mj-ui-tab")
+                .attr("href", section.href)
+                .text(section.label)
+        })
+        .collect::<Vec<_>>();
+    let mut main = el("div")
+        .class("mj-ui-stack")
+        .child(hero(
+            "terminal",
+            "violet",
+            title,
+            "Capabilities",
+            "Inspect this repository, its runtime and the operations available on this server.",
+            vec![],
+        ))
+        .child(
+            el("nav")
+                .class("mj-ui-tabs")
+                .attr("aria-label", "Technical tools")
+                .child(
+                    el("a")
+                        .class("mj-ui-tab")
+                        .attr("href", ROUTE)
+                        .text("Capability catalogue"),
+                )
+                .children(sections),
+        );
+    if index_only {
+        return View::new(
+            title,
+            main.child(nothing(
+                "Open the live UI on the server machine to read the session brief and repository diagnostics.",
+            )),
+        );
+    }
+    let overview = crate::cockpit::pages::overview(ctx);
+    main = main.child(overview.main);
+    View {
+        title: title.into(),
+        main,
+        status: overview.status,
+    }
+}
+
 const REPOSITORY: Source = Source::of("repository.info");
 const COMMANDS: Source = Source::with("capabilities.list", r#"{"kind":"command"}"#);
 const QUERIES: Source = Source::with("capabilities.list", r#"{"kind":"query"}"#);

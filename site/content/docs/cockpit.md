@@ -8,10 +8,10 @@ source = "docs/COCKPIT.md"
 
 {% raw %}
 
-`majordomus serve` and `majordomus mcp` bind one shared server per repository. That server
+`majordomus serve` and `majordomus mcp` bind one shared server per checkout. That server
 already answers machines: MCP tools and resources, HTTP routes under `/api/v1/`, an OpenAPI
-document and a Swagger UI over it. The Cockpit is the same server answering a person, at
-`/cockpit`.
+document and a Swagger UI over it. Its technical overview opens inside the UI.
+The Cockpit supplies the registry, inspectors and capability runners.
 
 It is a **projection**, in this repository's sense of the word: one more thing derived from
 the canonical capability declarations and the index, holding no model, no catalogue and no
@@ -45,12 +45,15 @@ flowchart TD
 majordomus serve                 # or `majordomus mcp`, which binds the same shared server
 ```
 
-The server logs the URL it bound. Open that URL: a browser is redirected to `/cockpit`, and
-a client that does not ask for HTML gets the JSON index it has always got. Both are on the
-same port; there is no second process and no second command.
+Open `/ui` on the logged server address and choose **Technical overview** in the
+toolbar. With both surfaces mounted, `/cockpit` and `/cockpit/` serve the same screen
+as `/ui/capabilities?view=technical`. Only a local live request includes the session
+brief and repository diagnostics. Technical links such as `/cockpit/capabilities`,
+`/cockpit/search` and `/cockpit/executions` keep their addresses and access checks.
+A standalone Cockpit or its static export keeps its own landing page.
 
-Nothing needs building for it to work. If `share/cockpit/` has no compiled stylesheet the
-pages still render, say so, and remain fully usable.
+Open the [intent workspace](@/docs/majordomus-ui.md#the-screens) at `/ui/idd` to see an
+intent, its milestones, the issues that serve it and their dependencies.
 
 ## What is on it
 
@@ -58,7 +61,7 @@ pages still render, say so, and remain fully usable.
 
 | Route | What it shows | Derived from |
 |---|---|---|
-| `/cockpit` | the four questions first (is it healthy, what changed, what is broken, what needs action), then repository identity, git state, index state, the registry counted, every diagnostic, the health summary | `dashboard.overview`, `repository.info`, `health.report` |
+| `/cockpit` | the UI's technical overview on the shared server, with links to the registered areas and local diagnostics for a live local reader | `dashboard.overview`, `brief.session`, `repository.info`, `health.report` |
 | `/cockpit/capabilities` | every capability, filtered by module, kind, source or text | the registry |
 | `/cockpit/capabilities/<id>` | one descriptor in full: schemas, projections, cache and benchmark policy, provenance, examples, and a form that runs it | the descriptor and its `BenchmarkCases` |
 | `/cockpit/commands` | every command this repository offers, from whichever program offers it, and where each one is projected | `commands.list` |
@@ -484,9 +487,10 @@ sound. Different subjects, and the Rust server dispatches no shell.
 
 ## The browser layer
 
-Progressive enhancement in the strict sense. Every page is complete HTML before any script
-runs; the graph pages carry every node and edge as tables, and the optional views say where
-the same facts are as text.
+On the unified overview, `Ctrl`/`Cmd` + `K` focuses the UI search field.
+On technical pages such as `/cockpit/capabilities`, the same shortcut opens the command
+palette. Those pages use the scripts below. Graph pages also carry each node and edge in
+tables that can be read with scripting disabled.
 
 <div class="overflow-x-auto" tabindex="0">
 

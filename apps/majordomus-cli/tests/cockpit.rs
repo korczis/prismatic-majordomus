@@ -86,8 +86,16 @@ fn every_page_renders_complete_html_with_the_shell_and_the_security_headers() {
         assert_eq!(status, 200, "{page}");
         assert!(body.starts_with("<!doctype html>"), "{page}");
         assert!(body.trim_end().ends_with("</html>"), "{page}");
-        assert!(body.contains("Majordomus Cockpit"), "{page} has no title");
-        assert!(body.contains("mj-sidebar"), "{page} has no navigation");
+        if page == majordomus_cli::cockpit::PREFIX {
+            assert!(
+                body.contains("Technical overview · majordomus ui"),
+                "{page} has no title"
+            );
+            assert!(body.contains("mj-ui-nav-list"), "{page} has no navigation");
+        } else {
+            assert!(body.contains("Majordomus Cockpit"), "{page} has no title");
+            assert!(body.contains("mj-sidebar"), "{page} has no navigation");
+        }
         assert!(body.contains("mj-skip"), "{page} has no skip link");
 
         let header = |name: &str| {
@@ -703,7 +711,7 @@ fn assets_are_served_from_the_distribution_with_immutable_urls_and_no_traversal(
     let f = Fixture::new();
     let s = Served::start(&f.root(), &[]);
 
-    let (_, page) = html(&s, "/cockpit");
+    let (_, page) = html(&s, "/cockpit/capabilities");
     let versioned = page
         .split("/cockpit/assets/cockpit.css?v=")
         .nth(1)

@@ -105,6 +105,19 @@ pub struct AreaInfo {
     pub area: Area,
 }
 
+impl crate::order::Ordered for AreaInfo {
+    fn order_key(&self) -> crate::order::OrderKey<'_> {
+        crate::order::OrderKey::plain(self.label, self.href)
+    }
+}
+
+/// The technical links in the sidebar's order, without querying the repository.
+pub(crate) fn ordered_areas() -> Vec<AreaInfo> {
+    let mut entries = areas().to_vec();
+    crate::order::canonical(&mut entries);
+    entries
+}
+
 /// The areas. Written here because they are concepts rather than entities; every catalogue
 /// under them is derived.
 ///

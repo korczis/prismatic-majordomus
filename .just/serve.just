@@ -1,5 +1,4 @@
-# Serving: the two user interfaces of the shared server this repository runs, and the
-# assets one of them needs.
+# Open the shared server's UI and technical tools, and build their browser assets.
 #
 # The commands that *start* a server are not here. `mcp`, `serve` and `inspect` are
 # commands of the Rust executable, and the generated bridge writes a recipe for each from
@@ -19,7 +18,7 @@
 # recipe here. `open` stays: it asks `serve status` for one value and then does what no
 # command of either program does, which is open a browser.
 
-# Open a surface of the running shared server in a browser: `just open`, `just open cockpit`, `just open swagger`. The address is the one `serve status` reports for this checkout; the surfaces come from the server.
+# Open a page on the running server. Use `just open ui/idd` for this checkout's intent workspace.
 [group('serve')]
 open surface="":
     @url="$(bin/majordomus-cli serve status --format json | jq -r '[.servers[]? | select(.this_checkout == true)] | .[0].lease.url // empty')"; \
@@ -35,7 +34,7 @@ swagger-ui: (open "swagger")
 [group('serve')]
 home: (open "")
 
-# Open the Cockpit of the running shared server in the browser.
+# Open the UI's technical overview through the existing /cockpit address.
 [group('serve')]
 cockpit: (open "cockpit")
 
