@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "a6a8453b01a441f4879f81e670fe21c3393180b3e157dfc64618bbd7b8e62c6b",
+    "fingerprint": "4b57c5491fe36ef9c2343fa17cac0c473628a19a5ff25a91bdb233b5cbe4561f",
     "summary": {
-      "total": 4436,
+      "total": 4437,
       "builtin": 241,
-      "declarative": 4195,
+      "declarative": 4196,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4195
+        "resource": 4196
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4205
+        "implemented": 4206
       },
       "mcp_tools": 220,
-      "mcp_resources": 4253,
+      "mcp_resources": 4254,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 743,
+        "capabilities": 744,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "4fe0add42cf9749979f8caa079d3599bfe3f2cd7c4ccb22900902da40850c940",
+    "fingerprint": "3cf4935f362021ad0a66bb3fc7df3ebd1cc2922fd143c6ec79f0d1e5fca8380d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 743,
+      "test": 744,
       "use-case": 50,
       "workspace": 1
     },
@@ -110423,7 +110423,7 @@
         "title": "The peer blackboard",
         "path": "docs/BLACKBOARD.md",
         "source_class": "document",
-        "bytes": 15990
+        "bytes": 16760
       },
       {
         "uri": "majordomus://document/docs/BRIEF.md",
@@ -110801,7 +110801,7 @@
         "title": "`majordomus ui` — the product",
         "path": "docs/MAJORDOMUS_UI.md",
         "source_class": "document",
-        "bytes": 47153
+        "bytes": 49438
       },
       {
         "uri": "majordomus://document/docs/MCP.md",
@@ -114962,7 +114962,7 @@
         "path": ".ai/repo/project/intents/the-peer-blackboard-is-one-reality.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 4472
+        "bytes": 4475
       },
       {
         "uri": "majordomus://intent/the-product-proves-it-pays",
@@ -120913,7 +120913,7 @@
         "path": ".ai/repo/project/issues/I2999.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2342
+        "bytes": 2622
       },
       {
         "uri": "majordomus://issue/I3000",
@@ -147082,6 +147082,14 @@
         "bytes": 16570
       },
       {
+        "uri": "majordomus://test/test/cases/5076_blackboard_actions_go_through_capabilities.sh",
+        "kind": "test",
+        "identity": "test/cases/5076_blackboard_actions_go_through_capabilities.sh",
+        "path": "test/cases/5076_blackboard_actions_go_through_capabilities.sh",
+        "source_class": "case",
+        "bytes": 17410
+      },
+      {
         "uri": "majordomus://test/test/cases/507_evidence_subjects_are_derived.sh",
         "kind": "test",
         "identity": "test/cases/507_evidence_subjects_are_derived.sh",
@@ -149633,7 +149641,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 743
+      "objects": 744
     },
     {
       "name": "use-case",
