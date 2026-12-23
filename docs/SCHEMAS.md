@@ -630,9 +630,9 @@ local, so upgrading does not turn an existing installation red.
 
 ## `.ai/local/state/telemetry/<task-id>.yaml` — a telemetry record
 
-What a provider reported about the execution of one task. Majordomus invokes no model, so
-it measures none of this itself: every number in the record was handed to it, and the
-record keeps who handed it.
+What a provider reported about the execution of one task. Majordomus does not run
+that worker, so it measures none of this itself: every number in the record was handed to
+it, and the record keeps who handed it.
 
 **This section is ahead of its writer, and says so.** The contract is defined
 (`share/schemas/majordomus/telemetry/telemetry.v1.schema.json`, kind `telemetry` in

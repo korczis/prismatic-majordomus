@@ -91,7 +91,8 @@
   {%- for f in items %}
   <li class="mj-feed-item">
     {{ <glyph icon={f.icon or "commit"} tone={f.tone or ""} size="sm" icon_size="sm" /> }}
-    {%- if f.href %}<a href="{{ f.href }}" class="mj-feed-text hover:underline">{{ f.title }}</a>{% else %}<span class="mj-feed-text">{{ f.title }}</span>{% endif %}
+    {#- an item with a `ref` leads to the forge, so it is linked only when the build names a commit (I4298) -#}
+    {%- if f.href and f.ref %}{{ <source_url url={f.href} label={f.title} class="mj-feed-text hover:underline" /> }}{% elif f.href %}<a href="{{ f.href }}" class="mj-feed-text hover:underline">{{ f.title }}</a>{% else %}<span class="mj-feed-text">{{ f.title }}</span>{% endif %}
     {%- if f.when %}<span class="mj-feed-when">{{ f.when }}</span>{% endif %}
     {%- if f.ref %}<code class="mj-feed-ref">{{ f.ref }}</code>{% endif %}
   </li>

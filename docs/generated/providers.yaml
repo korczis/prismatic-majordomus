@@ -32,7 +32,7 @@ providers:
         - none
       usage_evidence: "as above: a convention runs no model and reports no usage; the concrete tool reading AGENTS.md has its own row, and that row says how it reports usage."
   - id: bb
-    title: bb
+    title: "bb, the getbb.app agent orchestrator"
     bootstraps:
       - target: .bb/AGENTS.md
         mode: file

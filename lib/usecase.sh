@@ -593,6 +593,9 @@ mj_uc_run_one() { # index, evidence-file, keep(0|1)
   # "fleet: pack v1 does not apply here", and the committed catalogue then differed from a
   # runner's, which holds none (seen on 2026-10-30, I4521).
   MAJORDOMUS_FLEET=off; export MAJORDOMUS_FLEET
+  # Nor the shell wait loops other sessions run on this machine: doctor names each one older
+  # than its bound (I4584), and the catalogue would record whichever this machine held.
+  MAJORDOMUS_WAIT_LOOPS=off; export MAJORDOMUS_WAIT_LOOPS
   if [ -n "${MJ_LIB_DIR:-}" ] && [ -f "$MJ_LIB_DIR/capture.sh" ]; then
     # shellcheck source=capture.sh
     [ -n "${MJ_LIB_capture:-}" ] || . "$MJ_LIB_DIR/capture.sh"

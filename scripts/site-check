@@ -646,12 +646,12 @@ MJ_VERSION="site"; MJ_BIN_DIR="$ROOT/bin"; MJ_LIB_DIR="$ROOT/lib"; export MJ_VER
 # without the file existing here
 MJ_ROOT="$ROOT"; export MJ_ROOT; mj_resolve_layout
 LOCAL="$(mj_rel "$MJ_AI_LOCAL_DIR")"
-# The ref the built pages' source links name: the commit site-build recorded, or master when it
+# The ref the built pages' source links name: the commit site-build recorded, or nothing when it
 # could name none (no build.json, "unknown", a dirty tree). The same decision as
 # site/templates/source-links.html, read from the same file, so a check of a link is a check
-# of what the build meant to write.
-SRC_REF="$(jq -r 'if (.commit // "unknown") != "unknown" and (.dirty | not) then .commit else "master" end' \
-  "$SITE/data/build.json" 2>/dev/null || echo master)"
+# of what the build meant to write: such a build names the file and links no forge (I4298).
+SRC_REF="$(jq -r 'if (.commit // "unknown") != "unknown" and (.dirty | not) then .commit else "" end' \
+  "$SITE/data/build.json" 2>/dev/null || true)"
 fails=0; ok() { printf 'OK   %-12s %s\n' "$1" "$2"; }; bad() { printf 'FAIL %-12s %s\n' "$1" "$2"; fails=$((fails+1)); }
 # 23. since-deploy (the function; it runs last below). What moved since the previous deployment is a
 # fact of one build — scripts/site-build composes it from the commit that deployment was built from
@@ -1949,7 +1949,11 @@ for n in $(jq -r '.commands[].name' "$SITE/data/generated/commands.json"); do
   # evidence links resolve to files that exist in this repository
   for t in $(jq -r --arg n "$n" '.commands[] | select(.name==$n) | .tests.behaviour[], .tests.negative[]' "$SITE/data/generated/commands.json" | LC_ALL=C sort -u); do
     [ -f "$ROOT/test/cases/$t.sh" ] || { bad command "$n: evidence names test/cases/$t.sh, which does not exist"; cmdbad=1; }
-    grep -qF "test/cases/$t.sh" "$page" || { bad command "$n: $t is not linked on the page"; cmdbad=1; }
+    if [ -n "$SRC_REF" ]; then
+      grep -qF "test/cases/$t.sh" "$page" || { bad command "$n: $t is not linked on the page"; cmdbad=1; }
+    else
+      grep -qF ">$t<" "$page" || { bad command "$n: $t is not named on the page"; cmdbad=1; }
+    fi
   done
 done
 [ "$cmdbad" = 0 ] && ok command "every command page carries syntax, reads, writes, exit codes, a demonstration and resolving evidence"
@@ -1974,9 +1978,15 @@ for slug in $(jq -r '.does[].slug' "$SITE/data/generated/readme.json"); do
     # same rule, and a fresh clone has none of them
     case "$f" in "$LOCAL"/*) ;; *) [ -e "$ROOT/$f" ] || { bad supervises "$slug: names $f, which does not exist"; respbad=1; } ;; esac
     case "$kind" in
-      blob|tree) grep -qF "$kind/$SRC_REF/$f\"" "$page" || { bad supervises "$slug: does not link $f as $kind"; respbad=1; } ;;
+      blob|tree) if [ -z "$SRC_REF" ]; then
+           grep -qF ">$f<" "$page" || { bad supervises "$slug: does not name $f"; respbad=1; }
+           if grep -oE '/(blob|tree)/[^/"]+/[^"]*"' "$page" | sed 's#^/[a-z]*/[^/]*/##' | grep -xF "$f\"" >/dev/null; then
+             bad supervises "$slug: links $f from a build no commit holds"; respbad=1; fi
+           continue
+         fi
+         grep -qF "$kind/$SRC_REF/$f\"" "$page" || { bad supervises "$slug: does not link $f as $kind"; respbad=1; } ;;
       *) grep -qF ">$f<" "$page" || { bad supervises "$slug: does not name $f"; respbad=1; }
-         if grep -qF "/$SRC_REF/$f\"" "$page"; then bad supervises "$slug: links $f, which git does not track"; respbad=1; fi ;;
+         if [ -n "$SRC_REF" ] && grep -qF "/$SRC_REF/$f\"" "$page"; then bad supervises "$slug: links $f, which git does not track"; respbad=1; fi ;;
     esac
   done <<EOF
 $(jq -r --arg s "$slug" '.does[] | select(.slug==$s) | ((.files[] | [.path, (.forge // "-")]), [.implementation, "blob"]) | @tsv' "$SITE/data/generated/readme.json")

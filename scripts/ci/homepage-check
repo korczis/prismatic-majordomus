@@ -28,11 +28,21 @@
 #               page renders (ADR 0104)
 #   install     the install section carries every command data/registry/distribution.json
 #               gives a newcomer: the install, the next step and the verification
+#   links       no section links one page twice under the same words (I3766): two links of one
+#               <section> with the same href and the same text, arrows and spacing aside, fail,
+#               naming the section, the text and the page. Only a link that reads as a phrase
+#               (three words or more) is judged; a version, a commit or a feature chip a section
+#               repeats is a value it shows in two places, not a pointer said twice
+#   refusals    the disclosure of recorded refusals names each use case once, with every
+#               refusal of that use case under it, and lists as many refusals as terminal.json
+#               counts (I3766)
 #   runtime     no page loads the Mermaid runtime without a diagram for it to render; it is the
 #               heaviest file on the site, and the homepage loaded it for years with nothing to draw
 #   providers   the worker tools the homepage names are exactly the ones data/registry/product.json
 #               names — one added to the model and not rendered is a stale page, one rendered that
-#               the model does not name is a provider typed into a template
+#               the model does not name is a provider typed into a template — and each is named by a
+#               title that says what it is: a title that is empty or exactly the provider's id fails,
+#               naming the provider (I3765)
 #   trust       every card of the trust strip carries the value its dataset gives: the release the
 #               installer resolves, the verification command, the commit this build was made from
 #               and the executed use cases — and `unknown` where a dataset carries nothing, so an
@@ -89,6 +99,10 @@
 #               the newest release record's, by the changelog's groups, and it counts none of
 #               the plan's issues (rule v2, the owner's decision of 2026-10-22): /roadmap/,
 #               when built, counts them, by the plan's statuses, in the plan's order
+#   plan-card   the hero's product card links /roadmap/ beside the changelog link
+#               (data-product-roadmap in the paragraph data-product-next), outside any <details>
+#               (I3764): the roadmap is where the plan's work is followed, and a link a visitor
+#               must first open a disclosure to see is not offered
 #   weight      for every language site/i18n/languages.json declares, the homepage's own HTML, the
 #               scripts and stylesheets it loads from this site, and any graph data it carries
 #               inline weigh no more than site/data/homepage.toml's [budget] declares; a declared
@@ -411,6 +425,60 @@ elif absent:
 else:
     ok("install", "the install section carries the install, next-step and verification commands the distribution model gives")
 
+# ---------------------------------------------------------------- links
+# A section that links one page twice under the same words says one thing twice (I3766: the
+# install section linked the install reference from its component and again in the row under
+# it). A phrase is three words or more; shorter link texts are values a section shows where it
+# needs them (a version, a commit, a feature a lifecycle step names).
+def link_text(fragment):
+    t = html.unescape(re.sub(r"<[^>]+>", "", fragment))
+    return re.sub(r"\s+", " ", t.replace("\u2192", " ")).strip()
+
+twice = []
+for i, (start, sid) in enumerate(opens):
+    end = opens[i + 1][0] if i + 1 < len(opens) else len(main)
+    seen = {}
+    for a in re.finditer(r'<a\b[^>]*\bhref="([^"]*)"[^>]*>(.*?)</a>', main[start:end], re.S):
+        text = link_text(a.group(2))
+        if len(text.split()) < 3:
+            continue
+        key = (a.group(1).rstrip("/"), text.lower())
+        seen.setdefault(key, [a.group(1), text, 0])[2] += 1
+    for href, text, n in seen.values():
+        if n > 1:
+            twice.append(f"section {sid} links {href} {n} times as {text!r}")
+if twice:
+    for t in twice[:12]:
+        bad("links", t)
+elif opens:
+    ok("links", f"no section of the {len(opens)} links one page twice under the same words")
+
+# ---------------------------------------------------------------- refusals
+# The recorded refusals are evidence grouped by what they prove: each use case named once, its
+# refusals under it, and every refusal terminal.json counts listed (I3766). The list is the
+# <ol data-refusals>; a group is its <li data-refusal-group="<use case>">, a refusal its
+# <li data-refusal>.
+term_r = load_own(["refusals"], "site/data/generated/terminal.json")
+want_refusals = (term_r.get("counts") or {}).get("refusals", len(term_r.get("refusals") or []))
+rl = re.search(r'<ol\b[^>]*\bdata-refusals\b[^>]*>(.*?)</ol>', main, re.S)
+if "refusals" in missing_inputs:
+    bad("refusals", "missing input(s): " + ", ".join(missing_inputs["refusals"]))
+elif not term_r.get("refusals"):
+    ok("refusals", "terminal.json records no refusal, so the homepage lists none")
+elif not rl:
+    bad("refusals", f"terminal.json records {want_refusals} refusal(s) and the homepage renders no <ol data-refusals> listing them")
+else:
+    groups = re.findall(r'data-refusal-group="([^"]*)"', rl.group(1))
+    dup = sorted({g for g in groups if groups.count(g) > 1})
+    listed = len(re.findall(r'\bdata-refusal(?=[\s>])', rl.group(1)))
+    if dup:
+        for g in dup:
+            bad("refusals", f"the recorded refusals name use case {g!r} {groups.count(g)} times; each is named once, its refusals under it")
+    if listed != want_refusals:
+        bad("refusals", f"the recorded refusals list {listed} refusal(s) and terminal.json counts {want_refusals}")
+    if not dup and listed == want_refusals:
+        ok("refusals", f"the {listed} recorded refusals are listed under {len(groups)} use case(s), each named once")
+
 # sentence: the one sentence that says what the product is, declared once as the hero's title and
 # subtitle in site/data/marketing.toml (I3134, the owner's choice of 2026-10-20). The README's bold
 # line and the generated project record's tagline, which every page title and og:description
@@ -552,11 +620,15 @@ else:
     chips = [c for c in chips if c]
     missing = [t for t in model_titles if t not in chips]
     extra = [c for c in chips if c not in model_titles]
+    bare = [p.get("id", "?") for p in product.get("providers", [])
+            if not str(p.get("title") or "").strip() or str(p.get("title")).strip() == str(p.get("id", ""))]
     if missing:
         bad("providers", "the product model names worker tool(s) the homepage does not: " + ", ".join(missing))
     if extra:
         bad("providers", "the homepage names worker tool(s) the product model does not: " + ", ".join(extra))
-    if not missing and not extra:
+    for pid in bare:
+        bad("providers", f"provider {pid!r} is titled by its bare id in share/providers.yaml; a visitor cannot place it, so its title says what it is")
+    if not missing and not extra and not bare:
         routed = sum(1 for p in product.get("providers", []) if p.get("route"))
         ok("providers", f"the homepage names every worker tool the product model does ({len(model_titles)}, {routed} with a page of their own), and no other")
 
@@ -1369,6 +1441,26 @@ if not pp:
                       + ", and no count of the plan's issues")
     else:
         ok("product", "the data gives no interface a person opens, and the hero opens none")
+
+# ---------------------------------------------------------------- plan-card
+card_m = re.search(r'<figure\b[^>]*\bdata-product-view="[^"]*".*?</figure>', home, re.S)
+if not card_m:
+    ok("plan-card", "the hero draws no product card, so there is no card to link the roadmap from")
+else:
+    card = card_m.group(0)
+    nxt = re.search(r'<p\b[^>]*\bdata-product-next\b[^>]*>(.*?)</p>', card, re.S)
+    road = [a for a in re.findall(r'<a\b([^>]*)>', nxt.group(1) if nxt else "")
+            if "data-product-roadmap" in a and re.search(r'href="[^"]*/roadmap/?"', a)]
+    log = [a for a in re.findall(r'<a\b([^>]*)>', nxt.group(1) if nxt else "") if re.search(r'href="[^"]*/changelog/?"', a)]
+    hidden = any("data-product-roadmap" in d for d in re.findall(r'<details\b.*?</details>', card, re.S))
+    if not nxt or not road:
+        bad("plan-card", "the hero's product card offers no roadmap link (an <a data-product-roadmap> to /roadmap/ in its <p data-product-next>)")
+    elif not log:
+        bad("plan-card", "the roadmap link of the hero's product card does not sit beside the changelog link")
+    elif hidden:
+        bad("plan-card", "the hero's product card hides its roadmap link inside a <details> disclosure")
+    else:
+        ok("plan-card", "the hero's product card links /roadmap/ beside the changelog link, outside any disclosure")
 
 # ---------------------------------------------------------------- weight
 # What this page decides: its own HTML, the same-origin scripts and stylesheets it links, and

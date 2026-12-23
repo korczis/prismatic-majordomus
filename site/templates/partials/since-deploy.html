@@ -46,7 +46,7 @@
     {%- for c in g.items %}
     <li class="min-w-0 break-words" data-movement-group="{{ g.id }}" data-movement="{{ c.commit }}">
       {%- if c.scope %}<span class="font-mono text-xs font-medium text-fg-brand">{{ c.scope }}</span> {% endif %}<span class="text-body">{{ c.subject }}</span>
-      {%- if c.url %} <a href="{{ c.url }}" class="break-all font-mono text-xs text-fg-brand hover:underline">{{ c.commit | truncate(length=9, end="") }}</a>{% else %} <code class="font-mono text-xs text-body-subtle">{{ c.commit | truncate(length=9, end="") }}</code>{% endif %}
+      {%- if c.url %} {{ <source_commit sha={c.commit} label={c.commit | truncate(length=9, end="")} class="break-all font-mono text-xs text-fg-brand hover:underline" /> }}{% else %} <code class="font-mono text-xs text-body-subtle">{{ c.commit | truncate(length=9, end="") }}</code>{% endif %}
       {%- if c.release %} <span class="font-mono text-xs text-fg-brand" data-release-label="{{ c.release }}">released in {{ c.release }}</span>
       {%- else %} <span class="text-xs text-body-subtle" data-release-label="unreleased">not yet released</span>{% endif %}
     </li>

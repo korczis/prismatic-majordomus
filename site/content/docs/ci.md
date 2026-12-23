@@ -66,6 +66,22 @@ reported as "run" in every plan summary and executed by nothing, because the job
 were written by hand. A gate declared in `.ai/repo/ci/gates.yaml` now runs or is named as
 skipped, and nothing in between.
 
+A gate that fails says, under its `FAILED` line, why the plan selected it (`selected
+because:` — `always`, the changed path and the class it fell in, or the full plan), the
+command that reproduces it from the repository root (`reproduce:`, its `runs` exactly as the
+model states it), and what it answers to (`answers to:`). The last is derived, never listed:
+the rules under `.ai/repo/rules/` whose text names the gate's id as a word or the path its
+command runs, or, when no rule names it, the model itself with the gate's job and lane. The
+pre-push budget (`--before-push`) prints the same three lines under a gate of the plan that
+fails. Case 5300 holds both shapes (I2350).
+
+```text
+==> shell-lint: FAILED (12s)
+    selected because: always
+    reproduce:        scripts/ci/shell-lint   (from the repository root)
+    answers to:       project.a-failed-read-is-not-an-empty-answer, project.portable-shell
+```
+
 Two workflows, and the split between them is what each decides. `.github/workflows/validate.yml`
 decides whether a change may merge. `.github/workflows/pages.yml` decides what the public site
 shows: it triggers directly on a master push whose paths can change the site and publishes as

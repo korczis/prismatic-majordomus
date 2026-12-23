@@ -4248,6 +4248,14 @@
         "external": true
       },
       {
+        "id": "file:scripts/advisor-consult",
+        "kind": "file",
+        "label": "advisor-consult",
+        "summary": "named by the layer; not an object of this index",
+        "source": "scripts/advisor-consult",
+        "external": true
+      },
+      {
         "id": "file:scripts/ci-plan",
         "kind": "file",
         "label": "ci-plan",
@@ -13800,6 +13808,21 @@
         }
       },
       {
+        "id": "majordomus://claim/readme-claims-bound",
+        "kind": "claim",
+        "label": "readme-claims-bound",
+        "summary": "The README and the launch page say that the task cycle calls no model and name the two parts that ask one when run by name (the optional advisor consult and the economics measurement), and that an expedited landing is an override on the owner's recorded word, and a test fails when either stops being what master does",
+        "route": "/cockpit/objects/claim/readme-claims-bound",
+        "source": "docs/CLAIMS.yaml",
+        "status": "guaranteed",
+        "facts": {
+          "implementation": "scripts/advisor-consult",
+          "responsibility": "none",
+          "source": "README.md",
+          "test": "test/cases/5242_readme_claims_bound.sh"
+        }
+      },
+      {
         "id": "majordomus://claim/reasoning-survives-the-session",
         "kind": "claim",
         "label": "reasoning-survives-the-session",
@@ -19982,6 +20005,14 @@
         "summary": "A published page in another language is declared, and declares itself",
         "route": "/cockpit/objects/document/docs-claims-published-translation-is-declared-md",
         "source": "docs/claims/published-translation-is-declared.md"
+      },
+      {
+        "id": "majordomus://document/docs/claims/readme-claims-bound.md",
+        "kind": "document",
+        "label": "docs/claims/readme-claims-bound.md",
+        "summary": "The README and the launch page say only what the product does about models and expedited landings",
+        "route": "/cockpit/objects/document/docs-claims-readme-claims-bound-md",
+        "source": "docs/claims/readme-claims-bound.md"
       },
       {
         "id": "majordomus://document/docs/claims/reasoning-survives-the-session.md",
@@ -52533,7 +52564,10 @@
             "README.md",
             "docs/LAUNCH.md",
             "docs/CLAIMS.yaml",
-            ".ai/repo/project/intents"
+            ".ai/repo/project/intents",
+            "docs/claims/readme-claims-bound.md",
+            "test/cases/5242_readme_claims_bound.sh",
+            ".ai/repo/project/issues/I3117.yaml"
           ],
           "serves": [
             "a-claim-stands-only-on-its-evidence#public-text-true"
@@ -52541,6 +52575,7 @@
           "slug": "readme-states-what-master-does",
           "updated_at": "2026-10-30",
           "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5242_readme_claims_bound",
             "scripts/ci/claim-proof-check",
             "scripts/ci/english-only-check"
           ]
@@ -67253,8 +67288,7 @@
             "The roadmap page's own summary, filters and collapsed groups (I3755) and its prose (I3751)",
             "Release dates and the last delivery per open milestone on /roadmap/ and /ui (I3768)",
             "The per-milestone progress bars of /roadmap/, the milestone pages and /ui (I3773); this card's one bar uses the same done-over-required rule",
-            "Which commit the delivery stages are observed at (I3769)",
-            "Czech translations of the new labels; the translation memory is I3753's and is exported after this lands"
+            "Which commit the delivery stages are observed at (I3769)"
           ],
           "parallel_safe": false,
           "priority": "p2",
@@ -67265,6 +67299,9 @@
             "site/data/marketing.toml",
             "scripts/ci/homepage-check",
             "test/cases/3737_the_plan_card_says_what_each_status_means.sh",
+            "docs/PRODUCT.md",
+            "site/i18n/cs/memory",
+            "test/cases/333_homepage_narrative.sh",
             ".ai/repo/project/issues/I3764.yaml"
           ],
           "slug": "the-plan-card-says-what-each-status-means",
@@ -67310,6 +67347,7 @@
             "site/data/marketing.toml",
             "scripts/ci/homepage-check",
             "test/cases/3738_the_provider_figure_says_what_it_counts.sh",
+            "site/i18n/cs/memory",
             ".ai/repo/project/issues/I3765.yaml"
           ],
           "slug": "the-provider-figure-says-what-it-counts",
@@ -67344,8 +67382,7 @@
           "non_scope": [
             "The refusal corpus or the order of terminal.json (scripts/generate-site-data)",
             "The getting-started page and the install reference page",
-            "The install command and the installer",
-            "Czech translations of the changed labels; the translation memory is I3753's and is exported after this lands"
+            "The install command and the installer"
           ],
           "parallel_safe": false,
           "priority": "p2",
@@ -67356,6 +67393,9 @@
             "site/data/marketing.toml",
             "scripts/ci/homepage-check",
             "test/cases/3739_the_install_section_links_each_page_once.sh",
+            "test/cases/12_site_build.sh",
+            "docs/PRODUCT.md",
+            "site/i18n/cs/memory",
             ".ai/repo/project/issues/I3766.yaml"
           ],
           "slug": "the-install-section-links-each-page-once",
@@ -67759,15 +67799,16 @@
           "profile": "implementation",
           "scope": [
             ".gitattributes",
+            "scripts/gitattributes",
             "scripts/merge-derived",
-            "scripts/ci/derived-attributes-check",
             "site/content/roadmap.md",
             "site/content-src",
-            "test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh"
+            "docs/SURFACES.md",
+            "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh"
           ],
           "slug": "a-hand-written-page-is-never-resolved-as-derived",
           "validation": [
-            "bash test/run.sh 3725_a_hand_written_page_is_never_resolved_as_derived",
+            "bash test/run.sh 5217_a_hand_written_page_is_never_resolved_as_derived",
             "majordomus plan validate"
           ]
         }
@@ -81650,13 +81691,13 @@
         "source": ".ai/repo/project/issues/I4521.yaml",
         "facts": {
           "acceptance_criteria": [
-            "Case 4521: a scenario recorded with a fake pack under XDG_CONFIG_HOME, and again with MAJORDOMUS_FLEET_PACK naming it, records evidence byte-identical to the same scenario recorded with no pack",
-            "Case 4521: with MAJORDOMUS_FLEET=off, mj_fleet_install writes nothing and the doctor names the default pack path it would read",
+            "Case 5386: a scenario recorded with a fake pack under XDG_CONFIG_HOME, and again with MAJORDOMUS_FLEET_PACK naming it, records evidence byte-identical to the same scenario recorded with no pack",
+            "Case 5386: with MAJORDOMUS_FLEET=off, mj_fleet_install writes nothing, `rules vendor update` names the pack path it would read and the doctor reports no pack",
             "site/data/generated/catalogue.json derived on a machine with a pack equals the committed one"
           ],
           "created_at": "2026-10-30",
           "depends_on": [],
-          "desired_state": "The evidence a scenario records is the same with and without a fleet pack on the recording machine, and catalogue.json derived on the owner's workstation equals the runner's. Enforced by case 4521.",
+          "desired_state": "The evidence a scenario records is the same with and without a fleet pack on the recording machine, and catalogue.json derived on the owner's workstation equals the runner's. Enforced by case 5386.",
           "evidence_required": [
             "test"
           ],
@@ -81672,13 +81713,13 @@
             ".ai/repo/project/issues/I4521.yaml",
             "lib/usecase.sh",
             "lib/fleet.sh",
-            "test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh"
+            "test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh"
           ],
           "serves": [],
           "slug": "a-scenario-is-recorded-without-the-fleet-pack",
-          "updated_at": "2026-10-30",
+          "updated_at": "2026-12-23",
           "validation": [
-            "env -u TMPDIR bash test/run.sh 4521_a_scenario_is_recorded_without_the_fleet_pack 94_use_cases",
+            "env -u TMPDIR bash test/run.sh 5386_a_scenario_is_recorded_without_the_fleet_pack 94_use_cases",
             "bin/majordomus plan validate"
           ]
         }
@@ -83524,7 +83565,9 @@
             "lib/doctor.sh",
             ".ai/repo/rules/project/every-wait-is-bounded.v2.md",
             "docs/DOCTRINE.md",
-            "test/cases/4584_a_shell_wait_loop_is_a_finding.sh"
+            "test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+            "test/run.sh",
+            "lib/usecase.sh"
           ],
           "serves": [],
           "slug": "a-shell-wait-loop-is-a-finding",
@@ -123133,6 +123176,27 @@
         "source": "test/cases/3732_every_languages_homepage_is_held_to_its_budget.sh"
       },
       {
+        "id": "majordomus://test/test/cases/3737_the_plan_card_says_what_each_status_means.sh",
+        "kind": "test",
+        "label": "test/cases/3737_the_plan_card_says_what_each_status_means.sh",
+        "route": "/cockpit/objects/test/test-cases-3737-the-plan-card-says-what-each-status-means-sh",
+        "source": "test/cases/3737_the_plan_card_says_what_each_status_means.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/3738_the_provider_figure_says_what_it_counts.sh",
+        "kind": "test",
+        "label": "test/cases/3738_the_provider_figure_says_what_it_counts.sh",
+        "route": "/cockpit/objects/test/test-cases-3738-the-provider-figure-says-what-it-counts-sh",
+        "source": "test/cases/3738_the_provider_figure_says_what_it_counts.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/3739_the_install_section_links_each_page_once.sh",
+        "kind": "test",
+        "label": "test/cases/3739_the_install_section_links_each_page_once.sh",
+        "route": "/cockpit/objects/test/test-cases-3739-the-install-section-links-each-page-once-sh",
+        "source": "test/cases/3739_the_install_section_links_each_page_once.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/373_delivery_is_computed.sh",
         "kind": "test",
         "label": "test/cases/373_delivery_is_computed.sh",
@@ -123959,6 +124023,13 @@
         "source": "test/cases/4577_mj_ms_reads_any_decimal_separator.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+        "kind": "test",
+        "label": "test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+        "route": "/cockpit/objects/test/test-cases-4584-a-shell-wait-loop-is-a-finding-sh",
+        "source": "test/cases/4584_a_shell_wait_loop_is_a_finding.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4592_the_projection_apply_checkout_is_blobless_and_bounded.sh",
         "kind": "test",
         "label": "test/cases/4592_the_projection_apply_checkout_is_blobless_and_bounded.sh",
@@ -124351,6 +124422,20 @@
         "source": "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
+        "kind": "test",
+        "label": "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
+        "route": "/cockpit/objects/test/test-cases-5217-a-hand-written-page-is-never-resolved-as-derived-sh",
+        "source": "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5242_readme_claims_bound.sh",
+        "kind": "test",
+        "label": "test/cases/5242_readme_claims_bound.sh",
+        "route": "/cockpit/objects/test/test-cases-5242-readme-claims-bound-sh",
+        "source": "test/cases/5242_readme_claims_bound.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "kind": "test",
         "label": "test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -124363,6 +124448,13 @@
         "label": "test/cases/52_generated_artifact_typing.sh",
         "route": "/cockpit/objects/test/test-cases-52-generated-artifact-typing-sh",
         "source": "test/cases/52_generated_artifact_typing.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5300_a_failing_gate_says_why_it_ran.sh",
+        "kind": "test",
+        "label": "test/cases/5300_a_failing_gate_says_why_it_ran.sh",
+        "route": "/cockpit/objects/test/test-cases-5300-a-failing-gate-says-why-it-ran-sh",
+        "source": "test/cases/5300_a_failing_gate_says_why_it_ran.sh"
       },
       {
         "id": "majordomus://test/test/cases/531_an_entity_names_its_public_page.sh",
@@ -124433,6 +124525,20 @@
         "label": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
         "route": "/cockpit/objects/test/test-cases-5382-a-trunk-commit-is-not-refused-for-a-later-commits-deploy-sh",
         "source": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
+        "kind": "test",
+        "label": "test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
+        "route": "/cockpit/objects/test/test-cases-5386-a-scenario-is-recorded-without-the-fleet-pack-sh",
+        "source": "test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
+        "kind": "test",
+        "label": "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
+        "route": "/cockpit/objects/test/test-cases-5390-a-dirty-build-names-its-sources-and-links-none-sh",
+        "source": "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh"
       },
       {
         "id": "majordomus://test/test/cases/53_status_vocabulary.sh",
@@ -144448,6 +144554,26 @@
         "kind": "tested_by"
       },
       {
+        "source": "majordomus://claim/readme-claims-bound",
+        "target": "file:scripts/advisor-consult",
+        "kind": "implemented_by"
+      },
+      {
+        "source": "majordomus://claim/readme-claims-bound",
+        "target": "kind:claim",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://claim/readme-claims-bound",
+        "target": "majordomus://document/README.md",
+        "kind": "defined_in"
+      },
+      {
+        "source": "majordomus://claim/readme-claims-bound",
+        "target": "majordomus://test/test/cases/5242_readme_claims_bound.sh",
+        "kind": "tested_by"
+      },
+      {
         "source": "majordomus://claim/reasoning-survives-the-session",
         "target": "file:apps/majordomus-cli/src/reasoning/state.rs",
         "kind": "implemented_by"
@@ -148119,6 +148245,11 @@
       },
       {
         "source": "majordomus://document/docs/claims/published-translation-is-declared.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/claims/readme-claims-bound.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -177733,6 +177864,21 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/3737_the_plan_card_says_what_each_status_means.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/3738_the_provider_figure_says_what_it_counts.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/3739_the_install_section_links_each_page_once.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/373_delivery_is_computed.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -178323,6 +178469,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4584_a_shell_wait_loop_is_a_finding.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4592_the_projection_apply_checkout_is_blobless_and_bounded.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -178603,12 +178754,27 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5242_readme_claims_bound.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
       {
         "source": "majordomus://test/test/cases/52_generated_artifact_typing.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5300_a_failing_gate_says_why_it_ran.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -178659,6 +178825,16 @@
       },
       {
         "source": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -183704,8 +183880,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4918,
-      "edges": 11083,
+      "nodes": 4930,
+      "edges": 11097,
       "acyclic": false,
       "truncated": false
     }

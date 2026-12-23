@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.6.0"
   },
-  "fingerprint": "87cf3efdfceec9efe38351c8319cbc3dde1f5557606c0efb251955514ae711b2",
+  "fingerprint": "35a18e4db946395694b6287e9a197d1547d479ecb7e409f303c25f1e15ebca74",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -3520,7 +3520,7 @@
         },
         {
           "name": "claim",
-          "objects": 258
+          "objects": 259
         }
       ],
       "rule_refs": [
@@ -3793,11 +3793,11 @@
       "counts": {
         "capabilities": 12,
         "mcp_tools": 12,
-        "mcp_resources": 332,
+        "mcp_resources": 333,
         "http_routes": 12,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 325,
+        "objects": 326,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -7645,7 +7645,7 @@
         },
         {
           "name": "document",
-          "objects": 370
+          "objects": 371
         }
       ],
       "rule_refs": [
@@ -7918,11 +7918,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 823,
+        "mcp_resources": 824,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 820,
+        "objects": 821,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -17916,7 +17916,7 @@
       },
       {
         "id": "claim",
-        "title": "claim (258)",
+        "title": "claim (259)",
         "features": [
           "declare-once"
         ]
@@ -18134,7 +18134,7 @@
     },
     {
       "id": "bb",
-      "title": "bb",
+      "title": "bb, the getbb.app agent orchestrator",
       "bootstraps": [
         {
           "target": ".bb/AGENTS.md",
@@ -19053,30 +19053,30 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4433,
+    "capabilities": 4444,
     "builtin": 241,
-    "declarative": 4192,
+    "declarative": 4203,
     "modules": 63,
     "mcp_tools": 220,
-    "mcp_resources": 4250,
+    "mcp_resources": 4261,
     "http_routes": 224,
     "cli_commands": 237,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4192,
+    "objects": 4203,
     "by_kind": {
       "adr": 176,
       "application": 5,
       "area": 9,
       "audience": 8,
-      "claim": 258,
+      "claim": 259,
       "command": 32,
       "context": 39,
       "critique": 46,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 370,
+      "document": 371,
       "domain": 6,
       "feature": 29,
       "gap": 6,
@@ -19096,7 +19096,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 744,
+      "test": 753,
       "use-case": 50,
       "workspace": 1
     },
@@ -19114,7 +19114,7 @@
       "executions": 14,
       "newest": "2026-09-17T01:14:59Z"
     },
-    "declared": 234,
+    "declared": 235,
     "supported": 0,
     "claims": {
       "a-candidate-is-routed-by-what-it-is-about": {
@@ -20252,6 +20252,12 @@
         "supported": false
       },
       "published-translation-is-declared": {
+        "status": "guaranteed",
+        "state": "not-run",
+        "label": "not run",
+        "supported": false
+      },
+      "readme-claims-bound": {
         "status": "guaranteed",
         "state": "not-run",
         "label": "not run",

@@ -42,7 +42,9 @@ task claims the paths it may touch; `check` and `finish` fail on anything outsid
 `start` reports when another worker already claims the same paths. A handover is a structured
 record the next session gets back from `context`. `finish` evaluates a contract line by line
 and records an outcome only when every line passes, including the repository's own
-verification. It runs locally, as one command-line tool, and never calls a model.
+verification. It runs locally, as one command-line tool, and its task cycle calls no model. Only
+the optional advisor consult (`scripts/advisor-consult`) and the measured sessions of `majordomus
+economics run` ask one, each when somebody runs it by name.
 
 ## Three proof points
 
@@ -59,7 +61,11 @@ verification. It runs locally, as one command-line tool, and never calls a model
 ## What not to say
 
 - Not a number of users, stars, customers or benchmark wins; the repository measures none.
-- Not that it runs or coordinates models; it never invokes one.
+- Not that it runs or coordinates models; it asks one only in the optional advisor
+  consult and in the measured sessions of `majordomus economics run`, each run by name.
+- Not that nothing lands before its required check passes; an expedited landing past the check
+  is an override, taken only on the owner's recorded word
+  (`project.an-expedited-landing-is-the-owners-word`, ADR 0155).
 - Not that overlap between workers is blocked; it is reported. Scope, the finish contract and
   a failing verification are what refuse.
 - Not that a planned capability exists; <https://majordomus.dev/roadmap/> says what is not built.

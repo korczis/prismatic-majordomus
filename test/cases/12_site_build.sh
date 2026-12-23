@@ -101,7 +101,7 @@ expect_grep '<meta name="robots" content="noindex">' "$P/render-test/index.html"
 expect_no_grep '<meta name="robots" content="noindex">' "$P/index.html"
 # homepage: one primary CTA in the final block, and the boundary statement marketing.toml holds
 expect_grep "$(sed -n 's/^boundary = "\(.\{0,60\}\).*$/\1/p' "$ROOT/site/data/marketing.toml" | head -1)" "$P/index.html"
-expect_grep 'Install Majordomus' "$P/index.html"
+expect_grep "$(sed -n 's/^next = "\(.*\)"$/\1/p' "$ROOT/site/data/marketing.toml" | head -1)" "$P/index.html"
 # every homepage tile is a link to a page that exists
 for href in $(grep -oE 'href="[^"]*/(features|profiles|guarantees|commands|why|doctrines)/[a-z0-9_-]+/"' "$P/index.html" | sed -E 's#^href="##; s#^https?://[^/]+##; s#^/##; s#"$##' | LC_ALL=C sort -u); do [ -f "$P/$href/index.html" ] || { echo "    homepage tile links to missing $href"; exit 1; }; done
 expect_grep 'href="[^"]*/features/"' "$P/index.html"

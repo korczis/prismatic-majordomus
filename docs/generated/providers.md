@@ -8,7 +8,7 @@ Every provider the tool ships an adapter for, and what this repository does with
 | provider | title | bootstraps | client configuration | hooks | browser | usage | scratch roots |
 |---|---|---|---|---|---|---|---|
 | `agents` | Any tool that reads AGENTS.md | `AGENTS.md` (always loaded) | — | — | `none` | `none` | — |
-| `bb` | bb | `.bb/AGENTS.md` | — | — | `none` | `none` | `${BB_DATA_DIR:-~/.bb}/plugins/environment-git-worktree/host-data/worktrees` |
+| `bb` | bb, the getbb.app agent orchestrator | `.bb/AGENTS.md` | — | — | `none` | `none` | `${BB_DATA_DIR:-~/.bb}/plugins/environment-git-worktree/host-data/worktrees` |
 | `claude-code` | Claude Code | `CLAUDE.md` | `.mcp.json` | `prompt-capture`, `session-lifecycle` | `bridge` (`com.anthropic.claude_code_browser_extension`) | `otel`, `stream-json` | `<primary>/.claude/worktrees` |
 | `codex` | Codex | — | `.codex/config.toml` | — | `none` | `app-server` | — |
 | `gemini` | Gemini CLI | `GEMINI.md` | `.gemini/settings.json` | — | `none` | `otel` | — |

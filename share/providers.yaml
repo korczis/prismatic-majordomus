@@ -128,7 +128,9 @@ providers:
       usage: ["none"]
       usage_evidence: "as above: a convention runs no model and reports no usage; the concrete tool reading AGENTS.md has its own row, and that row says how it reports usage."
   bb:
-    title: bb
+    title: bb, the getbb.app agent orchestrator
+    # A title says what the provider is: a visitor cannot place three letters, and
+    # scripts/ci/homepage-check refuses a title that is only its id (I3765).
     # An orchestrator (getbb.app): it runs Claude Code, Codex and ACP agents as processes
     # over one repository and reads `.bb/AGENTS.md` itself, never the root `AGENTS.md`.
     # No client configuration of its own and no hook: the agent it runs keeps both

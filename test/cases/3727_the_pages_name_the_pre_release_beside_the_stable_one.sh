@@ -148,7 +148,9 @@ grep -q '<p data-hero-status class="[^"]*flex-wrap' "$T" && grep -A1 '<p data-he
 F="$ROOT/site/templates/partials/footer.html"
 grep -q 'Built from the source of {{ project.name }} <span[^>]*data-version-role="source" data-source-version="{{ source.source_version }}"' "$F" \
   || { echo "    the footer does not name its version as the source the build was made from"; exit 1; }
-grep -q '{% if build %} at commit <a' "$F" || { echo "    the footer does not name the commit beside the source"; exit 1; }
+# through the component, which renders a dirty or unknown build's commit without a link (I4298)
+grep -q '{% if build %} at commit {{ <source_built ' "$F" \
+  || { echo "    the footer does not name the commit beside the source"; exit 1; }
 
 # --- the gate (site-check --versions, check 17c) over fixture builds: the model is build.json's
 CHECK="$ROOT/scripts/site-check"

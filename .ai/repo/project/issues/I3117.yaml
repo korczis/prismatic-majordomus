@@ -13,6 +13,9 @@ scope:
   - "docs/LAUNCH.md"
   - "docs/CLAIMS.yaml"
   - ".ai/repo/project/intents"
+  - "docs/claims/readme-claims-bound.md"
+  - "test/cases/5242_readme_claims_bound.sh"
+  - ".ai/repo/project/issues/I3117.yaml"
 non_scope:
   - "Marketing rewrite"
   - "README.md:7 'lightweight', the product sentence and every page title (I3134)"
@@ -30,6 +33,7 @@ acceptance_criteria:
   - "claim-proof-check binds the corrected sentences"
   - "A new case carrying evidence readme_claims_bound (its number from scripts/case-numbers next, announced on the board when the issue starts) binds each corrected sentence through docs/CLAIMS.yaml claim readme_claims_bound, and intent criterion public-text-true is rebound to that claim"
 validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5242_readme_claims_bound"
   - "scripts/ci/claim-proof-check"
   - "scripts/ci/english-only-check"
 evidence_required:

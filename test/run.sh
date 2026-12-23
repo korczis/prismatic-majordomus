@@ -124,6 +124,9 @@ export MAJORDOMUS_INCREMENTAL_IDLE_MIN MAJORDOMUS_DEPS_IDLE_MIN MAJORDOMUS_PRIVA
 # (lib/rust_bin.sh mj_rust_builders_check, I3825): case 3825 proves the count against a stub
 # process table and unsets this itself.
 MAJORDOMUS_MAX_BUILDERS=0; export MAJORDOMUS_MAX_BUILDERS
+# Nor on the shell wait loops other sessions run on it (lib/doctor.sh mj_report_wait_loops,
+# I4584): case 4584 starts its own loop and sets this back on.
+MAJORDOMUS_WAIT_LOOPS=off; export MAJORDOMUS_WAIT_LOOPS
 pass=0; fail=0; skipped=0; slow=0; failed_names=""; skipped_names=""; slow_names=""
 # The status a case exits with to say it declined to run; test/lib.sh's `skip` uses it.
 # Read here rather than sourced: run.sh is the runner, not a case, and the two agree on one

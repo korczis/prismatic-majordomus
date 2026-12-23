@@ -19,6 +19,7 @@ scope:
   - "site/data/marketing.toml"
   - "scripts/ci/homepage-check"
   - "test/cases/3738_the_provider_figure_says_what_it_counts.sh"
+  - "site/i18n/cs/memory"
   - ".ai/repo/project/issues/I3765.yaml"
 non_scope:
   - "A declared kind for providers that would let the model count tools apart from classes; that needs share.rs and product.rs and is a separate issue if wanted"
