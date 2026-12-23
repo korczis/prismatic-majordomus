@@ -1,0 +1,62 @@
+id: I5159
+milestone: an-authorised-node-connects-from-anywhere
+title: "A caller on another host is denied by default at the boundary, and every in-process read repeats the capability's own check"
+slug: remote-callers-are-denied-by-default
+priority: p0
+profile: implementation
+objective: "The first slice of rock-solid auth (owner order 2026-12-12), on top of the I5155 gate: (1) the remote-read opt-in is a declaration, `remote_callers.reads` in .ai/repo/policy.yaml with a written reason, never an environment variable alone, and a process behind an ingress (the hosted hub, which advertises its public URL) admits no token at all; (2) the caller's remoteness travels with the call (Context::for_remote): the executor, the readings and the cache refuse or separate a capability whose policy does not admit a caller beyond loopback, so a page, an object resolve, an MCP resource read or a capability reached in-process is refused what its own route refuses; (3) the mesh's working state read by blackboard.snapshot, observatory.capture and observatory.events is declared local-only, and health.ready tells a remote caller nothing of the mesh; (4) MCP session ids are never logged, only a digest; (5) a walk generated from the registry, the web topology, the UI's screens and panels and the MCP methods, tools and resources proves the boundary, and fails on a route nobody allowlisted. Recorded in ADR 0256 with the consultation."
+why: "The I5155 gate makes the hub closed by default, and leaves the deny-list behind it the only guard for a token holder: pages that read capabilities in-process (/ui/idd reads executions.list), /api/v1/object and /cockpit/object, MCP resources/read and the blackboard reached local-only data with no remote check (I5156). The opt-in was an environment variable alone. The design was put to Codex on 2026-12-12; its critique (one deny-by-default gate at the boundary plus the capability check as defense in depth; the MCP authorization spec, OAuth 2.1, for remote MCP; OIDC with passkeys for browsers; no trust in forwarded headers yet) is the plan this issue starts."
+current_state: "Verified at 63b6d9dcca1c (PR #3621, I5155, over master 84f3d183a009): Router::handle refuses a stranger everything but health.live, health.ready and the signed mesh routes; a token holder is held only by admits_remote on /api/v1 routes and MCP tools/call; ui/idd.rs reads executions.list, mcp/protocol.rs resources/read and builtin/objects.rs resolve() read with no remote check; http/mcp.rs logs the session id at info level; Access::from_env opens reads from MAJORDOMUS_HTTP_TOKEN alone."
+desired_state: "A caller beyond the local network reaches what the declared allowlist names and nothing else, proven by a generated walk; behind the gate, every in-process read is refused what the capability refuses; the hosted hub declares deny by its ingress; no session id is in a log."
+scope:
+  - "apps/majordomus-cli/src/capability/handler.rs"
+  - "apps/majordomus-cli/src/capability/executor.rs"
+  - "apps/majordomus-cli/src/capability/readings.rs"
+  - "apps/majordomus-cli/src/capability/builtin/blackboard.rs"
+  - "apps/majordomus-cli/src/capability/builtin/observatory.rs"
+  - "apps/majordomus-cli/src/capability/builtin/health.rs"
+  - "apps/majordomus-cli/src/http"
+  - "apps/majordomus-cli/src/mcp/surface.rs"
+  - "apps/majordomus-cli/src/mcp/protocol.rs"
+  - "apps/majordomus-cli/src/ui/mod.rs"
+  - "apps/majordomus-cli/src/cockpit/mod.rs"
+  - "apps/majordomus-cli/src/policy.rs"
+  - "apps/majordomus-cli/src/shared.rs"
+  - "apps/majordomus-cli/tests/remote_callers.rs"
+  - "share/schemas/majordomus/policy/policy.v1.schema.json"
+  - ".ai/repo/policy.yaml"
+  - ".ai/repo/adrs/0256-remote-callers-are-denied-by-default-at-the-boundary.md"
+  - ".ai/repo/rules/project/project.remote-callers-are-denied-by-default.md"
+  - "SECURITY.md"
+  - "docs/MCP.md"
+  - "docs/MESH.md"
+  - "site/content"
+non_scope:
+  - "Credentials for people and MCP clients: OAuth 2.1 resource server for /mcp (I3285), OIDC with passkeys for the browser (web-sign-in, I1201-I1208)"
+  - "Trusting forwarded headers or a verified ingress identity (I3196)"
+  - "Per-capability scopes (I4481, I1206)"
+  - "The seed leaving the environment (I4935, PR #3423)"
+  - "The production probe of the hub from another host (I5160)"
+  - "Scaling or deploying the hosted hub"
+serves:
+  - "an-authorised-node-connects-from-anywhere#a-stranger-reaches-nothing"
+depends_on:
+  - "I5155"
+acceptance_criteria:
+  - "A walk derived from the registry's HTTP routes, the web topology's mounts, the UI's screens and panels, the MCP methods, every MCP tool and every resource URI answers a caller beyond the local network without the token 401 everywhere but health.live, health.ready, mesh.register, mesh.link.hello and mesh.link.sync, and a loopback caller is answered as before"
+  - "A caller on the local network (RFC 1918, 169.254.0.0/16, fc00::/7 less the tailnet's fd7a:115c:a1e0::/48, fe80::/10) meets no gate without a token and is still refused what a capability refuses a remote caller; a forwarding header claiming a local address admits nobody (owner decision 2026-12-19, 'LAN allowed, outside refused (Recommended)', recorded in I5155 and ADR 0256)"
+  - "A route added to the registry that is not allowlisted is refused by the gate, and a capability that would open itself is caught by the walk, proved by a dummy capability in the test"
+  - "A token holder on another host is refused every local-only capability through its route, its MCP tool, its MCP resource, /api/v1/object and an in-process page read, and the blackboard and the observatory's capture and events are local-only"
+  - "MAJORDOMUS_HTTP_TOKEN opens reads only when .ai/repo/policy.yaml declares remote_callers.reads: token with a reason; set without the declaration it stops the start; behind an ingress it is ignored and every loopback request is another host's"
+  - "No MCP session id appears in a log line; its digest does"
+  - "ADR 0256 records the decision and the consultation; the project rule project.remote-callers-are-denied-by-default names the walk as its proof"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib http::access"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers"
+  - "majordomus plan validate"
+evidence_required:
+  - "the_boundary_walk_admits_only_the_allowlist"
+  - "a_token_holder_reads_no_local_only_capability_through_any_surface"
+  - "the_local_network_meets_no_gate"
+created_at: 2026-12-12
+updated_at: 2026-12-21

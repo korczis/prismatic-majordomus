@@ -31,10 +31,11 @@ acceptance_criteria:
   - "A start, cancel or confirmation sent through a relay is refused"
   - "The number of subscribers per run is bounded and a refused subscriber is told why"
   - "The decision admitting trusted nodes' reads is recorded before the code admits them"
+  - "ADR 0256 keeps the relay a node's own: a caller on another host without a credential reaches no /events and no run, and a relay is authenticated as a mesh link (signed, trust.allow), never by an address or a forwarded header"
 validation:
   - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test execution_remote_viewers"
   - "majordomus plan validate"
 evidence_required:
   - "apps/majordomus-cli/tests/execution_remote_viewers.rs"
 created_at: 2026-11-30
-updated_at: 2026-11-30
+updated_at: 2026-12-12

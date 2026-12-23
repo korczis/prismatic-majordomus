@@ -363,7 +363,14 @@ impl Ui {
         // a wait for the next one (ADR 0142); a screen drawn from a generation the repository
         // has moved past says so, and the page's script reads it again
         let (reading, behind) = self.live.view_without_waiting();
-        let ctx = reading.ctx;
+        // a screen asked from another host reads every source as that caller: a source its
+        // capability refuses such a caller is a refused panel, never this machine's answer
+        // (ADR 0256)
+        let ctx = if req.is_remote() {
+            std::sync::Arc::new(reading.ctx.for_remote())
+        } else {
+            reading.ctx
+        };
         let fragment = req.query.iter().any(|(k, _)| k == FRAGMENT);
         let path = req.path.trim_end_matches('/');
         // an earlier or mistyped name leads to the route it meant, query kept

@@ -28455,6 +28455,50 @@
       ],
       "findings": []
     },
+    "rule:project.remote-callers-are-denied-by-default": {
+      "kind": "rule",
+      "id": "project.remote-callers-are-denied-by-default",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "crate:no_answer_carries_a_credential",
+          "path": "apps/majordomus-cli/tests/no_answer_carries_a_credential.rs",
+          "category": "integration",
+          "inputs": [
+            "apps/majordomus-cli/tests/no_answer_carries_a_credential.rs",
+            ".ai/repo/rules/project/remote-callers-are-denied-by-default.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "crate:remote_callers",
+          "path": "apps/majordomus-cli/tests/remote_callers.rs",
+          "category": "integration",
+          "inputs": [
+            "apps/majordomus-cli/tests/remote_callers.rs",
+            ".ai/repo/rules/project/remote-callers-are-denied-by-default.v1.md"
+          ]
+        },
+        {
+          "via": "rule",
+          "test": "suite:5202_a_remote_caller_without_the_token_reaches_nothing",
+          "path": "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+            ".ai/repo/rules/project/remote-callers-are-denied-by-default.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "apps/majordomus-cli/src/http/access.rs",
+        "apps/majordomus-cli/src/http/access/walk.rs"
+      ],
+      "findings": []
+    },
     "rule:project.review-is-recorded-not-claimed": {
       "kind": "rule",
       "id": "project.review-is-recorded-not-claimed",
@@ -31118,6 +31162,7 @@
     }
   },
   "excluded": [
+    "crate:access_from_environment",
     "crate:availability",
     "crate:bench",
     "crate:board_snapshot",
@@ -31181,7 +31226,6 @@
     "crate:mesh_trust_reload",
     "crate:mesh_trust_root",
     "crate:metadata_contract",
-    "crate:no_answer_carries_a_credential",
     "crate:objects",
     "crate:observatory",
     "crate:pack",
@@ -31195,7 +31239,6 @@
     "crate:providers_projection",
     "crate:reasoning_mesh",
     "crate:redaction",
-    "crate:remote_callers",
     "crate:repository_discovery",
     "crate:response_schema",
     "crate:rules",

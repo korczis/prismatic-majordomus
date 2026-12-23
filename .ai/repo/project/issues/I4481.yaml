@@ -37,6 +37,7 @@ acceptance_criteria:
   - "capabilities.list reports each capability's admission per transport, and it agrees with what a call then does for every capability of the registry"
   - "A policy without the key passes every existing transport test unchanged, and a ceiling naming an unknown effect fails policy validation"
   - "The ceiling and I1206's rule for an anonymous reader are stated in one policy section over effect classes, and neither reads a key the other declares differently"
+  - "The ceiling composes with ADR 0256's scopes: a credential carries per-capability scopes (read of a named capability set, never a write until an ADR says so), and a remote caller whose scope does not name a capability is answered 403 insufficient_scope on its route, its tool, its resource and in-process (Context::for_remote)"
 validation:
   - "bin/majordomus plan validate"
   - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib capability"
@@ -46,4 +47,4 @@ evidence_required:
   - "effect_ceiling_refused_on_every_transport"
   - "absent_key_changes_nothing"
 created_at: 2026-10-30
-updated_at: 2026-10-30
+updated_at: 2026-12-12

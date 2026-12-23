@@ -1,0 +1,55 @@
+id: I5155
+milestone: an-authorised-node-connects-from-anywhere
+title: "A caller beyond the local network without the access token reaches only the health and the signed mesh routes"
+slug: a-remote-caller-without-a-token-reaches-nothing
+priority: p0
+profile: implementation
+objective: "One gate at the top of Router::handle (apps/majordomus-cli/src/http/router.rs): a request whose socket peer is neither loopback nor on the local network (RFC 1918 IPv4, IPv4 link-local 169.254.0.0/16, IPv6 unique local fc00::/7 less the tailnet's fd7a:115c:a1e0::/48, IPv6 link-local fe80::/10), or that carries a forwarding header, and that does not present MAJORDOMUS_HTTP_TOKEN as `Authorization: Bearer` is answered 401 unless its route belongs to health.live, health.ready or a capability whose input is signed (mesh.register, mesh.link.hello, mesh.link.sync). The token is read once at SharedServer::start (src/shared.rs) by src/http/access.rs; a token shorter than 32 bytes stops the start. Every response carries `X-Robots-Tag: noindex, nofollow` and /robots.txt disallows everything."
+why: "On 2026-12-12 Gigalixir scaled the hosted hub prismatic-majordomus to zero: unauthenticated internet callers, some hostile and some search-engine crawlers, were reading /mcp, /api/v1/*, /ui and /cockpit (.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md). SECURITY.md said the surface had no authentication. The rule that gated remote callers was a deny-list (admits_remote per capability, LOCAL_ONLY_PAGES per page), and an audit the same day found it bypassed by blackboard.snapshot, MCP resources/read, objects.get, the observatory and dashboard pages, and the integration queries that run git and gh (I5156). Every owner machine binds its mesh-facing interface the same way (ADR 0234), so a laptop on a public network served the same surface."
+current_state: "Observed at 84f3d183a00: Request::is_remote (router.rs:186) is the only caller check; a remote read is admitted when the capability is a query (capability/model.rs:744-746); pages are refused only when listed in Router::LOCAL_ONLY_PAGES; no route asks for a credential."
+desired_state: "Closed to the internet by default, open to the owner's LAN. Without a token configured a server answers a host beyond its local network only its health and the signed mesh routes, so the mesh still links with no token anywhere. A caller on the local network, and a holder of the token, are held to the existing per-capability rule and still write nothing. Owner decision 2026-12-19, question verbatim: 'prismatic-majordomus I5155 (#3621, #3625): gate on /ui returns 401 to every non-loopback caller, including the LAN, and a browser sends no token. You ordered on 2026-12-18 to try /ui/idd over the LAN. What should apply?' Answer verbatim: 'LAN allowed, outside refused (Recommended)'."
+scope:
+  - "apps/majordomus-cli/src/http/access.rs"
+  - "apps/majordomus-cli/src/http/mod.rs"
+  - "apps/majordomus-cli/src/http/router.rs"
+  - "apps/majordomus-cli/src/http/server.rs"
+  - "apps/majordomus-cli/src/shared.rs"
+  - "apps/majordomus-cli/tests/remote_callers.rs"
+  - "test/cases/1086_a_remote_caller_cannot_write.sh"
+  - "test/cases/3861_a_remote_caller_never_sees_the_executions.sh"
+  - "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh"
+  - "SECURITY.md"
+  - "docs/MCP.md"
+  - ".ai/repo/project/intents/an-authorised-node-connects-from-anywhere.yaml"
+non_scope:
+  - "Closing each deny-list bypass on its own (I5156): the gate makes them reachable only to a token holder"
+  - "A browser login for the UI on another host"
+  - "Bringing the hosted hub back: a new seed, a new trusted key and a token on the platform"
+serves:
+  - "an-authorised-node-connects-from-anywhere#a-stranger-reaches-nothing"
+acceptance_criteria:
+  - "Without a token, every capability route but health.live, health.ready, mesh.register, mesh.link.hello and mesh.link.sync answers a caller beyond the local network 401, as do /, /ui/, /cockpit, /mcp, /openapi.json and /swagger"
+  - "A caller on this machine is answered as before, with no token"
+  - "A caller on the local network (RFC 1918, 169.254.0.0/16, fc00::/7 less the tailnet's fd7a:115c:a1e0::/48, fe80::/10, in the IPv4-mapped form too) reads with no token and is still refused every write (403); one step outside a private range is 401, and so is the tailnet on both families (100.64.0.0/10 and fd7a:115c:a1e0::/48) without the token (owner decision 2026-12-19; the tailnet is not the LAN, coordinator ruling of 2026-12-22)"
+  - "The caller is judged by the socket's peer address: a forwarding header claiming a LAN or loopback address never lets a peer beyond the local network pass"
+  - "The right bearer token reads; a wrong one, a wrong scheme or none is 401; the holder still cannot write (403)"
+  - "A token shorter than 32 bytes stops the start naming the variable, never its value, and leaves no lease"
+  - "Every response carries X-Robots-Tag: noindex, nofollow, and /robots.txt disallows everything"
+  - "A loopback or LAN request carrying Forwarded, X-Forwarded-For or X-Real-IP is a stranger's, and a process that advertises an endpoint or serves a deployment object takes no peer for the caller, loopback and the local network included (an independent review found a same-host reverse proxy would otherwise open everything)"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib http::access"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers"
+  - "bash test/run.sh 5202_a_remote_caller_without_the_token_reaches_nothing"
+  - "bash test/run.sh 1086_a_remote_caller_cannot_write"
+  - "bash test/run.sh 3861_a_remote_caller_never_sees_the_executions"
+evidence_required:
+  - "a_stranger_without_the_token_reaches_only_the_health_and_the_signed_routes"
+  - "a_stranger_on_the_socket_gets_401_and_no_page_is_indexed"
+  - "a_request_a_proxy_forwarded_is_another_hosts"
+  - "a_caller_on_the_lan_needs_no_token_and_still_writes_nothing"
+  - "a_lan_address_passes_without_a_token"
+  - "a_public_address_is_refused_with_401"
+  - "a_forwarded_header_claiming_a_lan_address_never_lets_a_public_peer_pass"
+  - "loopback_passes_without_a_token"
+created_at: 2026-12-12
+updated_at: 2026-12-21

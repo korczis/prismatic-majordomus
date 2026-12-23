@@ -22,6 +22,7 @@ acceptance_criteria:
   - A deliberate regression that renders a secret is caught by the test, proved by a negative case
   - Hostile provider metadata renders as text on every surface, with no escape and no truncation that hides it
   - The gate runs in CI on every change
+  - "An MCP session id, which is a session's only credential, never appears in a log line: the HTTP MCP endpoint logs a digest (session_label, ADR 0256), and tests/no_answer_carries_a_credential.rs captures the log of an opened and closed session to prove it"
 validation:
   - bash test/run.sh
   - cargo test --workspace --all-features
@@ -31,4 +32,4 @@ evidence_required:
   - hostile_metadata
 risk: "A sweep that enumerates outputs by hand will miss the surface added after it. Where the registry can enumerate them, it does."
 created_at: 2026-09-08
-updated_at: 2026-09-08
+updated_at: 2026-12-12

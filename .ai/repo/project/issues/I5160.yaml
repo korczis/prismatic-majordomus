@@ -1,0 +1,33 @@
+id: I5160
+milestone: an-authorised-node-connects-from-anywhere
+title: "Before the hosted hub is declared up, a probe from another host proves it answers a stranger only the allowlist, and that its ingress reaches it from a non-loopback address or is judged remote anyway"
+slug: the-hub-is-probed-from-another-host
+priority: p1
+profile: implementation
+objective: "A production probe, run from a host that is not the hub (a CI runner or a mesh node), walks the hub's public URL as a stranger: every route the registry, the web topology and MCP declare answers 401 but the allowlist of ADR 0256 (health.live, health.ready and the signed mesh routes), the commit health.live names is the trunk's, X-Robots-Tag is noindex, and a request carrying a forged X-Forwarded-For: 127.0.0.1 is still 401. The probe pins its tree to the commit the hub serves, passes on its exit code and final failure list, and is void when the hub redeploys during it. The hub is scaled above zero replicas only after the probe passes against a staging run of the same build."
+why: "The owner's order of 2026-12-03 (done means merged, deployed and verified in a real client from another host) and of 2026-12-12 (rock-solid auth, 100 % certainty). No observation proves that Gigalixir's ingress reaches the dyno from a non-loopback address; ADR 0256 makes the hub judge every request remote whatever the peer, and this probe is what shows it holds on the platform rather than in a test."
+current_state: "The hub stays at 0 replicas (2026-12-12). No probe walks the hub from another host; served.observe reads the commit only."
+desired_state: "A production probe in the deploy workflow's verify job, a need of the scale-up, refuses a hub that answers a stranger anything but the allowlist."
+scope:
+  - "scripts"
+  - ".github/workflows"
+  - "apps/majordomus-cli/src/capability/builtin/served.rs"
+  - "test/cases"
+non_scope:
+  - "Credentials (I3285, web-sign-in)"
+  - "Changing the boundary itself (I5155, I5159)"
+depends_on:
+  - "I5159"
+serves:
+  - "an-authorised-node-connects-from-anywhere#a-stranger-reaches-nothing"
+acceptance_criteria:
+  - "Run from another host against the hub's public URL, the probe exits 0 only when every declared route answers a stranger 401 but the allowlist, and names each route that did not"
+  - "A forged X-Forwarded-For or X-Real-IP naming 127.0.0.1 is still answered 401"
+  - "The probe fails, naming the commit, when the hub serves a commit other than the trunk's, and is void when the hub redeploys during it"
+  - "The deploy workflow scales the hub above zero only after the probe passed against the same build"
+validation:
+  - "majordomus plan validate"
+evidence_required:
+  - "the_hub_answers_a_stranger_only_the_allowlist_from_another_host"
+created_at: 2026-12-12
+updated_at: 2026-12-12

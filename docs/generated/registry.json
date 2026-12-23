@@ -2129,7 +2129,8 @@
       "execution": {
         "effect": "read",
         "cancellable": false,
-        "concurrency": "unrestricted"
+        "concurrency": "unrestricted",
+        "local_only": true
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/blackboard.rs"
     },
@@ -69003,7 +69004,8 @@
       "execution": {
         "effect": "read",
         "cancellable": false,
-        "concurrency": "unrestricted"
+        "concurrency": "unrestricted",
+        "local_only": true
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/observatory.rs"
     },
@@ -69116,7 +69118,8 @@
       "execution": {
         "effect": "read",
         "cancellable": false,
-        "concurrency": "unrestricted"
+        "concurrency": "unrestricted",
+        "local_only": true
       },
       "source_path": "apps/majordomus-cli/src/capability/builtin/observatory.rs"
     },

@@ -3,8 +3,9 @@ schema: adr/v1
 id: adr-0126
 kind: adr
 title: A caller beyond loopback reads, and changes nothing it cannot authenticate
-status: proposed
-date: 2026-10-09
+status: superseded
+superseded_by: adr-0256
+date: 2026-12-12
 tags:
   - security
   - mesh

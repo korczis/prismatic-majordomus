@@ -26,6 +26,7 @@ acceptance_criteria:
   - A capability added with a mutating effect is refused to an anonymous caller with no edit to the HTTP layer, proved by a test capability
   - The OpenAPI document carries the security scheme and marks the operations that require it, generated rather than written
   - The Cockpit disables what the caller may not invoke and states the reason it is disabled
+  - "The anonymous reader of ADR 0256 reaches only health.live, health.ready and the signed mesh routes; a signed-in reader's reads are the scopes its session carries (I4481), and the boundary walk (apps/majordomus-cli/src/http/access/walk.rs) proves both"
 validation:
   - cargo test --workspace --all-features
   - majordomus generate --check
@@ -36,4 +37,4 @@ evidence_required:
   - openapi_security_generated
 risk: "This issue depends on the effect classification being trustworthy. Where a capability's class is wrong, the fix is the classification, never an exception in the router."
 created_at: 2026-09-08
-updated_at: 2026-09-08
+updated_at: 2026-12-12

@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "1fa9dce416330fe56cfb262008f91563262ea91c98036fda90c1586ff4b92cab",
+    "fingerprint": "4de3a6d0f9a05c689d31a13e80d25ca5ed19a5c3da7c1a311452d1f057b72e1b",
     "summary": {
-      "total": 4428,
+      "total": 4436,
       "builtin": 241,
-      "declarative": 4187,
+      "declarative": 4195,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4187
+        "resource": 4195
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4197
+        "implemented": 4205
       },
       "mcp_tools": 220,
-      "mcp_resources": 4245,
+      "mcp_resources": 4253,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -1651,7 +1651,8 @@
         "execution": {
           "effect": "read",
           "cancellable": false,
-          "concurrency": "unrestricted"
+          "concurrency": "unrestricted",
+          "local_only": true
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/blackboard.rs"
       },
@@ -68525,7 +68526,8 @@
         "execution": {
           "effect": "read",
           "cancellable": false,
-          "concurrency": "unrestricted"
+          "concurrency": "unrestricted",
+          "local_only": true
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/observatory.rs"
       },
@@ -68638,7 +68640,8 @@
         "execution": {
           "effect": "read",
           "cancellable": false,
-          "concurrency": "unrestricted"
+          "concurrency": "unrestricted",
+          "local_only": true
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/observatory.rs"
       },
@@ -101602,7 +101605,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 176,
+        "capabilities": 177,
         "capability_ids": []
       },
       {
@@ -101959,7 +101962,7 @@
         "title": "document",
         "description": "Declarative objects of kind 'document' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 370,
+        "capabilities": 371,
         "capability_ids": []
       },
       {
@@ -102260,7 +102263,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1493,
+        "capabilities": 1497,
         "capability_ids": []
       },
       {
@@ -102735,7 +102738,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 195,
+        "capabilities": 196,
         "capability_ids": []
       },
       {
@@ -102897,7 +102900,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 742,
+        "capabilities": 743,
         "capability_ids": []
       },
       {
@@ -102991,7 +102994,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5b208c9db63e0c8bd5bf21433ccdb357306726b9ade62963b8be8a2ec7a6f3a0",
+    "fingerprint": "b5e474a52118496a92930001c7d4ce20af2b18594ec23b226ce41a9157493343",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103014,7 +103017,7 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 176,
+      "adr": 177,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -103025,13 +103028,13 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 370,
+      "document": 371,
       "domain": 6,
       "feature": 29,
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1493,
+      "issue": 1497,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103040,12 +103043,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 48,
-      "rule": 195,
+      "rule": 196,
       "scope": 1,
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 742,
+      "test": 743,
       "use-case": 50,
       "workspace": 1
     },
@@ -104511,7 +104514,7 @@
         "path": ".ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 6458,
+        "bytes": 6484,
         "tags": [
           "security",
           "mesh",
@@ -105691,7 +105694,7 @@
         "path": ".ai/repo/adrs/0220-a-hosted-server-is-a-rendezvous-only-over-tls-with-its-key-held-as-a-secret.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 6109,
+        "bytes": 6447,
         "tags": [
           "mesh-runtime",
           "deployment",
@@ -105908,6 +105911,23 @@
           "capabilities",
           "verification",
           "architecture"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0256",
+        "kind": "adr",
+        "identity": "adr-0256",
+        "title": "A caller on another host is denied by default at the boundary, the capability check is defense in depth, and credentials follow the MCP authorization spec and OIDC",
+        "description": "A caller on another host is denied by default at the boundary, the capability check is defense in depth, and credentials follow the MCP authorization spec and OIDC",
+        "path": ".ai/repo/adrs/0256-remote-callers-are-denied-by-default-at-the-boundary.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 13203,
+        "tags": [
+          "security",
+          "http",
+          "mcp",
+          "mesh"
         ]
       },
       {
@@ -110378,7 +110398,16 @@
         "title": "Security",
         "path": "SECURITY.md",
         "source_class": "readme",
-        "bytes": 9527
+        "bytes": 13827
+      },
+      {
+        "uri": "majordomus://document/docs/ACCESS.md",
+        "kind": "document",
+        "identity": "docs/ACCESS.md",
+        "title": "Access — who may call a Majordomus server",
+        "path": "docs/ACCESS.md",
+        "source_class": "document",
+        "bytes": 5615
       },
       {
         "uri": "majordomus://document/docs/ADOPTION.md",
@@ -110810,7 +110839,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 90740
+        "bytes": 94599
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -110819,7 +110848,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118594
+        "bytes": 119661
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110900,7 +110929,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159735
+        "bytes": 160292
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -110954,7 +110983,7 @@
         "title": "Documentation index",
         "path": "docs/README.md",
         "source_class": "document",
-        "bytes": 27613
+        "bytes": 28009
       },
       {
         "uri": "majordomus://document/docs/REASONING.md",
@@ -114676,7 +114705,7 @@
         "path": ".ai/repo/project/intents/an-authorised-node-connects-from-anywhere.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 2254
+        "bytes": 3099
       },
       {
         "uri": "majordomus://intent/any-work-is-implemented-from-the-ui-through-the-mesh",
@@ -116975,7 +117004,7 @@
         "path": ".ai/repo/project/issues/I1201.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2739
+        "bytes": 3006
       },
       {
         "uri": "majordomus://issue/I1202",
@@ -117030,7 +117059,7 @@
         "path": ".ai/repo/project/issues/I1206.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2453
+        "bytes": 2710
       },
       {
         "uri": "majordomus://issue/I1207",
@@ -117041,7 +117070,7 @@
         "path": ".ai/repo/project/issues/I1207.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2030
+        "bytes": 2290
       },
       {
         "uri": "majordomus://issue/I1208",
@@ -122420,7 +122449,7 @@
         "path": ".ai/repo/project/issues/I3196.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3641
+        "bytes": 3956
       },
       {
         "uri": "majordomus://issue/I3198",
@@ -123278,7 +123307,7 @@
         "path": ".ai/repo/project/issues/I3285.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3720
+        "bytes": 4566
       },
       {
         "uri": "majordomus://issue/I3286",
@@ -128063,7 +128092,7 @@
         "path": ".ai/repo/project/issues/I4481.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4932
+        "bytes": 5264
       },
       {
         "uri": "majordomus://issue/I4482",
@@ -129603,7 +129632,7 @@
         "path": ".ai/repo/project/issues/I4727.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2733
+        "bytes": 3159
       },
       {
         "uri": "majordomus://issue/I4728",
@@ -130384,7 +130413,7 @@
         "path": ".ai/repo/project/issues/I4884.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3502
+        "bytes": 3733
       },
       {
         "uri": "majordomus://issue/I4885",
@@ -131276,6 +131305,50 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3669
+      },
+      {
+        "uri": "majordomus://issue/I5155",
+        "kind": "issue",
+        "identity": "I5155",
+        "title": "A caller beyond the local network without the access token reaches only the health and the signed mesh routes",
+        "description": "One gate at the top of Router::handle (apps/majordomus-cli/src/http/router.rs): a request whose socket peer is neither loopback nor on the local network (RFC 1918 IPv4, IPv4 link-local 169.254.0.0/16, IPv6 unique local fc00::/7 less the tailnet's fd7a:115c:a1e0::/48, IPv6 link-local fe80::/10), or that carries a forwarding header, and that does not present MAJORDOMUS_HTTP_TOKEN as `Authorization: Bearer` is answered 401 unless its route belongs to health.live, health.ready or a capability whose input is signed (mesh.register, mesh.link.hello, mesh.link.sync). The token is read once at SharedServer::start (src/shared.rs) by src/http/access.rs; a token shorter than 32 bytes stops the start. Every response carries `X-Robots-Tag: noindex, nofollow` and /robots.txt disallows everything.",
+        "path": ".ai/repo/project/issues/I5155.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 6269
+      },
+      {
+        "uri": "majordomus://issue/I5156",
+        "kind": "issue",
+        "identity": "I5156",
+        "title": "A token holder on another host is refused every read the deny-list missed: the blackboard, MCP resources, objects.get, the observatory and dashboard pages, and the queries that run git or gh",
+        "description": "Close, behind the I5155 gate, the bypasses the 2026-12-12 audit found: blackboard.snapshot (and brief.session, plan.flight, guard.edit, reasoning.*, proceed.* where they embed mesh state) answers a remote caller without the mesh sections or not at all; MCP resources/read and objects.get pass the caller's remoteness to resolve(), so a local-only capability behind a resource URI is refused; the /ui/observatory and dashboard pages are gated by the policy of the capabilities they read, not a hand-typed page list; integration.* queries that run git fetch, git ls-remote or gh carry an effect class that admits_remote refuses; and remote requests are rate-limited per address. Residuals of the I5155 review: mesh.register answers an untrusted registrant this node's signed advertisement (endpoints, tailnet addresses, name; ADR 0220 decision 5) and admits it to a registry an untrusted flood can churn; mesh.link.hello names the served repository id before it checks trust, and not_active returns the cooperation reason to strangers; the router resolves the generation before the gate, so a stranger can wait on a reload; MAJORDOMUS_HTTP_TOKEN and MAJORDOMUS_MESH_NODE_SEED are inherited by every child process.",
+        "path": ".ai/repo/project/issues/I5156.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4486
+      },
+      {
+        "uri": "majordomus://issue/I5159",
+        "kind": "issue",
+        "identity": "I5159",
+        "title": "A caller on another host is denied by default at the boundary, and every in-process read repeats the capability's own check",
+        "description": "The first slice of rock-solid auth (owner order 2026-12-12), on top of the I5155 gate: (1) the remote-read opt-in is a declaration, `remote_callers.reads` in .ai/repo/policy.yaml with a written reason, never an environment variable alone, and a process behind an ingress (the hosted hub, which advertises its public URL) admits no token at all; (2) the caller's remoteness travels with the call (Context::for_remote): the executor, the readings and the cache refuse or separate a capability whose policy does not admit a caller beyond loopback, so a page, an object resolve, an MCP resource read or a capability reached in-process is refused what its own route refuses; (3) the mesh's working state read by blackboard.snapshot, observatory.capture and observatory.events is declared local-only, and health.ready tells a remote caller nothing of the mesh; (4) MCP session ids are never logged, only a digest; (5) a walk generated from the registry, the web topology, the UI's screens and panels and the MCP methods, tools and resources proves the boundary, and fails on a route nobody allowlisted. Recorded in ADR 0256 with the consultation.",
+        "path": ".ai/repo/project/issues/I5159.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 6556
+      },
+      {
+        "uri": "majordomus://issue/I5160",
+        "kind": "issue",
+        "identity": "I5160",
+        "title": "Before the hosted hub is declared up, a probe from another host proves it answers a stranger only the allowlist, and that its ingress reaches it from a non-loopback address or is judged remote anyway",
+        "description": "A production probe, run from a host that is not the hub (a CI runner or a mesh node), walks the hub's public URL as a stranger: every route the registry, the web topology and MCP declare answers 401 but the allowlist of ADR 0256 (health.live, health.ready and the signed mesh routes), the commit health.live names is the trunk's, X-Robots-Tag is noindex, and a request carrying a forged X-Forwarded-For: 127.0.0.1 is still 401. The probe pins its tree to the commit the hub serves, passes on its exit code and final failure list, and is void when the hub redeploys during it. The hub is scaled above zero replicas only after the probe passes against a staging run of the same build.",
+        "path": ".ai/repo/project/issues/I5160.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2795
       },
       {
         "uri": "majordomus://issue/I5161",
@@ -135493,17 +135566,18 @@
         "uri": "majordomus://knowledge/the-hosted-hub-was-exposed-and-its-key-revoked",
         "kind": "knowledge",
         "identity": "the-hosted-hub-was-exposed-and-its-key-revoked",
-        "title": "2026-12-12: Gigalixir scaled the hosted hub to zero because its surface answered unauthenticated internet callers; its mesh key is revoked",
-        "description": "When a session asks why the hosted hub is gone, whether it may be scaled up or redeployed, or how a public deployment must be guarded",
+        "title": "Incident 2026-12-12: the remote HTTP and MCP surface had no authentication and the hosted Gigalixir hub served it to the internet, so the provider scaled the app to zero and the hub's node key was revoked",
+        "description": "When a session asks what happened on 2026-12-12, why the remote surface denies by default, why the hosted hub is at zero replicas, or why ADR 0256 and the I5155/I5156/I5159 work exist",
         "path": ".ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 3798,
+        "bytes": 5577,
         "tags": [
-          "security",
           "incident",
+          "security",
           "mesh",
-          "deployment"
+          "deployment",
+          "remote-callers"
         ]
       },
       {
@@ -137622,7 +137696,7 @@
         "path": ".ai/repo/policy.yaml",
         "section": "policy",
         "source_class": "policy",
-        "bytes": 26319
+        "bytes": 27319
       },
       {
         "uri": "majordomus://profile/debugging",
@@ -140661,6 +140735,24 @@
         ]
       },
       {
+        "uri": "majordomus://rule/project.remote-callers-are-denied-by-default@1",
+        "kind": "rule",
+        "identity": "project.remote-callers-are-denied-by-default@1",
+        "title": "A caller beyond the local network is denied by default at the boundary, and every in-process read repeats the capability's check",
+        "description": "The router's gate answers a request from a peer beyond this machine's local network (neither loopback nor RFC 1918, link-local or IPv6 unique local; owner decision 2026-12-19) 401 unless the route belongs to the declared allowlist — health.live, health.ready and the capabilities whose input is signed — or the caller presents the access token the policy declares with a reason; behind that gate the caller's remoteness travels with the call, so a page, an object resolve, an MCP resource read or a capability reached in-process is refused what its own route refuses. A process behind an ingress admits no token, and no forwarded header is believed.",
+        "path": ".ai/repo/rules/project/remote-callers-are-denied-by-default.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 6432,
+        "tags": [
+          "security",
+          "http",
+          "mcp",
+          "mesh",
+          "doctrine"
+        ]
+      },
+      {
         "uri": "majordomus://rule/project.review-is-recorded-not-claimed@1",
         "kind": "rule",
         "identity": "project.review-is-recorded-not-claimed@1",
@@ -143174,7 +143266,7 @@
         "identity": "test/cases/1086_a_remote_caller_cannot_write.sh",
         "path": "test/cases/1086_a_remote_caller_cannot_write.sh",
         "source_class": "case",
-        "bytes": 3603
+        "bytes": 5256
       },
       {
         "uri": "majordomus://test/test/cases/1087_the_site_offers_the_release_it_published.sh",
@@ -145846,7 +145938,7 @@
         "identity": "test/cases/3861_a_remote_caller_never_sees_the_executions.sh",
         "path": "test/cases/3861_a_remote_caller_never_sees_the_executions.sh",
         "source_class": "case",
-        "bytes": 5219
+        "bytes": 5766
       },
       {
         "uri": "majordomus://test/test/cases/386_a_plan_is_held_to_its_intent.sh",
@@ -147007,6 +147099,14 @@
         "path": "test/cases/51_derived_artifacts_committed.sh",
         "source_class": "case",
         "bytes": 5378
+      },
+      {
+        "uri": "majordomus://test/test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+        "kind": "test",
+        "identity": "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+        "path": "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
+        "source_class": "case",
+        "bytes": 10394
       },
       {
         "uri": "majordomus://test/test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
@@ -149211,7 +149311,7 @@
       "identity": [
         "id"
       ],
-      "objects": 176
+      "objects": 177
     },
     {
       "name": "application",
@@ -149317,7 +149417,7 @@
       "front_matter": "optional",
       "schema": "majordomus.document/v1",
       "identity": [],
-      "objects": 370
+      "objects": 371
     },
     {
       "name": "domain",
@@ -149374,7 +149474,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1493
+      "objects": 1497
     },
     {
       "name": "knowledge",
@@ -149471,7 +149571,7 @@
         "id",
         "version"
       ],
-      "objects": 195
+      "objects": 196
     },
     {
       "name": "scope",
@@ -149536,7 +149636,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 742
+      "objects": 743
     },
     {
       "name": "use-case",

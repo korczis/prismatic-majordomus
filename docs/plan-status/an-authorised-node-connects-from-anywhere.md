@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [an-authorised-node-connects-from-anywhere](https://majordomus.dev/plan/an-authorised-node-connects-from-anywhere/) | ACTIVE | 5/11 | 5 | 1 | 0 | 0 | 0 | Two trusted Majordomus nodes cooperate whether they share a LAN, a tailnet or neither, choose a working path by themselves, fall back to a relay when no direct path exists, and every surface shows the path in use and why it was chosen. |
+| [an-authorised-node-connects-from-anywhere](https://majordomus.dev/plan/an-authorised-node-connects-from-anywhere/) | ACTIVE | 5/15 | 7 | 3 | 0 | 0 | 0 | Two trusted Majordomus nodes cooperate whether they share a LAN, a tailnet or neither, choose a working path by themselves, fall back to a relay when no direct path exists, and every surface shows the path in use and why it was chosen. |
 
 ## Issues
 
@@ -26,6 +26,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4933](https://majordomus.dev/plan/i4933/) | READY | 2 | I3826 | A hosted hub dials no loopback, link-local, private or metadata address, whatever a trusted envelope advertises |
 | [I4934](https://majordomus.dev/plan/i4934/) | READY | 2 | I3826 | The journal a hub holds in memory has a byte budget below its instance's memory |
 | [I4935](https://majordomus.dev/plan/i4935/) | READY | 2 | I3826 | A hub's seed leaves its process environment once read, and no child process inherits it |
+| [I5155](https://majordomus.dev/plan/i5155/) | READY | 0 | — | A caller beyond the local network without the access token reaches only the health and the signed mesh routes |
+| [I5156](https://majordomus.dev/plan/i5156/) | READY | 0 | — | A token holder on another host is refused every read the deny-list missed: the blackboard, MCP resources, objects.get, the observatory and dashboard pages, and the queries that run git or gh |
+| [I5159](https://majordomus.dev/plan/i5159/) | BLOCKED | 1 | I5155 | A caller on another host is denied by default at the boundary, and every in-process read repeats the capability's own check |
+| [I5160](https://majordomus.dev/plan/i5160/) | BLOCKED | 2 | I5159 | Before the hosted hub is declared up, a probe from another host proves it answers a stranger only the allowlist, and that its ingress reaches it from a non-loopback address or is judged remote anyway |
 
 ## Findings
 
@@ -42,3 +46,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3176` | shares apps/majordomus-cli/src/mesh/config.rs with I4004; they may not run concurrently |
 | WARN | `scope_conflict` | `I3176` | shares docs/MESH.md with I5244; they may not run concurrently |
 | WARN | `scope_conflict` | `I4931` | shares apps/majordomus-cli/src/shared.rs with I4935; they may not run concurrently |
+| WARN | `scope_conflict` | `I5155` | shares apps/majordomus-cli/src/http/server.rs with I5156; they may not run concurrently |
+| WARN | `scope_conflict` | `I5156` | shares apps/majordomus-cli/src/ui/observatory.rs with I5335; they may not run concurrently |

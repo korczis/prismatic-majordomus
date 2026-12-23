@@ -33080,6 +33080,14 @@
       "date": "2026-10-12T10:23:49Z",
       "decisions": [
         {
+          "added": "8d6e0c76e7cfe4db1808a3fbd665cdad3500b39a",
+          "date": "2026-12-12",
+          "id": "adr-0126",
+          "status": "superseded",
+          "title": "A caller beyond loopback reads, and changes nothing it cannot authenticate",
+          "url": "https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md"
+        },
+        {
           "added": "c56b5b87cd938456c7c986a6f198723546b524de",
           "date": "2026-10-11",
           "id": "adr-0139",
@@ -33142,14 +33150,6 @@
           "status": "proposed",
           "title": "A train of stacked pull requests lands in one run of the required check, each link on the verdict its head already has",
           "url": "https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0129-a-train-of-pull-requests-lands-in-one-run-of-the-required-check.md"
-        },
-        {
-          "added": "8d6e0c76e7cfe4db1808a3fbd665cdad3500b39a",
-          "date": "2026-10-09",
-          "id": "adr-0126",
-          "status": "proposed",
-          "title": "A caller beyond loopback reads, and changes nothing it cannot authenticate",
-          "url": "https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md"
         },
         {
           "added": "4afbde69ed8958f2c6aafdd9a7534d0214dbdd33",

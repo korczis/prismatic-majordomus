@@ -33047,6 +33047,14 @@
       "tree_url": "https://github.com/korczis/prismatic-majordomus/tree/v0.21.0",
       "decisions": [
         {
+          "id": "adr-0126",
+          "title": "A caller beyond loopback reads, and changes nothing it cannot authenticate",
+          "status": "superseded",
+          "date": "2026-12-12",
+          "url": "https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
+          "added": "8d6e0c76e7cfe4db1808a3fbd665cdad3500b39a"
+        },
+        {
           "id": "adr-0139",
           "title": "Worktrees share what cargo compiles on the way, and keep their own finished artifacts",
           "status": "proposed",
@@ -33109,14 +33117,6 @@
           "date": "2026-10-10",
           "url": "https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0129-a-train-of-pull-requests-lands-in-one-run-of-the-required-check.md",
           "added": "e97caa007dfdb91a65a92f13f4ad48db8d69dcb4"
-        },
-        {
-          "id": "adr-0126",
-          "title": "A caller beyond loopback reads, and changes nothing it cannot authenticate",
-          "status": "proposed",
-          "date": "2026-10-09",
-          "url": "https://github.com/korczis/prismatic-majordomus/blob/master/.ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
-          "added": "8d6e0c76e7cfe4db1808a3fbd665cdad3500b39a"
         },
         {
           "id": "adr-0118",

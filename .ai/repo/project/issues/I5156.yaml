@@ -1,0 +1,37 @@
+id: I5156
+milestone: an-authorised-node-connects-from-anywhere
+title: "A token holder on another host is refused every read the deny-list missed: the blackboard, MCP resources, objects.get, the observatory and dashboard pages, and the queries that run git or gh"
+slug: the-remote-deny-list-has-no-bypass
+priority: p1
+profile: implementation
+objective: "Close, behind the I5155 gate, the bypasses the 2026-12-12 audit found: blackboard.snapshot (and brief.session, plan.flight, guard.edit, reasoning.*, proceed.* where they embed mesh state) answers a remote caller without the mesh sections or not at all; MCP resources/read and objects.get pass the caller's remoteness to resolve(), so a local-only capability behind a resource URI is refused; the /ui/observatory and dashboard pages are gated by the policy of the capabilities they read, not a hand-typed page list; integration.* queries that run git fetch, git ls-remote or gh carry an effect class that admits_remote refuses; and remote requests are rate-limited per address. Residuals of the I5155 review: mesh.register answers an untrusted registrant this node's signed advertisement (endpoints, tailnet addresses, name; ADR 0220 decision 5) and admits it to a registry an untrusted flood can churn; mesh.link.hello names the served repository id before it checks trust, and not_active returns the cooperation reason to strangers; the router resolves the generation before the gate, so a stranger can wait on a reload; MAJORDOMUS_HTTP_TOKEN and MAJORDOMUS_MESH_NODE_SEED are inherited by every child process."
+why: "The audit behind I5155 (.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md) found the remote rule decided by a capability's kind rather than by what its handler reads or runs. The I5155 gate leaves those paths open only to a holder of the token, which is the owner; this issue makes the second layer true on its own."
+current_state: "Observed at 84f3d183a00: builtin/blackboard.rs:979-1009 calls peers_list and monitor directly; mcp/protocol.rs:269-274 and builtin/objects.rs:172-192 resolve a resource with no remote check; ui/observatory.rs:85-87 and ui/dashboard.rs:304-330 read mesh.events, mesh.state and mesh.peers in-process; builtin/integration.rs:391-405 runs git and gh from a query; http/server.rs has a global cap of 64 handlers and no per-address limit."
+desired_state: "Every route and page a remote caller reaches is decided by what it reads and runs, from the declared policy of every capability it calls."
+scope:
+  - "apps/majordomus-cli/src/capability/builtin/blackboard.rs"
+  - "apps/majordomus-cli/src/capability/builtin/objects.rs"
+  - "apps/majordomus-cli/src/capability/builtin/integration.rs"
+  - "apps/majordomus-cli/src/capability/model.rs"
+  - "apps/majordomus-cli/src/mcp/protocol.rs"
+  - "apps/majordomus-cli/src/mcp/surface.rs"
+  - "apps/majordomus-cli/src/ui/observatory.rs"
+  - "apps/majordomus-cli/src/ui/dashboard.rs"
+  - "apps/majordomus-cli/src/http/server.rs"
+  - "apps/majordomus-cli/tests/remote_callers.rs"
+non_scope:
+  - "The I5155 gate itself"
+serves:
+  - "an-authorised-node-connects-from-anywhere#a-stranger-reaches-nothing"
+acceptance_criteria:
+  - "A token holder on another host reading /api/v1/blackboard, MCP resources/read majordomus://mesh and majordomus://executions, and objects.get of a local-only resource gets no mesh session, claim, path or execution"
+  - "/ui/observatory and the dashboard show a remote token holder no mesh state"
+  - "No query a remote caller may run starts git fetch, git ls-remote or gh"
+  - "A remote address over its request rate is answered 429"
+  - "Delivered by I5159 (ADR 0256): the caller's remoteness travels with every in-process call (Context::for_remote), so blackboard.snapshot, observatory.capture and observatory.events are local-only, MCP resources/read and /api/v1/object of a local-only resource answer forbidden, /ui and /cockpit read as the caller, and readiness carries no mesh verdict to a remote caller; what remains here is the git and gh queries, the per-address rate limit, mesh.register's answer and churn, mesh.link.hello's order of checks, the router's generation resolution before the gate, and the inheritance of MAJORDOMUS_HTTP_TOKEN by child processes"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers"
+evidence_required:
+  - "a_token_holder_reads_no_mesh_state_through_any_surface"
+created_at: 2026-12-12
+updated_at: 2026-12-12

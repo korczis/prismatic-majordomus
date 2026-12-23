@@ -12,20 +12,37 @@
 //! capability only when the capability reads, or when its input is a signed message the
 //! handler verifies. It is decided once, from the capability's declared execution policy,
 //! and every transport that knows the caller's address asks the same question.
+//!
+//! On 2026-12-12 the hosted hub showed that "a remote caller reads" was itself the defect:
+//! its provider scaled it to zero because anonymous internet callers read /mcp, /api/v1,
+//! /ui and /cockpit. So there are two layers now (I5155). A caller beyond this machine's local
+//! network without the access token reaches only the health routes and the signed mesh
+//! routes; one that presents the token, and one on the local network (loopback, RFC 1918,
+//! link-local, IPv6 unique local; owner decision 2026-12-19, "LAN allowed, outside refused"),
+//! is held to the rule above, and still writes nothing. The caller is judged by the socket's
+//! peer address, never by a forwarding header. The tests of the second layer send the token,
+//! through [`from`]; the first layer's are [`stranger`]'s.
 
 mod common;
 
 use std::net::{IpAddr, UdpSocket};
+use std::path::Path;
+use std::process::Stdio;
 use std::sync::Arc;
 
 use common::Fixture;
 use majordomus_cli::capability::{CapabilityKind, Effect};
+use majordomus_cli::http::access::{is_local_network, Access, TOKEN_ENV};
 use majordomus_cli::http::mcp::McpEndpoint;
 use majordomus_cli::http::{server, Request, Router};
 use serde_json::{json, Value};
 
 const LAN: &str = "192.168.100.30";
 const TAILNET: &str = "100.92.246.32";
+/// An address beyond every local network: a documentation address (RFC 5737).
+const PUBLIC: &str = "203.0.113.9";
+/// The access token of the routers these tests build: 32 bytes, the shortest accepted.
+const TOKEN: &str = "0123456789abcdef0123456789abcdef";
 
 fn router(f: &Fixture) -> (majordomus_cli::app::App, Router, Arc<McpEndpoint>) {
     let app = common::load_app(f);
@@ -34,11 +51,22 @@ fn router(f: &Fixture) -> (majordomus_cli::app::App, Router, Arc<McpEndpoint>) {
         "test",
         "http://127.0.0.1:0".into(),
     ));
-    let router = Router::new(app.context.clone(), "test").with_mcp(Arc::clone(&endpoint));
+    let router = Router::new(app.context.clone(), "test")
+        .with_access(Access::with_token(Some(TOKEN)).expect("a token of the minimum length"))
+        .with_mcp(Arc::clone(&endpoint));
     (app, router, endpoint)
 }
 
+/// `req` from `address`, presenting the access token: the second layer's caller.
 fn from(address: &str, req: Request) -> Request {
+    let mut headers = req.headers.clone();
+    headers.push(("Authorization".into(), format!("Bearer {TOKEN}")));
+    req.with_headers(headers)
+        .with_remote(Some(address.parse::<IpAddr>().unwrap()))
+}
+
+/// `req` from `address`, presenting no token: the first layer's caller.
+fn stranger(address: &str, req: Request) -> Request {
     req.with_remote(Some(address.parse::<IpAddr>().unwrap()))
 }
 
@@ -451,12 +479,16 @@ fn the_socket_says_where_a_request_came_from() {
         .and_then(|p| p.parse::<u16>().ok())
         .expect("the bound port");
     let running = bound.start(router);
+    let bearer = format!("Bearer {TOKEN}");
     let post = |host: String| {
         majordomus_cli::mcp::bridge::request(
             &format!("http://{host}:{port}"),
             "POST",
             "/api/v1/peers/announce",
-            &[("content-type", "application/json")],
+            &[
+                ("content-type", "application/json"),
+                ("authorization", bearer.as_str()),
+            ],
             Some(r#"{"intent":"x"}"#),
             std::time::Duration::from_secs(10),
         )
@@ -467,6 +499,379 @@ fn the_socket_says_where_a_request_came_from() {
     running.stop();
     assert_eq!(remote.status, 403, "{}", remote.body);
     assert_ne!(local.status, 403, "{}", local.body);
+}
+
+/// Every surface a stranger reached on the hosted hub, asked of a router with no token
+/// configured and of one with a token the caller does not present: 401 both times.
+const SURFACES_A_STRANGER_READ: &[(&str, &str)] = &[
+    ("GET", "/"),
+    ("GET", "/ui/"),
+    ("GET", "/ui/peers"),
+    ("GET", "/cockpit"),
+    ("GET", "/cockpit/"),
+    ("POST", "/mcp"),
+    ("GET", "/openapi.json"),
+    ("GET", "/swagger"),
+    ("GET", "/api/v1/repository"),
+    ("GET", "/api/v1/blackboard"),
+    ("GET", "/api/v1/server"),
+    ("GET", "/api/v1/no-such-route"),
+];
+
+#[test]
+fn a_stranger_without_the_token_reaches_only_the_health_and_the_signed_routes() {
+    let f = Fixture::new();
+    let (app, with_token, _) = router(&f);
+    let without_token = Router::new(app.context.clone(), "test")
+        .with_mcp(Arc::new(McpEndpoint::new(
+            app.context.clone(),
+            "test",
+            "http://127.0.0.1:0".into(),
+        )))
+        .with_cockpit(None)
+        .with_ui(None);
+    for router in [&with_token, &without_token] {
+        for (method, path) in SURFACES_A_STRANGER_READ {
+            for address in [TAILNET, PUBLIC, "2001:db8::1", "::ffff:203.0.113.9"] {
+                let r = router.handle(&stranger(
+                    address,
+                    Request::parse_target(method, path, Vec::new()),
+                ));
+                assert_eq!(
+                    r.status,
+                    401,
+                    "{method} {path} from {address}: {}",
+                    r.body.text()
+                );
+                assert_eq!(body(&r)["error"]["code"], json!("unauthorized"));
+                assert!(
+                    r.headers
+                        .iter()
+                        .any(|(n, v)| n == "WWW-Authenticate" && v.starts_with("Bearer")),
+                    "{method} {path}: a 401 names the scheme"
+                );
+            }
+        }
+        // every capability route: closed, but for the health and the signed mesh routes
+        let mut open = Vec::new();
+        for c in app.registry().iter() {
+            let Some(http) = &c.exposure.http else {
+                continue;
+            };
+            let r = router.handle(&stranger(
+                PUBLIC,
+                Request::bind(http.method, &http.path, &json!({})),
+            ));
+            if r.status == 401 {
+                continue;
+            }
+            open.push(c.id.as_str().to_string());
+        }
+        open.sort();
+        assert_eq!(
+            open,
+            [
+                "health.live",
+                "health.ready",
+                "mesh.link.hello",
+                "mesh.link.sync",
+                "mesh.register"
+            ],
+            "what a stranger reaches without the token"
+        );
+    }
+    // the health a platform polls answers a stranger with 200
+    let live = without_token.handle(&stranger(
+        PUBLIC,
+        Request::parse_target("GET", "/api/v1/live", Vec::new()),
+    ));
+    assert_eq!(live.status, 200, "{}", live.body.text());
+}
+
+#[test]
+fn a_wrong_or_misspelled_token_is_a_stranger() {
+    let f = Fixture::new();
+    let (_, router, _) = router(&f);
+    let read = |authorization: &str| {
+        router
+            .handle(&stranger(
+                PUBLIC,
+                Request::parse_target("GET", "/api/v1/repository", Vec::new())
+                    .with_headers(vec![("Authorization".into(), authorization.into())]),
+            ))
+            .status
+    };
+    assert_eq!(read(&format!("Bearer {TOKEN}")), 200);
+    assert_eq!(
+        read(&format!("bearer {TOKEN}")),
+        200,
+        "the scheme is case-insensitive"
+    );
+    assert_eq!(read(&format!("Bearer {}x", &TOKEN[..31])), 401);
+    assert_eq!(read(&format!("Bearer {TOKEN}0")), 401);
+    assert_eq!(read(&format!("Basic {TOKEN}")), 401);
+    assert_eq!(read(TOKEN), 401, "a token with no scheme");
+    assert_eq!(read("Bearer "), 401);
+}
+
+#[test]
+fn a_request_a_proxy_forwarded_is_another_hosts() {
+    let f = Fixture::new();
+    let (app, _, _) = router(&f);
+    let plain = Router::new(app.context.clone(), "test");
+    let hosted =
+        Router::new(app.context.clone(), "test").with_access(Access::default().behind_proxy());
+    let ask_from = |router: &Router, peer: &str, headers: Vec<(String, String)>, path: &str| {
+        router
+            .handle(&stranger(
+                peer,
+                Request::parse_target("GET", path, Vec::new()).with_headers(headers),
+            ))
+            .status
+    };
+    let ask = |router: &Router, headers: Vec<(String, String)>, path: &str| {
+        ask_from(router, "127.0.0.1", headers, path)
+    };
+    // a reverse proxy on this machine: the socket says loopback, the header says otherwise
+    for header in [
+        "Forwarded",
+        "X-Forwarded-For",
+        "X-Real-IP",
+        "x-forwarded-for",
+    ] {
+        let h = vec![(header.to_string(), "203.0.113.9".to_string())];
+        assert_eq!(
+            ask(&plain, h.clone(), "/api/v1/repository"),
+            401,
+            "{header}"
+        );
+        assert_eq!(
+            ask(&plain, h, "/api/v1/live"),
+            200,
+            "{header}: liveness stays open"
+        );
+    }
+    assert_eq!(
+        ask(&plain, vec![], "/api/v1/repository"),
+        200,
+        "this machine itself"
+    );
+    // a proxy on the LAN is judged the same way: its own address admits it, its header not
+    for header in ["Forwarded", "X-Forwarded-For", "X-Real-IP"] {
+        let h = vec![(header.to_string(), "203.0.113.9".to_string())];
+        assert_eq!(
+            ask_from(&plain, LAN, h, "/api/v1/repository"),
+            401,
+            "{header} through a proxy on the LAN"
+        );
+    }
+    assert_eq!(ask_from(&plain, LAN, vec![], "/api/v1/repository"), 200);
+    // and a header claiming the LAN never lets a peer beyond it pass: the socket decides
+    for (header, claimed) in [
+        ("X-Forwarded-For", "192.168.1.20"),
+        ("X-Real-IP", "10.0.0.2"),
+        ("Forwarded", "for=127.0.0.1"),
+        ("X-Forwarded-For", "fd00::1"),
+    ] {
+        let h = vec![(header.to_string(), claimed.to_string())];
+        assert_eq!(
+            ask_from(&plain, PUBLIC, h, "/api/v1/repository"),
+            401,
+            "{header}: {claimed} from {PUBLIC}"
+        );
+    }
+    // behind a platform's proxy no peer is this machine, whatever it sends, and no private
+    // address is the LAN: the platform's proxy reaches its process from one
+    assert_eq!(ask(&hosted, vec![], "/api/v1/repository"), 401);
+    assert_eq!(
+        ask_from(&hosted, "10.0.0.5", vec![], "/api/v1/repository"),
+        401
+    );
+    assert_eq!(ask(&hosted, vec![], "/api/v1/ready"), 200);
+    // and the token still opens it
+    let with_token = Router::new(app.context.clone(), "test")
+        .with_access(Access::with_token(Some(TOKEN)).unwrap().behind_proxy());
+    let bearer = vec![("Authorization".to_string(), format!("Bearer {TOKEN}"))];
+    assert_eq!(ask(&with_token, bearer, "/api/v1/repository"), 200);
+    // the live channel's upgrade is judged the same way
+    let upgrade = Request::parse_target("GET", "/events", Vec::new())
+        .with_headers(vec![
+            ("Host".into(), "127.0.0.1:8741".into()),
+            ("Connection".into(), "Upgrade".into()),
+            ("Upgrade".into(), "websocket".into()),
+            ("Sec-WebSocket-Version".into(), "13".into()),
+            (
+                "Sec-WebSocket-Key".into(),
+                "dGhlIHNhbXBsZSBub25jZQ==".into(),
+            ),
+            ("X-Forwarded-For".into(), "203.0.113.9".into()),
+        ])
+        .with_remote(Some("127.0.0.1".parse().unwrap()));
+    match plain.websocket(&upgrade) {
+        Some(Err(r)) => assert_eq!(r.status, 403, "{}", r.body.text()),
+        _ => panic!("a forwarded upgrade opened the live channel"),
+    }
+}
+
+/// The owner's decision of 2026-12-19, "LAN allowed, outside refused": a caller on this
+/// machine's local network reaches the server with no token, and is still another host's, so
+/// it reads and writes nothing.
+#[test]
+fn a_caller_on_the_lan_needs_no_token_and_still_writes_nothing() {
+    let f = Fixture::new();
+    let (app, _, _) = router(&f);
+    let without_token = Router::new(app.context.clone(), "test");
+    for address in [
+        LAN,
+        "10.0.0.2",
+        "172.16.0.5",
+        "172.31.255.254",
+        "169.254.10.1",
+        "fd00::1",
+        "fdab::7",
+        "fe80::1",
+        "::ffff:10.0.0.2",
+    ] {
+        let read = without_token.handle(&stranger(
+            address,
+            Request::parse_target("GET", "/api/v1/repository", Vec::new()),
+        ));
+        assert_eq!(read.status, 200, "{address}: {}", read.body.text());
+        let write = without_token.handle(&stranger(
+            address,
+            Request::bind(
+                majordomus_cli::capability::HttpMethod::Post,
+                "/api/v1/peers/announce",
+                &json!({ "intent": "x" }),
+            ),
+        ));
+        assert_eq!(write.status, 403, "{address}: {}", write.body.text());
+        assert_eq!(body(&write)["error"]["code"], json!("forbidden"));
+    }
+    // the edges of the private ranges: one step outside is beyond the LAN
+    for address in [
+        "172.15.255.255",
+        "172.32.0.1",
+        "192.169.0.1",
+        "11.0.0.1",
+        "fe00::1",
+    ] {
+        let r = without_token.handle(&stranger(
+            address,
+            Request::parse_target("GET", "/api/v1/repository", Vec::new()),
+        ));
+        assert_eq!(r.status, 401, "{address}: {}", r.body.text());
+    }
+    // the tailnet is not the LAN, on either family: its IPv6 prefix lies inside fc00::/7 and
+    // still needs the token, exactly like its IPv4 range
+    let (_, with_token, _) = router(&f);
+    for address in [TAILNET, "fd7a:115c:a1e0::1", "fd7a:115c:a1e0:ab12::5"] {
+        let read = || Request::parse_target("GET", "/api/v1/repository", Vec::new());
+        let refused = without_token.handle(&stranger(address, read()));
+        assert_eq!(refused.status, 401, "{address}: {}", refused.body.text());
+        let refused = with_token.handle(&stranger(address, read()));
+        assert_eq!(refused.status, 401, "{address}: {}", refused.body.text());
+        let admitted = with_token.handle(&from(address, read()));
+        assert_eq!(admitted.status, 200, "{address}: {}", admitted.body.text());
+    }
+}
+
+#[test]
+fn this_machine_needs_no_token() {
+    let f = Fixture::new();
+    let (app, _, _) = router(&f);
+    let without_token = Router::new(app.context.clone(), "test");
+    for address in ["127.0.0.1", "::1", "::ffff:127.0.0.1"] {
+        let r = without_token.handle(&stranger(
+            address,
+            Request::parse_target("GET", "/api/v1/repository", Vec::new()),
+        ));
+        assert_eq!(r.status, 200, "{address}: {}", r.body.text());
+    }
+    // a request built in this process has no address, and is this machine's
+    let r = without_token.handle(&Request::parse_target(
+        "GET",
+        "/api/v1/repository",
+        Vec::new(),
+    ));
+    assert_eq!(r.status, 200, "{}", r.body.text());
+}
+
+#[test]
+fn a_stranger_on_the_socket_gets_401_and_no_page_is_indexed() {
+    let f = Fixture::new();
+    let app = common::load_app(&f);
+    // the router a server started without MAJORDOMUS_HTTP_TOKEN builds
+    let router = Router::new(app.context.clone(), "test");
+    let bound = server::bind("0.0.0.0", 0).expect("a free port on every interface");
+    let port = bound
+        .address()
+        .rsplit(':')
+        .next()
+        .and_then(|p| p.parse::<u16>().ok())
+        .expect("the bound port");
+    let running = bound.start(router);
+    let get = |host: String, path: &str, headers: &[(&str, &str)]| {
+        majordomus_cli::mcp::bridge::request(
+            &format!("http://{host}:{port}"),
+            "GET",
+            path,
+            headers,
+            None,
+            std::time::Duration::from_secs(10),
+        )
+        .expect("the server answers")
+    };
+    let own = own_non_loopback_address();
+    let remote = own.to_string();
+    let read = get(remote.clone(), "/api/v1/repository", &[]);
+    let live = get(remote.clone(), "/api/v1/live", &[]);
+    let robots = get(remote.clone(), "/robots.txt", &[]);
+    let local = get("127.0.0.1".into(), "/api/v1/repository", &[]);
+    // a socket peer of this machine with a forwarding header: a proxy forwarded it, so the
+    // sender is a stranger, whatever address the header claims
+    let forwarded = get(
+        "127.0.0.1".into(),
+        "/api/v1/repository",
+        &[("x-forwarded-for", "192.168.1.20")],
+    );
+    let forwarded_off_loopback = get(
+        remote.clone(),
+        "/api/v1/repository",
+        &[("x-real-ip", "10.0.0.2")],
+    );
+    running.stop();
+    // this machine's own address off loopback is judged by the socket: on the LAN (a laptop,
+    // a CI runner) it reads with no token, beyond it it is a stranger
+    let expected = if is_local_network(own) { 200 } else { 401 };
+    assert_eq!(read.status, expected, "{own}: {}", read.body);
+    assert_eq!(forwarded.status, 401, "{}", forwarded.body);
+    assert_eq!(
+        forwarded_off_loopback.status, 401,
+        "{}",
+        forwarded_off_loopback.body
+    );
+    assert_eq!(live.status, 200, "{}", live.body);
+    assert_eq!(robots.status, 200, "{}", robots.body);
+    assert_eq!(robots.body, "User-agent: *\nDisallow: /\n");
+    assert_eq!(local.status, 200, "{}", local.body);
+    for reply in [
+        &read,
+        &live,
+        &robots,
+        &local,
+        &forwarded,
+        &forwarded_off_loopback,
+    ] {
+        assert!(
+            reply
+                .headers
+                .iter()
+                .any(|(n, v)| n.eq_ignore_ascii_case("x-robots-tag") && v == "noindex, nofollow"),
+            "every response is marked noindex: {:?}",
+            reply.headers
+        );
+    }
 }
 
 #[test]
@@ -524,5 +929,51 @@ fn the_api_page_runs_only_the_scripts_it_ships() {
         html.matches("integrity=\"sha384-").count(),
         2,
         "both CDN files are pinned by hash"
+    );
+}
+
+/// `majordomus serve` in `root` with `token` in its environment, its stdin closed: the exit
+/// code and what it said on stderr. A server that started anyway stops when its stdin closes.
+fn serve_with_token(root: &Path, token: &str) -> (Option<i32>, String) {
+    let mut child = common::majordomus()
+        .args(["serve", "--port", "0"])
+        .current_dir(root)
+        .env("MAJORDOMUS_SHARE", common::dist_share())
+        .env(TOKEN_ENV, token)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn majordomus serve");
+    drop(child.stdin.take());
+    let out = child.wait_with_output().expect("wait for serve");
+    let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
+    (out.status.code(), stderr)
+}
+
+/// A token the server cannot honour stops `serve` before it binds, with the reason, rather
+/// than starting a server whose door is not the one declared: a token the policy never
+/// declared, and one it declares that is too short to keep a guess out.
+#[test]
+fn serve_refuses_to_start_with_a_token_it_cannot_honour() {
+    let undeclared = Fixture::new();
+    let (code, stderr) = serve_with_token(&undeclared.root(), TOKEN);
+    assert_eq!(code, Some(13), "{stderr}");
+    assert!(stderr.contains("declares no remote reads"), "{stderr}");
+
+    let declared = Fixture::new();
+    declared.write(
+        ".ai/repo/policy.yaml",
+        &format!(
+            "{}\nremote_callers:\n  reads: token\n  reason: \"a test\"\n",
+            common::POLICY
+        ),
+    );
+    declared.commit("declare remote reads");
+    let (code, stderr) = serve_with_token(&declared.root(), "short");
+    assert_eq!(code, Some(13), "{stderr}");
+    assert!(
+        stderr.contains("5 bytes; a token is at least 32"),
+        "{stderr}"
     );
 }

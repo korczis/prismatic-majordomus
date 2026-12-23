@@ -32,6 +32,7 @@ acceptance_criteria:
   - "A proposed ADR amending ADR 0126 states that an ingress-proxied request is a remote caller, and it is accepted before any ingress target (I3195) lands"
   - "A variant of case 1086 and a test in apps/majordomus-cli/tests/remote_callers.rs send a write through a loopback proxy and see it refused"
   - "The ingress block extends the existing listen block of .ai/repo/deployments/majordomus.yaml rather than adding a second address fact"
+  - "Until the ingress identity is verified, ADR 0256 holds: a process behind an ingress believes no forwarded header and honours no token; this issue may admit a forwarded header only from a proxy whose identity is verified (mutual TLS, a platform-signed header or a declared local socket), never from an address"
 validation:
   - "majordomus plan validate"
   - "cargo test --lib deploy"
@@ -40,4 +41,4 @@ validation:
 evidence_required:
   - "test_the_external_url_is_one_fact"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-12

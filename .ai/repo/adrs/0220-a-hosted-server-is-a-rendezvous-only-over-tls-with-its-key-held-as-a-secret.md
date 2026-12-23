@@ -99,3 +99,10 @@ a trusted node.
 - **Leave the mesh readable to anyone.** It would publish every node's session intents, claim
   paths and handover bodies; ADR 0204 already rejected an anonymous public Cockpit.
 - **Mint a key per boot and enrol it each time.** Every restart would need a commit to the trunk.
+
+## Amended
+
+Decision 4 is amended by ADR 0256 (2026-12-12): no signed remote read of the mesh exists or is
+offered. The mesh's working state answers a caller on this machine only, every request to the
+hosted hub is judged as another host's because it is behind an ingress, and a person reads a
+hub's mesh through their own trusted node.

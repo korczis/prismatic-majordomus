@@ -271,7 +271,7 @@ impl Server {
                     .get("uri")
                     .and_then(Value::as_str)
                     .ok_or_else(|| (INVALID_PARAMS, "params.uri is required".to_string()))?;
-                match self.surface.read(uri) {
+                match self.surface.read_from(uri, self.remote) {
                     Ok(c) => Ok(
                         json!({ "contents": [{ "uri": c.uri, "mimeType": c.media_type, "text": c.text }] }),
                     ),

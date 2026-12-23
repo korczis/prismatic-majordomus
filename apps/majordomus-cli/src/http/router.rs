@@ -365,6 +365,9 @@ pub struct Router {
     /// Which git repository the served checkout belongs to, asked once: the index route
     /// answers it on every probe, and a probe must not cost a subprocess.
     git: Arc<std::sync::OnceLock<Option<crate::repository::GitIdentity>>>,
+    /// Who may reach this process from another host (I5155): none but the health and the
+    /// signed mesh routes unless a token was configured and is presented.
+    access: super::access::Access,
 }
 
 /// Which checkout a router is answering for, read from the repository model: the identity
@@ -453,7 +456,51 @@ impl Router {
             ui: None,
             served: Arc::new(Memo::default()),
             git: Arc::new(std::sync::OnceLock::new()),
+            access: super::access::Access::default(),
         }
+    }
+
+    /// The same router, answering a caller on another host by `access` (I5155). Without it
+    /// a router answers such a caller nothing but its health and the signed mesh routes.
+    ///
+    /// ```no_run
+    /// use majordomus_cli::http::access::Access;
+    /// use majordomus_cli::http::Router;
+    /// # fn router() -> Router { unimplemented!() }
+    /// use majordomus_cli::http::Request;
+    /// let hosted = router().with_access(Access::default().behind_proxy());
+    /// // behind a platform's proxy even a loopback peer is a stranger
+    /// let req = Request::parse_target("GET", "/api/v1/repository", vec![])
+    ///     .with_remote(Some("127.0.0.1".parse().unwrap()));
+    /// assert_eq!(hosted.handle(&req).status, 401);
+    /// ```
+    pub fn with_access(mut self, access: super::access::Access) -> Self {
+        self.access = access;
+        self
+    }
+
+    /// Whether a caller beyond the local network may reach `req` without the access token: a
+    /// route whose capability takes a signed message the handler verifies, or one of
+    /// [`super::access::OPEN_CAPABILITIES`]. Every other path, a page, a directory, `/mcp`,
+    /// OpenAPI, Swagger and the home page included, is closed to such a caller.
+    ///
+    /// ```
+    /// # use majordomus_cli::http::{Request, Router};
+    /// # fn example(router: Router) {
+    /// let stranger = |method: &str, path: &str| Request::parse_target(method, path, vec![])
+    ///     .with_remote(Some("203.0.113.9".parse().unwrap()));
+    /// assert_eq!(router.handle(&stranger("GET", "/api/v1/live")).status, 200);
+    /// assert_eq!(router.handle(&stranger("GET", "/ui/")).status, 401);
+    /// assert_eq!(router.handle(&stranger("POST", "/mcp")).status, 401);
+    /// # }
+    /// ```
+    fn open_to_strangers(req: &Request, ctx: &Context) -> bool {
+        let Some(method) = HttpMethod::parse(&req.method) else {
+            return false;
+        };
+        ctx.registry.by_http(method, &req.path).is_some_and(|c| {
+            c.execution.signed_input || super::access::OPEN_CAPABILITIES.contains(&c.id.as_str())
+        })
     }
 
     /// The same router, serving the Cockpit's pages with its assets read from `share_dir`.
@@ -565,6 +612,8 @@ impl Router {
         if !super::ws::is_upgrade(req) {
             return None;
         }
+        let classified = self.access.classify(req);
+        let req = classified.as_ref().unwrap_or(req);
         // the upgrade is answered before `handle`, so it is refused here for the reason
         // `handle` refuses every other request a DNS-rebinding page sends: otherwise a page
         // whose domain was made to resolve to this machine follows every execution
@@ -627,11 +676,16 @@ impl Router {
     /// from another origin is refused before it reaches a handler. A client that is not a
     /// browser sends no `Origin` and is unaffected.
     pub fn handle(&self, req: &Request) -> Response {
+        // a request a proxy forwarded, or any request to a process behind one, is judged as
+        // a stranger's (I5155): the socket's local peer is the proxy, not the caller
+        let classified = self.access.classify(req);
+        let req = classified.as_ref().unwrap_or(req);
         if let Some(refusal) = Self::rebound(req) {
             return refusal;
         }
-        if let Some(refusal) = Self::local_only_page(req) {
-            return refusal;
+        // nothing here is for a crawler, and a crawler is told so without a token
+        if req.path == super::access::ROBOTS_PATH && req.method == "GET" {
+            return Response::new(200, "text/plain; charset=utf-8", super::access::ROBOTS_TXT);
         }
         if req.method != "GET" && req.method != "HEAD" {
             if let Some(refusal) = self.foreign_origin(req) {
@@ -648,10 +702,27 @@ impl Router {
         } else {
             self.resolution()
         };
+        // a caller beyond this machine's local network without the access token; one on
+        // the LAN reads without it (owner decision 2026-12-19), judged by its socket alone
+        let stranger = self.access.stranger(req);
         let resolution = match &*held {
             Ok(resolution) => resolution,
+            // a stranger is not told why this process cannot answer
+            Err(_) if stranger => return self.access.refusal(),
             Err(reason) => return error_response(500, "internal", reason),
         };
+        // a caller beyond the local network reaches nothing but the health and the signed
+        // mesh routes unless it presents the access token (I5155): closed by default, so
+        // binding every interface never hands the read surface to whoever reaches the port
+        if stranger && !Self::open_to_strangers(req, &resolution.ctx) {
+            return self.access.refusal();
+        }
+        // behind the gate, a page that reads this machine's working state is refused to a
+        // caller on another host who holds the token; a stranger met the gate first, so it is
+        // told 401 like every other route (ADR 0256)
+        if let Some(refusal) = Self::local_only_page(req) {
+            return refusal;
+        }
         let Some((surface, bound)) = resolution.served.owner(&req.path) else {
             return error_response(
                 404,
@@ -1097,9 +1168,20 @@ impl Router {
             };
         };
         if req.is_remote() && !c.execution.admits_remote() {
-            let e = CapabilityError::remote(c.id.as_str());
+            let e = CapabilityError::beyond_loopback(c.id.as_str(), c.execution);
             return error_response(403, e.code(), &e.to_string());
         }
+        // the call runs as the caller's: one from another host reaches, through this
+        // capability, nothing its own route would refuse (ADR 0256). A capability whose
+        // input is signed verified its caller itself and runs as this machine's, because
+        // the mesh link it serves reads the journal on the signer's behalf.
+        let remote_ctx;
+        let ctx = if req.is_remote() && !c.execution.signed_input {
+            remote_ctx = Arc::new(ctx.for_remote());
+            &remote_ctx
+        } else {
+            ctx
+        };
         let input = match method {
             HttpMethod::Get => {
                 let (props, _) = c.input.properties();
@@ -1714,13 +1796,24 @@ mod tests {
             route("peers.list"),
             route("health.live"),
         );
-        let router = Router::new(ctx, "test").with_ui(None);
+        // the caller holds the access token (I5155), and still never reads the mesh
+        let token = "k".repeat(crate::http::access::MIN_TOKEN_BYTES);
+        let router = Router::new(ctx, "test")
+            .with_ui(None)
+            .with_access(crate::http::access::Access::with_token(Some(&token)).unwrap());
         let ask = |path: &str, from: &str| {
             router.handle(
                 &Request::parse_target("GET", path, Vec::new())
+                    .with_headers(vec![("Authorization".into(), format!("Bearer {token}"))])
                     .with_remote(Some(from.parse().unwrap())),
             )
         };
+        // without it, the same caller is a stranger and reaches no route at all
+        let stranger = router.handle(
+            &Request::parse_target("GET", &state, Vec::new())
+                .with_remote(Some("203.0.113.9".parse().unwrap())),
+        );
+        assert_eq!(stranger.status, 401, "{}", stranger.body.text());
         for path in [
             state.as_str(),
             peers.as_str(),
@@ -1792,5 +1885,97 @@ mod tests {
         assert!(Router::local_only_page(&from("/cockpit/mesh", "203.0.113.9")).is_some());
         assert!(Router::local_only_page(&from("/cockpit/meshes", "203.0.113.9")).is_none());
         assert!(Router::local_only_page(&from("/cockpit/mesh/x", "127.0.0.1")).is_none());
+    }
+
+    /// What a stranger may reach is a route, and a route is a method and a path: a method no
+    /// route serves opens nothing to a stranger, even on the path liveness answers anyone on,
+    /// while this machine meets no gate with it.
+    #[test]
+    fn a_method_no_route_serves_opens_nothing_to_a_stranger() {
+        let repo = crate::synthetic::SyntheticRepository::new(crate::synthetic::Shape::default())
+            .expect("a synthetic repository");
+        let ctx = repo.context().expect("a context");
+        let live = ctx
+            .registry
+            .get("health.live")
+            .and_then(|c| c.exposure.http.as_ref())
+            .map(|h| h.path.clone())
+            .expect("health.live has an HTTP route");
+        let router = Router::new(ctx, "test").with_ui(None);
+        let ask = |method: &str, from: &str| {
+            router.handle(
+                &Request::parse_target(method, &live, Vec::new())
+                    .with_remote(Some(from.parse().unwrap())),
+            )
+        };
+        let open = ask("GET", "203.0.113.9");
+        assert_eq!(
+            open.status,
+            200,
+            "liveness answers anyone: {}",
+            open.body.text()
+        );
+        let brewed = ask("BREW", "203.0.113.9");
+        assert_eq!(brewed.status, 401, "{}", brewed.body.text());
+        let local = ask("BREW", "127.0.0.1");
+        assert_ne!(
+            local.status,
+            401,
+            "this machine meets no gate: {}",
+            local.body.text()
+        );
+    }
+
+    /// A process that cannot resolve the surfaces it discovered tells this machine why, with
+    /// a 500 that names the surface, and tells a stranger nothing but the gate's 401.
+    #[test]
+    fn a_topology_that_cannot_be_served_is_explained_to_this_machine_alone() {
+        use crate::web::model::{
+            Availability, Category, Mount, Surface, SurfaceKind, Topology, Visibility,
+        };
+        let repo = crate::synthetic::SyntheticRepository::new(crate::synthetic::Shape::default())
+            .expect("a synthetic repository");
+        let ctx = repo.context().expect("a context");
+        // a route this executable is said to answer and binds no handler to: the resolution
+        // refuses the whole topology
+        let mut surfaces = ctx.web.surfaces.clone();
+        surfaces.push(Surface {
+            id: "unbound".into(),
+            title: "Unbound".into(),
+            category: Category::Report,
+            visibility: Visibility::Public,
+            kind: SurfaceKind::NativeRoute,
+            mount: Mount::parse("/unbound").expect("a mount"),
+            producer: "test".into(),
+            feature: None,
+            artifact: None,
+            index: None,
+            availability: Availability::ServedOnly,
+            built_from: None,
+            provenance: std::collections::BTreeMap::new(),
+        });
+        let broken = Arc::new(ctx.with_web(Arc::new(Topology::new(surfaces))));
+        let router = Router::new(broken, "test");
+        assert!(router.served().is_err(), "the topology does not resolve");
+        let ask = |from: Option<&str>| {
+            router.handle(
+                &Request::parse_target("GET", "/api/v1/repository", Vec::new())
+                    .with_remote(from.map(|a| a.parse().unwrap())),
+            )
+        };
+        let stranger = ask(Some("203.0.113.9"));
+        assert_eq!(stranger.status, 401, "{}", stranger.body.text());
+        assert!(
+            !stranger.body.text().contains("unbound"),
+            "a stranger is not told why: {}",
+            stranger.body.text()
+        );
+        let local = ask(None);
+        assert_eq!(local.status, 500, "{}", local.body.text());
+        assert!(
+            local.body.text().contains("unbound"),
+            "{}",
+            local.body.text()
+        );
     }
 }

@@ -33,4 +33,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 ## Findings
 
-None about this milestone or its issues.
+| level | code | subject | message |
+|---|---|---|---|
+| WARN | `scope_conflict` | `I5059` | shares apps/majordomus-cli/src/http/mod.rs with I5155; they may not run concurrently |

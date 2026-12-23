@@ -26,10 +26,26 @@ it is described as real.
   executable's `serve` and `mcp` bind `127.0.0.1`. Nothing tracked can change that: the one
   thing that moves it is `MAJORDOMUS_HTTP_HOST` in a machine's own environment, or `--host`
   on a command line, and a server bound beyond loopback says so in its log every time it
-  starts. The surface has no authentication, so a machine that names `0.0.0.0` hands every
-  host that reaches it the read surface and the declared writing commands
-  (`docs/MCP.md`, "The machine names the interface";
-  `test/cases/992_the_local_bind_is_the_machines_to_name.sh`).
+  starts. A caller beyond the machine's local network is closed out by default (I5155):
+  without the access token in `MAJORDOMUS_HTTP_TOKEN` (at least 32 bytes, sent as
+  `Authorization: Bearer`) it reaches only liveness, readiness, `/robots.txt` and the three
+  mesh routes whose input is a signed message the handler verifies; everything else, `/mcp`,
+  the API, the UI and the Cockpit included, answers 401. A caller on the local network
+  (loopback, the private IPv4 ranges of RFC 1918, link-local, IPv6 unique local `fc00::/7`)
+  needs no token (owner decision 2026-12-19, "LAN allowed, outside refused"); the tailnet is
+  not the LAN and needs it on IPv4 and IPv6 alike. A caller is judged by the socket's peer
+  address, never by a forwarding header, and a request that carries one is a stranger's. The
+  token opens nothing by being exported: it is honoured only where `.ai/repo/policy.yaml`
+  declares `remote_callers.reads: token` with a reason, and never by a process behind an
+  ingress (ADR 0256, below). A LAN caller and a holder of the token read and still write
+  nothing but through a signed mesh message. Every response is marked
+  `X-Robots-Tag: noindex`. Until
+  2026-12-12 the surface had no authentication, and the hosted hub served it to the internet
+  until its provider scaled it to zero
+  (`.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md`;
+  `docs/MCP.md`, "The machine names the interface";
+  `test/cases/992_the_local_bind_is_the_machines_to_name.sh`,
+  `test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh`).
 - **The mesh is off until a person turns it on.** The Rust executable's mesh (ADR 0050,
   ADR 0067) is the one declared exception on the executable's side: no discovery socket and
   no link opens until the repository commits a `mesh` declaration with `enabled: true`.
@@ -127,3 +143,37 @@ stop accidental and casual bypasses and make deliberate ones loud and recorded. 
 limits: calling `git` with hooks disabled, editing `.git/hooks` directly, or pushing from
 a machine without Majordomus installed all bypass it. These are stated limits, not
 silent failure modes.
+
+## What a caller on another host can and cannot do (ADR 0256)
+
+A caller whose TCP peer is not this machine, a request a proxy forwarded (`Forwarded`,
+`X-Forwarded-For`, `X-Real-IP`), and every caller of a process behind an ingress, are callers
+on another host. One gate in the router judges them before any surface answers.
+
+| Caller | Reaches | Never reaches |
+| --- | --- | --- |
+| Anyone, no credential | `GET /api/v1/live`, `GET /api/v1/ready` (the build and `ready`, nothing of the mesh), `/robots.txt`, and the signed mesh routes `mesh.register`, `mesh.link.hello`, `mesh.link.sync` | Everything else: every other route, page, directory, `/mcp`, OpenAPI, Swagger, the home page, and any route added later. Each answers 401 and says why |
+| A holder of `MAJORDOMUS_HTTP_TOKEN`, where the policy declares `remote_callers.reads: token` | The reads each capability's policy admits beyond loopback | Any write; the mesh's working state (sessions, claims, handovers, the blackboard, the Observatory's capture and events); this process's executions; the live channel |
+| Another mesh node | The signed link: hello, sync, registration, each verified against `trust.allow` | Anything its signature does not cover |
+| This machine (loopback, no forwarding header, not behind an ingress) | Everything, as before | Nothing is withheld |
+
+- **Defense in depth.** Behind the gate, the caller's remoteness travels with the call: a page,
+  an object resolve (`/api/v1/object`, `/cockpit/object`), an MCP `resources/read` or a
+  capability reached by another capability is refused what its own route refuses, and an
+  answer made for this machine is never handed to a caller on another host from a cache.
+- **The hosted hub declares deny.** Its generated start command advertises its public URL, so
+  it is behind an ingress: every request is another host's whatever its peer address, and no
+  token is honoured. No forwarded header is believed anywhere. It is scaled above zero only
+  after a probe from another host shows it answers a stranger only the allowlist (I5160).
+- **No credential in a log.** An MCP session id is logged only as a digest.
+- **What comes next.** Remote MCP becomes an OAuth 2.1 resource server per the MCP
+  authorization specification (RFC 9728, RFC 8414 or OIDC discovery, RFC 8707 audience; I3285);
+  browsers sign in with OIDC and passkeys (I1201-I1208); a verified ingress identity precedes
+  any forwarded header (I3196); scopes per capability follow (I4481, I1206). Ed25519 stays the
+  mesh's node-to-node authentication.
+- **Proof.** `apps/majordomus-cli/src/http/access/walk.rs` walks every route, page, directory,
+  MCP method, tool and resource the process serves, as a stranger, a token holder and this
+  machine, and fails on a route nobody allowlisted; `apps/majordomus-cli/tests/remote_callers.rs`
+  and `test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh` hold the gate on a
+  real socket. Rule `project.remote-callers-are-denied-by-default`.
+

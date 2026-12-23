@@ -367,7 +367,14 @@ pub(crate) fn readiness_report(ctx: &Context) -> Readiness {
             State::Ok => HealthStatus::Ok,
         },
         stale,
-        mesh: mesh_readiness(ctx),
+        // the mesh's verdict is its working state, which a caller on another host does not
+        // read (ADR 0220 decision 4): a platform polling readiness learns `ready` and the
+        // build, and nothing of the mesh (ADR 0256)
+        mesh: if ctx.is_remote() {
+            None
+        } else {
+            mesh_readiness(ctx)
+        },
     }
 }
 

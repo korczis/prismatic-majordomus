@@ -186,6 +186,9 @@ pub fn resolve<'a>(ctx: &'a Context, uri: &str) -> Result<Resolved<'a>, Capabili
         .execute(capability.id.as_str(), json!({}))
         .map_err(|e| match e {
             CapabilityError::Refused(reason) => CapabilityError::Refused(reason),
+            // a caller on another host refused the capability behind the URI is refused the
+            // URI, with the same word and sentence (ADR 0256)
+            CapabilityError::Forbidden(reason) => CapabilityError::Forbidden(reason),
             other => CapabilityError::Internal(format!(
                 "{uri}: {} did not answer: {other}",
                 capability.id
