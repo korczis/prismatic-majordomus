@@ -3308,6 +3308,27 @@ fn trust_label(trust: &crate::mesh::TrustState) -> String {
     }
 }
 
+/// This runtime's sync rounds in one line. The attempted count is the completed and the failed
+/// together, so no number on the line reads as part of another (I3772).
+fn syncs_line(k: &crate::mesh::cooperation::CooperationCounters) -> String {
+    format!(
+        "{} attempted, {} failed, {} answered; {} events sent, {} served",
+        k.syncs_out + k.syncs_failed,
+        k.syncs_failed,
+        k.syncs_in,
+        k.events_sent,
+        k.events_served
+    )
+}
+
+/// One link's rounds in a few words: the failed of the attempted, and when one last failed.
+fn rounds_line(attempted: u64, failed: u64, last_failure_at: Option<&str>) -> String {
+    let when = last_failure_at
+        .map(|t| format!(", last at {t}"))
+        .unwrap_or_default();
+    format!("{failed} of {attempted} round(s) failed{when}")
+}
+
 /// The mesh: the discovered nodes of this process's runtime, the providers that heard
 /// them, and why the mesh is or is not running. Everything on this page is the same
 /// `mesh.status` and `mesh.nodes` every other surface renders; the Cockpit holds no
@@ -3526,10 +3547,7 @@ pub fn mesh(ctx: &Context) -> Page {
             ),
             (
                 "Syncs",
-                Node::Element(el("span").text(format!(
-                    "{} out ({} failed), {} in; {} events sent, {} served",
-                    k.syncs_out, k.syncs_failed, k.syncs_in, k.events_sent, k.events_served
-                ))),
+                Node::Element(el("span").text(syncs_line(k))),
             ),
             (
                 "Journal",
@@ -3600,9 +3618,10 @@ pub fn mesh(ctx: &Context) -> Page {
                         .as_ref()
                         .map(|l| {
                             format!(
-                                "{}{}, {} handshake(s), {} reconnect(s), {} restart(s){}{}",
+                                "{}{}, {}, {} handshake(s), {} reconnect(s), {} restart(s){}{}",
                                 if l.outbound { "dialed" } else { "dials this runtime" },
                                 l.endpoint.as_ref().map(|e| format!(" at {e}")).unwrap_or_default(),
+                                rounds_line(l.rounds_out, l.rounds_failed, l.last_failure_at.as_deref()),
                                 l.handshakes,
                                 l.reconnects,
                                 l.restarts,
@@ -7606,6 +7625,29 @@ pub fn entity(ctx: &Context, kind: &str, slug: &str) -> Page {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 153,632 completed rounds beside 153,372 failed ones read as "out (failed)", one part
+    /// of the other; they are two halves of what was attempted (I3772).
+    #[test]
+    fn the_sync_line_says_attempted_failed_and_answered() {
+        let counters = crate::mesh::cooperation::CooperationCounters {
+            syncs_out: 30,
+            syncs_failed: 6,
+            syncs_in: 4,
+            events_sent: 2,
+            events_served: 1,
+            ..Default::default()
+        };
+        assert_eq!(
+            syncs_line(&counters),
+            "36 attempted, 6 failed, 4 answered; 2 events sent, 1 served"
+        );
+        assert_eq!(rounds_line(5, 0, None), "0 of 5 round(s) failed");
+        assert_eq!(
+            rounds_line(16, 6, Some("2026-12-20T10:00:00Z")),
+            "6 of 16 round(s) failed, last at 2026-12-20T10:00:00Z"
+        );
+    }
 
     #[test]
     fn every_execution_state_has_its_one_badge_status() {

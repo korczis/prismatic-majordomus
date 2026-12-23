@@ -68,6 +68,15 @@ impl DoctorCheck {
         }
     }
 
+    /// A check that holds and has something to say: what it names is worth acting on, and
+    /// nothing is broken. A reader tells it from a pass by its remedy.
+    fn warn(check: &str, detail: impl Into<String>, impact: &str, remediation: &str) -> Self {
+        DoctorCheck {
+            ok: true,
+            ..Self::fail(check, detail, impact, remediation)
+        }
+    }
+
     fn fail(check: &str, detail: impl Into<String>, impact: &str, remediation: &str) -> Self {
         DoctorCheck {
             check: check.into(),
@@ -197,6 +206,59 @@ pub fn session_beats_check(tally: &super::cooperation::SessionBeatTally) -> Doct
         ),
         "a working session this runtime could not beat for has its exclusive claims suspended: they refuse nobody, so another session may take a scope its worker still means to hold",
         "fewer sessions holding exclusive claims on this runtime, or a longer cooperation.session_ttl_seconds (a beat is written at most once a quarter of it); the window moves on its own within the hour",
+    )
+}
+
+/// How few rounds say nothing of a link yet: a link just formed is not judged by its first.
+const ROUNDS_TO_JUDGE: u64 = 5;
+
+/// The `link_rounds` check (I3772): whether the links that read connected also exchange. A
+/// link is connected by the age of its last exchange, which the peer's own rounds refresh, so
+/// one whose outbound rounds mostly fail reads the same as a sound one. It warns of each
+/// connected link of which more than `bound` percent of the latest rounds failed, naming the
+/// peer, the share and the last failure; the links' states keep their meaning.
+///
+/// ```
+/// use majordomus_cli::mesh::doctor::link_rounds_check;
+/// let none = link_rounds_check(&[], 25);
+/// assert!(none.ok && none.remediation.is_none(), "{}", none.detail);
+/// ```
+pub fn link_rounds_check(peers: &[super::cooperation::PeerView], bound: u64) -> DoctorCheck {
+    let connected: Vec<_> = peers
+        .iter()
+        .filter(|p| p.state == super::cooperation::LinkState::Connected)
+        .collect();
+    let churning: Vec<String> = connected
+        .iter()
+        .filter(|p| {
+            p.recent_rounds >= ROUNDS_TO_JUDGE && p.recent_failed * 100 > bound * p.recent_rounds
+        })
+        .map(|p| {
+            format!(
+                "{}: {} of its last {} rounds failed, {} of {} since the link formed ({})",
+                p.runtime,
+                p.recent_failed,
+                p.recent_rounds,
+                p.rounds_failed,
+                p.rounds_out,
+                p.last_error.as_deref().unwrap_or("the latest round held")
+            )
+        })
+        .collect();
+    if churning.is_empty() {
+        return DoctorCheck::pass(
+            "link_rounds",
+            format!(
+                "{} connected link(s), none with more than {bound}% of its latest rounds failed",
+                connected.len()
+            ),
+        );
+    }
+    DoctorCheck::warn(
+        "link_rounds",
+        churning.join("; "),
+        "the link reads connected because the peer still reaches this runtime; what this runtime writes may arrive late, or only through another peer",
+        "read the peer's own mesh doctor and the network between the two; the bound is cooperation.link_failure_percent",
     )
 }
 

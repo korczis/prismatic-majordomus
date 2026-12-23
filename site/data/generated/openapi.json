@@ -1489,7 +1489,7 @@
     "description": "The API reference, rendered from this document.",
     "url": "https://majordomus.dev/docs/api/"
   },
-  "generated_by": "majordomus-cli 1.5.1",
+  "generated_by": "majordomus-cli 1.6.0",
   "generator": "scripts/generate-site-data (scripts/lib/openapi-site.jq)",
   "info": {
     "contact_name": "Majordomus",
@@ -1498,7 +1498,7 @@
     "license": "MIT",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "title": "Majordomus",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "infrastructure": [
     {
@@ -13594,14 +13594,14 @@
           "type": "integer (uint64)"
         },
         {
-          "description": "Sync rounds this runtime completed as the dialer.",
+          "description": "Sync rounds this runtime completed as the dialer. Failed ones are not among them: the\nrounds it attempted are this and `syncs_failed` together.",
           "name": "syncs_out",
           "refs": [],
           "required": true,
           "type": "integer (uint64)"
         },
         {
-          "description": "Sync rounds that failed in transport.",
+          "description": "Sync rounds this runtime attempted as the dialer that failed.",
           "name": "syncs_failed",
           "refs": [],
           "required": true,
@@ -43876,6 +43876,41 @@
         {
           "description": "The last failure, in words.",
           "name": "last_error",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "Sync rounds this runtime attempted on the link as the dialer, failed ones included,\nfor the link's life (I3772).",
+          "name": "rounds_out",
+          "refs": [],
+          "required": false,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "How many of `rounds_out` failed. A success resets `failures` and never this.",
+          "name": "rounds_failed",
+          "refs": [],
+          "required": false,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "How many of the latest rounds `recent_failed` is counted over.",
+          "name": "recent_rounds",
+          "refs": [],
+          "required": false,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "How many of the latest rounds failed: what `mesh doctor` judges the link by.",
+          "name": "recent_failed",
+          "refs": [],
+          "required": false,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "When a round of this link last failed, RFC 3339.",
+          "name": "last_failure_at",
           "refs": [],
           "required": false,
           "type": "string | null"

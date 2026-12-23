@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-registry/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical capability registry; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.1",
+  "generator": "majordomus-cli 1.6.0",
   "modules": [
     {
       "id": "artifacts",
@@ -54477,6 +54477,41 @@
                   ],
                   "description": "The last failure, in words."
                 },
+                "rounds_out": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Sync rounds this runtime attempted on the link as the dialer, failed ones included,\nfor the link's life (I3772).",
+                  "default": 0
+                },
+                "rounds_failed": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "How many of `rounds_out` failed. A success resets `failures` and never this.",
+                  "default": 0
+                },
+                "recent_rounds": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "How many of the latest rounds `recent_failed` is counted over.",
+                  "default": 0
+                },
+                "recent_failed": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "How many of the latest rounds failed: what `mesh doctor` judges the link by.",
+                  "default": 0
+                },
+                "last_failure_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "When a round of this link last failed, RFC 3339."
+                },
                 "handshakes": {
                   "type": "integer",
                   "format": "uint64",
@@ -54788,13 +54823,13 @@
                   "type": "integer",
                   "format": "uint64",
                   "minimum": 0,
-                  "description": "Sync rounds this runtime completed as the dialer."
+                  "description": "Sync rounds this runtime completed as the dialer. Failed ones are not among them: the\nrounds it attempted are this and `syncs_failed` together."
                 },
                 "syncs_failed": {
                   "type": "integer",
                   "format": "uint64",
                   "minimum": 0,
-                  "description": "Sync rounds that failed in transport."
+                  "description": "Sync rounds this runtime attempted as the dialer that failed."
                 },
                 "syncs_in": {
                   "type": "integer",
@@ -59161,6 +59196,41 @@
                   ],
                   "description": "The last failure, in words."
                 },
+                "rounds_out": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Sync rounds this runtime attempted on the link as the dialer, failed ones included,\nfor the link's life (I3772).",
+                  "default": 0
+                },
+                "rounds_failed": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "How many of `rounds_out` failed. A success resets `failures` and never this.",
+                  "default": 0
+                },
+                "recent_rounds": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "How many of the latest rounds `recent_failed` is counted over.",
+                  "default": 0
+                },
+                "recent_failed": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "How many of the latest rounds failed: what `mesh doctor` judges the link by.",
+                  "default": 0
+                },
+                "last_failure_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "When a round of this link last failed, RFC 3339."
+                },
                 "handshakes": {
                   "type": "integer",
                   "format": "uint64",
@@ -60374,6 +60444,41 @@
                     "null"
                   ],
                   "description": "The last failure, in words."
+                },
+                "rounds_out": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "Sync rounds this runtime attempted on the link as the dialer, failed ones included,\nfor the link's life (I3772).",
+                  "default": 0
+                },
+                "rounds_failed": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "How many of `rounds_out` failed. A success resets `failures` and never this.",
+                  "default": 0
+                },
+                "recent_rounds": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "How many of the latest rounds `recent_failed` is counted over.",
+                  "default": 0
+                },
+                "recent_failed": {
+                  "type": "integer",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "description": "How many of the latest rounds failed: what `mesh doctor` judges the link by.",
+                  "default": 0
+                },
+                "last_failure_at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "When a round of this link last failed, RFC 3339."
                 },
                 "handshakes": {
                   "type": "integer",

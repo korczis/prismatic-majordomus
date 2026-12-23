@@ -144,6 +144,11 @@ pub struct CooperationConfig {
     /// declaration on purpose: an older executable refuses a key it does not know.
     #[serde(default = "default_session_ttl")]
     pub session_ttl_seconds: u64,
+    /// The percentage of a link's latest outbound rounds that may fail before `mesh doctor`
+    /// warns of it while it reads connected (I3772). It changes no link's state. Left out of
+    /// the repository's declaration for the same reason as the ttl above.
+    #[serde(default = "default_link_failure_percent")]
+    pub link_failure_percent: u64,
 }
 
 impl Default for CooperationConfig {
@@ -155,6 +160,7 @@ impl Default for CooperationConfig {
             seeds: Vec::new(),
             repository: None,
             session_ttl_seconds: DEFAULT_SESSION_TTL,
+            link_failure_percent: DEFAULT_LINK_FAILURE_PERCENT,
         }
     }
 }
@@ -167,6 +173,15 @@ pub const DEFAULT_SESSION_TTL: u64 = 600;
 
 fn default_session_ttl() -> u64 {
     DEFAULT_SESSION_TTL
+}
+
+/// The default percentage of failed rounds a connected link may show before it is warned of: a
+/// quarter, which a lost round now and then never reaches and a link that loses every second
+/// round passes twice over.
+pub const DEFAULT_LINK_FAILURE_PERCENT: u64 = 25;
+
+fn default_link_failure_percent() -> u64 {
+    DEFAULT_LINK_FAILURE_PERCENT
 }
 
 /// The default seconds between cooperation heartbeats.
@@ -384,6 +399,9 @@ impl CooperationConfig {
     /// assert!(racing.validate().is_err());
     /// let off = CooperationConfig { session_ttl_seconds: 0, ..Default::default() };
     /// assert!(off.validate().is_ok());
+    /// // a share of rounds is a percentage
+    /// let beyond = CooperationConfig { link_failure_percent: 101, ..Default::default() };
+    /// assert!(beyond.validate().is_err());
     /// ```
     pub fn validate(&self) -> Result<(), String> {
         if self.heartbeat_seconds == 0 {
@@ -419,6 +437,12 @@ impl CooperationConfig {
             return Err(format!(
                 "cooperation.session_ttl_seconds {ttl} is over {} (an hour)",
                 super::journal::MAX_SESSION_TTL_SECONDS
+            ));
+        }
+        if self.link_failure_percent > 100 {
+            return Err(format!(
+                "cooperation.link_failure_percent {} is over 100",
+                self.link_failure_percent
             ));
         }
         Ok(())
@@ -603,6 +627,23 @@ mod tests {
         );
         assert!(with(3600).validate().is_ok(), "an hour is the bound itself");
         assert!(with(0).validate().is_ok(), "zero turns the rule off");
+    }
+
+    /// The bound on a link's failed rounds is a percentage, and is the default unless declared.
+    #[test]
+    fn a_failed_share_over_a_hundred_percent_is_refused() {
+        let with = |link_failure_percent: u64| CooperationConfig {
+            link_failure_percent,
+            ..CooperationConfig::default()
+        };
+        let beyond = with(101).validate().unwrap_err();
+        assert!(
+            beyond.contains("link_failure_percent 101 is over 100"),
+            "{beyond}"
+        );
+        assert!(with(100).validate().is_ok());
+        let declared: CooperationConfig = serde_json::from_value(serde_json::json!({})).unwrap();
+        assert_eq!(declared.link_failure_percent, DEFAULT_LINK_FAILURE_PERCENT);
     }
 
     #[test]
