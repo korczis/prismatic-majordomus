@@ -28,4 +28,18 @@ validation:
 evidence_required:
   - "a_hand_deploy_builds_from_the_committed_data"
 created_at: 2026-12-17
-updated_at: 2026-12-17
+updated_at: 2026-12-22T16:40:56Z
+started_at: 2026-12-22T16:37:38Z
+started_event: sha256:b9a1f769cacecbba19c7583d403a05105d6b2424266ff6aff8d2c4a7f510fc5a
+verified_at: 2026-12-22T16:38:51Z
+verified_event: sha256:1e26a5ab559c5119812d6c2e801327f6104d5b52bd917d9ce62b82e952ee6c06
+completed_at: 2026-12-22T16:40:56Z
+completed_event: sha256:e9f2685c966cc7b3530b445cef6672fb9340617acfffa3e5161a0c7914d42b15
+evidence:
+  - covers: "a_hand_deploy_builds_from_the_committed_data"
+    type: ci
+    command: "MJ_TEST_JOBS=4 bash test/run.sh 5360_a_hand_deploy_builds_from_the_committed_data 12_site_build 96_site_deploy"
+    result: "master validate 50928773723 (head baa84356e5d2): cases 5360 and 12_site_build ok in suite-shard (2) (job 157217648045), 96_site_deploy ok in suite-shard (1) (job 157217648250); scripts/site-deploy:172 runs generate-site-data --check and :189 builds with site-build --no-data; case 5360 refuses ced305d's site-deploy, whose build step (line 183) has no --no-data; 12_site_build failed with 'site-check: 374 failure(s)' in master validate 49348240569 (82fe48b341, job 151914217574), whose case 12, site-build and site-check are byte-identical to ced305d's (b7a06b373ded)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50928773723/job/157217648045"
+    commit: b7a06b373ded075ca2c43bdab75ea1762ed5af98
+    recorded_at: 2026-12-22T16:40:13Z

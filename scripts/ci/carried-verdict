@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # carried-verdict — a label that changes nothing starts no second verdict (I4347).
 #
-# validate.yml starts on `labeled` because two labels change what a pull request's run does:
-# ci:full widens its plan and hold makes it yield to its train. Every other label — train,
+# validate.yml starts on `labeled` because three labels change what a pull request's run does:
+# ci:full widens its plan, hold makes it yield to its train, and collision:accepted turns the
+# collision gate's refusal into a report (scripts/ci/collision-gate). Every other label — train,
 # priority:*, type:*, records — starts a full run of a head that already has one: on
 # 2026-10-28 six of eight trains were opened with `--label train` and ran their head twice,
 # the second run pending in the validate-<pr> group behind the first; in the seven days to
@@ -44,9 +45,11 @@
 set -eu
 set -o pipefail
 
-# The labels validate.yml reads: ci:full in the plan step, hold in the held member's step.
-# test/cases/26_ci_wiring.sh keeps this list equal to what the workflow reads.
-PLAN_LABELS="ci:full hold"
+# The labels a run reads: ci:full in the plan step, hold in the held member's step, and
+# collision:accepted in the collision gate, which reads it from the event. Carried, that label
+# kept the refusal it answers: #3772 stayed red on it (2026-12-22).
+# test/cases/26_ci_wiring.sh keeps this list equal to what the workflow and the gate read.
+PLAN_LABELS="ci:full hold collision:accepted"
 # The verdict workflow's file, and how many completed runs of one head are examined.
 WORKFLOW="validate.yml"
 MAX_RUNS=20

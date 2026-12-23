@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [architecture-is-enforced](https://majordomus.dev/plan/architecture-is-enforced/) | VERIFY | 9/9 | 0 | 0 | 0 | 0 | 0 | A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. |
+| [architecture-is-enforced](https://majordomus.dev/plan/architecture-is-enforced/) | DONE | 9/9 | 0 | 0 | 0 | 0 | 0 | A deliberate architectural violation fails a named gate; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. (Raising a red full run is I5272; reporting a rule proven only when its proof ran is I3112.) |
 
 ## Issues
 
@@ -31,4 +31,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `no_evidence_required` | `I3090` | requires no evidence; nothing gates its completion |
 | WARN | `no_evidence_required` | `I3091` | requires no evidence; nothing gates its completion |
-| WARN | `milestone_evidence_missing` | `architecture-is-enforced` | every issue is DONE but milestone evidence is missing for full_plan_alarm,rule_proof_from_runs,secret_never_echoed,installed_release_dogfood; status stays VERIFY |

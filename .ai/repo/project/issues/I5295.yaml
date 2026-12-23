@@ -28,3 +28,18 @@ validation:
 evidence_required:
   - ci
 created_at: 2026-12-18
+started_at: 2026-12-22T16:42:03Z
+started_event: sha256:504ef2dc7bd35b674c291b4e4516f75bd3eb10b94c871f85785f602ffa29d540
+updated_at: 2026-12-22T16:44:48Z
+verified_at: 2026-12-22T16:43:07Z
+verified_event: sha256:94561fc77cc79c5ae6f31902db858c2078dc11804e1580431b7852a0944365a9
+completed_at: 2026-12-22T16:44:48Z
+completed_event: sha256:f2373d6b5b4cad0a9bc894403f1cd6930af2edba2a4b7f90df05e1b720b79ac4
+evidence:
+  - covers: "ci"
+    type: ci
+    command: "test/run.sh 3940_every_ui_visit_is_driven_by_exactly_one_shard 3196_stale_crate_artifacts_are_pruned_under_cargos_lock"
+    result: "master validate 50928773723 (head baa84356e5d2) suite-shard (2), job 157217648045 on a hosted ubuntu-latest runner: cases 3940 and 3196 ok; 3940:243-254 asserts a shard drives the server it started at the port that server names, and exits 12 when its server cannot bind while another answers; 3196:192-225 asserts lsof's FUSE warnings evict stale units and an lsof error evicts nothing (5973edc1dfba)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50928773723/job/157217648045"
+    commit: 5973edc1dfbacffed32b4ab9417f1d9599db80a5
+    recorded_at: 2026-12-22T16:44:16Z
