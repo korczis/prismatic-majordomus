@@ -96,6 +96,14 @@ fi
 # which no amount of regenerating could settle.
 step "nothing committed names a home directory"
 scripts/ci/no-machine-paths
+# Nothing committed names an address of the owner's private fleet. This repository is public,
+# and the owner's NDA rule is that no private address is ever published, in any
+# form (project.no-fleet-address@1). The committed patterns are generic — a Tailscale/CGNAT
+# tailnet host, a 192.168.x.y host outside the example subnets and a MagicDNS name; the
+# owner-specific values (a LAN subnet, the real tailnet domain) are refused from a denylist kept outside the repository,
+# which MAJORDOMUS_NDA_DENYLIST names when a push wants that half checked too.
+step "nothing committed names a fleet address"
+scripts/ci/no-fleet-addresses
 # Every repository path an authored document names must be there. The same reasoning as the
 # gate above, one step further from the deploy: a document that points at a file which has
 # moved costs a reader the time to look and teaches them a layout that is wrong, and nothing

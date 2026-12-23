@@ -725,9 +725,9 @@ impl MeshRuntime {
     /// assert!(mesh.status().advertised.is_empty(), "nothing to follow before activation");
     ///
     /// mesh.activate_as(&config, identity, "0000000000000001",
-    ///     vec!["192.168.100.96:8791".into()], vec!["root".into()], "doc").unwrap();
-    /// mesh.follow_endpoints(Arc::new(|| vec!["192.168.100.100:8791".to_string()]));
-    /// assert_eq!(mesh.status().advertised, ["192.168.100.100:8791"]);
+    ///     vec!["192.168.0.96:8791".into()], vec!["root".into()], "doc").unwrap();
+    /// mesh.follow_endpoints(Arc::new(|| vec!["192.168.0.100:8791".to_string()]));
+    /// assert_eq!(mesh.status().advertised, ["192.168.0.100:8791"]);
     /// ```
     pub fn follow_endpoints(&self, source: super::provider::EndpointSource) {
         if let Some(active) = self.state.lock().expect("mesh state").as_ref() {
@@ -1449,14 +1449,14 @@ mod tests {
                 &listed(&identity),
                 Arc::clone(&identity),
                 "0000000000000001",
-                vec!["192.168.100.96:8791".into()],
+                vec!["192.168.0.96:8791".into()],
                 vec![],
                 "0.5.0",
             )
             .unwrap();
-        assert_eq!(runtime.status().advertised, ["192.168.100.96:8791"]);
-        runtime.follow_endpoints(Arc::new(|| vec!["192.168.100.100:8791".to_string()]));
-        assert_eq!(runtime.status().advertised, ["192.168.100.100:8791"]);
+        assert_eq!(runtime.status().advertised, ["192.168.0.96:8791"]);
+        runtime.follow_endpoints(Arc::new(|| vec!["192.168.0.100:8791".to_string()]));
+        assert_eq!(runtime.status().advertised, ["192.168.0.100:8791"]);
         runtime.stop();
     }
 }

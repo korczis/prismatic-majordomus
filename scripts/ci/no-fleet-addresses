@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# no-fleet-addresses — refuses a tree that names an address of the owner's private fleet.
+#
+# This repository is public, and the owner's NDA rule is that no private address
+# is ever published, in any form (project.no-fleet-address). One definition, three
+# callers, as for scripts/ci/no-machine-paths: scripts/ci/core-check runs this as a gate,
+# test/cases/5347_the_public_repo_names_no_fleet_address.sh runs it against fixtures to
+# prove it can fail, and a person runs it directly.
+#
+# Usage: no-fleet-addresses [<repository>]     (default: this repository)
+# Exit:  0 clean, 1 with every finding printed as <file>:<line>  (<pattern>) — the file and
+#        line, never the value matched (a finding that repeated the address would be the
+#        leak it exists to catch), 2 when the definition cannot be read.
+#
+# The committed patterns are generic and safe to name here (apps/majordomus-cli/src/quality/
+# leak-patterns.tsv, class fleet-address): a Tailscale/CGNAT tailnet host, a 192.168.x.y host
+# outside the example subnets, and a Tailscale MagicDNS name. The owner-specific values — a
+# LAN subnet, the real tailnet domain — are never committed. They live in a denylist kept outside the
+# repository, one literal per line; set MAJORDOMUS_NDA_DENYLIST to its path and this gate
+# refuses those too (korczis.github.io ADR 0006; the denylist itself is never published).
+set -euo pipefail
+here="$(cd "$(dirname "$0")/../.." && pwd)"
+root="${1:-$here}"
+
+# Read the fleet-address patterns from this script's own repository, never from the one
+# being judged: a gate whose subject supplied its own patterns could be emptied by it.
+DEFINITION="$here/apps/majordomus-cli/src/quality/leak-patterns.tsv"
+names=()
+patterns=()
+while IFS=$'\t' read -r name expr; do
+  [ -n "$expr" ] || continue
+  names+=("$name")
+  patterns+=("$expr")
+done < <(LC_ALL=C awk -F'\t' '$1 == "fleet-address" { print $2 "\t" $3 }' "$DEFINITION" 2>/dev/null || true)
+[ "${#patterns[@]}" -gt 0 ] || {
+  echo "no-fleet-addresses: no fleet-address pattern could be read from ${DEFINITION#"$here"/}; refusing to report a tree clean without looking" >&2
+  exit 2
+}
+
+# Everything tracked, except the places the patterns are legitimately written down: the
+# definition itself, this gate, and the fixtures that prove it fails.
+excludes=(
+  ':!apps/majordomus-cli/src/quality/leak-patterns.tsv'
+  ':!scripts/ci/no-fleet-addresses'
+  ':!test/cases/5347_the_public_repo_names_no_fleet_address.sh'
+)
+
+# Files a running machine reads an address from and that have no source outside this repository
+# yet, with the number of findings each still carries. They are named on every run, never
+# silent; one finding more refuses, and so does one fewer, so the list only shrinks. It is
+# never the place for a new address.
+#   the mesh declaration   an endpoint leaves only once every declared hub is measured linked
+#                          through discovery alone, and firewall.rs and hub_service.rs still
+#                          recognise a hub by its endpoint's address (I3176)
+#   the cache policy       cache_provision.rs writes it into every other node's environment and
+#                          reads it from nowhere else (I5213)
+pending=(
+  '.ai/repo/mesh/majordomus.yaml 8'
+  'apps/majordomus-cli/assets/mesh-cache-provider/policy.json 1'
+)
+for entry in "${pending[@]}"; do excludes+=(":!${entry% *}"); done
+
+found=0
+report() { # file:line stream of a git grep -n, printed as file:line (<label>) with no value
+  local hits="$1" label="$2"
+  [ -n "$hits" ] || return 0
+  found=1
+  printf '%s\n' "$hits" | sed -E 's/^([^:]+:[0-9]+):.*/\1/' | while IFS= read -r fl; do
+    printf '%s  (%s)\n' "$fl" "$label" >&2
+  done
+}
+
+i=0
+while [ "$i" -lt "${#patterns[@]}" ]; do
+  hits="$(git -C "$root" grep -n -I -E -e "${patterns[$i]}" -- . "${excludes[@]}" 2>/dev/null || true)"
+  report "$hits" "${names[$i]}"
+  i=$((i + 1))
+done
+
+generic=()
+for p in "${patterns[@]}"; do generic+=(-e "$p"); done
+for entry in "${pending[@]}"; do
+  file="${entry% *}"; allowed="${entry##* }"
+  git -C "$root" ls-files --error-unmatch -- "$file" >/dev/null 2>&1 || continue
+  n="$(git -C "$root" grep -c -I -E "${generic[@]}" -- "$file" 2>/dev/null | sed 's/.*://' || true)"
+  n="${n:-0}"
+  if [ "$n" = "$allowed" ]; then
+    printf 'pending: %s still names a fleet address on %s line(s)\n' "$file" "$n" >&2
+  else
+    found=1
+    printf '%s  (%s line(s) name a fleet address and the pending list of this gate says %s)\n' "$file" "$n" "$allowed" >&2
+  fi
+done
+
+# The owner-specific denylist, kept outside the repository: one literal per line, matched as
+# a fixed string so a subnet or a host name needs no escaping. Comments (#) and blanks skip.
+if [ -n "${MAJORDOMUS_NDA_DENYLIST:-}" ] && [ -r "${MAJORDOMUS_NDA_DENYLIST}" ]; then
+  while IFS= read -r word; do
+    case "$word" in ''|'#'*) continue ;; esac
+    hits="$(git -C "$root" grep -n -I -F -e "$word" -- . "${excludes[@]}" 2>/dev/null || true)"
+    report "$hits" "denylist"
+  done < "${MAJORDOMUS_NDA_DENYLIST}"
+fi
+
+[ "$found" = 0 ] || {
+  cat >&2 <<'WHY'
+
+a committed file names an address of the owner's private fleet, which this public
+repository must never carry (project.no-fleet-address, owner's NDA rule). Replace it with a
+documentation placeholder — a 100.64.0.0/24 tailnet example, a 192.0.2.0/24 LAN example — or
+remove it. The pending list in this script is not the place for a new address.
+The file and line are named above; the value is not repeated.
+
+WHY
+  exit 1
+}

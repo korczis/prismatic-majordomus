@@ -808,7 +808,7 @@ mod tests {
     fn only_a_server_bound_to_every_interface_follows_them() {
         assert!(follows_interfaces("0.0.0.0:8791"));
         assert!(!follows_interfaces("127.0.0.1:8741"));
-        assert!(!follows_interfaces("192.168.100.100:8791"));
+        assert!(!follows_interfaces("192.168.0.100:8791"));
         assert!(!follows_interfaces("hub.example:443"));
     }
 

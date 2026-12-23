@@ -28011,6 +28011,30 @@
       "mechanisms": [],
       "findings": []
     },
+    "rule:project.no-fleet-address": {
+      "kind": "rule",
+      "id": "project.no-fleet-address",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:5347_the_public_repo_names_no_fleet_address",
+          "path": "test/cases/5347_the_public_repo_names_no_fleet_address.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5347_the_public_repo_names_no_fleet_address.sh",
+            ".ai/repo/rules/project/no-fleet-address.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [
+        "apps/majordomus-cli/src/quality/leaks.rs",
+        "scripts/ci/no-fleet-addresses"
+      ],
+      "findings": []
+    },
     "rule:project.no-machine-paths": {
       "kind": "rule",
       "id": "project.no-machine-paths",

@@ -363,7 +363,7 @@ fn host_of(destination: &str) -> String {
 }
 
 /// The declared host `host` is, by its id, the host of its address, or a name whose first
-/// label is its id (`lundra.tailnet.ts.net`).
+/// label is its id (`lundra.tailnet.ts.example`).
 fn declared(hosts: &[OffloadHost], host: String) -> Option<&OffloadHost> {
     let label = host.split('.').next().unwrap_or_default();
     hosts.iter().find(|h| {
@@ -486,8 +486,8 @@ mod tests {
 
     fn cluster() -> Vec<OffloadHost> {
         vec![
-            host("lundra", "korczis@100.65.22.118"),
-            host("imac", "korczis@100.122.86.48"),
+            host("lundra", "korczis@100.64.0.12"),
+            host("imac", "korczis@100.64.0.17"),
         ]
     }
 
@@ -547,13 +547,16 @@ mod tests {
             "lundra"
         );
         assert_eq!(refused("timeout 60 ssh imac eval cargo build").host, "imac");
-        let by_address = refused("ssh korczis@100.65.22.118 cargo build");
-        assert_eq!(by_address.destination, "korczis@100.65.22.118");
+        let by_address = refused("ssh korczis@100.64.0.12 cargo build");
+        assert_eq!(by_address.destination, "korczis@100.64.0.12");
         assert_eq!(
             refused("ssh ssh://korczis@LUNDRA:22 cargo b").host,
             "lundra"
         );
-        assert_eq!(refused("ssh lundra.tail1.ts.net cargo b").host, "lundra");
+        assert_eq!(
+            refused("ssh lundra.tail1.ts.example cargo b").host,
+            "lundra"
+        );
         assert_eq!(
             refused("ssh gateway ssh lundra cargo b").host,
             "lundra",
@@ -678,7 +681,7 @@ mod tests {
         std::fs::write(offload.join("README.md"), "not a declaration").unwrap();
         std::fs::write(offload.join("broken.yaml"), "kind: [").unwrap();
         let declaration = "schema: derive-offload/v1\nkind: derive-offload\nid: derive\n\
-             hosts:\n  - id: lundra\n    address: korczis@100.65.22.118\n";
+             hosts:\n  - id: lundra\n    address: korczis@100.64.0.12\n";
         std::fs::write(offload.join("derive.yaml"), declaration).unwrap();
         let hosts = declared_hosts(dir.path());
         assert_eq!(hosts.len(), 1);
@@ -781,7 +784,7 @@ h"#
         assert_eq!(host_of("ssh://h/x"), "h");
         assert_eq!(host_of("h:22"), "h:22", "only the URI form carries a port");
         let hosts = cluster();
-        assert_eq!(declared(&hosts, "100.122.86.48".into()).unwrap().id, "imac");
+        assert_eq!(declared(&hosts, "100.64.0.17".into()).unwrap().id, "imac");
         assert!(declared(&hosts, "lundrax".into()).is_none());
     }
 

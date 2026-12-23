@@ -72,6 +72,13 @@ address.
 | `remote.spool` | where the bundles and the derive's log are written | `/tmp` |
 | `remote.path`, `remote.derive`, `remote.touch` | the `PATH` prefix, the derive command, and the files touched before it | asdf, cargo and Homebrew bins; `scripts/derive`; the crate roots |
 
+Every declared `address` is `user@<id>`, a name and never an IP address, because this
+repository is public (`project.no-fleet-address`). ssh resolves the name on the machine that
+offloads: from a `Host <id>` entry with its `HostName` in that machine's own `~/.ssh/config`, or
+from the tailnet when the id is the machine's name there. `ssh -G <id>` prints what a name
+resolves to without contacting anybody. A host whose name resolves nowhere reads `unreachable`
+in `offload probe` and is not chosen.
+
 Adding a machine is one entry under `hosts:`. The machine needs ssh access without a prompt,
 a checkout of this repository at `remote.checkout` whose `origin` it can fetch, and the
 toolchain `scripts/derive` builds with. `offload probe` is the check that it answers.
@@ -88,8 +95,7 @@ it takes a derive only while every other host already has one. I5208 adds the lo
 probe would honour, and with it proton can come first. Nothing yet weighs a host's memory
 (I4829) or serialises the Rust jobs on it (I4864).
 `test/cases/5343_proton_is_an_offload_host.sh` refuses a declaration without proton, with
-proton under the builder floor, or with proton away from the tailnet address the mesh
-declaration dials it at, and refuses this list when it disagrees with the declaration.
+proton under the builder floor, or with proton declared by an address, and refuses this list when it disagrees with the declaration.
 
 ## Choosing a host
 
@@ -238,7 +244,7 @@ exits 2 when the command starts a build on a declared host, with the rule
 <id> <worktree>` and `majordomus offload stop <tag>`.
 
 - **The hosts are the declaration's.** A destination is a declared host by its `id`, the host
-  of its `address`, or a name whose first label is its id (`lundra.<tailnet>.ts.net`); the
+  of its `address`, or a name whose first label is its id (`lundra.<tailnet>.ts.example`); the
   login (`user@`) and the `ssh://…:port` form are read through. A host no declaration names
   is not judged.
 - **The command is read as a shell reads it**: quotes, `;`, `&&`, `|`, newlines, redirections,

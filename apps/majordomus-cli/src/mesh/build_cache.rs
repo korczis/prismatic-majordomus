@@ -107,7 +107,7 @@ impl Health {
 /// use majordomus_cli::mesh::build_cache::{Health, Offer, Scope};
 /// let offer = Offer {
 ///     node: "n1".into(), protocol: "s3".into(), provider: "minio".into(),
-///     scope: Scope::Lan, endpoint: "http://192.168.100.30:9000".into(),
+///     scope: Scope::Lan, endpoint: "http://192.168.0.30:9000".into(),
 ///     bucket: "majordomus-build-cache".into(), priority: 0, headroom_gib: Some(200),
 ///     health: Health::Healthy, age_seconds: 3, rtt_ms: None,
 /// };
@@ -297,7 +297,7 @@ fn rank<'a>(
 /// use majordomus_cli::mesh::build_cache::{Health, Offer, Scope};
 /// let offer = Offer {
 ///     node: "n1".into(), protocol: "s3".into(), provider: "minio".into(),
-///     scope: Scope::Lan, endpoint: "http://192.168.100.30:9000".into(),
+///     scope: Scope::Lan, endpoint: "http://192.168.0.30:9000".into(),
 ///     bucket: "majordomus-build-cache".into(), priority: 0, headroom_gib: Some(200),
 ///     health: Health::Healthy, age_seconds: 3, rtt_ms: None,
 /// };
@@ -380,7 +380,7 @@ pub const PROBE_BUDGET: Duration = Duration::from_millis(500);
 /// ```
 /// use majordomus_cli::mesh::build_cache::{LocalProvider, Scope};
 /// let p: LocalProvider = serde_json::from_str(
-///     r#"{"provider":"minio","scope":"lan","endpoint":"http://192.168.100.30:9000","bucket":"b"}"#,
+///     r#"{"provider":"minio","scope":"lan","endpoint":"http://192.168.0.30:9000","bucket":"b"}"#,
 /// ).unwrap();
 /// assert_eq!(p.scope, Scope::Lan);
 /// assert_eq!(p.ready_path, "/minio/health/ready");
@@ -557,7 +557,7 @@ pub struct NodeFile {
 /// ```
 /// use majordomus_cli::mesh::build_cache::{KnownProvider, NodeFile};
 /// let file: NodeFile = serde_json::from_str(
-///     r#"{"known":[{"node":"n2","offer":{"provider":"minio","scope":"mesh","endpoint":"http://100.92.246.32:9000","bucket":"b"}}]}"#,
+///     r#"{"known":[{"node":"n2","offer":{"provider":"minio","scope":"mesh","endpoint":"http://100.64.0.11:9000","bucket":"b"}}]}"#,
 /// ).unwrap();
 /// let known: &KnownProvider = &file.known[0];
 /// assert_eq!(known.node, "n2");

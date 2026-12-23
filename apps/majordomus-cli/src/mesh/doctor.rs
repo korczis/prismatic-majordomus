@@ -1334,7 +1334,7 @@ mod tests {
             "0 endpoint(s) over TLS, 0 in cleartext to loopback, private or overlay addresses"
         );
         let held = transport_check(&declare(
-            serde_json::json!(["https://hub.example", "http://100.92.246.32:8791"]),
+            serde_json::json!(["https://hub.example", "http://100.64.0.11:8791"]),
             serde_json::json!(["http://127.0.0.1:8742", "http://bad..name:8742"]),
         ));
         assert!(held.ok, "{}", held.detail);

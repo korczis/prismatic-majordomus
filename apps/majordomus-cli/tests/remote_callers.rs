@@ -24,8 +24,8 @@ use majordomus_cli::http::mcp::McpEndpoint;
 use majordomus_cli::http::{server, Request, Router};
 use serde_json::{json, Value};
 
-const LAN: &str = "192.168.100.30";
-const TAILNET: &str = "100.92.246.32";
+const LAN: &str = "192.168.0.30";
+const TAILNET: &str = "100.64.0.11";
 
 fn router(f: &Fixture) -> (majordomus_cli::app::App, Router, Arc<McpEndpoint>) {
     let app = common::load_app(f);

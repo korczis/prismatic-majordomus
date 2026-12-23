@@ -135,7 +135,7 @@ pub struct Sccache {
 /// ```
 /// use majordomus_cli::mesh::build_cache::env::Store;
 /// let s = Store { node: "n1".into(), provider: "minio".into(),
-///     endpoint: "http://192.168.100.30:9000".into(), bucket: "b".into() };
+///     endpoint: "http://192.168.0.30:9000".into(), bucket: "b".into() };
 /// assert_eq!(s.provider, "minio");
 /// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
