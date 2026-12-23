@@ -227,11 +227,11 @@ printf '{"workflow_runs":[%s,%s]}' \
   '{"id":502,"status":"completed","conclusion":"cancelled","created_at":"2026-12-10T10:05:00Z"}' > "$FX/vruns-dup20.json"
 printf '{"workflow_runs":[{"id":503,"status":"completed","conclusion":"cancelled","created_at":"2026-12-10T10:00:00Z"}]}' > "$FX/vruns-solo21.json"
 expect_exit 0 rp resume --self 900 || exit 1
-[ "$(wrote '^api -X POST repos/o/r/actions/runs/502/rerun$')" = 0 ] \
+[ "$(wrote '^api -X POST repos/o/r/actions/runs/502/rerun')" = 0 ] \
   || { echo "    resume re-requested the duplicate the janitor cancelled beside run 501:"; cat "$LOG"; exit 1; }
 expect_grep 'drop   #20: validate run 501 of dup20 still judges it' || { echo "    resume did not say why #20 was not re-requested"; exit 1; }
-[ "$(wrote '^api -X POST repos/o/r/actions/runs/503/rerun$')" = 1 ] \
-  || { echo "    resume did not re-request #21, whose only run was cancelled:"; cat "$LOG"; exit 1; }
+[ "$(wrote '^api -X POST repos/o/r/actions/runs/503/rerun-failed-jobs$')" = 1 ] \
+  || { echo "    resume did not re-request the cancelled jobs of #21's only run:"; cat "$LOG"; exit 1; }
 
 # ---------------------------------------------------------------- 6. the wiring and the model
 grep -q 'run: scripts/ci/release-path janitor --self "$GITHUB_RUN_ID" --decision "$RUNNER_TEMP/janitor.json"' "$WF" \

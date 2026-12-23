@@ -29,4 +29,18 @@ evidence_required:
   - suite
 serves: []
 created_at: 2026-12-12
-updated_at: 2026-12-12
+updated_at: 2026-12-21T16:51:54Z
+started_at: 2026-12-21T16:50:53Z
+started_event: sha256:be9f7653c508b0a7a7341ba2e3922e6fa42fc2a89a3c267b975fcd670ec4b252
+verified_at: 2026-12-21T16:51:24Z
+verified_event: sha256:61b170b7a51059fd92bce590e2194b2b3f8930a3ea064ccee48a479ab8759e2d
+completed_at: 2026-12-21T16:51:54Z
+completed_event: sha256:57ce698fdde563880fcb0f4b1ab2db1246dfaaef5fbbd50dae9dfd02c3752dfe
+evidence:
+  - covers: "suite"
+    type: ci
+    command: "bash test/run.sh 5204_the_adr_identity_lock_holds_when_mkdir_lies 99_adr 271_adr_allocation 4264_adr_check_names_what_it_skipped"
+    result: "master validate run 50793775701 at 9ce3f90 (carries a4156864 of #3626): suite-shard jobs 156776886383, 156776886412, 156776886323 printed ok for 5204_the_adr_identity_lock_holds_when_mkdir_lies (17s), 99_adr (447s), 271_adr_allocation and 4264_adr_check_names_what_it_skipped; the suite job succeeded"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50793775701"
+    commit: 9ce3f90e5dfcc1d3d0a37a18ebe6d31dff70289d
+    recorded_at: 2026-12-21T16:47:32Z

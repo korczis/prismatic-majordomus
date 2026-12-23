@@ -308,6 +308,55 @@ test('local runtime adapters discover the served model and report usage', async 
   assert.equal((await consultOne(ollama, { id: 'o' }, 'q', { fetch: empty, env: {} })).status, 'unavailable');
 });
 
+test('a local reasoning model is asked for its declared think level and budget, and a thought-only answer names why', async () => {
+  const ollama = await loadAdapter('ollama-chat');
+  const advisor = { id: 'o', adapter: 'ollama-chat' };
+  const chat = (body) => fakeFetch([['/api/chat', () => response(200, body)]]);
+  // nothing declared: nothing sent, so a model with no thinking is never refused a level
+  const plain = chat({ message: { content: ANSWER } });
+  assert.equal((await consultOne(ollama, advisor, 'q', { fetch: plain, env: { OLLAMA_MODEL: 'm' } })).status, 'completed');
+  const sentPlain = JSON.parse(plain.calls[0].init.body);
+  assert.equal('think' in sentPlain, false);
+  assert.equal('options' in sentPlain, false);
+  // a level and a budget declared: both reach the runtime as its chat fields
+  const declared = chat({ message: { content: ANSWER, thinking: 'short' } });
+  const env = { OLLAMA_MODEL: 'm', OLLAMA_THINK: 'low', OLLAMA_NUM_PREDICT: '2048' };
+  assert.equal((await consultOne(ollama, advisor, 'q', { fetch: declared, env })).status, 'completed');
+  const sent = JSON.parse(declared.calls[0].init.body);
+  assert.equal(sent.think, 'low');
+  assert.deepEqual(sent.options, { num_predict: 2048 });
+  const toggled = chat({ message: { content: ANSWER } });
+  await consultOne(ollama, advisor, 'q', { fetch: toggled, env: { OLLAMA_MODEL: 'm', OLLAMA_THINK: 'false' } });
+  assert.equal(JSON.parse(toggled.calls[0].init.body).think, false);
+  // the budget spent on thinking: empty, with the cause and the remedy, never a silent nothing
+  const spent = chat({ message: { content: '', thinking: 'a long chain' }, done_reason: 'length', eval_count: 512 });
+  const r = await consultOne(ollama, advisor, 'q', { fetch: spent, env: { OLLAMA_MODEL: 'm' } });
+  assert.equal(r.status, 'empty');
+  assert.match(r.diagnostic, /spent its answer budget thinking \(done_reason length, 512 tokens\)/);
+  assert.match(r.diagnostic, /OLLAMA_THINK=low/);
+  // an empty answer with no thinking stays the contract's plain empty
+  const nothing = chat({ message: { content: '' } });
+  const r2 = await consultOne(ollama, advisor, 'q', { fetch: nothing, env: { OLLAMA_MODEL: 'm' } });
+  assert.equal(r2.status, 'empty');
+  assert.doesNotMatch(r2.diagnostic, /thinking/);
+  // a model without thinking refuses the level: the refusal names the declaration
+  const refused = fakeFetch([['/api/chat', () => response(400, { error: 'does not support thinking' })]]);
+  const r3 = await consultOne(ollama, advisor, 'q', { fetch: refused, env: { OLLAMA_MODEL: 'm', OLLAMA_THINK: 'low' } });
+  assert.equal(r3.status, 'error');
+  assert.match(r3.diagnostic, /m refused OLLAMA_THINK=low \(HTTP 400\)/);
+  // with nothing declared, the same refusal stays the contract's plain classification
+  const r4 = await consultOne(ollama, advisor, 'q', { fetch: refused, env: { OLLAMA_MODEL: 'm' } });
+  assert.equal(r4.status, 'error');
+  assert.doesNotMatch(r4.diagnostic, /OLLAMA_THINK/);
+  // a declaration that is not one is refused before anything is sent
+  for (const bad of [{ OLLAMA_THINK: 'max' }, { OLLAMA_NUM_PREDICT: '0' }, { OLLAMA_NUM_PREDICT: '1e3' }]) {
+    const f = chat({ message: { content: ANSWER } });
+    const rb = await consultOne(ollama, advisor, 'q', { fetch: f, env: { OLLAMA_MODEL: 'm', ...bad } });
+    assert.equal(rb.status, 'error', JSON.stringify(bad));
+    assert.equal(f.calls.length, 0);
+  }
+});
+
 test('cli adapters: output, absent executable, authentication and rate limits', async () => {
   const gemini = await loadAdapter('gemini-cli');
   const codex = await loadAdapter('codex-exec');
