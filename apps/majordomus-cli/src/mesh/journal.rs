@@ -730,6 +730,10 @@ pub enum EventBody {
         /// The requester's result or reason, up to [`REVIEW_BODY_MAX`] bytes.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         note: Option<String>,
+        /// Why the runtime ended a request nobody can answer any more, when no session did
+        /// (I3608). A runtime older than the field reads a withdrawal without a reason.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        lapsed: Option<ReviewLapse>,
     },
     /// A node offers the build cache it serves, its own probe having found the store healthy
     /// (ADR 0157 decision 2). Fresh while the writing stream beats within the offer's
@@ -890,6 +894,37 @@ impl BuildCacheOffer {
 /// The most a review request's body, or a requester's result note, carries: room for the
 /// evidence a reviewer needs without a second channel, and far under the link's bound.
 pub const REVIEW_BODY_MAX: usize = 8 * 1024;
+
+/// Why a review request nobody answered was ended by the runtime that asked it (I3608).
+///
+/// ```
+/// use majordomus_cli::mesh::journal::ReviewLapse;
+/// assert_eq!(serde_json::to_value(ReviewLapse::Unanswered).unwrap(), "unanswered");
+/// assert_eq!(ReviewLapse::SessionClosed.as_str(), "session_closed");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ReviewLapse {
+    /// The session that asked closed, and the declared grace passed with no answer.
+    SessionClosed,
+    /// Nobody answered within the declared bound.
+    Unanswered,
+}
+
+impl ReviewLapse {
+    /// The reason's word, as every surface prints it.
+    ///
+    /// ```
+    /// use majordomus_cli::mesh::journal::ReviewLapse;
+    /// assert_eq!(ReviewLapse::Unanswered.as_str(), "unanswered");
+    /// ```
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ReviewLapse::SessionClosed => "session_closed",
+            ReviewLapse::Unanswered => "unanswered",
+        }
+    }
+}
 
 /// The event kinds this executable interprets: the cooperation fold reads the first nine
 /// and `record_written` (I4665), `mesh::build_cache::offer` the build-cache two. An event
@@ -1113,6 +1148,7 @@ impl EventBody {
                 request,
                 session,
                 note,
+                lapsed: _,
             } => {
                 text("request", request, 128)?;
                 ident("session", session)?;

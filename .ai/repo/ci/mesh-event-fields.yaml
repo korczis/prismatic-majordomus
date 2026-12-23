@@ -67,6 +67,8 @@ fields:
   EventBody.ReviewWithdrawn.session: clear
   # mesh::cooperation::withdraw_review passes the note through redact_secrets
   EventBody.ReviewWithdrawn.note: redacted
+  # one of two words of a fixed vocabulary: ReviewLapse (I3608)
+  EventBody.ReviewWithdrawn.lapsed: clear
   # an offer names a store and nothing secret: BuildCacheOffer::validate refuses user
   # information, a path, a query or a fragment in the endpoint (mesh/journal.rs, I2671)
   EventBody.BuildCacheOffered.offer: clear

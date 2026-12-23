@@ -144,6 +144,15 @@ pub struct CooperationConfig {
     /// declaration on purpose: an older executable refuses a key it does not know.
     #[serde(default = "default_session_ttl")]
     pub session_ttl_seconds: u64,
+    /// Seconds a review request may stand unanswered before the runtime that asked ends it as
+    /// `unanswered`; 0 turns the rule off (I3608). Left out of the repository's declaration
+    /// for the same reason as the ttl above, as is the grace below.
+    #[serde(default = "default_review_ttl")]
+    pub review_ttl_seconds: u64,
+    /// Seconds after its asking session closed before an open request ends as
+    /// `session_closed`: room for an asker that reconnects, which is another session.
+    #[serde(default = "default_review_grace")]
+    pub review_grace_seconds: u64,
 }
 
 impl Default for CooperationConfig {
@@ -155,6 +164,8 @@ impl Default for CooperationConfig {
             seeds: Vec::new(),
             repository: None,
             session_ttl_seconds: DEFAULT_SESSION_TTL,
+            review_ttl_seconds: DEFAULT_REVIEW_TTL,
+            review_grace_seconds: DEFAULT_REVIEW_GRACE,
         }
     }
 }
@@ -167,6 +178,21 @@ pub const DEFAULT_SESSION_TTL: u64 = 600;
 
 fn default_session_ttl() -> u64 {
     DEFAULT_SESSION_TTL
+}
+
+/// The default seconds a review request may stand unanswered: a day, past which the sessions
+/// that could have answered it have been replaced.
+pub const DEFAULT_REVIEW_TTL: u64 = 24 * 60 * 60;
+
+/// The default seconds a request outlives the session that asked it: an hour.
+pub const DEFAULT_REVIEW_GRACE: u64 = 60 * 60;
+
+fn default_review_ttl() -> u64 {
+    DEFAULT_REVIEW_TTL
+}
+
+fn default_review_grace() -> u64 {
+    DEFAULT_REVIEW_GRACE
 }
 
 /// The default seconds between cooperation heartbeats.
@@ -421,6 +447,12 @@ impl CooperationConfig {
                 super::journal::MAX_SESSION_TTL_SECONDS
             ));
         }
+        let (review, grace) = (self.review_ttl_seconds, self.review_grace_seconds);
+        if review != 0 && grace > review {
+            return Err(format!(
+                "cooperation.review_grace_seconds {grace} is over review_ttl_seconds {review}: an unanswered request would end before its grace"
+            ));
+        }
         Ok(())
     }
 }
@@ -603,6 +635,27 @@ mod tests {
         );
         assert!(with(3600).validate().is_ok(), "an hour is the bound itself");
         assert!(with(0).validate().is_ok(), "zero turns the rule off");
+    }
+
+    /// A grace longer than the bound it is granted within is refused; with no bound there is
+    /// nothing for it to exceed. Both are defaults unless declared (I3608).
+    #[test]
+    fn a_review_grace_over_the_review_ttl_is_refused() {
+        let with = |review_ttl_seconds: u64, review_grace_seconds: u64| CooperationConfig {
+            review_ttl_seconds,
+            review_grace_seconds,
+            ..CooperationConfig::default()
+        };
+        let beyond = with(60, 61).validate().unwrap_err();
+        assert!(
+            beyond.contains("review_grace_seconds 61 is over review_ttl_seconds 60"),
+            "{beyond}"
+        );
+        assert!(with(60, 60).validate().is_ok());
+        assert!(with(0, 61).validate().is_ok());
+        let declared: CooperationConfig = serde_json::from_value(serde_json::json!({})).unwrap();
+        assert_eq!(declared.review_ttl_seconds, DEFAULT_REVIEW_TTL);
+        assert_eq!(declared.review_grace_seconds, DEFAULT_REVIEW_GRACE);
     }
 
     #[test]

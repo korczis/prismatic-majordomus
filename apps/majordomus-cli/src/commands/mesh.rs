@@ -1417,9 +1417,10 @@ fn render_summary(sm: &Value) -> String {
     more(&mut out, "runtimes_not_listed", "runtime(s)");
     for r in sm["open_reviews"].as_array().into_iter().flatten() {
         out.push_str(&format!(
-            "review     {} {} open\n",
+            "review     {} {} open since {}\n",
             s(r, "key"),
-            s(r, "subject")
+            s(r, "subject"),
+            s(r, "requested_at")
         ));
     }
     more(&mut out, "open_reviews_not_listed", "open review(s)");
@@ -1493,6 +1494,13 @@ fn render_state(v: &Value) -> String {
             s(r, "state"),
             r["answers"].as_array().map(Vec::len).unwrap_or(0)
         ));
+        if let Some(asked) = r["requested_at"].as_str() {
+            let lapsed = r["lapsed"].as_str().map(|why| format!("; lapsed: {why}"));
+            out.push_str(&format!(
+                "           asked {asked}{}\n",
+                lapsed.unwrap_or_default()
+            ));
+        }
         if let Some(result) = r["result"].as_str() {
             let first = result.lines().next().unwrap_or_default();
             out.push_str(&format!("           result: {}\n", clip(first, 120)));
@@ -1974,7 +1982,7 @@ mod tests {
                     { "runtime": "bare", "liveness": "live" },
                 ],
                 "runtimes_not_listed": 2,
-                "open_reviews": [{ "key": "r-1", "subject": "feature/x" }],
+                "open_reviews": [{ "key": "r-1", "subject": "feature/x", "requested_at": "2026-12-20T10:00:00Z" }],
                 "open_reviews_not_listed": 0,
                 "untaken_handovers": [
                     { "id": "h1", "runtime": b, "branch": "feature/h" },
@@ -1994,7 +2002,7 @@ mod tests {
             "runtime    bbbbbbbb…-0002 expired sessions 0 active claims 0 held newest -",
             "runtime    bare live sessions 0 active claims 0 held",
             "           and 2 more runtime(s)",
-            "review     r-1 feature/x open",
+            "review     r-1 feature/x open since 2026-12-20T10:00:00Z",
             "handover   h1 from bbbbbbbb…-0002 branch feature/h untaken",
             "handover   h2 from bare branch - untaken",
             "           and 1 more untaken handover(s)",
@@ -2298,10 +2306,24 @@ mod tests {
         v["state"]["reviews"] = json!([{
             "key": "s/r2", "subject": "pre-flight #919", "state": "withdrawn", "answers": [],
             "result": format!("clean: 45 gates\nsecond line {}", "x".repeat(200)),
+        }, {
+            "key": "s/r3", "subject": "v0.29.0", "state": "withdrawn", "answers": [],
+            "requested_at": "2026-10-17T08:00:00Z", "lapsed": "unanswered",
+        }, {
+            "key": "s/r4", "subject": "v1.5.1", "state": "open", "answers": [],
+            "requested_at": "2026-12-20T08:00:00Z",
         }]);
         let text = render_state(&v);
         assert!(
             text.contains("review     s/r2 pre-flight #919 withdrawn (0 answer(s))\n"),
+            "{text}"
+        );
+        assert!(
+            text.contains("           asked 2026-10-17T08:00:00Z; lapsed: unanswered\n"),
+            "{text}"
+        );
+        assert!(
+            text.contains("           asked 2026-12-20T08:00:00Z\n"),
             "{text}"
         );
         assert!(

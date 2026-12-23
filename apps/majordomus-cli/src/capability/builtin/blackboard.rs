@@ -259,6 +259,8 @@ pub struct BlackboardConflict {
 pub struct BlackboardReview {
     /// The review's key in the journal.
     pub key: String,
+    /// When it was asked, RFC 3339. The longest waiting is first.
+    pub requested_at: String,
     /// The requesting worker's key, or its session key when no worker holds it.
     pub from: String,
     /// What it asks about.
@@ -722,7 +724,11 @@ pub(crate) fn project(
             .take(MAX_CONFLICTS)
             .cloned()
             .collect();
-        for r in m.reviews.iter().filter(|r| r.state == ReviewState::Open) {
+        let mut open: Vec<_> = (m.reviews.iter())
+            .filter(|r| r.state == ReviewState::Open)
+            .collect();
+        crate::order::canonical(&mut open);
+        for r in open {
             let from = held
                 .get(&r.session)
                 .cloned()
@@ -745,6 +751,7 @@ pub(crate) fn project(
             if reviews.len() < MAX_RECORDS {
                 reviews.push(BlackboardReview {
                     key: r.key.clone(),
+                    requested_at: r.requested_at.clone(),
                     from,
                     subject: r.subject.clone(),
                     reviewer: r.reviewer.clone(),
@@ -1473,6 +1480,8 @@ mod tests {
             state: ReviewState::Open,
             answers: Vec::new(),
             result: None,
+            requested_at: String::new(),
+            lapsed: None,
         };
         let state = CooperationState {
             reviews: vec![review("r1", &s.key), review("r2", "board-p1")],
@@ -1628,6 +1637,8 @@ mod tests {
             state: ReviewState::Open,
             answers: Vec::new(),
             result: None,
+            requested_at: String::new(),
+            lapsed: None,
         };
         let mut reviews = vec![review(0, None)];
         reviews.extend((1..=MAX_RECORDS).map(|n| review(n, Some("1b"))));

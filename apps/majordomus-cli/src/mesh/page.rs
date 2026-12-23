@@ -363,7 +363,7 @@ pub fn narrow(state: &CooperationState, query: &Query) -> CooperationState {
         })
         .cloned()
         .collect();
-    let reviews: Vec<_> = state
+    let mut reviews: Vec<_> = state
         .reviews
         .iter()
         .filter(|r| query.admits_session(&r.session))
@@ -380,6 +380,10 @@ pub fn narrow(state: &CooperationState, query: &Query) -> CooperationState {
         })
         .cloned()
         .collect();
+    // the open list is read by who has waited longest; the whole history stays in key order
+    if query.open_only() {
+        crate::order::canonical(&mut reviews);
+    }
     let records: Vec<_> = state
         .records
         .iter()
@@ -628,7 +632,7 @@ pub struct RuntimeSummary {
 /// ```
 /// use majordomus_cli::mesh::page::ReviewBrief;
 ///
-/// let brief = ReviewBrief { key: "s/r1".into(), subject: "feature/x".into(), issue: None,
+/// let brief = ReviewBrief { key: "s/r1".into(), requested_at: "2026-12-20T10:00:00Z".into(), subject: "feature/x".into(), issue: None,
 ///     reviewer: None };
 /// assert!(serde_json::to_value(&brief).unwrap().get("issue").is_none(), "absent, not null");
 /// ```
@@ -637,6 +641,8 @@ pub struct RuntimeSummary {
 pub struct ReviewBrief {
     /// `<stream>/<review>`.
     pub key: String,
+    /// When it was asked, RFC 3339; the list is in this order, the longest waiting first.
+    pub requested_at: String,
     /// What is to be reviewed, cut to [`SUMMARY_TEXT`] characters.
     pub subject: String,
     /// The issue.
@@ -645,6 +651,13 @@ pub struct ReviewBrief {
     /// The runtime asked, when one was.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reviewer: Option<String>,
+}
+
+/// In the order of the reviews it summarises: the longest waiting first, then by key.
+impl crate::order::Ordered for ReviewBrief {
+    fn order_key(&self) -> crate::order::OrderKey<'_> {
+        crate::order::OrderKey::plain(&self.requested_at, &self.key)
+    }
 }
 
 /// A handover nobody has taken, told briefly: the id `mesh.handover.consume` takes, who
@@ -847,17 +860,19 @@ pub fn summarize(
     summary.runtimes_not_listed = all.len().saturating_sub(SUMMARY_LIST);
     summary.runtimes = all.into_iter().take(SUMMARY_LIST).collect();
 
-    let open: Vec<ReviewBrief> = state
+    let mut open: Vec<ReviewBrief> = state
         .reviews
         .iter()
         .filter(|r| r.state == ReviewState::Open)
         .map(|r| ReviewBrief {
             key: r.key.clone(),
+            requested_at: r.requested_at.clone(),
             subject: cut(&r.subject),
             issue: r.issue.clone(),
             reviewer: r.reviewer.clone(),
         })
         .collect();
+    crate::order::canonical(&mut open);
     summary.open_reviews_not_listed = open.len().saturating_sub(SUMMARY_LIST);
     summary.open_reviews = open.into_iter().take(SUMMARY_LIST).collect();
 
