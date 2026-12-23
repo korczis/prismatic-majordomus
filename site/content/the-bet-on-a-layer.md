@@ -54,7 +54,7 @@ I am also betting that in regulated fields the question "who did this, and under
 
 ## A format, not a platform
 
-`.ai/` is ordinary files in git. Majordomus runs locally and never calls a model. That is deliberate. A platform wants you to move into it; a format wants anyone to be able to read it: Claude, Codex, Gemini, and a tool that does not exist yet. If this layer is to outlive the next change of models, it must not become one more place you cannot leave.
+`.ai/` is ordinary files in git. Majordomus runs locally, and its task cycle calls no model. That is deliberate. A platform wants you to move into it; a format wants anyone to be able to read it: Claude, Codex, Gemini, and a tool that does not exist yet. If this layer is to outlive the next change of models, it must not become one more place you cannot leave.
 
 ## What I do not claim
 

@@ -36,6 +36,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I2724; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares apps/majordomus-cli/src/capability/builtin/health.rs with I3016; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I3071; they may not run concurrently |
+| WARN | `scope_conflict` | `I2700` | shares test/cases with I3117; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I3122; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I3141; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares apps/majordomus-cli/src/http/router.rs with I3176; they may not run concurrently |

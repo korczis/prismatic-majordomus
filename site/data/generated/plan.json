@@ -44893,7 +44893,10 @@
         "README.md",
         "docs/LAUNCH.md",
         "docs/CLAIMS.yaml",
-        ".ai/repo/project/intents"
+        ".ai/repo/project/intents",
+        "docs/claims/readme-claims-bound.md",
+        "test/cases/5242_readme_claims_bound.sh",
+        ".ai/repo/project/issues/I3117.yaml"
       ],
       "non_scope": [
         "Marketing rewrite",
@@ -44913,6 +44916,7 @@
         "A new case carrying evidence readme_claims_bound (its number from scripts/case-numbers next, announced on the board when the issue starts) binds each corrected sentence through docs/CLAIMS.yaml claim readme_claims_bound, and intent criterion public-text-true is rebound to that claim"
       ],
       "validation": [
+        "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5242_readme_claims_bound",
         "scripts/ci/claim-proof-check",
         "scripts/ci/english-only-check"
       ],
@@ -62860,14 +62864,16 @@
         "site/data/marketing.toml",
         "scripts/ci/homepage-check",
         "test/cases/3737_the_plan_card_says_what_each_status_means.sh",
+        "docs/PRODUCT.md",
+        "site/i18n/cs/memory",
+        "test/cases/333_homepage_narrative.sh",
         ".ai/repo/project/issues/I3764.yaml"
       ],
       "non_scope": [
         "The roadmap page's own summary, filters and collapsed groups (I3755) and its prose (I3751)",
         "Release dates and the last delivery per open milestone on /roadmap/ and /ui (I3768)",
         "The per-milestone progress bars of /roadmap/, the milestone pages and /ui (I3773); this card's one bar uses the same done-over-required rule",
-        "Which commit the delivery stages are observed at (I3769)",
-        "Czech translations of the new labels; the translation memory is I3753's and is exported after this lands"
+        "Which commit the delivery stages are observed at (I3769)"
       ],
       "objective": "In the homepage hero card, label each declared issue status with a plain phrase declared in site/data/marketing.toml (blocked reads as waiting on a dependency), link each status count to a place that lists exactly the issues with that status, say in one declared line why the history's released count and the records' done count differ, draw a progress bar of done issues over the issues that are not cancelled from the same counts the card already shows, and place a visible roadmap link beside the changelog link outside any disclosure.",
       "why": "The largest figure in the hero is the blocked count, a raw lowercase status word a visitor cannot read, and every count opens the same unfiltered page, so the card shows numbers a visitor cannot act on. The only labelled roadmap link sits inside a collapsed disclosure in the proof section, although the roadmap is where the plan's work is followed. The owner decided on 2026-10-20 that every plan surface shows progress bars and dates, and withdrew the position that a bar would be untrue, so the card's own no-bar rationale goes. Found by the landing audit (L-P2-2, L-P2-6; campaign defect D25). Related: I3224. index.html and marketing.toml sit under a stale claim of I2745, which is completed; ask its holder to release it before claiming.",
@@ -62917,6 +62923,7 @@
         "site/data/marketing.toml",
         "scripts/ci/homepage-check",
         "test/cases/3738_the_provider_figure_says_what_it_counts.sh",
+        "site/i18n/cs/memory",
         ".ai/repo/project/issues/I3765.yaml"
       ],
       "non_scope": [
@@ -62970,13 +62977,15 @@
         "site/data/marketing.toml",
         "scripts/ci/homepage-check",
         "test/cases/3739_the_install_section_links_each_page_once.sh",
+        "test/cases/12_site_build.sh",
+        "docs/PRODUCT.md",
+        "site/i18n/cs/memory",
         ".ai/repo/project/issues/I3766.yaml"
       ],
       "non_scope": [
         "The refusal corpus or the order of terminal.json (scripts/generate-site-data)",
         "The getting-started page and the install reference page",
-        "The install command and the installer",
-        "Czech translations of the changed labels; the translation memory is I3753's and is exported after this lands"
+        "The install command and the installer"
       ],
       "objective": "Remove the second link to the install reference from the homepage's install section, give the button after the copy button a label that says what /getting-started/ adds rather than repeating the install action, and render the list of other recorded refusals grouped by use case, each use case named once with its refusals under it; have homepage-check refuse a section that links the same page twice with the same text and a refusal list that names one use case twice.",
       "why": "The install section says the same link twice within a few lines, and the button after the copy button reads as a second way to do what the copy button just did. The disclosure of other recorded refusals repeats one use-case title three times, so twelve refusals read as noise instead of as the evidence they are. Found by the landing audit of 2026-10-20 (L-P2-7; campaign defect D28). index.html sits under a stale claim of I2745, which is completed; ask its holder to release it before claiming.",
@@ -103558,6 +103567,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I1505",
+      "message": "shares test/cases with I3117; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I1505",
       "message": "shares test/cases with I3122; they may not run concurrently"
     },
     {
@@ -117076,6 +117091,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2700",
+      "message": "shares test/cases with I3117; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2700",
       "message": "shares test/cases with I3122; they may not run concurrently"
     },
     {
@@ -117287,6 +117308,12 @@
       "code": "scope_conflict",
       "subject": "I2709",
       "message": "shares apps/majordomus-cli/src/mesh with I3072; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2709",
+      "message": "shares test/cases with I3117; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -118630,6 +118657,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I2722",
+      "message": "shares test/cases with I3117; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2722",
       "message": "shares test/cases with I3122; they may not run concurrently"
     },
     {
@@ -118787,6 +118820,12 @@
       "code": "scope_conflict",
       "subject": "I2724",
       "message": "shares apps/majordomus-cli/src/mesh with I3072; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I2724",
+      "message": "shares test/cases with I3117; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -149463,6 +149502,18 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
+      "subject": "I3117",
+      "message": "shares test/cases/5242_readme_claims_bound.sh with I3825; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3117",
+      "message": "shares test/cases/5242_readme_claims_bound.sh with I3837; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
       "subject": "I3118",
       "message": "shares docs/CLAIMS.yaml with I3120; they may not run concurrently"
     },
@@ -161026,6 +161077,24 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3751",
+      "message": "shares site/i18n/cs/memory with I3764; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3751",
+      "message": "shares site/i18n/cs/memory with I3765; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3751",
+      "message": "shares site/i18n/cs/memory with I3766; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3751",
       "message": "shares site/content/roadmap.md with I3775; they may not run concurrently"
     },
     {
@@ -161110,6 +161179,24 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3753",
+      "message": "shares site/i18n/cs/memory with I3764; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3753",
+      "message": "shares site/i18n/cs/memory with I3765; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3753",
+      "message": "shares site/i18n/cs/memory with I3766; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3753",
       "message": "shares site/i18n/cs/memory with I3810; they may not run concurrently"
     },
     {
@@ -161183,6 +161270,24 @@
       "code": "scope_conflict",
       "subject": "I3757",
       "message": "shares apps/majordomus-cli/src/plan.rs with I3763; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3757",
+      "message": "shares site/i18n/cs/memory with I3764; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3757",
+      "message": "shares site/i18n/cs/memory with I3765; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3757",
+      "message": "shares site/i18n/cs/memory with I3766; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -161926,6 +162031,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3764",
+      "message": "shares site/i18n/cs/memory with I3810; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3764",
       "message": "shares site/templates/plan-section.html with I3841; they may not run concurrently"
     },
     {
@@ -161968,6 +162079,12 @@
       "level": "WARN",
       "code": "scope_conflict",
       "subject": "I3765",
+      "message": "shares site/i18n/cs/memory with I3810; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3765",
       "message": "shares scripts/ci/homepage-check with I4468; they may not run concurrently"
     },
     {
@@ -161993,6 +162110,12 @@
       "code": "scope_conflict",
       "subject": "I3766",
       "message": "shares site/templates/components.html with I3793; they may not run concurrently"
+    },
+    {
+      "level": "WARN",
+      "code": "scope_conflict",
+      "subject": "I3766",
+      "message": "shares site/i18n/cs/memory with I3810; they may not run concurrently"
     },
     {
       "level": "WARN",
@@ -174647,7 +174770,7 @@
     {
       "level": "WARN",
       "code": "scope_conflict",
-      "count": 12010,
+      "count": 12029,
       "examples": [
         {
           "level": "WARN",

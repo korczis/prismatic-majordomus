@@ -194,10 +194,12 @@
           <div class="inline-flex items-baseline gap-1.5"><dt class="text-xs text-body">{{ g.heading | lower }}</dt><dd class="font-mono text-sm font-bold text-heading" data-landings="{{ g.kind }}">{{ g.changes | length }}</dd></div>
           {%- endif %}{% endfor %}
         </dl>
-        <p class="mt-2 text-xs"><a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="text-fg-brand hover:underline">Every change, release by release &rarr;</a></p>
+        {#- the roadmap beside the changelog, in the card and outside any disclosure (I3764): the
+            card is where a visitor meets the project's delivery, and the plan is followed there -#}
+        <p class="mt-2 flex flex-wrap gap-x-4 text-xs" data-product-next><a href="{{ get_url(path="/changelog/", trailing_slash=true) }}" class="inline-flex min-h-11 items-center text-fg-brand hover:underline">Every change, release by release &rarr;</a> <a href="{{ roadmap_href }}" class="inline-flex min-h-11 items-center text-fg-brand hover:underline" data-product-roadmap>The milestones, in the order their graph derives &rarr;</a></p>
         {%- endif %}
       </div>
-      <p class="border-t border-default px-5 py-3 text-sm font-medium"><a href="{{ p_href }}" class="text-fg-brand hover:underline" data-product-open="{{ product.id }}">{{ m.hero.cta_product }} &rarr;</a>{% if p_published %} <span class="ms-1 text-xs font-normal text-body-subtle"{% if build and build.commit and build.commit != "unknown" %} data-product-commit="{{ build.commit }}"{% endif %}>{{ m.hero.product_snapshot }}{% if build and build.commit and build.commit != "unknown" %} {{ <source_built length={7} class="font-mono hover:underline" /> }}{% endif %}</span>{% endif %}</p>
+      <p class="border-t border-default px-5 py-3 text-sm font-medium"><a href="{{ p_href }}" class="text-fg-brand hover:underline" data-product-open="{{ product.id }}">{{ m.hero.cta_product }}: {{ product.short_title }} &rarr;</a>{% if p_published %} <span class="ms-1 text-xs font-normal text-body-subtle"{% if build and build.commit and build.commit != "unknown" %} data-product-commit="{{ build.commit }}"{% endif %}>{{ m.hero.product_snapshot }}{% if build and build.commit and build.commit != "unknown" %} {{ <source_built length={7} class="font-mono hover:underline" /> }}{% endif %}</span>{% endif %}</p>
     </figure>
     {%- endif %}
   </div>
@@ -206,7 +208,7 @@
       figure derived from the product model or the recorded corpus, none typed here. -#}
   <div class="border-t border-default bg-neutral-primary-soft">
     <dl class="mx-auto grid max-w-screen-xl grid-cols-2 gap-px px-4 sm:px-6 md:grid-cols-4 lg:px-8" data-hero-figures>
-      {%- set figures = [{"l": "blocking rules a machine enforces, not a reviewer", "v": blocking, "h": "/doctrines/", "k": "rules-blocking"}, {"l": "worked examples, each run to build this page", "v": cat.use_cases | length, "h": "/use-cases/", "k": ""}, {"l": "ways to work with it, from one source", "v": model.surfaces | length, "h": "/features/matrix/", "k": ""}, {"l": "AI coding tools it writes instructions for", "v": model.telemetry.providers, "h": "/docs/install/", "k": ""}] -%}
+      {%- set figures = [{"l": "blocking rules a machine enforces, not a reviewer", "v": blocking, "h": "/doctrines/", "k": "rules-blocking"}, {"l": "worked examples, each run to build this page", "v": cat.use_cases | length, "h": "/use-cases/", "k": ""}, {"l": "ways to work with it, from one source", "v": model.surfaces | length, "h": "/features/matrix/", "k": ""}, {"l": m.providers.figure, "v": model.telemetry.providers, "h": "/features/", "k": ""}] -%}
       {%- for f in figures %}
       <div class="min-w-0 px-2 py-5 sm:px-4"><dt class="text-xs leading-snug text-body"><a href="{{ get_url(path=f.h, trailing_slash=true) }}" class="hover:underline">{{ f.l }}</a></dt><dd{% if f.k %} data-figure="{{ f.k }}"{% endif %} class="mt-1 font-mono text-3xl font-bold tracking-tight text-heading">{{ f.v }}</dd></div>
       {%- endfor %}
@@ -542,14 +544,28 @@
     </p>
     <details class="mt-8 min-w-0 rounded-xl border border-default bg-neutral-primary-soft">
       <summary class="cursor-pointer px-4 py-3 text-base font-medium text-heading">{{ m.refuses.more }} ({{ term.counts.refusals }})</summary>
-      <ol class="divide-y divide-default border-t border-default" aria-label="Recorded refusals">
-        {%- for r in term.refusals %}
-        <li class="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-3">
-          <span class="min-w-0 break-all font-mono text-xs text-heading">$ {{ r.command }}</span>
-          <span class="shrink-0 font-mono text-xs"><span class="text-body-subtle">exit</span> <span class="ms-1 rounded bg-danger-soft px-1.5 py-0.5 font-semibold text-fg-danger-strong">{{ r.exit }}</span></span>
-          <a href="{{ base }}{{ r.route }}" class="min-w-0 text-xs font-medium text-fg-brand hover:underline">{{ r.use_case_title }} &rarr;</a>
+      {#- grouped by the use case each refusal proves (I3766): every use case once, in the
+          catalogue's order, as a link to its page, with its commands and exit statuses under
+          it; a refusal whose use case the catalogue does not carry is still listed, so the
+          list holds every recorded refusal. homepage-check `refusals` holds both. -#}
+      {%- set uc_ids = [u.id for u in cat.use_cases] %}
+      <ol class="divide-y divide-default border-t border-default" aria-label="Recorded refusals" data-refusals>
+        {%- for u in cat.use_cases %}{% set mine = [r for r in term.refusals if r.use_case == u.id] %}{% if mine | length > 0 %}
+        <li class="min-w-0 px-4 py-3" data-refusal-group="{{ u.id }}">
+          <a href="{{ base }}{{ mine[0].route }}" class="inline-flex min-h-11 items-center text-sm font-medium text-fg-brand hover:underline">{{ mine[0].use_case_title }} &rarr;</a>
+          <ul class="mt-1.5 space-y-1">
+            {%- for r in mine %}
+            <li class="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1" data-refusal><span class="min-w-0 break-all font-mono text-xs text-heading">$ {{ r.command }}</span><span class="shrink-0 font-mono text-xs"><span class="text-body-subtle">exit</span> <span class="ms-1 rounded bg-danger-soft px-1.5 py-0.5 font-semibold text-fg-danger-strong">{{ r.exit }}</span></span></li>
+            {%- endfor %}
+          </ul>
         </li>
-        {%- endfor %}
+        {%- endif %}{% endfor %}
+        {%- for r in term.refusals %}{% if r.use_case not in uc_ids %}
+        <li class="min-w-0 px-4 py-3" data-refusal-group="{{ r.use_case }}">
+          <a href="{{ base }}{{ r.route }}" class="inline-flex min-h-11 items-center text-sm font-medium text-fg-brand hover:underline">{{ r.use_case_title }} &rarr;</a>
+          <ul class="mt-1.5"><li class="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1" data-refusal><span class="min-w-0 break-all font-mono text-xs text-heading">$ {{ r.command }}</span><span class="shrink-0 font-mono text-xs"><span class="text-body-subtle">exit</span> <span class="ms-1 rounded bg-danger-soft px-1.5 py-0.5 font-semibold text-fg-danger-strong">{{ r.exit }}</span></span></li></ul>
+        </li>
+        {%- endif %}{% endfor %}
       </ol>
     </details>
   </div>
@@ -622,7 +638,6 @@
         {%- endif %}{% endfor %}
       </div>
       <p class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-        <a href="{{ get_url(path="/roadmap/", trailing_slash=true) }}" class="text-fg-brand underline">The milestones, in the order their graph derives &rarr;</a>
         <a href="{{ get_url(path="/method/argument/", trailing_slash=true) }}" class="text-fg-brand underline">The model stage by stage &rarr;</a>
       </p>
       </div>
@@ -637,18 +652,20 @@
 
 {#- 9. install — how to start: the one action. The commands are data/registry/distribution.json's, which
     the executable generates from share/distribution.yaml; homepage-check holds this section
-    to carrying all of them. -#}
+    to carrying all of them. The install reference is linked once, by the component; the
+    button after it names what /getting-started/ adds (marketing.toml [install] next), not the
+    install the copy button already did, and homepage-check `links` refuses a page linked twice
+    in one section under the same words (I3766). -#}
 <section id="install" class="{{ stage }} relative isolate scroll-mt-20 overflow-hidden bg-neutral-primary">
   <div class="mx-auto max-w-screen-xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
     {{ <landing_head number="09" kicker={m.install.kicker} title={m.install.title} lead={m.install.layer} /> }}
     {{ <install command={dist.install_command} next={dist.next_command} binary={dist.binary} install_dir={dist.install_dir} docs_href={get_url(path="/docs/install/", trailing_slash=true)} /> }}
     <p class="mt-4 text-sm text-body">Confirm what was installed: <code class="rounded-base border border-default bg-neutral-primary px-1.5 py-0.5 font-mono text-xs text-heading">{{ dist.verify_command }}</code></p>
     <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-      <a href="{{ get_url(path="/getting-started/", trailing_slash=true) }}" class="inline-flex items-center justify-center rounded-base bg-brand px-5 py-3 text-sm font-medium text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">Install Majordomus</a>
+      <a href="{{ get_url(path="/getting-started/", trailing_slash=true) }}" class="inline-flex items-center justify-center rounded-base bg-brand px-5 py-3 text-center text-sm font-medium text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium" data-install-next>{{ m.install.next }}</a>
       <a href="{{ project.repository_url }}" class="inline-flex items-center justify-center rounded-base border border-default bg-neutral-primary px-5 py-3 text-sm font-medium text-heading hover:bg-neutral-secondary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">View the source</a>
     </div>
     <p class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-      <a href="{{ get_url(path="/docs/install/", trailing_slash=true) }}" class="text-fg-brand hover:underline">Platforms, pinning a version, the security model</a>
       <a href="{{ get_url(path="/features/", trailing_slash=true) }}" class="text-fg-brand hover:underline">Every feature</a>
       <a href="{{ get_url(path="/guarantees/", trailing_slash=true) }}" class="text-fg-brand hover:underline">Read the guarantees</a>
       <a href="{{ get_url(path="/docs/product/", trailing_slash=true) }}" class="text-fg-brand hover:underline">How this page is derived</a>

@@ -30,7 +30,11 @@ the repository instead of a conversation; it reports when two workers are about 
 and it refuses to call work finished until a contract is met. It runs entirely on your own
 machines: a small, portable shell tool answers the task cycle, and the Rust executable it ships
 answers everything else — the server, MCP, the Cockpit, the mesh, the plan and the integration
-queue. It never invokes a model.
+queue. The task cycle, the server and the mesh call no model. Two parts do, and only when a
+person or a worker runs them by name: the optional advisor consult of `majordomus reasoning`
+(`scripts/advisor-consult`), which carries a recorded question to the advisor CLIs or model APIs a
+person has configured ([`docs/REASONING.md`](docs/REASONING.md)), and `majordomus economics run`,
+which measures live coding-agent sessions ([`docs/ECONOMICS.md`](docs/ECONOMICS.md)).
 
 It keeps itself current. `majordomus self update --check` names the running and the stable
 release, and `--apply` re-runs the published installer, which verifies every archive before it
@@ -572,7 +576,8 @@ Unknown keys anywhere are errors, so a typo fails loudly.
 
 ## What this is not
 
-- not a model, and it never invokes one
+- not a model; it asks one only in the optional advisor consult and in the measured sessions of
+  `majordomus economics run`, each run by name
 - not an agent framework, orchestrator, or runtime
 - not a prompt library or a memory system
 - not a daemon, database, queue, or hosted service; the Rust executable's `mcp` and

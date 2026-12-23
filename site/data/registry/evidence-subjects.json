@@ -2199,6 +2199,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:readme-claims-bound",
+      "path": "/evidence/claims/readme-claims-bound/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:reasoning-survives-the-session",
       "path": "/evidence/claims/reasoning-survives-the-session/"
     },
@@ -11464,6 +11469,29 @@
             ".ai/repo/rules/project/english-only.v4.md",
             "scripts/ci/english-only-check",
             "test/cases/403_published_translation.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:readme-claims-bound": {
+      "kind": "claim",
+      "id": "readme-claims-bound",
+      "status": "guaranteed",
+      "page": "/evidence/claims/readme-claims-bound/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:5242_readme_claims_bound",
+          "path": "test/cases/5242_readme_claims_bound.sh",
+          "category": "e2e",
+          "inputs": [
+            "README.md",
+            "scripts/advisor-consult",
+            "test/cases/5242_readme_claims_bound.sh"
           ]
         }
       ],
@@ -31426,6 +31454,9 @@
     "suite:3724_the_roadmap_says_what_the_plan_holds",
     "suite:3726_a_record_holds_no_template_delimiter",
     "suite:3732_every_languages_homepage_is_held_to_its_budget",
+    "suite:3737_the_plan_card_says_what_each_status_means",
+    "suite:3738_the_provider_figure_says_what_it_counts",
+    "suite:3739_the_install_section_links_each_page_once",
     "suite:373_delivery_is_computed",
     "suite:3742_a_published_page_reads_delivery_at_its_build_commit",
     "suite:3747_a_gated_step_leaves_its_receipt",

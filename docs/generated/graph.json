@@ -4248,6 +4248,14 @@
         "external": true
       },
       {
+        "id": "file:scripts/advisor-consult",
+        "kind": "file",
+        "label": "advisor-consult",
+        "summary": "named by the layer; not an object of this index",
+        "source": "scripts/advisor-consult",
+        "external": true
+      },
+      {
         "id": "file:scripts/ci-plan",
         "kind": "file",
         "label": "ci-plan",
@@ -13800,6 +13808,21 @@
         }
       },
       {
+        "id": "majordomus://claim/readme-claims-bound",
+        "kind": "claim",
+        "label": "readme-claims-bound",
+        "summary": "The README and the launch page say that the task cycle calls no model and name the two parts that ask one when run by name (the optional advisor consult and the economics measurement), and that an expedited landing is an override on the owner's recorded word, and a test fails when either stops being what master does",
+        "route": "/cockpit/objects/claim/readme-claims-bound",
+        "source": "docs/CLAIMS.yaml",
+        "status": "guaranteed",
+        "facts": {
+          "implementation": "scripts/advisor-consult",
+          "responsibility": "none",
+          "source": "README.md",
+          "test": "test/cases/5242_readme_claims_bound.sh"
+        }
+      },
+      {
         "id": "majordomus://claim/reasoning-survives-the-session",
         "kind": "claim",
         "label": "reasoning-survives-the-session",
@@ -19982,6 +20005,14 @@
         "summary": "A published page in another language is declared, and declares itself",
         "route": "/cockpit/objects/document/docs-claims-published-translation-is-declared-md",
         "source": "docs/claims/published-translation-is-declared.md"
+      },
+      {
+        "id": "majordomus://document/docs/claims/readme-claims-bound.md",
+        "kind": "document",
+        "label": "docs/claims/readme-claims-bound.md",
+        "summary": "The README and the launch page say only what the product does about models and expedited landings",
+        "route": "/cockpit/objects/document/docs-claims-readme-claims-bound-md",
+        "source": "docs/claims/readme-claims-bound.md"
       },
       {
         "id": "majordomus://document/docs/claims/reasoning-survives-the-session.md",
@@ -52533,7 +52564,10 @@
             "README.md",
             "docs/LAUNCH.md",
             "docs/CLAIMS.yaml",
-            ".ai/repo/project/intents"
+            ".ai/repo/project/intents",
+            "docs/claims/readme-claims-bound.md",
+            "test/cases/5242_readme_claims_bound.sh",
+            ".ai/repo/project/issues/I3117.yaml"
           ],
           "serves": [
             "a-claim-stands-only-on-its-evidence#public-text-true"
@@ -52541,6 +52575,7 @@
           "slug": "readme-states-what-master-does",
           "updated_at": "2026-10-30",
           "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5242_readme_claims_bound",
             "scripts/ci/claim-proof-check",
             "scripts/ci/english-only-check"
           ]
@@ -67253,8 +67288,7 @@
             "The roadmap page's own summary, filters and collapsed groups (I3755) and its prose (I3751)",
             "Release dates and the last delivery per open milestone on /roadmap/ and /ui (I3768)",
             "The per-milestone progress bars of /roadmap/, the milestone pages and /ui (I3773); this card's one bar uses the same done-over-required rule",
-            "Which commit the delivery stages are observed at (I3769)",
-            "Czech translations of the new labels; the translation memory is I3753's and is exported after this lands"
+            "Which commit the delivery stages are observed at (I3769)"
           ],
           "parallel_safe": false,
           "priority": "p2",
@@ -67265,6 +67299,9 @@
             "site/data/marketing.toml",
             "scripts/ci/homepage-check",
             "test/cases/3737_the_plan_card_says_what_each_status_means.sh",
+            "docs/PRODUCT.md",
+            "site/i18n/cs/memory",
+            "test/cases/333_homepage_narrative.sh",
             ".ai/repo/project/issues/I3764.yaml"
           ],
           "slug": "the-plan-card-says-what-each-status-means",
@@ -67310,6 +67347,7 @@
             "site/data/marketing.toml",
             "scripts/ci/homepage-check",
             "test/cases/3738_the_provider_figure_says_what_it_counts.sh",
+            "site/i18n/cs/memory",
             ".ai/repo/project/issues/I3765.yaml"
           ],
           "slug": "the-provider-figure-says-what-it-counts",
@@ -67344,8 +67382,7 @@
           "non_scope": [
             "The refusal corpus or the order of terminal.json (scripts/generate-site-data)",
             "The getting-started page and the install reference page",
-            "The install command and the installer",
-            "Czech translations of the changed labels; the translation memory is I3753's and is exported after this lands"
+            "The install command and the installer"
           ],
           "parallel_safe": false,
           "priority": "p2",
@@ -67356,6 +67393,9 @@
             "site/data/marketing.toml",
             "scripts/ci/homepage-check",
             "test/cases/3739_the_install_section_links_each_page_once.sh",
+            "test/cases/12_site_build.sh",
+            "docs/PRODUCT.md",
+            "site/i18n/cs/memory",
             ".ai/repo/project/issues/I3766.yaml"
           ],
           "slug": "the-install-section-links-each-page-once",
@@ -123087,6 +123127,27 @@
         "source": "test/cases/3732_every_languages_homepage_is_held_to_its_budget.sh"
       },
       {
+        "id": "majordomus://test/test/cases/3737_the_plan_card_says_what_each_status_means.sh",
+        "kind": "test",
+        "label": "test/cases/3737_the_plan_card_says_what_each_status_means.sh",
+        "route": "/cockpit/objects/test/test-cases-3737-the-plan-card-says-what-each-status-means-sh",
+        "source": "test/cases/3737_the_plan_card_says_what_each_status_means.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/3738_the_provider_figure_says_what_it_counts.sh",
+        "kind": "test",
+        "label": "test/cases/3738_the_provider_figure_says_what_it_counts.sh",
+        "route": "/cockpit/objects/test/test-cases-3738-the-provider-figure-says-what-it-counts-sh",
+        "source": "test/cases/3738_the_provider_figure_says_what_it_counts.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/3739_the_install_section_links_each_page_once.sh",
+        "kind": "test",
+        "label": "test/cases/3739_the_install_section_links_each_page_once.sh",
+        "route": "/cockpit/objects/test/test-cases-3739-the-install-section-links-each-page-once-sh",
+        "source": "test/cases/3739_the_install_section_links_each_page_once.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/373_delivery_is_computed.sh",
         "kind": "test",
         "label": "test/cases/373_delivery_is_computed.sh",
@@ -124317,6 +124378,13 @@
         "label": "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
         "route": "/cockpit/objects/test/test-cases-5217-a-hand-written-page-is-never-resolved-as-derived-sh",
         "source": "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5242_readme_claims_bound.sh",
+        "kind": "test",
+        "label": "test/cases/5242_readme_claims_bound.sh",
+        "route": "/cockpit/objects/test/test-cases-5242-readme-claims-bound-sh",
+        "source": "test/cases/5242_readme_claims_bound.sh"
       },
       {
         "id": "majordomus://test/test/cases/529_the_preflight_reads_the_one_verdict.sh",
@@ -144423,6 +144491,26 @@
         "kind": "tested_by"
       },
       {
+        "source": "majordomus://claim/readme-claims-bound",
+        "target": "file:scripts/advisor-consult",
+        "kind": "implemented_by"
+      },
+      {
+        "source": "majordomus://claim/readme-claims-bound",
+        "target": "kind:claim",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://claim/readme-claims-bound",
+        "target": "majordomus://document/README.md",
+        "kind": "defined_in"
+      },
+      {
+        "source": "majordomus://claim/readme-claims-bound",
+        "target": "majordomus://test/test/cases/5242_readme_claims_bound.sh",
+        "kind": "tested_by"
+      },
+      {
         "source": "majordomus://claim/reasoning-survives-the-session",
         "target": "file:apps/majordomus-cli/src/reasoning/state.rs",
         "kind": "implemented_by"
@@ -148094,6 +148182,11 @@
       },
       {
         "source": "majordomus://document/docs/claims/published-translation-is-declared.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/claims/readme-claims-bound.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -177698,6 +177791,21 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/3737_the_plan_card_says_what_each_status_means.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/3738_the_provider_figure_says_what_it_counts.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/3739_the_install_section_links_each_page_once.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/373_delivery_is_computed.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -178574,6 +178682,11 @@
       },
       {
         "source": "majordomus://test/test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5242_readme_claims_bound.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -183684,8 +183797,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4920,
-      "edges": 11084,
+      "nodes": 4927,
+      "edges": 11093,
       "acyclic": false,
       "truncated": false
     }

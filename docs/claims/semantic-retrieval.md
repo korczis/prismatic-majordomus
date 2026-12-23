@@ -25,7 +25,7 @@ Three reasons, in order of weight.
 
 An index is a second source of truth about what exists, and it can disagree with the records. Everything else in Majordomus is derived on read precisely so that this cannot happen; a stale index that quietly omits a handover is the same class of bug as a stale projection, with none of the stamping that catches one.
 
-An embedding adds a dependency, a model call and a similarity threshold. The tool makes no network call and invokes no model anywhere, and a retrieval feature is a poor reason to breach that.
+An embedding adds a dependency, a model call and a similarity threshold. No read of the records makes a network call or asks a model, and a retrieval feature is a poor reason to breach that.
 
 The corpus does not justify it. A repository's continuity records are a handful of Markdown files and one JSONL; a scan over them is faster than the staleness problem an index introduces.
 

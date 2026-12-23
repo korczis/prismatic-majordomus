@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `3f0b71a6706d`.
+Generated from canonical inputs `76bd588788bd`.
 
 ## Milestones
 
@@ -590,16 +590,16 @@ Generated from canonical inputs `3f0b71a6706d`.
 
 ## Findings
 
-12051 finding(s), each on the page of the milestone its subject is or belongs to:
+12070 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
 | [`M002`](plan-status/M002.md) | 39 |
 | [`M003`](plan-status/M003.md) | 10 |
-| [`M004`](plan-status/M004.md) | 317 |
+| [`M004`](plan-status/M004.md) | 318 |
 | [`a-bounded-task-is-carried-to-accepted-work`](plan-status/a-bounded-task-is-carried-to-accepted-work.md) | 289 |
 | [`a-change-is-judged-in-minutes`](plan-status/a-change-is-judged-in-minutes.md) | 108 |
-| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 229 |
+| [`a-claim-stands-only-on-its-evidence`](plan-status/a-claim-stands-only-on-its-evidence.md) | 231 |
 | [`a-derive-does-only-the-work-its-inputs-changed`](plan-status/a-derive-does-only-the-work-its-inputs-changed.md) | 68 |
 | [`a-downstream-adopters-findings-are-fixed-in-the-tool`](plan-status/a-downstream-adopters-findings-are-fixed-in-the-tool.md) | 35 |
 | [`a-finding-is-tracked-to-its-issue`](plan-status/a-finding-is-tracked-to-its-issue.md) | 3 |
@@ -629,7 +629,7 @@ Generated from canonical inputs `3f0b71a6706d`.
 | [`command-and-deployment-criteria-are-judged`](plan-status/command-and-deployment-criteria-are-judged.md) | 8 |
 | [`delivery-economics-are-measured-over-declared-windows`](plan-status/delivery-economics-are-measured-over-declared-windows.md) | 2 |
 | [`derived-data-integrity`](plan-status/derived-data-integrity.md) | 22 |
-| [`development-runtime`](plan-status/development-runtime.md) | 922 |
+| [`development-runtime`](plan-status/development-runtime.md) | 923 |
 | [`every-session-joins-the-mesh`](plan-status/every-session-joins-the-mesh.md) | 53 |
 | [`every-sessions-usage-is-observed`](plan-status/every-sessions-usage-is-observed.md) | 66 |
 | [`every-surface-follows-what-changed`](plan-status/every-surface-follows-what-changed.md) | 25 |
@@ -652,13 +652,13 @@ Generated from canonical inputs `3f0b71a6706d`.
 | [`one-kit-on-every-surface`](plan-status/one-kit-on-every-surface.md) | 8 |
 | [`peer-blackboard`](plan-status/peer-blackboard.md) | 3 |
 | [`prismatic-lumen`](plan-status/prismatic-lumen.md) | 12 |
-| [`public-proof`](plan-status/public-proof.md) | 120 |
+| [`public-proof`](plan-status/public-proof.md) | 125 |
 | [`recovery-from-injected-faults-is-proven`](plan-status/recovery-from-injected-faults-is-proven.md) | 3 |
 | [`repository-automation-is-typed`](plan-status/repository-automation-is-typed.md) | 33 |
 | [`runtime-adapters`](plan-status/runtime-adapters.md) | 9 |
-| [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 53 |
+| [`runtime-lifecycle`](plan-status/runtime-lifecycle.md) | 54 |
 | [`runtime-trust`](plan-status/runtime-trust.md) | 69 |
-| [`safe-self-update`](plan-status/safe-self-update.md) | 262 |
+| [`safe-self-update`](plan-status/safe-self-update.md) | 264 |
 | [`surfaces-never-disagree`](plan-status/surfaces-never-disagree.md) | 473 |
 | [`test-evidence`](plan-status/test-evidence.md) | 26 |
 | [`the-corpus-is-registered-before-it-runs`](plan-status/the-corpus-is-registered-before-it-runs.md) | 5 |
@@ -673,6 +673,6 @@ Generated from canonical inputs `3f0b71a6706d`.
 | [`the-ui-implements-through-the-mesh`](plan-status/the-ui-implements-through-the-mesh.md) | 3 |
 | [`the-ui-runs-and-explains`](plan-status/the-ui-runs-and-explains.md) | 25 |
 | [`the-ui-works-on-a-phone`](plan-status/the-ui-works-on-a-phone.md) | 19 |
-| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 332 |
+| [`truthful-plan-surfaces`](plan-status/truthful-plan-surfaces.md) | 339 |
 | [`two-folder-integration`](plan-status/two-folder-integration.md) | 14 |
 | [`web-sign-in`](plan-status/web-sign-in.md) | 53 |

@@ -19,12 +19,14 @@ scope:
   - "site/data/marketing.toml"
   - "scripts/ci/homepage-check"
   - "test/cases/3739_the_install_section_links_each_page_once.sh"
+  - "test/cases/12_site_build.sh"
+  - "docs/PRODUCT.md"
+  - "site/i18n/cs/memory"
   - ".ai/repo/project/issues/I3766.yaml"
 non_scope:
   - "The refusal corpus or the order of terminal.json (scripts/generate-site-data)"
   - "The getting-started page and the install reference page"
   - "The install command and the installer"
-  - "Czech translations of the changed labels; the translation memory is I3753's and is exported after this lands"
 acceptance_criteria:
   - "The built homepage's install section carries exactly one link to /docs/install/"
   - "The button after the copy button carries a label declared in marketing.toml that is not the install action"

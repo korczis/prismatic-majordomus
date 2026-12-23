@@ -39,9 +39,9 @@ satisfaction:
     evidence: command
     ref: "majordomus intent explain a-claim-stands-only-on-its-evidence"
   - id: public-text-true
-    criterion: "No README or site sentence contradicts master about runtime, model invocation, baselines or the edit guard (planned proof: docs/CLAIMS.yaml claim readme_claims_bound, held by scripts/ci/claim-proof-check (I3117))"
-    evidence: command
-    ref: "majordomus intent explain a-claim-stands-only-on-its-evidence"
+    criterion: "No README or site sentence contradicts master about runtime, model invocation, baselines or the edit guard (docs/CLAIMS.yaml claim readme-claims-bound, held by scripts/ci/claim-proof-check, binds the model-invocation and expedited-landing sentences of README.md and docs/LAUNCH.md, and the model sentences of the homepage, the manifesto, docs/CONCEPTS.md and the page the-bet-on-a-layer (I3117); runtime and baselines are I2971's and I4468's, and no other site page is bound yet)"
+    evidence: test
+    ref: test/cases/5242_readme_claims_bound.sh
   - id: unproven-never-reads-pass
     criterion: "No surface (/ui/rule, /ui/governance, the published snapshot, site/content/rules) draws a not_run, stale or unknown rule as pass, or as satisfied without its state (planned proof: the new case carrying case_unproven_never_reads_pass (I3112))"
     evidence: command

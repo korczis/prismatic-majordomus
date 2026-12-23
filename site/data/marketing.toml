@@ -1,10 +1,8 @@
-# The only hand-written prose on the site: positioning sentences and button labels; no claims
-# (derived from the layer) and no numbers (computed). scripts/site-check holds it to 90 lines.
 [hero]
-eyebrow = "The control layer for AI-assisted development"
+eyebrow = "The control layer for AI-assisted development" # this file is hand-written prose: positioning and labels; no claims, no numbers (scripts/site-check)
 title = "Your AI agents say the work is done."
 subtitle = "Majordomus makes them prove it."
-lead = "Majordomus keeps AI coding agents honest. It remembers what every session learned, keeps parallel agents out of each other's way, and accepts a task as finished only when your own checks pass. It works beside the agent you already use, and it never calls a model."
+lead = "Majordomus keeps AI coding agents honest. It remembers what every session learned, keeps parallel agents out of each other's way, and accepts a task as finished only when your own checks pass. It works beside the agent you already use, and its task cycle calls no model."
 cta_primary = "Watch it refuse unfinished work"
 cta_install = "Get started"
 cta_product = "Open the product"
@@ -76,11 +74,13 @@ plain = "Two numbers, kept apart on purpose. Declared is a promise written down 
 legend = "A solid line is held by a machine: a projection that disagrees with its declaration fails the build, and a blocking rule is decided by a validator or a test. A dashed line is declared and waits for its evidence: a guaranteed claim names the test that is to prove it, and it counts as supported only when a recorded run of this revision does."
 [providers]
 title = "Bring your own AI. Keep your own rules."
-boundary = "Majordomus never invokes a model; it decides what a worker is told, what it may touch, and whether its claim of being done can be believed."
+figure = "kinds of AI worker it can write an instruction file for"
+boundary = "Majordomus does not replace your agent; it decides what a worker is told, what it may touch, and whether its claim of being done can be believed."
 [install]
 kicker = "get started"
 title = "Running on your repository in minutes"
 layer = "One command installs it and one sets up your repository. It adds a single tracked directory, readable without the tool, and nothing else."
+next = "From nothing to a supervised repository, step by step"
 [write_once]
 title = "Write once. Surface everywhere."
 lead = "A rule, a skill, a decision, a use case, an operational moment, a feature: each is one file under the layer with a schema. Discovery finds it, the schema validates it, the index holds it, and every interface reads the index. Nothing registers anything."
