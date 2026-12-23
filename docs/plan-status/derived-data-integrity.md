@@ -32,20 +32,16 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3775` | shares site/content/roadmap.md with I3841; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares docs/SURFACES.md with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I3775` | shares docs/SURFACES.md with I5059; they may not run concurrently |
-| WARN | `scope_conflict` | `I3775` | shares test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I4521` | shares lib/usecase.sh with I4584; they may not run concurrently |
 | WARN | `scope_conflict` | `I4521` | shares lib/fleet.sh with I4606; they may not run concurrently |
-| WARN | `scope_conflict` | `I4521` | shares test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares scripts/derive with I4588; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares apps/majordomus-cli/src/graph.rs with I4791; they may not run concurrently |
-| WARN | `scope_conflict` | `I4586` | shares test/cases/4586_a_deriver_names_a_missing_object.sh with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares .githooks/pre-commit with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares .githooks/pre-commit with I4965; they may not run concurrently |
-| WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/project.awk with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4682; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4702; they may not run concurrently |
@@ -55,4 +51,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I5272; they may not run concurrently |

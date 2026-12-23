@@ -347,12 +347,14 @@ unguarded="$(printf '%s\n' "$ci_steps" | awk '
   /steps\.carried\.outputs\.carried != .true./ { guard=1 }
   END { if (step != "" && reads && !guard) print step }')"
 [ -z "$unguarded" ] || { echo "    a ci step that reads or decides from the gates runs on a carried verdict:"; printf '      %s\n' "$unguarded"; exit 1; }
-# the labels the script calls plan-changing are exactly the labels validate.yml reads
+# the labels the script calls plan-changing are exactly the labels validate.yml reads, and the
+# one the collision gate accepts by, which it reads from the event
 read_labels="$( { grep -oE "contains\(github\.event\.pull_request\.labels\.\*\.name, '[^']+'\)" "$W" | sed -E "s/.*, '([^']+)'\)/\1/"
-                  grep -oE '\*,[a-z:-]+,\*\)' "$W" | sed -E 's/\*,([^,]+),\*\)/\1/'; } | sort -u | tr '\n' ' ')"
+                  grep -oE '\*,[a-z:-]+,\*\)' "$W" | sed -E 's/\*,([^,]+),\*\)/\1/'
+                  sed -n 's/^ACCEPT="\(.*\)"$/\1/p' "$ROOT/scripts/ci/collision-gate"; } | sort -u | tr '\n' ' ')"
 script_labels="$(sed -n 's/^PLAN_LABELS="\(.*\)"$/\1/p' "$CV" | tr ' ' '\n' | sort -u | tr '\n' ' ')"
 [ -n "$read_labels" ] && [ "$read_labels" = "$script_labels" ] \
-  || { echo "    validate.yml reads the labels '$read_labels' and carried-verdict treats '$script_labels' as plan-changing"; exit 1; }
+  || { echo "    validate.yml and the collision gate read the labels '$read_labels' and carried-verdict treats '$script_labels' as plan-changing"; exit 1; }
 
 # the behaviour, against a stub forge
 CVX="$T/cv"; CVLOG="$CVX/gh.log"; mkdir -p "$CVX/bin" "$CVX/fx"
@@ -398,8 +400,8 @@ for a in opened synchronize reopened; do
   case "$LAST_OUT" in "run a $a event plans its change") ;; *) echo "    a $a event was not planned: $LAST_OUT"; exit 1 ;; esac
   [ ! -s "$CVLOG" ] || { echo "    a $a event read the forge"; exit 1; }
 done
-# b. ci:full and hold change what the run does: never carried, even on a green head
-for l in ci:full hold; do
+# b. ci:full, hold and collision:accepted change what the run does: never carried, even on a green head
+for l in ci:full hold collision:accepted; do
   expect_exit 0 cv decide labeled "$l" aaa || exit 1
   cv_says "run the label $l changes what this run does" "labeled $l"
 done
