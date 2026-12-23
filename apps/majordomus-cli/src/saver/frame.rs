@@ -6,7 +6,7 @@
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
-use super::canvas::Canvas;
+use super::canvas::{designed, Canvas, Rgb};
 use super::hud::{self, Frame};
 use super::model::Model;
 use super::scene::{Director, Set};
@@ -92,16 +92,54 @@ pub(crate) fn still(
     })
 }
 
-/// The canvas as coloured runs, row by row.
+/// The contrast a lit letter keeps against the ground: WCAG's 4.5:1 for text (AA).
+const LEGIBLE: f64 = 4.5;
+
+/// The ground every frame is drawn on: the design's sunken ground in the dark theme, which is
+/// the stage of the web screen (`ui/saver.rs`) and next to the black of a terminal.
+fn ground() -> Rgb {
+    static GROUND: std::sync::OnceLock<Rgb> = std::sync::OnceLock::new();
+    *GROUND.get_or_init(|| designed(|d| d.resolve("sunken", true).map(|r| r.literal)))
+}
+
+fn hex(c: Rgb) -> String {
+    format!("#{:02x}{:02x}{:02x}", c.0, c.1, c.2)
+}
+
+/// `rgb` when it reads at [`LEGIBLE`] on `ground`, else the first colour toward white, in
+/// twentieths, that does. A cell's colour is its hue scaled by its luminance toward black, so
+/// a dim cell is darker than its ground allows a letter to be; on 2026-12-23 the UI audit
+/// measured three such runs on `/ui/saver` below 4.5:1. The dimmest letter stays the dimmest
+/// one that can still be read, and a colour that reads is left as it is.
+pub(crate) fn legible(rgb: Rgb, ground: Rgb) -> Rgb {
+    let on = hex(ground);
+    let reads = |c: Rgb| crate::design::contrast::ratio(&hex(c), &on).is_some_and(|r| r >= LEGIBLE);
+    (0..=20u8)
+        .map(|step| rgb.mix(Rgb::white(), f32::from(step) / 20.0))
+        .find(|c| reads(*c))
+        .unwrap_or_else(Rgb::white)
+}
+
+/// The canvas as coloured runs, row by row, each lit run legible on the ground.
 pub(crate) fn runs(canvas: &Canvas) -> Vec<Vec<Run>> {
+    let ground = ground();
+    // a run is one colour, so the colour before is the one most often asked again
+    let mut last: Option<(Rgb, Rgb)> = None;
+    let mut lift = |rgb: Rgb| match last {
+        Some((from, to)) if from == rgb => to,
+        _ => {
+            let to = legible(rgb, ground);
+            last = Some((rgb, to));
+            to
+        }
+    };
     (0..canvas.h)
         .map(|y| {
             let mut row: Vec<Run> = Vec::new();
             for x in 0..canvas.w {
                 let c = canvas.get(x, y);
                 let (ch, colour) = if c.lit() {
-                    let rgb = c.colour();
-                    (c.ch, format!("#{:02x}{:02x}{:02x}", rgb.0, rgb.1, rgb.2))
+                    (c.ch, hex(lift(c.colour())))
                 } else {
                     (' ', String::new())
                 };
@@ -125,6 +163,42 @@ pub(crate) fn runs(canvas: &Canvas) -> Vec<Vec<Run>> {
 mod tests {
     use super::*;
     use crate::saver::model::{Strand, Verdict};
+
+    /// A letter drawn dim is lifted until it reads at 4.5:1 on the stage's ground, and one
+    /// that already reads keeps its colour; every lit run of a frame of dim cells reads.
+    #[test]
+    fn every_lit_letter_reads_on_the_ground_and_a_legible_one_is_left_alone() {
+        let ground = ground();
+        let ratio = |c: Rgb| crate::design::contrast::ratio(&hex(c), &hex(ground)).unwrap();
+        assert!(
+            ratio(Rgb::white()) >= LEGIBLE,
+            "the design's white reads on its ground"
+        );
+        let dim = Verdict::Ok.colour().at(0.15);
+        assert!(
+            ratio(dim) < LEGIBLE,
+            "a dim cell is darker than a letter may be"
+        );
+        let lifted = legible(dim, ground);
+        assert!(ratio(lifted) >= LEGIBLE);
+        assert_eq!(legible(Rgb::white(), ground), Rgb::white());
+        assert_eq!(legible(lifted, ground), lifted, "a legible colour is kept");
+
+        let mut canvas = Canvas::new(6, 2);
+        canvas.text(0, 0, "dim", Verdict::Ok.colour(), 0.15);
+        canvas.text(0, 1, "lit", Verdict::Fail.colour(), 1.0);
+        canvas.text(3, 1, "low", Verdict::Fail.colour(), 0.1);
+        let lit: Vec<Run> = runs(&canvas)
+            .into_iter()
+            .flatten()
+            .filter(|r| !r.colour.is_empty())
+            .collect();
+        assert!(lit.len() >= 2, "{lit:?}");
+        for run in &lit {
+            let r = crate::design::contrast::ratio(&run.colour, &hex(ground)).unwrap();
+            assert!(r >= LEGIBLE, "{run:?} reads at {r}");
+        }
+    }
 
     #[test]
     fn a_still_is_bounded_reproducible_and_its_runs_spell_its_text() {

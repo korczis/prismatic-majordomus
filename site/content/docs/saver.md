@@ -184,6 +184,12 @@ gives its status in the dark theme (`ok`, `warn`, `bad`, `neutral` for what nobo
 `share/design/tokens.yaml`, the declaration every other surface reads, so a change of the palette
 reaches the saver with no change to it.
 
+A cell's colour is its hue at its luminance, and a dim cell would be darker than a letter may be
+on the stage. So every lit run of a frame is lifted toward white just as far as it must go to
+read at 4.5:1 (WCAG AA for text) on the design's sunken ground in the dark theme, the stage the
+screen draws on (`saver/frame.rs`, `legible`). A colour that already reads keeps its value, and
+the dimmest letter stays the dimmest one that can still be read.
+
 ## XScreenSaver
 
 ```console
