@@ -8631,10 +8631,27 @@ mod tests {
                 epoch: 2,
             })
             .unwrap();
+        // a third session admitted under the same epoch after the winner is in conflict with it
+        c.journal()
+            .append_own(EventBody::ClaimAcquired {
+                claim: "c-late".into(),
+                session: "s3".into(),
+                scope: vec!["integration".into()],
+                intent: None,
+                mode: ClaimMode::Exclusive,
+                issue: None,
+                epoch: 2,
+            })
+            .unwrap();
         let winner = format!("{}/c-new", c.journal().own_stream());
+        let late = format!("{}/c-late", c.journal().own_stream());
         let page = mesh(&ctx);
         assert_eq!(page.status, 200);
         let html = page.main.render();
+        assert!(
+            html.contains(&format!("{late} (integration) lost to {winner}")),
+            "{html}"
+        );
         assert!(
             html.contains(&format!(
                 "integration [exclusive, superseded by {}]",
