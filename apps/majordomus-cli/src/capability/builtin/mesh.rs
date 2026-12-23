@@ -310,6 +310,11 @@ fn mesh_doctor_on(
         report.checks.push(crate::mesh::doctor::session_beats_check(
             &cooperation.session_beat_tally(),
         ));
+        report.checks.push(crate::mesh::doctor::replication_check(
+            cooperation.runtime_key(),
+            cooperation.own_exclusive_claims(),
+            &cooperation.peers(),
+        ));
     }
     if input.build_host {
         let policy = crate::mesh::cache_provision::Policy::declared();
@@ -2896,6 +2901,44 @@ mod tests {
                 c.id
             );
         }
+    }
+
+    /// A release asked of a runtime that stopped replicating is refused by name, not answered
+    /// as written where nobody will ever read it; and the doctor of a runtime that does
+    /// replicate carries the check of it (I3444).
+    #[test]
+    fn a_release_on_a_stopped_runtime_is_refused_as_not_active() {
+        let (_repo, ctx) = context(true);
+        let c = cooperation();
+        ctx.mesh.attach_cooperation(std::sync::Arc::clone(&c));
+        let claimed = c
+            .claim(
+                &SessionInfo::named("s1", "cli"),
+                vec!["docs".into()],
+                None,
+                ClaimMode::Exclusive,
+                None,
+            )
+            .unwrap();
+        let report = mesh_doctor(&ctx, DoctorInput::default()).unwrap();
+        let check = report.checks.iter().find(|c| c.check == "replication");
+        let check = check.expect("the doctor judges the replication of a running cooperation");
+        assert!(check.ok && check.detail.contains("holds 1 exclusive claim(s)"));
+
+        c.stop();
+        let events = c.journal().events().len();
+        let refused = mesh_release(
+            &ctx,
+            ReleaseInput {
+                claim: claimed.key.clone(),
+            },
+        )
+        .unwrap_err();
+        assert!(
+            matches!(&refused, CapabilityError::Refused(m) if m.starts_with("not_active:")),
+            "{refused}"
+        );
+        assert_eq!(c.journal().events().len(), events, "nothing was written");
     }
 
     /// A cooperation runtime that dials nobody until it is started, which these never are.

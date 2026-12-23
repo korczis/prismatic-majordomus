@@ -163,6 +163,64 @@ pub fn journal_check(tallies: &super::journal::JournalTallies) -> DoctorCheck {
     )
 }
 
+/// The `replication` check (I3444): whether what this runtime says about the `held` exclusive
+/// claims it holds can reach anybody. It fails while runtimes of the repository are known and
+/// still expected, and this one exchanges with none of them: a claim it releases then stays
+/// held everywhere else until a link is back, and the release waits in its journal. With every
+/// known runtime expired, or none known, there is nobody to reach and it passes, saying so.
+///
+/// ```
+/// use majordomus_cli::mesh::doctor::replication_check;
+/// let alone = replication_check("n-r", 2, &[]);
+/// assert!(alone.ok && alone.detail.contains("no other runtime"), "{}", alone.detail);
+/// ```
+pub fn replication_check(
+    runtime: &str,
+    held: usize,
+    peers: &[super::cooperation::PeerView],
+) -> DoctorCheck {
+    use super::cooperation::LinkState;
+    let in_state = |wanted: &[LinkState]| {
+        peers
+            .iter()
+            .filter(|p| wanted.contains(&p.state))
+            .collect::<Vec<_>>()
+    };
+    let linked = in_state(&[LinkState::Connected, LinkState::Degraded]).len();
+    let missed = in_state(&[LinkState::Connecting, LinkState::Unreachable]);
+    if linked > 0 {
+        return DoctorCheck::pass(
+            "replication",
+            format!(
+                "{runtime} holds {held} exclusive claim(s) and exchanges with {linked} runtime(s)"
+            ),
+        );
+    }
+    if held == 0 || missed.is_empty() {
+        return DoctorCheck::pass(
+            "replication",
+            format!("{runtime} holds {held} exclusive claim(s), and no other runtime of the repository is there to exchange with"),
+        );
+    }
+    let names: Vec<String> = missed
+        .iter()
+        .map(|p| match &p.last_error {
+            Some(error) => format!("{} ({error})", p.runtime),
+            None => p.runtime.clone(),
+        })
+        .collect();
+    DoctorCheck::fail(
+        "replication",
+        format!(
+            "{runtime} holds {held} exclusive claim(s) and exchanges with none of the {} runtime(s) it knows: {}",
+            missed.len(),
+            names.join(", ")
+        ),
+        "a claim it takes or releases now is not known anywhere else; the others go on reading the claims as they last heard them",
+        "restore the link (the reason is beside each runtime, and mesh peers shows it); the journal delivers what was written meanwhile, in order, at the next exchange",
+    )
+}
+
 /// The `session_beats` check (I3990): whether this runtime wrote every session beat its
 /// working exclusive holders were owed. A runtime withholds beats only when its limit per
 /// window is reached; a withheld beat is never silent, because a session that is not beaten

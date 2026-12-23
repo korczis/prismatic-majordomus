@@ -1851,6 +1851,19 @@ impl Cooperation {
         armed > 0
     }
 
+    /// How many live exclusive claims this runtime's current run holds, for `mesh doctor`.
+    pub(crate) fn own_exclusive_claims(&self) -> usize {
+        self.state()
+            .claims
+            .iter()
+            .filter(|c| {
+                c.state.is_live()
+                    && c.mode == ClaimMode::Exclusive
+                    && &c.stream == self.journal.own_stream()
+            })
+            .count()
+    }
+
     /// The session beats this runtime wrote and withheld, for `mesh doctor` (I3990).
     pub(crate) fn session_beat_tally(&self) -> SessionBeatTally {
         let window = self.beat_window.lock().expect("cooperation beat window");
@@ -6495,6 +6508,99 @@ mod tests {
             a.status().journal.duplicates + b.status().journal.duplicates,
             0
         );
+    }
+
+    /// I3444: a release written while no round gets through waits in the journal, and the next
+    /// round delivers it with everything written before it, in order: the far side never goes
+    /// on reading the claim as held once the rounds are back. Meanwhile the doctor says that
+    /// what this runtime writes reaches nobody.
+    #[test]
+    fn test_a_release_reaches_every_linked_runtime() {
+        use crate::mesh::doctor::replication_check;
+        let net = Arc::new(InProcess::default());
+        let a = runtime(&net, "a:1", "root", TrustPolicy::Tofu);
+        let b = runtime(&net, "b:1", "root", TrustPolicy::Tofu);
+        let key = a.dial(&["b:1".into()]).unwrap();
+        let take = |scope: &str| {
+            a.claim(
+                &session("s1"),
+                vec![scope.into()],
+                None,
+                ClaimMode::Exclusive,
+                None,
+            )
+            .unwrap()
+            .key
+        };
+        let on_b = |claim: &str| {
+            b.state()
+                .claims
+                .iter()
+                .find(|c| c.key == claim)
+                .map(|c| c.state.clone())
+        };
+        let exchange = || {
+            a.journal.beat_own();
+            b.journal.beat_own();
+            a.sync_with(&key)
+        };
+        let (first, second) = (take("apps"), take("docs"));
+        exchange().unwrap();
+        a.release(&first).unwrap();
+        exchange().unwrap();
+        assert_eq!(
+            on_b(&first),
+            Some(ClaimState::Released),
+            "while replicating"
+        );
+        assert_eq!(a.own_exclusive_claims(), 1);
+        assert!(replication_check(a.runtime_key(), 1, &a.peers()).ok);
+
+        net.cut.lock().unwrap().push("b:1".into());
+        let late = take("site");
+        a.release(&second).expect("written, and not yet delivered");
+        assert!(matches!(exchange(), Err(RoundError::Unreachable(_))));
+        assert_eq!(on_b(&second), Some(ClaimState::Held), "b has not heard it");
+        let mut cut_off = a.peers();
+        cut_off[0].state = LinkState::Unreachable;
+        let check = replication_check(a.runtime_key(), 1, &cut_off);
+        assert!(!check.ok, "{}", check.detail);
+        assert!(
+            check.detail.contains(a.runtime_key()) && check.detail.contains(b.runtime_key()),
+            "{}",
+            check.detail
+        );
+        cut_off[0].last_error = None;
+        assert!(!replication_check(a.runtime_key(), 1, &cut_off).ok);
+        assert!(replication_check(a.runtime_key(), 0, &cut_off).ok);
+        cut_off[0].state = LinkState::Expired;
+        assert!(
+            replication_check(a.runtime_key(), 1, &cut_off).ok,
+            "a runtime that ended is not a broken link"
+        );
+
+        net.cut.lock().unwrap().clear();
+        exchange().unwrap();
+        assert_eq!(on_b(&second), Some(ClaimState::Released));
+        assert_eq!(on_b(&late), Some(ClaimState::Held));
+        let of_a = |c: &Cooperation| -> Vec<u64> {
+            let own = a.journal.own_stream();
+            let events = c.journal.events();
+            events
+                .iter()
+                .filter(|e| &e.stream == own)
+                .map(|e| e.seq)
+                .collect()
+        };
+        assert_eq!(of_a(&a), of_a(&b), "no event lost or reordered");
+        b.claim(
+            &session("s2"),
+            vec!["docs".into()],
+            None,
+            ClaimMode::Exclusive,
+            None,
+        )
+        .expect("the released scope is free on the other runtime");
     }
 
     #[test]
