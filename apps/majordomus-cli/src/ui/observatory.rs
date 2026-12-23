@@ -450,11 +450,15 @@ pub fn project_from(answers: &Answers, observed_at: String) -> Projection {
                         reason = None;
                         replay = Some(standing);
                     }
+                    // the scene's own reason, then why the recording is not drawn
                     Some(Err(why)) => {
-                        reason = Some(match reason {
-                            Some(reason) => format!("{reason}; {why}"),
-                            None => why,
-                        })
+                        reason = Some(
+                            reason
+                                .into_iter()
+                                .chain([why])
+                                .collect::<Vec<_>>()
+                                .join("; "),
+                        )
                     }
                     None => {}
                 }
@@ -1785,6 +1789,61 @@ mod tests {
             "2026-12-10T00:00:00Z".into(),
         );
         assert!(!scene(&p, "coop").available && scene(&p, "coop").replay.is_none());
+    }
+
+    /// Where no mesh runs, the event river replays the recording's activity scene when that
+    /// scene carries its list of events, and where the recorded scene holds no such list it
+    /// is not drawn and the reason says why after the source's own.
+    #[test]
+    fn the_event_river_replays_only_a_recording_that_carries_its_events() {
+        let quiet = serde_json::json!({ "active": false, "events": [] });
+        let recording = |activity: Value| {
+            serde_json::json!({ "present": true, "path": "x", "recording": {
+                "schema": "observatory-recording/v1", "recorded_at": "2026-10-14T05:00:00Z",
+                "scenes": { "activity": activity },
+                "manifest": { "sources": ["mesh.events"], "removed": ["identities"] },
+            }})
+        };
+        let current = recording(serde_json::json!({ "events": [
+            { "id": "e1", "kind": "claim_acquired", "node": "machine 1", "lamport": 9, "at": 100 },
+        ], "lamport": 9 }));
+        let p = project_from(
+            &all(&[(EVENTS, Ok(quiet.clone())), (REPLAY, Ok(current))]),
+            "2026-10-14T06:00:00Z".into(),
+        );
+        let activity = scene(&p, "activity");
+        assert!(activity.available && activity.reason.is_none());
+        assert_eq!(activity.model["events"][0]["kind"], "claim_acquired");
+        assert_eq!(
+            activity.replay.as_ref().map(|r| r.sources.clone()),
+            Some(vec!["mesh.events".to_string()])
+        );
+        let earlier = recording(serde_json::json!({ "lamport": 9 }));
+        let p = project_from(
+            &all(&[(EVENTS, Ok(quiet)), (REPLAY, Ok(earlier))]),
+            "2026-10-14T06:00:00Z".into(),
+        );
+        let activity = scene(&p, "activity");
+        assert!(!activity.available && activity.replay.is_none());
+        assert_eq!(
+            activity.reason.as_deref(),
+            Some(
+                "mesh.events reports no mesh runtime active in this process; the recording's \
+                 activity scene, recorded 2026-10-14T05:00:00Z, is of an earlier model and is \
+                 not drawn: capture it again"
+            )
+        );
+    }
+
+    /// A worker that is neither a board's peer nor names its mesh session is called by the
+    /// last part of its key, cut to what a label holds; one with no key has no name.
+    #[test]
+    fn a_worker_without_a_peer_or_a_session_is_named_by_its_key() {
+        let keyed = serde_json::json!({ "key": "mesh:aa11-bb22/seat-7" });
+        assert_eq!(worker_name(&keyed), "seat-7");
+        let long = serde_json::json!({ "key": format!("mesh:aa11/{}", "x".repeat(40)) });
+        assert_eq!(worker_name(&long), "x".repeat(24));
+        assert_eq!(worker_name(&serde_json::json!({})), "");
     }
 
     /// The screen renders in a process that runs no mesh, which is what reads a published

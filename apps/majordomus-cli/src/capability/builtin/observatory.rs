@@ -708,6 +708,52 @@ mod tests {
         assert_eq!(out["coop"]["conflicts_total"], 2);
     }
 
+    /// A cooperation scene's reference is kept only when both of its sides are workers the
+    /// scene listed by key, and then under their ordinals: a conflict or a thread with a side
+    /// that is unlisted, or not a key at all, is dropped, and a worker that states no key
+    /// keeps its place and ordinal but answers to no reference.
+    #[test]
+    fn a_cooperation_reference_to_an_unlisted_worker_is_dropped() {
+        let coop = json!({
+            "workers": [
+                { "key": "board:sess-secret/p1", "origin": "board" },
+                { "key": "mesh:node-secret/seat", "origin": "mesh" },
+                { "origin": "board", "presence": "departed" },
+            ],
+            "conflicts": [
+                { "certainty": "confirmed",
+                  "first": "board:sess-secret/p1", "second": "mesh:node-secret/seat" },
+                { "certainty": "potential",
+                  "first": "mesh:unlisted-secret/s", "second": "board:sess-secret/p1" },
+                { "certainty": "potential", "first": "board:sess-secret/p1", "second": 7 },
+            ],
+            "threads": [
+                { "from": "mesh:node-secret/seat", "to": "board:sess-secret/p1" },
+                { "from": "mesh:unlisted-secret/s", "to": "board:sess-secret/p1" },
+                { "from": "board:sess-secret/p1", "to": "mesh:unlisted-secret/s" },
+            ],
+        });
+        let out = redact(&[("coop".to_string(), coop)].into_iter().collect());
+        let text = serde_json::to_string(&out).unwrap();
+        assert!(!text.contains("secret"), "an identity survived: {text}");
+        let keys: Vec<&Value> = out["coop"]["workers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| &w["key"])
+            .collect();
+        assert_eq!(keys, [&json!("w1"), &json!("w2"), &json!("w3")]);
+        assert_eq!(out["coop"]["workers"][2]["presence"], "departed");
+        assert_eq!(
+            out["coop"]["conflicts"],
+            json!([{ "certainty": "confirmed", "first": "w1", "second": "w2" }])
+        );
+        assert_eq!(
+            out["coop"]["threads"],
+            json!([{ "from": "w2", "to": "w1" }])
+        );
+    }
+
     /// No file is no recording; a file that is not a recording, or carries a scene a
     /// recording may not, is an error and never an empty answer.
     #[test]
