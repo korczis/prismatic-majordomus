@@ -28,3 +28,18 @@ evidence_required:
   - "case_3027_the_release_path_goes_first"
 serves: []
 created_at: 2026-12-17
+started_at: 2026-12-22T16:34:03Z
+started_event: sha256:036a637c3484df0efccb4a7907b44b45b8bed04d883ddc168f037ea438db78a9
+updated_at: 2026-12-22T16:36:33Z
+verified_at: 2026-12-22T16:35:04Z
+verified_event: sha256:1085a9d5450b5d503f325defb28a131c565036f62962aa3137b068349f4d16a6
+completed_at: 2026-12-22T16:36:33Z
+completed_event: sha256:64936df453373d218764c4f9c4fa90152a381db488b4a0b0ca7ec212c224b656
+evidence:
+  - covers: "case_3027_the_release_path_goes_first"
+    type: ci
+    command: "bash test/run.sh 3027_the_release_path_goes_first 5010_the_queue_janitor_cancels_what_decides_nothing"
+    result: "master validate 50928773723 (head baa84356e5d2): case 3027 ok in suite-shard (3) (job 157217648032), case 5010 ok in suite-shard (4) (job 157217648002); scripts/ci/release-path:445-446 posts actions/runs/{id}/rerun-failed-jobs and says the passed jobs are kept; case 3027:202-204 asserts that endpoint is the only /rerun written and that line; case 5010:230-233 refuses a POST to /rerun (c78d9fe43a48, e6cfa0792145, #3713)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50928773723/job/157217648032"
+    commit: c78d9fe43a48eeecd05472b920a29b1c71a12441
+    recorded_at: 2026-12-22T16:36:04Z

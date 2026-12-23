@@ -25,3 +25,18 @@ evidence_required:
   - "every_answer_says_when_it_was_observed_case"
 serves: []
 created_at: 2026-12-16
+started_at: 2026-12-22T16:24:50Z
+started_event: sha256:5821cd73f9ab37e107747455c234982a24ef9aa618dfac810d097c4bcf7cf0ac
+updated_at: 2026-12-22T16:27:34Z
+verified_at: 2026-12-22T16:25:43Z
+verified_event: sha256:d9f761598a5b4dd355a263c6fe97ba0623658b199e390b9637b3841a5dcea06d
+completed_at: 2026-12-22T16:27:34Z
+completed_event: sha256:b4465a562844e3d34d1ba5edbdda387190a147e3787054aa76f2490574d80216
+evidence:
+  - covers: "every_answer_says_when_it_was_observed_case"
+    type: ci
+    command: "bash test/run.sh 545_every_answer_says_when_it_was_observed"
+    result: "case 545 ok in master validate 50928773723 (head baa84356e5d2, suite-shard (3), job 157217648032), which carries 991547edea95 (#3701): the loop ends on G2 or any later read (line 120), waits on an earlier one within 20 x 0.5 s (line 122) and fails a page with no git read (line 119)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50928773723/job/157217648032"
+    commit: 991547edea9512ae9084bbce1874ea9976122884
+    recorded_at: 2026-12-22T16:26:53Z

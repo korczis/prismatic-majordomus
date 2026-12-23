@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "bf3d4ce8c9413df9904a3574f30f93bdb0654633de431f1acd9ce0a1d76d9ca2",
+    "fingerprint": "a7449f7b9a924ba9dda1e010a5e9b12359819ba46898765a7abaa606badd2e66",
     "summary": {
-      "total": 4429,
+      "total": 4433,
       "builtin": 241,
-      "declarative": 4188,
+      "declarative": 4192,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4188
+        "resource": 4192
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4198
+        "implemented": 4202
       },
       "mcp_tools": 220,
-      "mcp_resources": 4246,
+      "mcp_resources": 4250,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102392,7 +102392,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1494,
+        "capabilities": 1496,
         "capability_ids": []
       },
       {
@@ -103029,7 +103029,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 742,
+        "capabilities": 744,
         "capability_ids": []
       },
       {
@@ -103123,7 +103123,7 @@
     ]
   },
   "index": {
-    "fingerprint": "ea585ea2cbe5c939c0eefa9de4c57d7eac3dfaaa8a4d2b0dcc9ee851f7ec7f3b",
+    "fingerprint": "fc660c8758356a53359da423ebb3b733248e03818922dfbc021f3513848e564b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103163,7 +103163,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1494,
+      "issue": 1496,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103177,7 +103177,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 742,
+      "test": 744,
       "use-case": 50,
       "workspace": 1
     },
@@ -110600,7 +110600,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 56989
+        "bytes": 57692
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110609,7 +110609,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 151862
+        "bytes": 152367
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -111032,7 +111032,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159875
+        "bytes": 159162
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111131,7 +111131,7 @@
         "title": "File schemas — every file Majordomus reads or writes",
         "path": "docs/SCHEMAS.md",
         "source_class": "document",
-        "bytes": 91121
+        "bytes": 91325
       },
       {
         "uri": "majordomus://document/docs/SCOPE.md",
@@ -114234,7 +114234,7 @@
         "identity": "lib/capture.sh",
         "path": "lib/capture.sh",
         "source_class": "library",
-        "bytes": 171148
+        "bytes": 179979
       },
       {
         "uri": "majordomus://implementation/lib/changed.sh",
@@ -114346,7 +114346,7 @@
         "identity": "lib/finish.sh",
         "path": "lib/finish.sh",
         "source_class": "library",
-        "bytes": 26817
+        "bytes": 29089
       },
       {
         "uri": "majordomus://implementation/lib/fleet.sh",
@@ -114554,7 +114554,7 @@
         "identity": "lib/session.sh",
         "path": "lib/session.sh",
         "source_class": "library",
-        "bytes": 78117
+        "bytes": 78787
       },
       {
         "uri": "majordomus://implementation/lib/session_context.sh",
@@ -114602,7 +114602,7 @@
         "identity": "lib/usecase.sh",
         "path": "lib/usecase.sh",
         "source_class": "library",
-        "bytes": 75361
+        "bytes": 75791
       },
       {
         "uri": "majordomus://implementation/lib/watch.sh",
@@ -119417,7 +119417,7 @@
         "path": ".ai/repo/project/issues/I2670.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1883
+        "bytes": 2808
       },
       {
         "uri": "majordomus://issue/I2671",
@@ -119428,7 +119428,7 @@
         "path": ".ai/repo/project/issues/I2671.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1796
+        "bytes": 2995
       },
       {
         "uri": "majordomus://issue/I2672",
@@ -126479,7 +126479,7 @@
         "path": ".ai/repo/project/issues/I4001.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1838
+        "bytes": 2764
       },
       {
         "uri": "majordomus://issue/I4002",
@@ -126490,7 +126490,7 @@
         "path": ".ai/repo/project/issues/I4002.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1887
+        "bytes": 2739
       },
       {
         "uri": "majordomus://issue/I4003",
@@ -126501,7 +126501,7 @@
         "path": ".ai/repo/project/issues/I4003.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1874
+        "bytes": 2752
       },
       {
         "uri": "majordomus://issue/I4004",
@@ -126512,7 +126512,7 @@
         "path": ".ai/repo/project/issues/I4004.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1818
+        "bytes": 2654
       },
       {
         "uri": "majordomus://issue/I4005",
@@ -131484,7 +131484,7 @@
         "path": ".ai/repo/project/issues/I5262.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1738
+        "bytes": 2787
       },
       {
         "uri": "majordomus://issue/I5268",
@@ -131495,7 +131495,7 @@
         "path": ".ai/repo/project/issues/I5268.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1913
+        "bytes": 3095
       },
       {
         "uri": "majordomus://issue/I5270",
@@ -131506,7 +131506,18 @@
         "path": ".ai/repo/project/issues/I5270.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2041
+        "bytes": 3266
+      },
+      {
+        "uri": "majordomus://issue/I5272",
+        "kind": "issue",
+        "identity": "I5272",
+        "title": "A scheduled full-plan validate that ends red or cancelled is raised the day it happens, naming its failing jobs",
+        "description": "When a scheduled validate run, the only run whose plan selects every gate, ends red or cancelled, a visible record names the run, its commit and its failing or cancelled jobs on the same day, and the session briefing shows the last full-plan verdict.",
+        "path": ".ai/repo/project/issues/I5272.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2469
       },
       {
         "uri": "majordomus://issue/I5274",
@@ -131517,7 +131528,7 @@
         "path": ".ai/repo/project/issues/I5274.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3868
+        "bytes": 5232
       },
       {
         "uri": "majordomus://issue/I5294",
@@ -131539,7 +131550,7 @@
         "path": ".ai/repo/project/issues/I5295.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2728
+        "bytes": 3913
       },
       {
         "uri": "majordomus://issue/I5296",
@@ -131550,7 +131561,7 @@
         "path": ".ai/repo/project/issues/I5296.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 5091
+        "bytes": 6507
       },
       {
         "uri": "majordomus://issue/I5327",
@@ -131583,7 +131594,7 @@
         "path": ".ai/repo/project/issues/I5334.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1979
+        "bytes": 2355
       },
       {
         "uri": "majordomus://issue/I5335",
@@ -131595,6 +131606,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2787
+      },
+      {
+        "uri": "majordomus://issue/I5341",
+        "kind": "issue",
+        "identity": "I5341",
+        "title": "The rust lanes run where a variable of their own says",
+        "description": "Let validate.yml's rust matrix read the repository variable MJ_RUST_RUNNER before MJ_SHARD_RUNNER, so that the rust lanes can leave the host the other shards run on, and nothing moves while the variable is unset.",
+        "path": ".ai/repo/project/issues/I5341.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2362
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -136194,11 +136216,11 @@
         "kind": "milestone",
         "identity": "architecture-is-enforced",
         "title": "A violated invariant fails a gate, and green means every required check ran",
-        "description": "A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one.",
+        "description": "A deliberate architectural violation fails a named gate; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. (Raising a red full run is I5272; reporting a rule proven only when its proof ran is I3112.)",
         "path": ".ai/repo/project/milestones/architecture-is-enforced.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 4102
+        "bytes": 4891
       },
       {
         "uri": "majordomus://milestone/automation",
@@ -144077,7 +144099,7 @@
         "identity": "test/cases/26_ci_wiring.sh",
         "path": "test/cases/26_ci_wiring.sh",
         "source_class": "case",
-        "bytes": 38928
+        "bytes": 39151
       },
       {
         "uri": "majordomus://test/test/cases/271_adr_allocation.sh",
@@ -145512,6 +145534,14 @@
         "bytes": 6163
       },
       {
+        "uri": "majordomus://test/test/cases/3461_a_subprocess_session_is_not_the_worker.sh",
+        "kind": "test",
+        "identity": "test/cases/3461_a_subprocess_session_is_not_the_worker.sh",
+        "path": "test/cases/3461_a_subprocess_session_is_not_the_worker.sh",
+        "source_class": "case",
+        "bytes": 11652
+      },
+      {
         "uri": "majordomus://test/test/cases/3470_the_release_follows_the_work.sh",
         "kind": "test",
         "identity": "test/cases/3470_the_release_follows_the_work.sh",
@@ -146784,6 +146814,14 @@
         "bytes": 7104
       },
       {
+        "uri": "majordomus://test/test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
+        "kind": "test",
+        "identity": "test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
+        "path": "test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
+        "source_class": "case",
+        "bytes": 6152
+      },
+      {
         "uri": "majordomus://test/test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
         "kind": "test",
         "identity": "test/cases/4634_a_merge_does_not_move_the_committed_delivery.sh",
@@ -147085,7 +147123,7 @@
         "identity": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "path": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "source_class": "case",
-        "bytes": 8297
+        "bytes": 9409
       },
       {
         "uri": "majordomus://test/test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
@@ -149517,7 +149555,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1494
+      "objects": 1496
     },
     {
       "name": "knowledge",
@@ -149679,7 +149717,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 742
+      "objects": 744
     },
     {
       "name": "use-case",

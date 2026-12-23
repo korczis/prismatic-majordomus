@@ -33,4 +33,18 @@ validation:
 evidence_required:
   - "the_pages_name_the_pre_release_beside_the_stable_one"
 created_at: 2026-12-18
-updated_at: 2026-12-18
+updated_at: 2026-12-22T16:48:33Z
+started_at: 2026-12-22T16:45:55Z
+started_event: sha256:67eab4fb0d3112dc764c667e71be925c693902ec80c642c25cddd884963aad0a
+verified_at: 2026-12-22T16:47:02Z
+verified_event: sha256:247c8eef8d98acb667280afef013fb8caffb36f16c754bf9128a5902a3c8c2f2
+completed_at: 2026-12-22T16:48:33Z
+completed_event: sha256:1ea30b31a01c2e529d20620a97ec20af79aa442f47f3afa693074dcefaa85992
+evidence:
+  - covers: "the_pages_name_the_pre_release_beside_the_stable_one"
+    type: ci
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 3727_the_pages_name_the_pre_release_beside_the_stable_one"
+    result: "master validate 50928773723 (head baa84356e5d2): case 3727 ok in suite-shard (2) (job 157217648045), site-probe shards 1-6 ok (bar height and rows per declared width); site/templates/partials/navbar.html:46 is the strip outside <nav>: flex min-h-11, the version alone below sm; case 3727:127-143 asserts the strip above and never in the bar, and the hero and product card naming the source; 3727:208-228 site-check --versions refuses a page whose top names the release alone and passes once the source is released; scripts/lib/ui-navbar.mjs:110-113 measures the bar from its own corner (aec23e4e, cfc0c9bc, d5b2fedf, ecd6c36e, #3731)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50928773723/job/157217648045"
+    commit: cfc0c9bc827673845439e75928f5846dc84739db
+    recorded_at: 2026-12-22T16:48:01Z

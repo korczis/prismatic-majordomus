@@ -29,4 +29,18 @@ validation:
 evidence_required:
   - "case_4001_the_execution_state_machine_names_authorizing_to_unknown_outcome"
 created_at: 2026-10-23
-updated_at: 2026-10-23
+updated_at: 2026-12-22T17:55:54Z
+started_at: 2026-12-22T17:54:43Z
+started_event: sha256:22c5a46aa9fbfbccc1890c86a592f2d89bdcc6156d344b4266d5f4d955c75a2b
+verified_at: 2026-12-22T17:55:52Z
+verified_event: sha256:bd15fe4b1a5ee981cca71a85e65fa963e33111d2c69b45d15358702a43f40e07
+completed_at: 2026-12-22T17:55:54Z
+completed_event: sha256:edeb4e1becc87af0bcdb0c7fd5695081167affcef020d118a68dfcd3ea33646e
+evidence:
+  - covers: "case_4001_the_execution_state_machine_names_authorizing_to_unknown_outcome"
+    type: ci
+    command: "bash test/run.sh 4001_the_execution_state_machine_names_authorizing_to_unknown_outcome (validate run 51048238496)"
+    result: "'ok 4001_the_execution_state_machine_names_authorizing_to_unknown_outcome 2s' in job 157638729705"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51048238496/job/157638729705"
+    commit: a4d11b9b7453e6cf51aeea451587c1d544b6027b
+    recorded_at: 2026-12-22T17:55:48Z

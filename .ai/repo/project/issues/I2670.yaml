@@ -26,4 +26,18 @@ validation:
 evidence_required:
   - "build_cache_model_unit_tests"
 created_at: 2026-10-13
-updated_at: 2026-10-13
+updated_at: 2026-12-22T17:54:33Z
+started_at: 2026-12-22T17:51:59Z
+started_event: sha256:89d2f7ce75884cce36492df197ad895f2df19fc6299affee0dff224fb750af21
+verified_at: 2026-12-22T17:54:26Z
+verified_event: sha256:3f8be1cc0453f9f64153f0ff90f3b9b49a0ee0e2ace8ec51f7fd7405aa40a2c7
+completed_at: 2026-12-22T17:54:33Z
+completed_event: sha256:d9f5a3fe16d188d07669365785b6cfabcac2d4a456097afe4384e4147d4b9d0c
+evidence:
+  - covers: "build_cache_model_unit_tests"
+    type: ci
+    command: "cargo test --lib mesh::build_cache, as part of the rust (2) test run (validate run 51048238496)"
+    result: "mesh::build_cache::tests::* ... ok in job 157635319195, including the_answer_does_not_depend_on_the_order_of_the_offers and an_offer_carries_no_credential_field"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51048238496/job/157635319195"
+    commit: a4d11b9b7453e6cf51aeea451587c1d544b6027b
+    recorded_at: 2026-12-22T17:54:17Z
