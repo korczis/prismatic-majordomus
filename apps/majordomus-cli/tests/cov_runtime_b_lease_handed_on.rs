@@ -108,7 +108,10 @@ fn a_session_handed_on_after_a_lost_lease_is_named_in_the_log() {
         .lines()
         .find(|l| l.contains("session handed on: this server lost the lease"))
         .unwrap_or_else(|| panic!("no hand-on in the log:\n{log}"));
-    assert!(line.contains(&session), "the session is named: {line}");
+    // named by its label, never by its id, which is the session's credential (ADR 0256)
+    let label = majordomus_cli::http::mcp::session_label(&session);
+    assert!(line.contains(&label), "the session is named: {line}");
+    assert!(!line.contains(&session), "and its id is not: {line}");
     assert!(line.contains("peer="), "and its peer: {line}");
     running.stop();
 }
