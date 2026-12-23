@@ -6,8 +6,8 @@ priority: p1
 profile: implementation
 parallel_safe: true
 serves: []
-objective: "Let validate.yml's rust matrix read the repository variable MJ_RUST_RUNNER before MJ_SHARD_RUNNER, so that the rust lanes can run on a machine the browser shards must not reach, and nothing moves while the variable is unset."
-why: "On 2026-12-22 two rust lanes on two runners of one 16 GB host ran it out of memory: its kernel killed a 5 GB rustc of a CI job at 21:15 CET, and at 22:01 the runner lost its connection during another rust lane. An idle runner with 15 GB stood by, but the browser shards read the same variable, and there they are about 4.5 times slower than hosted and end at their time limit."
+objective: "Let validate.yml's rust matrix read the repository variable MJ_RUST_RUNNER before MJ_SHARD_RUNNER, so that the rust lanes can leave the host the other shards run on, and nothing moves while the variable is unset."
+why: "On 2026-12-22 two rust lanes on two runners of one 16 GB host ran it out of memory: its kernel killed a 5 GB rustc of a CI job at 21:15 CET, and at 22:01 the runner lost its connection during another rust lane. The five matrices share one variable, so the lanes could not leave that host without the shards. An emulated amd64 runner was tried the same night and cannot take them: starting an absent program succeeds there and the child exits 127, so at least 25 lib tests failed and tests/bench.rs hung (run 51157299083)."
 current_state: "The five Linux matrices share MJ_SHARD_RUNNER (I5074), so a runner takes all of them or none."
 desired_state: "The rust matrix runs on the fork guard, then vars.MJ_RUST_RUNNER, then vars.MJ_SHARD_RUNNER, then ubuntu-latest. The four other matrices are unchanged, and case 5057 refuses a browser matrix that reads the rust variable."
 scope:
@@ -17,7 +17,7 @@ scope:
   - "docs/CI.md"
 non_scope:
   - "Setting MJ_RUST_RUNNER or labelling a runner: done after this lands, on the owner's decision of 2026-12-22"
-  - "Making the browser shards fast enough for an emulated runner"
+  - "Making the lib tests pass on an emulated amd64 runner"
 acceptance_criteria:
   - "The rust matrix runs on the fork guard, then vars.MJ_RUST_RUNNER, then vars.MJ_SHARD_RUNNER, then 'ubuntu-latest'; with MJ_RUST_RUNNER unset it runs exactly where it ran before"
   - "Case 5057 refuses, on a mutated copy, a rust matrix without the fork guard, one that does not fall back to vars.MJ_SHARD_RUNNER, and a browser matrix that reads vars.MJ_RUST_RUNNER"

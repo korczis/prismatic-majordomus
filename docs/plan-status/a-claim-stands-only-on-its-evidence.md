@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-claim-stands-only-on-its-evidence](https://majordomus.dev/plan/a-claim-stands-only-on-its-evidence/) | ACTIVE | 3/27 | 18 | 6 | 0 | 0 | 0 | The owner wants every rule, guarantee and delivered feature that Majordomus states to be backed by a recorded execution at the revision being shown. For a blocking rule, that execution shows a violation being refused. Every way around a gate (an override, a disabled protection, a proposed decision cited as law) must be visible. Any statement that lacks this evidence reads as not proven on every surface, never as done. |
+| [a-claim-stands-only-on-its-evidence](https://majordomus.dev/plan/a-claim-stands-only-on-its-evidence/) | ACTIVE | 3/26 | 17 | 6 | 0 | 0 | 0 | The owner wants every rule, guarantee and delivered feature that Majordomus states to be backed by a recorded execution at the revision being shown. For a blocking rule, that execution shows a violation being refused. Every way around a gate (an override, a disabled protection, a proposed decision cited as law) must be visible. Any statement that lacks this evidence reads as not proven on every surface, never as done. |
 
 ## Issues
 
@@ -41,7 +41,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4682](https://majordomus.dev/plan/i4682/) | READY | 0 | — | An issue marked DONE on the claim that a named function or path does the work is reported when nothing in product code refers to that name |
 | [I4705](https://majordomus.dev/plan/i4705/) | BLOCKED | 1 | I4583 | Every source reference in a tracked document resolves, checked by one capability, and a document declared live refuses a commit that leaves one of its references dangling |
 | [I5147](https://majordomus.dev/plan/i5147/) | DONE | 0 | — | The progress report is drawn from live answers by the progress-report skill, so no line of it is typed from memory and nothing unverified reads as done |
-| [I5272](https://majordomus.dev/plan/i5272/) | READY | 0 | — | A scheduled full-plan validate that ends red or cancelled is raised the day it happens, naming its failing jobs |
 
 ## Findings
 
@@ -281,4 +280,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4682` | shares lib/plan.sh with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4682` | shares lib/plan.sh with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4682` | shares test/cases/4682_a_done_claims_mechanism_is_called.sh with I5272; they may not run concurrently |
-| WARN | `scope_conflict` | `I5272` | shares .github/workflows/validate.yml with I5341; they may not run concurrently |

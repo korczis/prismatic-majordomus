@@ -93883,7 +93883,7 @@
           "evidence_required": [
             "full_plan_alarm"
           ],
-          "milestone": "a-claim-stands-only-on-its-evidence",
+          "milestone": "failure-is-visible",
           "non_scope": [
             "Raising pull-request runs: only the scheduled full plan selects every gate",
             "Making the scheduled run green, which is its own work"
@@ -94270,7 +94270,7 @@
           "milestone": "ci-critical-path",
           "non_scope": [
             "Setting MJ_RUST_RUNNER or labelling a runner: done after this lands, on the owner's decision of 2026-12-22",
-            "Making the browser shards fast enough for an emulated runner"
+            "Making the lib tests pass on an emulated amd64 runner"
           ],
           "parallel_safe": true,
           "priority": "p1",
@@ -169945,7 +169945,7 @@
       },
       {
         "source": "majordomus://issue/I5272",
-        "target": "majordomus://milestone/a-claim-stands-only-on-its-evidence",
+        "target": "majordomus://milestone/failure-is-visible",
         "kind": "belongs_to"
       },
       {

@@ -13,8 +13,8 @@
 #      shard expression: a fork's pull request on ubuntu-latest, otherwise
 #      vars.MJ_SHARD_RUNNER, otherwise ubuntu-latest — so unset, nothing moves. Derived from
 #      the workflow, not from a list, so a new Linux matrix cannot be added without it.
-#      The rust lanes alone read vars.MJ_RUST_RUNNER before it, so they can run on a machine
-#      the browser shards are too slow on; unset, they run with the shards
+#      The rust lanes alone read vars.MJ_RUST_RUNNER before it, so they can leave a host
+#      whose memory two of them exhaust; unset, they run with the shards
 #   2  the jobs that read the variable are exactly the five named below, each a matrix job;
 #      the install matrix (ubuntu-latest and macos-latest from matrix.runner, proving the
 #      published installer on clean hosted runners) and the macOS jobs (bench, macos) never
@@ -98,7 +98,7 @@ refused "the rust lanes' fork guard removed" "$T/no-guard.yml"
 awk '/^  rust:$/{f=1} f && /^    runs-on: /{sub(/vars.MJ_SHARD_RUNNER \|\| /, ""); f=0} {print}' "$V" > "$T/rust-alone.yml"
 cmp -s "$V" "$T/rust-alone.yml" && { echo "    the rust fallback mutation changed nothing"; exit 1; }
 refused "the rust lanes not falling back to the shard variable" "$T/rust-alone.yml"
-# a browser matrix reading the rust variable: it would reach a machine too slow for a browser
+# a browser matrix reading the rust variable: it would follow the lanes off the shards' host
 awk '/^  ui-shard:$/{f=1} f && /^    runs-on: /{sub(/vars.MJ_SHARD_RUNNER/, "vars.MJ_RUST_RUNNER || vars.MJ_SHARD_RUNNER"); f=0} {print}' "$V" > "$T/ui-rust.yml"
 cmp -s "$V" "$T/ui-rust.yml" && { echo "    the ui mutation changed nothing"; exit 1; }
 refused "the ui shards reading the rust variable" "$T/ui-rust.yml"

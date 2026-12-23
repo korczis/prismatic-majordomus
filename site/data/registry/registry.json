@@ -6,7 +6,7 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "3cc8ee411ead576c6516bd178df29f79e01805cd9e46fad2851da0a3265e7746",
+    "fingerprint": "8d4710dc303281db47d01ec2312252ad2cccdc8a31ddd029c57c4e3b749904f8",
     "summary": {
       "total": 4432,
       "builtin": 241,
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "2e4ddc03d21d740b95ad8c582b1459a2c4bc3a9d459f779dd860f5a8872b631e",
+    "fingerprint": "761f3d90486ddef26011f84920ac55bb221ecb9b8e322c1811f9f142e717ea2e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 57532
+        "bytes": 57692
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159128
+        "bytes": 159111
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131374,7 +131374,7 @@
         "path": ".ai/repo/project/issues/I5272.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2423
+        "bytes": 2406
       },
       {
         "uri": "majordomus://issue/I5274",
@@ -131469,11 +131469,11 @@
         "kind": "issue",
         "identity": "I5341",
         "title": "The rust lanes run where a variable of their own says",
-        "description": "Let validate.yml's rust matrix read the repository variable MJ_RUST_RUNNER before MJ_SHARD_RUNNER, so that the rust lanes can run on a machine the browser shards must not reach, and nothing moves while the variable is unset.",
+        "description": "Let validate.yml's rust matrix read the repository variable MJ_RUST_RUNNER before MJ_SHARD_RUNNER, so that the rust lanes can leave the host the other shards run on, and nothing moves while the variable is unset.",
         "path": ".ai/repo/project/issues/I5341.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2236
+        "bytes": 2362
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -136077,7 +136077,7 @@
         "path": ".ai/repo/project/milestones/architecture-is-enforced.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 4934
+        "bytes": 4891
       },
       {
         "uri": "majordomus://milestone/automation",
@@ -146980,7 +146980,7 @@
         "identity": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "path": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "source_class": "case",
-        "bytes": 9416
+        "bytes": 9409
       },
       {
         "uri": "majordomus://test/test/cases/5059_a_checkouts_own_build_names_its_commit.sh",

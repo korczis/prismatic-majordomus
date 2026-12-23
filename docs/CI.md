@@ -259,10 +259,11 @@ one lane's result to another lane's binary.
 
 The lanes run on the runner label the repository variable `MJ_RUST_RUNNER` names, else where
 `MJ_SHARD_RUNNER` sends the shards, else on `ubuntu-latest`; a fork's pull request is always
-hosted. The variable is separate because the two kinds of job need different machines: a lane
-peaks at a 5 GB `rustc`, so two of them exhaust a 16 GB host (2026-12-22), and a browser shard
-is too slow on an emulated runner that a lane is content with. A job keeps the label it was
-queued with. Case 5057 holds the expression (I5341).
+hosted. The variable is separate because a lane needs more memory than a shard: two lanes at
+once exhausted a 16 GB host (2026-12-22), so the lanes can leave a host the shards stay on. A
+lane needs native Linux. Under the amd64 emulation of an Apple Silicon host, starting a program
+that does not exist succeeds and the child exits 127, so at least 25 lib tests fail and
+`tests/bench.rs` hung (run 51157299083). A job keeps the label it was queued with. Case 5057 holds the expression (I5341).
 
 ## The suite in shards
 
