@@ -54,6 +54,10 @@ classes:
     gates: [generated, probe]
 YAML
 echo 'a() { :; }' > lib/a.sh; echo '# doc' > docs/guide.md; echo 'exit 0' > test/unit.sh
+# Git quotes the accented name by default. The other name would be split into two words.
+git config core.quotePath true
+echo one > 'lib/mélissa.md'
+echo two > 'lib/two words.md'
 git add -A >/dev/null && git commit -qm base
 
 # gates.completion, as this process sees it; every surface reads this same document
@@ -136,6 +140,12 @@ expect_grep 'FAIL gate +unit — stale: the run was taken over inputs'
 expect_exit 0 "$MJ" evidence --gate unit --exit 0 --command 'sh test/unit.sh'
 expect_exit 0 "$MJ" evidence --gate lint --exit 0 --command 'true'
 [ "$(status_of unit)" = pass ] || { echo "    re-recording over the new tree did not discharge it"; exit 1; }
+for path in 'lib/mélissa.md' 'lib/two words.md'; do
+  echo edited >> "$path"
+  [ "$(status_of unit)" = stale ] || { echo "    editing $path left the run current"; exit 1; }
+  git checkout -q -- "$path"
+  [ "$(status_of unit)" = pass ] || { echo "    reverting $path did not restore the run"; exit 1; }
+done
 echo 'd() { :; }' >> lib/a.sh
 [ "$(status_of unit)" = stale ] || { echo "    an uncommitted edit left the run $(status_of unit)"; exit 1; }
 git checkout -q -- lib/a.sh
