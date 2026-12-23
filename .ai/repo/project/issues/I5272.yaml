@@ -13,8 +13,8 @@ desired_state: "A red or cancelled scheduled validate run leaves a record (throu
 scope:
   - ".ai/repo/project/issues/I5272.yaml"
   - ".github/workflows/validate.yml"
-  - "scripts/ci"
-  - "test/cases"
+  - "scripts/ci/full-plan-alarm"
+  - "test/cases/5272_a_red_full_plan_is_raised_the_same_day.sh"
 non_scope:
   - "Raising pull-request runs: only the scheduled full plan selects every gate"
   - "Making the scheduled run green, which is its own work"
