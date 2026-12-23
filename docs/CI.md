@@ -420,7 +420,7 @@ are the values the owner last set:
 | variable | jobs | value | the owner's word |
 |---|---|---|---|
 | `MJ_RUNNER` | the first wave, through the plan | unset: `ubuntu-latest` | no recorded answer sets it; a dispatch with `-f runner=lundra` proves the pool first |
-| `MJ_PLAN_RUNNER` | validate's `plan` | `lundra` | 2026-12-22, "Přepnout na lundra (Recommended)": the first free of the runners labelled `lundra` (lundra-1, lundra-3, mac-ci-1, mac-ci-2), sharing their queue with `ci` (after "Přepnout na shards" the same evening, and lundra-1 alone since 2026-12-17) |
+| `MJ_PLAN_RUNNER` | validate's `plan` | `ubuntu-latest` | 2026-12-23, "Na GitHub (Recommended)": on lundra-3 the plan reached its 10-minute limit twice at load 50, where a hosted runner takes about 25 s (after "Přepnout na lundra" and "Přepnout na shards" of 2026-12-22, and lundra-1 alone since 2026-12-17) |
 | `MJ_AGGREGATE_RUNNER` | the `ci` verdict | `lundra` | 2026-12-17, "One lundra shard + ci on lundra" |
 | `MJ_SHARD_RUNNER` | the five Linux matrices and ui-checks | `ubuntu-latest` | 2026-12-23, "Na GitHub (Recommended)": about 185 jobs waited on lundra-1, the one runner labelled `shards` (after 2026-12-22, "route MJ_SHARD_RUNNER back to lundra", and "Repair to hosted" of 2026-12-18); ui-checks follows the shards (2026-12-22) |
 | `MJ_PAGES_RUNNER` | pages.yml's `owed`, `rustdoc`, `ui-snapshot`, `deploy` | `ubuntu-latest` | 2026-12-18, "Pages to hosted too", then "Keep hosted until #3715" |
