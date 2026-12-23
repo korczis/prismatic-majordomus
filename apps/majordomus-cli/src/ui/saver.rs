@@ -109,6 +109,37 @@ fn scene_names(contracts: &Value) -> Option<Vec<&str>> {
         .collect()
 }
 
+/// The holder of the moving frames: the frames' own stage, where a new frame is laid over the
+/// one it replaces while they cross-fade, and below it the caption and the frame as text. The
+/// caption stays out of the stage, so a frame fading in over the stage never covers it: on
+/// 2026-12-23 a fading frame laid over the whole holder put the caption's muted text on the
+/// stage's dark ground, and the UI audit measured it below contrast at 320 pixels.
+fn holder(frame: &Value, lib: &str, asked: &Value, scenes: &str) -> El {
+    el("div")
+        .attr("data-saver", "")
+        .attr("data-saver-lib", lib)
+        .attr("data-saver-input", asked.to_string())
+        .attr("data-saver-scenes", scenes)
+        .child(
+            el("div")
+                .attr("style", "position:relative")
+                .attr("data-saver-stage", "")
+                .child(pre(frame)),
+        )
+        .child(
+            el("p")
+                .class("mj-ui-dim")
+                .attr("data-saver-caption", "")
+                .text(frame["caption"].as_str().unwrap_or_default()),
+        )
+        .child(
+            el("pre")
+                .attr("data-saver-text", "")
+                .attr("hidden", "")
+                .text(frame["text"].as_str().unwrap_or_default()),
+        )
+}
+
 /// The screen.
 pub fn screen(ctx: &Context, query: &[(String, String)], lib: &str) -> View {
     let asked = input(query);
@@ -117,25 +148,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)], lib: &str) -> View {
     let contracts = ask_input(ctx, "capabilities.contracts", json!({}));
     let names = contracts.ok().and_then(scene_names).map(|n| n.join(","));
     let stage = match &drawn.value {
-        Ok(frame) => el("div")
-            .attr("style", "position:relative")
-            .attr("data-saver", "")
-            .attr("data-saver-lib", lib)
-            .attr("data-saver-input", asked.to_string())
-            .attr("data-saver-scenes", names.clone().unwrap_or_default())
-            .child(pre(frame))
-            .child(
-                el("p")
-                    .class("mj-ui-dim")
-                    .attr("data-saver-caption", "")
-                    .text(frame["caption"].as_str().unwrap_or_default()),
-            )
-            .child(
-                el("pre")
-                    .attr("data-saver-text", "")
-                    .attr("hidden", "")
-                    .text(frame["text"].as_str().unwrap_or_default()),
-            ),
+        Ok(frame) => holder(frame, lib, &asked, names.as_deref().unwrap_or_default()),
         Err(e) => el("p")
             .class("mj-ui-dim")
             .text(format!("saver.frame could not draw here: {e}")),
@@ -194,6 +207,30 @@ mod tests {
         ] {
             assert_eq!(scene_names(&silent), None, "{silent}");
         }
+    }
+
+    /// The caption is drawn below the frames' stage and never inside it, so the frame that
+    /// fades in over the stage cannot cover it; the stage holds the frame and nothing else.
+    #[test]
+    fn the_caption_is_outside_the_stage_a_frame_fades_in_over() {
+        let frame = json!({ "rows": [[{ "text": "ab" }]], "caption": "scope", "text": "ab" });
+        let html = holder(
+            &frame,
+            "/ui/saver.js",
+            &json!({ "scene": "scope" }),
+            "scope,rain",
+        )
+        .render();
+        let stage = html.find("data-saver-stage").expect("a stage");
+        let caption = html.find("data-saver-caption").expect("a caption");
+        let closed = html[stage..]
+            .find("</pre></div>")
+            .map(|i| stage + i)
+            .expect("the stage closes after its frame");
+        assert!(closed < caption, "{html}");
+        assert!(html.contains(r#"data-saver-scenes="scope,rain""#), "{html}");
+        assert!(html.contains(r#"data-saver-lib="/ui/saver.js""#), "{html}");
+        assert_eq!(html.matches("data-saver-frame").count(), 1, "{html}");
     }
 
     #[test]

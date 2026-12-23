@@ -61,8 +61,10 @@ export function mount(holder) {
     const current = holder.querySelector('pre[data-saver-frame]');
     if (!current) return;
     const style = current.getAttribute('style') || '';
+    // laid over the frame it replaces inside the frames' own stage, never over the caption
+    // below it (the stage is `position:relative` and holds the frames alone)
     const incoming = frameElement(answer, `${style};position:absolute;inset:0;opacity:0`);
-    holder.appendChild(incoming);
+    current.parentNode.appendChild(incoming);
     requestAnimationFrame(() => {
       incoming.style.opacity = '1';
       current.style.opacity = '0';
