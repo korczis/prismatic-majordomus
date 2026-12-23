@@ -12,7 +12,9 @@
 S="$(mktemp -d "${TMPDIR:-/tmp}/mj103.XXXXXX")"; trap 'rm -rf "$S"' EXIT
 "$MJ" init >/dev/null; "$MJ" update >/dev/null
 printf '# Objective\n\nx\n\n# Current State\n\nx\n\n# Next Action\n\nx\n' > "$S/partial.md"
-mkdir -p lib && echo a > lib/a && git add -A >/dev/null && git commit -qm base
+mkdir -p lib && echo a > lib/a
+echo original > 'lib/évidence file'
+git add -A >/dev/null && git commit -qm base
 
 # the task record carries `requires` beside `scope`, and `start --requires` writes it. This
 # helper is the *other* way in: it replaces the list on a task that is already active, which
@@ -69,7 +71,7 @@ expect_exit 0 "$MJ" check
 expect_grep 'OK   obligation  tests — discharged over inputs'
 
 # ---------------------------------------------------------------- the point: staleness
-echo 'changed' >> lib/a
+echo 'changed' >> 'lib/évidence file'
 git add -A >/dev/null && git commit -qm change
 expect_exit 10 "$MJ" finish --outcome completed --note "done"
 expect_grep 'it no longer describes what it proved'
