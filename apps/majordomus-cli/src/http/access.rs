@@ -702,4 +702,37 @@ mod tests {
         assert!(!Access::default().stranger(&built));
         assert!(!Access::default().behind_proxy().stranger(&built));
     }
+
+    /// The token is never printed: the debug form of a policy says whether a token is set,
+    /// never what it is, and says so for a policy without one too.
+    #[test]
+    fn the_debug_form_never_prints_the_token() {
+        let set = format!("{:?}", Access::with_token(Some(&token())).unwrap());
+        assert!(set.contains("<set>"), "{set}");
+        assert!(!set.contains(&token()), "the token was printed: {set}");
+        let unset = format!("{:?}", Access::default().behind_proxy());
+        assert!(unset.contains("token: None"), "{unset}");
+        assert!(unset.contains("peer_is_caller: false"), "{unset}");
+    }
+
+    /// Every arm of [`Access::with_token`]: a token too short to keep a guess out and one a
+    /// header cannot carry are refused with what is wrong with them, and a good one, trimmed,
+    /// admits its holder from beyond the local network.
+    #[test]
+    fn a_token_is_refused_short_or_unprintable_and_honoured_otherwise() {
+        let short = Access::with_token(Some("short")).unwrap_err();
+        assert!(short.contains("5 bytes; a token is at least 32"), "{short}");
+        let accented = "\u{e9}".repeat(MIN_TOKEN_BYTES);
+        let unprintable = Access::with_token(Some(&accented)).unwrap_err();
+        assert!(unprintable.contains("not printable ASCII"), "{unprintable}");
+        let spaced = format!("{} {}", "t".repeat(16), "t".repeat(16));
+        let inner_space = Access::with_token(Some(&spaced)).unwrap_err();
+        assert!(inner_space.contains("not printable ASCII"), "{inner_space}");
+        let good = Access::with_token(Some(&format!("  {}\n", token()))).unwrap();
+        assert!(good.configured());
+        let bearer = format!("Bearer {}", token());
+        assert!(!good.stranger(&from("203.0.113.9", &[("Authorization", bearer.as_str())])));
+        let blank = Access::with_token(Some("   ")).unwrap();
+        assert!(!blank.configured(), "a blank token is no token");
+    }
 }

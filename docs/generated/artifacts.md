@@ -472,7 +472,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `share/version.txt` | `version` | text | 229 | `c1ae3d26f95ff533` |
 | `site/data/registry/design.json` | `site-design` | json | 11586 | `998e6af2a5afe923` |
 | `site/data/registry/distribution.json` | `site-distribution` | json | 3001 | `ee6eef6c647cdbf6` |
-| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 908872 | `892721b22b59369f` |
+| `site/data/registry/evidence-subjects.json` | `site-evidence-subjects` | json | 908909 | `b9068222123743cc` |
 | `site/data/registry/product-graph.json` | `site-product-graph` | json | 113274 | `59a1c23dac7de2e6` |
 | `site/data/registry/product.json` | `site-product` | json | 796185 | `bb790142f82b63f9` |
 | `site/data/registry/registry.json` | `site-registry` | json | 9737766 | `f3bd31c7e0dc15d8` |

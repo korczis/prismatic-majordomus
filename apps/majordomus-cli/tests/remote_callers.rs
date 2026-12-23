@@ -26,11 +26,13 @@
 mod common;
 
 use std::net::{IpAddr, UdpSocket};
+use std::path::Path;
+use std::process::Stdio;
 use std::sync::Arc;
 
 use common::Fixture;
 use majordomus_cli::capability::{CapabilityKind, Effect};
-use majordomus_cli::http::access::{is_local_network, Access};
+use majordomus_cli::http::access::{is_local_network, Access, TOKEN_ENV};
 use majordomus_cli::http::mcp::McpEndpoint;
 use majordomus_cli::http::{server, Request, Router};
 use serde_json::{json, Value};
@@ -927,5 +929,51 @@ fn the_api_page_runs_only_the_scripts_it_ships() {
         html.matches("integrity=\"sha384-").count(),
         2,
         "both CDN files are pinned by hash"
+    );
+}
+
+/// `majordomus serve` in `root` with `token` in its environment, its stdin closed: the exit
+/// code and what it said on stderr. A server that started anyway stops when its stdin closes.
+fn serve_with_token(root: &Path, token: &str) -> (Option<i32>, String) {
+    let mut child = common::majordomus()
+        .args(["serve", "--port", "0"])
+        .current_dir(root)
+        .env("MAJORDOMUS_SHARE", common::dist_share())
+        .env(TOKEN_ENV, token)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn majordomus serve");
+    drop(child.stdin.take());
+    let out = child.wait_with_output().expect("wait for serve");
+    let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
+    (out.status.code(), stderr)
+}
+
+/// A token the server cannot honour stops `serve` before it binds, with the reason, rather
+/// than starting a server whose door is not the one declared: a token the policy never
+/// declared, and one it declares that is too short to keep a guess out.
+#[test]
+fn serve_refuses_to_start_with_a_token_it_cannot_honour() {
+    let undeclared = Fixture::new();
+    let (code, stderr) = serve_with_token(&undeclared.root(), TOKEN);
+    assert_eq!(code, Some(13), "{stderr}");
+    assert!(stderr.contains("declares no remote reads"), "{stderr}");
+
+    let declared = Fixture::new();
+    declared.write(
+        ".ai/repo/policy.yaml",
+        &format!(
+            "{}\nremote_callers:\n  reads: token\n  reason: \"a test\"\n",
+            common::POLICY
+        ),
+    );
+    declared.commit("declare remote reads");
+    let (code, stderr) = serve_with_token(&declared.root(), "short");
+    assert_eq!(code, Some(13), "{stderr}");
+    assert!(
+        stderr.contains("5 bytes; a token is at least 32"),
+        "{stderr}"
     );
 }

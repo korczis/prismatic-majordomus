@@ -307,6 +307,32 @@ fn the_boundary_admits_a_stranger_only_the_allowlist() {
     }
 }
 
+/// The walk takes the gate's 401 as the only refusal: a request answered anything else, even
+/// another guard's 403, counts as reached, and one that names no capability is reported as a
+/// leak, so a surface that answers a stranger cannot pass the walk unnoticed. A loopback
+/// request under a foreign host name is refused by the rebinding guard before the gate is
+/// asked, which answers every request of the inventory with a 403 and runs no handler.
+#[test]
+fn the_walk_counts_every_answer_but_the_gates_as_reached() {
+    let repo = SyntheticRepository::small().expect("a repository");
+    let ctx = repo.context().expect("a context");
+    let router = router(&ctx, Access::default());
+    let rebound = [("Host", "rebound.example")];
+    let (open, leaked) = strangers_reach(&router, &ctx, "127.0.0.1", &rebound);
+    assert!(
+        open.len() > ALLOWLIST.len(),
+        "every route is reached: {open:?}"
+    );
+    assert!(
+        leaked.iter().any(|l| l.starts_with("ui ")),
+        "a screen answered is a leak: {leaked:#?}"
+    );
+    assert!(
+        leaked.iter().all(|l| l.ends_with("answered 403")),
+        "{leaked:#?}"
+    );
+}
+
 /// This machine is answered as before: no request of the inventory meets the gate. A route
 /// is asked with a method no route serves, so the gate's decision is shown without running
 /// every handler of the registry.

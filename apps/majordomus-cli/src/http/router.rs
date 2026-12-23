@@ -1886,4 +1886,96 @@ mod tests {
         assert!(Router::local_only_page(&from("/cockpit/meshes", "203.0.113.9")).is_none());
         assert!(Router::local_only_page(&from("/cockpit/mesh/x", "127.0.0.1")).is_none());
     }
+
+    /// What a stranger may reach is a route, and a route is a method and a path: a method no
+    /// route serves opens nothing to a stranger, even on the path liveness answers anyone on,
+    /// while this machine meets no gate with it.
+    #[test]
+    fn a_method_no_route_serves_opens_nothing_to_a_stranger() {
+        let repo = crate::synthetic::SyntheticRepository::new(crate::synthetic::Shape::default())
+            .expect("a synthetic repository");
+        let ctx = repo.context().expect("a context");
+        let live = ctx
+            .registry
+            .get("health.live")
+            .and_then(|c| c.exposure.http.as_ref())
+            .map(|h| h.path.clone())
+            .expect("health.live has an HTTP route");
+        let router = Router::new(ctx, "test").with_ui(None);
+        let ask = |method: &str, from: &str| {
+            router.handle(
+                &Request::parse_target(method, &live, Vec::new())
+                    .with_remote(Some(from.parse().unwrap())),
+            )
+        };
+        let open = ask("GET", "203.0.113.9");
+        assert_eq!(
+            open.status,
+            200,
+            "liveness answers anyone: {}",
+            open.body.text()
+        );
+        let brewed = ask("BREW", "203.0.113.9");
+        assert_eq!(brewed.status, 401, "{}", brewed.body.text());
+        let local = ask("BREW", "127.0.0.1");
+        assert_ne!(
+            local.status,
+            401,
+            "this machine meets no gate: {}",
+            local.body.text()
+        );
+    }
+
+    /// A process that cannot resolve the surfaces it discovered tells this machine why, with
+    /// a 500 that names the surface, and tells a stranger nothing but the gate's 401.
+    #[test]
+    fn a_topology_that_cannot_be_served_is_explained_to_this_machine_alone() {
+        use crate::web::model::{
+            Availability, Category, Mount, Surface, SurfaceKind, Topology, Visibility,
+        };
+        let repo = crate::synthetic::SyntheticRepository::new(crate::synthetic::Shape::default())
+            .expect("a synthetic repository");
+        let ctx = repo.context().expect("a context");
+        // a route this executable is said to answer and binds no handler to: the resolution
+        // refuses the whole topology
+        let mut surfaces = ctx.web.surfaces.clone();
+        surfaces.push(Surface {
+            id: "unbound".into(),
+            title: "Unbound".into(),
+            category: Category::Report,
+            visibility: Visibility::Public,
+            kind: SurfaceKind::NativeRoute,
+            mount: Mount::parse("/unbound").expect("a mount"),
+            producer: "test".into(),
+            feature: None,
+            artifact: None,
+            index: None,
+            availability: Availability::ServedOnly,
+            built_from: None,
+            provenance: std::collections::BTreeMap::new(),
+        });
+        let broken = Arc::new(ctx.with_web(Arc::new(Topology::new(surfaces))));
+        let router = Router::new(broken, "test");
+        assert!(router.served().is_err(), "the topology does not resolve");
+        let ask = |from: Option<&str>| {
+            router.handle(
+                &Request::parse_target("GET", "/api/v1/repository", Vec::new())
+                    .with_remote(from.map(|a| a.parse().unwrap())),
+            )
+        };
+        let stranger = ask(Some("203.0.113.9"));
+        assert_eq!(stranger.status, 401, "{}", stranger.body.text());
+        assert!(
+            !stranger.body.text().contains("unbound"),
+            "a stranger is not told why: {}",
+            stranger.body.text()
+        );
+        let local = ask(None);
+        assert_eq!(local.status, 500, "{}", local.body.text());
+        assert!(
+            local.body.text().contains("unbound"),
+            "{}",
+            local.body.text()
+        );
+    }
 }
