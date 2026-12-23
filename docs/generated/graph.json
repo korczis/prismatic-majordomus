@@ -94126,6 +94126,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I5378",
+        "kind": "issue",
+        "label": "I5378",
+        "summary": "The server's repository stamp watches the branch ref a commit writes last, so a reload taken mid-commit is not kept as current",
+        "route": "/cockpit/objects/issue/i5378",
+        "source": ".ai/repo/project/issues/I5378.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "the_branch_ref_moving_alone_moves_the_stamp passes, and fails with Stamp::take ignoring the branch ref",
+            "a_detached_head_names_no_branch_ref_and_still_moves_the_stamp passes",
+            "the_stamp_is_cheap_enough_to_take_on_every_request still passes",
+            "case 1096 passes"
+          ],
+          "created_at": "2026-12-23",
+          "current_state": "Measured at a4d11b9b: Stamp::take hashes WORKTREE_FILES and COMMON_FILES only; writing refs/heads/<branch> alone leaves the stamp unchanged.",
+          "depends_on": [],
+          "desired_state": "Stamp::take reads HEAD and, when it names a branch, also stats that branch's loose ref under the common git directory; a detached HEAD adds nothing, as its commit is in HEAD itself.",
+          "evidence_required": [
+            "the_branch_ref_moving_alone_moves_the_stamp"
+          ],
+          "milestone": "a-screen-is-fast-bounded-and-says-why",
+          "non_scope": [
+            "test/cases/1096_no_screen_waits_for_a_source.sh, which is right as it is and must not be loosened",
+            "capability::readings and ui::source, whose freshness follows the generation correctly"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/live.rs",
+            ".ai/repo/project/issues/I5378.yaml"
+          ],
+          "slug": "the-stamp-watches-the-branch-ref-a-commit-writes-last",
+          "updated_at": "2026-12-23T01:40:00Z",
+          "validation": [
+            "cargo test --lib -- live::tests (in apps/majordomus-cli)",
+            "bash test/run.sh 1096_no_screen_waits_for_a_source"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -169845,6 +169886,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5378",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5378",
+        "target": "majordomus://milestone/a-screen-is-fast-bounded-and-says-why",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -183441,8 +183492,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4913,
-      "edges": 11075,
+      "nodes": 4914,
+      "edges": 11077,
       "acyclic": false,
       "truncated": false
     }

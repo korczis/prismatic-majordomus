@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "1fa9dce416330fe56cfb262008f91563262ea91c98036fda90c1586ff4b92cab",
+    "fingerprint": "f448225d1f2aec7130b27e6720f926b2768b565432fbdfe729bd66a6372814ae",
     "summary": {
-      "total": 4428,
+      "total": 4429,
       "builtin": 241,
-      "declarative": 4187,
+      "declarative": 4188,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4187
+        "resource": 4188
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4197
+        "implemented": 4198
       },
       "mcp_tools": 220,
-      "mcp_resources": 4245,
+      "mcp_resources": 4246,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1493,
+        "capabilities": 1494,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "5b208c9db63e0c8bd5bf21433ccdb357306726b9ade62963b8be8a2ec7a6f3a0",
+    "fingerprint": "9ea0ce9450379d69dba216ca7680c9a244d76857c001fa10e04a2c5e06710bd8",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1493,
+      "issue": 1494,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110900,7 +110900,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159735
+        "bytes": 159931
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131454,6 +131454,17 @@
         "bytes": 2787
       },
       {
+        "uri": "majordomus://issue/I5378",
+        "kind": "issue",
+        "identity": "I5378",
+        "title": "The server's repository stamp watches the branch ref a commit writes last, so a reload taken mid-commit is not kept as current",
+        "description": "live::Stamp also takes the loose ref of the branch HEAD names, so a generation rebuilt between git's reflog write and its ref rename is seen as behind once the ref lands, and no screen shows the previous head as current.",
+        "path": ".ai/repo/project/issues/I5378.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2496
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -149374,7 +149385,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1493
+      "objects": 1494
     },
     {
       "name": "knowledge",
