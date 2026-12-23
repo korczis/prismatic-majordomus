@@ -767,6 +767,15 @@ impl DesignSystem {
         self.palette.get(name).map(String::as_str)
     }
 
+    /// The literal of a status's text colour in one theme, through the role it names when it
+    /// names one: `ok` in the dark theme is the colour every surface writes an `ok` in on a
+    /// dark ground.
+    pub fn status_fg(&self, status: &str, dark: bool) -> Option<String> {
+        let fg = &self.status.roles.get(status)?.fg;
+        let entry = if dark { &fg.dark } else { &fg.light };
+        self.resolve(entry, dark).map(|r| r.literal)
+    }
+
     /// The status a state word is filed under, when it is filed.
     pub fn role_of_state(&self, word: &str) -> Option<&str> {
         if self.status.roles.get(word).is_some() {
@@ -1290,6 +1299,33 @@ alias:
     success-soft: ok-bg
 "##
         .to_string()
+    }
+
+    #[test]
+    fn a_status_text_colour_resolves_in_each_theme_through_the_role_it_names() {
+        let d = DesignSystem::parse(&small()).unwrap();
+        // a status that names palette entries: the entry of the theme asked for
+        assert_eq!(
+            d.status_fg("ok", false).as_deref(),
+            d.palette_value("green-9")
+        );
+        assert_eq!(
+            d.status_fg("ok", true).as_deref(),
+            d.palette_value("green-1")
+        );
+        // a status that names a role: the literal that role holds in that theme
+        assert_eq!(
+            d.status_fg("neutral", false).as_deref(),
+            d.palette_value("gray-900")
+        );
+        assert_eq!(
+            d.status_fg("neutral", true).as_deref(),
+            d.palette_value("white")
+        );
+        assert!(d
+            .status_fg("ok", true)
+            .is_some_and(|c| contrast::srgb8(&c).is_some()));
+        assert_eq!(d.status_fg("no-such-status", true), None);
     }
 
     #[test]

@@ -843,9 +843,10 @@ if [ -f "$PD" ]; then
     n="$(jq -r --arg k "$k" '.telemetry[$k]' "$PD")"
     grep -qF ">$n</dd>" "$PUB/index.html" || { bad product "the homepage does not print the derived $k ($n)"; prod_bad=1; }
   done
-  # the total is its two parts: builtin capabilities plus one generated resource per object
-  [ "$(jq -r '.telemetry.capabilities - .telemetry.builtin - .telemetry.declarative' "$PD")" = 0 ] \
-    || { bad product "telemetry: capabilities is not builtin plus declarative"; prod_bad=1; }
+  # the total is its three parts: builtin capabilities, scripted ones (a definition and its
+  # script, ADR 0264), and one generated resource per object
+  [ "$(jq -r '.telemetry.capabilities - .telemetry.builtin - (.telemetry.scripted // 0) - .telemetry.declarative' "$PD")" = 0 ] \
+    || { bad product "telemetry: capabilities is not builtin plus scripted plus declarative"; prod_bad=1; }
   [ "$(jq -r '.telemetry.declarative - .telemetry.objects' "$PD")" = 0 ] \
     || { bad product "telemetry: the generated resources are not one per object"; prod_bad=1; }
   # nothing enumerates the product by hand. A feature's route typed into a template, the
@@ -1345,7 +1346,9 @@ if [ -f "$RDS" ] && [ -f "$EXJ" ]; then
   [ "$(jq -r '.source' "$EXJ")" = "docs/generated/registry.json" ] || { bad registry "executable.json does not name docs/generated/registry.json as its source"; regbad=1; }
   [ "$(jq -S '[.registry.builtin[].id] | sort_by(.)' "$RDS")" = "$(jq -S '[.capabilities[].id] | sort_by(.)' "$EXJ")" ] \
     || { bad registry "the capability ids of site/data/registry/registry.json and executable.json differ (one generate pass wrote them?)"; regbad=1; }
-  [ "$(jq -S '[.registry.modules[] | select(.source=="builtin") | .id] | sort_by(.)' "$RDS")" = "$(jq -S '[.modules[].id] | sort_by(.)' "$EXJ")" ] \
+  # a module of the executable and a module whose capabilities are files both have a page
+  # (scripts/lib/executable-site.jq, ADR 0264); a declarative one has none
+  [ "$(jq -S '[.registry.modules[] | select(.source=="builtin" or .source=="scripted") | .id] | sort_by(.)' "$RDS")" = "$(jq -S '[.modules[].id] | sort_by(.)' "$EXJ")" ] \
     || { bad registry "the module ids of site/data/registry/registry.json and executable.json differ"; regbad=1; }
   for r in "" executable/ modules/ capabilities/ cli/ mcp/ benchmarks/; do [ -f "$PUB/registry/${r}index.html" ] || { bad registry "no page at /registry/$r"; regbad=1; }; done
   jq -r '.modules[] | [.slug, .route] | @tsv' "$EXJ" | while IFS="$(printf '\t')" read -r slug route; do

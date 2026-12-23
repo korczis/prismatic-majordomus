@@ -217,7 +217,7 @@ fn a_command_that_asks_for_a_cache_is_refused_by_the_registry() {
                 skill: None,
             },
             handler: handler::<Value, Value, _>(|_, v| Ok(v)),
-            cases: |_| vec![],
+            cases: std::sync::Arc::new(|_| vec![]),
         }
     };
     let errs = CapabilityRegistry::builder()
@@ -300,14 +300,8 @@ fn the_registry_fingerprint_follows_the_repository_content_and_is_part_of_the_ke
     // the key carries it: the two contexts never see each other's entries even through
     // one executor
     let shared = Arc::new(majordomus_cli::capability::CapabilityExecutor::new());
-    let ctx_a = Context {
-        executor: Arc::clone(&shared),
-        ..(*a.context).clone()
-    };
-    let ctx_b = Context {
-        executor: Arc::clone(&shared),
-        ..(*b.context).clone()
-    };
+    let ctx_a = (*a.context).clone().with_executor(Arc::clone(&shared));
+    let ctx_b = (*b.context).clone().with_executor(Arc::clone(&shared));
     let input = json!({ "query": "alpha" });
     let from_a = ctx_a.execute("objects.search", input.clone()).unwrap();
     let before = snapshot();
@@ -448,7 +442,7 @@ fn fixture_query(
             skill: None,
         },
         handler,
-        cases: |_| vec![],
+        cases: std::sync::Arc::new(|_| vec![]),
     }
 }
 
@@ -598,10 +592,7 @@ fn a_generation_entry_is_kept_for_one_reading_of_the_repository() {
     // the same index and registry, read again, through the same executor
     let second = Context::new(first.index.clone(), first.registry.clone());
     assert_ne!(second.reading, first.reading);
-    let second = Context {
-        executor: Arc::clone(&first.executor),
-        ..second
-    };
+    let second = second.with_executor(Arc::clone(&first.executor));
     let b = second.execute("fixture.reading", json!({})).unwrap();
     assert_eq!(
         first.executor.handler_invocations(),
@@ -765,10 +756,7 @@ fn every_checkout_capability_answers_fresh_after_the_state_it_reads_changed() {
 fn moved(first: &Context) -> Context {
     let second = Context::new(first.index.clone(), first.registry.clone());
     assert_ne!(second.reading, first.reading);
-    Context {
-        executor: Arc::clone(&first.executor),
-        ..second
-    }
+    second.with_executor(Arc::clone(&first.executor))
 }
 
 /// Wait until `done` holds, for at most ten seconds: the bound of a worker of this file's

@@ -31,7 +31,7 @@ validation:
   - majordomus plan validate
   - bin/majordomus-cli capabilities validate
   - bin/majordomus-cli generate --check
-  - bash test/run.sh 383_a_scripted_capability_runs
+  - bash test/run.sh 5380_a_scripted_capability_is_on_every_surface
 evidence_required:
   - sandbox_engine_proved
   - scripted_capability_projected_everywhere

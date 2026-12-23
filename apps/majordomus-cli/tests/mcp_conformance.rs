@@ -229,7 +229,7 @@ fn opening() -> Vec<Value> {
 struct ToolCase {
     id: String,
     tool: String,
-    cases: Vec<(&'static str, Value)>,
+    cases: Vec<(String, Value)>,
 }
 
 /// Every tool that only reads, with its benchmark cases computed against `f`'s own index:
@@ -260,7 +260,7 @@ fn read_tools(f: &Fixture) -> Vec<ToolCase> {
                 .map(|p| {
                     p(&case_ctx)
                         .into_iter()
-                        .map(|n| (n.name, n.input))
+                        .map(|n| (n.name.into_owned(), n.input))
                         .collect()
                 })
                 .unwrap_or_default();
@@ -848,7 +848,7 @@ fn sweep(f: &Fixture) -> (Exchange, Exchange, BTreeMap<u64, String>) {
     );
     for t in &tools {
         let cases = if t.cases.is_empty() {
-            vec![("empty", json!({}))]
+            vec![("empty".to_string(), json!({}))]
         } else {
             t.cases.clone()
         };

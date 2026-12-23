@@ -3366,6 +3366,45 @@
       "source_route": "/docs/install/",
       "command": null,
       "test_case": "1017_the_installer_installs_what_the_libc_can_load"
+    },
+    {
+      "id": "scripted-capability-is-on-every-surface",
+      "claim": "A definition and a script committed under .ai/repo/capabilities/ are a capability on the command line, over HTTP, in OpenAPI and over MCP with no other file edited, and a definition that is not committed, was changed since, or does not hold is refused by name",
+      "source": "docs/SCRIPTED_CAPABILITIES.md",
+      "implementation": "apps/majordomus-cli/src/capability/scripted.rs",
+      "test": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
+      "status": "guaranteed",
+      "note": "the case commits a definition to a fixture repository and asks every surface for it; the limits on operations, time, size and nesting, and the effect a script may not exceed, are held by the unit tests of script/ and capability/scripted/.",
+      "responsibility": "none",
+      "source_route": "/docs/scripted-capabilities/",
+      "command": null,
+      "test_case": "5380_a_scripted_capability_is_on_every_surface"
+    },
+    {
+      "id": "extension-models-are-proved",
+      "claim": "The rule that admits a scripted capability's calls and the saver's limit of three flashes a second are modelled in Lean 4 and proved with no gap, and the code is tested against the tables the models print",
+      "source": "proofs/README.md",
+      "implementation": "proofs/Admission.lean",
+      "test": "test/cases/5378_the_models_are_proved.sh",
+      "status": "guaranteed",
+      "note": "the proofs are about the models. That the Rust code agrees with them is tested on the printed tables, not proved; the case is skipped where Lean is not installed.",
+      "responsibility": "none",
+      "source_route": null,
+      "command": null,
+      "test_case": "5378_the_models_are_proved"
+    },
+    {
+      "id": "saver-is-an-xscreensaver-mode",
+      "claim": "The saver draws on the window XScreenSaver names, ends when it is told to, and refuses a name that is no window",
+      "source": "docs/SAVER.md",
+      "implementation": "apps/majordomus-cli/src/saver/x11.rs",
+      "test": "test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh",
+      "status": "guaranteed",
+      "note": "the case draws on a window of a virtual X server and reads the picture back; it is skipped where Xvfb is not installed. The XScreenSaver daemon itself was run once by hand, not by the case.",
+      "responsibility": "none",
+      "source_route": "/docs/saver/",
+      "command": null,
+      "test_case": "5379_the_saver_is_a_mode_of_xscreensaver"
     }
   ]
 }

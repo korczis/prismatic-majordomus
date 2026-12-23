@@ -9,7 +9,7 @@
       "title": "Decisions",
       "description": "Every architecture decision this repository has recorded, with what it supersedes, what it put in force, and what has since referred back to it. One page per decision, generated from the decision's own file.",
       "weight": 45,
-      "count": 176,
+      "count": 177,
       "dir": "adrs",
       "statuses": [
         "accepted",
@@ -38,7 +38,7 @@
       "route": "/adrs/",
       "title": "Decisions",
       "reason": null,
-      "count": 176
+      "count": 177
     },
     {
       "kind": "application",
@@ -70,7 +70,7 @@
       "route": "/guarantees/",
       "title": null,
       "reason": null,
-      "count": 258
+      "count": 261
     },
     {
       "kind": "command",
@@ -126,7 +126,7 @@
       "route": null,
       "title": null,
       "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-      "count": 370
+      "count": 375
     },
     {
       "kind": "domain",
@@ -142,7 +142,7 @@
       "route": "/features/",
       "title": null,
       "reason": null,
-      "count": 29
+      "count": 31
     },
     {
       "kind": "gap",
@@ -286,7 +286,7 @@
       "route": null,
       "title": null,
       "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-      "count": 744
+      "count": 747
     },
     {
       "kind": "use-case",
@@ -4732,6 +4732,13 @@
           "label": "adr-0255",
           "kind": "adr",
           "route": "/adrs/adr-0255/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0264",
+          "kind": "adr",
+          "route": "/adrs/adr-0264/",
           "external": false
         }
       ]
@@ -15745,6 +15752,82 @@
           "external": false
         }
       ],
+      "referenced_by": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0264",
+          "kind": "adr",
+          "route": "/adrs/adr-0264/",
+          "external": false
+        }
+      ]
+    },
+    {
+      "kind": "adr",
+      "id": "majordomus://adr/adr-0264",
+      "identity": "adr-0264",
+      "slug": "adr-0264",
+      "cockpit": "/cockpit/objects/adr/adr-0264",
+      "title": "An extension is a scripted capability, and a surface that wants extending declares a contract",
+      "status": "proposed",
+      "tags": [
+        "automation",
+        "capabilities",
+        "architecture",
+        "security"
+      ],
+      "source": ".ai/repo/adrs/0264-an-extension-is-a-scripted-capability-that-implements-a-contract.md",
+      "references": [
+        {
+          "edge": "put_in_force",
+          "label": "adr-0069",
+          "kind": "adr",
+          "route": "/adrs/adr-0069/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0255",
+          "kind": "adr",
+          "route": "/adrs/adr-0255/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/SAVER.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "docs/SCRIPTED_CAPABILITIES.md",
+          "kind": "document",
+          "route": null,
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "I1801",
+          "kind": "issue",
+          "route": "/plan/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.no-network-no-eval@1",
+          "kind": "rule",
+          "route": "/rules/project-no-network-no-eval-1/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "project.no-new-nouns@1",
+          "kind": "rule",
+          "route": "/rules/project-no-new-nouns-1/",
+          "external": false
+        }
+      ],
       "referenced_by": []
     },
     {
@@ -23175,6 +23258,13 @@
           "external": false
         },
         {
+          "edge": "put_in_force",
+          "label": "adr-0264",
+          "kind": "adr",
+          "route": "/adrs/adr-0264/",
+          "external": false
+        },
+        {
           "edge": "depends_on",
           "label": "project.envrc-is-an-adapter@2",
           "kind": "rule",
@@ -23328,6 +23418,13 @@
           "label": "adr-0217",
           "kind": "adr",
           "route": "/adrs/adr-0217/",
+          "external": false
+        },
+        {
+          "edge": "put_in_force",
+          "label": "adr-0264",
+          "kind": "adr",
+          "route": "/adrs/adr-0264/",
           "external": false
         },
         {

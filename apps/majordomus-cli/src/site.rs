@@ -471,7 +471,7 @@ pub fn dataset(
     let index: &Index = &ctx.index;
     let mut builtin: Vec<CapabilityView> = registry
         .iter()
-        .filter(|c| matches!(c.provenance, Provenance::Builtin { .. }))
+        .filter(|c| c.provenance.callable())
         .map(|c| CapabilityView {
             capability: c.clone(),
             source_path: c.provenance.source_path(),
@@ -484,14 +484,11 @@ pub fn dataset(
         .map(|m| {
             let mine: Vec<&Capability> = registry
                 .iter()
-                .filter(|c| {
-                    c.module.as_str() == m.id.as_str()
-                        && matches!(c.provenance, Provenance::Builtin { .. })
-                })
+                .filter(|c| c.module.as_str() == m.id.as_str() && c.provenance.callable())
                 .collect();
             let rust_module = mine.first().and_then(|c| match &c.provenance {
                 Provenance::Builtin { module } => Some(module.as_str()),
-                Provenance::Declarative { .. } => None,
+                Provenance::Declarative { .. } | Provenance::Scripted { .. } => None,
             });
             ModuleView {
                 id: m.id.to_string(),
@@ -590,7 +587,7 @@ pub fn dataset(
             .collect(),
         resources: registry
             .iter()
-            .filter(|c| matches!(c.provenance, Provenance::Builtin { .. }))
+            .filter(|c| c.provenance.callable())
             .filter_map(|c| {
                 let r = c.exposure.mcp.as_ref()?.resource.as_ref()?;
                 Some(ResourceView {
@@ -1247,6 +1244,7 @@ pub fn product_artifacts(ctx: &Context) -> Result<Vec<crate::generate::Artifact>
     let telemetry = serde_json::json!({
         "capabilities": summary.total,
         "builtin": summary.builtin,
+        "scripted": summary.scripted,
         "declarative": summary.declarative,
         "modules": modules,
         "mcp_tools": summary.mcp_tools,

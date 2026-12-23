@@ -180,24 +180,24 @@
         "unit": "ratio",
         "formula": "median over seeds of 1 - selected_tokens / candidate_tokens, where candidates are the distinct files the compiler judged relevant to the work (selected, or left out only for budget) and selected are those it put in the budget, counted with the named tokenizer; files it judged irrelevant are reported, never divided by",
         "not": "not total token savings: it says what the compiler selected from what it found relevant, not what a session consumed, and a session remains free to read anything",
-        "value": 0.982893137488,
+        "value": 0.982937653166,
         "status": "measured",
-        "n": 1482,
+        "n": 1486,
         "distribution": {
-          "n": 1482,
-          "mean": 0.865635641298,
-          "median": 0.982893137488,
-          "p25": 0.819011242193,
-          "p75": 0.986303077639,
-          "p95": 0.98765025785,
+          "n": 1486,
+          "mean": 0.866036544777,
+          "median": 0.982937653166,
+          "p25": 0.819511447347,
+          "p75": 0.986342210309,
+          "p95": 0.987694135395,
           "min": 0.0,
-          "max": 0.99054231497,
-          "sd": 0.215450529528
+          "max": 0.990571872761,
+          "sd": 0.215230989036
         },
         "interval": {
           "level_bp": 9500,
-          "low": 0.982760036923,
-          "high": 0.983261975018,
+          "low": 0.98281079456,
+          "high": 0.983306929544,
           "method": "percentile bootstrap of the median, each value resampled independently with replacement",
           "resamples": 10000,
           "seed": 20260924
@@ -1680,12 +1680,16 @@
           "I5143",
           "I5147",
           "I5153",
+          "I5161",
           "I5193",
           "I5194",
           "I5208",
+          "I5262",
           "I5274",
           "I5294",
-          "I5295"
+          "I5295",
+          "I5296",
+          "I5330"
         ],
         "warnings": [
           "tokens counted with o200k_base (tiktoken-rs 0.12.0), which is not the tokenizer of every model",
@@ -1700,9 +1704,9 @@
         "unit": "ratio",
         "formula": "counted selected tokens / the compiler's own estimate of them - 1, over all seeds",
         "not": "not a saving: it says how far the budget's unit is from counted tokens",
-        "value": 0.040359491442,
+        "value": 0.040471638131,
         "status": "measured",
-        "n": 1482,
+        "n": 1486,
         "suite": "context",
         "evidence": [
           "I0001",
@@ -3181,12 +3185,16 @@
           "I5143",
           "I5147",
           "I5153",
+          "I5161",
           "I5193",
           "I5194",
           "I5208",
+          "I5262",
           "I5274",
           "I5294",
-          "I5295"
+          "I5295",
+          "I5296",
+          "I5330"
         ],
         "warnings": []
       }
@@ -3198,7 +3206,7 @@
         "version": 1,
         "title": "Context selection, counted",
         "freshness": "current",
-        "runs": 14,
+        "runs": 15,
         "pairs": {
           "declared": 0,
           "attempted": 0,
@@ -3212,6 +3220,7 @@
           "174b97284f65471eca99f7522d1425b3073e96f7",
           "1cc12af61de40456670620d92ba6ed6fb63aada4",
           "487cedf6f5a36eed7d0f6b3f5f0ad08bfcb176fe",
+          "61ebdc7ca835736d72b4b64da238420ea365cf45",
           "78f09f8af8e3372fd7a972c69307117a0e20af2b",
           "79bb4e3c18a9979f6a93e3e0416d65661c55569a",
           "7cff1cf16491d0fb9bf297967bd17790732ee0d7",
@@ -3407,24 +3416,24 @@
     ],
     "segments": [],
     "context": {
-      "revision": "7cff1cf16491d0fb9bf297967bd17790732ee0d7",
-      "measured_at": "2026-12-18T16:42:06Z",
+      "revision": "61ebdc7ca835736d72b4b64da238420ea365cf45",
+      "measured_at": "2026-12-20T15:50:44Z",
       "tokenizer": {
         "encoding": "o200k_base",
         "implementation": "tiktoken-rs 0.12.0"
       },
-      "seeds": 1482,
-      "candidate_tokens": 2215857584,
-      "considered_tokens": 2215924154,
-      "selected_tokens": 45507073,
-      "estimated_selected_tokens": 43741681,
+      "seeds": 1486,
+      "candidate_tokens": 2231129008,
+      "considered_tokens": 2231195578,
+      "selected_tokens": 45643980,
+      "estimated_selected_tokens": 43868548,
       "excluded_tokens": {
-        "budget": 2170350511,
+        "budget": 2185485028,
         "stale": 51354,
         "superseded": 15216,
         "unresolved": 0
       },
-      "seeds_over_budget_counted": 1369,
+      "seeds_over_budget_counted": 1373,
       "budget_tokens": 24000
     },
     "history": [
@@ -3553,6 +3562,15 @@
         "metric": "context_reduction_ratio",
         "value": 0.982893137488,
         "n": 1482
+      },
+      {
+        "suite": "context",
+        "methodology": 1,
+        "revision": "61ebdc7ca835736d72b4b64da238420ea365cf45",
+        "at": "2026-12-20T15:50:44Z",
+        "metric": "context_reduction_ratio",
+        "value": 0.982937653166,
+        "n": 1486
       }
     ],
     "variants": [

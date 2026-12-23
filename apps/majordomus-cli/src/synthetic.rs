@@ -145,8 +145,17 @@ impl SyntheticRepository {
     /// A context over this repository: index, the application's modules, a fresh executor.
     pub fn context(&self) -> crate::error::Result<std::sync::Arc<Context>> {
         let index = self.index()?;
+        let modules = builtin::modules();
+        let callable = modules.iter().flat_map(|m| &m.capabilities);
+        let loaded = crate::capability::scripted::load(
+            Some(&crate_share()),
+            &self.root,
+            callable.map(|e| &e.capability),
+            true,
+        );
         let registry = CapabilityRegistry::builder()
-            .with_modules(builtin::modules())
+            .with_modules(modules)
+            .with_scripted(loaded)
             .with_index(&index)
             .build()
             .map_err(|errors| crate::error::Error::Registry { errors })?;

@@ -226,7 +226,7 @@ fn status_failed(e: impl std::fmt::Display) -> Error {
 }
 
 /// The address of this checkout's ready server in a `server.status` answer.
-fn ready_url(status: &Value) -> Option<String> {
+pub(crate) fn ready_url(status: &Value) -> Option<String> {
     status["servers"]
         .as_array()
         .into_iter()

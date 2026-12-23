@@ -1,0 +1,13 @@
+schema: capability/v1
+id: saver-scene.scope
+title: Scope
+description: "{wave}; the grid is decoration"
+implements: saver.scene/v1
+tags: [saver, art]
+config:
+  sweep:
+    title: Seconds a sweep takes
+    type: number
+    minimum: 1
+    maximum: 20
+    default: 3

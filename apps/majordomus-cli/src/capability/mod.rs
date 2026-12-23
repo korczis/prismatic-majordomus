@@ -36,6 +36,7 @@ pub(crate) mod benchmark;
 pub mod builtin;
 pub(crate) mod checkout;
 pub mod closure;
+pub(crate) mod contract;
 pub(crate) mod declarative;
 pub mod executor;
 pub mod handler;
@@ -45,6 +46,7 @@ pub mod readings;
 pub mod registry;
 pub mod rustdoc;
 pub mod schema;
+pub(crate) mod scripted;
 
 pub use benchmark::{BenchmarkCases, CaseContext, CaseProvider, NamedCase};
 pub use closure::{Finding, Matrix as ProjectionMatrix, Projection, Row as ProjectionRow};

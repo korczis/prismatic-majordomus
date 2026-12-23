@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -49,6 +49,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:attention.list",
+      "path": "/evidence/capabilities/attention-list/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:blackboard.snapshot",
       "path": "/evidence/capabilities/blackboard-snapshot/"
     },
@@ -61,6 +66,11 @@
       "kind": "capability",
       "subject": "capability:brief.session",
       "path": "/evidence/capabilities/brief-session/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:capabilities.contracts",
+      "path": "/evidence/capabilities/capabilities-contracts/"
     },
     {
       "kind": "capability",
@@ -1099,6 +1109,36 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:saver.frame",
+      "path": "/evidence/capabilities/saver-frame/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:saver.model",
+      "path": "/evidence/capabilities/saver-model/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:saver-scene.plasma",
+      "path": "/evidence/capabilities/saver-scene-plasma/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:saver-scene.rain",
+      "path": "/evidence/capabilities/saver-scene-rain/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:saver-scene.scope",
+      "path": "/evidence/capabilities/saver-scene-scope/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:saver-scene.spectrum",
+      "path": "/evidence/capabilities/saver-scene-spectrum/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:self.update",
       "path": "/evidence/capabilities/self-update/"
     },
@@ -1676,6 +1716,11 @@
       "kind": "claim",
       "subject": "claim:exit-code-contract",
       "path": "/evidence/claims/exit-code-contract/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:extension-models-are-proved",
+      "path": "/evidence/claims/extension-models-are-proved/"
     },
     {
       "kind": "claim",
@@ -2349,6 +2394,11 @@
     },
     {
       "kind": "claim",
+      "subject": "claim:saver-is-an-xscreensaver-mode",
+      "path": "/evidence/claims/saver-is-an-xscreensaver-mode/"
+    },
+    {
+      "kind": "claim",
       "subject": "claim:schema-driven-kinds",
       "path": "/evidence/claims/schema-driven-kinds/"
     },
@@ -2366,6 +2416,11 @@
       "kind": "claim",
       "subject": "claim:scoped-task",
       "path": "/evidence/claims/scoped-task/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:scripted-capability-is-on-every-surface",
+      "path": "/evidence/claims/scripted-capability-is-on-every-surface/"
     },
     {
       "kind": "claim",
@@ -3569,6 +3624,11 @@
     },
     {
       "kind": "command",
+      "subject": "command:saver",
+      "path": "/evidence/commands/saver/"
+    },
+    {
+      "kind": "command",
       "subject": "command:scope",
       "path": "/evidence/commands/scope/"
     },
@@ -3934,6 +3994,11 @@
     },
     {
       "kind": "feature",
+      "subject": "feature:extensions",
+      "path": "/evidence/features/extensions/"
+    },
+    {
+      "kind": "feature",
       "subject": "feature:finish-contract",
       "path": "/evidence/features/finish-contract/"
     },
@@ -3986,6 +4051,11 @@
       "kind": "feature",
       "subject": "feature:reasoning",
       "path": "/evidence/features/reasoning/"
+    },
+    {
+      "kind": "feature",
+      "subject": "feature:saver",
+      "path": "/evidence/features/saver/"
     },
     {
       "kind": "feature",
@@ -4274,6 +4344,16 @@
       "mechanisms": [],
       "findings": []
     },
+    "capability:attention.list": {
+      "kind": "capability",
+      "id": "attention.list",
+      "page": "/evidence/capabilities/attention-list/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "capability:blackboard.snapshot": {
       "kind": "capability",
       "id": "blackboard.snapshot",
@@ -4306,6 +4386,16 @@
       "members": [
         "command:brief"
       ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:capabilities.contracts": {
+      "kind": "capability",
+      "id": "capabilities.contracts",
+      "page": "/evidence/capabilities/capabilities-contracts/",
+      "programs": [],
+      "members": [],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -6781,6 +6871,66 @@
       "mechanisms": [],
       "findings": []
     },
+    "capability:saver-scene.plasma": {
+      "kind": "capability",
+      "id": "saver-scene.plasma",
+      "page": "/evidence/capabilities/saver-scene-plasma/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:saver-scene.rain": {
+      "kind": "capability",
+      "id": "saver-scene.rain",
+      "page": "/evidence/capabilities/saver-scene-rain/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:saver-scene.scope": {
+      "kind": "capability",
+      "id": "saver-scene.scope",
+      "page": "/evidence/capabilities/saver-scene-scope/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:saver-scene.spectrum": {
+      "kind": "capability",
+      "id": "saver-scene.spectrum",
+      "page": "/evidence/capabilities/saver-scene-spectrum/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:saver.frame": {
+      "kind": "capability",
+      "id": "saver.frame",
+      "page": "/evidence/capabilities/saver-frame/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:saver.model": {
+      "kind": "capability",
+      "id": "saver.model",
+      "page": "/evidence/capabilities/saver-model/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "capability:self.update": {
       "kind": "capability",
       "id": "self.update",
@@ -9112,6 +9262,29 @@
             "docs/CLI.md",
             "lib/common.sh",
             "test/cases/03_update.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:extension-models-are-proved": {
+      "kind": "claim",
+      "id": "extension-models-are-proved",
+      "status": "guaranteed",
+      "page": "/evidence/claims/extension-models-are-proved/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:5378_the_models_are_proved",
+          "path": "test/cases/5378_the_models_are_proved.sh",
+          "category": "e2e",
+          "inputs": [
+            "proofs/README.md",
+            "proofs/Admission.lean",
+            "test/cases/5378_the_models_are_proved.sh"
           ]
         }
       ],
@@ -12150,6 +12323,29 @@
       "mechanisms": [],
       "findings": []
     },
+    "claim:saver-is-an-xscreensaver-mode": {
+      "kind": "claim",
+      "id": "saver-is-an-xscreensaver-mode",
+      "status": "guaranteed",
+      "page": "/evidence/claims/saver-is-an-xscreensaver-mode/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:5379_the_saver_is_a_mode_of_xscreensaver",
+          "path": "test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/SAVER.md",
+            "apps/majordomus-cli/src/saver/x11.rs",
+            "test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "claim:schema-driven-kinds": {
       "kind": "claim",
       "id": "schema-driven-kinds",
@@ -12236,6 +12432,29 @@
             "docs/CLI.md",
             "lib/start.sh",
             "test/cases/04_start_check.sh"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:scripted-capability-is-on-every-surface": {
+      "kind": "claim",
+      "id": "scripted-capability-is-on-every-surface",
+      "status": "guaranteed",
+      "page": "/evidence/claims/scripted-capability-is-on-every-surface/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:5380_a_scripted_capability_is_on_every_surface",
+          "path": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/SCRIPTED_CAPABILITIES.md",
+            "apps/majordomus-cli/src/capability/scripted.rs",
+            "test/cases/5380_a_scripted_capability_is_on_every_surface.sh"
           ]
         }
       ],
@@ -19148,6 +19367,25 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:saver": {
+      "kind": "command",
+      "id": "saver",
+      "page": "/evidence/commands/saver/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:scope": {
       "kind": "command",
       "id": "scope",
@@ -21269,6 +21507,22 @@
       "mechanisms": [],
       "findings": []
     },
+    "feature:extensions": {
+      "kind": "feature",
+      "id": "extensions",
+      "status": "stable",
+      "page": "/evidence/features/extensions/",
+      "programs": [],
+      "members": [
+        "claim:extension-models-are-proved",
+        "claim:scripted-capability-is-on-every-surface",
+        "rule:project.interfaces-are-projections",
+        "rule:project.no-network-no-eval"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "feature:finish-contract": {
       "kind": "feature",
       "id": "finish-contract",
@@ -21589,6 +21843,21 @@
       "mechanisms": [],
       "findings": []
     },
+    "feature:saver": {
+      "kind": "feature",
+      "id": "saver",
+      "status": "stable",
+      "page": "/evidence/features/saver/",
+      "programs": [],
+      "members": [
+        "claim:saver-is-an-xscreensaver-mode",
+        "rule:project.interfaces-are-projections",
+        "rule:project.ui-derived-state"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "feature:skills": {
       "kind": "feature",
       "id": "skills",
@@ -21711,6 +21980,18 @@
       "programs": [],
       "members": [
         "capability:artifacts.list"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_attention_list": {
+      "kind": "mcp",
+      "id": "majordomus_attention_list",
+      "alias_of": "capability:attention.list",
+      "programs": [],
+      "members": [
+        "capability:attention.list"
       ],
       "routes": [],
       "mechanisms": [],
@@ -22011,6 +22292,18 @@
       "programs": [],
       "members": [
         "capability:continuity.sync"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_contracts": {
+      "kind": "mcp",
+      "id": "majordomus_contracts",
+      "alias_of": "capability:capabilities.contracts",
+      "programs": [],
+      "members": [
+        "capability:capabilities.contracts"
       ],
       "routes": [],
       "mechanisms": [],
@@ -23931,6 +24224,30 @@
       "programs": [],
       "members": [
         "capability:server.runtimes"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_saver_frame": {
+      "kind": "mcp",
+      "id": "majordomus_saver_frame",
+      "alias_of": "capability:saver.frame",
+      "programs": [],
+      "members": [
+        "capability:saver.frame"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_saver_model": {
+      "kind": "mcp",
+      "id": "majordomus_saver_model",
+      "alias_of": "capability:saver.model",
+      "programs": [],
+      "members": [
+        "capability:saver.model"
       ],
       "routes": [],
       "mechanisms": [],
@@ -31223,6 +31540,7 @@
     "crate:repository_discovery",
     "crate:response_schema",
     "crate:rules",
+    "crate:saver",
     "crate:scope",
     "crate:self_update_follower",
     "crate:serve_in_use",

@@ -1,0 +1,13 @@
+schema: capability/v1
+id: saver-scene.plasma
+title: Plasma
+description: "The shape is decoration; each colour covers its verdict's share of {strands} answers: {shares}"
+implements: saver.scene/v1
+tags: [saver, art]
+config:
+  scale:
+    title: Size of the waves
+    type: number
+    minimum: 0.3
+    maximum: 3
+    default: 1

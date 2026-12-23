@@ -31,10 +31,13 @@ use crate::cli::{
 };
 use crate::error::{Error, Result};
 
-/// One bounded request to the running server. A verification runs a round with every
-/// dialed peer, each bounded by the link timeout, so it gets longer.
+/// One bounded request to the running server. Two get longer: a verification runs a round with
+/// every dialed peer, each bounded by the link timeout, and an allocation surveys every ref of the
+/// repository before it reserves, so a client that gave up on it would leave a number reserved
+/// that nobody was told.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
-const VERIFY_TIMEOUT: Duration = Duration::from_secs(60);
+const LONG_TIMEOUT: Duration = Duration::from_secs(180);
+const LONG: [&str; 2] = ["/verify", "/plan/allocate"];
 
 /// The exit code of an answered refusal or failed verdict.
 const EXIT_REFUSED: u8 = 10;
@@ -396,10 +399,10 @@ fn in_process(
 
 /// The server a mesh command asks.
 #[derive(Debug, PartialEq)]
-struct Serving {
-    url: String,
+pub(crate) struct Serving {
+    pub(crate) url: String,
     /// The other checkout whose server answers, when this one has none of its own.
-    borrowed_from: Option<String>,
+    pub(crate) borrowed_from: Option<String>,
 }
 
 /// The server of this repository that answers for this checkout, from `server.status`'s
@@ -408,7 +411,7 @@ struct Serving {
 /// same repository, and the mesh — the machine's identity, its links, its journal — is
 /// the repository's, so a worktree without a server of its own cooperates through the
 /// running one rather than reporting the mesh inactive or starting a second server.
-fn choose(servers: &[Value]) -> Option<Serving> {
+pub(crate) fn choose(servers: &[Value]) -> Option<Serving> {
     let ready = |s: &&Value| s["standing"] == json!("ready") && s["lease"]["url"].is_string();
     let url = |s: &Value| s["lease"]["url"].as_str().unwrap_or_default().to_string();
     if let Some(own) = servers
@@ -533,6 +536,15 @@ fn ask_through(
 }
 
 /// [`ask`] of the server at `url`, already found.
+/// How long a request to `target` may take: [`LONG_TIMEOUT`] for the ones in [`LONG`].
+fn timeout(target: &str) -> Duration {
+    if LONG.iter().any(|t| target.ends_with(t)) {
+        LONG_TIMEOUT
+    } else {
+        REQUEST_TIMEOUT
+    }
+}
+
 fn ask_at(
     url: &str,
     args: &MeshQueryArgs,
@@ -542,11 +554,7 @@ fn ask_at(
     render: fn(&Value) -> String,
     failed: fn(&Value) -> bool,
 ) -> Result<u8> {
-    let timeout = if target.ends_with("/verify") {
-        VERIFY_TIMEOUT
-    } else {
-        REQUEST_TIMEOUT
-    };
+    let timeout = timeout(target);
     let payload = body.map(|b| strip_nulls(b).to_string());
     let reply = crate::mcp::bridge::request(
         url,
@@ -3391,5 +3399,14 @@ mod tests {
             !applied.contains("refused"),
             "an apply that was not refused says nothing of a refusal: {applied}"
         );
+    }
+    /// A verification and an allocation are given the long timeout, and every other request
+    /// the short one.
+    #[test]
+    fn a_verification_and_an_allocation_wait_longer_than_any_other_request() {
+        assert_eq!(timeout("/mesh/verify"), LONG_TIMEOUT);
+        assert_eq!(timeout("/mesh/plan/allocate"), LONG_TIMEOUT);
+        assert_eq!(timeout("/mesh/peers"), REQUEST_TIMEOUT);
+        assert!(LONG_TIMEOUT > REQUEST_TIMEOUT);
     }
 }

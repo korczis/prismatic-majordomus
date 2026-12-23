@@ -27,7 +27,8 @@ explorer-data.json
           st status, s the front matter's `description` (not `statement`: that is what all 168
           snapshot values are) cut to 240 characters at a word, ns the directory under rules/.
   caps    site/data/registry/registry.json `.registry.builtin`, in the registry's order: the
-          capabilities the executable declares (provenance `builtin`), not the declarative
+          capabilities the executable declares (provenance `builtin`) or ships as a script
+          under share/capabilities/ (provenance `scripted`), not the declarative
           resources the index adds for every object of the layer (`.index.objects`).
   claims  docs/CLAIMS.yaml `claims`, in the file's order: id, c claim (220), s status, t test.
   ucs     .ai/repo/use-cases/*.md but README.md, by path: id, t title, s summary, c category,
@@ -548,7 +549,10 @@ def derive_capabilities(registry):
     out = []
     for cap in declared:
         where = "%s: capability %s" % (REGISTRY_PATH, cap.get("id"))
-        if (cap.get("provenance") or {}).get("source") != "builtin":
+        provenance = cap.get("provenance") or {}
+        shipped = (provenance.get("source") == "scripted"
+                   and str(provenance.get("path", "")).startswith("share/capabilities/"))
+        if provenance.get("source") != "builtin" and not shipped:
             raise DeriveError("%s: listed as builtin with another provenance" % where)
         exposure = cap["exposure"]
         http = exposure.get("http")

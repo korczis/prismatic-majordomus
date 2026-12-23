@@ -87,6 +87,7 @@ pub mod recover;
 pub mod release;
 pub mod repository;
 pub mod rules;
+pub(crate) mod saver;
 mod scope;
 pub mod self_update;
 pub mod served;
@@ -210,6 +211,7 @@ pub fn modules() -> Vec<ModuleDescriptor> {
         executions,
         mesh,
         monitor,
+        saver,
         models,
         reasoning,
         episodes,

@@ -29,7 +29,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-use crate::capability::{Capability, CapabilityRegistry, Provenance};
+use crate::capability::{Capability, CapabilityRegistry};
 use crate::cockpit::nav;
 use crate::index::Index;
 use crate::model::{Object, Severity};
@@ -1723,10 +1723,7 @@ fn resolve(
             Some(m) => {
                 let capabilities: Vec<&Capability> = registry
                     .iter()
-                    .filter(|c| {
-                        c.module.as_str() == m.id.as_str()
-                            && matches!(c.provenance, Provenance::Builtin { .. })
-                    })
+                    .filter(|c| c.module.as_str() == m.id.as_str() && c.provenance.callable())
                     .collect();
                 module_refs.push(ModuleRef {
                     id: m.id.to_string(),

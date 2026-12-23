@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the benchmark projection of the canonical capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.1 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Benchmark targets and coverage
 
 Every externally callable operation is a benchmark target, derived from the registry: each executable capability directly and on every transport its exposure declares, with the cases its input type provides, plus the transports' own operations. Nothing below is listed by hand; `majordomus bench coverage` computes the same table live, `majordomus bench` times it, and `capabilities validate` fails when a requirement is missing.
@@ -9,20 +9,22 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 241 | 189 | 0 | 52 |
-| http | 224 | 187 | 0 | 37 |
-| mcp | 220 | 184 | 0 | 36 |
+| direct | 249 | 197 | 0 | 52 |
+| http | 228 | 191 | 0 | 37 |
+| mcp | 224 | 188 | 0 | 36 |
 | system | 14 | 14 | 0 | 0 |
-| total | 699 | 574 | 0 | 125 |
+| total | 715 | 590 | 0 | 125 |
 
 ## Capabilities
 
 | capability | module | kind | cache | direct | mcp | http | cases |
 |---|---|---|---|---|---|---|---|
 | `artifacts.list` | artifacts | query | process, 8 entries, 5s | covered | covered | covered | `all`, `one-encoding` |
+| `attention.list` | attention | query | — | covered | covered | covered | `default`, `one` |
 | `blackboard.snapshot` | blackboard | query | — | covered | covered | covered | `this-checkout`, `addressed` |
 | `board.snapshot` | board | query | — | waived | waived | waived | — |
 | `brief.session` | brief | query | — | covered | covered | covered | `default` |
+| `capabilities.contracts` | capabilities | query | process, 1 entries | covered | covered | covered | `all` |
 | `capabilities.describe` | capabilities | query | process, 512 entries | covered | covered | covered | `repository-info` |
 | `capabilities.list` | capabilities | query | process, 16 entries | covered | covered | covered | `all`, `queries` |
 | `capabilities.projections` | capabilities | query | process, 8 entries | covered | covered | covered | `all`, `unmet` |
@@ -230,6 +232,12 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `rules.proves` | rules | query | — | covered | covered | covered | `suite` |
 | `rules.report` | rules | query | process, 8 entries, per checkout state | covered | covered | covered | `all`, `findings`, `blocking` |
 | `rules.show` | rules | query | process, 32 entries, per checkout state | covered | covered | covered | `first` |
+| `saver-scene.plasma` | saver-scene | query | — | covered | — | — | `waiting`, `small`, `ordinary`, `large` |
+| `saver-scene.rain` | saver-scene | query | — | covered | — | — | `waiting`, `small`, `ordinary`, `large` |
+| `saver-scene.scope` | saver-scene | query | — | covered | — | — | `waiting`, `small`, `ordinary`, `large` |
+| `saver-scene.spectrum` | saver-scene | query | — | covered | — | — | `waiting`, `small`, `ordinary`, `large` |
+| `saver.frame` | saver | query | — | covered | covered | covered | `first-scene` |
+| `saver.model` | saver | query | — | covered | covered | covered | `overview-without-bus` |
 | `self.update` | self | command | — | waived | — | — | — |
 | `served.forge` | served | command | — | waived | — | — | — |
 | `served.observe` | served | command | — | waived | — | — | — |
@@ -305,6 +313,7 @@ Every screen and panel of the UI's own route list, read with `GET` and `Accept: 
 | `system.http.ui.docs` | `/ui/docs` | pinned | — |
 | `system.http.ui.governance` | `/ui/governance` | pinned | — |
 | `system.http.ui.observatory` | `/ui/observatory` | pinned | — |
+| `system.http.ui.saver` | `/ui/saver` | pinned | — |
 | `system.http.live.ui.index` | `/ui` | live | — |
 | `system.http.live.ui.command` | `/ui/command` | live | — |
 | `system.http.live.ui.idd` | `/ui/idd` | live | — |
@@ -324,6 +333,7 @@ Every screen and panel of the UI's own route list, read with `GET` and `Accept: 
 | `system.http.live.ui.docs` | `/ui/docs` | live | — |
 | `system.http.live.ui.governance` | `/ui/governance` | live | — |
 | `system.http.live.ui.observatory` | `/ui/observatory` | live | — |
+| `system.http.live.ui.saver` | `/ui/saver` | live | — |
 | `system.http.ui.panels.pull_requests` | `/ui/panels/pull-requests` | pinned | yes |
 | `system.http.ui.panels.delivery` | `/ui/panels/delivery` | pinned | yes |
 | `system.http.ui.panels.drain` | `/ui/panels/drain` | pinned | yes |

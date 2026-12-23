@@ -23,7 +23,7 @@ use serde_json::{Map, Value};
 use crate::app::App;
 use crate::bench::{BenchmarkProjection, Coverage, CoverageState, SystemTarget, Transport};
 use crate::capability::registry::ModuleSource;
-use crate::capability::{CapabilityKind, CapabilityRegistry, CaseContext, Context, Provenance};
+use crate::capability::{CapabilityKind, CapabilityRegistry, CaseContext, Context};
 use crate::error::{Error, Result};
 use crate::http::openapi;
 use crate::metadata::{yaml, KindSchema};
@@ -713,6 +713,17 @@ fn indexed_plan(app: &App, targets: &[Target]) -> Result<Vec<Artifact>> {
                 app.repository.root(),
                 crate::VERSION,
             )?);
+            out.push(Artifact::json_extension(
+                format!(
+                    "{}/{}",
+                    relative_to(&app.share.schemas_dir(), app.repository.root()),
+                    crate::capability::scripted::SCHEMA_FILE
+                ),
+                "schemas/majordomus.capability/v1",
+                "the type `Definition` in apps/majordomus-cli/src/capability/scripted.rs",
+                crate::VERSION,
+                crate::capability::scripted::document_schema(),
+            ));
         }
         if targets.contains(&Target::Allow) {
             out.extend(proto_allow_artifacts(
@@ -1707,7 +1718,7 @@ pub fn registry_manifest(registry: &CapabilityRegistry) -> Value {
     // of the manifest (the site generator among them) learns where a capability's source is
     let capabilities: Vec<Value> = registry
         .iter()
-        .filter(|c| matches!(c.provenance, Provenance::Builtin { .. }))
+        .filter(|c| c.provenance.callable())
         .map(|c| {
             let mut v = serde_json::to_value(c).unwrap_or(Value::Null);
             if let Some(o) = v.as_object_mut() {
@@ -2678,10 +2689,7 @@ fn reference(registry: &CapabilityRegistry) -> String {
     }
     s.push_str("\n## Executable capabilities\n\n");
     s.push_str("| id | module | kind | stability | MCP tool | MCP resource | HTTP | CLI | cache | benchmark |\n|---|---|---|---|---|---|---|---|---|---|\n");
-    for c in registry
-        .iter()
-        .filter(|c| matches!(c.provenance, Provenance::Builtin { .. }))
-    {
+    for c in registry.iter().filter(|c| c.provenance.callable()) {
         s.push_str(&format!(
             "| `{}` | `{}` | {} | {} | {} | {} | {} | {} | {} | {} |\n",
             c.id,
@@ -2758,9 +2766,10 @@ fn module_reference(registry: &CapabilityRegistry, module: &str) -> String {
             ));
         }
     }
-    for c in registry.iter().filter(|c| {
-        c.module.as_str() == module && matches!(c.provenance, Provenance::Builtin { .. })
-    }) {
+    for c in registry
+        .iter()
+        .filter(|c| c.module.as_str() == module && c.provenance.callable())
+    {
         s.push_str(&format!(
             "## `{}` — {}\n\n{}\n\n",
             c.id, c.title, c.description
@@ -3879,5 +3888,44 @@ mod tests {
             panic!("a machine path was projected");
         };
         assert!(reason.contains("/Users/"), "{reason}");
+    }
+    /// A repository that holds its share directory is given the JSON Schema of a capability
+    /// definition beside the document schemas, at the path the definitions name, from the type
+    /// that defines them.
+    #[test]
+    fn a_share_inside_the_repository_is_given_the_capability_definition_schema() {
+        fn copy_tree(from: &Path, to: &Path) {
+            std::fs::create_dir_all(to).unwrap();
+            for entry in std::fs::read_dir(from).unwrap() {
+                let entry = entry.unwrap();
+                let target = to.join(entry.file_name());
+                if entry.file_type().unwrap().is_dir() {
+                    copy_tree(&entry.path(), &target);
+                } else {
+                    std::fs::copy(entry.path(), &target).unwrap();
+                }
+            }
+        }
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let share = repo.root().join("share");
+        copy_tree(&crate::synthetic::crate_share(), &share);
+        let args = crate::cli::RepoArgs {
+            repo: Some(repo.root().to_path_buf()),
+            share: Some(share),
+            discovery: crate::cli::DiscoveryMode::Filesystem,
+            ..Default::default()
+        };
+        let app = crate::app::App::load(&args).unwrap();
+        let plan = plan(&app, &[Target::Documents]).unwrap();
+        let path = format!("share/schemas/{}", crate::capability::scripted::SCHEMA_FILE);
+        let schema = plan.iter().find(|a| a.path == path);
+        let schema = schema.unwrap_or_else(|| panic!("no {path} in the plan"));
+        assert_eq!(schema.document, "schemas/majordomus.capability/v1");
+        assert!(schema.source.contains("Definition"), "{}", schema.source);
+        assert!(
+            schema.content.contains("majordomus.capability/v1"),
+            "{}",
+            schema.content
+        );
     }
 }

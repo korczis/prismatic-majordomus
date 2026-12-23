@@ -1,6 +1,6 @@
 /* GENERATED FILE — DO NOT EDIT DIRECTLY
    Source: share/design/tokens.yaml, the one declaration of the design; regenerate with `majordomus generate`
-   Generator: majordomus-cli 1.5.1 */
+   Generator: majordomus-cli 1.6.0 */
 @layer components {
   .mj-badge--ok,
   .mj-alert--ok,
@@ -315,6 +315,9 @@
   .mj-badge--declarative,
   .mj-alert--declarative,
   .mj-status--declarative,
+  .mj-badge--scripted,
+  .mj-alert--scripted,
+  .mj-status--scripted,
   .mj-badge--vendored,
   .mj-alert--vendored,
   .mj-status--vendored,

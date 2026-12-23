@@ -650,6 +650,13 @@
       "description": "Majordomus artifacts: List the generated artifacts."
     },
     {
+      "name": "mj-attention",
+      "path": ".claude/skills/mj-attention/SKILL.md",
+      "kind": "domain",
+      "source": "module:attention",
+      "description": "Majordomus attention: What needs attention."
+    },
+    {
       "name": "mj-blackboard",
       "path": ".claude/skills/mj-blackboard/SKILL.md",
       "kind": "domain",
@@ -675,7 +682,7 @@
       "path": ".claude/skills/mj-capabilities/SKILL.md",
       "kind": "domain",
       "source": "module:capabilities",
-      "description": "Majordomus capabilities: Describe one capability; List capabilities; Where each capability is projected."
+      "description": "Majordomus capabilities: What can be extended by a file; Describe one capability; List capabilities; Where each capability is projected."
     },
     {
       "name": "mj-commands",
@@ -1014,6 +1021,13 @@
       "description": "Majordomus rules: What this test proves; Every rule against the proof there is for it; What proves this rule."
     },
     {
+      "name": "mj-saver",
+      "path": ".claude/skills/mj-saver/SKILL.md",
+      "kind": "domain",
+      "source": "module:saver",
+      "description": "Majordomus saver: One frame of the saver; What the saver draws."
+    },
+    {
       "name": "mj-served",
       "path": ".claude/skills/mj-served/SKILL.md",
       "kind": "domain",
@@ -1156,7 +1170,7 @@
   ],
   "claude_by_kind": {
     "command": 2,
-    "domain": 62,
+    "domain": 64,
     "skill": 11
   }
 }

@@ -1,0 +1,49 @@
+schema: capability/v1
+id: attention.list
+title: What needs attention
+description: Every item of the dashboard that is not fine, the worst first, with where it was read. A source that could not answer is listed as unknown, never left out. Reads only.
+calls:
+  - dashboard.overview
+tags: [dashboard, attention, scripted]
+input:
+  properties:
+    most:
+      type: integer
+      minimum: 1
+      maximum: 500
+      default: 50
+      description: The most items listed.
+output:
+  type: object
+  additionalProperties: false
+  required: [items, left_out]
+  properties:
+    items:
+      description: The items, the worst first.
+      type: array
+      items:
+        type: object
+        additionalProperties: false
+        required: [title, verdict, detail, at]
+        properties:
+          title:
+            type: string
+            description: What it is.
+          verdict:
+            type: string
+            enum: [fail, unknown, warn]
+            description: How it was judged.
+          detail:
+            type: string
+            description: What its source says about it.
+          at:
+            type: string
+            description: Its JSON pointer in the answer of dashboard.overview.
+    left_out:
+      type: integer
+      description: How many more there are.
+cases:
+  - name: default
+  - name: one
+    input:
+      most: 1

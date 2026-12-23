@@ -25,6 +25,10 @@ const NOT_TOOLS: &[(&str, &str)] = &[
         "a variable of the command templates in docs/COMMANDS.md",
     ),
     (
+        "majordomus_demo_count",
+        "docs/SCRIPTED_CAPABILITIES.md walks through adding demo.count, a definition the reader writes",
+    ),
+    (
         "majordomus_plan_done",
         "docs/COCKPIT_IDE_AUDIT.md quotes the server refusing it as an unknown tool",
     ),

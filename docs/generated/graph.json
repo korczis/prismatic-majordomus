@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-graph/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and every object of the index; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.1",
+  "generator": "majordomus-cli 1.6.0",
   "graph": {
     "id": "composed",
     "title": "Everything, composed",
@@ -79,6 +79,15 @@
         "status": "query"
       },
       {
+        "id": "capability:attention.list",
+        "kind": "capability",
+        "label": "attention.list",
+        "summary": "What needs attention",
+        "route": "/cockpit/capabilities/attention.list",
+        "source": "share/capabilities/attention.list.yaml",
+        "status": "query"
+      },
+      {
         "id": "capability:blackboard.snapshot",
         "kind": "capability",
         "label": "blackboard.snapshot",
@@ -103,6 +112,15 @@
         "summary": "The session brief",
         "route": "/cockpit/capabilities/brief.session",
         "source": "apps/majordomus-cli/src/capability/builtin/brief.rs",
+        "status": "query"
+      },
+      {
+        "id": "capability:capabilities.contracts",
+        "kind": "capability",
+        "label": "capabilities.contracts",
+        "summary": "What can be extended by a file",
+        "route": "/cockpit/capabilities/capabilities.contracts",
+        "source": "apps/majordomus-cli/src/capability/builtin/capabilities.rs",
         "status": "query"
       },
       {
@@ -1969,6 +1987,60 @@
         "status": "query"
       },
       {
+        "id": "capability:saver-scene.plasma",
+        "kind": "capability",
+        "label": "saver-scene.plasma",
+        "summary": "Plasma",
+        "route": "/cockpit/capabilities/saver-scene.plasma",
+        "source": "share/capabilities/saver-scene.plasma.yaml",
+        "status": "query"
+      },
+      {
+        "id": "capability:saver-scene.rain",
+        "kind": "capability",
+        "label": "saver-scene.rain",
+        "summary": "Rain",
+        "route": "/cockpit/capabilities/saver-scene.rain",
+        "source": "share/capabilities/saver-scene.rain.yaml",
+        "status": "query"
+      },
+      {
+        "id": "capability:saver-scene.scope",
+        "kind": "capability",
+        "label": "saver-scene.scope",
+        "summary": "Scope",
+        "route": "/cockpit/capabilities/saver-scene.scope",
+        "source": "share/capabilities/saver-scene.scope.yaml",
+        "status": "query"
+      },
+      {
+        "id": "capability:saver-scene.spectrum",
+        "kind": "capability",
+        "label": "saver-scene.spectrum",
+        "summary": "Spectrum",
+        "route": "/cockpit/capabilities/saver-scene.spectrum",
+        "source": "share/capabilities/saver-scene.spectrum.yaml",
+        "status": "query"
+      },
+      {
+        "id": "capability:saver.frame",
+        "kind": "capability",
+        "label": "saver.frame",
+        "summary": "One frame of the saver",
+        "route": "/cockpit/capabilities/saver.frame",
+        "source": "apps/majordomus-cli/src/capability/builtin/saver.rs",
+        "status": "query"
+      },
+      {
+        "id": "capability:saver.model",
+        "kind": "capability",
+        "label": "saver.model",
+        "summary": "What the saver draws",
+        "route": "/cockpit/capabilities/saver.model",
+        "source": "apps/majordomus-cli/src/capability/builtin/saver.rs",
+        "status": "query"
+      },
+      {
         "id": "capability:self.update",
         "kind": "capability",
         "label": "self.update",
@@ -2869,6 +2941,14 @@
         "label": "registry.rs",
         "summary": "named by the layer; not an object of this index",
         "source": "apps/majordomus-cli/src/capability/registry.rs",
+        "external": true
+      },
+      {
+        "id": "file:apps/majordomus-cli/src/capability/scripted.rs",
+        "kind": "file",
+        "label": "scripted.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/capability/scripted.rs",
         "external": true
       },
       {
@@ -3864,6 +3944,14 @@
         "external": true
       },
       {
+        "id": "file:apps/majordomus-cli/src/saver/x11.rs",
+        "kind": "file",
+        "label": "x11.rs",
+        "summary": "named by the layer; not an object of this index",
+        "source": "apps/majordomus-cli/src/saver/x11.rs",
+        "external": true
+      },
+      {
         "id": "file:apps/majordomus-cli/src/scope.rs",
         "kind": "file",
         "label": "scope.rs",
@@ -4245,6 +4333,22 @@
         "label": "edition.toml",
         "summary": "named by the layer; not an object of this index",
         "source": "handbook/cs/edition.toml",
+        "external": true
+      },
+      {
+        "id": "file:proofs/Admission.lean",
+        "kind": "file",
+        "label": "Admission.lean",
+        "summary": "named by the layer; not an object of this index",
+        "source": "proofs/Admission.lean",
+        "external": true
+      },
+      {
+        "id": "file:proofs/README.md",
+        "kind": "file",
+        "label": "README.md",
+        "summary": "named by the layer; not an object of this index",
+        "source": "proofs/README.md",
         "external": true
       },
       {
@@ -10217,6 +10321,33 @@
         }
       },
       {
+        "id": "majordomus://adr/adr-0264",
+        "kind": "adr",
+        "label": "adr-0264",
+        "summary": "An extension is a scripted capability, and a surface that wants extending declares a contract",
+        "route": "/cockpit/objects/adr/adr-0264",
+        "source": ".ai/repo/adrs/0264-an-extension-is-a-scripted-capability-that-implements-a-contract.md",
+        "status": "proposed",
+        "facts": {
+          "date": "2026-12-19",
+          "related": [
+            "file:.ai/repo/adrs/0069-a-capability-may-be-scripted.md",
+            "file:.ai/repo/adrs/0255-a-check-is-composed-in-rhai-proven-in-lean-and-exported-as-facts.md",
+            "file:docs/SCRIPTED_CAPABILITIES.md",
+            "file:docs/SAVER.md",
+            "rule:project.no-new-nouns",
+            "rule:project.no-network-no-eval",
+            "file:.ai/repo/project/issues/I1801.yaml"
+          ],
+          "tags": [
+            "automation",
+            "capabilities",
+            "architecture",
+            "security"
+          ]
+        }
+      },
+      {
         "id": "majordomus://application/ci-gated-project",
         "kind": "application",
         "label": "ci-gated-project",
@@ -12150,6 +12281,22 @@
           "responsibility": "none",
           "source": "docs/CLI.md",
           "test": "test/cases/03_update.sh"
+        }
+      },
+      {
+        "id": "majordomus://claim/extension-models-are-proved",
+        "kind": "claim",
+        "label": "extension-models-are-proved",
+        "summary": "The rule that admits a scripted capability's calls and the saver's limit of three flashes a second are modelled in Lean 4 and proved with no gap, and the code is tested against the tables the models print",
+        "route": "/cockpit/objects/claim/extension-models-are-proved",
+        "source": "docs/CLAIMS.yaml",
+        "status": "guaranteed",
+        "facts": {
+          "implementation": "proofs/Admission.lean",
+          "note": "the proofs are about the models. That the Rust code agrees with them is tested on the printed tables, not proved; the case is skipped where Lean is not installed.",
+          "responsibility": "none",
+          "source": "proofs/README.md",
+          "test": "test/cases/5378_the_models_are_proved.sh"
         }
       },
       {
@@ -14280,6 +14427,23 @@
         }
       },
       {
+        "id": "majordomus://claim/saver-is-an-xscreensaver-mode",
+        "kind": "claim",
+        "label": "saver-is-an-xscreensaver-mode",
+        "summary": "The saver draws on the window XScreenSaver names, ends when it is told to, and refuses a name that is no window",
+        "route": "/cockpit/objects/claim/saver-is-an-xscreensaver-mode",
+        "source": "docs/CLAIMS.yaml",
+        "status": "guaranteed",
+        "facts": {
+          "claim": "The saver draws on the window XScreenSaver names, ends when it is told to, and refuses a name that is no window",
+          "implementation": "apps/majordomus-cli/src/saver/x11.rs",
+          "note": "the case draws on a window of a virtual X server and reads the picture back; it is skipped where Xvfb is not installed. The XScreenSaver daemon itself was run once by hand, not by the case.",
+          "responsibility": "none",
+          "source": "docs/SAVER.md",
+          "test": "test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh"
+        }
+      },
+      {
         "id": "majordomus://claim/schema-driven-kinds",
         "kind": "claim",
         "label": "schema-driven-kinds",
@@ -14342,6 +14506,21 @@
           "responsibility": "scope",
           "source": "docs/CLI.md",
           "test": "test/cases/04_start_check.sh"
+        }
+      },
+      {
+        "id": "majordomus://claim/scripted-capability-is-on-every-surface",
+        "kind": "claim",
+        "label": "scripted-capability-is-on-every-surface",
+        "summary": "A definition and a script committed under .ai/repo/capabilities/ are a capability on the command line, over HTTP, in OpenAPI and over MCP with no other file edited, and a definition that is not committed, was changed since, or does not hold is refused by name",
+        "route": "/cockpit/objects/claim/scripted-capability-is-on-every-surface",
+        "source": "docs/CLAIMS.yaml",
+        "status": "guaranteed",
+        "facts": {
+          "implementation": "apps/majordomus-cli/src/capability/scripted.rs",
+          "responsibility": "none",
+          "source": "docs/SCRIPTED_CAPABILITIES.md",
+          "test": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh"
         }
       },
       {
@@ -18368,6 +18547,14 @@
         "source": "docs/RUSTDOC.md"
       },
       {
+        "id": "majordomus://document/docs/SAVER.md",
+        "kind": "document",
+        "label": "docs/SAVER.md",
+        "summary": "The saver",
+        "route": "/cockpit/objects/document/docs-saver-md",
+        "source": "docs/SAVER.md"
+      },
+      {
         "id": "majordomus://document/docs/SCHEMAS.md",
         "kind": "document",
         "label": "docs/SCHEMAS.md",
@@ -18382,6 +18569,14 @@
         "summary": "The repository scope",
         "route": "/cockpit/objects/document/docs-scope-md",
         "source": "docs/SCOPE.md"
+      },
+      {
+        "id": "majordomus://document/docs/SCRIPTED_CAPABILITIES.md",
+        "kind": "document",
+        "label": "docs/SCRIPTED_CAPABILITIES.md",
+        "summary": "Scripted capabilities",
+        "route": "/cockpit/objects/document/docs-scripted-capabilities-md",
+        "source": "docs/SCRIPTED_CAPABILITIES.md"
       },
       {
         "id": "majordomus://document/docs/SHELL.md",
@@ -19150,6 +19345,14 @@
         "summary": "Exit codes are a contract, and no code means \"warn and continue\"",
         "route": "/cockpit/objects/document/docs-claims-exit-code-contract-md",
         "source": "docs/claims/exit-code-contract.md"
+      },
+      {
+        "id": "majordomus://document/docs/claims/extension-models-are-proved.md",
+        "kind": "document",
+        "label": "docs/claims/extension-models-are-proved.md",
+        "summary": "The admission of a scripted capability's calls and the saver's flash limit are modelled in Lean 4 and proved with no gap",
+        "route": "/cockpit/objects/document/docs-claims-extension-models-are-proved-md",
+        "source": "docs/claims/extension-models-are-proved.md"
       },
       {
         "id": "majordomus://document/docs/claims/finish-contract.md",
@@ -20224,6 +20427,14 @@
         "source": "docs/claims/rustdoc-verified-live.md"
       },
       {
+        "id": "majordomus://document/docs/claims/saver-is-an-xscreensaver-mode.md",
+        "kind": "document",
+        "label": "docs/claims/saver-is-an-xscreensaver-mode.md",
+        "summary": "The saver draws on the window XScreenSaver names, ends when it is told to, and refuses a name that is no window",
+        "route": "/cockpit/objects/document/docs-claims-saver-is-an-xscreensaver-mode-md",
+        "source": "docs/claims/saver-is-an-xscreensaver-mode.md"
+      },
+      {
         "id": "majordomus://document/docs/claims/schema-driven-kinds.md",
         "kind": "document",
         "label": "docs/claims/schema-driven-kinds.md",
@@ -20254,6 +20465,14 @@
         "summary": "A task is started with a declared file scope and a profile, and only one task is active per checkout",
         "route": "/cockpit/objects/document/docs-claims-scoped-task-md",
         "source": "docs/claims/scoped-task.md"
+      },
+      {
+        "id": "majordomus://document/docs/claims/scripted-capability-is-on-every-surface.md",
+        "kind": "document",
+        "label": "docs/claims/scripted-capability-is-on-every-surface.md",
+        "summary": "A definition and a script committed under .ai/repo/capabilities/ are a capability on every surface with no other file edited",
+        "route": "/cockpit/objects/document/docs-claims-scripted-capability-is-on-every-surface-md",
+        "source": "docs/claims/scripted-capability-is-on-every-surface.md"
       },
       {
         "id": "majordomus://document/docs/claims/semantic-retrieval.md",
@@ -21473,6 +21692,58 @@
         }
       },
       {
+        "id": "majordomus://feature/extensions",
+        "kind": "feature",
+        "label": "extensions",
+        "summary": "Extensions: a new capability is two files, and nothing is compiled",
+        "route": "/cockpit/objects/feature/extensions",
+        "source": ".ai/repo/features/extensions.md",
+        "status": "stable",
+        "facts": {
+          "adrs": [
+            "adr-0069",
+            "adr-0264"
+          ],
+          "areas": [
+            "governance"
+          ],
+          "claims": [
+            "scripted-capability-is-on-every-surface",
+            "extension-models-are-proved"
+          ],
+          "docs": [
+            "docs/SCRIPTED_CAPABILITIES.md",
+            "docs/CAPABILITIES.md"
+          ],
+          "domain": "surfaces",
+          "headline": "Write a YAML definition and a small script, commit them, and the capability is served over HTTP and MCP, documented, tested and benchmarked like the built-in ones.",
+          "modules": [
+            "capabilities"
+          ],
+          "related": [
+            "saver",
+            "declare-once",
+            "interfaces"
+          ],
+          "rules": [
+            "project.no-network-no-eval",
+            "project.interfaces-are-projections"
+          ],
+          "short_title": "Extensions",
+          "tags": [
+            "extensions",
+            "scripting",
+            "rhai",
+            "capabilities"
+          ],
+          "web": [
+            "openapi",
+            "mcp"
+          ],
+          "weight": 72
+        }
+      },
+      {
         "id": "majordomus://feature/finish-contract",
         "kind": "feature",
         "label": "finish-contract",
@@ -22234,6 +22505,55 @@
           ],
           "use_cases": [],
           "weight": 47
+        }
+      },
+      {
+        "id": "majordomus://feature/saver",
+        "kind": "feature",
+        "label": "saver",
+        "summary": "The saver: generated ASCII art in which every mark is an answer",
+        "route": "/cockpit/objects/feature/saver",
+        "source": ".ai/repo/features/saver.md",
+        "status": "stable",
+        "facts": {
+          "adrs": [
+            "adr-0264"
+          ],
+          "areas": [
+            "observability"
+          ],
+          "claims": [
+            "saver-is-an-xscreensaver-mode"
+          ],
+          "docs": [
+            "docs/SAVER.md",
+            "docs/SCRIPTED_CAPABILITIES.md"
+          ],
+          "domain": "surfaces",
+          "headline": "A terminal, a browser tab or the XScreenSaver of a desktop shows the state of the repository and its mesh as moving ASCII art, and every mark on it comes from something a capability answered.",
+          "modules": [
+            "saver",
+            "dashboard",
+            "mesh"
+          ],
+          "related": [
+            "observatory",
+            "extensions"
+          ],
+          "rules": [
+            "project.ui-derived-state",
+            "project.interfaces-are-projections"
+          ],
+          "short_title": "Saver",
+          "tags": [
+            "terminal",
+            "interface",
+            "mesh"
+          ],
+          "web": [
+            "ui"
+          ],
+          "weight": 95
         }
       },
       {
@@ -34832,7 +35152,7 @@
           "updated_at": "2026-10-30",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib script::",
-            "bash test/run.sh 383_a_scripted_capability_runs"
+            "bash test/run.sh 5380_a_scripted_capability_is_on_every_surface"
           ]
         }
       },
@@ -101745,7 +102065,7 @@
             "majordomus plan validate",
             "bin/majordomus-cli capabilities validate",
             "bin/majordomus-cli generate --check",
-            "bash test/run.sh 383_a_scripted_capability_runs"
+            "bash test/run.sh 5380_a_scripted_capability_is_on_every_surface"
           ]
         }
       },
@@ -124379,6 +124699,27 @@
         "source": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5378_the_models_are_proved.sh",
+        "kind": "test",
+        "label": "test/cases/5378_the_models_are_proved.sh",
+        "route": "/cockpit/objects/test/test-cases-5378-the-models-are-proved-sh",
+        "source": "test/cases/5378_the_models_are_proved.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh",
+        "kind": "test",
+        "label": "test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh",
+        "route": "/cockpit/objects/test/test-cases-5379-the-saver-is-a-mode-of-xscreensaver-sh",
+        "source": "test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
+        "kind": "test",
+        "label": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
+        "route": "/cockpit/objects/test/test-cases-5380-a-scripted-capability-is-on-every-surface-sh",
+        "source": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
         "kind": "test",
         "label": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
@@ -127839,6 +128180,11 @@
         "label": "artifacts"
       },
       {
+        "id": "module:attention",
+        "kind": "module",
+        "label": "attention"
+      },
+      {
         "id": "module:blackboard",
         "kind": "module",
         "label": "blackboard"
@@ -128099,6 +128445,16 @@
         "label": "rules"
       },
       {
+        "id": "module:saver",
+        "kind": "module",
+        "label": "saver"
+      },
+      {
+        "id": "module:saver-scene",
+        "kind": "module",
+        "label": "saver-scene"
+      },
+      {
         "id": "module:self",
         "kind": "module",
         "label": "self"
@@ -128254,6 +128610,21 @@
         "kind": "projects"
       },
       {
+        "source": "capability:attention.list",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:attention.list",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:attention.list",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
         "source": "capability:blackboard.snapshot",
         "target": "projection:cli",
         "kind": "projects"
@@ -128310,6 +128681,21 @@
       },
       {
         "source": "capability:brief.session",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:capabilities.contracts",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:capabilities.contracts",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:capabilities.contracts",
         "target": "projection:mcp",
         "kind": "projects"
       },
@@ -131800,6 +132186,56 @@
       },
       {
         "source": "capability:rules.show",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:saver-scene.plasma",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:saver-scene.rain",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:saver-scene.scope",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:saver-scene.spectrum",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:saver.frame",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:saver.frame",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:saver.frame",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:saver.model",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:saver.model",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:saver.model",
         "target": "projection:mcp",
         "kind": "projects"
       },
@@ -140514,6 +140950,46 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0264",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0264",
+        "target": "majordomus://adr/adr-0069",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0264",
+        "target": "majordomus://adr/adr-0255",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0264",
+        "target": "majordomus://document/docs/SAVER.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0264",
+        "target": "majordomus://document/docs/SCRIPTED_CAPABILITIES.md",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0264",
+        "target": "majordomus://issue/I1801",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0264",
+        "target": "majordomus://rule/project.no-network-no-eval@1",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0264",
+        "target": "majordomus://rule/project.no-new-nouns@1",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://application/ci-gated-project",
         "target": "kind:application",
         "kind": "is_a"
@@ -142396,6 +142872,26 @@
       {
         "source": "majordomus://claim/exit-code-contract",
         "target": "majordomus://test/test/cases/03_update.sh",
+        "kind": "tested_by"
+      },
+      {
+        "source": "majordomus://claim/extension-models-are-proved",
+        "target": "file:proofs/Admission.lean",
+        "kind": "implemented_by"
+      },
+      {
+        "source": "majordomus://claim/extension-models-are-proved",
+        "target": "file:proofs/README.md",
+        "kind": "defined_in"
+      },
+      {
+        "source": "majordomus://claim/extension-models-are-proved",
+        "target": "kind:claim",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://claim/extension-models-are-proved",
+        "target": "majordomus://test/test/cases/5378_the_models_are_proved.sh",
         "kind": "tested_by"
       },
       {
@@ -144979,6 +145475,26 @@
         "kind": "tested_by"
       },
       {
+        "source": "majordomus://claim/saver-is-an-xscreensaver-mode",
+        "target": "file:apps/majordomus-cli/src/saver/x11.rs",
+        "kind": "implemented_by"
+      },
+      {
+        "source": "majordomus://claim/saver-is-an-xscreensaver-mode",
+        "target": "kind:claim",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://claim/saver-is-an-xscreensaver-mode",
+        "target": "majordomus://document/docs/SAVER.md",
+        "kind": "defined_in"
+      },
+      {
+        "source": "majordomus://claim/saver-is-an-xscreensaver-mode",
+        "target": "majordomus://test/test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh",
+        "kind": "tested_by"
+      },
+      {
         "source": "majordomus://claim/schema-driven-kinds",
         "target": "file:apps/majordomus-cli/src/metadata/mod.rs",
         "kind": "implemented_by"
@@ -145056,6 +145572,26 @@
       {
         "source": "majordomus://claim/scoped-task",
         "target": "majordomus://test/test/cases/04_start_check.sh",
+        "kind": "tested_by"
+      },
+      {
+        "source": "majordomus://claim/scripted-capability-is-on-every-surface",
+        "target": "file:apps/majordomus-cli/src/capability/scripted.rs",
+        "kind": "implemented_by"
+      },
+      {
+        "source": "majordomus://claim/scripted-capability-is-on-every-surface",
+        "target": "kind:claim",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://claim/scripted-capability-is-on-every-surface",
+        "target": "majordomus://document/docs/SCRIPTED_CAPABILITIES.md",
+        "kind": "defined_in"
+      },
+      {
+        "source": "majordomus://claim/scripted-capability-is-on-every-surface",
+        "target": "majordomus://test/test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
         "kind": "tested_by"
       },
       {
@@ -147064,12 +147600,22 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://document/docs/SAVER.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://document/docs/SCHEMAS.md",
         "target": "kind:document",
         "kind": "is_a"
       },
       {
         "source": "majordomus://document/docs/SCOPE.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/SCRIPTED_CAPABILITIES.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -147550,6 +148096,11 @@
       },
       {
         "source": "majordomus://document/docs/claims/exit-code-contract.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/claims/extension-models-are-proved.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -148224,6 +148775,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://document/docs/claims/saver-is-an-xscreensaver-mode.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://document/docs/claims/schema-driven-kinds.md",
         "target": "kind:document",
         "kind": "is_a"
@@ -148240,6 +148796,11 @@
       },
       {
         "source": "majordomus://document/docs/claims/scoped-task.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/claims/scripted-capability-is-on-every-surface.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -148509,6 +149070,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://feature/extensions",
+        "target": "kind:feature",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://feature/finish-contract",
         "target": "kind:feature",
         "kind": "is_a"
@@ -148560,6 +149126,11 @@
       },
       {
         "source": "majordomus://feature/reasoning",
+        "target": "kind:feature",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://feature/saver",
         "target": "kind:feature",
         "kind": "is_a"
       },
@@ -178599,6 +179170,21 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5378_the_models_are_proved.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5380_a_scripted_capability_is_on_every_surface.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182444,6 +183030,11 @@
         "kind": "composes"
       },
       {
+        "source": "module:attention",
+        "target": "capability:attention.list",
+        "kind": "composes"
+      },
+      {
         "source": "module:blackboard",
         "target": "capability:blackboard.snapshot",
         "kind": "composes"
@@ -182456,6 +183047,11 @@
       {
         "source": "module:brief",
         "target": "capability:brief.session",
+        "kind": "composes"
+      },
+      {
+        "source": "module:capabilities",
+        "target": "capability:capabilities.contracts",
         "kind": "composes"
       },
       {
@@ -183494,6 +184090,36 @@
         "kind": "composes"
       },
       {
+        "source": "module:saver",
+        "target": "capability:saver.frame",
+        "kind": "composes"
+      },
+      {
+        "source": "module:saver",
+        "target": "capability:saver.model",
+        "kind": "composes"
+      },
+      {
+        "source": "module:saver-scene",
+        "target": "capability:saver-scene.plasma",
+        "kind": "composes"
+      },
+      {
+        "source": "module:saver-scene",
+        "target": "capability:saver-scene.rain",
+        "kind": "composes"
+      },
+      {
+        "source": "module:saver-scene",
+        "target": "capability:saver-scene.scope",
+        "kind": "composes"
+      },
+      {
+        "source": "module:saver-scene",
+        "target": "capability:saver-scene.spectrum",
+        "kind": "composes"
+      },
+      {
         "source": "module:self",
         "target": "capability:self.update",
         "kind": "composes"
@@ -183645,8 +184271,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4917,
-      "edges": 11081,
+      "nodes": 4946,
+      "edges": 11135,
       "acyclic": false,
       "truncated": false
     }

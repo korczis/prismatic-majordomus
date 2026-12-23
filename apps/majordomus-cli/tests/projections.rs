@@ -8,6 +8,7 @@
 mod common;
 
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
 use majordomus_cli::capability::handler::handler;
 use majordomus_cli::capability::{
@@ -215,7 +216,7 @@ fn echo<I: serde::de::DeserializeOwned + 'static>(
             skill: None,
         },
         handler: handler::<I, Echoed, _>(|_, _| Ok(Echoed { foo: "x".into() })),
-        cases: |_| vec![],
+        cases: Arc::new(|_| vec![]),
     }
 }
 
@@ -441,7 +442,8 @@ fn every_generated_artifact_is_derived_deterministic_and_traces_to_the_registry(
         assert!(matrix.contains(s.key()));
     }
     assert!(matrix.contains("| total | 36 | 36 | 0 | 0 |") || matrix.contains("| total |"));
-    // the manifest is data: the builtin registry, no declarative object, no fingerprint
+    // the manifest is data: every capability with a handler, builtin or scripted, no
+    // declarative object, no fingerprint
     let manifest: Value = serde_json::from_str(&by_path("docs/generated/registry.json")).unwrap();
     assert_eq!(manifest["schema"], REGISTRY_SCHEMA);
     let ids: Vec<&str> = manifest["capabilities"]
@@ -451,8 +453,8 @@ fn every_generated_artifact_is_derived_deterministic_and_traces_to_the_registry(
         .map(|c| c["id"].as_str().unwrap())
         .collect();
     for c in ctx.registry.iter() {
-        let builtin = matches!(c.provenance, Provenance::Builtin { .. });
-        assert_eq!(ids.contains(&c.id.as_str()), builtin, "{}", c.id);
+        let callable = c.provenance.callable();
+        assert_eq!(ids.contains(&c.id.as_str()), callable, "{}", c.id);
     }
     assert!(manifest.get("fingerprint").is_none());
     assert!(manifest["declarative_kinds"]
@@ -464,7 +466,7 @@ fn every_generated_artifact_is_derived_deterministic_and_traces_to_the_registry(
         manifest["modules"].as_array().unwrap().len(),
         ctx.registry
             .modules()
-            .filter(|m| m.source == ModuleSource::Builtin)
+            .filter(|m| matches!(m.source, ModuleSource::Builtin | ModuleSource::Scripted))
             .count()
     );
     // written, then in sync; one byte changed, then stale by name
@@ -680,7 +682,7 @@ fn the_site_dataset_carries_every_surface_and_follows_a_descriptor_mutation() {
         .filter(|r| r.id != "openapi")
         .all(|r| !r.linkable()));
 
-    // the registry: every builtin descriptor in full, with the file it was composed in;
+    // the registry: every callable descriptor in full, with the file it was composed in;
     // every module's ids are descriptors of the dataset
     let ids: BTreeSet<&str> = ds
         .registry
@@ -688,10 +690,16 @@ fn the_site_dataset_carries_every_surface_and_follows_a_descriptor_mutation() {
         .iter()
         .map(|c| c.capability.id.as_str())
         .collect();
-    assert_eq!(ids.len(), ds.registry.summary.builtin);
+    let summary = &ds.registry.summary;
+    assert_eq!(ids.len(), summary.builtin + summary.scripted);
+    assert!(summary.scripted > 0, "the distribution ships scripted ones");
     for c in &ds.registry.builtin {
+        let (dir, suffix) = match c.capability.provenance {
+            Provenance::Scripted { .. } => ("share/capabilities/", ".yaml"),
+            _ => ("apps/majordomus-cli/src/", ".rs"),
+        };
         assert!(
-            c.source_path.starts_with("apps/majordomus-cli/src/") && c.source_path.ends_with(".rs"),
+            c.source_path.starts_with(dir) && c.source_path.ends_with(suffix),
             "{}: {}",
             c.capability.id,
             c.source_path
@@ -702,7 +710,8 @@ fn the_site_dataset_carries_every_surface_and_follows_a_descriptor_mutation() {
         for id in &m.capability_ids {
             assert!(ids.contains(id.as_str()), "module {} names {id}", m.id);
         }
-        assert_eq!(m.source_path.is_some(), m.source == "builtin", "{}", m.id);
+        let callable = ["builtin", "scripted"].contains(&m.source.as_str());
+        assert_eq!(m.source_path.is_some(), callable, "{}", m.id);
     }
 
     // the command line: the root and the commands clap declares, help subcommands left out

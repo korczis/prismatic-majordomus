@@ -1,7 +1,7 @@
 +++
 title = "majordomus rules report"
 description = "Every rule against the proof there is for it"
-weight = 206
+weight = 207
 [extra]
 route = "/docs/cli/rules/report/"
 command = "majordomus rules report"

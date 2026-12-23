@@ -236,7 +236,7 @@ fn every_benchmark_case_of_objects_get_answers_and_one_is_the_repository() {
     let app = common::load_app(&f);
     let ctx = &app.context;
     let cases = ctx.registry.cases("objects.get").unwrap()(&CaseContext { index: &ctx.index });
-    let names: Vec<&str> = cases.iter().map(|c| c.name).collect();
+    let names: Vec<&str> = cases.iter().map(|c| c.name.as_ref()).collect();
     assert_eq!(names, ["first-object", "repository"]);
     for c in &cases {
         let doc = ctx

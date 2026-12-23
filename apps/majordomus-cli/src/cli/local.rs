@@ -381,6 +381,11 @@ pub const LOCAL: &[LocalCommand] = &[
         note: "asks this checkout's running server for monitor.stream and renders a page, or follows it.",
     },
     LocalCommand {
+        command: "saver",
+        reason: LocalReason::RendersCapability("dashboard.overview"),
+        note: "renders dashboard.overview, any --source capability and the running server's monitor.stream as animated ASCII art in a terminal, through the Rhai derivation share/saver/derive.rhai.",
+    },
+    LocalCommand {
         command: "mesh events",
         reason: LocalReason::RendersCapability("mesh.events"),
         note: "asks this checkout's running server for mesh.events and renders one page of the journal.",

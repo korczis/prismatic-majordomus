@@ -76,7 +76,14 @@ it is described as real.
   (`test/cases/910_nothing_merges_around_the_integrator.sh`).
 - **No evaluation of generated text.** Nothing that came from a worker, a model, a
   handover body, or a policy file is ever passed to `eval`, a shell, or a template
-  engine that executes.
+  engine that executes. One interpreter exists and is a declared exception: a scripted
+  capability (ADR 0069, `docs/SCRIPTED_CAPABILITIES.md`) is a Rhai script in a file beside its
+  definition, part of the installed release or exactly what the repository's commit holds, so it
+  was reviewable like any other source. It is compiled from that file and never from a string a
+  caller supplied, Rhai's own `eval` is disabled, and it has no file, process, network or clock.
+  It reaches the world only through the capabilities its definition names, every one of which
+  only reads, and it is bounded in operations, depth, sizes and time. A developer who passes
+  `--discovery filesystem` runs uncommitted definitions of their own work tree, knowingly.
 - **No credential handling.** Majordomus never reads, stores, or asks for secrets.
 - **Writes are confined.** Every write goes under `.ai/` or to a projection
   target named in the policy. Path arguments are canonicalised and refused if they

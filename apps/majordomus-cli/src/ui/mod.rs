@@ -61,6 +61,7 @@ pub(crate) mod prose;
 pub(crate) mod prs;
 pub(crate) mod roadmap;
 pub(crate) mod rule;
+pub(crate) mod saver;
 pub(crate) mod shell;
 pub(crate) mod skills;
 pub(crate) mod source;
@@ -251,6 +252,12 @@ pub(crate) const SCREENS: &[Screen] = &[
         title: "Observatory",
         icon: "eye",
         answers: "What the repository and its mesh are doing, drawn as rotating scenes for a wall display.",
+    },
+    Screen {
+        route: saver::ROUTE,
+        title: "Saver",
+        icon: "sparkles",
+        answers: "The dashboard and the bus as generated ASCII art, every mark read out of an answer.",
     },
 ];
 
@@ -496,6 +503,7 @@ impl Ui {
                 };
                 observatory::screen(ctx, query, &libs, kiosk)
             }
+            saver::ROUTE => saver::screen(ctx, query, &self.assets.url(saver::LIB)),
             dashboard::PULL_REQUESTS_PANEL => dashboard::pull_requests_panel(ctx, query),
             deployments::DELIVERY_PANEL => deployments::delivery_panel(ctx),
             prs::PANEL => prs::panel_view(ctx, query),

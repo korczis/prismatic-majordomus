@@ -1,9 +1,11 @@
 {
   "anchors": {
     "op-artifacts-list": "docs/api/artifacts/",
+    "op-attention-list": "docs/api/attention/",
     "op-blackboard-snapshot": "docs/api/blackboard/",
     "op-board-snapshot": "docs/api/board/",
     "op-brief-session": "docs/api/brief/",
+    "op-capabilities-contracts": "docs/api/capabilities/",
     "op-capabilities-describe": "docs/api/capabilities/",
     "op-capabilities-list": "docs/api/capabilities/",
     "op-capabilities-projections": "docs/api/capabilities/",
@@ -197,6 +199,8 @@
     "op-rules-proves": "docs/api/rules/",
     "op-rules-report": "docs/api/rules/",
     "op-rules-show": "docs/api/rules/",
+    "op-saver-frame": "docs/api/saver/",
+    "op-saver-model": "docs/api/saver/",
     "op-served-show": "docs/api/served/",
     "op-server-runtimes": "docs/api/server/",
     "op-server-status": "docs/api/server/",
@@ -1189,12 +1193,21 @@
     "schema-RustdocModuleRoute": "docs/api/quality/",
     "schema-RustdocReport": "docs/api/quality/",
     "schema-RustdocVerdict": "docs/api/quality/",
+    "schema-SaverBand": "docs/api/saver/",
+    "schema-SaverLine": "docs/api/saver/",
+    "schema-SaverModel": "docs/api/saver/",
+    "schema-SaverRun": "docs/api/saver/",
+    "schema-SaverStill": "docs/api/saver/",
+    "schema-SaverStrand": "docs/api/saver/",
+    "schema-SaverVerdict": "docs/api/saver/",
     "schema-ScopeConflict": "docs/api/devtask/",
     "schema-ScopeReport": "docs/api/repository/",
     "schema-ScopeSuggestion": "docs/api/commit/",
     "schema-ScopeUse": "docs/api/commit/",
     "schema-ScopeVocabulary": "docs/api/commit/",
     "schema-ScopesReport": "docs/api/commit/",
+    "schema-ScriptContract": "docs/api/capabilities/",
+    "schema-ScriptContracts": "docs/api/capabilities/",
     "schema-SearchHit": "docs/api/objects/",
     "schema-SearchResult": "docs/api/objects/",
     "schema-Seed": "docs/api/devcontext/",
@@ -1388,7 +1401,9 @@
     "schema-WorktreeKind": "docs/api/worktree/",
     "schema-WorktreeState": "docs/api/worktree/",
     "schema-Written": "docs/api/mesh/",
+    "schema-attention.list.output": "docs/api/attention/",
     "tag-artifacts": "docs/api/artifacts/",
+    "tag-attention": "docs/api/attention/",
     "tag-blackboard": "docs/api/blackboard/",
     "tag-board": "docs/api/board/",
     "tag-brief": "docs/api/brief/",
@@ -1441,6 +1456,7 @@
     "tag-release": "docs/api/release/",
     "tag-repository": "docs/api/repository/",
     "tag-rules": "docs/api/rules/",
+    "tag-saver": "docs/api/saver/",
     "tag-served": "docs/api/served/",
     "tag-server": "docs/api/server/",
     "tag-session_domain": "docs/api/session-domain/",
@@ -1453,9 +1469,9 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 224,
-    "schemas": 1164,
-    "tags": 62
+    "operations": 228,
+    "schemas": 1174,
+    "tags": 64
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
   "errors": [
@@ -1489,7 +1505,7 @@
     "description": "The API reference, rendered from this document.",
     "url": "https://majordomus.dev/docs/api/"
   },
-  "generated_by": "majordomus-cli 1.5.1",
+  "generated_by": "majordomus-cli 1.6.0",
   "generator": "scripts/generate-site-data (scripts/lib/openapi-site.jq)",
   "info": {
     "contact_name": "Majordomus",
@@ -1498,7 +1514,7 @@
     "license": "MIT",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "title": "Majordomus",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "infrastructure": [
     {
@@ -1552,9 +1568,11 @@
   ],
   "op_homes": {
     "artifacts.list": "artifacts",
+    "attention.list": "attention",
     "blackboard.snapshot": "blackboard",
     "board.snapshot": "board",
     "brief.session": "brief",
+    "capabilities.contracts": "capabilities",
     "capabilities.describe": "capabilities",
     "capabilities.list": "capabilities",
     "capabilities.projections": "capabilities",
@@ -1748,6 +1766,8 @@
     "rules.proves": "rules",
     "rules.report": "rules",
     "rules.show": "rules",
+    "saver.frame": "saver",
+    "saver.model": "saver",
     "served.show": "served",
     "server.runtimes": "server",
     "server.status": "server",
@@ -2744,12 +2764,21 @@
     "RustdocModuleRoute": "quality",
     "RustdocReport": "quality",
     "RustdocVerdict": "quality",
+    "SaverBand": "saver",
+    "SaverLine": "saver",
+    "SaverModel": "saver",
+    "SaverRun": "saver",
+    "SaverStill": "saver",
+    "SaverStrand": "saver",
+    "SaverVerdict": "saver",
     "ScopeConflict": "devtask",
     "ScopeReport": "repository",
     "ScopeSuggestion": "commit",
     "ScopeUse": "commit",
     "ScopeVocabulary": "commit",
     "ScopesReport": "commit",
+    "ScriptContract": "capabilities",
+    "ScriptContracts": "capabilities",
     "SearchHit": "objects",
     "SearchResult": "objects",
     "Seed": "devcontext",
@@ -2942,7 +2971,8 @@
     "WorktreeFingerprint": "worktree",
     "WorktreeKind": "worktree",
     "WorktreeState": "worktree",
-    "Written": "mesh"
+    "Written": "mesh",
+    "attention.list.output": "attention"
   },
   "schemas": [
     {
@@ -8624,7 +8654,7 @@
       "is_enum": false,
       "name": "CapabilityProvenance",
       "properties": [],
-      "type": "one of 2 variants",
+      "type": "one of 3 variants",
       "used_by": [],
       "used_by_schemas": [
         "AnswerView",
@@ -8704,6 +8734,47 @@
               "refs": [],
               "required": true,
               "type": "\"declarative\""
+            }
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Defined by a file and run by the script beside it (ADR 0069).",
+          "properties": [
+            {
+              "description": "The definition: repository-relative, or `share/...` for one the tool ships.",
+              "name": "path",
+              "refs": [],
+              "required": true,
+              "type": "string"
+            },
+            {
+              "description": "The script.",
+              "name": "script",
+              "refs": [],
+              "required": true,
+              "type": "string"
+            },
+            {
+              "description": "SHA-256 of the script that was compiled, hexadecimal.",
+              "name": "digest",
+              "refs": [],
+              "required": true,
+              "type": "string"
+            },
+            {
+              "description": "The contract it is a member of.",
+              "name": "implements",
+              "refs": [],
+              "required": false,
+              "type": "string | null"
+            },
+            {
+              "description": "",
+              "name": "source",
+              "refs": [],
+              "required": true,
+              "type": "\"scripted\""
             }
           ],
           "type": "object"
@@ -22455,10 +22526,12 @@
       "type": "object",
       "used_by": [
         "artifacts.list",
+        "attention.list",
         "blackboard.snapshot",
         "board.snapshot",
         "brief.session",
         "capabilities.list",
+        "capabilities.contracts",
         "capabilities.projections",
         "capabilities.describe",
         "release.changelog",
@@ -22649,6 +22722,8 @@
         "rules.proves",
         "rules.show",
         "server.runtimes",
+        "saver.frame",
+        "saver.model",
         "repository.scope",
         "repository.scope_classify",
         "objects.search",
@@ -57751,6 +57826,327 @@
       "variants": []
     },
     {
+      "description": "A measured number with a label: the spectrum's bars.",
+      "home": "saver",
+      "is_enum": false,
+      "name": "SaverBand",
+      "properties": [
+        {
+          "description": "What was counted.",
+          "name": "label",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The number the answer carried.",
+          "name": "value",
+          "refs": [],
+          "required": true,
+          "type": "number (double)"
+        },
+        {
+          "description": "Its source's verdict.",
+          "name": "verdict",
+          "refs": [
+            "SaverVerdict"
+          ],
+          "required": false,
+          "type": "SaverVerdict"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "SaverModel"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One line for the ticker: an event or a reading, with its verdict.",
+      "home": "saver",
+      "is_enum": false,
+      "name": "SaverLine",
+      "properties": [
+        {
+          "description": "The text.",
+          "name": "text",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its verdict.",
+          "name": "verdict",
+          "refs": [
+            "SaverVerdict"
+          ],
+          "required": false,
+          "type": "SaverVerdict"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "SaverModel"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "Everything a scene may draw.",
+      "home": "saver",
+      "is_enum": false,
+      "name": "SaverModel",
+      "properties": [
+        {
+          "description": "The worst verdict the derivation found, in the sources' own order.",
+          "name": "mood",
+          "refs": [
+            "SaverVerdict"
+          ],
+          "required": false,
+          "type": "SaverVerdict"
+        },
+        {
+          "description": "How lively the bus is: `1.0` is quiet, more is busier. Every scene's speed scales by it.",
+          "name": "tempo",
+          "refs": [],
+          "required": false,
+          "type": "number (float)"
+        },
+        {
+          "description": "Text with verdicts.",
+          "name": "strands",
+          "refs": [
+            "SaverStrand"
+          ],
+          "required": false,
+          "type": "array of SaverStrand"
+        },
+        {
+          "description": "Numbers with labels.",
+          "name": "bands",
+          "refs": [
+            "SaverBand"
+          ],
+          "required": false,
+          "type": "array of SaverBand"
+        },
+        {
+          "description": "A sampled series, and what it is.",
+          "name": "wave",
+          "refs": [],
+          "required": false,
+          "type": "array of number (double)"
+        },
+        {
+          "description": "What the wave measures, in words.",
+          "name": "wave_label",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        },
+        {
+          "description": "The newest events first.",
+          "name": "ticker",
+          "refs": [
+            "SaverLine"
+          ],
+          "required": false,
+          "type": "array of SaverLine"
+        },
+        {
+          "description": "One line per source: what was read, when, and how long it took, or why it was not.",
+          "name": "provenance",
+          "refs": [
+            "SaverLine"
+          ],
+          "required": false,
+          "type": "array of SaverLine"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "saver.model"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "A run of cells of one colour on a row: how a frame travels without a cell per object.",
+      "home": "saver",
+      "is_enum": false,
+      "name": "SaverRun",
+      "properties": [
+        {
+          "description": "The glyphs.",
+          "name": "text",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Their colour, `#rrggbb`; empty for blank cells.",
+          "name": "colour",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "SaverStill"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "A drawn frame.",
+      "home": "saver",
+      "is_enum": false,
+      "name": "SaverStill",
+      "properties": [
+        {
+          "description": "The scene drawn.",
+          "name": "scene",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What its marks are.",
+          "name": "caption",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Columns.",
+          "name": "width",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Rows.",
+          "name": "height",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "The rows as plain text, trailing blanks trimmed.",
+          "name": "text",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The rows as coloured runs.",
+          "name": "rows",
+          "refs": [
+            "SaverRun"
+          ],
+          "required": true,
+          "type": "array of array of SaverRun"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "saver.frame"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "A line of text from an answer, with the verdict it carries: the rain's columns spell it.",
+      "home": "saver",
+      "is_enum": false,
+      "name": "SaverStrand",
+      "properties": [
+        {
+          "description": "The text, as the answer worded it.",
+          "name": "text",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its source's verdict.",
+          "name": "verdict",
+          "refs": [
+            "SaverVerdict"
+          ],
+          "required": false,
+          "type": "SaverVerdict"
+        },
+        {
+          "description": "How many columns it earns, relative to the others.",
+          "name": "weight",
+          "refs": [],
+          "required": false,
+          "type": "number (float)"
+        },
+        {
+          "description": "Where it was read: a capability and a JSON pointer.",
+          "name": "origin",
+          "refs": [],
+          "required": false,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "SaverModel"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The source's verdict on a thing, and so its colour. `Signal` is not a verdict at all: it\nis an event on the bus, which happened and is neither good nor bad.",
+      "home": "saver",
+      "is_enum": true,
+      "name": "SaverVerdict",
+      "properties": [],
+      "type": "\"ok\" | \"warn\" | \"fail\" | \"unknown\" | \"signal\"",
+      "used_by": [],
+      "used_by_schemas": [
+        "SaverBand",
+        "SaverLine",
+        "SaverModel",
+        "SaverStrand"
+      ],
+      "values": [
+        {
+          "description": "The source says it holds.",
+          "value": "ok"
+        },
+        {
+          "description": "The source names something worth looking at.",
+          "value": "warn"
+        },
+        {
+          "description": "The source says something refuses.",
+          "value": "fail"
+        },
+        {
+          "description": "The source could not answer, or said nothing this projection recognises.",
+          "value": "unknown"
+        },
+        {
+          "description": "An event: it happened.",
+          "value": "signal"
+        }
+      ],
+      "variants": []
+    },
+    {
       "description": "Two issues of one wave that cannot run together, and the path that stops them.",
       "home": "devtask",
       "is_enum": false,
@@ -57978,6 +58374,115 @@
       "type": "object",
       "used_by": [
         "commit.scopes"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One way this executable can be extended by a file: what a member is and who the members are.",
+      "home": "capabilities",
+      "is_enum": false,
+      "name": "ScriptContract",
+      "properties": [
+        {
+          "description": "What a definition names under `implements`.",
+          "name": "id",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What a member is.",
+          "name": "about",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The capability that runs the members.",
+          "name": "host",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The namespace of every member's id.",
+          "name": "namespace",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The function a member defines, with the names of what it is given.",
+          "name": "entry",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The schema of each argument, by name.",
+          "name": "arguments",
+          "refs": [],
+          "required": true,
+          "type": "object"
+        },
+        {
+          "description": "The schema of the answer.",
+          "name": "output",
+          "refs": [],
+          "required": true,
+          "type": "any"
+        },
+        {
+          "description": "The interpreter's operations one call may take.",
+          "name": "operations",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "The words a member's description may hold in braces.",
+          "name": "words",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "The members, by id.",
+          "name": "members",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ScriptContracts"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The answer of `capabilities.contracts`.",
+      "home": "capabilities",
+      "is_enum": false,
+      "name": "ScriptContracts",
+      "properties": [
+        {
+          "description": "Every contract.",
+          "name": "contracts",
+          "refs": [
+            "ScriptContract"
+          ],
+          "required": true,
+          "type": "array of ScriptContract"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "capabilities.contracts"
       ],
       "used_by_schemas": [],
       "values": [],
@@ -62381,6 +62886,13 @@
         {
           "description": "Read from the layer.",
           "name": "declarative",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Defined by a file and run by a script.",
+          "name": "scripted",
           "refs": [],
           "required": true,
           "type": "integer (uint)"
@@ -68334,6 +68846,35 @@
       ],
       "values": [],
       "variants": []
+    },
+    {
+      "description": "",
+      "home": "attention",
+      "is_enum": false,
+      "name": "attention.list.output",
+      "properties": [
+        {
+          "description": "The items, the worst first.",
+          "name": "items",
+          "refs": [],
+          "required": true,
+          "type": "array of object"
+        },
+        {
+          "description": "How many more there are.",
+          "name": "left_out",
+          "refs": [],
+          "required": true,
+          "type": "integer"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "attention.list"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
     }
   ],
   "servers": [
@@ -68428,6 +68969,82 @@
         }
       ],
       "slug": "artifacts"
+    },
+    {
+      "description": "Capabilities of the 'attention' namespace, each a definition and a script in files (docs/SCRIPTED_CAPABILITIES.md).",
+      "name": "attention",
+      "operations": [
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/attention/list?most=1\"",
+          "description": "Every item of the dashboard that is not fine, the worst first, with where it was read. A source that could not answer is listed as unknown, never left out. Reads only.",
+          "home": "attention",
+          "id": "attention.list",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_attention_list",
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "The most items listed.",
+              "examples": [
+                {
+                  "case": "one",
+                  "value": "1"
+                }
+              ],
+              "name": "most",
+              "required": false,
+              "type": "integer"
+            }
+          ],
+          "path": "/api/v1/attention/list",
+          "primary": true,
+          "provenance": {
+            "digest": "ea5ef9f41be5ddf2e55e6251c7407107483f27db49bf0605ad3b2c2ddfaabf66",
+            "path": "share/capabilities/attention.list.yaml",
+            "script": "share/capabilities/attention.list.rhai",
+            "source": "scripted"
+          },
+          "responses": [
+            {
+              "description": "What needs attention: the result.",
+              "schema": "attention.list.output",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "attention.list.output",
+          "stability": "experimental",
+          "summary": "What needs attention"
+        }
+      ],
+      "slug": "attention"
     },
     {
       "description": "Who works on what in this repository, as one projection of the records that already know it: every checkout's board, the mesh journal's sessions, claims, reviews and handovers on every linked machine, and the monitor's newest signals, joined once so that no surface joins them again (ADR 0176). A board peer and a mesh session are one worker only when an explicit identifier joins them; a source that could not be read makes the answer incomplete and says why.",
@@ -68796,6 +69413,60 @@
           "result_schema": "CapabilityList",
           "stability": "behaviorally_verified",
           "summary": "List capabilities"
+        },
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "process",
+          "cache_detail": "max_entries=1",
+          "cli": "",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/capabilities/contracts\"",
+          "description": "Every contract a scripted capability can implement: what a member is, the function it defines, the schemas it is called with and answers by, its limits, the capability that runs it, and the members there are in this repository and this release.",
+          "home": "capabilities",
+          "id": "capabilities.contracts",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_contracts",
+          "method": "GET",
+          "parameters": [],
+          "path": "/api/v1/capabilities/contracts",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::capabilities",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "What can be extended by a file: the result.",
+              "schema": "ScriptContracts",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "ScriptContracts",
+          "stability": "experimental",
+          "summary": "What can be extended by a file"
         },
         {
           "benchmark": "required",
@@ -82543,6 +83214,223 @@
         }
       ],
       "slug": "rules"
+    },
+    {
+      "description": "Generated ASCII art that draws only what the capabilities answered (docs/SAVER.md): a Rhai derivation (share/saver/derive.rhai) infers strands, bands, a wave, a mood and a tempo from dashboard.overview, any named capability and the bus, and the scenes — scripted capabilities that implement `saver.scene/v1`, shipped under share/capabilities or added by a repository under .ai/repo/capabilities — draw them, every colour the source's verdict and unknown never green. It stores nothing; `majordomus saver` animates it in a terminal and `/ui/saver` in a browser.",
+      "name": "saver",
+      "operations": [
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/saver/frame?width=100&height=30&seed=7&seconds=3.0&bus=false\"",
+          "description": "One still of a saver scene (a capability that implements `saver.scene/v1`) over `saver.model`, framed with the scene's caption, the mood, the bus's ticker and every source's provenance: as plain text and as rows of coloured runs (`#rrggbb`). The same seed and seconds over the same model are the same scene. The model is read at most every 20 seconds, and the provenance says when. Reads only.",
+          "home": "saver",
+          "id": "saver.frame",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_saver_frame",
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "The scene, by its name without `saver-scene.` (default the first). An unknown one is\nrefused, naming the ones there are.",
+              "examples": [],
+              "name": "scene",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "Columns (default 120, kept within 40..320).",
+              "examples": [
+                {
+                  "case": "first-scene",
+                  "value": "100"
+                }
+              ],
+              "name": "width",
+              "required": false,
+              "type": "integer (uint64)"
+            },
+            {
+              "description": "Rows (default 36, kept within 12..120).",
+              "examples": [
+                {
+                  "case": "first-scene",
+                  "value": "30"
+                }
+              ],
+              "name": "height",
+              "required": false,
+              "type": "integer (uint64)"
+            },
+            {
+              "description": "Settings of the scenes, comma-separated: `rain.density=1.5`.",
+              "examples": [],
+              "name": "set",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "Where marks are placed: the same seed and seconds over the same model are the same scene.",
+              "examples": [
+                {
+                  "case": "first-scene",
+                  "value": "7"
+                }
+              ],
+              "name": "seed",
+              "required": false,
+              "type": "integer (uint64)"
+            },
+            {
+              "description": "Seconds of the scene's own time run before the still is taken (default 5, at most 20).",
+              "examples": [
+                {
+                  "case": "first-scene",
+                  "value": "3.0"
+                }
+              ],
+              "name": "seconds",
+              "required": false,
+              "type": "number (double)"
+            },
+            {
+              "description": "As `saver.model`'s.",
+              "examples": [],
+              "name": "sources",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "As `saver.model`'s.",
+              "examples": [
+                {
+                  "case": "first-scene",
+                  "value": "false"
+                }
+              ],
+              "name": "bus",
+              "required": false,
+              "type": "boolean"
+            }
+          ],
+          "path": "/api/v1/saver/frame",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::saver",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "One frame of the saver: the result.",
+              "schema": "SaverStill",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "SaverStill",
+          "stability": "experimental",
+          "summary": "One frame of the saver"
+        },
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/saver/model?bus=false\"",
+          "description": "The model the saver's Rhai derivation inferred from dashboard.overview, the capabilities named in `sources` and the bus (monitor.stream, the last hour): strands of text with their source's verdict and JSON pointer, bands of numbers, a wave, the bus's newest signals, a mood (the worst verdict word), a tempo, and one provenance line per source saying when it was read or why it could not be. Read anew for every call. Reads only.",
+          "home": "saver",
+          "id": "saver.model",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_saver_model",
+          "method": "GET",
+          "parameters": [
+            {
+              "description": "Further capabilities to read besides `dashboard.overview`, comma-separated, each asked\nwith an empty input. A `saver.` capability is refused: the saver does not draw itself.",
+              "examples": [],
+              "name": "sources",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "description": "Whether the bus (`monitor.stream`, the last hour) is read; default true.",
+              "examples": [
+                {
+                  "case": "overview-without-bus",
+                  "value": "false"
+                }
+              ],
+              "name": "bus",
+              "required": false,
+              "type": "boolean"
+            }
+          ],
+          "path": "/api/v1/saver/model",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::saver",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "What the saver draws: the result.",
+              "schema": "SaverModel",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "SaverModel",
+          "stability": "experimental",
+          "summary": "What the saver draws"
+        }
+      ],
+      "slug": "saver"
     },
     {
       "description": "Whether a deployment serves the commit it was meant to: the build identity a site serves, read from outside the way a visitor reads it, judged by commit containment and recorded so that a later reader can re-judge it. Only `served` passes; a site that could not be reached, an identity that could not be read, a build from an uncommitted tree and a served commit this clone does not hold are each an unanswered question, never a yes. Observing reaches the network and is a command of the trusted command line; reading the recorded standing is a read on every surface.",

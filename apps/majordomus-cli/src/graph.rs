@@ -39,7 +39,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::capability::{Capability, CapabilityKind, CapabilityRegistry, Provenance};
+use crate::capability::{Capability, CapabilityKind, CapabilityRegistry};
 use crate::index::Index;
 use crate::model::Object;
 use crate::web::Topology;
@@ -596,7 +596,7 @@ fn registry_graph(registry: &CapabilityRegistry, _index: &Index) -> Graph {
     for c in registry.iter() {
         // the declarative objects are the layer graph's subject; here they would add six
         // hundred leaves that say only "this kind has members"
-        if !matches!(c.provenance, Provenance::Builtin { .. }) {
+        if !c.provenance.callable() {
             continue;
         }
         let node_id = format!("capability:{}", c.id);
@@ -1079,7 +1079,7 @@ fn compose_with(registry: &CapabilityRegistry, objects: &[Object], limit: usize)
     for c in registry.iter() {
         // the objects of the layer are on this graph as themselves; the resource
         // capabilities that read them would say the same thing a second time
-        if !matches!(c.provenance, Provenance::Builtin { .. }) {
+        if !c.provenance.callable() {
             continue;
         }
         let module = format!("module:{}", c.module);

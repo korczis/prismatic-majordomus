@@ -122,6 +122,12 @@ fn srgb(literal: &str) -> Option<[f64; 3]> {
     Some(oklab_to_srgb(l, c * h.cos(), c * h.sin()))
 }
 
+/// A colour literal of the declaration as eight bits per channel, rounded: what a surface
+/// that paints cells rather than CSS (the saver) draws with.
+pub(crate) fn srgb8(literal: &str) -> Option<[u8; 3]> {
+    srgb(literal).map(|c| c.map(|v| v.round().clamp(0.0, 255.0) as u8))
+}
+
 /// Oklab to eight-bit sRGB: the inverse of the transform Oklch is defined by, then the
 /// sRGB transfer function. The matrices are Björn Ottosson's, as CSS Color 4 states them.
 fn oklab_to_srgb(l: f64, a: f64, b: f64) -> [f64; 3] {

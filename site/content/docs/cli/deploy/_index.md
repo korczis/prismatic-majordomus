@@ -4,7 +4,7 @@ description = "The tree a deployment's provider receives, assembled outside the 
 sort_by = "weight"
 template = "docs-cli-group.html"
 page_template = "docs-cli-command.html"
-weight = 203
+weight = 204
 [extra]
 route = "/docs/cli/deploy/"
 command = "majordomus deploy"

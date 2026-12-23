@@ -19,12 +19,12 @@
 //!   were inserted in.
 //!
 //! The engine registers no filesystem, process or network function. A script reaches the
-//! repository only through capabilities, which a later change binds; `import` resolves no
+//! repository only through the capabilities its host binds; `import` resolves no
 //! module, and `print` and `debug` write nowhere until the caller routes them.
 
-// The engine is wired to a capability by the next change of this milestone; until then only
-// the tests below build one.
-#![allow(dead_code)]
+mod program;
+
+pub(crate) use program::{Grant, Kept, Nesting, Program};
 
 use rhai::{Dynamic, Engine};
 
@@ -68,17 +68,25 @@ impl Default for Limits {
 /// The value a cancelled script's evaluation returns as its termination token.
 const CANCELLED: &str = "cancelled";
 
-/// Build the sandboxed engine every scripted capability runs in.
+/// The termination token of a script that ran past its deadline.
+const DEADLINE: &str = "deadline";
+
+/// Build the one sandboxed engine every script runs in.
 ///
-/// `cancelled` is asked on every operation: once it answers true, the script stops at that
-/// operation with [`rhai::EvalAltResult::ErrorTerminated`]. An execution passes its progress
-/// handle's flag; a compilation, which runs nothing, passes `|| false`.
-///
-/// `print` and `debug` write nowhere until the caller routes them: the shared server speaks
-/// MCP on its standard output, and a script's line there would corrupt the protocol.
+/// `cancelled` is asked on every operation; a script stops at the next one after it answers
+/// `true`.
 pub(crate) fn engine(
     limits: &Limits,
     cancelled: impl Fn() -> bool + Send + Sync + 'static,
+) -> Engine {
+    stoppable(limits, move || cancelled().then_some(CANCELLED))
+}
+
+/// The same engine, stopped by whichever reason `stop` names first. The reason becomes the
+/// termination token, so a script that was asked to stop is told from one that ran out of time.
+fn stoppable(
+    limits: &Limits,
+    stop: impl Fn() -> Option<&'static str> + Send + Sync + 'static,
 ) -> Engine {
     let mut engine = Engine::new();
     engine
@@ -94,8 +102,56 @@ pub(crate) fn engine(
     engine.set_module_resolver(rhai::module_resolvers::DummyModuleResolver::new());
     engine.on_print(|_| {});
     engine.on_debug(|_, _, _| {});
-    engine.on_progress(move |_| cancelled().then(|| Dynamic::from(CANCELLED)));
+    engine.on_progress(move |_| stop().map(Dynamic::from));
+    engine.register_fn("noise", noise);
     engine
+}
+
+/// How deep a value may nest before it leaves a script.
+const NESTING: usize = 64;
+
+/// Judge a value that leaves a script against its limits. The engine checks a value when a call or
+/// an operator makes one, and not when `m[key] = value` grows it, so what is handed on is measured
+/// once more here: entries, characters and nesting, over everything inside it.
+fn measure(value: &Dynamic, limits: &Limits) -> Result<(), String> {
+    fn within(value: &Dynamic, depth: usize, left: &mut [usize; 3]) -> Result<(), String> {
+        let mut spend = |which: usize, n: usize, what: &str| match left[which].checked_sub(n) {
+            Some(rest) => {
+                left[which] = rest;
+                Ok(())
+            }
+            None => Err(format!("a value with too many {what}")),
+        };
+        if depth > NESTING {
+            return Err(format!("a value nested deeper than {NESTING}"));
+        }
+        if let Ok(text) = value.as_immutable_string_ref() {
+            return spend(0, text.len(), "characters");
+        }
+        if let Ok(items) = value.as_array_ref() {
+            spend(1, items.len(), "elements")?;
+            return items.iter().try_for_each(|v| within(v, depth + 1, left));
+        }
+        if let Ok(map) = value.as_map_ref() {
+            spend(2, map.len(), "entries")?;
+            return map.values().try_for_each(|v| within(v, depth + 1, left));
+        }
+        Ok(())
+    }
+    let mut left = [limits.string_size, limits.array_size, limits.map_size];
+    within(value, 0, &mut left)
+}
+
+/// `noise(a, b)`: a number in `[0, 1)` that looks random and is a function of its arguments, so a
+/// script that scatters things is as reproducible as any other (the finaliser of SplitMix64).
+fn noise(a: i64, b: i64) -> f64 {
+    let mut z = (a as u64)
+        .wrapping_mul(0x9e37_79b9_7f4a_7c15)
+        .wrapping_add(b as u64)
+        .wrapping_add(0x9e37_79b9_7f4a_7c15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
 }
 
 #[cfg(test)]
@@ -227,5 +283,78 @@ mod tests {
     fn the_engine_is_send_and_sync_for_the_shared_server() {
         fn needs<T: Send + Sync>() {}
         needs::<Engine>();
+    }
+
+    #[test]
+    fn the_array_and_map_limits_hold_as_the_string_limit_does() {
+        let limits = Limits {
+            array_size: 8,
+            map_size: 8,
+            ..Limits::default()
+        };
+        for grow in [
+            "let a = []; for i in 0..100 { a.push(i); } a",
+            r#"let m = #{}; for i in 0..100 { let one = #{}; one["k" + i] = i; m += one; } m"#,
+        ] {
+            let err = engine(&limits, || false).eval::<Dynamic>(grow);
+            let err = *err.expect_err("the limit must hold");
+            assert!(matches!(err, EvalAltResult::ErrorDataTooLarge(..)), "{err}");
+        }
+    }
+
+    /// An array with more elements than the limit is refused when it leaves a script, as a map
+    /// with too many entries is.
+    #[test]
+    fn an_array_longer_than_its_limit_is_refused_when_it_is_measured() {
+        let limits = Limits {
+            array_size: 8,
+            ..Limits::default()
+        };
+        let long = Dynamic::from_array(vec![Dynamic::UNIT; 9]);
+        let e = measure(&long, &limits).expect_err("too many elements");
+        assert!(e.contains("elements"), "{e}");
+        let short = Dynamic::from_array(vec![Dynamic::UNIT; 8]);
+        assert_eq!(measure(&short, &limits), Ok(()));
+    }
+
+    #[test]
+    fn noise_is_even_and_a_function_of_its_arguments() {
+        let n = 10_000;
+        let mean = (0..n).map(|i| noise(7, i)).sum::<f64>() / n as f64;
+        assert!((mean - 0.5).abs() < 0.02, "{mean}");
+        assert_eq!(noise(i64::MIN, i64::MAX), noise(i64::MIN, i64::MAX));
+        assert!((0..n).all(|i| (0.0..1.0).contains(&noise(i, -i))));
+        assert_ne!(noise(1, 2), noise(2, 1));
+    }
+
+    /// ADR 0069: one sandbox. A second `Engine::new` would be a script nobody bounded.
+    #[test]
+    fn the_crate_builds_an_engine_in_exactly_one_place() {
+        fn walk(dir: &std::path::Path, found: &mut Vec<String>) {
+            for entry in std::fs::read_dir(dir).expect("a directory").flatten() {
+                let path = entry.path();
+                if path.is_dir() {
+                    walk(&path, found);
+                } else if path.extension().is_some_and(|e| e == "rs") {
+                    let text = std::fs::read_to_string(&path).expect("a source file");
+                    let needle = concat!("Engine::", "new(");
+                    let raw = concat!("Engine::", "new_raw(");
+                    for line in text
+                        .lines()
+                        .filter(|l| l.contains(needle) || l.contains(raw))
+                    {
+                        if line.contains("= Engine::") || line.contains("rhai::Engine::") {
+                            found.push(format!("{}: {}", path.display(), line.trim()));
+                        }
+                    }
+                }
+            }
+        }
+        let mut found = Vec::new();
+        walk(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+            &mut found,
+        );
+        assert_eq!(found.len(), 1, "{found:#?}");
     }
 }

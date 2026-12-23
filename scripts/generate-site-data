@@ -86,14 +86,15 @@ jq -r '[.capabilities[].source_path] | unique[]' "$REG" | while read -r sp; do
   [ -f "$ROOT/$sp" ] || { echo "generate-site-data: docs/generated/registry.json names $sp as a capability's source and no such file exists (Provenance::source_path and the crate's layout disagree)" >&2; exit 10; }
 done
 # the modules are read once and asked about together; the first one, in byte order, that is
-# not a builtin module of the manifest is the one named, as it was when each was asked alone
+# neither a builtin module of the manifest nor one whose capabilities are files (ADR 0264) is
+# the one named, as it was when each was asked alone
 jq -r '.capabilities[].module' "$REG" | LC_ALL=C sort -u > "$STAGE/capability-modules.txt"
 REG_MISSING="$(jq -r --rawfile ms "$STAGE/capability-modules.txt" '
-  [.modules[] | select(.source == "builtin") | .id] as $builtin
+  [.modules[] | select(.source == "builtin" or .source == "scripted") | .id] as $builtin
   | first($ms | split("\n") | .[:-1][] | sub("^[ \t]+"; "") | sub("[ \t]+$"; "")
           | select(. as $m | $builtin | index([$m]) | not) | "missing " + .) // empty' "$REG")" \
   || { echo "generate-site-data: reading the modules of docs/generated/registry.json failed" >&2; exit 13; }
-[ -z "$REG_MISSING" ] || { echo "generate-site-data: docs/generated/registry.json: capability module ${REG_MISSING#missing } is not a builtin module of the manifest" >&2; exit 10; }
+[ -z "$REG_MISSING" ] || { echo "generate-site-data: docs/generated/registry.json: capability module ${REG_MISSING#missing } is not a builtin module of the manifest, nor a scripted one" >&2; exit 10; }
 
 # ---------------------------------------------------------------- reading the repository through the tool
 # Every JSON the generator asks the tool for is a part of its subject, and the subject is
@@ -2388,7 +2389,7 @@ mj_phase_end "gen:method.json_governance_graph" "$GEN_T0"
 # the routes: one section with the executable's pages, one subsection per entity class
 rm -rf "$CONTENT_ROOT/registry"
 mk_section registry "Registry" "What the Rust executable compiled the repository into: every capability, every object of the layer, the kinds it reads, and the fingerprint that names this exact state." registry.html page.html 26
-mk_section registry/modules "Modules" "The builtin modules of the executable: what each composes, where it stands, and where its source is." registry-modules.html registry-module.html 2
+mk_section registry/modules "Modules" "The modules of the executable, and the ones whose capabilities are files: what each composes, where it stands, and where its source is." registry-modules.html registry-module.html 2
 mk_section registry/capabilities "Capabilities" "Every executable capability: its schemas, exposures, policies, provenance, and the claims and tests that speak about it." registry-capabilities.html registry-capability.html 3
 printf -- '+++\ntitle = "Command line"\ndescription = "The native command line of the Rust executable, every command and argument, as clap declares it."\nweight = 4\ntemplate = "registry-cli.html"\n[extra]\nsource = "apps/majordomus-cli/src/cli.rs"\n+++\n' > "$CONTENT_ROOT/registry/cli.md"
 printf -- '+++\ntitle = "MCP surface"\ndescription = "The tools and resources the executable serves to an MCP client, the transports, the shared server, and what decides all of it."\nweight = 5\ntemplate = "registry-mcp.html"\n[extra]\nsource = "docs/MCP.md"\n+++\n' > "$CONTENT_ROOT/registry/mcp.md"

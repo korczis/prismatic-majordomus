@@ -34,6 +34,11 @@ const OWNERS: &[(&str, usize, &str)] = &[
         "web serves the site without loading the layer",
     ),
     (
+        "src/commands/saver.rs",
+        1,
+        "a screensaver draws at once, before the index is read",
+    ),
+    (
         "src/commands/guard.rs",
         1,
         "the edit-guard hook finds the repository of the file edited",

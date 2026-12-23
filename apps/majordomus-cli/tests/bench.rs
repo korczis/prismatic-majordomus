@@ -107,7 +107,7 @@ fn fixture<I: BenchmarkCases + serde::de::DeserializeOwned + JsonSchema + 'stati
                 text: v["text"].as_str().unwrap_or("").to_string(),
             })
         }),
-        cases: <I as BenchmarkCases>::benchmark_cases_json,
+        cases: std::sync::Arc::new(<I as BenchmarkCases>::benchmark_cases_json),
     }
 }
 

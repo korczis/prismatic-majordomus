@@ -3,18 +3,18 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
-  "fingerprint": "fcd5169eb1a27007f20694e80a903fd5c757b4f829df42f47e551f1ecf54aa13",
+  "fingerprint": "1afcb235268b8b1bee08351fe66b535e3c95c4bd3c7e63c775181e3f58a3dcf0",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
-    "features": 28,
-    "features_all": 29,
+    "features": 30,
+    "features_all": 31,
     "featured": 16,
     "providers": 6,
-    "modules": 63,
-    "modules_covered": 59,
+    "modules": 66,
+    "modules_covered": 60,
     "commands": 31,
     "commands_covered": 31,
     "kinds": 31,
@@ -25,31 +25,31 @@
       "id": "cli",
       "title": "Command line",
       "route": "/docs/cli/",
-      "features": 27
+      "features": 29
     },
     {
       "id": "api",
       "title": "HTTP API",
       "route": "/docs/api/",
-      "features": 24
+      "features": 26
     },
     {
       "id": "mcp",
       "title": "MCP",
       "route": "/registry/mcp/",
-      "features": 28
+      "features": 30
     },
     {
       "id": "cockpit",
       "title": "Cockpit",
       "route": "/docs/cockpit/",
-      "features": 25
+      "features": 27
     },
     {
       "id": "docs",
       "title": "Documentation",
       "route": "/docs/",
-      "features": 28
+      "features": 30
     }
   ],
   "domains": [
@@ -2636,12 +2636,48 @@
           "use_cases": 3
         },
         {
+          "id": "extensions",
+          "label": "Extensions",
+          "title": "Extensions: a new capability is two files, and nothing is compiled",
+          "headline": "Write a YAML definition and a small script, commit them, and the capability is served over HTTP and MCP, documented, tested and benchmarked like the built-in ones.",
+          "route": "/features/extensions/",
+          "featured": false,
+          "surfaces": {
+            "cli": true,
+            "api": true,
+            "mcp": true,
+            "cockpit": true,
+            "docs": true
+          },
+          "claims": 2,
+          "tested": 2,
+          "use_cases": 0
+        },
+        {
           "id": "observatory",
           "label": "Observatory",
           "title": "The Observatory: the repository and its mesh, drawn for a wall",
           "headline": "One screen of the UI rotates eight scenes on a display nobody is sitting at, and every mark on it is a value a capability answered; a scene with nothing true to draw says why and is never drawn empty.",
           "route": "/features/observatory/",
           "featured": true,
+          "surfaces": {
+            "cli": true,
+            "api": true,
+            "mcp": true,
+            "cockpit": true,
+            "docs": true
+          },
+          "claims": 1,
+          "tested": 1,
+          "use_cases": 0
+        },
+        {
+          "id": "saver",
+          "label": "Saver",
+          "title": "The saver: generated ASCII art in which every mark is an answer",
+          "headline": "A terminal, a browser tab or the XScreenSaver of a desktop shows the state of the repository and its mesh as moving ASCII art, and every mark on it comes from something a capability answered.",
+          "route": "/features/saver/",
+          "featured": false,
           "surfaces": {
             "cli": true,
             "api": true,
@@ -3013,6 +3049,12 @@
           "test": "test/cases/95_executable_reference.sh"
         },
         {
+          "id": "extension-models-are-proved",
+          "claim": "The rule that admits a scripted capability's calls and the saver's limit of three flashes a second are modelled in Lean 4 and proved with no gap, and the code is tested against the tables the models print",
+          "status": "guaranteed",
+          "test": "test/cases/5378_the_models_are_proved.sh"
+        },
+        {
           "id": "generated-artifacts-typed",
           "claim": "Every generated artifact declares the document it projects, the encoding it is written in, the schema its content satisfies and its source, and a structured document is written in every encoding it is committed in from one value",
           "status": "guaranteed",
@@ -3133,6 +3175,18 @@
           "test": "test/cases/401_the_rust_artifact_carries_its_provenance.sh"
         },
         {
+          "id": "saver-is-an-xscreensaver-mode",
+          "claim": "The saver draws on the window XScreenSaver names, ends when it is told to, and refuses a name that is no window",
+          "status": "guaranteed",
+          "test": "test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh"
+        },
+        {
+          "id": "scripted-capability-is-on-every-surface",
+          "claim": "A definition and a script committed under .ai/repo/capabilities/ are a capability on the command line, over HTTP, in OpenAPI and over MCP with no other file edited, and a definition that is not committed, was changed since, or does not hold is refused by name",
+          "status": "guaranteed",
+          "test": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh"
+        },
+        {
           "id": "site-registry-dataset",
           "claim": "The site's Registry page is rendered from site/data/registry/registry.json, a dataset majordomus generate site derives from the registry and the index with their fingerprints, and generate --check refuses a stale one in CI",
           "status": "guaranteed",
@@ -3234,18 +3288,18 @@
         }
       ],
       "counts": {
-        "features": 7,
-        "claims": 36,
-        "tested": 36,
+        "features": 9,
+        "claims": 39,
+        "tested": 39,
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 161,
+        "capabilities": 164,
         "moments": 38
       },
       "evidence": {
         "claims": {
-          "guaranteed": 36
+          "guaranteed": 39
         },
         "modules": {}
       }
@@ -3347,6 +3401,14 @@
           "stability": "behaviorally_verified",
           "source_path": "apps/majordomus-cli/src/capability/builtin/capabilities.rs",
           "capabilities": [
+            {
+              "id": "capabilities.contracts",
+              "title": "What can be extended by a file",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_contracts",
+              "route": "GET /api/v1/capabilities/contracts"
+            },
             {
               "id": "capabilities.describe",
               "title": "Describe one capability",
@@ -3508,7 +3570,7 @@
       "kind_refs": [
         {
           "name": "feature",
-          "objects": 29
+          "objects": 31
         },
         {
           "name": "domain",
@@ -3520,7 +3582,7 @@
         },
         {
           "name": "claim",
-          "objects": 258
+          "objects": 261
         }
       ],
       "rule_refs": [
@@ -3785,19 +3847,20 @@
         "cockpit",
         "commit",
         "evidence",
+        "extensions",
         "interfaces",
         "policy",
         "skills",
         "why"
       ],
       "counts": {
-        "capabilities": 12,
-        "mcp_tools": 12,
-        "mcp_resources": 332,
-        "http_routes": 12,
+        "capabilities": 13,
+        "mcp_tools": 13,
+        "mcp_resources": 337,
+        "http_routes": 13,
         "cli_paths": 11,
         "commands": 2,
-        "objects": 325,
+        "objects": 330,
         "rules": 5,
         "enforced_rules": 4,
         "docs": 3,
@@ -4613,6 +4676,7 @@
       "backlinks": [
         "cockpit",
         "declare-once",
+        "extensions",
         "ui"
       ],
       "counts": {
@@ -7637,7 +7701,7 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 176
+          "objects": 177
         },
         {
           "name": "knowledge",
@@ -7645,7 +7709,7 @@
         },
         {
           "name": "document",
-          "objects": 370
+          "objects": 375
         }
       ],
       "rule_refs": [
@@ -7918,11 +7982,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 823,
+        "mcp_resources": 829,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 820,
+        "objects": 826,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -8716,6 +8780,240 @@
         "id": "completion",
         "title": "Completion",
         "route": "/domains/completion/"
+      }
+    },
+    {
+      "id": "extensions",
+      "title": "Extensions: a new capability is two files, and nothing is compiled",
+      "short_title": "Extensions",
+      "headline": "Write a YAML definition and a small script, commit them, and the capability is served over HTTP and MCP, documented, tested and benchmarked like the built-in ones.",
+      "summary": "A definition under .ai/repo/capabilities/ and the Rhai script beside it become a capability of the one registry. Its route, its tool name, its effect and who may ask are derived; what it may reach is the list of reading capabilities its definition names, and it runs within limits on operations, time, size and nesting.",
+      "status": "stable",
+      "weight": 72,
+      "featured": false,
+      "domain": "surfaces",
+      "areas": [
+        "governance"
+      ],
+      "audiences": [],
+      "modules": [
+        "capabilities"
+      ],
+      "commands": [],
+      "kinds": [],
+      "rules": [
+        "project.no-network-no-eval",
+        "project.interfaces-are-projections"
+      ],
+      "docs": [
+        "docs/SCRIPTED_CAPABILITIES.md",
+        "docs/CAPABILITIES.md"
+      ],
+      "adrs": [
+        "adr-0069",
+        "adr-0264"
+      ],
+      "claims": [
+        "scripted-capability-is-on-every-surface",
+        "extension-models-are-proved"
+      ],
+      "use_cases": [],
+      "cockpit": [],
+      "web": [
+        "openapi",
+        "mcp"
+      ],
+      "related": [
+        "saver",
+        "declare-once",
+        "interfaces"
+      ],
+      "tags": [
+        "extensions",
+        "scripting",
+        "rhai",
+        "capabilities"
+      ],
+      "route": "/features/extensions/",
+      "source": ".ai/repo/features/extensions.md",
+      "surfaces": {
+        "cli": true,
+        "api": true,
+        "mcp": true,
+        "cockpit": true,
+        "docs": true
+      },
+      "module_refs": [
+        {
+          "id": "capabilities",
+          "title": "Capabilities",
+          "description": "The registry seen through itself: every capability with its kind, stability, provenance, exposures, benchmark and cache policy, and one capability in full.",
+          "stability": "behaviorally_verified",
+          "source_path": "apps/majordomus-cli/src/capability/builtin/capabilities.rs",
+          "capabilities": [
+            {
+              "id": "capabilities.contracts",
+              "title": "What can be extended by a file",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_contracts",
+              "route": "GET /api/v1/capabilities/contracts"
+            },
+            {
+              "id": "capabilities.describe",
+              "title": "Describe one capability",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_capability",
+              "route": "GET /api/v1/capability",
+              "cli": "majordomus capabilities describe"
+            },
+            {
+              "id": "capabilities.list",
+              "title": "List capabilities",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_capabilities",
+              "route": "GET /api/v1/capabilities",
+              "cli": "majordomus capabilities list"
+            },
+            {
+              "id": "capabilities.projections",
+              "title": "Where each capability is projected",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_projections",
+              "route": "GET /api/v1/capabilities/projections",
+              "cli": "majordomus capabilities projections"
+            }
+          ]
+        }
+      ],
+      "command_refs": [],
+      "kind_refs": [],
+      "rule_refs": [
+        {
+          "id": "project.no-network-no-eval",
+          "identity": "project.no-network-no-eval@1",
+          "title": "No network, no telemetry, no eval, no silent overwrite, no recursive deletion",
+          "class": "blocking",
+          "enforced": true,
+          "path": ".ai/repo/rules/project/no-network-no-eval.v1.md"
+        },
+        {
+          "id": "project.interfaces-are-projections",
+          "identity": "project.interfaces-are-projections@1",
+          "title": "External interfaces are projections of one capability definition",
+          "class": "blocking",
+          "enforced": true,
+          "path": ".ai/repo/rules/project/interfaces-are-projections.v1.md"
+        }
+      ],
+      "doc_refs": [
+        {
+          "path": "docs/SCRIPTED_CAPABILITIES.md",
+          "title": "Scripted capabilities"
+        },
+        {
+          "path": "docs/CAPABILITIES.md",
+          "title": "Capabilities — one definition, every interface derived"
+        }
+      ],
+      "adr_refs": [
+        {
+          "id": "adr-0069",
+          "title": "A capability may be scripted, and repository automation is scripted capabilities rather than shell",
+          "status": "proposed",
+          "path": ".ai/repo/adrs/0069-a-capability-may-be-scripted.md"
+        },
+        {
+          "id": "adr-0264",
+          "title": "An extension is a scripted capability, and a surface that wants extending declares a contract",
+          "status": "proposed",
+          "path": ".ai/repo/adrs/0264-an-extension-is-a-scripted-capability-that-implements-a-contract.md"
+        }
+      ],
+      "claim_refs": [
+        {
+          "id": "scripted-capability-is-on-every-surface",
+          "claim": "A definition and a script committed under .ai/repo/capabilities/ are a capability on the command line, over HTTP, in OpenAPI and over MCP with no other file edited, and a definition that is not committed, was changed since, or does not hold is refused by name",
+          "status": "guaranteed",
+          "test": "test/cases/5380_a_scripted_capability_is_on_every_surface.sh"
+        },
+        {
+          "id": "extension-models-are-proved",
+          "claim": "The rule that admits a scripted capability's calls and the saver's limit of three flashes a second are modelled in Lean 4 and proved with no gap, and the code is tested against the tables the models print",
+          "status": "guaranteed",
+          "test": "test/cases/5378_the_models_are_proved.sh"
+        }
+      ],
+      "use_case_refs": [],
+      "cockpit_refs": [],
+      "web_refs": [
+        {
+          "id": "openapi",
+          "title": "The OpenAPI document of the capability registry",
+          "mount": "/openapi.json",
+          "category": "api"
+        },
+        {
+          "id": "mcp",
+          "title": "MCP over HTTP for attached clients",
+          "mount": "/mcp",
+          "category": "protocol"
+        }
+      ],
+      "moments": [
+        {
+          "id": "api-changed-contract-did-not",
+          "title": "The interface changed and its contract document did not",
+          "hook": "shipped an interface change whose contract document still described the old one",
+          "route": "/why/api-changed-contract-did-not/"
+        },
+        {
+          "id": "documented-command-no-longer-works",
+          "title": "The documented command that no longer works",
+          "hook": "pasted a command from the documentation and watched it fail",
+          "route": "/why/documented-command-no-longer-works/"
+        },
+        {
+          "id": "generated-artifacts-stale",
+          "title": "Green tests over stale generated files",
+          "hook": "had a green pipeline over generated files that no longer matched their sources",
+          "route": "/why/generated-artifacts-stale/"
+        }
+      ],
+      "backlinks": [
+        "saver"
+      ],
+      "counts": {
+        "capabilities": 4,
+        "mcp_tools": 4,
+        "mcp_resources": 0,
+        "http_routes": 4,
+        "cli_paths": 3,
+        "commands": 0,
+        "objects": 0,
+        "rules": 2,
+        "enforced_rules": 2,
+        "docs": 2,
+        "adrs": 2,
+        "claims": 2,
+        "use_cases": 0,
+        "moments": 3
+      },
+      "evidence": {
+        "claims": {
+          "guaranteed": 2
+        },
+        "modules": {
+          "behaviorally_verified": 1
+        }
+      },
+      "domain_ref": {
+        "id": "surfaces",
+        "title": "Surfaces",
+        "route": "/domains/surfaces/"
       }
     },
     {
@@ -10641,7 +10939,9 @@
           "route": "/why/result-cannot-be-reproduced/"
         }
       ],
-      "backlinks": [],
+      "backlinks": [
+        "saver"
+      ],
       "counts": {
         "capabilities": 77,
         "mcp_tools": 65,
@@ -10666,6 +10966,519 @@
           "behaviorally_verified": 7,
           "experimental": 1,
           "implemented": 1
+        }
+      },
+      "domain_ref": {
+        "id": "surfaces",
+        "title": "Surfaces",
+        "route": "/domains/surfaces/"
+      }
+    },
+    {
+      "id": "saver",
+      "title": "The saver: generated ASCII art in which every mark is an answer",
+      "short_title": "Saver",
+      "headline": "A terminal, a browser tab or the XScreenSaver of a desktop shows the state of the repository and its mesh as moving ASCII art, and every mark on it comes from something a capability answered.",
+      "summary": "majordomus saver draws scenes over the dashboard, the newest events and the machines of the mesh. Each scene is a script in a file, a repository adds its own without compiling, and the same frames are drawn in a terminal, at /ui/saver and on a window XScreenSaver owns.",
+      "status": "stable",
+      "weight": 95,
+      "featured": false,
+      "domain": "surfaces",
+      "areas": [
+        "observability"
+      ],
+      "audiences": [],
+      "modules": [
+        "saver",
+        "dashboard",
+        "mesh"
+      ],
+      "commands": [],
+      "kinds": [],
+      "rules": [
+        "project.ui-derived-state",
+        "project.interfaces-are-projections"
+      ],
+      "docs": [
+        "docs/SAVER.md",
+        "docs/SCRIPTED_CAPABILITIES.md"
+      ],
+      "adrs": [
+        "adr-0264"
+      ],
+      "claims": [
+        "saver-is-an-xscreensaver-mode"
+      ],
+      "use_cases": [],
+      "cockpit": [],
+      "web": [
+        "ui"
+      ],
+      "related": [
+        "observatory",
+        "extensions"
+      ],
+      "tags": [
+        "terminal",
+        "interface",
+        "mesh"
+      ],
+      "route": "/features/saver/",
+      "source": ".ai/repo/features/saver.md",
+      "surfaces": {
+        "cli": true,
+        "api": true,
+        "mcp": true,
+        "cockpit": true,
+        "docs": true
+      },
+      "module_refs": [
+        {
+          "id": "saver",
+          "title": "The saver",
+          "description": "Generated ASCII art that draws only what the capabilities answered (docs/SAVER.md): a Rhai derivation (share/saver/derive.rhai) infers strands, bands, a wave, a mood and a tempo from dashboard.overview, any named capability and the bus, and the scenes — scripted capabilities that implement `saver.scene/v1`, shipped under share/capabilities or added by a repository under .ai/repo/capabilities — draw them, every colour the source's verdict and unknown never green. It stores nothing; `majordomus saver` animates it in a terminal and `/ui/saver` in a browser.",
+          "stability": "experimental",
+          "source_path": "apps/majordomus-cli/src/capability/builtin/saver.rs",
+          "capabilities": [
+            {
+              "id": "saver.frame",
+              "title": "One frame of the saver",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_saver_frame",
+              "route": "GET /api/v1/saver/frame"
+            },
+            {
+              "id": "saver.model",
+              "title": "What the saver draws",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_saver_model",
+              "route": "GET /api/v1/saver/model"
+            }
+          ]
+        },
+        {
+          "id": "dashboard",
+          "title": "Dashboards",
+          "description": "The Dashboard Suite as a projection of the canonical state: every card is one fact read out of an existing capability's answer, carrying the capability it asked, the input, the JSON pointer its value was read from, the Cockpit page that holds the evidence and the command that acts on it. No dashboard stores, counts or judges anything of its own (ADR 0088).",
+          "stability": "behaviorally_verified",
+          "source_path": "apps/majordomus-cli/src/capability/builtin/dashboard.rs",
+          "capabilities": [
+            {
+              "id": "dashboard.overview",
+              "title": "The Overview: four questions",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_dashboard_overview",
+              "route": "GET /api/v1/dashboard/overview",
+              "cli": "majordomus dashboard overview"
+            }
+          ]
+        },
+        {
+          "id": "mesh",
+          "title": "Mesh",
+          "description": "The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.",
+          "stability": "experimental",
+          "source_path": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+          "capabilities": [
+            {
+              "id": "mesh.beat",
+              "title": "Say a session is making progress",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_beat",
+              "route": "POST /api/v1/mesh/beats"
+            },
+            {
+              "id": "mesh.build_cache.ensure",
+              "title": "Restore an install before its command, and save it after",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh build-cache ensure"
+            },
+            {
+              "id": "mesh.build_cache.env",
+              "title": "The sccache client configuration for the store this node selected",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_build_cache_env",
+              "route": "GET /api/v1/mesh/build-cache/env",
+              "cli": "majordomus mesh build-cache env"
+            },
+            {
+              "id": "mesh.build_cache.key",
+              "title": "What every dependency install and build directory is cached under",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_build_cache_key",
+              "route": "GET /api/v1/mesh/build-cache/key",
+              "cli": "majordomus mesh build-cache key"
+            },
+            {
+              "id": "mesh.build_cache.provision",
+              "title": "Provision this node as a mesh build cache provider",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh build-cache provision"
+            },
+            {
+              "id": "mesh.claim",
+              "title": "Claim a scope across the mesh",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_claim",
+              "route": "POST /api/v1/mesh/claims"
+            },
+            {
+              "id": "mesh.cooperation",
+              "title": "Cooperation, at a glance",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_cooperation",
+              "route": "GET /api/v1/mesh/cooperation"
+            },
+            {
+              "id": "mesh.doctor",
+              "title": "The mesh self-check",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_doctor",
+              "route": "GET /api/v1/mesh/doctor",
+              "cli": "majordomus mesh doctor"
+            },
+            {
+              "id": "mesh.enrol",
+              "title": "Enrol this machine in the mesh",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_enrol",
+              "route": "POST /api/v1/mesh/enrol",
+              "cli": "majordomus mesh enrol"
+            },
+            {
+              "id": "mesh.events",
+              "title": "The cooperation journal",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_events",
+              "route": "GET /api/v1/mesh/events"
+            },
+            {
+              "id": "mesh.firewall",
+              "title": "The host firewall, as the mesh needs it",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_firewall",
+              "route": "GET /api/v1/mesh/firewall",
+              "cli": "majordomus mesh firewall"
+            },
+            {
+              "id": "mesh.firewall.apply",
+              "title": "Admit the mesh through the host firewall",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh firewall apply"
+            },
+            {
+              "id": "mesh.handover.consume",
+              "title": "Consume a handover from the mesh",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_handover_consume",
+              "route": "POST /api/v1/mesh/handovers/consume"
+            },
+            {
+              "id": "mesh.handover.publish",
+              "title": "Publish a handover to the mesh",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_handover_publish",
+              "route": "POST /api/v1/mesh/handovers"
+            },
+            {
+              "id": "mesh.hub",
+              "title": "The hub as a service of this host",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_hub",
+              "route": "GET /api/v1/mesh/hub",
+              "cli": "majordomus mesh hub"
+            },
+            {
+              "id": "mesh.hub.install",
+              "title": "Install the hub as a service of this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub install"
+            },
+            {
+              "id": "mesh.hub.uninstall",
+              "title": "Remove the hub's service from this host",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub uninstall"
+            },
+            {
+              "id": "mesh.hub.update",
+              "title": "Bring the hub to the published release",
+              "kind": "command",
+              "stability": "experimental",
+              "cli": "majordomus mesh hub update"
+            },
+            {
+              "id": "mesh.identity",
+              "title": "This machine's node identity",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_identity",
+              "route": "GET /api/v1/mesh/identity",
+              "cli": "majordomus mesh identity"
+            },
+            {
+              "id": "mesh.link.hello",
+              "title": "Open a link (the handshake)",
+              "kind": "command",
+              "stability": "experimental",
+              "route": "POST /api/v1/mesh/link/hello"
+            },
+            {
+              "id": "mesh.link.sync",
+              "title": "One sync round of a link",
+              "kind": "command",
+              "stability": "experimental",
+              "route": "POST /api/v1/mesh/link/sync"
+            },
+            {
+              "id": "mesh.nodes",
+              "title": "The discovered nodes",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_nodes",
+              "route": "GET /api/v1/mesh/nodes"
+            },
+            {
+              "id": "mesh.peer",
+              "title": "One runtime",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_peer",
+              "route": "GET /api/v1/mesh/peer"
+            },
+            {
+              "id": "mesh.peers",
+              "title": "Who cooperates, machine by machine",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_peers",
+              "route": "GET /api/v1/mesh/peers"
+            },
+            {
+              "id": "mesh.record.write",
+              "title": "Write a typed coordination record to the mesh",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_record_write",
+              "route": "POST /api/v1/mesh/records"
+            },
+            {
+              "id": "mesh.records",
+              "title": "The typed coordination records of the mesh",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_records",
+              "route": "GET /api/v1/mesh/records"
+            },
+            {
+              "id": "mesh.register",
+              "title": "Register with this node's mesh",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_register",
+              "route": "POST /api/v1/mesh/register"
+            },
+            {
+              "id": "mesh.release",
+              "title": "Release a claim",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_release",
+              "route": "POST /api/v1/mesh/claims/release"
+            },
+            {
+              "id": "mesh.review.answer",
+              "title": "Answer a review request",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_review_answer",
+              "route": "POST /api/v1/mesh/reviews/answer"
+            },
+            {
+              "id": "mesh.review.request",
+              "title": "Ask the mesh for a review",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_review_request",
+              "route": "POST /api/v1/mesh/reviews"
+            },
+            {
+              "id": "mesh.review.withdraw",
+              "title": "Withdraw a review request",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_review_withdraw",
+              "route": "POST /api/v1/mesh/reviews/withdraw"
+            },
+            {
+              "id": "mesh.session.close",
+              "title": "Close a session on the mesh",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_session_close",
+              "route": "POST /api/v1/mesh/sessions/close"
+            },
+            {
+              "id": "mesh.session.open",
+              "title": "Open or update a session on the mesh",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_session_open",
+              "route": "POST /api/v1/mesh/sessions"
+            },
+            {
+              "id": "mesh.state",
+              "title": "The state every linked runtime converges on",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_state",
+              "route": "GET /api/v1/mesh/state"
+            },
+            {
+              "id": "mesh.status",
+              "title": "The mesh, at a glance",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh",
+              "resource": "majordomus://mesh",
+              "route": "GET /api/v1/mesh"
+            },
+            {
+              "id": "mesh.verify",
+              "title": "Prove cooperation now",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_verify",
+              "route": "POST /api/v1/mesh/verify"
+            },
+            {
+              "id": "mesh.who",
+              "title": "Who runs this",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_who",
+              "route": "GET /api/v1/mesh/who",
+              "cli": "majordomus mesh who"
+            }
+          ]
+        }
+      ],
+      "command_refs": [],
+      "kind_refs": [],
+      "rule_refs": [
+        {
+          "id": "project.ui-derived-state",
+          "identity": "project.ui-derived-state@1",
+          "title": "An interface shows only what is derived, and unknown is never drawn as healthy",
+          "class": "blocking",
+          "enforced": true,
+          "path": ".ai/repo/rules/project/ui-derived-state.v1.md"
+        },
+        {
+          "id": "project.interfaces-are-projections",
+          "identity": "project.interfaces-are-projections@1",
+          "title": "External interfaces are projections of one capability definition",
+          "class": "blocking",
+          "enforced": true,
+          "path": ".ai/repo/rules/project/interfaces-are-projections.v1.md"
+        }
+      ],
+      "doc_refs": [
+        {
+          "path": "docs/SAVER.md",
+          "title": "The saver"
+        },
+        {
+          "path": "docs/SCRIPTED_CAPABILITIES.md",
+          "title": "Scripted capabilities"
+        }
+      ],
+      "adr_refs": [
+        {
+          "id": "adr-0264",
+          "title": "An extension is a scripted capability, and a surface that wants extending declares a contract",
+          "status": "proposed",
+          "path": ".ai/repo/adrs/0264-an-extension-is-a-scripted-capability-that-implements-a-contract.md"
+        }
+      ],
+      "claim_refs": [
+        {
+          "id": "saver-is-an-xscreensaver-mode",
+          "claim": "The saver draws on the window XScreenSaver names, ends when it is told to, and refuses a name that is no window",
+          "status": "guaranteed",
+          "test": "test/cases/5379_the_saver_is_a_mode_of_xscreensaver.sh"
+        }
+      ],
+      "use_case_refs": [],
+      "cockpit_refs": [],
+      "web_refs": [
+        {
+          "id": "ui",
+          "title": "The delivery, for a person: majordomus ui",
+          "mount": "/ui",
+          "category": "interface"
+        }
+      ],
+      "moments": [
+        {
+          "id": "api-changed-contract-did-not",
+          "title": "The interface changed and its contract document did not",
+          "hook": "shipped an interface change whose contract document still described the old one",
+          "route": "/why/api-changed-contract-did-not/"
+        },
+        {
+          "id": "generated-artifacts-stale",
+          "title": "Green tests over stale generated files",
+          "hook": "had a green pipeline over generated files that no longer matched their sources",
+          "route": "/why/generated-artifacts-stale/"
+        }
+      ],
+      "backlinks": [
+        "extensions"
+      ],
+      "counts": {
+        "capabilities": 40,
+        "mcp_tools": 32,
+        "mcp_resources": 1,
+        "http_routes": 34,
+        "cli_paths": 15,
+        "commands": 0,
+        "objects": 0,
+        "rules": 2,
+        "enforced_rules": 2,
+        "docs": 2,
+        "adrs": 1,
+        "claims": 1,
+        "use_cases": 0,
+        "moments": 2
+      },
+      "evidence": {
+        "claims": {
+          "guaranteed": 1
+        },
+        "modules": {
+          "behaviorally_verified": 1,
+          "experimental": 2
         }
       },
       "domain_ref": {
@@ -11715,6 +12528,14 @@
           "source_path": "apps/majordomus-cli/src/capability/builtin/capabilities.rs",
           "capabilities": [
             {
+              "id": "capabilities.contracts",
+              "title": "What can be extended by a file",
+              "kind": "query",
+              "stability": "experimental",
+              "tool": "majordomus_contracts",
+              "route": "GET /api/v1/capabilities/contracts"
+            },
+            {
               "id": "capabilities.describe",
               "title": "Describe one capability",
               "kind": "query",
@@ -12193,10 +13014,10 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 120,
-        "mcp_tools": 104,
+        "capabilities": 121,
+        "mcp_tools": 105,
         "mcp_resources": 18,
-        "http_routes": 110,
+        "http_routes": 111,
         "cli_paths": 55,
         "commands": 0,
         "objects": 0,
@@ -16821,6 +17642,28 @@
         "claims": 1
       },
       {
+        "id": "extensions",
+        "label": "Extensions",
+        "route": "/features/extensions/",
+        "status": "stable",
+        "surfaces": {
+          "cli": true,
+          "api": true,
+          "mcp": true,
+          "cockpit": true,
+          "docs": true
+        },
+        "exposed": [
+          "cli",
+          "api",
+          "mcp",
+          "cockpit",
+          "docs"
+        ],
+        "proven": 2,
+        "claims": 2
+      },
+      {
         "id": "finish-contract",
         "label": "Finish contract",
         "route": "/features/finish-contract/",
@@ -16866,6 +17709,28 @@
         "id": "observatory",
         "label": "Observatory",
         "route": "/features/observatory/",
+        "status": "stable",
+        "surfaces": {
+          "cli": true,
+          "api": true,
+          "mcp": true,
+          "cockpit": true,
+          "docs": true
+        },
+        "exposed": [
+          "cli",
+          "api",
+          "mcp",
+          "cockpit",
+          "docs"
+        ],
+        "proven": 1,
+        "claims": 1
+      },
+      {
+        "id": "saver",
+        "label": "Saver",
+        "route": "/features/saver/",
         "status": "stable",
         "surfaces": {
           "cli": true,
@@ -17197,6 +18062,11 @@
         ]
       },
       {
+        "id": "attention",
+        "title": "attention",
+        "features": []
+      },
+      {
         "id": "blackboard",
         "title": "The peer blackboard",
         "features": []
@@ -17220,6 +18090,7 @@
         "title": "Capabilities",
         "features": [
           "declare-once",
+          "extensions",
           "ui"
         ]
       },
@@ -17256,6 +18127,7 @@
         "id": "dashboard",
         "title": "Dashboards",
         "features": [
+          "saver",
           "cockpit"
         ]
       },
@@ -17450,6 +18322,7 @@
         "features": [
           "mesh",
           "observatory",
+          "saver",
           "ui"
         ]
       },
@@ -17578,6 +18451,18 @@
           "doctrine",
           "ui"
         ]
+      },
+      {
+        "id": "saver",
+        "title": "The saver",
+        "features": [
+          "saver"
+        ]
+      },
+      {
+        "id": "saver-scene",
+        "title": "saver-scene",
+        "features": []
       },
       {
         "id": "self",
@@ -17888,7 +18773,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (176)",
+        "title": "adr (177)",
         "features": [
           "knowledge"
         ]
@@ -17916,7 +18801,7 @@
       },
       {
         "id": "claim",
-        "title": "claim (258)",
+        "title": "claim (261)",
         "features": [
           "declare-once"
         ]
@@ -17972,7 +18857,7 @@
       },
       {
         "id": "feature",
-        "title": "feature (29)",
+        "title": "feature (31)",
         "features": [
           "declare-once"
         ]
@@ -19053,32 +19938,33 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4432,
-    "builtin": 241,
-    "declarative": 4191,
-    "modules": 63,
-    "mcp_tools": 220,
-    "mcp_resources": 4249,
-    "http_routes": 224,
-    "cli_commands": 237,
+    "capabilities": 4454,
+    "builtin": 244,
+    "scripted": 5,
+    "declarative": 4205,
+    "modules": 66,
+    "mcp_tools": 224,
+    "mcp_resources": 4263,
+    "http_routes": 228,
+    "cli_commands": 238,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4191,
+    "objects": 4205,
     "by_kind": {
-      "adr": 176,
+      "adr": 177,
       "application": 5,
       "area": 9,
       "audience": 8,
-      "claim": 258,
+      "claim": 261,
       "command": 32,
       "context": 39,
       "critique": 46,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 370,
+      "document": 375,
       "domain": 6,
-      "feature": 29,
+      "feature": 31,
       "gap": 6,
       "implementation": 55,
       "intent": 50,
@@ -19096,12 +19982,12 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 744,
+      "test": 747,
       "use-case": 50,
       "workspace": 1
     },
     "providers": 6,
-    "features": 28,
+    "features": 30,
     "domains": 6,
     "web_surfaces": 11
   },
@@ -19114,7 +20000,7 @@
       "executions": 14,
       "newest": "2026-09-17T01:14:59Z"
     },
-    "declared": 234,
+    "declared": 237,
     "supported": 0,
     "claims": {
       "a-candidate-is-routed-by-what-it-is-about": {
@@ -19628,6 +20514,12 @@
         "supported": false
       },
       "exit-code-contract": {
+        "status": "guaranteed",
+        "state": "not-run",
+        "label": "not run",
+        "supported": false
+      },
+      "extension-models-are-proved": {
         "status": "guaranteed",
         "state": "not-run",
         "label": "not run",
@@ -20437,6 +21329,12 @@
         "label": "not run",
         "supported": false
       },
+      "saver-is-an-xscreensaver-mode": {
+        "status": "guaranteed",
+        "state": "not-run",
+        "label": "not run",
+        "supported": false
+      },
       "schema-driven-kinds": {
         "status": "guaranteed",
         "state": "not-run",
@@ -20456,6 +21354,12 @@
         "supported": false
       },
       "scoped-task": {
+        "status": "guaranteed",
+        "state": "not-run",
+        "label": "not run",
+        "supported": false
+      },
+      "scripted-capability-is-on-every-surface": {
         "status": "guaranteed",
         "state": "not-run",
         "label": "not run",

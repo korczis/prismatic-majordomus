@@ -3,7 +3,7 @@
   "jsonSchemaDialect": "https://spec.openapis.org/oas/3.1/dialect/base",
   "info": {
     "title": "Majordomus",
-    "version": "1.5.1",
+    "version": "1.6.0",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "description": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.\n\n**One registry, every interface a projection.** Every operation here is a capability of the registry and nothing is declared for HTTP alone. `operationId` is the capability's canonical id; the same capability answers as the MCP tool `x-majordomus-mcp` names and as the command `x-majordomus-cli` names, where its exposure says so, through one executor with one cache. A change to a capability's description or input type reaches this document, the MCP schema, the command line and the generated reference on the next start; nothing is edited by hand.\n\n**Loopback, unauthenticated, and explicit about what writes.** The first `majordomus mcp` in a repository binds this server beside its stdio session and logs the URL; `majordomus serve` binds it alone. It listens on 127.0.0.1 and asks for no credentials: whoever can reach the socket can read the layer and can run every command it exposes. An operation that changes a tracked file declares the effect `repository_mutation` in `x-majordomus-effect`; it is always a `POST` and never a read-only MCP tool, and every other operation reads. `GET /` is the home page and lists every surface; `/swagger` is Swagger UI over this document; `/docs/` is this repository's own documentation; `/mcp` is MCP over HTTP for a second client.\n\n**Binding.** `GET` binds every top-level property of the capability's input as a query parameter, coerced by the schema's type (integers, numbers and booleans are parsed, everything else is text); `POST` binds the input as the JSON body. An unknown parameter is an invalid input, not ignored. Every failure is one JSON body, `{ \"error\": { \"code\", \"message\" } }`: 400 `invalid_input`, 403 `forbidden` (a caller beyond loopback asking for anything but a read or a signed mesh message), 404 `not_found`, 409 `conflict` and 422 `refused` (a command's alone), 500 `internal`; 405 `method_not_allowed` names a path that exists under another method.\n\n**Examples are benchmark cases.** Every example in this document is one of the capability's own benchmark cases, the inputs the benchmarks time and the tests replay against a real socket: an operation without an example is an operation without a case, and the executable does not compile in that state. `x-majordomus-benchmark` and `x-majordomus-cache` carry the policies; `x-majordomus-stability` and `x-majordomus-provenance` say how far a capability is proved and where it was declared.\n\n**Generated, committed, checked.** This document is rendered from the registry at every request and committed as `docs/generated/openapi.json`; `majordomus generate --check` derives it again and refuses a stale copy, and CI runs that check on every push, so the committed document, the served one and the reference on the site are the same document.",
     "license": {
@@ -29,6 +29,10 @@
     {
       "name": "artifacts",
       "description": "What `majordomus generate` writes: every document with the encodings it is committed in — JSON for a program, YAML beside it, Markdown for a reader — each with its schema, its source and its hash, reconciled with the working tree. The declaration is the generator's own manifest; nothing here keeps a list."
+    },
+    {
+      "name": "attention",
+      "description": "Capabilities of the 'attention' namespace, each a definition and a script in files (docs/SCRIPTED_CAPABILITIES.md)."
     },
     {
       "name": "blackboard",
@@ -239,6 +243,10 @@
       "description": "What this repository refuses, and what it can actually show for each refusal. A rule declares a class — blocking, where a gate refuses the work, or advisory, where a reader is expected to have read it — and an enforcement block naming either the validator the dispatcher calls or the behavioural cases that prove it. This module joins that declaration to the tree and to the ledger of recorded runs, and reports, per rule, whether what it names is there, whether a runner owns it, whether it was ever run, whether the run passed, and whether the run is older than what it is about. A blocking rule whose proof is missing, dangling or failing is a finding, because a rule nobody can prove is a rule nobody enforces."
     },
     {
+      "name": "saver",
+      "description": "Generated ASCII art that draws only what the capabilities answered (docs/SAVER.md): a Rhai derivation (share/saver/derive.rhai) infers strands, bands, a wave, a mood and a tempo from dashboard.overview, any named capability and the bus, and the scenes — scripted capabilities that implement `saver.scene/v1`, shipped under share/capabilities or added by a repository under .ai/repo/capabilities — draw them, every colour the source's verdict and unknown never green. It stores nothing; `majordomus saver` animates it in a terminal and `/ui/saver` in a browser."
+    },
+    {
       "name": "served",
       "description": "Whether a deployment serves the commit it was meant to: the build identity a site serves, read from outside the way a visitor reads it, judged by commit containment and recorded so that a later reader can re-judge it. Only `served` passes; a site that could not be reached, an identity that could not be read, a build from an uncommitted tree and a served commit this clone does not hold are each an unanswered question, never a yes. Observing reaches the network and is a command of the trusted command line; reading the recorded standing is a read on every surface."
     },
@@ -390,6 +398,106 @@
             "uri": "majordomus://artifacts",
             "name": "artifacts"
           }
+        }
+      }
+    },
+    "/api/v1/attention/list": {
+      "get": {
+        "operationId": "attention.list",
+        "summary": "What needs attention",
+        "description": "Every item of the dashboard that is not fine, the worst first, with where it was read. A source that could not answer is listed as unknown, never left out. Reads only.",
+        "tags": [
+          "attention"
+        ],
+        "parameters": [
+          {
+            "name": "most",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 50
+            },
+            "description": "The most items listed.",
+            "examples": {
+              "one": {
+                "value": 1
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What needs attention: the result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/attention.list.output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: The input names something the repository does not hold.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "x-majordomus-id": "attention.list",
+        "x-majordomus-kind": "query",
+        "x-majordomus-stability": "experimental",
+        "x-majordomus-provenance": {
+          "source": "scripted",
+          "path": "share/capabilities/attention.list.yaml",
+          "script": "share/capabilities/attention.list.rhai",
+          "digest": "ea5ef9f41be5ddf2e55e6251c7407107483f27db49bf0605ad3b2c2ddfaabf66"
+        },
+        "x-majordomus-benchmark": {
+          "policy": "required"
+        },
+        "x-majordomus-cache": {
+          "policy": "disabled"
+        },
+        "x-majordomus-effect": "read",
+        "x-majordomus-mcp": {
+          "tool": "majordomus_attention_list"
         }
       }
     },
@@ -867,6 +975,87 @@
           "tool": "majordomus_capabilities"
         },
         "x-majordomus-cli": "capabilities list"
+      }
+    },
+    "/api/v1/capabilities/contracts": {
+      "get": {
+        "operationId": "capabilities.contracts",
+        "summary": "What can be extended by a file",
+        "description": "Every contract a scripted capability can implement: what a member is, the function it defines, the schemas it is called with and answers by, its limits, the capability that runs it, and the members there are in this repository and this release.",
+        "tags": [
+          "capabilities"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "What can be extended by a file: the result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScriptContracts"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: The input names something the repository does not hold.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "x-majordomus-id": "capabilities.contracts",
+        "x-majordomus-kind": "query",
+        "x-majordomus-stability": "experimental",
+        "x-majordomus-provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::capabilities"
+        },
+        "x-majordomus-benchmark": {
+          "policy": "required"
+        },
+        "x-majordomus-cache": {
+          "policy": "process",
+          "max_entries": 1
+        },
+        "x-majordomus-effect": "read",
+        "x-majordomus-mcp": {
+          "tool": "majordomus_contracts"
+        }
       }
     },
     "/api/v1/capabilities/projections": {
@@ -20630,6 +20819,295 @@
         "x-majordomus-cli": "runtimes"
       }
     },
+    "/api/v1/saver/frame": {
+      "get": {
+        "operationId": "saver.frame",
+        "summary": "One frame of the saver",
+        "description": "One still of a saver scene (a capability that implements `saver.scene/v1`) over `saver.model`, framed with the scene's caption, the mood, the bus's ticker and every source's provenance: as plain text and as rows of coloured runs (`#rrggbb`). The same seed and seconds over the same model are the same scene. The model is read at most every 20 seconds, and the provenance says when. Reads only.",
+        "tags": [
+          "saver"
+        ],
+        "parameters": [
+          {
+            "name": "scene",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The scene, by its name without `saver-scene.` (default the first). An unknown one is\nrefused, naming the ones there are."
+          },
+          {
+            "name": "width",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "description": "Columns (default 120, kept within 40..320).",
+            "examples": {
+              "first-scene": {
+                "value": 100
+              }
+            }
+          },
+          {
+            "name": "height",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "description": "Rows (default 36, kept within 12..120).",
+            "examples": {
+              "first-scene": {
+                "value": 30
+              }
+            }
+          },
+          {
+            "name": "set",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Settings of the scenes, comma-separated: `rain.density=1.5`."
+          },
+          {
+            "name": "seed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "uint64",
+              "minimum": 0
+            },
+            "description": "Where marks are placed: the same seed and seconds over the same model are the same scene.",
+            "examples": {
+              "first-scene": {
+                "value": 7
+              }
+            }
+          },
+          {
+            "name": "seconds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "Seconds of the scene's own time run before the still is taken (default 5, at most 20).",
+            "examples": {
+              "first-scene": {
+                "value": 3.0
+              }
+            }
+          },
+          {
+            "name": "sources",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "As `saver.model`'s."
+          },
+          {
+            "name": "bus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "As `saver.model`'s.",
+            "examples": {
+              "first-scene": {
+                "value": false
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One frame of the saver: the result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaverStill"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: The input names something the repository does not hold.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "x-majordomus-id": "saver.frame",
+        "x-majordomus-kind": "query",
+        "x-majordomus-stability": "experimental",
+        "x-majordomus-provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::saver"
+        },
+        "x-majordomus-benchmark": {
+          "policy": "required"
+        },
+        "x-majordomus-cache": {
+          "policy": "disabled"
+        },
+        "x-majordomus-effect": "read",
+        "x-majordomus-mcp": {
+          "tool": "majordomus_saver_frame"
+        }
+      }
+    },
+    "/api/v1/saver/model": {
+      "get": {
+        "operationId": "saver.model",
+        "summary": "What the saver draws",
+        "description": "The model the saver's Rhai derivation inferred from dashboard.overview, the capabilities named in `sources` and the bus (monitor.stream, the last hour): strands of text with their source's verdict and JSON pointer, bands of numbers, a wave, the bus's newest signals, a mood (the worst verdict word), a tempo, and one provenance line per source saying when it was read or why it could not be. Read anew for every call. Reads only.",
+        "tags": [
+          "saver"
+        ],
+        "parameters": [
+          {
+            "name": "sources",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Further capabilities to read besides `dashboard.overview`, comma-separated, each asked\nwith an empty input. A `saver.` capability is refused: the saver does not draw itself."
+          },
+          {
+            "name": "bus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Whether the bus (`monitor.stream`, the last hour) is read; default true.",
+            "examples": {
+              "overview-without-bus": {
+                "value": false
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What the saver draws: the result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaverModel"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: The input names something the repository does not hold.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "x-majordomus-id": "saver.model",
+        "x-majordomus-kind": "query",
+        "x-majordomus-stability": "experimental",
+        "x-majordomus-provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::saver"
+        },
+        "x-majordomus-benchmark": {
+          "policy": "required"
+        },
+        "x-majordomus-cache": {
+          "policy": "disabled"
+        },
+        "x-majordomus-effect": "read",
+        "x-majordomus-mcp": {
+          "tool": "majordomus_saver_model"
+        }
+      }
+    },
     "/api/v1/scope": {
       "get": {
         "operationId": "repository.scope",
@@ -27867,6 +28345,41 @@
               "media_type"
             ],
             "description": "Read from the repository's layer."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "The definition: repository-relative, or `share/...` for one the tool ships."
+              },
+              "script": {
+                "type": "string",
+                "description": "The script."
+              },
+              "digest": {
+                "type": "string",
+                "description": "SHA-256 of the script that was compiled, hexadecimal."
+              },
+              "implements": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The contract it is a member of."
+              },
+              "source": {
+                "type": "string",
+                "const": "scripted"
+              }
+            },
+            "required": [
+              "source",
+              "path",
+              "script",
+              "digest"
+            ],
+            "description": "Defined by a file and run by the script beside it (ADR 0069)."
           }
         ],
         "description": "Where a capability came from. Never an absolute path."
@@ -65785,6 +66298,235 @@
         ],
         "description": "What the tree was judged to be."
       },
+      "SaverBand": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "What was counted."
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "description": "The number the answer carried."
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/SaverVerdict",
+            "description": "Its source's verdict.",
+            "default": "unknown"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "description": "A measured number with a label: the spectrum's bars."
+      },
+      "SaverLine": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The text."
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/SaverVerdict",
+            "description": "Its verdict.",
+            "default": "unknown"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "description": "One line for the ticker: an event or a reading, with its verdict."
+      },
+      "SaverModel": {
+        "type": "object",
+        "properties": {
+          "mood": {
+            "$ref": "#/components/schemas/SaverVerdict",
+            "description": "The worst verdict the derivation found, in the sources' own order.",
+            "default": "unknown"
+          },
+          "tempo": {
+            "type": "number",
+            "format": "float",
+            "description": "How lively the bus is: `1.0` is quiet, more is busier. Every scene's speed scales by it.",
+            "default": 1.0
+          },
+          "strands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaverStrand"
+            },
+            "description": "Text with verdicts.",
+            "default": []
+          },
+          "bands": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaverBand"
+            },
+            "description": "Numbers with labels.",
+            "default": []
+          },
+          "wave": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "description": "A sampled series, and what it is.",
+            "default": []
+          },
+          "wave_label": {
+            "type": "string",
+            "description": "What the wave measures, in words.",
+            "default": ""
+          },
+          "ticker": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaverLine"
+            },
+            "description": "The newest events first.",
+            "default": []
+          },
+          "provenance": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaverLine"
+            },
+            "description": "One line per source: what was read, when, and how long it took, or why it was not.",
+            "default": []
+          }
+        },
+        "description": "Everything a scene may draw."
+      },
+      "SaverRun": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The glyphs."
+          },
+          "colour": {
+            "type": "string",
+            "description": "Their colour, `#rrggbb`; empty for blank cells."
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "description": "A run of cells of one colour on a row: how a frame travels without a cell per object."
+      },
+      "SaverStill": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "description": "The scene drawn."
+          },
+          "caption": {
+            "type": "string",
+            "description": "What its marks are."
+          },
+          "width": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0,
+            "description": "Columns."
+          },
+          "height": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0,
+            "description": "Rows."
+          },
+          "text": {
+            "type": "string",
+            "description": "The rows as plain text, trailing blanks trimmed."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/SaverRun"
+              }
+            },
+            "description": "The rows as coloured runs."
+          }
+        },
+        "required": [
+          "scene",
+          "caption",
+          "width",
+          "height",
+          "text",
+          "rows"
+        ],
+        "description": "A drawn frame."
+      },
+      "SaverStrand": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The text, as the answer worded it."
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/SaverVerdict",
+            "description": "Its source's verdict.",
+            "default": "unknown"
+          },
+          "weight": {
+            "type": "number",
+            "format": "float",
+            "description": "How many columns it earns, relative to the others.",
+            "default": 1.0
+          },
+          "origin": {
+            "type": "string",
+            "description": "Where it was read: a capability and a JSON pointer.",
+            "default": ""
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "description": "A line of text from an answer, with the verdict it carries: the rain's columns spell it."
+      },
+      "SaverVerdict": {
+        "oneOf": [
+          {
+            "type": "string",
+            "const": "ok",
+            "description": "The source says it holds."
+          },
+          {
+            "type": "string",
+            "const": "warn",
+            "description": "The source names something worth looking at."
+          },
+          {
+            "type": "string",
+            "const": "fail",
+            "description": "The source says something refuses."
+          },
+          {
+            "type": "string",
+            "const": "unknown",
+            "description": "The source could not answer, or said nothing this projection recognises."
+          },
+          {
+            "type": "string",
+            "const": "signal",
+            "description": "An event: it happened."
+          }
+        ],
+        "description": "The source's verdict on a thing, and so its colour. `Signal` is not a verdict at all: it\nis an event on the bus, which happened and is neither good nor bad."
+      },
       "ScopeConflict": {
         "type": "object",
         "properties": {
@@ -65943,6 +66685,88 @@
           "sample"
         ],
         "description": "The vocabulary, with the policy that reads it.\n```\nuse majordomus_cli::capability::builtin::commit::ScopesReport;\nuse majordomus_cli::commit::ScopeVocabulary;\nlet r = ScopesReport { vocabulary: ScopeVocabulary::default(), sample: 1500 };\nassert_eq!(r.sample, majordomus_cli::commit::scopes::SAMPLE);\n```"
+      },
+      "ScriptContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "What a definition names under `implements`."
+          },
+          "about": {
+            "type": "string",
+            "description": "What a member is."
+          },
+          "host": {
+            "type": "string",
+            "description": "The capability that runs the members."
+          },
+          "namespace": {
+            "type": "string",
+            "description": "The namespace of every member's id."
+          },
+          "entry": {
+            "type": "string",
+            "description": "The function a member defines, with the names of what it is given."
+          },
+          "arguments": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The schema of each argument, by name."
+          },
+          "output": {
+            "description": "The schema of the answer."
+          },
+          "operations": {
+            "type": "integer",
+            "format": "uint64",
+            "minimum": 0,
+            "description": "The interpreter's operations one call may take."
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The words a member's description may hold in braces."
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The members, by id."
+          }
+        },
+        "required": [
+          "id",
+          "about",
+          "host",
+          "namespace",
+          "entry",
+          "arguments",
+          "output",
+          "operations",
+          "words",
+          "members"
+        ],
+        "description": "One way this executable can be extended by a file: what a member is and who the members are."
+      },
+      "ScriptContracts": {
+        "type": "object",
+        "properties": {
+          "contracts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScriptContract"
+            },
+            "description": "Every contract."
+          }
+        },
+        "required": [
+          "contracts"
+        ],
+        "description": "The answer of `capabilities.contracts`."
       },
       "SearchHit": {
         "type": "object",
@@ -69321,6 +70145,12 @@
             "minimum": 0,
             "description": "Read from the layer."
           },
+          "scripted": {
+            "type": "integer",
+            "format": "uint",
+            "minimum": 0,
+            "description": "Defined by a file and run by a script."
+          },
           "by_kind": {
             "type": "object",
             "additionalProperties": {
@@ -69392,6 +70222,7 @@
           "total",
           "builtin",
           "declarative",
+          "scripted",
           "by_kind",
           "by_stability",
           "mcp_tools",
@@ -74007,11 +74838,62 @@
           "lamport"
         ],
         "description": "What an operation wrote, as its answer to the caller. Every mesh operation is an event\nappended to this runtime's journal, and the caller is handed the three facts it cannot\nwork out for itself: the mesh-wide key of the thing it created, the event that says so,\nand the Lamport stamp that places it against everyone else's events.\n\nThe key is what a later operation is addressed by — a claim is released by the key its\nacquisition returned, never by the local name it was given — and the stamp is what a\ncaller waiting for a peer to catch up compares against.\n\n```\n# use std::sync::Arc;\n# use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};\n# use majordomus_cli::mesh::cooperation::{CheckoutFacts, Cooperation, CooperationSetup};\n# use majordomus_cli::mesh::identity::NodeIdentity;\n# use majordomus_cli::mesh::link::HttpTransport;\n# use majordomus_cli::mesh::registry::MeshRegistry;\n# use majordomus_cli::mesh::repository::of_root_commits;\n# let cooperation = Cooperation::new(CooperationSetup {\n#     identity: Arc::new(NodeIdentity::ephemeral().unwrap()), runtime: \"0000000000000001\".into(),\n#     repository: of_root_commits(&[\"root\".into()]), endpoints: vec![\"127.0.0.1:9\".into()],\n#     version: \"doc\".into(), config: CooperationConfig::default(), trust: TrustConfig::default(),\n#     journal_path: None, registry: Arc::new(MeshRegistry::new()),\n#     transport: Arc::new(HttpTransport), board: None, checkout: CheckoutFacts::default(),\n# }).unwrap();\nuse majordomus_cli::mesh::cooperation::Written;\nuse majordomus_cli::mesh::journal::{ClaimMode, Durability, SessionInfo};\n\nlet session = SessionInfo::named(\"s1\", \"cli\");\nlet written: Written = cooperation\n    .claim(&session, vec![\"docs\".into()], None, ClaimMode::Advisory, None)\n    .unwrap();\nassert!(written.lamport > 0, \"placed against every other runtime's events\");\nassert_eq!(written.durability, Durability::Memory, \"this journal has no file\");\n\n// and the key it returned is how the claim is addressed from here on\ncooperation.release(&written.key).unwrap();\n```"
+      },
+      "attention.list.output": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "left_out"
+        ],
+        "properties": {
+          "items": {
+            "description": "The items, the worst first.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "verdict",
+                "detail",
+                "at"
+              ],
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "What it is."
+                },
+                "verdict": {
+                  "type": "string",
+                  "enum": [
+                    "fail",
+                    "unknown",
+                    "warn"
+                  ],
+                  "description": "How it was judged."
+                },
+                "detail": {
+                  "type": "string",
+                  "description": "What its source says about it."
+                },
+                "at": {
+                  "type": "string",
+                  "description": "Its JSON pointer in the answer of dashboard.overview."
+                }
+              }
+            }
+          },
+          "left_out": {
+            "type": "integer",
+            "description": "How many more there are."
+          }
+        }
       }
     }
   },
   "x-majordomus": {
-    "generator": "majordomus-cli 1.5.1",
+    "generator": "majordomus-cli 1.6.0",
     "infrastructure": [
       {
         "id": "home",
@@ -74092,5 +74974,5 @@
     ]
   },
   "x-majordomus-generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the canonical Majordomus capability registry; regenerate with `majordomus generate`",
-  "x-majordomus-generator": "majordomus-cli 1.5.1"
+  "x-majordomus-generator": "majordomus-cli 1.6.0"
 }

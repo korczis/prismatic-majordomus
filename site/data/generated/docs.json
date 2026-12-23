@@ -362,6 +362,18 @@
       "route": "/docs/monitor/"
     },
     {
+      "path": "SAVER.md",
+      "audience": "everyone, operators",
+      "summary": "the saver: generated ASCII art that draws only what the capabilities and the bus answered, in a terminal, a browser and XScreenSaver, with its doctrine (the art is free, the marks are not), its pipeline and how to add a scene",
+      "route": "/docs/saver/"
+    },
+    {
+      "path": "SCRIPTED_CAPABILITIES.md",
+      "audience": "everyone, contributors",
+      "summary": "extending Majordomus without compiling: a capability as a YAML definition and a Rhai script, what is derived from it, what a script may do, when it is trusted, and contracts",
+      "route": "/docs/scripted-capabilities/"
+    },
+    {
       "path": "BLACKBOARD.md",
       "audience": "everyone, operators, agents",
       "summary": "the peer blackboard: who works on what across every checkout's board and every linked machine, one projection of the board, the mesh journal and the monitor — workers keyed by explicit identifiers, the claims that meet, the reviews and handovers that wait, and what could not be read",

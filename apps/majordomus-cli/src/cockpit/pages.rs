@@ -738,6 +738,7 @@ pub fn capabilities(ctx: &Context, query: &[(String, String)]) -> Page {
             source.is_none_or(|s| match &c.provenance {
                 Provenance::Builtin { .. } => s == "builtin",
                 Provenance::Declarative { .. } => s == "declarative",
+                Provenance::Scripted { .. } => s == "scripted",
             })
         })
         .filter(|c| {
@@ -779,6 +780,7 @@ pub fn capabilities(ctx: &Context, query: &[(String, String)]) -> Page {
             source.is_none_or(|s| match &c.provenance {
                 Provenance::Builtin { .. } => s == "builtin",
                 Provenance::Declarative { .. } => s == "declarative",
+                Provenance::Scripted { .. } => s == "scripted",
             })
         })
         .filter(|c| {
@@ -958,6 +960,7 @@ fn provenance_badge(c: &Capability) -> El {
     let mut marks = el("span").class("mj-marks");
     match &c.provenance {
         Provenance::Builtin { .. } => marks = marks.child(badge("declared", "declared")),
+        Provenance::Scripted { .. } => marks = marks.child(badge("scripted", "declared")),
         Provenance::Declarative { path, .. } => {
             marks = marks.child(if path.starts_with(generate::OUT_DIR) {
                 badge("generated", "generated")
@@ -1134,7 +1137,7 @@ pub fn capability(ctx: &Context, id: &str) -> Page {
                         .iter()
                         .map(|case| {
                             details(
-                                case.name,
+                                case.name.clone(),
                                 el("div")
                                     .child(pre(
                                         serde_json::to_string_pretty(&case.input)
@@ -8531,6 +8534,21 @@ mod tests {
             .build()
             .expect("the registry builds");
         Context::new(std::sync::Arc::new(index), std::sync::Arc::new(registry))
+    }
+
+    /// The explorer's source filter takes the scripted capabilities as a source of their own:
+    /// `source=scripted` lists the ones a file defines and counts them by module, and no
+    /// builtin among them.
+    #[test]
+    fn the_scripted_source_lists_only_what_a_file_defines() {
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = repo.context().expect("a context");
+        let query = |source: &str| vec![("source".to_string(), source.to_string())];
+        let html = capabilities(&ctx, &query("scripted")).main.render();
+        assert!(html.contains("attention.list"), "{html}");
+        assert!(!html.contains("dashboard.overview<"), "{html}");
+        let html = capabilities(&ctx, &query("builtin")).main.render();
+        assert!(!html.contains("attention.list"), "{html}");
     }
 
     /// The brief card says each section in the state its owner answered in — a section
