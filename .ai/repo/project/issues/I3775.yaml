@@ -30,3 +30,18 @@ validation:
 evidence_required:
   - "test_a_hand_written_page_is_never_resolved_as_derived"
 depends_on: []
+started_at: 2026-12-23T23:21:56Z
+started_event: sha256:87848ceb4c07adeacf4eeeb2e7dd1ed47b4a1356c1ba69080550f7b05c4778dc
+updated_at: 2026-12-23T23:28:29Z
+verified_at: 2026-12-23T23:27:57Z
+verified_event: sha256:d00296baa683e26eea3e4271a917523322600bba427d8813b6450e09e9a8c5fb
+completed_at: 2026-12-23T23:28:29Z
+completed_event: sha256:42bfb0c1218e337f054937565ff99d3a85ea551ef15c4d01546f2f1a67b7e686
+evidence:
+  - covers: "test_a_hand_written_page_is_never_resolved_as_derived"
+    type: ci
+    command: "bash test/run.sh 5217_a_hand_written_page_is_never_resolved_as_derived, as part of suite-shard (2) (validate run 51440116762)"
+    result: "ok 5217_a_hand_written_page_is_never_resolved_as_derived; shard: 187 passed, 0 failed"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51440116762/job/158957657332"
+    commit: 50e0040c980194102c8ca296088ff7e7250ec097
+    recorded_at: 2026-12-23T23:25:08Z

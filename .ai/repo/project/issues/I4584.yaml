@@ -28,3 +28,18 @@ evidence_required:
   - test
 serves: []
 created_at: 2026-11-12
+started_at: 2026-12-23T23:22:25Z
+started_event: sha256:6cd80a49d87c3a66624ce971b0992131f623b59c84b41b65aae58c58a4fbcb95
+updated_at: 2026-12-23T23:29:30Z
+verified_at: 2026-12-23T23:28:58Z
+verified_event: sha256:0615fdeccf94d3d06827ad3b5fc30dd39366deeedb1eece63acba2b682c70af1
+completed_at: 2026-12-23T23:29:30Z
+completed_event: sha256:4cee65cf996404d6b6eae170f471c180d825d625bf3c5ef91e68040563edf9c1
+evidence:
+  - covers: "test"
+    type: ci
+    command: "bash test/run.sh 4584_a_shell_wait_loop_is_a_finding, as part of suite-shard (3) (validate run 51440116762)"
+    result: "ok 4584_a_shell_wait_loop_is_a_finding (63s)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51440116762/job/158957657073"
+    commit: 50e0040c980194102c8ca296088ff7e7250ec097
+    recorded_at: 2026-12-23T23:25:22Z

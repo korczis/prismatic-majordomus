@@ -50805,6 +50805,8 @@
             "A worker's own interrupted end (no other live session) still hands the task over and writes its tracked record, as case 54 holds today",
             "Case 3461 drives all three through the shims the provider runs"
           ],
+          "completed_at": "2026-12-23T23:27:28Z",
+          "completed_event": "sha256:44e8de6e53e02953077a890151fbc6cf8e24d6a3d03be893c71253387098cd54",
           "created_at": "2026-10-19",
           "desired_state": "A session that is not the worker leaves the worker's task and the tracked tree exactly as they were, and says so in its local log. The worker's own interrupted end keeps today's behaviour.",
           "evidence_required": [
@@ -50820,10 +50822,14 @@
             ".ai/repo/project/issues/I3061.yaml"
           ],
           "slug": "a-subprocess-session-is-not-the-worker",
-          "updated_at": "2026-10-19",
+          "started_at": "2026-12-23T23:21:26Z",
+          "started_event": "sha256:f262dab066b099c35bb193c6b57eeec5906e7a3666c594432cf3db07e980dadf",
+          "updated_at": "2026-12-23T23:27:28Z",
           "validation": [
             "CI=true bash test/run.sh --no-skips 3461_a_subprocess_session_is_not_the_worker 54_session_lifecycle_hooks"
-          ]
+          ],
+          "verified_at": "2026-12-23T23:26:58Z",
+          "verified_event": "sha256:a1964acfc958935a7b48f67b97437f3693738b915e38df55ef60dd9cf5c3df0a"
         }
       },
       {
@@ -52548,6 +52554,8 @@
         "route": "/cockpit/objects/issue/i3117",
         "source": ".ai/repo/project/issues/I3117.yaml",
         "facts": {
+          "completed_at": "2026-12-23T23:30:29Z",
+          "completed_event": "sha256:30ed41726b1a4e207e22957b87b82043e98b83c0696f5a0130e42cb20ebe6d0d",
           "created_at": "2026-10-18",
           "depends_on": [
             "I2962",
@@ -52573,12 +52581,16 @@
             "a-claim-stands-only-on-its-evidence#public-text-true"
           ],
           "slug": "readme-states-what-master-does",
-          "updated_at": "2026-10-30",
+          "started_at": "2026-12-23T23:22:54Z",
+          "started_event": "sha256:36bd60c538639ebb24f6dc8f969e1b03ec3a4f23564a0ef3f5de7669f3b597f8",
+          "updated_at": "2026-12-23T23:30:29Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5242_readme_claims_bound",
             "scripts/ci/claim-proof-check",
             "scripts/ci/english-only-check"
-          ]
+          ],
+          "verified_at": "2026-12-23T23:30:00Z",
+          "verified_event": "sha256:d77ec9890b982149aee2fe640826001fe82448448d28621b5d9c90be329d2218"
         }
       },
       {
@@ -67327,6 +67339,8 @@
             "homepage-check fails when a provider's title equals its id, naming the provider (negative case, planted in the case's fixture)",
             "homepage-check still fails when the homepage names a provider the model does not, and when the model names one the homepage does not"
           ],
+          "completed_at": "2026-12-23T23:36:38Z",
+          "completed_event": "sha256:63061d44ad782a1308cd74673551b8426d347869fe151f1179bb2c1db5cdb102",
           "depends_on": [],
           "evidence_required": [
             "a_provider_title_is_not_its_id",
@@ -67351,11 +67365,16 @@
             ".ai/repo/project/issues/I3765.yaml"
           ],
           "slug": "the-provider-figure-says-what-it-counts",
+          "started_at": "2026-12-23T23:34:15Z",
+          "started_event": "sha256:273c06c48736d577f0993237178d79f2ea79a2e6d21392ab49937201aad97a87",
+          "updated_at": "2026-12-23T23:36:38Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3738_the_provider_figure_says_what_it_counts",
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 333_homepage_narrative",
             "majordomus product validate && scripts/site-build && scripts/ci/homepage-check"
-          ]
+          ],
+          "verified_at": "2026-12-23T23:36:08Z",
+          "verified_event": "sha256:a64c71e848bed02ee397ae45ea36278f7f31ecdeb002b24e38d518b9ead40957"
         }
       },
       {
@@ -67373,6 +67392,8 @@
             "homepage-check fails when a section carries two links to the same page with the same text, naming the section, the text and the page (negative case, planted in the case's fixture)",
             "homepage-check fails when the refusals list names one use case twice, naming the use case (negative case)"
           ],
+          "completed_at": "2026-12-23T23:37:38Z",
+          "completed_event": "sha256:6897bec42e0dacdb469c6be574b3122223241d6ed553d21f99eab034a5102928",
           "depends_on": [],
           "evidence_required": [
             "a_homepage_section_links_each_page_once",
@@ -67399,11 +67420,16 @@
             ".ai/repo/project/issues/I3766.yaml"
           ],
           "slug": "the-install-section-links-each-page-once",
+          "started_at": "2026-12-23T23:34:44Z",
+          "started_event": "sha256:a09f298ecdfbe857dceeb8d1dfedd23fc0d4ece87c9ca11e03d6fc21cccd949c",
+          "updated_at": "2026-12-23T23:37:38Z",
           "validation": [
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3739_the_install_section_links_each_page_once",
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 333_homepage_narrative",
             "scripts/site-build && scripts/site-check && scripts/ci/homepage-check && scripts/ci/link-check"
-          ]
+          ],
+          "verified_at": "2026-12-23T23:37:07Z",
+          "verified_event": "sha256:01169636f1eab1cbd4ea87b3cab1d0f6ea7ffc58aa959adf5959136ef8be664e"
         }
       },
       {
@@ -67785,6 +67811,8 @@
             "site/content/roadmap.md is either projected from site/content-src or merged as text, and a merge of two branches that edit its prose differently conflicts instead of keeping one side",
             "Negative: a fixture checkout with a hand-written file under a merge=derived glob fails the gate, which names the file"
           ],
+          "completed_at": "2026-12-23T23:28:29Z",
+          "completed_event": "sha256:42bfb0c1218e337f054937565ff99d3a85ea551ef15c4d01546f2f1a67b7e686",
           "depends_on": [],
           "evidence_required": [
             "test_a_hand_written_page_is_never_resolved_as_derived"
@@ -67807,10 +67835,15 @@
             "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh"
           ],
           "slug": "a-hand-written-page-is-never-resolved-as-derived",
+          "started_at": "2026-12-23T23:21:56Z",
+          "started_event": "sha256:87848ceb4c07adeacf4eeeb2e7dd1ed47b4a1356c1ba69080550f7b05c4778dc",
+          "updated_at": "2026-12-23T23:28:29Z",
           "validation": [
             "bash test/run.sh 5217_a_hand_written_page_is_never_resolved_as_derived",
             "majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-23T23:27:57Z",
+          "verified_event": "sha256:d00296baa683e26eea3e4271a917523322600bba427d8813b6450e09e9a8c5fb"
         }
       },
       {
@@ -81695,6 +81728,8 @@
             "Case 5386: with MAJORDOMUS_FLEET=off, mj_fleet_install writes nothing, `rules vendor update` names the pack path it would read and the doctor reports no pack",
             "site/data/generated/catalogue.json derived on a machine with a pack equals the committed one"
           ],
+          "completed_at": "2026-12-23T23:33:26Z",
+          "completed_event": "sha256:bd249167d7182e906de0dea8d83283bd23a1aa009f0fd76f3106451d0d6c3e98",
           "created_at": "2026-10-30",
           "depends_on": [],
           "desired_state": "The evidence a scenario records is the same with and without a fleet pack on the recording machine, and catalogue.json derived on the owner's workstation equals the runner's. Enforced by case 5386.",
@@ -81717,11 +81752,15 @@
           ],
           "serves": [],
           "slug": "a-scenario-is-recorded-without-the-fleet-pack",
-          "updated_at": "2026-12-23",
+          "started_at": "2026-12-23T23:24:24Z",
+          "started_event": "sha256:e8d4f7b40637828e5ac45828a929e5e09b438c7aeff23711e13252407be2554c",
+          "updated_at": "2026-12-23T23:33:26Z",
           "validation": [
             "env -u TMPDIR bash test/run.sh 5386_a_scenario_is_recorded_without_the_fleet_pack 94_use_cases",
             "bin/majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-23T23:32:56Z",
+          "verified_event": "sha256:c2c7949f7285894d6bbef3e9ed8f20dc833ee0a89fc137e5a08f59b9dc54dbb0"
         }
       },
       {
@@ -83548,6 +83587,8 @@
           "acceptance_criteria": [
             "A case starts a `until false; do sleep 1; done` loop under a fake clock past the bound and reads doctor's finding naming its pid; with the loop stopped the finding is gone"
           ],
+          "completed_at": "2026-12-23T23:29:30Z",
+          "completed_event": "sha256:4cee65cf996404d6b6eae170f471c180d825d625bf3c5ef91e68040563edf9c1",
           "created_at": "2026-11-12",
           "depends_on": [],
           "evidence_required": [
@@ -83571,9 +83612,14 @@
           ],
           "serves": [],
           "slug": "a-shell-wait-loop-is-a-finding",
+          "started_at": "2026-12-23T23:22:25Z",
+          "started_event": "sha256:6cd80a49d87c3a66624ce971b0992131f623b59c84b41b65aae58c58a4fbcb95",
+          "updated_at": "2026-12-23T23:29:30Z",
           "validation": [
             "bash test/run.sh 4584_a_shell_wait_loop_is_a_finding"
-          ]
+          ],
+          "verified_at": "2026-12-23T23:28:58Z",
+          "verified_event": "sha256:0615fdeccf94d3d06827ad3b5fc30dd39366deeedb1eece63acba2b682c70af1"
         }
       },
       {
@@ -84644,17 +84690,14 @@
         "route": "/cockpit/objects/issue/i4628",
         "source": ".ai/repo/project/issues/I4628.yaml",
         "facts": {
+          "completed_at": "2026-12-23T23:39:27Z",
+          "completed_event": "sha256:e4b0bce04ecbf9105608a61fb401ea448b10674e67d53e30d7942e21cf174c18",
           "created_at": "2026-11-17",
           "depends_on": [],
           "evidence_required": [
             "a_finish_over_uncommitted_work_says_so"
           ],
           "milestone": "a-bounded-task-is-carried-to-accepted-work",
-          "non_scope": [
-            "Turning verification.completed_means_complete on, or changing what #2748 refuses",
-            "Committing on the task's behalf: finish reports, it never commits",
-            "A task whose verify command changes no tracked file and leaves HEAD's tree as it was"
-          ],
           "parallel_safe": true,
           "priority": "p1",
           "profile": "implementation",
@@ -84666,9 +84709,14 @@
           ],
           "serves": [],
           "slug": "a-finish-over-uncommitted-work-says-so",
+          "started_at": "2026-12-23T23:38:15Z",
+          "started_event": "sha256:c2eb05b3216088d89a71eb1d08b6bd6373ee4c6294536de9a20c02fc09442ee1",
+          "updated_at": "2026-12-23T23:39:27Z",
           "validation": [
             "bin/majordomus plan validate"
-          ]
+          ],
+          "verified_at": "2026-12-23T23:38:57Z",
+          "verified_event": "sha256:874422ee9c6ecdf70d832610f5e50445235a4d0f013c9f228b04e7b0632b2af7"
         }
       },
       {

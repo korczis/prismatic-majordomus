@@ -41,3 +41,25 @@ evidence_required:
   - "a_homepage_section_links_each_page_once"
   - "recorded_refusals_are_grouped_by_use_case"
 depends_on: []
+started_at: 2026-12-23T23:34:44Z
+started_event: sha256:a09f298ecdfbe857dceeb8d1dfedd23fc0d4ece87c9ca11e03d6fc21cccd949c
+updated_at: 2026-12-23T23:37:38Z
+verified_at: 2026-12-23T23:37:07Z
+verified_event: sha256:01169636f1eab1cbd4ea87b3cab1d0f6ea7ffc58aa959adf5959136ef8be664e
+completed_at: 2026-12-23T23:37:38Z
+completed_event: sha256:6897bec42e0dacdb469c6be574b3122223241d6ed553d21f99eab034a5102928
+evidence:
+  - covers: "a_homepage_section_links_each_page_once"
+    type: ci
+    command: "bash test/run.sh 3739_the_install_section_links_each_page_once, as part of suite-shard (2) (validate run 51440116762)"
+    result: "ok 3739_the_install_section_links_each_page_once"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51440116762/job/158957657332"
+    commit: 50e0040c980194102c8ca296088ff7e7250ec097
+    recorded_at: 2026-12-23T23:35:39Z
+  - covers: "recorded_refusals_are_grouped_by_use_case"
+    type: ci
+    command: "bash test/run.sh 3739_the_install_section_links_each_page_once, as part of suite-shard (2) (validate run 51440116762)"
+    result: "ok 3739_the_install_section_links_each_page_once"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51440116762/job/158957657332"
+    commit: 50e0040c980194102c8ca296088ff7e7250ec097
+    recorded_at: 2026-12-23T23:35:54Z
