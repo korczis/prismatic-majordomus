@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>architecture-is-enforced — A violated invariant fails a gate, and green means every required check ran — Prismatic Majordomus</title>
-<meta name="description" content="A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one."><link rel="canonical" href="https://majordomus.dev/plan/architecture-is-enforced/"><meta property="og:type" content="website">
+<meta name="description" content="A deliberate architectural violation fails a named gate; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. (Raising a red full run is I5272; reporting a rule proven only when its proof ran is I3112.)"><link rel="canonical" href="https://majordomus.dev/plan/architecture-is-enforced/"><meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Majordomus">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="cs_CZ">
 <meta property="og:title" content="architecture-is-enforced — A violated invariant fails a gate, and green means every required check ran — Prismatic Majordomus">
-<meta property="og:description" content="A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one.">
+<meta property="og:description" content="A deliberate architectural violation fails a named gate; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. (Raising a red full run is I5272; reporting a rule proven only when its proof ran is I3112.)">
 <meta property="og:url" content="https://majordomus.dev/plan/architecture-is-enforced/">
 <meta property="og:image" content="https://majordomus.dev/images/social-card.png">
 <meta property="og:image:type" content="image/png">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Prismatic Majordomus — Your AI agents say the work is done. Majordomus makes them prove it.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="architecture-is-enforced — A violated invariant fails a gate, and green means every required check ran — Prismatic Majordomus">
-<meta name="twitter:description" content="A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one.">
+<meta name="twitter:description" content="A deliberate architectural violation fails a named gate; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. (Raising a red full run is I5272; reporting a rule proven only when its proof ran is I3112.)">
 <meta name="twitter:image" content="https://majordomus.dev/images/social-card.png">
 <meta name="twitter:image:alt" content="Prismatic Majordomus — Your AI agents say the work is done. Majordomus makes them prove it.">
 <link rel="icon" href="https://majordomus.dev/images/logo-mark.svg" type="image/svg+xml">
@@ -186,12 +186,12 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </nav>
 
     <h1 class="mt-4 break-words text-3xl font-bold tracking-tight text-heading sm:text-4xl">architecture-is-enforced — A violated invariant fails a gate, and green means every required check ran</h1>
-    <p class="mt-3 max-w-3xl break-words text-lg text-body">A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one.</p>
+    <p class="mt-3 max-w-3xl break-words text-lg text-body">A deliberate architectural violation fails a named gate; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. (Raising a red full run is I5272; reporting a rule proven only when its proof ran is I3112.)</p>
   </div>
 </div>
 <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
   <div class="min-w-0">
-  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--verify relative" data-status="verify"><span aria-hidden="true">!</span>VERIFY</span>
+  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>DONE</span>
 <span class="text-sm text-body">9 of 9 issues done</span></p>
 
   <dl class="mt-8 grid grid-cols-2 gap-4 border-y border-default py-6 sm:grid-cols-5">
@@ -206,7 +206,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Problem</h2>
   <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Several invariants are enforced well: no shadow operation inventory (projection-check, command-graph, mcp-tool-run, shell-inventory, mesh-check), generated drift (generate --check), skipped shell cases (test/run.sh --no-skips). Others are not. The full scheduled CI plan, the only one that selects every gate, has not produced a green verdict in its last 10 runs while push runs on master stay green, and nothing alarms; rule project.never-reported-is-not-green is review-only. rule-proof calls a rule satisfied when its proof is named and present: of 163 rules, 133 are &#39;not run&#39;. No guard keeps a credential out of HTTP responses, MCP results, logs or mesh frames (apps/majordomus-cli/src/generate.rs:1364,1398 guards generated documents only), and redaction::public_text has no production caller (apps/majordomus-cli/src/redaction.rs:223). Nothing starts a shared server from an installed release in a foreign repository, and the release smoke swallows the launcher&#39;s failure (.github/workflows/release.yml:452). Measured in the runtime baseline audit of 2026-10-09 at master 1fb8d6be44 (plan/RUNTIME_BASELINE.md).</p>
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Outcome</h2>
-  <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Current state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Gated: projections, generation, docs commands, release-follows-CI (scripts/ci/release-verdict). Partial: false green (push subset green over a red full plan), rule proof, secrets (prompt-privacy and no-machine-paths cover tracked text only), wire versions (version-surface covers the public surface only, see I2164), dogfood (install-check runs --standalone against this repository, scripts/ci/install-check:176). Remote unauthenticated mutation is I2123.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Desired state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Each row of the audit&#39;s enforcement table (plan/RUNTIME_BASELINE.md) is gated in CI with a fixture that makes the gate fail, and the session briefing shows the last full-plan verdict.</p>
+  <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">A deliberate architectural violation fails a named gate; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. (Raising a red full run is I5272; reporting a rule proven only when its proof ran is I3112.)</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Current state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Gated: projections, generation, docs commands, release-follows-CI (scripts/ci/release-verdict). Partial: false green (push subset green over a red full plan), rule proof, secrets (prompt-privacy and no-machine-paths cover tracked text only), wire versions (version-surface covers the public surface only, see I2164), dogfood (install-check runs --standalone against this repository, scripts/ci/install-check:176). Remote unauthenticated mutation is I2123. Narrowed on 2026-12-17 to what it delivered: of its four criteria, the credential guard (I2161) and the installed-release dogfood (I2162) are proven; the full-plan alarm (full_plan_alarm) moved to I5272 in failure-is-visible, and rule proof from recorded runs to I3112 in a-claim-stands-only-on-its-evidence.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Desired state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Each row of the audit&#39;s enforcement table (plan/RUNTIME_BASELINE.md) this milestone keeps is gated in CI with a fixture that makes the gate fail; the briefing&#39;s last full-plan verdict is I5272.</p>
 
   
 <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Scope</h2>
@@ -216,16 +216,24 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li>Shortening the slowest case, which is I2115 (milestone ci-critical-path).</li><li>The evidence publication&#39;s use of public_text, which is I1955 (test-evidence).</li><li>A second CI pipeline; checks join the existing gates.yaml plan.</li></ul>
   
 <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Acceptance criteria</h2>
-<ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li>A scheduled run that ends red or cancelled produces a visible record naming the failing jobs</li><li>rule-proof reports each rule from recorded runs, and the not-run count of blocking rules is printed</li><li>A credential-shaped value sent to the server never appears in a response, an MCP error or server.log</li><li>CI installs a release archive, starts its shared server in a fresh foreign repository and reads its readiness</li></ul>
+<ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li>A credential-shaped value sent to the server never appears in a response, an MCP error or server.log</li><li>CI installs a release archive, starts its shared server in a fresh foreign repository and reads its readiness</li></ul>
   
 <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Validation</h2>
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">bin/majordomus plan validate</li><li class="font-mono text-heading break-words">scripts/ci/core-check</li><li class="font-mono text-heading break-words">MJ_TEST_JOBS=4 bash test/run.sh &lt;the cases these issues add&gt;</li></ul>
   
 <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Evidence required</h2>
-<ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">full_plan_alarm</li><li class="font-mono text-heading break-words">rule_proof_from_runs</li><li class="font-mono text-heading break-words">secret_never_echoed</li><li class="font-mono text-heading break-words">installed_release_dogfood</li></ul>
+<ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">secret_never_echoed</li><li class="font-mono text-heading break-words">installed_release_dogfood</li></ul>
   
 <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Risks</h2>
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li>Raising every cancelled scheduled run will be noisy until bench and macos fit their timeouts; that is the point, and the first runs should be read rather than silenced.</li><li>Opening GitHub issues from CI is an outward mutation; it must go through scripts/github-sync and be idempotent.</li></ul>
+  <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Evidence</h2>
+  <p class="mt-2 max-w-3xl text-sm text-body">A milestone is never done because its issues are; the last step is its own acceptance, and it is gated on the rows below.</p>
+  <div class="mt-4 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[34rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-soft text-xs uppercase tracking-wide text-body-subtle"><tr><th scope="col" class="px-4 py-2">covers</th><th scope="col" class="px-4 py-2">type</th><th scope="col" class="px-4 py-2">command</th><th scope="col" class="px-4 py-2">result</th></tr></thead>
+      <tbody><tr class="border-t border-default"><td class="px-4 py-2 font-mono text-xs text-heading">secret_never_echoed</td><td class="px-4 py-2 font-mono text-xs text-body">test</td><td class="px-4 py-2 font-mono text-xs text-body break-words">cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --test no_answer_carries_a_credential</td><td class="px-4 py-2 text-body">test result: ok. 5 passed; 0 failed on master ced305d06185 (2026-12-17); delivered by I2161</td></tr><tr class="border-t border-default"><td class="px-4 py-2 font-mono text-xs text-heading">installed_release_dogfood</td><td class="px-4 py-2 font-mono text-xs text-body">test</td><td class="px-4 py-2 font-mono text-xs text-body break-words">MJ_TEST_JOBS=2 bash test/run.sh 1024_an_installed_release_serves_a_foreign_repository</td><td class="px-4 py-2 text-body">tests: 1 passed, 0 failed, 0 skipped on master ced305d06185 (2026-12-17); delivered by I2162</td></tr></tbody>
+    </table>
+  </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Issues</h2>
   <p class="mt-2 max-w-3xl text-sm text-body">Each one is an execution contract with its own acceptance criteria, validation command and required evidence. The wave column is the layer of the dependency graph it sits in.</p>
@@ -336,7 +344,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </figure>
 
 
-  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/74f17d767e74d8e339791220bc58926c96a4a574/.ai/repo/project/milestones/architecture-is-enforced.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/milestones/architecture-is-enforced.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show architecture-is-enforced</code>.</p>
+  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/267dbc8b19816e696d83320bf4e9448ee2fa6e7f/.ai/repo/project/milestones/architecture-is-enforced.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/milestones/architecture-is-enforced.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show architecture-is-enforced</code>.</p>
 </div>
 
 </div>
@@ -386,16 +394,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/74f17d767e74d8e339791220bc58926c96a4a574/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/74f17d767e74d8e339791220bc58926c96a4a574/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/74f17d767e74d8e339791220bc58926c96a4a574/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/267dbc8b19816e696d83320bf4e9448ee2fa6e7f/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/267dbc8b19816e696d83320bf4e9448ee2fa6e7f/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/267dbc8b19816e696d83320bf4e9448ee2fa6e7f/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.1">v1.5.1</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/74f17d767e74d8e339791220bc58926c96a4a574" class="font-mono underline">74f17d7</a> · inputs <span class="font-mono">4fc84f48f575</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.1">v1.5.1</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/267dbc8b19816e696d83320bf4e9448ee2fa6e7f" class="font-mono underline">267dbc8</a> · inputs <span class="font-mono">5c3208bfdb71</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

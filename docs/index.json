@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "74f17d767e74d8e339791220bc58926c96a4a574",
+  "commit": "267dbc8b19816e696d83320bf4e9448ee2fa6e7f",
   "source_version": "1.5.1",
-  "registry_fingerprint": "efe86a01dba804f44ae98ebcb6d5765848a3fee49fe8fa13d2cdbb6fcbc38a77"
+  "registry_fingerprint": "562f981b7e6b24b061c5fed2c7ad102d898caeeb06ebd3cc251be5b69b189b9c"
  },
  "counts": {
-  "pages": 7110,
-  "capabilities": 4428,
+  "pages": 7114,
+  "capabilities": 4432,
   "cli_commands": 136,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4245,
+  "mcp_resources": 4249,
   "modules": 97
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1493
+   "count": 1495
   },
   {
    "kind": "knowledge",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 742
+   "count": 744
   },
   {
    "kind": "use-case",
@@ -8573,7 +8573,7 @@
   {
    "route": "/cs/plan/architecture-is-enforced/",
    "title": "architecture-is-enforced — Porušený invariant selže na kontrole a zelená znamená, že proběhla každá požadovaná kontrola",
-   "description": "Úmyslné porušení architektury shodí pojmenovanou kontrolu; červený nebo zrušený plný běh se ohlásí v den, kdy nastane; pravidlo se hlásí jako doložené jen tehdy, když jeho důkaz běžel; tvar přihlašovacího údaje nikdy neunikne odpovědí, logem ani framem; nainstalovaný release je doložen tím, že obsluhuje repozitář, který není tento.",
+   "description": "A deliberate architectural violation fails a named gate; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. (Raising a red full run is I5272; reporting a rule proven only when its proof ran is I3112.)",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -17655,6 +17655,12 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/plan/i5272/",
+   "title": "I5272 — A scheduled full-plan validate that ends red or cancelled is raised the day it happens, naming its failing jobs",
+   "description": "When a scheduled validate run, the only run whose plan selects every gate, ends red or cancelled, a visible record names the run, its commit and its failing or cancelled jobs on the same day, and the session briefing shows the last full-plan verdict.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/plan/i5274/",
    "title": "I5274 — The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes",
    "description": "Case 12_site_build and scripts/site-deploy build with scripts/site-build --no-data, as scripts/pages does in the Pages workflow, so on a trunk merge commit neither rewrites site/data/generated/delivery.json, neither dirties the tree, and site-check judges source links pinned to the commit.",
@@ -17700,6 +17706,12 @@
    "route": "/cs/plan/i5335/",
    "title": "I5335 — The observatory screen keeps half its budget on a slow hosted runner, and one slow tail does not fail the budget gate",
    "description": "Bring /ui/observatory's warm p95 under 50 ms on the EPYC 7763 hosted runner type, and make bench --check measure a target that reads OVER its budget a second time, failing only when the second reading is also over, as baseline.rs already refuses a regression on fewer than AGREEING_SAMPLES agreeing samples.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5341/",
+   "title": "I5341 — The rust lanes run where a variable of their own says",
+   "description": "Let validate.yml's rust matrix read the repository variable MJ_RUST_RUNNER before MJ_SHARD_RUNNER, so that the rust lanes can leave the host the other shards run on, and nothing moves while the variable is unset.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -27707,7 +27719,7 @@
   {
    "route": "/plan/architecture-is-enforced/",
    "title": "architecture-is-enforced — A violated invariant fails a gate, and green means every required check ran",
-   "description": "A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one.",
+   "description": "A deliberate architectural violation fails a named gate; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. (Raising a red full run is I5272; reporting a rule proven only when its proof ran is I3112.)",
    "section": "The plan"
   },
   {
@@ -36789,6 +36801,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5272/",
+   "title": "I5272 — A scheduled full-plan validate that ends red or cancelled is raised the day it happens, naming its failing jobs",
+   "description": "When a scheduled validate run, the only run whose plan selects every gate, ends red or cancelled, a visible record names the run, its commit and its failing or cancelled jobs on the same day, and the session briefing shows the last full-plan verdict.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i5274/",
    "title": "I5274 — The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes",
    "description": "Case 12_site_build and scripts/site-deploy build with scripts/site-build --no-data, as scripts/pages does in the Pages workflow, so on a trunk merge commit neither rewrites site/data/generated/delivery.json, neither dirties the tree, and site-check judges source links pinned to the commit.",
@@ -36834,6 +36852,12 @@
    "route": "/plan/i5335/",
    "title": "I5335 — The observatory screen keeps half its budget on a slow hosted runner, and one slow tail does not fail the budget gate",
    "description": "Bring /ui/observatory's warm p95 under 50 ms on the EPYC 7763 hosted runner type, and make bench --check measure a target that reads OVER its budget a second time, failing only when the second reading is also over, as baseline.rs already refuses a regression on fewer than AGREEING_SAMPLES agreeing samples.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5341/",
+   "title": "I5341 — The rust lanes run where a variable of their own says",
+   "description": "Let validate.yml's rust matrix read the repository variable MJ_RUST_RUNNER before MJ_SHARD_RUNNER, so that the rust lanes can leave the host the other shards run on, and nothing moves while the variable is unset.",
    "section": "The plan"
   },
   {
@@ -40910,7 +40934,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.1 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.1, built from commit 74f17d767e74d8e339791220bc58926c96a4a574: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.1, built from commit 267dbc8b19816e696d83320bf4e9448ee2fa6e7f: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.1 — Rust API reference"
   },
   {
