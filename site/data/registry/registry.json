@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "1e62c1dd11516f88e0b6a450040ab3fc22309f61a259a90f8bed9bbbb5463441",
+    "fingerprint": "c8c42548f8790af936398e5a455f4a74ff80659394f86e511cbeb0439e9b4100",
     "summary": {
-      "total": 4432,
+      "total": 4433,
       "builtin": 241,
-      "declarative": 4191,
+      "declarative": 4192,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4191
+        "resource": 4192
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4201
+        "implemented": 4202
       },
       "mcp_tools": 220,
-      "mcp_resources": 4249,
+      "mcp_resources": 4250,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 275,
+        "capabilities": 276,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "a579f7c2fd2720d84f901bb59649017b370e2cee9bd14095c7847cd983493fb1",
+    "fingerprint": "1036171800df67ff0cd0f03d75cba24fbe3880472a63b484fdd9578ab07f46cd",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1494,
-      "knowledge": 275,
+      "knowledge": 276,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -110468,7 +110468,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 62981
+        "bytes": 63270
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -132146,6 +132146,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/owner-answers-2026-12-22-a-rescued-branch-is-deleted-and-mac-ci-1-takes-shards",
+        "kind": "knowledge",
+        "identity": "owner-answers-2026-12-22-a-rescued-branch-is-deleted-and-mac-ci-1-takes-shards",
+        "title": "Owner answers 2026-12-22 evening: a rescued abandoned branch that collides is deleted, and the starved shard queue goes to mac-ci-1, then to GitHub-hosted runners",
+        "description": "When a pull request's collision gate names an abandoned branch whose head equals its rescue ref, or when jobs queue on the shards label with one runner carrying it, or a session asks where MJ_SHARD_RUNNER or MJ_PLAN_RUNNER points",
+        "path": ".ai/repo/knowledge/curated/owner-answers-2026-12-22-a-rescued-branch-is-deleted-and-mac-ci-1-takes-shards.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 5971,
+        "tags": [
+          "decision",
+          "ci",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/owner-answers-2026-12-22-i4242-lands-alone-and-proves-lundra-once",
         "kind": "knowledge",
         "identity": "owner-answers-2026-12-22-i4242-lands-alone-and-proves-lundra-once",
@@ -149427,7 +149443,7 @@
       "identity": [
         "id"
       ],
-      "objects": 275
+      "objects": 276
     },
     {
       "name": "mesh-declaration",
