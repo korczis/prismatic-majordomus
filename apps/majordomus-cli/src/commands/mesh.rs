@@ -53,6 +53,17 @@ pub fn run(args: MeshArgs) -> Result<u8> {
         MeshCommand::Doctor(q) => doctor(q),
         // A key is a fact of this machine's toolchains and this checkout's lockfiles:
         // answered in this process, like the identity.
+        MeshCommand::Notice(a) => {
+            let input = json!({
+                "session": a.session, "subject": a.subject, "text": a.text, "bytes": a.bytes,
+            });
+            let (answer, code) = match send_notice(&a.query, input) {
+                Ok(written) => (written, 0),
+                Err(why) => (json!({ "sent": false, "reason": why }), EXIT_REFUSED),
+            };
+            emit(&a.query, &answer, render_notice);
+            Ok(code)
+        }
         MeshCommand::BuildCache(a) => match a.command {
             MeshBuildCacheCommand::Key(k) => in_process(
                 k.query,
@@ -491,6 +502,43 @@ fn ask(
 ) -> Result<u8> {
     let serving = server_url(args)?;
     ask_through(serving, args, method, target, body, render, failed)
+}
+
+/// Publish one notice of what a session did through the server that answers for this checkout
+/// (I2874), or say why it was not sent. It prints nothing and decides no exit status: a
+/// command that reports its own work this way keeps its own, whatever became of the notice.
+pub(crate) fn send_notice(
+    args: &MeshQueryArgs,
+    input: Value,
+) -> std::result::Result<Value, String> {
+    let serving = server_url(args)
+        .map_err(|e| e.to_string())?
+        .ok_or("no running server for any checkout of this repository")?;
+    let body = strip_nulls(input).to_string();
+    let reply = crate::mcp::bridge::request(
+        &serving.url,
+        "POST",
+        "/api/v1/mesh/notices",
+        &[("Content-Type", "application/json")],
+        Some(&body),
+        REQUEST_TIMEOUT,
+    )
+    .map_err(|e| format!("{}: {e}", serving.url))?;
+    let value: Value = serde_json::from_str(&reply.body).unwrap_or_default();
+    if reply.status == 200 {
+        return Ok(value);
+    }
+    Err(match value["error"]["message"].as_str() {
+        Some(message) => message.to_string(),
+        None => format!("{}: status {}", serving.url, reply.status),
+    })
+}
+
+fn render_notice(v: &Value) -> String {
+    match v["sent"] == json!(false) {
+        true => format!("not sent   {}", s(v, "reason")),
+        false => render_written(v),
+    }
 }
 
 /// [`ask`] once the server that answers, if any, is known.
@@ -1444,6 +1492,22 @@ fn render_state(v: &Value) -> String {
     if let Some(text) = inactive(v) {
         return text;
     }
+    if let Some(notices) = v["notices"].as_array() {
+        let mut out = String::new();
+        for n in notices {
+            let bytes = n["bytes"].as_u64().map(|b| format!(" ({b} bytes)"));
+            out.push_str(&format!(
+                "notice     {} {} {}: {}{}\n",
+                s(n, "published_at"),
+                s(n, "session"),
+                s(n, "subject"),
+                s(n, "text"),
+                bytes.unwrap_or_default()
+            ));
+        }
+        out.push_str(&format!("notices    {}", notices.len()));
+        return out;
+    }
     if v["summary"].is_object() {
         return render_summary(&v["summary"]);
     }
@@ -2290,6 +2354,30 @@ mod tests {
             },
             "streams": [],
         })
+    }
+
+    /// Notices are listed on their own, and one that was not sent says why.
+    #[test]
+    fn a_notice_is_listed_with_its_bytes_and_an_unsent_one_says_why() {
+        let text = render_state(&json!({ "active": true, "summary": {}, "notices": [
+            { "published_at": "2026-12-20T10:00:00Z", "session": "r/s1",
+              "subject": "disk prune", "text": "one run", "bytes": 4096 },
+            { "published_at": "2026-12-20T10:02:00Z", "session": "r/s1",
+              "subject": "worktree cleanup", "text": "3 removed" },
+        ]}));
+        assert_eq!(
+            text,
+            "notice     2026-12-20T10:00:00Z r/s1 disk prune: one run (4096 bytes)\n\
+             notice     2026-12-20T10:02:00Z r/s1 worktree cleanup: 3 removed\n\
+             notices    2"
+        );
+        let unsent = render_notice(&json!({ "sent": false, "reason": "no running server" }));
+        assert_eq!(unsent, "not sent   no running server");
+        let sent = render_notice(&json!({ "key": "r/s1", "event": "r/7", "lamport": 7 }));
+        assert!(
+            sent.starts_with("written    r/s1\nevent      r/7 (lamport 7)"),
+            "{sent}"
+        );
     }
 
     #[test]

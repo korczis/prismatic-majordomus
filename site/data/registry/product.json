@@ -3,9 +3,9 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
-  "fingerprint": "cef5f2f951471432af544d20740a027860ed8858c8449bbd613d3a29c32b227d",
+  "fingerprint": "0f040de8ec62489d029b054d50cd901c300f85436d5650ca97fc98f06a38095a",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 98,
+        "capabilities": 99,
         "moments": 17
       },
       "evidence": {
@@ -3240,7 +3240,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 161,
+        "capabilities": 162,
         "moments": 38
       },
       "evidence": {
@@ -5813,6 +5813,14 @@
               "route": "GET /api/v1/mesh/nodes"
             },
             {
+              "id": "mesh.notice",
+              "title": "Say what a session did",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_notice",
+              "route": "POST /api/v1/mesh/notices"
+            },
+            {
               "id": "mesh.peer",
               "title": "One runtime",
               "kind": "query",
@@ -6053,10 +6061,10 @@
         "reasoning"
       ],
       "counts": {
-        "capabilities": 37,
-        "mcp_tools": 29,
+        "capabilities": 38,
+        "mcp_tools": 30,
         "mcp_resources": 2,
-        "http_routes": 31,
+        "http_routes": 32,
         "cli_paths": 14,
         "commands": 0,
         "objects": 1,
@@ -9962,6 +9970,14 @@
               "route": "GET /api/v1/mesh/nodes"
             },
             {
+              "id": "mesh.notice",
+              "title": "Say what a session did",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_notice",
+              "route": "POST /api/v1/mesh/notices"
+            },
+            {
               "id": "mesh.peer",
               "title": "One runtime",
               "kind": "query",
@@ -10643,10 +10659,10 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 77,
-        "mcp_tools": 65,
+        "capabilities": 78,
+        "mcp_tools": 66,
         "mcp_resources": 9,
-        "http_routes": 69,
+        "http_routes": 70,
         "cli_paths": 30,
         "commands": 0,
         "objects": 1,
@@ -11289,6 +11305,14 @@
               "stability": "experimental",
               "tool": "majordomus_mesh_nodes",
               "route": "GET /api/v1/mesh/nodes"
+            },
+            {
+              "id": "mesh.notice",
+              "title": "Say what a session did",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_mesh_notice",
+              "route": "POST /api/v1/mesh/notices"
             },
             {
               "id": "mesh.peer",
@@ -12193,10 +12217,10 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 120,
-        "mcp_tools": 104,
+        "capabilities": 121,
+        "mcp_tools": 105,
         "mcp_resources": 18,
-        "http_routes": 110,
+        "http_routes": 111,
         "cli_paths": 55,
         "commands": 0,
         "objects": 0,
@@ -19053,14 +19077,14 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4428,
-    "builtin": 241,
+    "capabilities": 4429,
+    "builtin": 242,
     "declarative": 4187,
     "modules": 63,
-    "mcp_tools": 220,
+    "mcp_tools": 221,
     "mcp_resources": 4245,
-    "http_routes": 224,
-    "cli_commands": 237,
+    "http_routes": 225,
+    "cli_commands": 238,
     "shell_commands": 31,
     "kinds": 34,
     "objects": 4187,

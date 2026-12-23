@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.1 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Command line of the Rust executable
 
 Majordomus control plane: a data-driven MCP server over the repository's .ai/ layer
@@ -186,6 +186,7 @@ Every command below is declared once, in [`apps/majordomus-cli/src/cli.rs`](../.
 | [`majordomus mesh review request`](#majordomus-mesh-review-request) | `/docs/cli/mesh/review/request/` | Ask for a review of a branch, commit or pull request |
 | [`majordomus mesh review answer`](#majordomus-mesh-review-answer) | `/docs/cli/mesh/review/answer/` | Answer a review request |
 | [`majordomus mesh review withdraw`](#majordomus-mesh-review-withdraw) | `/docs/cli/mesh/review/withdraw/` | Withdraw a review request this runtime asked for, with its result |
+| [`majordomus mesh notice`](#majordomus-mesh-notice) | `/docs/cli/mesh/notice/` | Tell every linked machine what a session did, once: a cleanup, a prune and its bytes |
 | [`majordomus mesh build-cache`](#majordomus-mesh-build-cache) | `/docs/cli/mesh/build-cache/` | The mesh build cache: what each dependency install and build directory is cached under |
 | [`majordomus mesh build-cache key`](#majordomus-mesh-build-cache-key) | `/docs/cli/mesh/build-cache/key/` | Every lockfile the repository tracks, with the key its install or build directory is cached under: schema version, platform, toolchain and input digest |
 | [`majordomus mesh build-cache ensure`](#majordomus-mesh-build-cache-ensure) | `/docs/cli/mesh/build-cache/ensure/` | Restore a dependency install or a cold cargo build directory from the local level or this node's store, verified by its digest; on a miss run the command and save what it left. MAJORDOMUS_BUILD_CACHE=off bypasses every level |
@@ -4536,7 +4537,7 @@ Examples:
 
 The mesh: the nodes this repository's running server has discovered on the network, this machine's node identity, and the self-check that proves the prerequisites on this machine alone
 
-Subcommands: [`majordomus mesh status`](#majordomus-mesh-status), [`majordomus mesh nodes`](#majordomus-mesh-nodes), [`majordomus mesh identity`](#majordomus-mesh-identity), [`majordomus mesh enrol`](#majordomus-mesh-enrol), [`majordomus mesh doctor`](#majordomus-mesh-doctor), [`majordomus mesh firewall`](#majordomus-mesh-firewall), [`majordomus mesh hub`](#majordomus-mesh-hub), [`majordomus mesh peers`](#majordomus-mesh-peers), [`majordomus mesh peer`](#majordomus-mesh-peer), [`majordomus mesh state`](#majordomus-mesh-state), [`majordomus mesh events`](#majordomus-mesh-events), [`majordomus mesh verify`](#majordomus-mesh-verify), [`majordomus mesh claim`](#majordomus-mesh-claim), [`majordomus mesh allocate`](#majordomus-mesh-allocate), [`majordomus mesh release`](#majordomus-mesh-release), [`majordomus mesh beat`](#majordomus-mesh-beat), [`majordomus mesh session`](#majordomus-mesh-session), [`majordomus mesh handover`](#majordomus-mesh-handover), [`majordomus mesh review`](#majordomus-mesh-review), [`majordomus mesh build-cache`](#majordomus-mesh-build-cache), [`majordomus mesh who`](#majordomus-mesh-who).
+Subcommands: [`majordomus mesh status`](#majordomus-mesh-status), [`majordomus mesh nodes`](#majordomus-mesh-nodes), [`majordomus mesh identity`](#majordomus-mesh-identity), [`majordomus mesh enrol`](#majordomus-mesh-enrol), [`majordomus mesh doctor`](#majordomus-mesh-doctor), [`majordomus mesh firewall`](#majordomus-mesh-firewall), [`majordomus mesh hub`](#majordomus-mesh-hub), [`majordomus mesh peers`](#majordomus-mesh-peers), [`majordomus mesh peer`](#majordomus-mesh-peer), [`majordomus mesh state`](#majordomus-mesh-state), [`majordomus mesh events`](#majordomus-mesh-events), [`majordomus mesh verify`](#majordomus-mesh-verify), [`majordomus mesh claim`](#majordomus-mesh-claim), [`majordomus mesh allocate`](#majordomus-mesh-allocate), [`majordomus mesh release`](#majordomus-mesh-release), [`majordomus mesh beat`](#majordomus-mesh-beat), [`majordomus mesh session`](#majordomus-mesh-session), [`majordomus mesh handover`](#majordomus-mesh-handover), [`majordomus mesh review`](#majordomus-mesh-review), [`majordomus mesh notice`](#majordomus-mesh-notice), [`majordomus mesh build-cache`](#majordomus-mesh-build-cache), [`majordomus mesh who`](#majordomus-mesh-who).
 
 ```text
 majordomus mesh <COMMAND>
@@ -4884,7 +4885,7 @@ majordomus mesh peers [OPTIONS]
 | `--after` | `<AFTER>` | — | Only what moved after this Lamport stamp |
 | `--session` | `<SESSION>` | — | Only this session: its key or its bare id |
 | `--runtime` | `<RUNTIME>` | — | Only this runtime (`<node>-<runtime>`), or every runtime of a node id |
-| `--kind` | `<KIND>` | — | Only this collection: sessions, claims, overlaps, handovers or reviews |
+| `--kind` | `<KIND>` | — | Only this collection: sessions, claims, overlaps, handovers, reviews, records or notices |
 | `--limit` | `<LIMIT>` | — | At most this many of each collection, the newest first kept |
 | `--open` | flag | — | Only what is still open: active sessions, live claims, unanswered reviews, untaken handovers |
 | `--matching` | `<MATCHING>` | — | Only what mentions this text: a path, a branch, an issue, a pull request, a word |
@@ -4948,7 +4949,7 @@ majordomus mesh state [OPTIONS]
 | `--after` | `<AFTER>` | — | Only what moved after this Lamport stamp |
 | `--session` | `<SESSION>` | — | Only this session: its key or its bare id |
 | `--runtime` | `<RUNTIME>` | — | Only this runtime (`<node>-<runtime>`), or every runtime of a node id |
-| `--kind` | `<KIND>` | — | Only this collection: sessions, claims, overlaps, handovers or reviews |
+| `--kind` | `<KIND>` | — | Only this collection: sessions, claims, overlaps, handovers, reviews, records or notices |
 | `--limit` | `<LIMIT>` | — | At most this many of each collection, the newest first kept |
 | `--open` | flag | — | Only what is still open: active sessions, live claims, unanswered reviews, untaken handovers |
 | `--matching` | `<MATCHING>` | — | Only what mentions this text: a path, a branch, an issue, a pull request, a word |
@@ -5411,6 +5412,37 @@ Examples:
 
   ```console
   $ majordomus mesh review withdraw stream/r-000000000000 --session s1 --note superseded
+  ```
+
+  Verified: exits 10.
+
+<a id="majordomus-mesh-notice"></a>
+## `majordomus mesh notice`
+
+Tell every linked machine what a session did, once: a cleanup, a prune and its bytes
+
+```text
+majordomus mesh notice [OPTIONS] <SUBJECT> <TEXT>
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `<SUBJECT>` | `<SUBJECT>` | required | What the session did it to, one line of up to 256 bytes |
+| `<TEXT>` | `<TEXT>` | required | What it did, up to 1 KiB |
+| `--session` | `<SESSION>` | required | The session that did it, within this runtime |
+| `--bytes` | `<BYTES>` | — | The bytes it freed or moved |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | `text` for a person, `json` for a machine; both render the same answer — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **Tell every linked machine what a session did** — One notice per run: what was done, to what, and the bytes when there are any. It needs the running server; without one it says the notice was not sent and exits 10, and a caller that reports through it keeps its own exit status.
+
+  ```console
+  $ majordomus mesh notice 'disk prune' 'one run, 3 caches' --session s1 --bytes 4096
   ```
 
   Verified: exits 10.

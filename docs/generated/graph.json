@@ -1,7 +1,7 @@
 {
   "schema": "majordomus/capability-graph/v1",
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the capability registry and every object of the index; regenerate with `majordomus generate`",
-  "generator": "majordomus-cli 1.5.1",
+  "generator": "majordomus-cli 1.6.0",
   "graph": {
     "id": "composed",
     "title": "Everything, composed",
@@ -1310,6 +1310,15 @@
         "route": "/cockpit/capabilities/mesh.nodes",
         "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
         "status": "query"
+      },
+      {
+        "id": "capability:mesh.notice",
+        "kind": "capability",
+        "label": "mesh.notice",
+        "summary": "Say what a session did",
+        "route": "/cockpit/capabilities/mesh.notice",
+        "source": "apps/majordomus-cli/src/capability/builtin/mesh.rs",
+        "status": "command"
       },
       {
         "id": "capability:mesh.peer",
@@ -130400,6 +130409,21 @@
         "kind": "projects"
       },
       {
+        "source": "capability:mesh.notice",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.notice",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:mesh.notice",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
         "source": "capability:mesh.peer",
         "target": "projection:cockpit",
         "kind": "projects"
@@ -182926,6 +182950,11 @@
       },
       {
         "source": "module:mesh",
+        "target": "capability:mesh.notice",
+        "kind": "composes"
+      },
+      {
+        "source": "module:mesh",
         "target": "capability:mesh.peer",
         "kind": "composes"
       },
@@ -183441,8 +183470,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4913,
-      "edges": 11075,
+      "nodes": 4914,
+      "edges": 11079,
       "acyclic": false,
       "truncated": false
     }

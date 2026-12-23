@@ -23555,6 +23555,12 @@
           "route": "/docs/cli/mesh/review/"
         },
         {
+          "about": "Tell every linked machine what a session did, once: a cleanup, a prune and its bytes",
+          "command": "majordomus mesh notice",
+          "name": "notice",
+          "route": "/docs/cli/mesh/notice/"
+        },
+        {
           "about": "The mesh build cache: what each dependency install and build directory is cached under",
           "command": "majordomus mesh build-cache",
           "name": "build-cache",
@@ -25438,7 +25444,7 @@
         {
           "defaults": [],
           "global": false,
-          "help": "Only this collection: sessions, claims, overlaps, handovers or reviews",
+          "help": "Only this collection: sessions, claims, overlaps, handovers, reviews, records or notices",
           "long": "kind",
           "name": "kind",
           "positional": false,
@@ -25822,7 +25828,7 @@
         {
           "defaults": [],
           "global": false,
-          "help": "Only this collection: sessions, claims, overlaps, handovers or reviews",
+          "help": "Only this collection: sessions, claims, overlaps, handovers, reviews, records or notices",
           "long": "kind",
           "name": "kind",
           "positional": false,
@@ -28518,6 +28524,187 @@
       ],
       "route": "/docs/cli/mesh/review/withdraw/",
       "usage": "majordomus mesh review withdraw [OPTIONS] <REQUEST>"
+    },
+    {
+      "about": "Tell every linked machine what a session did, once: a cleanup, a prune and its bytes",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        },
+        {
+          "command": "majordomus mesh",
+          "name": "mesh",
+          "route": "/docs/cli/mesh/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [],
+          "global": false,
+          "help": "What the session did it to, one line of up to 256 bytes",
+          "name": "subject",
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "takes_value": true,
+          "value_name": "SUBJECT"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "What it did, up to 1 KiB",
+          "name": "text",
+          "positional": true,
+          "possible_values": [],
+          "required": true,
+          "takes_value": true,
+          "value_name": "TEXT"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "The session that did it, within this runtime",
+          "long": "session",
+          "name": "session",
+          "positional": false,
+          "possible_values": [],
+          "required": true,
+          "takes_value": true,
+          "value_name": "SESSION"
+        },
+        {
+          "defaults": [],
+          "global": false,
+          "help": "The bytes it freed or moved",
+          "long": "bytes",
+          "name": "bytes",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "BYTES"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "text"
+          ],
+          "global": false,
+          "help": "`text` for a person, `json` for a machine; both render the same answer",
+          "long": "format",
+          "name": "format",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Lines for a person",
+              "name": "text"
+            },
+            {
+              "help": "One JSON document, deterministic",
+              "name": "json"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FORMAT"
+        }
+      ],
+      "children": [],
+      "command": "majordomus mesh notice",
+      "depth": 2,
+      "examples": [
+        {
+          "argv": [
+            "mesh",
+            "notice",
+            "disk prune",
+            "one run, 3 caches",
+            "--session",
+            "s1",
+            "--bytes",
+            "4096"
+          ],
+          "command": "majordomus mesh notice 'disk prune' 'one run, 3 caches' --session s1 --bytes 4096",
+          "description": "One notice per run: what was done, to what, and the bytes when there are any. It needs the running server; without one it says the notice was not sent and exits 10, and a caller that reports through it keeps its own exit status.",
+          "expectation": "exits 10",
+          "id": "mesh-notice",
+          "setup": [],
+          "title": "Tell every linked machine what a session did"
+        }
+      ],
+      "executable": true,
+      "long_about": null,
+      "name": "notice",
+      "parent_route": "/docs/cli/mesh/",
+      "path": [
+        "majordomus",
+        "mesh",
+        "notice"
+      ],
+      "route": "/docs/cli/mesh/notice/",
+      "usage": "majordomus mesh notice [OPTIONS] <SUBJECT> <TEXT>"
     },
     {
       "about": "The mesh build cache: what each dependency install and build directory is cached under",
@@ -43564,13 +43751,13 @@
     }
   ],
   "counts": {
-    "arguments": 1894,
-    "commands": 273,
-    "examples": 271,
-    "runnable": 237
+    "arguments": 1903,
+    "commands": 274,
+    "examples": 272,
+    "runnable": 238
   },
   "declaration": "apps/majordomus-cli/src/cli.rs",
-  "generator_version": "1.5.1",
+  "generator_version": "1.6.0",
   "route_prefix": "/docs/cli",
   "schema": 1,
   "source": "docs/generated/cli.json"

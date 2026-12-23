@@ -3,7 +3,7 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "route": "/evidence/",
   "kinds": [
@@ -731,6 +731,11 @@
       "kind": "capability",
       "subject": "capability:mesh.nodes",
       "path": "/evidence/capabilities/mesh-nodes/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:mesh.notice",
+      "path": "/evidence/capabilities/mesh-notice/"
     },
     {
       "kind": "capability",
@@ -3211,6 +3216,11 @@
       "kind": "command",
       "subject": "command:mesh nodes",
       "path": "/evidence/commands/mesh-nodes/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:mesh notice",
+      "path": "/evidence/commands/mesh-notice/"
     },
     {
       "kind": "command",
@@ -5929,6 +5939,16 @@
       "kind": "capability",
       "id": "mesh.nodes",
       "page": "/evidence/capabilities/mesh-nodes/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:mesh.notice": {
+      "kind": "capability",
+      "id": "mesh.notice",
+      "page": "/evidence/capabilities/mesh-notice/",
       "programs": [],
       "members": [],
       "routes": [],
@@ -17397,6 +17417,25 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:mesh notice": {
+      "kind": "command",
+      "id": "mesh notice",
+      "page": "/evidence/commands/mesh-notice/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:mesh peer": {
       "kind": "command",
       "id": "mesh peer",
@@ -23055,6 +23094,18 @@
       "programs": [],
       "members": [
         "capability:mesh.nodes"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_mesh_notice": {
+      "kind": "mcp",
+      "id": "majordomus_mesh_notice",
+      "alias_of": "capability:mesh.notice",
+      "programs": [],
+      "members": [
+        "capability:mesh.notice"
       ],
       "routes": [],
       "mechanisms": [],

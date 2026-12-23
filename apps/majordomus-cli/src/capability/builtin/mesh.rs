@@ -1171,6 +1171,10 @@ pub struct MeshStateAnswer {
     /// not read as one with why (I2671); absent when the journal holds none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub build_cache: Option<crate::mesh::build_cache::offer::OfferReading>,
+    /// What sessions said they did, the newest 64 of each stream: only when `kind` is
+    /// `notices`, and no part of the state or its digest.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub notices: Vec<crate::mesh::notices::Notice>,
 }
 
 fn mesh_state(ctx: &Context, query: Query) -> Result<MeshStateAnswer, CapabilityError> {
@@ -1184,11 +1188,13 @@ fn mesh_state(ctx: &Context, query: Query) -> Result<MeshStateAnswer, Capability
             state: None,
             streams: Vec::new(),
             build_cache: None,
+            notices: Vec::new(),
         });
     };
     let state = page::narrow(&c.state(), &query);
     let build_cache =
         Some(c.build_cache_offers()).filter(|r| !(r.offers.is_empty() && r.ignored.is_empty()));
+    let notices = page::admit_notices(crate::mesh::notices::read(&c.journal().events()), &query);
     let streams: Vec<StreamView> = c
         .streams()
         .into_iter()
@@ -1214,6 +1220,7 @@ fn mesh_state(ctx: &Context, query: Query) -> Result<MeshStateAnswer, Capability
                 // the streams are the summary's runtimes, told once
                 streams: Vec::new(),
                 build_cache,
+                notices,
             }
         }
         View::Full => MeshStateAnswer {
@@ -1224,6 +1231,7 @@ fn mesh_state(ctx: &Context, query: Query) -> Result<MeshStateAnswer, Capability
             state: Some(state),
             streams,
             build_cache,
+            notices,
         },
     })
 }
@@ -2035,6 +2043,45 @@ fn mesh_review_withdraw(
         .map_err(map_error)
 }
 
+// ---------------------------------------------------------------- mesh.notice
+
+#[derive(Debug, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+/// The input of `mesh.notice`.
+pub struct NoticeInput {
+    /// The session that did it; the calling MCP session's own when omitted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session: Option<String>,
+    /// What it did it to, one line of up to 256 bytes: `worktree cleanup`, `disk prune`.
+    pub subject: String,
+    /// What it did, up to 1 KiB.
+    pub text: String,
+    /// The bytes it freed or moved.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bytes: Option<u64>,
+}
+
+impl BenchmarkCases for NoticeInput {
+    fn benchmark_cases(_: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        vec![NamedCase::new(
+            "unknown",
+            NoticeInput {
+                session: Some("none".into()),
+                subject: "disk prune".into(),
+                text: "one run".into(),
+                bytes: Some(4096),
+            },
+        )]
+    }
+}
+
+fn mesh_notice(ctx: &Context, input: NoticeInput) -> Result<Written, CapabilityError> {
+    let c = cooperation(ctx)?;
+    let session = session_of(ctx, input.session)?;
+    c.publish_notice(&session, &input.subject, &input.text, input.bytes)
+        .map_err(map_error)
+}
+
 // ---------------------------------------------------------------- mesh.link.*
 
 impl BenchmarkCases for Signed {
@@ -2619,6 +2666,19 @@ pub fn module() -> ModuleDescriptor {
                 handler: mesh_review_withdraw,
             },
             capability! {
+                id: "mesh.notice",
+                kind: CapabilityKind::Command,
+                title: "Say what a session did",
+                description: "Publish one notice of what a session did and to what — a worktree cleanup run, a disk prune run with its bytes — signed and replicated to every linked runtime, and shown by mesh.state with kind notices and by the monitor. It decides nothing and is no part of the folded state or its digest. A session publishes at most one a minute, and a notice stays in the journal for its stream's life: one per run, not one per item. Writes this runtime's journal only.",
+                input: NoticeInput,
+                output: Written,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: mcp("majordomus_mesh_notice"), http: post("/api/v1/mesh/notices"), cli: None },
+                tags: ["mesh", "coordination", "cooperation"],
+                benchmark: BenchmarkPolicy::Waived { reason: WaiverReason::TransientState },
+                handler: mesh_notice,
+            },
+            capability! {
                 id: "mesh.link.hello",
                 kind: CapabilityKind::Command,
                 title: "Open a link (the handshake)",
@@ -2802,6 +2862,11 @@ mod tests {
                 "mesh.review.withdraw",
                 Some("majordomus_mesh_review_withdraw"),
                 "/api/v1/mesh/reviews/withdraw",
+            ),
+            (
+                "mesh.notice",
+                Some("majordomus_mesh_notice"),
+                "/api/v1/mesh/notices",
             ),
             ("mesh.link.hello", None, HELLO_PATH),
             ("mesh.link.sync", None, SYNC_PATH),

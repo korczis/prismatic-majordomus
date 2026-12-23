@@ -49,6 +49,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use super::journal::StreamLiveness;
+use super::notices::Notice;
 use super::state::{ClaimState, CooperationState, ReviewState, SessionState};
 
 /// The most entries a summary lists in any one list; what is past it is counted.
@@ -124,6 +125,8 @@ pub enum Kind {
     Reviews,
     /// The typed coordination records, their conflicts and the writes the fold ignored.
     Records,
+    /// The notices sessions published of what they did: answered beside the state, never in it.
+    Notices,
 }
 
 /// What a reader asks of the folded state. Every filter narrows; none changes a shape, and
@@ -445,6 +448,26 @@ pub fn narrow(state: &CooperationState, query: &Query) -> CooperationState {
         records_ignored,
         digest: state.digest.clone(),
     }
+}
+
+/// The notices `query` admits, when it asks for that collection; none otherwise, because they
+/// are no part of the folded state and an answer should not carry what nobody asked for.
+///
+/// ```
+/// use majordomus_cli::mesh::page::{admit_notices, Query};
+/// assert!(admit_notices(Vec::new(), &Query::default()).is_empty());
+/// ```
+pub fn admit_notices(notices: Vec<Notice>, query: &Query) -> Vec<Notice> {
+    if query.kind != Some(Kind::Notices) {
+        return Vec::new();
+    }
+    let admitted = notices
+        .into_iter()
+        .filter(|n| query.admits_session(&n.session) && query.admits_runtime(&n.runtime))
+        .filter(|n| query.admits_lamport(n.published_lamport))
+        .filter(|n| query.admits_text([Some(n.subject.as_str()), Some(n.text.as_str())]))
+        .collect();
+    newest(admitted, query.limit, |n| n.published_lamport)
 }
 
 /// The runtime a `<stream>/<id>` key was written by: its first 49 characters.

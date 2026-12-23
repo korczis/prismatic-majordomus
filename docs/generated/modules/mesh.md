@@ -1,11 +1,11 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `mesh` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.1 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Module `mesh` — Mesh
 
 The mesh of this process: discovery — authenticated observations of other running Majordomus instances in one registry — and cooperation — authenticated links to trusted runtimes of the same repository, replicating sessions, claims, handovers and reviews through one journal every runtime folds into the same state. Discovery grants nothing; a link is admitted per peer, and nothing a peer sends executes anything here.
 
-Stability: experimental. Capabilities: 37.
+Stability: experimental. Capabilities: 38.
 
 ## `mesh.beat` — Say a session is making progress
 
@@ -536,6 +536,30 @@ Every runtime this process has observed, one record per node and runtime slot, d
 Input: none.
 
 Output: `NodeList`.
+
+## `mesh.notice` — Say what a session did
+
+Publish one notice of what a session did and to what — a worktree cleanup run, a disk prune run with its bytes — signed and replicated to every linked runtime, and shown by mesh.state with kind notices and by the monitor. It decides nothing and is no part of the folded state or its digest. A session publishes at most one a minute, and a notice stays in the journal for its stream's life: one per run, not one per item. Writes this runtime's journal only.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| MCP tool | `majordomus_mesh_notice` |
+| HTTP | `POST /api/v1/mesh/notices` |
+| cache | — |
+| benchmark | waived (transient_state) |
+| provenance | builtin majordomus_cli::capability::builtin::mesh |
+| tags | mesh, coordination, cooperation |
+
+| input | type | required | description |
+|---|---|---|---|
+| `session` | string or null | no | The session that did it; the calling MCP session's own when omitted. |
+| `subject` | string | yes | What it did it to, one line of up to 256 bytes: `worktree cleanup`, `disk prune`. |
+| `text` | string | yes | What it did, up to 1 KiB. |
+| `bytes` | integer or null | no | The bytes it freed or moved. |
+
+Output: `Written`.
 
 ## `mesh.peer` — One runtime
 

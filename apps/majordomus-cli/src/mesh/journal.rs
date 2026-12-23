@@ -765,6 +765,21 @@ pub enum EventBody {
         /// The record at this revision.
         record: crate::mesh::records::RecordBody,
     },
+    /// A session says what it did, and to what (I2874): one worktree cleanup run, one disk
+    /// prune run with its bytes. It decides nothing, so no state is folded from it; it is read
+    /// by `mesh::notices`, `mesh state --kind notices` and `monitor`. A runtime older than
+    /// the kind stores and relays it opaque.
+    NoticePublished {
+        /// The publishing session within the stream.
+        session: String,
+        /// What it did it to, one line of up to 256 bytes.
+        subject: String,
+        /// What it did, up to 1 KiB.
+        text: String,
+        /// The bytes it freed or moved, when that is what it did.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        bytes: Option<u64>,
+    },
 }
 
 /// The longest lifetime a build-cache offer may state, in seconds: an hour. An offer lives
@@ -909,6 +924,7 @@ pub const KNOWN_KINDS: &[&str] = &[
     "build_cache_withdrawn",
     "build_host_observed",
     "record_written",
+    "notice_published",
 ];
 
 impl EventBody {
@@ -941,6 +957,7 @@ impl EventBody {
             EventBody::BuildCacheWithdrawn { .. } => "build_cache_withdrawn",
             EventBody::BuildHostObserved { .. } => "build_host_observed",
             EventBody::RecordWritten { .. } => "record_written",
+            EventBody::NoticePublished { .. } => "notice_published",
         }
     }
 
@@ -1133,6 +1150,20 @@ impl EventBody {
                 Ok(())
             }
             EventBody::RecordWritten { record } => record.validate(),
+            EventBody::NoticePublished {
+                session,
+                subject,
+                text: said,
+                bytes: _,
+            } => {
+                use super::notices::{SUBJECT_MAX, TEXT_MAX};
+                ident("session", session)?;
+                line("subject", subject, SUBJECT_MAX)?;
+                if subject.trim().is_empty() {
+                    return Err("a notice names its subject".into());
+                }
+                text("text", said, TEXT_MAX)
+            }
         }
     }
 }

@@ -440,6 +440,26 @@ impl Memory {
                 s.paths = record.scope;
                 s
             }
+            EventBody::NoticePublished {
+                session,
+                subject,
+                text,
+                bytes,
+            } => {
+                let name = self.name_of(&stream, &session);
+                let bytes = bytes.map(|b| format!(" ({b} bytes)")).unwrap_or_default();
+                let mut s = MonitorSignal::new(
+                    event.at,
+                    MonitorSource::Mesh,
+                    "notice",
+                    MonitorSeverity::Info,
+                    &format!("{name} — {subject}: {text}{bytes}"),
+                );
+                s.for_you = ctx.reader.named_in(&subject) || ctx.reader.named_in(&text);
+                s.session = Some(session);
+                s.actor = Some(name);
+                s
+            }
         };
         signal.machine = Some(machine);
         Some(signal)
@@ -946,6 +966,37 @@ mod tests {
             other.summary.ends_with("withdrew r-2: someone else's"),
             "{}",
             other.summary
+        );
+    }
+
+    /// What a session did is one line of news, its reader's own when it names them.
+    #[test]
+    fn a_notice_is_news_with_its_bytes() {
+        let told = |lamport: u64, subject: &str, bytes: Option<u64>| {
+            let body = json!({"kind": "notice_published", "session": "board-p3",
+                "subject": subject, "text": "one run", "bytes": bytes});
+            event(lamport, lamport, body)
+        };
+        let events = vec![
+            told(1, "disk prune", Some(4096)),
+            told(2, "the worktree of 1b", None),
+        ];
+        let reader = Reader::named(Some("1b"));
+        let machines = HashMap::new();
+        let read = fold(&events, None, &ctx(&reader, &machines));
+        let seen: Vec<_> = (read.signals.iter())
+            .map(|(_, s)| (s.kind.as_str(), s.summary.as_str(), s.for_you))
+            .collect();
+        assert_eq!(
+            seen,
+            [
+                (
+                    "notice",
+                    "board-p3 — disk prune: one run (4096 bytes)",
+                    false
+                ),
+                ("notice", "board-p3 — the worktree of 1b: one run", true),
+            ]
         );
     }
 

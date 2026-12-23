@@ -124,6 +124,7 @@
     "op-mesh-link-hello": "docs/api/mesh/",
     "op-mesh-link-sync": "docs/api/mesh/",
     "op-mesh-nodes": "docs/api/mesh/",
+    "op-mesh-notice": "docs/api/mesh/",
     "op-mesh-peer": "docs/api/mesh/",
     "op-mesh-peers": "docs/api/mesh/",
     "op-mesh-record-write": "docs/api/mesh/",
@@ -853,6 +854,7 @@
     "schema-MeshIdentityReport": "docs/api/mesh/",
     "schema-MeshIgnoredRecordWrite": "docs/api/mesh/",
     "schema-MeshKind": "docs/api/mesh/",
+    "schema-MeshNotice": "docs/api/mesh/",
     "schema-MeshProviderState": "docs/api/mesh/",
     "schema-MeshReadiness": "docs/api/health/",
     "schema-MeshRecordConflict": "docs/api/shared/",
@@ -906,6 +908,7 @@
     "schema-NodeId": "docs/api/mesh/",
     "schema-NodeList": "docs/api/mesh/",
     "schema-NodeRecord": "docs/api/mesh/",
+    "schema-NoticeInput": "docs/api/mesh/",
     "schema-ObjectList": "docs/api/objects/",
     "schema-ObjectProvenance": "docs/api/shared/",
     "schema-ObjectStanding": "docs/api/objects/",
@@ -1453,8 +1456,8 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 224,
-    "schemas": 1164,
+    "operations": 225,
+    "schemas": 1166,
     "tags": 62
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
@@ -1489,7 +1492,7 @@
     "description": "The API reference, rendered from this document.",
     "url": "https://majordomus.dev/docs/api/"
   },
-  "generated_by": "majordomus-cli 1.5.1",
+  "generated_by": "majordomus-cli 1.6.0",
   "generator": "scripts/generate-site-data (scripts/lib/openapi-site.jq)",
   "info": {
     "contact_name": "Majordomus",
@@ -1498,7 +1501,7 @@
     "license": "MIT",
     "summary": "The projection of a repository's AI layer: every rule, prompt, session and project record under .ai/, the capabilities that read them and the declared commands that change them, served over MCP, HTTP and the command line from one registry.",
     "title": "Majordomus",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
   "infrastructure": [
     {
@@ -1675,6 +1678,7 @@
     "mesh.link.hello": "mesh",
     "mesh.link.sync": "mesh",
     "mesh.nodes": "mesh",
+    "mesh.notice": "mesh",
     "mesh.peer": "mesh",
     "mesh.peers": "mesh",
     "mesh.record.write": "mesh",
@@ -2408,6 +2412,7 @@
     "MeshIdentityReport": "mesh",
     "MeshIgnoredRecordWrite": "mesh",
     "MeshKind": "mesh",
+    "MeshNotice": "mesh",
     "MeshProviderState": "mesh",
     "MeshReadiness": "health",
     "MeshRecordConflict": "shared",
@@ -2461,6 +2466,7 @@
     "NodeId": "mesh",
     "NodeList": "mesh",
     "NodeRecord": "mesh",
+    "NoticeInput": "mesh",
     "ObjectList": "objects",
     "ObjectProvenance": "shared",
     "ObjectStanding": "objects",
@@ -13738,7 +13744,7 @@
           "type": "array of ReviewView"
         },
         {
-          "description": "Events of kinds this executable does not interpret.",
+          "description": "Events this state folds nothing from: those of kinds this executable does not\ninterpret, and notices, which have a view of their own.",
           "name": "opaque_events",
           "refs": [],
           "required": true,
@@ -22573,6 +22579,7 @@
         "mesh.link.hello",
         "mesh.link.sync",
         "mesh.nodes",
+        "mesh.notice",
         "mesh.peer",
         "mesh.peers",
         "mesh.records",
@@ -37690,7 +37697,7 @@
       "is_enum": true,
       "name": "MeshKind",
       "properties": [],
-      "type": "\"sessions\" | \"claims\" | \"overlaps\" | \"handovers\" | \"reviews\" | \"records\"",
+      "type": "\"sessions\" | \"claims\" | \"overlaps\" | \"handovers\" | \"reviews\" | \"records\" | \"notices\"",
       "used_by": [
         "mesh.peers",
         "mesh.state"
@@ -37720,8 +37727,83 @@
         {
           "description": "The typed coordination records, their conflicts and the writes the fold ignored.",
           "value": "records"
+        },
+        {
+          "description": "The notices sessions published of what they did: answered beside the state, never in it.",
+          "value": "notices"
         }
       ],
+      "variants": []
+    },
+    {
+      "description": "One notice as a reader sees it.\n\n```\nuse majordomus_cli::mesh::notices::Notice;\n\nlet notice = Notice { event: \"n-r-1/7\".into(), session: \"n-r-1/s1\".into(),\n    runtime: \"n-r\".into(), published_at: \"2026-12-20T10:00:00Z\".into(),\n    published_lamport: 7, subject: \"disk prune\".into(), text: \"one run\".into(),\n    bytes: None };\nassert!(serde_json::to_value(&notice).unwrap().get(\"bytes\").is_none(), \"absent, not null\");\n```",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "MeshNotice",
+      "properties": [
+        {
+          "description": "The event that carries it: one event is one notice, whatever road it took here.",
+          "name": "event",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The session that published it, `<stream>/<session>`.",
+          "name": "session",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The runtime it published it on.",
+          "name": "runtime",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "When, RFC 3339, by that runtime's clock.",
+          "name": "published_at",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Its Lamport stamp.",
+          "name": "published_lamport",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint64)"
+        },
+        {
+          "description": "What the session did it to.",
+          "name": "subject",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What it did.",
+          "name": "text",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The bytes it freed or moved, when that is what it did.",
+          "name": "bytes",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "MeshStateAnswer"
+      ],
+      "values": [],
       "variants": []
     },
     {
@@ -38867,6 +38949,15 @@
           ],
           "required": false,
           "type": "BuildCacheOfferReading | null"
+        },
+        {
+          "description": "What sessions said they did, the newest 64 of each stream: only when `kind` is\n`notices`, and no part of the state or its digest.",
+          "name": "notices",
+          "refs": [
+            "MeshNotice"
+          ],
+          "required": false,
+          "type": "array of MeshNotice"
         }
       ],
       "type": "object",
@@ -41203,6 +41294,49 @@
       "used_by_schemas": [
         "NodeList"
       ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The input of `mesh.notice`.",
+      "home": "mesh",
+      "is_enum": false,
+      "name": "NoticeInput",
+      "properties": [
+        {
+          "description": "The session that did it; the calling MCP session's own when omitted.",
+          "name": "session",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "What it did it to, one line of up to 256 bytes: `worktree cleanup`, `disk prune`.",
+          "name": "subject",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What it did, up to 1 KiB.",
+          "name": "text",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The bytes it freed or moved.",
+          "name": "bytes",
+          "refs": [],
+          "required": false,
+          "type": "integer | null"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "mesh.notice"
+      ],
+      "used_by_schemas": [],
       "values": [],
       "variants": []
     },
@@ -68323,6 +68457,7 @@
         "mesh.claim",
         "mesh.release",
         "mesh.handover.publish",
+        "mesh.notice",
         "mesh.review.request",
         "mesh.review.answer",
         "mesh.review.withdraw",
@@ -77144,6 +77279,75 @@
           "result_schema": "NodeList",
           "stability": "experimental",
           "summary": "The discovered nodes"
+        },
+        {
+          "benchmark": "waived",
+          "benchmark_reason": "transient_state",
+          "body_examples": [
+            {
+              "case": "unknown",
+              "json": "{\"session\":\"none\",\"subject\":\"disk prune\",\"text\":\"one run\",\"bytes\":4096}"
+            }
+          ],
+          "body_schema": "NoticeInput",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
+          "curl": "curl -s -X POST \"http://127.0.0.1:8741/api/v1/mesh/notices\" -H \"content-type: application/json\" -d '{\"session\":\"none\",\"subject\":\"disk prune\",\"text\":\"one run\",\"bytes\":4096}'",
+          "description": "Publish one notice of what a session did and to what — a worktree cleanup run, a disk prune run with its bytes — signed and replicated to every linked runtime, and shown by mesh.state with kind notices and by the monitor. It decides nothing and is no part of the folded state or its digest. A session publishes at most one a minute, and a notice stays in the journal for its stream's life: one per run, not one per item. Writes this runtime's journal only.",
+          "home": "mesh",
+          "id": "mesh.notice",
+          "kind": "command",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_mesh_notice",
+          "method": "POST",
+          "parameters": [],
+          "path": "/api/v1/mesh/notices",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::mesh",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Say what a session did: the result.",
+              "schema": "Written",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`conflict`: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.",
+              "schema": "ErrorBody",
+              "status": "409"
+            },
+            {
+              "description": "`refused`: The command was understood and turned down for the reason the message gives.",
+              "schema": "ErrorBody",
+              "status": "422"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "Written",
+          "stability": "experimental",
+          "summary": "Say what a session did"
         },
         {
           "benchmark": "required",

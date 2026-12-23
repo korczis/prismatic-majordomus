@@ -4816,6 +4816,71 @@ impl Cooperation {
         )
     }
 
+    /// Publish what a session of this runtime did, as one notice every linked runtime reads
+    /// (I2874). Free text is redacted first. A session publishes at most one a minute, because
+    /// a notice stays in the journal for as long as its stream does: a caller says one thing
+    /// per run, not one per item.
+    ///
+    /// ```
+    /// # use std::sync::Arc;
+    /// # use majordomus_cli::mesh::config::{CooperationConfig, TrustConfig};
+    /// # use majordomus_cli::mesh::cooperation::{CheckoutFacts, Cooperation, CooperationSetup};
+    /// # use majordomus_cli::mesh::identity::NodeIdentity;
+    /// # use majordomus_cli::mesh::link::HttpTransport;
+    /// # use majordomus_cli::mesh::registry::MeshRegistry;
+    /// # use majordomus_cli::mesh::repository::of_root_commits;
+    /// # let cooperation = Cooperation::new(CooperationSetup {
+    /// #     identity: Arc::new(NodeIdentity::ephemeral().unwrap()), runtime: "0000000000000001".into(),
+    /// #     repository: of_root_commits(&["root".into()]), endpoints: vec!["127.0.0.1:9".into()],
+    /// #     version: "doc".into(), config: CooperationConfig::default(), trust: TrustConfig::default(),
+    /// #     journal_path: None, registry: Arc::new(MeshRegistry::new()),
+    /// #     transport: Arc::new(HttpTransport), board: None, checkout: CheckoutFacts::default(),
+    /// # }).unwrap();
+    /// use majordomus_cli::mesh::journal::SessionInfo;
+    ///
+    /// cooperation.open_session(SessionInfo::named("s1", "cli")).unwrap();
+    /// cooperation.publish_notice("s1", "disk prune", "one run", Some(4096)).unwrap();
+    /// let again = cooperation.publish_notice("s1", "disk prune", "another", None).unwrap_err();
+    /// assert!(again.to_string().contains("one notice every 60 s"), "{again}");
+    /// ```
+    pub fn publish_notice(
+        &self,
+        session: &str,
+        subject: &str,
+        text: &str,
+        bytes: Option<u64>,
+    ) -> Result<Written, CooperationError> {
+        use super::notices::{read, NOTICE_INTERVAL_SECONDS};
+        // two callers of one session must not both find the minute free
+        let _admission = self.admission.lock().expect("claim admission");
+        if !self.session_exists(&self.state(), session) {
+            return Err(CooperationError::NotFound(format!(
+                "no session '{session}' on this runtime"
+            )));
+        }
+        // this runtime's own events, so its own clock on both sides
+        let own = self.own(session);
+        let newest = read(&self.journal.events())
+            .into_iter()
+            .rfind(|n| n.session == own)
+            .and_then(|n| crate::peers::parse_rfc3339(&n.published_at));
+        let since = newest.map(|at| super::protocol::now().saturating_sub(at));
+        if let Some(since) = since.filter(|s| *s < NOTICE_INTERVAL_SECONDS) {
+            return Err(CooperationError::Invalid(format!(
+                "a session publishes one notice every {NOTICE_INTERVAL_SECONDS} s and '{session}' published one {since} s ago: a notice stays in the journal, so say one thing per run"
+            )));
+        }
+        self.write(
+            EventBody::NoticePublished {
+                session: session.into(),
+                subject: redacted(subject.into()),
+                text: redacted(text.into()),
+                bytes,
+            },
+            own,
+        )
+    }
+
     /// End a review request this runtime asked for: done, void or superseded, with an
     /// optional result the request then carries. Any session of the asking runtime may —
     /// an MCP session is one connection, and the asker that reconnects is another session
@@ -5453,6 +5518,50 @@ mod tests {
 
     fn session(name: &str) -> SessionInfo {
         SessionInfo::named(name, "test")
+    }
+
+    /// I2874: what a session did is read once on a linked runtime, as signed; a second within
+    /// the minute, one of no session and one over its bounds are refused, and a credential in
+    /// its text does not travel.
+    #[test]
+    fn a_notice_reaches_a_linked_runtime_test() {
+        use crate::mesh::notices::{read, TEXT_MAX};
+        let net = Arc::new(InProcess::default());
+        let a = runtime(&net, "a:1", "root", TrustPolicy::Tofu);
+        let b = runtime(&net, "b:1", "root", TrustPolicy::Tofu);
+        let link = a.dial(&["b:1".into()]).unwrap();
+        for name in ["pruner", "other"] {
+            a.open_session(session(name)).unwrap();
+        }
+        let pasted = format!("3 caches, ghp_{}", "a1B2".repeat(9));
+        a.publish_notice("pruner", "disk prune", &pasted, Some(4096))
+            .unwrap();
+        for _ in 0..2 {
+            a.journal.beat_own();
+            a.sync_with(&link).unwrap();
+        }
+
+        let there = read(&b.journal.events());
+        assert_eq!(there, read(&a.journal.events()));
+        assert_eq!(there.len(), 1, "once, however often it was offered");
+        assert_eq!(there[0].session, a.own("pruner"));
+        assert_eq!(
+            (there[0].subject.as_str(), there[0].bytes),
+            ("disk prune", Some(4096))
+        );
+        assert!(there[0].text.starts_with("3 caches, "));
+        assert!(!there[0].text.contains("a1B2a1B2"), "{}", there[0].text);
+        assert_eq!(a.state().digest, b.state().digest);
+
+        let refused = |session: &str, text: &str| {
+            let e = a.publish_notice(session, "disk prune", text, None);
+            e.unwrap_err().to_string()
+        };
+        assert!(refused("pruner", "again").contains("one notice every 60 s"));
+        assert!(refused("nobody", "x").contains("no session 'nobody'"));
+        assert!(refused("other", &"x".repeat(TEXT_MAX + 1)).contains("over 1024 bytes"));
+        a.publish_notice("other", "worktree cleanup", "none", None)
+            .expect("the bound is each session's own");
     }
 
     #[test]
