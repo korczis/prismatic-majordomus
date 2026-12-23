@@ -93014,7 +93014,8 @@
           "profile": "implementation",
           "scope": [
             "scripts/github-sync",
-            "test/cases",
+            "test/cases/5387_a_record_whose_create_failed_is_created_not_deleted_remotely.sh",
+            "test/cases/5388_a_record_github_carried_still_reads_deleted_remotely.sh",
             "docs/claims/github-projection.md",
             ".ai/repo/project/issues/I5077.yaml"
           ],
@@ -93462,7 +93463,7 @@
             ".ai/repo/project/issues/I5127.yaml",
             ".github/workflows/provider.yml",
             "scripts/ci/hosted-verify.mjs",
-            "test/cases"
+            "test/cases/5389_the_hosted_verify_refuses_a_planted_defect.sh"
           ],
           "serves": [
             "the-server-is-an-async-web-server-with-websockets-and-routes#production-serves-axum-and-tiny-http-is-gone"

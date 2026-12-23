@@ -593,12 +593,13 @@ pub fn module() -> ModuleDescriptor {
             capability! {
                 id: "observatory.capture",
                 title: "Observatory capture",
-                description: "The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, workers and events by ordinal, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.",
+                description: "The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, workers and events by ordinal, the cooperation scene of the blackboard this caller is attached to, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.",
                 input: Empty,
                 output: ObservatoryRecording,
                 stability: Stability::BehaviorallyVerified,
                 exposure: Exposure { mcp: mcp("majordomus_observatory_capture"), http: get("/api/v1/observatory/capture"), cli: None },
-                tags: ["observatory", "mesh", "ui"],
+                // the cooperation scene is the caller's own board, as blackboard.snapshot's is
+                tags: ["observatory", "mesh", "ui", "coordination"],
                 handler: capture,
             },
             capability! {

@@ -13,7 +13,7 @@ scope:
   - ".ai/repo/project/issues/I5127.yaml"
   - ".github/workflows/provider.yml"
   - "scripts/ci/hosted-verify.mjs"
-  - "test/cases"
+  - "test/cases/5389_the_hosted_verify_refuses_a_planted_defect.sh"
 non_scope:
   - "What the router lets a remote caller do (ADR 0220 decision 4)"
   - "majordomus.dev, which the pages workflow verifies"

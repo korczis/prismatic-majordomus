@@ -6,7 +6,7 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "4b57c5491fe36ef9c2343fa17cac0c473628a19a5ff25a91bdb233b5cbe4561f",
+    "fingerprint": "714590db9a2284e658eb3569c0876ce9ca18485923a4328643819b9351736b68",
     "summary": {
       "total": 4437,
       "builtin": 241,
@@ -68357,7 +68357,7 @@
         "module": "observatory",
         "kind": "query",
         "title": "Observatory capture",
-        "description": "The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, workers and events by ordinal, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.",
+        "description": "The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, workers and events by ordinal, the cooperation scene of the blackboard this caller is attached to, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.",
         "input": {
           "name": "Empty",
           "schema": {
@@ -68514,7 +68514,8 @@
         "tags": [
           "observatory",
           "mesh",
-          "ui"
+          "ui",
+          "coordination"
         ],
         "benchmark": {
           "policy": "required"
@@ -102991,7 +102992,7 @@
     ]
   },
   "index": {
-    "fingerprint": "3cf4935f362021ad0a66bb3fc7df3ebd1cc2922fd143c6ec79f0d1e5fca8380d",
+    "fingerprint": "34e038db681daf3b842c6a38851ddc77b2bfb43aad71457f3fb3d529fa091d53",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -110900,7 +110901,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160482
+        "bytes": 160320
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131176,7 +131177,7 @@
         "path": ".ai/repo/project/issues/I5077.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4557
+        "bytes": 4704
       },
       {
         "uri": "majordomus://issue/I5079",
@@ -131275,7 +131276,7 @@
         "path": ".ai/repo/project/issues/I5127.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3291
+        "bytes": 3342
       },
       {
         "uri": "majordomus://issue/I5142",
@@ -189612,7 +189613,7 @@
         "name": "majordomus_observatory_capture",
         "id": "observatory.capture",
         "title": "Observatory capture",
-        "description": "The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, workers and events by ordinal, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.",
+        "description": "The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, workers and events by ordinal, the cooperation scene of the blackboard this caller is attached to, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.",
         "kind": "query",
         "read_only": true,
         "effect": "read",

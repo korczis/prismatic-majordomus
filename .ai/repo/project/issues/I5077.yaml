@@ -11,7 +11,8 @@ current_state: "absence_of() in scripts/github-sync reads deleted-remotely when 
 desired_state: "deleted-remotely is reported only on evidence that GitHub carried that record: an issue or milestone that once carried its identity marker (the repository's issue events or the timeline of a transferred or deleted issue, or a projection receipt the apply writes for each record it creates). A record with no such evidence reads never-created and --apply creates it. The --check line names the evidence it used. The limit text at scripts/github-sync:59-61 is removed with the case it described."
 scope:
   - "scripts/github-sync"
-  - "test/cases"
+  - "test/cases/5387_a_record_whose_create_failed_is_created_not_deleted_remotely.sh"
+  - "test/cases/5388_a_record_github_carried_still_reads_deleted_remotely.sh"
   - "docs/claims/github-projection.md"
   - ".ai/repo/project/issues/I5077.yaml"
 non_scope:

@@ -35,14 +35,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 ## Findings
 
-| level | code | subject | message |
-|---|---|---|---|
-| WARN | `scope_conflict` | `I5077` | shares test/cases with I5089; they may not run concurrently |
-| WARN | `scope_conflict` | `I5077` | shares test/cases with I5127; they may not run concurrently |
-| WARN | `scope_conflict` | `I5077` | shares test/cases with I5208; they may not run concurrently |
-| WARN | `scope_conflict` | `I5077` | shares test/cases with I5262; they may not run concurrently |
-| WARN | `scope_conflict` | `I5077` | shares test/cases with I5270; they may not run concurrently |
-| WARN | `scope_conflict` | `I5077` | shares test/cases with I5274; they may not run concurrently |
-| WARN | `scope_conflict` | `I5077` | shares test/cases with I5295; they may not run concurrently |
-| WARN | `scope_conflict` | `I5077` | shares test/cases with I5296; they may not run concurrently |
-| WARN | `scope_conflict` | `I5077` | shares test/cases with I5334; they may not run concurrently |
+None about this milestone or its issues.

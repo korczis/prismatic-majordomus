@@ -98,6 +98,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3299` | shares docs/generated/benchmarks.json with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares docs/generated/benchmarks.json with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares lib/check.sh with I5021; they may not run concurrently |
-| WARN | `scope_conflict` | `I3299` | shares test/cases/83_doctor_budget.sh with I5077; they may not run concurrently |
-| WARN | `scope_conflict` | `I3299` | shares test/cases/83_doctor_budget.sh with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I3299` | shares apps/majordomus-cli/src/bench/system.rs with I5335; they may not run concurrently |
