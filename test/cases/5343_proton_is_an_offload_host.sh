@@ -9,8 +9,8 @@
 # queue sees. This case refuses:
 #   1. a committed declaration without proton;
 #   2. proton with a free-space minimum under the 35 GiB builder floor (it also runs the CI
-#      runners, and lundra filled at 10), or at an address other than the tailnet address the
-#      mesh declaration dials it at;
+#      runners, and lundra filled at 10), or at an address instead of a name ssh resolves on
+#      the machine that offloads (the public repository names no fleet address, I5213);
 #   3. a hosts sentence in docs/OFFLOAD.md that does not list the declaration's ids in order.
 # It reads the declaration as the executable's index reads it, and contacts no host.
 . "$ROOT/test/lib.sh"
@@ -23,7 +23,6 @@ get() {
     || { echo "    the index does not read $1:"; cat "$T/$2.err"; exit 1; }
 }
 get majordomus://derive-offload/derive offload
-get majordomus://mesh-declaration/majordomus mesh
 
 # ---------------------------------------------------------------- 1. proton, declared
 ids="$(jq -r '.output.metadata.hosts // [] | map(.id) | join(" ")' "$T/offload.json")"
@@ -32,7 +31,7 @@ case " $ids " in
   *) echo "    proton is not an offload host (hosts: $ids)"; exit 1 ;;
 esac
 
-# ------------------------------------------------ 2. at the floor, at the address the mesh dials
+# ------------------------------------------------ 2. at the floor, by a name
 # A host that also runs the CI runners keeps the 35 GiB builder floor (lundra filled at 10).
 pmin="$(jq -r '.output.metadata
   | (.hosts[] | select(.id == "proton") | .min_free_gib) // .min_free_gib // 0' "$T/offload.json")"
@@ -41,13 +40,10 @@ pmin="$(jq -r '.output.metadata
 
 addr="$(jq -r '.output.metadata.hosts[] | select(.id == "proton") | .address' "$T/offload.json")"
 host="${addr#*@}"
+# a name, never an address: the public repository names no fleet address (I5213)
 case "$host" in
-  100.*) ;;
-  *) echo "    proton's offload address '$addr' is not a tailnet address"; exit 1 ;;
+  ''|*[!a-z0-9-]*) echo "    proton's offload address is not a bare host name"; exit 1 ;;
 esac
-jq -e --arg h "$host" '[.output.metadata.rendezvous.endpoints // [] | .[]
-    | select(test("^https?://" + $h + ":"))] | length >= 1' "$T/mesh.json" >/dev/null \
-  || { echo "    proton's offload address $host is no hub address of the mesh"; exit 1; }
 
 # ---------------------------------------------------------------- 3. the page agrees
 said="$(grep -m1 '^The declared hosts, in the order that breaks a tie:' "$ROOT/docs/OFFLOAD.md" \

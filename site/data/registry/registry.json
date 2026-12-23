@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "3b166e1cdfc9e57b9d4cc9b9789a3e53241836b701ab364003569a32b9cf1a08",
+    "fingerprint": "93c8c5c61371e66bfb1345915e8642bb4b269bce51f831a8756b7613c0595616",
     "summary": {
-      "total": 4443,
+      "total": 4446,
       "builtin": 241,
-      "declarative": 4202,
+      "declarative": 4205,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4202
+        "resource": 4205
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4212
+        "implemented": 4215
       },
       "mcp_tools": 220,
-      "mcp_resources": 4260,
+      "mcp_resources": 4263,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -52704,7 +52704,7 @@
                   "endpoint",
                   "bucket"
                 ],
-                "description": "The store the second level is.\n\n# Example\n\n```\nuse majordomus_cli::mesh::build_cache::env::Store;\nlet s = Store { node: \"n1\".into(), provider: \"minio\".into(),\n    endpoint: \"http://192.168.100.30:9000\".into(), bucket: \"b\".into() };\nassert_eq!(s.provider, \"minio\");\n```"
+                "description": "The store the second level is.\n\n# Example\n\n```\nuse majordomus_cli::mesh::build_cache::env::Store;\nlet s = Store { node: \"n1\".into(), provider: \"minio\".into(),\n    endpoint: \"http://192.168.0.30:9000\".into(), bucket: \"b\".into() };\nassert_eq!(s.provider, \"minio\");\n```"
               },
               "BuildCacheEnvVar": {
                 "type": "object",
@@ -64889,7 +64889,7 @@
                   "health",
                   "age_seconds"
                 ],
-                "description": "One node's offer. Carries no credential and no secret of any kind.\n\n# Example\n\n```\nuse majordomus_cli::mesh::build_cache::{Health, Offer, Scope};\nlet offer = Offer {\n    node: \"n1\".into(), protocol: \"s3\".into(), provider: \"minio\".into(),\n    scope: Scope::Lan, endpoint: \"http://192.168.100.30:9000\".into(),\n    bucket: \"majordomus-build-cache\".into(), priority: 0, headroom_gib: Some(200),\n    health: Health::Healthy, age_seconds: 3, rtt_ms: None,\n};\nassert_eq!(offer.node, \"n1\");\nassert!(!serde_json::to_string(&offer).unwrap().contains(\"secret\"));\n```"
+                "description": "One node's offer. Carries no credential and no secret of any kind.\n\n# Example\n\n```\nuse majordomus_cli::mesh::build_cache::{Health, Offer, Scope};\nlet offer = Offer {\n    node: \"n1\".into(), protocol: \"s3\".into(), provider: \"minio\".into(),\n    scope: Scope::Lan, endpoint: \"http://192.168.0.30:9000\".into(),\n    bucket: \"majordomus-build-cache\".into(), priority: 0, headroom_gib: Some(200),\n    health: Health::Healthy, age_seconds: 3, rtt_ms: None,\n};\nassert_eq!(offer.node, \"n1\");\nassert!(!serde_json::to_string(&offer).unwrap().contains(\"secret\"));\n```"
               },
               "BuildCacheScope": {
                 "oneOf": [
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1495,
+        "capabilities": 1496,
         "capability_ids": []
       },
       {
@@ -102735,7 +102735,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 195,
+        "capabilities": 196,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 753,
+        "capabilities": 754,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d32669c7b69b8563694bb8426f43d5d6229950ab957197e5147664ead78c3e77",
+    "fingerprint": "29a7131e6645fd3a0c68d5e99ea6e862ac7488cc131273b10c2f9a5de5a67b4d",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1495,
+      "issue": 1496,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103040,12 +103040,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 48,
-      "rule": 195,
+      "rule": 196,
       "scope": 1,
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 753,
+      "test": 754,
       "use-case": 50,
       "workspace": 1
     },
@@ -110066,7 +110066,7 @@
         "description": "The cluster machines that derive a branch for a session, and the limits each must meet.",
         "path": ".ai/repo/offload/derive.yaml",
         "source_class": "derive-offload",
-        "bytes": 3316
+        "bytes": 3552
       },
       {
         "uri": "majordomus://distribution-model/share/distribution.yaml",
@@ -110829,7 +110829,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118594
+        "bytes": 118568
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -110856,7 +110856,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 21746
+        "bytes": 22211
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -110910,7 +110910,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159022
+        "bytes": 159029
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -118160,7 +118160,7 @@
         "path": ".ai/repo/project/issues/I2123.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4822
+        "bytes": 4833
       },
       {
         "uri": "majordomus://issue/I2124",
@@ -126476,7 +126476,7 @@
         "path": ".ai/repo/project/issues/I4013.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2291
+        "bytes": 2301
       },
       {
         "uri": "majordomus://issue/I4154",
@@ -131341,6 +131341,17 @@
         "bytes": 4328
       },
       {
+        "uri": "majordomus://issue/I5213",
+        "kind": "issue",
+        "identity": "I5213",
+        "title": "The public repository names no fleet address",
+        "description": "No tracked file of this public repository names an address of the owner's private fleet (a tailnet host, a MagicDNS name, a home LAN address), in dotted or octet form, and a gate refuses one that does.",
+        "path": ".ai/repo/project/issues/I5213.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4622
+      },
+      {
         "uri": "majordomus://issue/I5244",
         "kind": "issue",
         "identity": "I5244",
@@ -132231,7 +132242,7 @@
         "path": ".ai/repo/knowledge/curated/proton-joins-the-mesh-as-the-owners-server.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 3064,
+        "bytes": 3037,
         "tags": [
           "decision",
           "mesh",
@@ -135022,7 +135033,7 @@
         "path": ".ai/repo/knowledge/curated/s-20261129095652-996e-a7c937bdbf9a.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2715,
+        "bytes": 2712,
         "tags": [
           "derived",
           "observation"
@@ -140389,6 +140400,24 @@
         "bytes": 1178,
         "tags": [
           "documentation"
+        ]
+      },
+      {
+        "uri": "majordomus://rule/project.no-fleet-address@1",
+        "kind": "rule",
+        "identity": "project.no-fleet-address@1",
+        "title": "This public repository names no address of the owner's private fleet",
+        "description": "No committed file records a private fleet address — a tailnet or LAN address, a Tailscale MagicDNS name, the real tailnet domain, a home LAN subnet — whether a person wrote it or the generator did; a machine is named by its id, which names its page, and the two files a running machine still reads an address from are listed as pending in the gate and only leave that list.",
+        "path": ".ai/repo/rules/project/no-fleet-address.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 6795,
+        "tags": [
+          "legal",
+          "privacy",
+          "mesh",
+          "content",
+          "enforcement"
         ]
       },
       {
@@ -145791,7 +145820,7 @@
         "identity": "test/cases/3823_the_mesh_client_speaks_tls.sh",
         "path": "test/cases/3823_the_mesh_client_speaks_tls.sh",
         "source_class": "case",
-        "bytes": 7136
+        "bytes": 7128
       },
       {
         "uri": "majordomus://test/test/cases/3824_the_bootstrap_says_what_the_cooperation_rule_says.sh",
@@ -146087,7 +146116,7 @@
         "identity": "test/cases/3957_every_process_is_traced_to_its_session.sh",
         "path": "test/cases/3957_every_process_is_traced_to_its_session.sh",
         "source_class": "case",
-        "bytes": 27974
+        "bytes": 27978
       },
       {
         "uri": "majordomus://test/test/cases/3958_no_entry_path_or_gate_builds.sh",
@@ -147175,7 +147204,15 @@
         "identity": "test/cases/5343_proton_is_an_offload_host.sh",
         "path": "test/cases/5343_proton_is_an_offload_host.sh",
         "source_class": "case",
-        "bytes": 3112
+        "bytes": 2914
+      },
+      {
+        "uri": "majordomus://test/test/cases/5347_the_public_repo_names_no_fleet_address.sh",
+        "kind": "test",
+        "identity": "test/cases/5347_the_public_repo_names_no_fleet_address.sh",
+        "path": "test/cases/5347_the_public_repo_names_no_fleet_address.sh",
+        "source_class": "case",
+        "bytes": 6750
       },
       {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
@@ -149503,7 +149540,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1495
+      "objects": 1496
     },
     {
       "name": "knowledge",
@@ -149600,7 +149637,7 @@
         "id",
         "version"
       ],
-      "objects": 195
+      "objects": 196
     },
     {
       "name": "scope",
@@ -149665,7 +149702,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 753
+      "objects": 754
     },
     {
       "name": "use-case",

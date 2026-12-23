@@ -1,0 +1,70 @@
+id: I5213
+milestone: mesh-connectivity
+title: "The public repository names no fleet address"
+slug: the-public-repo-names-no-fleet-address
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "No tracked file of this public repository names an address of the owner's private fleet (a tailnet host, a MagicDNS name, a home LAN address), in dotted or octet form, and a gate refuses one that does."
+why: "On 2026-12-14 a peer session found the mesh declaration listing two LAN and six tailnet addresses and five host names of the owner's machines, and the same values spread into about forty more tracked files (docs, generated OpenAPI and registry, site content, knowledge, issues, tests), in a public repository, against the owner's NDA rule that no private address is ever published. The same fix had already been applied in eight sibling public repositories."
+current_state: "The mesh declaration lists rendezvous endpoints by LAN and tailnet address and labels trust keys by machine; tests, doctests, docs and records quote real fleet addresses; no gate refuses them."
+desired_state: "Every quoted address is a documentation placeholder, and scripts/ci/no-fleet-addresses (run by core-check, proved by case 5347) refuses the generic shapes (a tailnet host, a private LAN host outside the example subnets, a MagicDNS name) and, from a denylist kept outside the repository, the owner-specific values. Two files a running machine reads an address from stay in the gate's pending list, whose count may only fall: the mesh declaration, until I3176 measures every declared hub linked through discovery alone, and the build-cache provisioning policy, until its store's address has a source outside the repository. The history scrub is the owner's decision and not part of this issue."
+scope:
+  - ".ai/repo/automation/inventory.jsonl"
+  - ".ai/repo/knowledge/curated/proton-joins-the-mesh-as-the-owners-server.md"
+  - ".ai/repo/knowledge/curated/s-20261129095652-996e-a7c937bdbf9a.md"
+  - ".ai/repo/offload/derive.yaml"
+  - ".ai/repo/project/issues/I2123.yaml"
+  - ".ai/repo/project/issues/I4013.yaml"
+  - ".ai/repo/project/issues/I5213.yaml"
+  - ".ai/repo/rules/project/no-fleet-address.v1.md"
+  - "apps/majordomus-cli/src/guard/remote_build.rs"
+  - "apps/majordomus-cli/src/http/router.rs"
+  - "apps/majordomus-cli/src/mcp/bridge.rs"
+  - "apps/majordomus-cli/src/mesh/build_cache.rs"
+  - "apps/majordomus-cli/src/mesh/build_cache/env.rs"
+  - "apps/majordomus-cli/src/mesh/cache_provision.rs"
+  - "apps/majordomus-cli/src/mesh/config.rs"
+  - "apps/majordomus-cli/src/mesh/cooperation.rs"
+  - "apps/majordomus-cli/src/mesh/doctor.rs"
+  - "apps/majordomus-cli/src/mesh/firewall.rs"
+  - "apps/majordomus-cli/src/mesh/manager.rs"
+  - "apps/majordomus-cli/src/mesh/root.rs"
+  - "apps/majordomus-cli/src/offload/declaration.rs"
+  - "apps/majordomus-cli/src/quality/leak-patterns.tsv"
+  - "apps/majordomus-cli/src/quality/leaks.rs"
+  - "apps/majordomus-cli/src/quality/rustdoc.rs"
+  - "apps/majordomus-cli/src/shared.rs"
+  - "apps/majordomus-cli/tests/guard_hook.rs"
+  - "apps/majordomus-cli/tests/remote_callers.rs"
+  - "docs/MESH.md"
+  - "docs/OFFLOAD.md"
+  - "scripts/ci/core-check"
+  - "scripts/ci/no-fleet-addresses"
+  - "scripts/site-check"
+  - "site/i18n/cs/memory/d7.jsonl"
+  - "site/i18n/cs/memory/5e.jsonl"
+  - "test/cases/3823_the_mesh_client_speaks_tls.sh"
+  - "test/cases/3957_every_process_is_traced_to_its_session.sh"
+  - "test/cases/5343_proton_is_an_offload_host.sh"
+  - "test/cases/5347_the_public_repo_names_no_fleet_address.sh"
+non_scope:
+  - "Rewriting git history or any pushed branch"
+  - "Emptying rendezvous.endpoints, which I3176 owns and gates"
+  - "Removing machine names, which name entity pages by design"
+depends_on: []
+# the first half of I3176, which serves the same criterion: hubs can be named by node only once
+# no address is the fallback
+serves:
+  - "an-authorised-node-connects-from-anywhere#bootstrap-is-signed"
+acceptance_criteria:
+  - "scripts/ci/no-fleet-addresses exits 0 on the tree and 1 on a committed tailnet host or private LAN host in dotted or octet form and on a MagicDNS name (case 5347)"
+  - "The gate names every pending file on each run and refuses one finding more or fewer than its list says (case 5347)"
+  - "The offload declaration names each host by id and carries no address (case 5343)"
+  - "Case 491 (the mesh is on here) still passes"
+validation:
+  - "bash test/run.sh 5347_the_public_repo_names_no_fleet_address 491_the_mesh_is_on_here 5343_proton_is_an_offload_host"
+  - "scripts/ci/no-fleet-addresses"
+evidence_required:
+  - ci
+created_at: 2026-12-15

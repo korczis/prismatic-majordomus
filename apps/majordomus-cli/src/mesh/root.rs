@@ -249,7 +249,7 @@ pub fn narrow(mut working: MeshConfig, trunk: &MeshConfig) -> (MeshConfig, Vec<S
 /// assert!(is_loopback("http://127.0.0.1:8791"));
 /// assert!(is_loopback("http://localhost:7"));
 /// assert!(is_loopback("[::1]:8791"));
-/// assert!(!is_loopback("http://192.168.100.30:8791"));
+/// assert!(!is_loopback("http://192.168.0.30:8791"));
 /// assert!(!is_loopback("http://127.0.0.1.attacker.example:8791"));
 /// ```
 pub fn is_loopback(endpoint: &str) -> bool {
