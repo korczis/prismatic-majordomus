@@ -86,23 +86,8 @@ mj_gate_inputs() {
   ' "$MJ_GATE_FLAT" | sed '/^$/d' | LC_ALL=C sort -u
 }
 
-# mj_gate_inputs_hash <gate> — the hash of the tracked files those pathspecs select, in
-# git's order, through the one implementation in common.sh.
-#
-# `set -f` in both subshells, for the reason mj_obligation_inputs_hash documents at length:
-# the specs are word-split on purpose and unquoted word-splitting also globs, and a bash
-# that expanded `**` before git saw it would be hashing a different set of files than the
-# one the pathspec names. Disabling globbing hands git the literal patterns, which it
-# matches itself, correctly, at every depth.
 mj_gate_inputs_hash() {
-  local specs files
-  specs="$(mj_gate_inputs "$1" | tr '\n' ' ')"
-  [ -n "$specs" ] || { printf ''; return 0; }
-  # shellcheck disable=SC2086
-  files="$(set -f; cd "$MJ_ROOT" && git ls-files -- $specs 2>/dev/null)"
-  [ -n "$files" ] || { printf ''; return 0; }
-  # shellcheck disable=SC2086
-  ( set -f; cd "$MJ_ROOT" && mj_inputs_hash $files )
+  mj_gate_inputs "$1" | mj_tracked_inputs_hash
 }
 
 # ---------------------------------------------------------------- running the gates
