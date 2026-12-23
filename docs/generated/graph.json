@@ -81691,13 +81691,13 @@
         "source": ".ai/repo/project/issues/I4521.yaml",
         "facts": {
           "acceptance_criteria": [
-            "Case 4521: a scenario recorded with a fake pack under XDG_CONFIG_HOME, and again with MAJORDOMUS_FLEET_PACK naming it, records evidence byte-identical to the same scenario recorded with no pack",
-            "Case 4521: with MAJORDOMUS_FLEET=off, mj_fleet_install writes nothing and the doctor names the default pack path it would read",
+            "Case 5386: a scenario recorded with a fake pack under XDG_CONFIG_HOME, and again with MAJORDOMUS_FLEET_PACK naming it, records evidence byte-identical to the same scenario recorded with no pack",
+            "Case 5386: with MAJORDOMUS_FLEET=off, mj_fleet_install writes nothing, `rules vendor update` names the pack path it would read and the doctor reports no pack",
             "site/data/generated/catalogue.json derived on a machine with a pack equals the committed one"
           ],
           "created_at": "2026-10-30",
           "depends_on": [],
-          "desired_state": "The evidence a scenario records is the same with and without a fleet pack on the recording machine, and catalogue.json derived on the owner's workstation equals the runner's. Enforced by case 4521.",
+          "desired_state": "The evidence a scenario records is the same with and without a fleet pack on the recording machine, and catalogue.json derived on the owner's workstation equals the runner's. Enforced by case 5386.",
           "evidence_required": [
             "test"
           ],
@@ -81713,13 +81713,13 @@
             ".ai/repo/project/issues/I4521.yaml",
             "lib/usecase.sh",
             "lib/fleet.sh",
-            "test/cases/4521_a_scenario_is_recorded_without_the_fleet_pack.sh"
+            "test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh"
           ],
           "serves": [],
           "slug": "a-scenario-is-recorded-without-the-fleet-pack",
-          "updated_at": "2026-10-30",
+          "updated_at": "2026-12-23",
           "validation": [
-            "env -u TMPDIR bash test/run.sh 4521_a_scenario_is_recorded_without_the_fleet_pack 94_use_cases",
+            "env -u TMPDIR bash test/run.sh 5386_a_scenario_is_recorded_without_the_fleet_pack 94_use_cases",
             "bin/majordomus plan validate"
           ]
         }
@@ -124476,6 +124476,20 @@
         "label": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
         "route": "/cockpit/objects/test/test-cases-5382-a-trunk-commit-is-not-refused-for-a-later-commits-deploy-sh",
         "source": "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
+        "kind": "test",
+        "label": "test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
+        "route": "/cockpit/objects/test/test-cases-5386-a-scenario-is-recorded-without-the-fleet-pack-sh",
+        "source": "test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
+        "kind": "test",
+        "label": "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
+        "route": "/cockpit/objects/test/test-cases-5390-a-dirty-build-names-its-sources-and-links-none-sh",
+        "source": "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh"
       },
       {
         "id": "majordomus://test/test/cases/53_status_vocabulary.sh",
@@ -178756,6 +178770,16 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -183797,8 +183821,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4927,
-      "edges": 11093,
+      "nodes": 4929,
+      "edges": 11095,
       "acyclic": false,
       "truncated": false
     }

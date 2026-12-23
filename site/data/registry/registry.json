@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "14ae78bfa3b6d18f1c3f5b1ee13fda4d5eafbfe21d89c5de8f7c9838a2a6f27e",
+    "fingerprint": "3377ff2b2f3ef27a6244eeca3405cbc960f4c829261f3f75dafa355be4427ca0",
     "summary": {
-      "total": 4441,
+      "total": 4443,
       "builtin": 241,
-      "declarative": 4200,
+      "declarative": 4202,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4200
+        "resource": 4202
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4210
+        "implemented": 4212
       },
       "mcp_tools": 220,
-      "mcp_resources": 4258,
+      "mcp_resources": 4260,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 751,
+        "capabilities": 753,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "f9e1974f71b68962c51a42e7151b942b4ccd9cb3c0ea3b1447db1a02a05cf84f",
+    "fingerprint": "b6be6d2d7a6ea0a743c52046f5afb28bd29cfebc5851720130306a36ac613142",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 751,
+      "test": 753,
       "use-case": 50,
       "workspace": 1
     },
@@ -128456,7 +128456,7 @@
         "path": ".ai/repo/project/issues/I4521.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3081
+        "bytes": 3349
       },
       {
         "uri": "majordomus://issue/I4522",
@@ -147226,6 +147226,22 @@
         "bytes": 2954
       },
       {
+        "uri": "majordomus://test/test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
+        "kind": "test",
+        "identity": "test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
+        "path": "test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
+        "source_class": "case",
+        "bytes": 5014
+      },
+      {
+        "uri": "majordomus://test/test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
+        "kind": "test",
+        "identity": "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
+        "path": "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
+        "source_class": "case",
+        "bytes": 2564
+      },
+      {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "kind": "test",
         "identity": "test/cases/53_status_vocabulary.sh",
@@ -149649,7 +149665,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 751
+      "objects": 753
     },
     {
       "name": "use-case",

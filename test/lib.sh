@@ -152,10 +152,14 @@ file_mode() { stat -c %a "$1" 2>/dev/null || stat -f %Lp "$1"; }
 # which on macOS is a Perl script (case 575).
 # The linter runs from the repository root (scripts/ci/shell-lint), and a source= path is read
 # from there: the `../lib/sha256.sh` this said before resolved outside the tree (I4381).
+#
+# A use-case scenario sources this file with ROOT naming a tree that carries no lib/. bash 3.2,
+# the stock bash of macOS, ends the shell when `.` finds no file, where a later bash goes on, so
+# each file is sourced only when it is there (case 94).
 # shellcheck source=lib/sha256.sh
-. "$ROOT/lib/sha256.sh"
+[ ! -r "$ROOT/lib/sha256.sh" ] || . "$ROOT/lib/sha256.sh"
 # shellcheck source=lib/runnable.sh
-. "$ROOT/lib/runnable.sh"
+[ ! -r "$ROOT/lib/runnable.sh" ] || . "$ROOT/lib/runnable.sh"
 
 # The SHA-256 of a file, for a case that must prove a file did not change rather than that a
 # command said it did not.
