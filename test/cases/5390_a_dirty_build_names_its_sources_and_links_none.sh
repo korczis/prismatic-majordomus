@@ -18,6 +18,7 @@ sha=0123456789abcdef0123456789abcdef01234567
 page() { printf '<h2>x</h2><a href="/build.json">%s</a><a href="/build.json">%s</a><span>%s</span>%s\n' docs lib/doctor.sh .ai/local/state "${1:-}" > "$P"; }
 judge() { # <dirty> -> the findings
   printf '{"commit":"%s","dirty":%s}\n' "$sha" "$1" > "$SITE/data/build.json"
+  # shellcheck disable=SC2034  # read by the two blocks sourced here
   ( bad() { echo "$1: $2"; }; : "$LOCAL$PREFIX"; slug=doctor; page="$P"; respbad=0; . ./ref.sh; . ./loop.sh ) 2>&1
 }
 U=https://forge.example/o/r
