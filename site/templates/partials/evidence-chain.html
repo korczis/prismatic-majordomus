@@ -26,13 +26,15 @@
     says it is stale (I4317). Its value carries `data-supported` and `data-supported-state`,
     the same count or word and the same state partials/supported-figure.html gives the proof
     band, on the node and on its detail, and scripts/ci/homepage-check `declared` holds both to
-    the run.
+    the run. The run's commit is printed as an element of its own, never inside the sentence's
+    text: the language pass keys a segment by its words, and a commit inside them re-keyed the
+    sentence on every run, so /cs/ fell back to English (scripts/lib/site-i18n.mjs, VALUE).
 
     Expects from the caller: model, caps, cat, blocking (the rule package's blocking doctrines,
     a number), base, m, ci, ci_measured, ci_figure. -#}
 {%- set guaranteed = [c for c in caps.claims if c.status == "guaranteed"] | length -%}
-{%- set supported = "unmeasured" -%}{%- set held = false -%}{%- set supported_at = "" -%}
-{%- if ci_measured %}{% set supported = ci.claims.supported %}{% set held = ci_figure == "current" and ci.claims.supported >= guaranteed and guaranteed > 0 %}{% set ci_short = ci.commit | truncate(length=7, end="") %}{% set supported_at = " · recorded at " ~ ci_short ~ (", stale" if ci_figure == "behind" else "") %}{% elif ci_figure == "unconfirmed" %}{% set supported = "not confirmed" %}{% set supported_at = " · the run of " ~ (ci.commit | truncate(length=7, end="")) ~ " is " ~ (ci.state | default(value="unknown")) %}{% endif -%}
+{%- set supported = "unmeasured" -%}{%- set held = false -%}{%- set at_lead = "" -%}{%- set at_commit = "" -%}{%- set at_tail = "" -%}
+{%- if ci_measured %}{% set supported = ci.claims.supported %}{% set held = ci_figure == "current" and ci.claims.supported >= guaranteed and guaranteed > 0 %}{% set ci_short = ci.commit | truncate(length=7, end="") %}{% set at_lead = " · recorded at " %}{% set at_commit = ci_short %}{% set at_tail = ", stale" if ci_figure == "behind" else "" %}{% elif ci_figure == "unconfirmed" %}{% set supported = "not confirmed" %}{% set at_lead = " · the run of " %}{% set at_commit = ci.commit | truncate(length=7, end="") %}{% set at_tail = " is " ~ (ci.state | default(value="unknown")) %}{% endif -%}
 {%- set chain_sv = ci.claims.supported if ci_figure in ["current", "behind"] else ci_figure -%}
 {%- set chain_ss = "unmeasured" -%}{%- if ci_figure != "unmeasured" -%}{%- set chain_ss = ci.state | default(value="unknown") -%}{%- endif -%}
 {%- set nodes = [
@@ -42,7 +44,7 @@
   {"id": "rules", "lane": "held", "label": "blocking doctrines that stop the command", "v": blocking, "unit": "blocking, decided by a machine", "text": m.contract.caption, "href": "/doctrines/", "k": "rules-blocking"},
   {"id": "claims", "lane": "held", "label": "guaranteed claims, declared", "v": guaranteed, "unit": "of " ~ (caps.claims | length) ~ " claims", "text": caps.statuses.guaranteed, "href": "/guarantees/"},
   {"id": "use-cases", "lane": "held", "label": "executable use cases, run to build this page", "v": cat.use_cases | length, "unit": (cat.categories | length) ~ " areas", "text": m.hero.console_caption, "href": "/use-cases/"},
-  {"id": "evidence", "lane": "held", "label": "supported by the recorded run", "v": supported, "unit": "of " ~ guaranteed ~ " guaranteed" ~ supported_at, "text": m.chain.legend, "href": "/evidence/"}
+  {"id": "evidence", "lane": "held", "label": "supported by the recorded run", "v": supported, "unit": "of " ~ guaranteed ~ " guaranteed", "text": m.chain.legend, "href": "/evidence/"}
 ] -%}
 <figure class="not-format min-w-0 overflow-hidden rounded-xl border border-default bg-neutral-primary shadow-2xl ring-1 ring-brand-subtle" data-chain
         x-data="{ open: 'declared', choose(id) { this.open = id } }">
@@ -84,7 +86,7 @@
       <div id="chain-detail-{{ n.id }}" data-chain-detail="{{ n.id }}" x-show="open === '{{ n.id }}'">
         <p class="font-mono text-xs uppercase tracking-[0.2em] text-body-subtle">{{ n.label }}</p>
         <p{% if n.k %} data-figure="{{ n.k }}" data-figure-href="{{ get_url(path=n.href, trailing_slash=true) }}"{% endif %} class="mt-2 font-serif text-5xl font-semibold leading-none tracking-tight text-heading"{% if n.id == "evidence" %} data-supported="{{ chain_sv }}" data-supported-state="{{ chain_ss }}"{% endif %}>{{ n.v }}</p>
-        <p class="mt-1 font-mono text-xs text-body">{{ n.unit }}</p>
+        <p class="mt-1 font-mono text-xs text-body">{{ n.unit }}{% if n.id == "evidence" and at_commit %}{{ at_lead }}<span data-supported-at="{{ at_commit }}">{{ at_commit }}</span>{{ at_tail }}{% endif %}</p>
         <p class="mt-4 text-sm leading-relaxed text-heading">{{ n.text }}</p>
         <p class="mt-4 text-sm font-medium"><a href="{{ get_url(path=n.href, trailing_slash=true) }}" class="text-fg-brand hover:underline">{{ n.label }} &rarr;</a></p>
       </div>
