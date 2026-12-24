@@ -53,6 +53,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5341; they may not run concurrently |
+| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3318; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3448; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I3607; they may not run concurrently |

@@ -9,7 +9,7 @@
 # move the minutes to the repository's own runner by setting one variable, and unset it to
 # come back. This case reads validate.yml (MJ_5057_VALIDATE_YML overrides it) and holds:
 #
-#   1  every matrix job whose runner is not chosen by its own matrix runs on exactly the
+#   1  every Linux matrix job whose runner is not chosen by its own matrix runs on exactly the
 #      shard expression: a fork's pull request on ubuntu-latest, otherwise
 #      vars.MJ_SHARD_RUNNER, otherwise ubuntu-latest — so unset, nothing moves. Derived from
 #      the workflow, not from a list, so a new Linux matrix cannot be added without it.
@@ -58,6 +58,8 @@ holds() {
   while IFS="$(printf '\t')" read -r job m r; do
     [ "$m" = 1 ] || continue
     case "$r" in *'matrix.'*) continue ;; esac
+    # the sharded macOS jobs (I5381): a Linux label cannot stand in for them, which 2 holds
+    [ "$r" = macos-latest ] && continue
     want="$SHARD_EXPR"; [ "$job" = rust ] && want="$RUST_EXPR"
     [ "$r" = "$want" ] || { echo "    matrix job $job runs on '$r', not on the shard expression '$want'"; return 1; }
   done <<<"$rows"

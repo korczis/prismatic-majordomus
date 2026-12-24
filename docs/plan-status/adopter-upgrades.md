@@ -266,6 +266,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1980` | shares share/schemas with I5208; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I5341; they may not run concurrently |
+| WARN | `scope_conflict` | `I1980` | shares test/cases with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I2654; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I2672; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I2674; they may not run concurrently |
@@ -516,6 +517,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I5208; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I5341; they may not run concurrently |
+| WARN | `scope_conflict` | `I1990` | shares test/cases with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I2059; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I2115; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I2148; they may not run concurrently |
@@ -800,3 +802,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I5294; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I5335; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I5341; they may not run concurrently |
+| WARN | `scope_conflict` | `I1999` | shares test/cases with I5381; they may not run concurrently |

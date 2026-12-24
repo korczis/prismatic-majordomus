@@ -83349,14 +83349,17 @@
         "facts": {
           "created_at": "2026-11-12",
           "current_state": "At origin/master d34f159439f: macos has timeout-minutes 110 and bench 25 on macos-latest; ci needs both; release-verdict reads the newest `ci` check-run by id and refuses anything but success.",
-          "depends_on": [],
+          "depends_on": [
+            "I5381"
+          ],
           "evidence_required": [
             "test"
           ],
           "milestone": "a-release-is-proven-end-to-end",
           "non_scope": [
             "Dropping the macos or bench jobs, or running them on every push",
-            "The suite's case-time budget (pull request 3008)"
+            "The suite's case-time budget (pull request 3008)",
+            "The macos and bench bounds and what those jobs run: I5381"
           ],
           "parallel_safe": true,
           "priority": "p1",
@@ -94329,6 +94332,45 @@
           "validation": [
             "bash test/run.sh 5057_the_shard_matrices_run_where_a_variable_says",
             "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5381",
+        "kind": "issue",
+        "label": "I5381",
+        "summary": "The nightly macos and bench jobs finish, so what fails on macOS is read",
+        "route": "/cockpit/objects/issue/i5381",
+        "source": ".ai/repo/project/issues/I5381.yaml",
+        "facts": {
+          "created_at": "2026-12-24",
+          "depends_on": [],
+          "evidence_required": [
+            "test"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "What release-verdict makes of an on-demand timeout: I4579",
+            "Running either job on a push"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5381.yaml",
+            ".ai/repo/project/issues/I4579.yaml",
+            ".github/workflows/validate.yml",
+            "docs/CI.md",
+            "scripts",
+            "test/cases/3480_the_shell_floor_is_bash_3_2_and_bsd_userland.sh",
+            "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
+            "test/cases/5381_the_nightly_macos_jobs_can_finish.sh"
+          ],
+          "serves": [],
+          "slug": "the-nightly-macos-jobs-finish",
+          "validation": [
+            "bash test/run.sh 5381_the_nightly_macos_jobs_can_finish",
+            "bash test/run.sh 3480_the_shell_floor_is_bash_3_2_and_bsd_userland"
           ]
         }
       },
@@ -124469,6 +124511,13 @@
         "label": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
         "route": "/cockpit/objects/test/test-cases-5377-a-head-off-the-trunk-is-not-refused-for-the-trunks-deploy-sh",
         "source": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5381_the_nightly_macos_jobs_can_finish.sh",
+        "kind": "test",
+        "label": "test/cases/5381_the_nightly_macos_jobs_can_finish.sh",
+        "route": "/cockpit/objects/test/test-cases-5381-the-nightly-macos-jobs-can-finish-sh",
+        "source": "test/cases/5381_the_nightly_macos_jobs_can_finish.sh"
       },
       {
         "id": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
@@ -167176,6 +167225,11 @@
       },
       {
         "source": "majordomus://issue/I4579",
+        "target": "majordomus://issue/I5381",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I4579",
         "target": "majordomus://milestone/a-release-is-proven-end-to-end",
         "kind": "belongs_to"
       },
@@ -170166,6 +170220,16 @@
       },
       {
         "source": "majordomus://issue/I5341",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5381",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5381",
         "target": "majordomus://milestone/ci-critical-path",
         "kind": "belongs_to"
       },
@@ -178765,6 +178829,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5381_the_nightly_macos_jobs_can_finish.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -183821,8 +183890,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4929,
-      "edges": 11095,
+      "nodes": 4931,
+      "edges": 11099,
       "acyclic": false,
       "truncated": false
     }

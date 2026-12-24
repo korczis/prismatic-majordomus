@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "3b166e1cdfc9e57b9d4cc9b9789a3e53241836b701ab364003569a32b9cf1a08",
+    "fingerprint": "e506285ba96841eb09b1a540d1750cf7b9bf2f98c61fd64e8a139b286b9ab676",
     "summary": {
-      "total": 4443,
+      "total": 4445,
       "builtin": 241,
-      "declarative": 4202,
+      "declarative": 4204,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4202
+        "resource": 4204
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4212
+        "implemented": 4214
       },
       "mcp_tools": 220,
-      "mcp_resources": 4260,
+      "mcp_resources": 4262,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1495,
+        "capabilities": 1496,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 753,
+        "capabilities": 754,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d32669c7b69b8563694bb8426f43d5d6229950ab957197e5147664ead78c3e77",
+    "fingerprint": "9240609668a20c3c1cac9323a61d495c945f72e8222f24bb636f6a2b6209cc40",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1495,
+      "issue": 1496,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 753,
+      "test": 754,
       "use-case": 50,
       "workspace": 1
     },
@@ -110478,7 +110478,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 58608
+        "bytes": 59126
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110910,7 +110910,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159022
+        "bytes": 159143
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -128852,7 +128852,7 @@
         "path": ".ai/repo/project/issues/I4579.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3376
+        "bytes": 3263
       },
       {
         "uri": "majordomus://issue/I4580",
@@ -131493,6 +131493,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2362
+      },
+      {
+        "uri": "majordomus://issue/I5381",
+        "kind": "issue",
+        "identity": "I5381",
+        "title": "The nightly macos and bench jobs finish, so what fails on macOS is read",
+        "description": "Cut the scheduled macos and bench jobs of validate.yml into parts that finish inside a bound derived from a measured run: the behavioural suite as the shards test/run.sh already deals plus the crate's suites, the benchmark check as one job per transport; and repair what the cut jobs never said was failing under the stock macOS shell.",
+        "path": ".ai/repo/project/issues/I5381.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3239
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -145439,7 +145450,7 @@
         "identity": "test/cases/3480_the_shell_floor_is_bash_3_2_and_bsd_userland.sh",
         "path": "test/cases/3480_the_shell_floor_is_bash_3_2_and_bsd_userland.sh",
         "source_class": "case",
-        "bytes": 6861
+        "bytes": 8514
       },
       {
         "uri": "majordomus://test/test/cases/349_a_step_reports_its_own_time.sh",
@@ -147031,7 +147042,7 @@
         "identity": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "path": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "source_class": "case",
-        "bytes": 9409
+        "bytes": 9547
       },
       {
         "uri": "majordomus://test/test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
@@ -147216,6 +147227,14 @@
         "path": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
         "source_class": "case",
         "bytes": 3205
+      },
+      {
+        "uri": "majordomus://test/test/cases/5381_the_nightly_macos_jobs_can_finish.sh",
+        "kind": "test",
+        "identity": "test/cases/5381_the_nightly_macos_jobs_can_finish.sh",
+        "path": "test/cases/5381_the_nightly_macos_jobs_can_finish.sh",
+        "source_class": "case",
+        "bytes": 4844
       },
       {
         "uri": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
@@ -149503,7 +149522,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1495
+      "objects": 1496
     },
     {
       "name": "knowledge",
@@ -149665,7 +149684,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 753
+      "objects": 754
     },
     {
       "name": "use-case",

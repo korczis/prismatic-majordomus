@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.5.1",
-  "source_hash": "889b81f2afa4b24929cbd457dc57f817885a3adc39eea1f545189c211481964f",
+  "source_hash": "45a8350822df2c1bc5623cb3db1c3e0210eea77657d008e79d03a7790b3008c9",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -1027,6 +1027,7 @@
     "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
     "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
     "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+    "test/cases/5381_the_nightly_macos_jobs_can_finish.sh",
     "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
     "test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
     "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
@@ -3160,6 +3161,7 @@
     ".ai/repo/project/issues/I5330.yaml",
     ".ai/repo/project/issues/I5334.yaml",
     ".ai/repo/project/issues/I5335.yaml",
-    ".ai/repo/project/issues/I5341.yaml"
+    ".ai/repo/project/issues/I5341.yaml",
+    ".ai/repo/project/issues/I5381.yaml"
   ]
 }

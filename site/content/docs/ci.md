@@ -154,8 +154,8 @@ only when the plan is asked for it (`scripts/ci-plan --on-demand`), which the ni
 schedule, a dispatch and a `ci:full` pull request do and a routine push does not. Three
 gates carry it — `macos`, `rust-bench` and `installer-live` — and what they share is a macOS
 runner rather than a subject. The reason is arithmetic, and the model states it: this
-repository pushes to master about every seven minutes, the macOS suite runs for about 106
-minutes, and three macOS jobs per push is demand no shared runner pool answers. On
+repository pushes to master about every seven minutes, the macOS suite takes hours of runner
+time, and three macOS jobs per push is demand no shared runner pool answers. On
 2026-09-10 four master runs had every Linux job finished — five of them red — while their
 `ci` job had not started, because it needs those three and they had been queued for hours;
 master carried the defects overnight with every check apparently green, because a run that
@@ -738,6 +738,13 @@ this repository waits hours for and a gate queued behind one reports nothing at 
 change that is likely to be platform-dependent — the shell tool, the distribution, the
 crate's process and file handling — should carry the `ci:full` label rather than wait for
 the night, and that is a judgement a reviewer makes, not one the model can.
+
+Both long macOS jobs are cut into parts (I5381). `macos` runs the suite as the shards
+`test/run.sh` deals, and the crate's own suites as one part more; `bench` runs one job per
+transport of `majordomus bench --transport`. Undivided, no scheduled run from 2026-09-11 to
+2026-12-24 had a verdict from either: each was cancelled at its bound, and since the runner
+prints why a case failed only after the last case, nobody read what fails on macOS. Case 5381
+holds that the parts are the whole suite and every transport.
 
 ## Telemetry and budgets
 
