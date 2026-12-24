@@ -708,7 +708,13 @@ jobs:
     # already carries one of its own (test/run.sh, `majordomus-timeout:`); it stays the
     # number .ai/repo/ci/suite.yaml declares (case 417) and bounds every shard below too.
     timeout-minutes: 225
-    runs-on: ubuntu-latest
+    # Where the fan-ins run (I5288). This union and the other four — site-probe, interactions,
+    # ui and evidence — only join what their shards uploaded and judge it, yet each waited for
+    # a hosted slot after its shards had finished: on 2026-12-17 the last two jobs of #3596 and
+    # #3701 queued 15-37 minutes behind sixteen validate runs while four self-hosted runners
+    # were idle. They run where the owner points vars.MJ_FANIN_RUNNER (a runner label), with
+    # the shards' fork guard; unset, they are hosted exactly as before. Case 5057 holds the five.
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_FANIN_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
@@ -833,7 +839,10 @@ jobs:
     # plan-record-cases gate (#1185, ~50 cases at MJ_TEST_JOBS=4) was killed by the old bound
     # at 21:28 after 10 of its minutes. 90 leaves that gate about 25 minutes and a slow runner
     # its margin; lanes 1 and 2 finish far inside it.
-    timeout-minutes: 90
+    # 180 since I5257: on the self-hosted label (vars.MJ_SHARD_RUNNER=lundra, 2026-12-15) lanes
+    # 1 and 3 ran 90-94 min and were cancelled at 90 (runs 49553197892, 49559919377), against
+    # 51-59 min hosted; a hosted lane still finishes far inside it.
+    timeout-minutes: 180
     # where the lanes run: vars.MJ_RUST_RUNNER, else vars.MJ_SHARD_RUNNER, hosted when both are
     # unset or the pull request is a fork's (suite-shard, I5074). A lane needs more memory than
     # a shard, so it may run elsewhere, but on native Linux: under amd64 emulation starting an
@@ -1179,7 +1188,7 @@ jobs:
     needs: [plan, suite, rust, coverage, build]
     if: ${{ !cancelled() && needs.plan.result == 'success' && (needs.plan.outputs.shell_suite == 'true' || needs.plan.outputs.rust_check == 'true' || needs.plan.outputs.rust_integration == 'true') }}
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_FANIN_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: read
       # `gh workflow run pages.yml`, and nothing else of Actions
@@ -1545,7 +1554,7 @@ jobs:
     needs: [plan, site-probe-shard]
     if: ${{ !cancelled() && needs.plan.outputs.site_probe == 'true' }}
     timeout-minutes: 10
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_FANIN_RUNNER || 'ubuntu-latest' }}
     env:
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
     steps:
@@ -1648,7 +1657,7 @@ jobs:
     needs: [plan, interaction-probe-shard]
     if: ${{ !cancelled() && needs.plan.outputs.interaction_probe == 'true' }}
     timeout-minutes: 10
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_FANIN_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv
@@ -1719,10 +1728,16 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     # about 13 minutes of setup and a build of the site that is bounded at 40, then the audit step's
-    # 35 minutes: the step is the one that runs out of time, never the job
-    timeout-minutes: 70
+    # 35 minutes: the step is the one that runs out of time, never the job. On a self-hosted
+    # label those two bounds are doubled (MJ_CI_BOUND_SCALE below, I5257), and 160 holds both.
+    timeout-minutes: 160
     # where the shards run: vars.MJ_SHARD_RUNNER, hosted when unset or a fork's (suite-shard, I5074)
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_SHARD_RUNNER || 'ubuntu-latest' }}
+    env:
+      # the factor each timed step's bound is multiplied by: 2 where runs-on above resolves to a
+      # self-hosted label, which ran these steps at 1.6-2x hosted time (ui-shard (1)-(3) of run
+      # 49553197892 stopped at exit 124), and 1 on a hosted runner, whose bounds stay as written
+      MJ_CI_BOUND_SCALE: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && '1' || ((vars.MJ_SHARD_RUNNER || 'ubuntu-latest') == 'ubuntu-latest' && '1' || '2') }}
     steps:
       - uses: actions/checkout@v4
       - id: site
@@ -1851,7 +1866,7 @@ jobs:
     if: ${{ !cancelled() && needs.plan.outputs.ui_audit == 'true' }}
     # the join is seconds; the report needs the executable, which the Rust cache restores
     timeout-minutes: 30
-    runs-on: ubuntu-latest
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_FANIN_RUNNER || 'ubuntu-latest' }}
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
       MJ_CI_RECEIPTS: ${{ github.workspace }}/receipts.tsv

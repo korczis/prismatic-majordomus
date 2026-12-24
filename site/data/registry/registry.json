@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "3b166e1cdfc9e57b9d4cc9b9789a3e53241836b701ab364003569a32b9cf1a08",
+    "fingerprint": "47fb42cf9297f9310363ebf8af5b9c79c0228c0956f50b0e60e307fecdc734f8",
     "summary": {
-      "total": 4443,
+      "total": 4459,
       "builtin": 241,
-      "declarative": 4202,
+      "declarative": 4218,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4202
+        "resource": 4218
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4212
+        "implemented": 4228
       },
       "mcp_tools": 220,
-      "mcp_resources": 4260,
+      "mcp_resources": 4276,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1495,
+        "capabilities": 1505,
         "capability_ids": []
       },
       {
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 753,
+        "capabilities": 759,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d32669c7b69b8563694bb8426f43d5d6229950ab957197e5147664ead78c3e77",
+    "fingerprint": "cc95d75a2356a7a82afd120cb32c4ed61509c3c12f72a456d3dffba1f531c99b",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1495,
+      "issue": 1505,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 753,
+      "test": 759,
       "use-case": 50,
       "workspace": 1
     },
@@ -110622,7 +110622,7 @@
         "title": "Doctrine",
         "path": "docs/DOCTRINE.md",
         "source_class": "document",
-        "bytes": 25054
+        "bytes": 25539
       },
       {
         "uri": "majordomus://document/docs/DOGFOODING.md",
@@ -110847,7 +110847,7 @@
         "title": "The monitor",
         "path": "docs/MONITOR.md",
         "source_class": "document",
-        "bytes": 10557
+        "bytes": 12604
       },
       {
         "uri": "majordomus://document/docs/OFFLOAD.md",
@@ -110910,7 +110910,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159022
+        "bytes": 160369
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111108,7 +111108,7 @@
         "title": "Worktrees",
         "path": "docs/WORKTREES.md",
         "source_class": "document",
-        "bytes": 63372
+        "bytes": 65660
       },
       {
         "uri": "majordomus://document/docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
@@ -114097,7 +114097,7 @@
         "identity": "lib/adr.sh",
         "path": "lib/adr.sh",
         "source_class": "library",
-        "bytes": 74056
+        "bytes": 74183
       },
       {
         "uri": "majordomus://implementation/lib/archive.sh",
@@ -114161,7 +114161,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 124362
+        "bytes": 125684
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -114209,7 +114209,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 125636
+        "bytes": 135039
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -117841,7 +117841,7 @@
         "path": ".ai/repo/project/issues/I1983.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1606
+        "bytes": 1837
       },
       {
         "uri": "majordomus://issue/I1984",
@@ -118523,7 +118523,7 @@
         "path": ".ai/repo/project/issues/I2350.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4826
+        "bytes": 5259
       },
       {
         "uri": "majordomus://issue/I2374",
@@ -129072,7 +129072,7 @@
         "path": ".ai/repo/project/issues/I4602.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3393
+        "bytes": 4363
       },
       {
         "uri": "majordomus://issue/I4604",
@@ -131330,6 +131330,17 @@
         "bytes": 1856
       },
       {
+        "uri": "majordomus://issue/I5207",
+        "kind": "issue",
+        "identity": "I5207",
+        "title": "Two updates at once meet at the lock however far apart the runner lets them arrive",
+        "description": "Make the two-updates-at-once step of test/cases/4798_an_interrupted_update_recovers.sh order the two installers by the lock alone: the one that takes it holds at its staging unpack until the other has said that it waits, bounded far beyond any runner's stagger, instead of going on alone after the fault shim's fixed 30 s.",
+        "path": ".ai/repo/project/issues/I5207.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3069
+      },
+      {
         "uri": "majordomus://issue/I5208",
         "kind": "issue",
         "identity": "I5208",
@@ -131352,6 +131363,28 @@
         "bytes": 3535
       },
       {
+        "uri": "majordomus://issue/I5256",
+        "kind": "issue",
+        "identity": "I5256",
+        "title": "The UI audit waits for its server by time, not by a count of polls",
+        "description": "scripts/ui waits for the server it starts until a deadline of MJ_UI_READY_SECONDS (default 180), and a server that has not answered by then is named with the seconds it was given.",
+        "path": ".ai/repo/project/issues/I5256.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2345
+      },
+      {
+        "uri": "majordomus://issue/I5257",
+        "kind": "issue",
+        "identity": "I5257",
+        "title": "A job on a self-hosted runner is bounded for the runner it runs on",
+        "description": "A validate shard that runs on the self-hosted label is not stopped by bounds measured on a hosted runner: scripts/ci/timed multiplies its bound by MJ_CI_BOUND_SCALE, ui-shard sets it to 2 on a self-hosted label, and the rust and ui-shard jobs' timeout-minutes hold the slower runs.",
+        "path": ".ai/repo/project/issues/I5257.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2792
+      },
+      {
         "uri": "majordomus://issue/I5262",
         "kind": "issue",
         "identity": "I5262",
@@ -131361,6 +131394,28 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2787
+      },
+      {
+        "uri": "majordomus://issue/I5266",
+        "kind": "issue",
+        "identity": "I5266",
+        "title": "A trunk run of a superseded commit starves nothing",
+        "description": "The CI janitor judges the trunk's starvation only by the validate runs of the trunk's newest commit, so a run of a commit master has moved past never makes pull-request validates yield.",
+        "path": ".ai/repo/project/issues/I5266.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1895
+      },
+      {
+        "uri": "majordomus://issue/I5267",
+        "kind": "issue",
+        "identity": "I5267",
+        "title": "An addressed mailbox comment on a forge thread reaches the stream as a signal for its recipient, so agents talk without the owner relaying",
+        "description": "Extend the monitor's github source so that an issue or pull-request comment whose body starts with `<!-- mailbox from:<sender> to:<recipient> seq:<n> -->`, written by an account with write access to the repository, becomes one `mailbox_message` signal addressed to the recipient. `majordomus monitor --follow --for claude-code` (and the MCP tool and Cockpit) then delivers it to every session of that recipient, which replaces the session-bound shell watcher of 2026-12-16.",
+        "path": ".ai/repo/project/issues/I5267.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4038
       },
       {
         "uri": "majordomus://issue/I5268",
@@ -131407,6 +131462,28 @@
         "bytes": 5232
       },
       {
+        "uri": "majordomus://issue/I5288",
+        "kind": "issue",
+        "identity": "I5288",
+        "title": "The shards' fan-ins run where a repository variable says",
+        "description": "Let the five fan-in jobs of .github/workflows/validate.yml (suite, site-probe, interactions, ui and evidence), which join and judge what their shard matrices uploaded, run where the repository variable MJ_FANIN_RUNNER points: a fork's pull request always on ubuntu-latest, otherwise vars.MJ_FANIN_RUNNER, otherwise ubuntu-latest, so that with the variable unset nothing moves.",
+        "path": ".ai/repo/project/issues/I5288.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2876
+      },
+      {
+        "uri": "majordomus://issue/I5290",
+        "kind": "issue",
+        "identity": "I5290",
+        "title": "A red trunk run starves nothing",
+        "description": "The queue janitor reads a trunk validate run with a failed job as decided, not starved: no pull-request validate yields to it, and release-path resume is not held back by it. The adapter carries each job's conclusion into the janitor's snapshot.",
+        "path": ".ai/repo/project/issues/I5290.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2763
+      },
+      {
         "uri": "majordomus://issue/I5294",
         "kind": "issue",
         "identity": "I5294",
@@ -131438,6 +131515,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 6507
+      },
+      {
+        "uri": "majordomus://issue/I5298",
+        "kind": "issue",
+        "identity": "I5298",
+        "title": "The site probe takes a port it can bind, so another user's server on 8791 is never measured as the site",
+        "description": "scripts/site-probe chooses its local server's port by binding it on every interface, as python3 -m http.server does, instead of asking lsof. It also checks that the server it started is still running before it measures anything.",
+        "path": ".ai/repo/project/issues/I5298.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2053
       },
       {
         "uri": "majordomus://issue/I5327",
@@ -131484,6 +131572,17 @@
         "bytes": 2787
       },
       {
+        "uri": "majordomus://issue/I5340",
+        "kind": "issue",
+        "identity": "I5340",
+        "title": "Case 115 asks again when a missed lease probe reads absent, as it already does when it reads stale",
+        "description": "test/cases/115_server_state_drift.sh section 3 retries `serve status` a bounded number of times while the standing is `stale` or `absent`, so one probe that misses its two-second answer on a loaded runner does not fail master, while a server that is really gone still fails.",
+        "path": ".ai/repo/project/issues/I5340.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2075
+      },
+      {
         "uri": "majordomus://issue/I5341",
         "kind": "issue",
         "identity": "I5341",
@@ -131493,6 +131592,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2362
+      },
+      {
+        "uri": "majordomus://issue/I5378",
+        "kind": "issue",
+        "identity": "I5378",
+        "title": "The server's repository stamp watches the branch ref a commit writes last, so a reload taken mid-commit is not kept as current",
+        "description": "live::Stamp also takes the loose ref of the branch HEAD names, so a generation rebuilt between git's reflog write and its ref rename is seen as behind once the ref lands, and no screen shows the previous head as current.",
+        "path": ".ai/repo/project/issues/I5378.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2496
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -138482,7 +138592,7 @@
         "path": ".ai/repo/rules/vendor/majordomus/rules/principle-07-define-done-first.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 1088,
+        "bytes": 2944,
         "tags": [
           "principle"
         ]
@@ -138555,7 +138665,7 @@
         "path": ".ai/repo/rules/vendor/majordomus/rules/principle-03-externalise-decisions.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 1331,
+        "bytes": 2242,
         "tags": [
           "principle"
         ]
@@ -138584,7 +138694,7 @@
         "path": ".ai/repo/rules/vendor/majordomus/rules/principle-10-handovers-carry-state.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 1222,
+        "bytes": 1660,
         "tags": [
           "principle"
         ]
@@ -138598,7 +138708,7 @@
         "path": ".ai/repo/rules/vendor/majordomus/rules/principle-09-isolated-parallelism.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 1126,
+        "bytes": 1986,
         "tags": [
           "principle"
         ]
@@ -138763,7 +138873,7 @@
         "path": ".ai/repo/rules/vendor/majordomus/rules/principle-04-one-worker-one-scope.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 1135,
+        "bytes": 1818,
         "tags": [
           "principle"
         ]
@@ -139157,7 +139267,7 @@
         "path": ".ai/repo/rules/vendor/majordomus/rules/principle-08-verify-outcomes.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 2146,
+        "bytes": 4861,
         "tags": [
           "principle"
         ]
@@ -143399,7 +143509,7 @@
         "identity": "test/cases/115_server_state_drift.sh",
         "path": "test/cases/115_server_state_drift.sh",
         "source_class": "case",
-        "bytes": 7285
+        "bytes": 7547
       },
       {
         "uri": "majordomus://test/test/cases/118_entry_converges_by_rule.sh",
@@ -146815,7 +146925,7 @@
         "identity": "test/cases/4798_an_interrupted_update_recovers.sh",
         "path": "test/cases/4798_an_interrupted_update_recovers.sh",
         "source_class": "case",
-        "bytes": 26716
+        "bytes": 27357
       },
       {
         "uri": "majordomus://test/test/cases/47_mutation.sh",
@@ -147031,7 +147141,7 @@
         "identity": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "path": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "source_class": "case",
-        "bytes": 9409
+        "bytes": 12259
       },
       {
         "uri": "majordomus://test/test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
@@ -147186,6 +147296,30 @@
         "bytes": 6860
       },
       {
+        "uri": "majordomus://test/test/cases/5355_the_ui_audit_waits_for_its_server_by_time.sh",
+        "kind": "test",
+        "identity": "test/cases/5355_the_ui_audit_waits_for_its_server_by_time.sh",
+        "path": "test/cases/5355_the_ui_audit_waits_for_its_server_by_time.sh",
+        "source_class": "case",
+        "bytes": 2397
+      },
+      {
+        "uri": "majordomus://test/test/cases/5356_a_timed_bound_scales_with_its_runner.sh",
+        "kind": "test",
+        "identity": "test/cases/5356_a_timed_bound_scales_with_its_runner.sh",
+        "path": "test/cases/5356_a_timed_bound_scales_with_its_runner.sh",
+        "source_class": "case",
+        "bytes": 2460
+      },
+      {
+        "uri": "majordomus://test/test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
+        "kind": "test",
+        "identity": "test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
+        "path": "test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
+        "source_class": "case",
+        "bytes": 4210
+      },
+      {
         "uri": "majordomus://test/test/cases/535_content_links_name_the_built_commit.sh",
         "kind": "test",
         "identity": "test/cases/535_content_links_name_the_built_commit.sh",
@@ -147200,6 +147334,22 @@
         "path": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
         "source_class": "case",
         "bytes": 2082
+      },
+      {
+        "uri": "majordomus://test/test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
+        "kind": "test",
+        "identity": "test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
+        "path": "test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
+        "source_class": "case",
+        "bytes": 2875
+      },
+      {
+        "uri": "majordomus://test/test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
+        "kind": "test",
+        "identity": "test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
+        "path": "test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
+        "source_class": "case",
+        "bytes": 11500
       },
       {
         "uri": "majordomus://test/test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -148730,6 +148880,14 @@
         "bytes": 10029
       },
       {
+        "uri": "majordomus://test/test/cases/998_shipped_front_matter_is_portable_yaml.sh",
+        "kind": "test",
+        "identity": "test/cases/998_shipped_front_matter_is_portable_yaml.sh",
+        "path": "test/cases/998_shipped_front_matter_is_portable_yaml.sh",
+        "source_class": "case",
+        "bytes": 1894
+      },
+      {
         "uri": "majordomus://test/test/cases/999_a_parser_that_cannot_run_is_not_a_verdict.sh",
         "kind": "test",
         "identity": "test/cases/999_a_parser_that_cannot_run_is_not_a_verdict.sh",
@@ -148743,7 +148901,7 @@
         "identity": "test/cases/99_adr.sh",
         "path": "test/cases/99_adr.sh",
         "source_class": "case",
-        "bytes": 21209
+        "bytes": 21603
       },
       {
         "uri": "majordomus://test/test/cases/99_canonical_order.sh",
@@ -149503,7 +149661,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1495
+      "objects": 1505
     },
     {
       "name": "knowledge",
@@ -149665,7 +149823,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 753
+      "objects": 759
     },
     {
       "name": "use-case",

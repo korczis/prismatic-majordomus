@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-screen-is-fast-bounded-and-says-why](https://majordomus.dev/plan/a-screen-is-fast-bounded-and-says-why/) | PLANNED | 0/8 | 7 | 1 | 0 | 0 | 0 | Every screen of majordomus ui answers a conditional request without rendering, draws no more rows or nodes than a stated bound, and explains each of its readings over a capability. A move of the repository reads again only the sources that read what moved, the bench measures 1, 20 and 100 readers at once, and the Cockpit's pages are drawn from readings as the UI's are. |
+| [a-screen-is-fast-bounded-and-says-why](https://majordomus.dev/plan/a-screen-is-fast-bounded-and-says-why/) | PLANNED | 0/9 | 8 | 1 | 0 | 0 | 0 | Every screen of majordomus ui answers a conditional request without rendering, draws no more rows or nodes than a stated bound, and explains each of its readings over a capability. A move of the repository reads again only the sources that read what moved, the bench measures 1, 20 and 100 readers at once, and the Cockpit's pages are drawn from readings as the UI's are. |
 
 ## Issues
 
@@ -23,6 +23,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4498](https://majordomus.dev/plan/i4498/) | READY | 2 | I2486 | The bench reads a screen from 1, 20 and 100 readers at once, and a hundred readers of an unread source run its handler once |
 | [I4499](https://majordomus.dev/plan/i4499/) | READY | 2 | I2486 | The Cockpit's pages ask for readings: no page of the technical layer computes on the request |
 | [I5335](https://majordomus.dev/plan/i5335/) | READY | 0 | — | The observatory screen keeps half its budget on a slow hosted runner, and one slow tail does not fail the budget gate |
+| [I5378](https://majordomus.dev/plan/i5378/) | READY | 0 | — | The server's repository stamp watches the branch ref a commit writes last, so a reload taken mid-commit is not kept as current |
 
 ## Findings
 

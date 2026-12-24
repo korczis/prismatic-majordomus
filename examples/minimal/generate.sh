@@ -9,6 +9,9 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; MJ="$ROOT/bin/majordomus"
 # the absolute path of a directory that no longer exists — which is how the committed one
 # came to name one.
 T="$(cd "$(mktemp -d "${TMPDIR:-/tmp}/mj-example.XXXXXX")" && pwd -P)"; trap 'rm -rf "$T"' EXIT
+# Run from a hook, git would name this repository in GIT_DIR and the lines below would write here.
+# shellcheck disable=SC2046 # the names are words
+unset $(git rev-parse --local-env-vars)
 cd "$T"; git init -q .; git config user.email dev@example.com; git config user.name dev
 mkdir -p lib/auth test; echo 'callback = 1' > lib/auth/oauth.rb; echo 'ok' > test/oauth_test.rb
 git add . && git commit -qm "initial" 

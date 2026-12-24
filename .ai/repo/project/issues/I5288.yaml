@@ -1,0 +1,32 @@
+id: I5288
+milestone: ci-critical-path
+title: "The shards' fan-ins run where a repository variable says"
+slug: the-fan-ins-run-where-a-variable-says
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Let the five fan-in jobs of .github/workflows/validate.yml (suite, site-probe, interactions, ui and evidence), which join and judge what their shard matrices uploaded, run where the repository variable MJ_FANIN_RUNNER points: a fork's pull request always on ubuntu-latest, otherwise vars.MJ_FANIN_RUNNER, otherwise ubuntu-latest, so that with the variable unset nothing moves."
+why: "On 2026-12-17 the shard matrices and the ci verdict already ran where MJ_SHARD_RUNNER and MJ_AGGREGATE_RUNNER point (I5074, I4532), but the fan-ins were hard-coded to ubuntu-latest. With sixteen validate runs queued for the account's hosted slots, the last two jobs of #3596 (interactions, evidence) and #3701 (suite, interactions) waited 15-37 minutes for a hosted runner after every shard they join had finished, while lundra-1, proton-ci, mac-ci-2 and imac-1 were online and idle. A fan-in downloads artifacts and runs repository scripts; it needs no hosted image, and every minute it waits is a minute on the landing queue's critical path."
+current_state: "suite, site-probe, interactions, ui and evidence run on ubuntu-latest unconditionally."
+desired_state: "The five fan-ins run on the fork guard, then vars.MJ_FANIN_RUNNER, then 'ubuntu-latest'; with the variable unset every one resolves to ubuntu-latest as before, no other job reads the variable, and case 5057 refuses each departure on a mutated copy. Setting the variable is the owner's decision (I5074's rule for the runner variables)."
+scope:
+  - ".ai/repo/project/issues/I5288.yaml"
+  - ".github/workflows/validate.yml"
+  - "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh"
+  - "site/content/plan/I5288.md"
+non_scope:
+  - "Setting vars.MJ_FANIN_RUNNER or any other runner variable: the owner's decision"
+  - "The shard matrices, the ci verdict and pages.yml's jobs, which keep their variables"
+  - "The single jobs that are not fan-ins (build, structure, site, coverage, cockpit, mesh-lab, pages and the rest)"
+depends_on: []
+acceptance_criteria:
+  - "suite, site-probe, interactions, ui and evidence run on the fork guard, then vars.MJ_FANIN_RUNNER, then 'ubuntu-latest'"
+  - "No other job of validate.yml reads vars.MJ_FANIN_RUNNER"
+  - "Case 5057 refuses a fan-in without the fork guard, a fan-in falling back to anything but ubuntu-latest, a fan-in back on a plain runner and another job reading the variable"
+validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5057_the_shard_matrices_run_where_a_variable_says 26_ci_wiring"
+  - "majordomus plan validate"
+evidence_required:
+  - "fanin_runner_is_a_variable_case"
+serves: []
+created_at: 2026-12-17

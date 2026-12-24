@@ -1,0 +1,28 @@
+id: I5207
+milestone: safe-self-update
+title: "Two updates at once meet at the lock however far apart the runner lets them arrive"
+slug: the-race-holds-until-the-other-update-waits
+priority: p1
+profile: verification
+parallel_safe: true
+objective: "Make the two-updates-at-once step of test/cases/4798_an_interrupted_update_recovers.sh order the two installers by the lock alone: the one that takes it holds at its staging unpack until the other has said that it waits, bounded far beyond any runner's stagger, instead of going on alone after the fault shim's fixed 30 s."
+why: "Master validate 49263950521 (27db8e5ebfa, 2026-12-14) failed suite-shard (3) on this case alone (190 passed, 1 failed): 'two updates at once: the two updates did not meet at the lock exactly once', and the output of both installers holds no 'waiting for another installation' line, so they never overlapped. The installer takes its lock only after the download, the digest, the provenance and the probe of the unpacked executable, and the shard was running ten cases at once; the shim's hold (300 polls of 0.1 s) and the watch that ends it (600 polls) let the first installer through once the second had not arrived inside them. #3556 replaced a fixed pause with that hold; the hold's bound was the same kind of guess about the runner. Nothing in site/static/install.sh is at fault, and master stays red on a case that proves nothing about it."
+current_state: "Observed 2026-12-14 by the mesh helper on the MacBook. Master's last completed validate (49263950521, attempt 1) is red on suite-shard (3), its suite and its ci aggregate; 4798 is the shard's only failure, at 360 s. The earlier red master runs failed elsewhere (49037741849: 12_site_build and the command pages; 49161327758: ui-shard (3)). collision-check found no other branch on the case and the mesh board no session on it."
+desired_state: "The race's holder waits for the other installer's wait for as long as RACE_LIMIT (240 s) allows, the watch that releases it runs as long, every other hold of the case keeps the shim's default, and the case passes on a loaded runner while still failing, with both outputs, when the two genuinely never meet."
+scope:
+  - ".ai/repo/project/issues/I5207.yaml"
+  - "test/cases/4798_an_interrupted_update_recovers.sh"
+non_scope:
+  - "site/static/install.sh: the installer's lock is not at fault"
+  - "The other red master gates (12_site_build, ui-shard (3)): separate causes"
+depends_on: []
+acceptance_criteria:
+  - "The shim's hold is bounded by HOLD_LIMIT (default 300 tenths, as before) and race() passes RACE_LIMIT to both installers and bounds its watch by it"
+  - "test/cases/4798_an_interrupted_update_recovers.sh passes, its two race steps reporting exactly one wait each"
+  - "Negative control: with the second installer delayed past the old 30 s bound, the old case fails with no wait in either output and the new one passes"
+validation:
+  - "bin/majordomus plan validate"
+  - "bin/majordomus shell check"
+evidence_required:
+  - "two_updates_meet_at_the_lock"
+created_at: 2026-12-14

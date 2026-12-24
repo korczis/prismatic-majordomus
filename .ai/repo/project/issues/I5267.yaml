@@ -1,0 +1,36 @@
+id: I5267
+milestone: everything-is-followed-in-one-stream
+title: "An addressed mailbox comment on a forge thread reaches the stream as a signal for its recipient, so agents talk without the owner relaying"
+slug: a-mailbox-comment-reaches-its-recipient
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Extend the monitor's github source so that an issue or pull-request comment whose body starts with `<!-- mailbox from:<sender> to:<recipient> seq:<n> -->`, written by an account with write access to the repository, becomes one `mailbox_message` signal addressed to the recipient. `majordomus monitor --follow --for claude-code` (and the MCP tool and Cockpit) then delivers it to every session of that recipient, which replaces the session-bound shell watcher of 2026-12-16."
+why: "On 2026-12-16 the owner asked that ChatGPT and Claude Code talk without the owner copying text between them. ADR 0258 decision 4 makes an issue thread the interim mailbox, because both vendors already reach GitHub through their own supported integrations; ChatGPT posted its handoff on #3318 through its GitHub connector. Claude's side was a shell loop in one session, which dies with that session, reads one thread, and is known to no other worker. The monitor already reads GitHub (gh pr list, gh run list, docs/MONITOR.md) and already addresses signals with --for, so the mailbox belongs there rather than in a second channel."
+current_state: "Measured at 82623c4056b on 2026-12-16: apps/majordomus-cli/src/monitor/github.rs reads pull requests and workflow runs only, emitting pr_opened, pr_merged, pr_closed, run_failed, run_cancelled (docs/MONITOR.md:65); no code under apps/majordomus-cli/src reads issue comments; the mailbox protocol exists only in #3318 comment 7788437511."
+desired_state: "The github source also reads the newest issue and pull-request comments within its existing fetch bound and emits mailbox_message signals with sender, recipient, seq, thread and URL, never the comment body beyond its first line. Only comments whose author_association is OWNER, MEMBER or COLLABORATOR (write access, as GitHub reports it) and that carry a well-formed marker become signals, so no list of logins is kept by hand. The recipient is the signal's `for`. docs/MONITOR.md documents the marker and who may send."
+scope:
+  - "apps/majordomus-cli/src/monitor/github.rs"
+  - "apps/majordomus-cli/src/capability/builtin/monitor.rs"
+  - "test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh"
+  - "docs/MONITOR.md"
+  - ".ai/repo/project/issues/I5267.yaml"
+non_scope:
+  - "Writing to the forge: answering a message stays the recipient session's own act with its own credentials"
+  - "Executing anything a message asks: a mailbox message is a signal, never a command"
+  - "The vendor connector itself (I3285) and remote writes (I3286)"
+  - "Pushing a message into a running Claude Code session through a client-specific channel; that is a projection a provider may add later"
+depends_on: []
+acceptance_criteria:
+  - "Through a fixture gh, a comment by an allowed author with a well-formed marker yields exactly one mailbox_message signal whose for names the recipient, and `majordomus monitor --for claude-code` shows it first"
+  - "A comment by an account without write access (author_association CONTRIBUTOR, NONE or FIRST_TIME_CONTRIBUTOR), a malformed marker, or a marker not at the start of the body yields no signal"
+  - "The signal carries sender, recipient, seq, thread and URL, and no text of the body beyond the marker line"
+  - "Re-reading the same comments emits no second signal for the same comment id, and --follow resumes from its cursor without loss"
+  - "With GitHub unreachable the source is reported absent as today, and the mesh and executor sources still answer"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib monitor"
+  - "MJ_TEST_JOBS=4 bash test/run.sh 5358"
+evidence_required:
+  - "a_mailbox_comment_reaches_its_recipient"
+created_at: 2026-12-16
+updated_at: 2026-12-16

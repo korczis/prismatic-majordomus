@@ -751,8 +751,165 @@ mj_report_clone() {
   fi
   mj_report_uncommitted
   mj_report_install_currency
+  mj_report_bare_checkout
+  mj_report_scratch_repositories
   mj_report_trunk_distance
   mj_report_release_currency
+}
+
+# A repository with a checkout that its configuration calls bare (I4602). Every command that
+# needs a work tree (status, add, commit) then fails in that checkout with "this operation must be
+# run in a work tree", while the linked worktrees go on answering, so this reading is theirs to
+# make. It is what a test leaves behind when it runs `git init` under a hook of a linked
+# worktree. WARN, not FAIL: an owner may have chosen it, to keep every checkout in a linked
+# worktree.
+mj_report_bare_checkout() {
+  local common file
+  common="$(cd "$MJ_ROOT" && cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd -P)" || return 0
+  file="$(mj_bare_checkout "$common")" || return 0
+  mj_warn clone "bare" \
+    "$file says core.bare = true, and the repository of $common has a checkout: there, every command that needs a work tree (status, add, commit) fails; a test that ran git init under a hook leaves this" \
+    "git config --file '$file' core.bare false"
+}
+
+# Test scripts that build a git repository of their own and keep git's variables (I4602).
+#
+# Inside a hook git exports variables that name the repository: in a linked worktree an absolute
+# GIT_DIR, in a commit hook of either an absolute GIT_INDEX_FILE. `git init` and `git -C <tmp>
+# commit` obey them before any path they are given, so a test that meant its scratch directory
+# writes core.bare, commits and index entries into the real repository, for every worktree at once.
+#
+# Read: tracked files with a shell, JavaScript, TypeScript, Python or Ruby suffix and a line that
+# runs `git init`, when the file is a test (a test, spec or e2e directory) or makes a temporary
+# directory. A compiled language's tests are started by its build tool, not by name, and are
+# not read.
+#
+# In order: a file that drops the variables itself, before its `git init` when it is a shell
+# script; a file one of these stands before: a helper it sources or imports, a file that runs it by
+# name or runs its directory, a conftest.py above it; and every file, when every hook the
+# repository tracks (.githooks/, .husky/) drops them. Dropping means `git rev-parse
+# --local-env-vars`, every variable that begins with GIT_, an empty environment, or at least both
+# GIT_DIR and GIT_INDEX_FILE: one of the two leaves the other doing the same damage. Comments are
+# not read as code. Silent when every such file is in order.
+mj_scratch_repositories() {  # prints <file>:<line> of each script that keeps the variables
+  local makers drops
+  mj_scratch_grep() {  # the options undo a configuration that would quote, colour or recurse
+    git -C "$MJ_ROOT" -c core.quotePath=false -c submodule.recurse=false grep -lIE --no-color "$@" 2>/dev/null || true
+  }
+  makers="$(mj_scratch_grep --all-match -e '(^|[^[:alnum:]_-])init([^[:alnum:]_-]|$)' -e '[gG][iI][tT]' -- \
+    '*.sh' '*.bash' '*.bats' '*.js' '*.mjs' '*.cjs' '*.ts' '*.mts' '*.cts' '*.tsx' '*.py' '*.rb' \
+    ':!*node_modules/*' ':!*vendor/*')"
+  [ -n "$makers" ] || return 0
+  drops="$(mj_scratch_grep -e 'local-env-vars|GIT_INDEX_FILE|[^[:alnum:]]GIT_["'"'"'`/*]|env -i|env_clear' -- \
+    '*.sh' '*.bash' '*.bats' '*.js' '*.mjs' '*.cjs' '*.ts' '*.mts' '*.cts' '*.tsx' '*.py' '*.rb' \
+    '*Makefile' '*justfile' '.githooks/*' '.husky/*' ':!*node_modules/*' ':!*vendor/*')"
+  { git -C "$MJ_ROOT" ls-files -- '.githooks/pre-*' '.husky/pre-*' 2>/dev/null | sed 's/^/H /'
+    printf '%s\n' "$drops" | sed '/^$/d;s/^/D /'
+    printf '%s\n' "$makers" | sed 's/^/M /'; } | (
+    cd "$MJ_ROOT" && LC_ALL=C awk '
+      function base(p) { sub(/.*\//, "", p); return p }
+      function dir(p) { return p ~ /\// ? substr(p, 1, length(p) - length(base(p)) - 1) : "" }
+      function above(up, d) { return up == "" || d == up || index(d, up "/") == 1 }
+      function shell(f) { return f !~ /\.(js|mjs|cjs|ts|mts|cts|tsx|py|rb)$/ }
+      # a line without its comment; a whole-line comment is empty
+      function code(l, sh) {
+        if (l ~ /^[ \t]*(#|\/\/|\/\*|\*([ \t\/]|$))/) return ""
+        if (sh) sub(/[ \t]#.*$/, "", l)
+        return l
+      }
+      # text[f]: the code of f; guard[f]: the line that first names a variable to drop, 0 for none
+      function read(f,   l, i, t, sh, at) {
+        if (f in guard) return
+        sh = shell(f) || f ~ /\.(py|rb)$/
+        while ((getline l < f) > 0) {
+          i++; l = code(l, sh); t = t "\n" l
+          if (!at && l ~ /local-env-vars|GIT_|env -i|env_clear/) at = i
+        }
+        close(f); text[f] = t
+        if (t ~ /local-env-vars|env -i[ \t]|env_clear/) { guard[f] = at; return }
+        if (t !~ /(^|[^A-Za-z_])(unset|delete|pop|delenv|env_remove|undefined|None|nil|filter|startsWith|startswith|start_with|reject|except|del)([^A-Za-z_]|$)|-u +GIT_/) { guard[f] = 0; return }
+        if (t ~ /[^A-Za-z0-9]GIT_["\047`\/*]/ || (t ~ /GIT_DIR/ && t ~ /GIT_INDEX_FILE/)) guard[f] = at; else guard[f] = 0
+      }
+      # a runner of one directory and suffix: the lines that start something name it
+      function covered(d, ext,   k, g, gd, rel) {
+        for (k = 1; k <= n; k++) {
+          g = gs[k]; gd = dir(g)
+          if (base(g) == "conftest.py" && above(gd, d)) return 1
+          if (d != "" && index(runs[g], d "/")) return 1
+          if (!above(gd, d)) continue
+          rel = d == gd ? "" : substr(d, gd == "" ? 1 : length(gd) + 2)
+          if (rel != "" && index(runs[g], rel "/")) return 1
+          if (rel == "" && runs[g] ~ ("\\*[^ \"\047]*\\." ext)) return 1
+        }
+        return 0
+      }
+      function starts(t,   m, i, a, r) {
+        m = split(t, a, "\n")
+        for (i = 1; i <= m; i++) if (a[i] ~ /(^|[^A-Za-z_])(for|bash|sh|node|npx|tsx|deno|bun|python|python3|pytest|vitest|jest|mocha|bats|ruby|rspec|rake|find|xargs|glob|globSync|readdirSync|spawn|spawnSync|execFileSync)([^A-Za-z_]|$)|=\(/) r = r "\n" a[i]
+        return r
+      }
+      # the text sources, imports or requires the helper g
+      function uses(t, g,   b, stem) {
+        b = base(g); stem = b; sub(/\.[^.]*$/, "", stem)
+        if (stem ~ /^(index|main|__init__|mod)$/) {
+          b = base(dir(g)); if (b == "") return 0
+          return index(t, b "/" stem) || index(t, "/" b "\047") || index(t, "/" b "\"")
+        }
+        if (index(t, b) || index(t, "/" stem "\047") || index(t, "/" stem "\"")) return 1
+        if (g ~ /\.py$/) return t ~ ("(from|import)[ \t]+([A-Za-z0-9_.]*[.])?" stem "([^A-Za-z0-9_]|$)")
+        if (g ~ /\.rb$/) return index(t, "\"" stem "\"") || index(t, "\047" stem "\047")
+        return 0
+      }
+      # the line, or the line with the two before it when the words of one call stand apart
+      function makes(l, near, sh,   q, part) {
+        q = "[\"\047]"
+        if (l ~ /^[ \t]*(echo|printf|print|console\.)/) return 0
+        if (match(l, /(^|[^A-Za-z0-9_.-])[gG][iI][tT]["\047]?[ \t]+([^;&|"\047]|"[^"]*"|\047[^\047]*\047)*init([ \t;&|)"\047`]|$)/)) {
+          part = substr(l, RSTART, RLENGTH)
+          if (part !~ /[ \t](submodule|commit|clone|config|add|log|branch|tag|merge|checkout|switch|worktree|push|fetch|remote|lfs|flow)([ \t]|$)/ \
+            && part ~ /[ \t]init[^A-Za-z0-9_-]?$/ && (sh || l !~ /expect\(|assert|toBe|toContain|throw|Error\(/)) return 1
+        }
+        if (sh || l !~ (q "init" q)) return 0
+        part = near; sub((q "init" q ".*$"), "", part)
+        return part ~ /(^|[^A-Za-z0-9_.-])[gG][iI][tT]([^A-Za-z0-9_-]|[A-Z(])/ \
+          && part !~ (q "(submodule|commit|clone|config|lfs|flow)" q "[^;]*$") && part !~ /[ \t]-m[ \t]*$/
+      }
+      { f = substr($0, 3) }
+      /^H / { read(f); hooks++; if (guard[f]) guarded++; next }
+      hooks && hooks == guarded { exit }
+      /^D / { read(f); if (guard[f]) { gs[++n] = f; runs[f] = starts(text[f]) } ; next }
+      {
+        d = dir(f); b = base(f); ext = b; sub(/.*\./, "", ext); sh = shell(f)
+        if (!((d, ext) in seen)) seen[d, ext] = covered(d, ext)
+        if (seen[d, ext]) next
+        at = 0; i = 0; temp = 0; t = ""; p1 = ""; p2 = ""
+        while ((getline l < f) > 0) {
+          i++; l = code(l, sh); t = t "\n" l
+          if (!at && makes(l, p2 " " p1 " " l, sh)) at = i
+          if (l ~ /mktemp|mkdtemp|tmpdir|tempfile|TemporaryDirectory|tmp_path/) temp = 1
+          p2 = p1; p1 = l
+        }
+        close(f)
+        if (!at || (!temp && f !~ /(^|\/)(tests?|spec|specs|__tests__|e2e)\//)) next
+        read(f)
+        if (guard[f] && (!sh || guard[f] <= at)) next
+        for (k = 1; k <= n; k++) {
+          if (gs[k] == f) continue
+          if (uses(t, gs[k]) || index(runs[gs[k]], f) || (above(dir(gs[k]), d) && index(runs[gs[k]], b))) next
+        }
+        print f ":" at
+      }')
+}
+mj_report_scratch_repositories() {
+  local found n shown
+  found="$(mj_scratch_repositories)"
+  [ -n "$found" ] || return 0
+  n="$(printf '%s\n' "$found" | wc -l | tr -d ' ')"
+  shown="$(printf '%s\n' "$found" | sed -n '1,8p' | awk '{ printf "%s%s", (NR > 1 ? ", " : ""), $0 }')"
+  [ "$n" -le 8 ] || shown="$shown and $((n - 8)) more"
+  mj_warn clone "scratch" \
+    "$n script(s) build a git repository without dropping the variables a hook exports: $shown; run from a hook of a linked worktree, they write into this repository (core.bare, commits, branches)" \
+    "in shell: unset \$(git rev-parse --local-env-vars) before the first git; elsewhere run git with an environment without any GIT_ variable (docs/WORKTREES.md)"
 }
 
 # Whether each checkout's dependency install matches its lockfile (I4595). On 2026-11-14 an

@@ -234,11 +234,12 @@ read_pulls() { # <file>
   done
 }
 
-# The jobs of a run in progress, as a JSON array of {status, created_at}; [] when unreadable,
-# which reads as "not known to hold no runner" and so yields nothing.
+# The jobs of a run in progress, as a JSON array of {status, created_at, conclusion}; [] when
+# unreadable, which reads as "not known to hold no runner" and so yields nothing. The
+# conclusion tells the janitor a trunk run whose verdict is already red (I5290).
 run_jobs() { # <run id>
   api "repos/$SLUG/actions/runs/$1/jobs?filter=latest&per_page=100" 2>/dev/null \
-    | jq -c '[(.jobs // [])[] | {status, created_at: (.created_at // .started_at // "")}]' 2>/dev/null || echo '[]'
+    | jq -c '[(.jobs // [])[] | {status, created_at: (.created_at // .started_at // ""), conclusion: (.conclusion // "")}]' 2>/dev/null || echo '[]'
 }
 
 # An executable that answers `prs janitor`, into JANITOR_BIN; 1 with JANITOR_WHY when none.

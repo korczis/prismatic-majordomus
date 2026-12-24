@@ -15078,6 +15078,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:5367_doctor_names_a_test_that_inherits_the_hooks_git",
+          "path": "test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:707_knowledge_check_refuses_malformed_records",
           "path": "test/cases/707_knowledge_check_refuses_malformed_records.sh",
           "category": "e2e"
@@ -15272,6 +15278,12 @@
           "via": "negative",
           "test": "suite:4400_a_profile_axis_names_the_limit_it_derives",
           "path": "test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:5367_doctor_names_a_test_that_inherits_the_hooks_git",
+          "path": "test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
           "category": "e2e"
         },
         {
@@ -19015,6 +19027,12 @@
           "via": "behaviour",
           "test": "suite:67_rule_dag",
           "path": "test/cases/67_rule_dag.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:998_shipped_front_matter_is_portable_yaml",
+          "path": "test/cases/998_shipped_front_matter_is_portable_yaml.sh",
           "category": "e2e"
         },
         {
@@ -31564,8 +31582,12 @@
     "suite:533_source_links_name_the_built_commit",
     "suite:5343_proton_is_an_offload_host",
     "suite:534_the_overview_answers_four_questions",
+    "suite:5355_the_ui_audit_waits_for_its_server_by_time",
+    "suite:5356_a_timed_bound_scales_with_its_runner",
+    "suite:5358_a_mailbox_comment_reaches_its_recipient",
     "suite:535_content_links_name_the_built_commit",
     "suite:5360_a_hand_deploy_builds_from_the_committed_data",
+    "suite:5366_the_site_probe_binds_the_port_it_takes",
     "suite:536_the_coverage_gate_names_the_failing_test",
     "suite:5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy",
     "suite:5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy",

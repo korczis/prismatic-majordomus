@@ -168,6 +168,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4596; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares share/skeleton with I4597; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares share/skeleton with I4599; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I4602; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4605; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4606; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4615; they may not run concurrently |
@@ -235,8 +236,15 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5089; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I5207; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5208; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I5256; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I5257; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I5267; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5272; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I5288; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I5298; they may not run concurrently |
+| WARN | `scope_conflict` | `I2148` | shares test/cases with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I2901; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I2902; they may not run concurrently |

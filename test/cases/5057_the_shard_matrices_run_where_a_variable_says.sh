@@ -28,6 +28,10 @@
 #      vars.MJ_PAGES_RUNNER, otherwise ubuntu-latest, with no fork guard because the
 #      workflow has no pull_request trigger (owner decision 2026-12-09, "Deploys and PR
 #      shards"); one of them back on a plain runner, or a pull_request trigger added, is refused
+#   6  the shards' fan-ins (suite, site-probe, interactions, ui, evidence) run on the fork
+#      guard, then vars.MJ_FANIN_RUNNER, then ubuntu-latest, and no other job reads that
+#      variable (I5288); a fan-in without the guard, one falling back to lundra, one back on a
+#      plain runner and another job reading the variable are each refused
 . "$ROOT/test/lib.sh"
 
 SHARDS="suite-shard rust site-probe-shard interaction-probe-shard ui-shard"
@@ -147,4 +151,39 @@ cmp -s "$P" "$T/pages-plain.yml" && { echo "    the pages deploy mutation change
 pages_refused "the deploy job back on a plain runner" "$T/pages-plain.yml"
 awk '{print} /^on:$/{print "  pull_request:"}' "$P" > "$T/pages-pr.yml"
 pages_refused "a pull_request trigger" "$T/pages-pr.yml"
+# 6. the fan-ins of the shards run where vars.MJ_FANIN_RUNNER says (I5288): suite, site-probe,
+# interactions, ui and evidence only join and judge what their shards uploaded, so they carry
+# the shards' fork guard and fall back to ubuntu-latest, and no other job reads the variable
+FANINS="suite site-probe interactions ui evidence"
+FANIN_EXPR="\${{ $GUARD || vars.MJ_FANIN_RUNNER || 'ubuntu-latest' }}"
+fanin_holds() {
+  local v="${MJ_5057_VALIDATE_YML:-$ROOT/.github/workflows/validate.yml}" rows job m r n=0
+  rows="$(jobs_of "$v")"
+  for job in $FANINS; do
+    r="$(awk -F'\t' -v j="$job" '$1 == j { print $3 }' <<<"$rows")"
+    [ "$r" = "$FANIN_EXPR" ] || { echo "    fan-in $job runs on '$r', not on '$FANIN_EXPR'"; return 1; }
+  done
+  while IFS="$(printf '\t')" read -r job m r; do
+    case "$r" in *MJ_FANIN_RUNNER*) n=$((n + 1)) ;; *) continue ;; esac
+    case " $FANINS " in *" $job "*) ;; *) echo "    $job reads vars.MJ_FANIN_RUNNER and is not one of the fan-ins ($FANINS)"; return 1 ;; esac
+  done <<<"$rows"
+  [ "$n" = 5 ] || { echo "    $n jobs read vars.MJ_FANIN_RUNNER, not the five fan-ins"; return 1; }
+  return 0
+}
+fanin_holds || exit 1
+fanin_refused() { # <label> <copy>
+  if MJ_5057_VALIDATE_YML="$2" fanin_holds >/dev/null; then
+    echo "    a copy with $1 was accepted"; exit 1
+  fi
+}
+awk '/^  interactions:$/{f=1} f && /^    runs-on: /{print "    runs-on: ${{ vars.MJ_FANIN_RUNNER || '"'"'ubuntu-latest'"'"' }}"; f=0; next} {print}' "$V" > "$T/fanin-no-guard.yml"
+fanin_refused "the interactions fan-in's fork guard removed" "$T/fanin-no-guard.yml"
+awk '/^  evidence:$/{f=1} f && /^    runs-on: /{sub(/vars.MJ_FANIN_RUNNER \|\| .ubuntu-latest./, "vars.MJ_FANIN_RUNNER || '"'"'lundra'"'"'"); f=0} {print}' "$V" > "$T/fanin-fallback.yml"
+cmp -s "$V" "$T/fanin-fallback.yml" && { echo "    the fan-in fallback mutation changed nothing"; exit 1; }
+fanin_refused "the evidence fan-in falling back to lundra" "$T/fanin-fallback.yml"
+awk '/^  ui:$/{f=1} f && /^    runs-on: /{print "    runs-on: ubuntu-latest"; f=0; next} {print}' "$V" > "$T/fanin-plain.yml"
+fanin_refused "the ui fan-in back on a plain runner" "$T/fanin-plain.yml"
+awk '/^  cockpit:$/{f=1} f && /^    runs-on: /{sub(/ubuntu-latest/, "${{ vars.MJ_FANIN_RUNNER || '"'"'ubuntu-latest'"'"' }}"); f=0} {print}' "$V" > "$T/fanin-extra.yml"
+cmp -s "$V" "$T/fanin-extra.yml" && { echo "    the cockpit mutation changed nothing"; exit 1; }
+fanin_refused "the cockpit job reading the fan-in variable" "$T/fanin-extra.yml"
 exit 0
