@@ -37,7 +37,7 @@ use crate::mesh::journal::{
     blocked_reason, ClaimMode, Cursor, CursorError, MeshEvent, SessionInfo, StreamId,
     StreamLiveness,
 };
-use crate::mesh::link::{LinkReply, RefusalCode, Signed, HELLO_PATH, SYNC_PATH};
+use crate::mesh::link::{LinkReply, RefusalCode, Signed, HELLO_PATH, RELAY_PATH, SYNC_PATH};
 use crate::mesh::page::{self, ClaimBrief, Query, Summary, View};
 use crate::mesh::records::{
     select as select_records, RecordKind, RecordList, RecordQuery, RecordWrite, RecordWriteAnswer,
@@ -716,6 +716,7 @@ pub(super) fn map_error(e: CooperationError) -> CapabilityError {
             CapabilityError::Refused(format!("stale_revision: {e}"))
         }
         CooperationError::OutOfScope(m) => CapabilityError::Refused(format!("out_of_scope: {m}")),
+        CooperationError::StaleEpoch(m) => CapabilityError::Refused(format!("stale_epoch: {m}")),
         CooperationError::IdempotencyConflict(m) => {
             CapabilityError::Refused(format!("idempotency_conflict: {m}"))
         }
@@ -2074,6 +2075,13 @@ fn mesh_link_sync(ctx: &Context, input: Signed) -> Result<LinkReply, CapabilityE
     })
 }
 
+fn mesh_link_relay(ctx: &Context, input: Signed) -> Result<LinkReply, CapabilityError> {
+    Ok(match ctx.mesh.cooperation() {
+        Some(c) => ctx.mesh.relays().accept(&c, ctx.executions.store(), &input),
+        None => not_active(ctx),
+    })
+}
+
 /// The module.
 pub fn module() -> ModuleDescriptor {
     module! {
@@ -2492,7 +2500,7 @@ pub fn module() -> ModuleDescriptor {
                 id: "mesh.claim",
                 kind: CapabilityKind::Command,
                 title: "Claim a scope across the mesh",
-                description: "Claim repository paths for a session. An exclusive claim that meets a live exclusive claim of another session — on this runtime or any runtime this one has heard — is refused as `claim_conflict` with the claims it meets; an advisory claim is recorded and its overlaps reported. A claim lives while its session is open and its runtime beats: a crashed holder's claim expires everywhere on its own; and an exclusive claim of a session that beats is suspended — refusing nobody — while its holder makes no progress within its ttl. Writes this runtime's journal only.",
+                description: "Claim repository paths for a session. An exclusive claim that meets a live exclusive claim of another session — on this runtime or any runtime this one has heard — is refused as `claim_conflict` with the claims it meets; an advisory claim is recorded and its overlaps reported. A claim lives while its session is open and its runtime beats: a crashed holder's claim expires everywhere on its own; and an exclusive claim of a session that beats is suspended — refusing nobody — while its holder makes no progress within its ttl. An exclusive claim is admitted under a fencing `epoch`, one above every claim known over its scope, and the higher epoch holds: a holder another session was admitted over reads superseded and never holds that claim again. Writes this runtime's journal only.",
                 input: ClaimInput,
                 output: Written,
                 stability: Stability::Experimental,
@@ -2518,7 +2526,7 @@ pub fn module() -> ModuleDescriptor {
                 id: "mesh.record.write",
                 kind: CapabilityKind::Command,
                 title: "Write a typed coordination record to the mesh",
-                description: "Write an observation, hypothesis, plan, decision, blocker, handoff or outcome about a task and a scope into this runtime's journal, replicated to every linked runtime; or revise a record of the writing session's own by naming it and the revision read. The author is the journal's `<stream>/<session>`, never a name in the input; over MCP a session writes only as itself. Refused, and nothing written: a malformed record or a handoff without objective, current_state, evidence, blockers and next_action (`invalid_input`); a path outside the session's live claims (`out_of_scope`); a revision of another session's record (`not_own` — write a new record with `supersedes` instead); a revision read that is no longer current (`stale_revision`, naming the current one); a retry key reused for other content (`idempotency_conflict`). The same retry key with the same content answers the first write. Contending live plans or decisions of other authors are written and reported.",
+                description: "Write an observation, hypothesis, plan, decision, blocker, handoff or outcome about a task and a scope into this runtime's journal, replicated to every linked runtime; or revise a record of the writing session's own by naming it and the revision read. The author is the journal's `<stream>/<session>`, never a name in the input; over MCP a session writes only as itself. Refused, and nothing written: a malformed record or a handoff without objective, current_state, evidence, blockers and next_action (`invalid_input`); a path outside the session's live claims (`out_of_scope`); a write under an exclusive claim another session was since admitted over, or naming an `epoch` the session does not hold (`stale_epoch`, naming the holder); a revision of another session's record (`not_own` — write a new record with `supersedes` instead); a revision read that is no longer current (`stale_revision`, naming the current one); a retry key reused for other content (`idempotency_conflict`). The same retry key with the same content answers the first write. Contending live plans or decisions of other authors are written and reported.",
                 input: RecordWrite,
                 output: RecordWriteAnswer,
                 stability: Stability::Experimental,
@@ -2646,6 +2654,21 @@ pub fn module() -> ModuleDescriptor {
             }
             // a sync round is signed under the link's key and verified before anything is ingested
             .authenticates_its_input(),
+            capability! {
+                id: "mesh.link.relay",
+                kind: CapabilityKind::Command,
+                title: "Relay one execution to a trusted node",
+                description: "What a trusted runtime of this repository posts to follow one execution this runtime holds, for a person watching it on another computer through that runtime (I4884, ADR 0244): a request signed by the requesting node's key under its own domain, naming its card, the runtime it asks, the execution and the last sequence it holds. Admitted only when the card is well-formed, the signature is its key's, the timestamp is within the skew, the request is addressed to this runtime, the repository is this one, the key is trusted here and a slot is free among the 8 relays one run admits; the first check that fails decides the refusal, by the link protocol's typed codes, counted and listed with the other refused link messages. Answered, signed, with the execution's snapshot and its events after the cursor, read from the same store and through the same replay as this node's own live channel, held open up to 3 s when there is none yet. It reads: nothing in it starts, cancels or confirms anything, and the only state it changes is the relay's slot.",
+                input: Signed,
+                output: LinkReply,
+                stability: Stability::Experimental,
+                exposure: Exposure { mcp: None, http: post(RELAY_PATH), cli: None },
+                tags: ["mesh", "cooperation", "link", "executions"],
+                handler: mesh_link_relay,
+            }
+            // a relay request is signed by the reading node and verified against the trust
+            // policy before anything is read; it changes only its own relay slot (ADR 0244)
+            .authenticates_its_input(),
         ],
     }
 }
@@ -2653,6 +2676,19 @@ pub fn module() -> ModuleDescriptor {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// I3174: a write under an epoch that no longer holds reaches the caller refused, with
+    /// the `stale_epoch` code and the cooperation's reason.
+    #[test]
+    fn a_stale_epoch_is_refused_with_its_code() {
+        let mapped = map_error(CooperationError::StaleEpoch(
+            "s2 holds it under epoch 2".into(),
+        ));
+        assert!(
+            matches!(&mapped, CapabilityError::Refused(m) if m == "stale_epoch: s2 holds it under epoch 2"),
+            "{mapped}"
+        );
+    }
 
     /// The declaration is the only place these names exist; this is the assertion a
     /// refactor that dropped a projection would fail.
@@ -2805,6 +2841,7 @@ mod tests {
             ),
             ("mesh.link.hello", None, HELLO_PATH),
             ("mesh.link.sync", None, SYNC_PATH),
+            ("mesh.link.relay", None, RELAY_PATH),
         ];
         let ids: Vec<&str> = m
             .capabilities
@@ -3087,13 +3124,13 @@ mod tests {
         let answer = mesh_who(
             &ctx,
             WhoInput {
-                subject: " I1 ".into(),
+                subject: " I0001 ".into(),
             },
         )
         .unwrap();
         assert_eq!(
             (answer.subject.as_str(), answer.kind.as_str()),
-            ("I1", "issue")
+            ("I0001", "issue")
         );
     }
 
@@ -3269,6 +3306,7 @@ mod tests {
                     intent: Some("a long intent ".repeat(20)),
                     mode: ClaimMode::Exclusive,
                     issue: Some(issue.into()),
+                    epoch: 0,
                 })
                 .unwrap();
         }

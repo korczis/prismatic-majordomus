@@ -5,7 +5,9 @@
 //! Read from `plan.issues`, `plan.status` and `plan.roadmap`, all of which answer in
 //! milliseconds, so the screen is one paint. Every control is a link or a GET form: the
 //! status tabs, the milestone and priority choices, the search. A value a link carries that is
-//! not one of the plan's own words is dropped, never echoed.
+//! not one of the plan's own words is dropped, never echoed. The issues the pick admits are
+//! shown a page at a time (`?page=`), so the screen costs what it shows and not what the plan
+//! holds.
 
 use std::collections::BTreeMap;
 
@@ -13,6 +15,7 @@ use serde_json::Value;
 
 use crate::capability::Context;
 use crate::cockpit::html::{el, El};
+use crate::cockpit::view::{Window, PER_PAGE};
 
 use super::shell::View;
 use super::source::{ask_all, Answer, Source};
@@ -39,6 +42,8 @@ pub struct Pick {
     pub priority: Option<String>,
     /// Text an id, title or objective must contain.
     pub q: Option<String>,
+    /// The page of the issues admitted, 1-based; a page past the last shows the last.
+    pub page: Option<usize>,
 }
 
 /// A word of the plan's vocabulary: letters, digits, `-` and `_`, as its statuses,
@@ -65,6 +70,7 @@ impl Pick {
             milestone: get("milestone").filter(|w| is_word(w)),
             priority: get("priority").filter(|w| is_word(w)),
             q: get("q"),
+            page: get("page").and_then(|p| p.parse().ok()),
         }
     }
 
@@ -96,6 +102,14 @@ impl Pick {
         } else {
             format!("{ROUTE}?{}", pairs.join("&"))
         }
+    }
+
+    /// This pick on page `n` of what it admits. Every other link of the screen leaves the page
+    /// out, so narrowing starts again at the first.
+    fn page_href(&self, n: usize) -> String {
+        let here = self.href("page", None);
+        let join = if here.contains('?') { '&' } else { '?' };
+        format!("{here}{join}page={n}")
     }
 
     /// Does this issue pass the pick?
@@ -195,7 +209,9 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
 pub fn browser(issues: &Answer, roadmap: &Answer, pick: &Pick) -> El {
     let body = unanswered(issues).unwrap_or_else(|| {
         let all = items(issues, "/issues");
-        let shown: Vec<&Value> = all.iter().filter(|i| pick.admits(i)).collect();
+        let admitted: Vec<&Value> = all.iter().filter(|i| pick.admits(i)).collect();
+        let window = Window::new(pick.page.unwrap_or(1), PER_PAGE, admitted.len());
+        let shown = &admitted[window.range()];
         let tab = |label: String, href: String, current: bool| {
             el("a")
                 .class("mj-ui-tab")
@@ -317,7 +333,7 @@ pub fn browser(issues: &Answer, roadmap: &Answer, pick: &Pick) -> El {
                                 .class("mj-ui-row-link")
                                 .attr("href", issue_href(&id))
                                 .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
-                                .child(el("span").class("mj-ui-cell-title").text(text(i, "title"))),
+                                .child(super::prose::title(&text(i, "title"))),
                         ),
                     )
                     .child(el("td").child(state(i, "status")))
@@ -356,11 +372,7 @@ pub fn browser(issues: &Answer, roadmap: &Answer, pick: &Pick) -> El {
                 rows,
                 "No issue of the plan matches.",
             ))
-            .child(el("p").class("mj-ui-line").text(format!(
-                "{} of {} issues shown",
-                shown.len(),
-                all.len()
-            )))
+            .child(pages(window, all.len(), pick))
     });
     panel(
         "Issues",
@@ -368,6 +380,34 @@ pub fn browser(issues: &Answer, roadmap: &Answer, pick: &Pick) -> El {
         body,
         &[issues, roadmap],
     )
+}
+
+/// What the table shows of what the pick admits, and the way to the pages beside it.
+fn pages(window: Window, all: usize, pick: &Pick) -> El {
+    if window.pages() == 1 {
+        return el("p")
+            .class("mj-ui-line")
+            .text(format!("{} of {all} issues shown", window.total));
+    }
+    let range = window.range();
+    let step = |label: &str, rel: &str, to: usize| {
+        el("a")
+            .class("mj-ui-more")
+            .attr("href", pick.page_href(to))
+            .attr("rel", rel)
+            .text(label)
+    };
+    el("nav")
+        .class("mj-ui-line")
+        .attr("aria-label", "Pages of issues")
+        .child(el("span").text(format!(
+            "{} to {} of {} matching issues shown, {all} in the plan ",
+            range.start + 1,
+            range.end,
+            window.total
+        )))
+        .children((window.page > 1).then(|| step("Previous", "prev", window.page - 1)))
+        .children((window.page < window.pages()).then(|| step("Next", "next", window.page + 1)))
 }
 
 #[cfg(test)]
@@ -505,6 +545,35 @@ mod tests {
             p.href("priority", Some("p0")),
             "/ui/issues?milestone=M1&priority=p0&q=a%20b"
         );
+    }
+
+    /// More issues than a page holds are shown a page at a time; the pick travels with the page,
+    /// a new pick starts at the first, and a page past the last is the last.
+    #[test]
+    fn a_long_plan_is_shown_a_page_at_a_time() {
+        let many: Vec<Value> = (1..=PER_PAGE * 2 + 1)
+            .map(|n| serde_json::json!({ "id": format!("I{n:04}"), "title": "t", "status": "READY", "priority": "p1" }))
+            .collect();
+        let issues = answer("plan.issues", serde_json::json!({ "issues": many }));
+        let roadmap = answer("plan.roadmap", serde_json::json!({ "milestones": [] }));
+        let at = |pairs: &[(&str, &str)]| {
+            browser(&issues, &roadmap, &Pick::from_query(&q(pairs))).render()
+        };
+        let first = at(&[("status", "READY")]);
+        assert!(
+            first.contains("1 to 50 of 101 matching issues shown, 101 in the plan"),
+            "{first}"
+        );
+        assert!(first.contains("I0050") && !first.contains("I0051"));
+        assert!(first.contains("rel=\"next\"") && !first.contains("rel=\"prev\""));
+        let pick = Pick::from_query(&q(&[("status", "READY"), ("page", "2")]));
+        assert_eq!(pick.page_href(3), "/ui/issues?status=READY&page=3");
+        assert_eq!(Pick::default().page_href(2), "/ui/issues?page=2");
+        assert_eq!(pick.href("status", None), "/ui/issues");
+        let middle = at(&[("page", "2")]);
+        assert!(middle.contains("rel=\"next\"") && middle.contains("rel=\"prev\""));
+        let last = at(&[("page", "900")]);
+        assert!(last.contains("I0101") && !last.contains("rel=\"next\""));
     }
 
     /// An issue that leaves a key empty is counted under no value of it.

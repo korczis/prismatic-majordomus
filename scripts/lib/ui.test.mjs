@@ -13,10 +13,13 @@ import { alignCells, escapes, nameTaskCheckboxes, normalise, normaliseRendered, 
 import { contrast, enforce, measure, raise, MINIMUM } from './ui-contrast.mjs';
 import { sample, siblingFamilies } from './ui-routes.mjs';
 import { compare, cut, fragment, GENERATED, VERSION_SLOT } from './ui-navbar.mjs';
-import { audit, auditPage } from './ui-audit.mjs';
+import { audit, auditPage, bareIssueIds, isUiRoute, rawMarkdown } from './ui-audit.mjs';
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
+// a test that cannot run here says why, and is counted as neither passed nor failed
+const SKIPPED = Symbol('skipped');
+const skip = (why) => ({ [SKIPPED]: why });
 
 test('opening lines count intervening text and quoted attributes exactly once', () => {
   const text = '\r\n<div title=">\n">\r\n<a></a><span>\n\n</span></div>\n<hr>';
@@ -603,15 +606,111 @@ test('a plan with one surface warms it alone, and one with none the root alone',
   assert.deepEqual(warmed(none.log), [ORIGIN], 'no segment of the plan, no surface of its own');
 });
 
+// links.bare-issue-id (I2914): an issue id of the plan on a /ui page is a link or a command to
+// copy. The ids are the plan's list, handed in; nothing here knows what an id looks like.
+test('the rule holds /ui pages and no other', () => {
+  assert.ok(isUiRoute('/ui') && isUiRoute('/ui/idd') && isUiRoute('/ui/issues/I1'));
+  assert.ok(!isUiRoute('/docs/') && !isUiRoute('/uigly/') && !isUiRoute('/'));
+});
+
+// a page whose evaluations answer by what they ask: the structure, the walk for bare ids (the
+// one that is handed a list), the walk for markdown source, the engine's verdict
+function scriptedPage({ bare = [], raw = [] } = {}) {
+  const page = fakePage(() => answered(200));
+  const asked = [];
+  page.evaluate = async (what, given) => {
+    const source = String(what);
+    const about = Array.isArray(given) ? 'bare'
+      : source.includes('axe.run') ? 'verdict'
+        : typeof what === 'string' ? 'engine'
+          : source.includes('landmarks') ? 'structure' : 'raw';
+    asked.push(about);
+    return {
+      structure: { overflow: null, landmarks: { main: 1, nav: 1, h1: 1 }, headings: [], duplicate_ids: [], triggers: [] },
+      verdict: { foreign: [], violations: [] },
+      bare,
+      raw,
+    }[about];
+  };
+  page.asked = () => asked;
+  return page;
+}
+
+test('a /ui page with a bare issue id fails the audit, naming the id and where it sits', async () => {
+  const page = scriptedPage({ bare: [{ id: 'I0001', where: 'Scope', text: 'see I0001 for more' }] });
+  const visit = await auditPage(page, ORIGIN, '/ui/idd', 320, { issueIds: ['I0001'] });
+  assert.deepEqual(visit.findings.map((f) => f.rule), ['links.bare-issue-id']);
+  assert.match(visit.findings[0].detail, /I0001.*in Scope/);
+});
+
+test('a page of another surface, or a run with no ids, is not walked for them', async () => {
+  const docs = scriptedPage({ bare: [{ id: 'I0001', where: 'main', text: 'I0001' }] });
+  assert.deepEqual((await auditPage(docs, ORIGIN, '/docs/', 320, { issueIds: ['I0001'] })).findings, []);
+  assert.ok(!docs.asked().includes('bare'), 'the walk was not made');
+  const none = scriptedPage({ bare: [{ id: 'I0001', where: 'main', text: 'I0001' }] });
+  assert.deepEqual((await auditPage(none, ORIGIN, '/ui/idd', 320)).findings, []);
+});
+
+test('a linked id, a command to copy and a path segment are not bare; a loose id is', async () => {
+  let chromium;
+  try { ({ chromium } = await import('playwright')); } catch { return skip('playwright is not installed'); }
+  const browser = await chromium.launch({ channel: 'chrome' }).catch(() => null);
+  if (!browser) return skip('no browser');
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<main>
+      <p><a href="/ui/issues/I0001">I0001</a> <code>majordomus plan show I0002</code></p>
+      <p>src/I0003 and feature/I0003-x are paths</p>
+      <section aria-label="Scope"><p>blocked by I0004 today</p></section>
+      <p hidden>I0005</p></main>`);
+    const found = await bareIssueIds(page, ['I0001', 'I0002', 'I0003', 'I0004', 'I0005']);
+    assert.deepEqual(found.map((f) => [f.id, f.where]), [['I0004', 'Scope']]);
+  } finally {
+    await browser.close();
+  }
+});
+
+// text.raw-markdown (I3004): a record's prose is drawn, never its markdown source.
+test('a /ui page that shows markdown source fails the audit, naming the mark and where it sits', async () => {
+  const raw = [{ mark: '**every**', where: 'Objective', text: 'for **every** command' }];
+  const visit = await auditPage(scriptedPage({ raw }), ORIGIN, '/ui/idd', 320);
+  assert.deepEqual(visit.findings.map((f) => f.rule), ['text.raw-markdown']);
+  assert.match(visit.findings[0].detail, /\*\*every\*\*.*in Objective/);
+  const docs = await auditPage(scriptedPage({ raw }), ORIGIN, '/docs/', 320);
+  assert.deepEqual(docs.findings, [], 'a page of another surface is not read for it');
+});
+
+test('a fence, a strong word and a code span are marks; drawn code and a lone star are not', async () => {
+  let chromium;
+  try { ({ chromium } = await import('playwright')); } catch { return skip('playwright is not installed'); }
+  const browser = await chromium.launch({ channel: 'chrome' }).catch(() => null);
+  if (!browser) return skip('no browser');
+  try {
+    const page = await browser.newPage();
+    await page.setContent(`<main>
+      <section aria-label="Fence"><p>\`\`\`sh</p></section>
+      <section aria-label="Strong"><p>for **every** command</p></section>
+      <section aria-label="Span"><p>run \`majordomus bench\` first</p></section>
+      <p>run <code>a \`b\` **c**</code>, 2 * 3 ** 4, one \` alone</p><p hidden>**gone**</p></main>`);
+    const found = await rawMarkdown(page);
+    assert.deepEqual(found.map((f) => f.where), ['Fence', 'Strong', 'Span']);
+  } finally {
+    await browser.close();
+  }
+});
+
+// the runner is the file's last statement: a test registered after it would never run
 let failed = 0;
+let skipped = 0;
 for (const [name, fn] of tests) {
   try {
-    await fn();
-    console.log(`ok   ${name}`);
+    const why = (await fn())?.[SKIPPED];
+    if (why) skipped += 1;
+    console.log(why ? `SKIP ${name} — ${why}` : `ok   ${name}`);
   } catch (error) {
     failed += 1;
     console.log(`FAIL ${name}\n     ${error.message}`);
   }
 }
-console.log(`ui: ${tests.length - failed} passed, ${failed} failed`);
+console.log(`ui: ${tests.length - failed - skipped} passed, ${failed} failed, ${skipped} skipped`);
 process.exit(failed === 0 ? 0 : 1);

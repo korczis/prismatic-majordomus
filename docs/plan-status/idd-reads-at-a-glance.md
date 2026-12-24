@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [idd-reads-at-a-glance](https://majordomus.dev/plan/idd-reads-at-a-glance/) | ACTIVE | 8/27 | 18 | 1 | 0 | 0 | 0 | The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on. |
+| [idd-reads-at-a-glance](https://majordomus.dev/plan/idd-reads-at-a-glance/) | ACTIVE | 8/27 | 14 | 1 | 4 | 0 | 0 | The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on. |
 
 ## Issues
 
@@ -17,13 +17,13 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|---|
 | [I2901](https://majordomus.dev/plan/i2901/) | READY | 0 | — | One grammar names a record id, and every surface reads it: a capital letter and three or more digits that name a record file of the tree read |
 | [I2902](https://majordomus.dev/plan/i2902/) | READY | 0 | — | A status names the moves it admits, and every surface reads that |
-| [I2903](https://majordomus.dev/plan/i2903/) | READY | 0 | — | The workspace prefers stages by IntentStage, not by strings |
+| [I2903](https://majordomus.dev/plan/i2903/) | ACTIVE | 0 | — | The workspace prefers stages by IntentStage, not by strings |
 | [I2904](https://majordomus.dev/plan/i2904/) | READY | 0 | — | An intent whose criteria are met while its milestones hold open issues says so |
 | [I2906](https://majordomus.dev/plan/i2906/) | READY | 5 | I2812 | Every id and chip on the workspace leads to its record |
 | [I2907](https://majordomus.dev/plan/i2907/) | DONE | 5 | I2812 | The workspace's headline numbers are the chosen intent's |
-| [I2908](https://majordomus.dev/plan/i2908/) | READY | 0 | — | Stage and verdict wear the kit's one badge |
-| [I2909](https://majordomus.dev/plan/i2909/) | READY | 0 | — | A panel with nothing to show is one sentence |
-| [I2910](https://majordomus.dev/plan/i2910/) | READY | 0 | — | A move on the published workspace reads \"live only\" |
+| [I2908](https://majordomus.dev/plan/i2908/) | ACTIVE | 0 | — | Stage and verdict wear the kit's one badge |
+| [I2909](https://majordomus.dev/plan/i2909/) | ACTIVE | 0 | — | A panel with nothing to show is one sentence |
+| [I2910](https://majordomus.dev/plan/i2910/) | ACTIVE | 0 | — | A move on the published workspace reads \"live only\" |
 | [I2911](https://majordomus.dev/plan/i2911/) | READY | 0 | — | The workspace is a list and its chosen intent side by side |
 | [I2912](https://majordomus.dev/plan/i2912/) | READY | 0 | — | A screen's sources are one disclosure, not a footer per panel |
 | [I2913](https://majordomus.dev/plan/i2913/) | READY | 0 | — | Each intent in the list shows its progress |
@@ -172,6 +172,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares scripts/github-sync with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -260,6 +261,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2901` | shares lib/plan.sh with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares lib/project.awk with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -332,8 +334,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2901` | shares apps/majordomus-cli/src/plan/delivery.rs with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares apps/majordomus-cli/src/plan/delivery.rs with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2901` | shares scripts/github-sync with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -352,6 +358,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares apps/majordomus-cli/src/ui/idd.rs with I2903; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares apps/majordomus-cli/src/ui/idd.rs with I2904; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares apps/majordomus-cli/src/ui/idd.rs with I2908; they may not run concurrently |
@@ -458,6 +465,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -546,6 +554,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -618,8 +627,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -638,6 +651,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I2902` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares apps/majordomus-cli/src/ui/idd.rs with I2904; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares apps/majordomus-cli/src/ui/idd.rs with I2908; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares apps/majordomus-cli/src/ui/idd.rs with I2909; they may not run concurrently |
@@ -741,6 +755,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -829,6 +844,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -901,8 +917,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -921,6 +941,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I2903` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares apps/majordomus-cli/src/ui/idd.rs with I2908; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares apps/majordomus-cli/src/ui/idd.rs with I2909; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares apps/majordomus-cli/src/ui/idd.rs with I2910; they may not run concurrently |
@@ -1023,6 +1044,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -1111,6 +1133,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -1183,8 +1206,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -1203,6 +1230,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I2904` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2906` | shares docs with I4814; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares apps/majordomus-cli/src/ui/idd.rs with I2909; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares apps/majordomus-cli/src/ui/idd.rs with I2910; they may not run concurrently |
@@ -1307,6 +1335,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -1395,6 +1424,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -1467,8 +1497,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -1487,6 +1521,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I2908` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares apps/majordomus-cli/src/ui/idd.rs with I2910; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares apps/majordomus-cli/src/ui/idd.rs with I2911; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I2912; they may not run concurrently |
@@ -1587,6 +1622,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -1675,6 +1711,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -1747,8 +1784,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -1767,6 +1808,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I2909` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares apps/majordomus-cli/src/ui/idd.rs with I2911; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I2912; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares apps/majordomus-cli/src/ui/idd.rs with I2913; they may not run concurrently |
@@ -1867,6 +1909,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -1955,6 +1998,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -2027,8 +2071,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -2047,6 +2095,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I2910` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I2912; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares apps/majordomus-cli/src/ui/idd.rs with I2913; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I2914; they may not run concurrently |
@@ -2145,6 +2194,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -2233,6 +2283,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -2305,8 +2356,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -2325,6 +2380,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I2911` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I2913; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I2914; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I2918; they may not run concurrently |
@@ -2424,6 +2480,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -2512,6 +2569,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -2584,8 +2642,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I2912` | shares apps/majordomus-cli/src/ui/shell.rs with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -2604,6 +2666,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I2912` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I2914; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares apps/majordomus-cli/src/ui/idd.rs with I2918; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares apps/majordomus-cli/src/ui/idd.rs with I2919; they may not run concurrently |
@@ -2700,6 +2763,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -2788,6 +2852,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -2860,8 +2925,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -2880,6 +2949,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I2913` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I2918; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I2919; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I3003; they may not run concurrently |
@@ -2975,6 +3045,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -3063,6 +3134,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -3135,8 +3207,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -3155,6 +3231,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I2914` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares apps/majordomus-cli/src/ui/idd.rs with I2919; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares apps/majordomus-cli/src/ui/idd.rs with I3003; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I3004; they may not run concurrently |
@@ -3249,6 +3326,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -3337,6 +3415,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -3409,8 +3488,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -3429,6 +3512,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I2918` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares apps/majordomus-cli/src/ui/idd.rs with I3003; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I3004; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares share/ui/ui.js with I3005; they may not run concurrently |
@@ -3522,6 +3606,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -3610,6 +3695,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -3682,8 +3768,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -3702,6 +3792,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I3004; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares share/ui/src/ui.css with I3005; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I3061; they may not run concurrently |
@@ -3794,6 +3885,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -3882,6 +3974,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -3954,8 +4047,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -3974,6 +4071,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I3005; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I3061; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I3079; they may not run concurrently |
@@ -4065,6 +4163,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -4153,6 +4252,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -4225,8 +4325,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -4245,6 +4349,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I3061; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares share/ui/src/ui.css with I3079; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I3083; they may not run concurrently |
@@ -4335,6 +4440,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4007; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4154; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4201; they may not run concurrently |
+| WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4256; they may not run concurrently |
@@ -4423,6 +4529,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I4671; they may not run concurrently |
@@ -4495,8 +4602,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5194; they may not run concurrently |
@@ -4515,7 +4626,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5378; they may not run concurrently |
+| WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I4485` | shares apps/majordomus-cli/src/ui/view.rs with I4494; they may not run concurrently |
 | WARN | `scope_conflict` | `I4485` | shares apps/majordomus-cli/src/ui/view.rs with I4495; they may not run concurrently |
 | WARN | `scope_conflict` | `I4485` | shares apps/majordomus-cli/src/ui/mod.rs with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I4485` | shares apps/majordomus-cli/src/ui/mod.rs with I4896; they may not run concurrently |
+| WARN | `scope_conflict` | `I4485` | shares apps/majordomus-cli/src/ui/mod.rs with I5125; they may not run concurrently |

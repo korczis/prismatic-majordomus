@@ -1,6 +1,7 @@
-//! `majordomus plan delivery` and `majordomus plan drift`: every issue's furthest delivery
-//! stage, and every contradiction between it and the declared status, through the registry's
-//! own `plan.delivery` and `plan.drift` capabilities.
+//! `majordomus plan delivery`, `majordomus plan drift` and `majordomus plan ids`: every
+//! issue's furthest delivery stage, every contradiction between it and the declared status,
+//! and the record ids by the plan's one grammar, through the registry's own `plan.delivery`,
+//! `plan.drift` and `plan.ids` capabilities.
 //!
 //! This file renders; it infers nothing. The stage, its proof and what was left unread are
 //! the capability's output, so the command line cannot call an issue merged that the HTTP
@@ -12,14 +13,50 @@ use std::io::Write;
 use serde_json::{json, Value};
 
 use crate::app::App;
+use crate::capability::builtin::plan::PlanIdsInput;
 use crate::capability::{CapabilityError, Context};
 use crate::cli::{DriftGateArg, OutputFormat, PlanArgs, PlanCommand};
 use crate::error::{Error, Result};
+use crate::repository::Repository;
+
+/// `plan ids` reads two record directories of the checkout and nothing else: the same
+/// function the capability's handler calls, over the repository discovered as `App::load`
+/// would, without the index that load builds. The shell tool asks it on every
+/// `plan validate` and the forge adapter once per pull request (I2901).
+fn ids(args: &PlanArgs, input: PlanIdsInput) -> Result<u8> {
+    let here = std::path::PathBuf::from(".");
+    let repository = Repository::discover(args.repo.repo.as_ref().unwrap_or(&here))?;
+    let v = json!(crate::capability::builtin::plan::ids_of(
+        repository.root(),
+        input
+    ));
+    let body = match args.format {
+        OutputFormat::Json => format!("{v:#}"),
+        OutputFormat::Text => ids_text(&v),
+    };
+    writeln!(std::io::stdout().lock(), "{body}")
+        .map(|()| 0)
+        .map_err(Error::Transport)
+}
 
 /// Run `majordomus plan <subcommand>`.
 pub fn run(args: PlanArgs) -> Result<u8> {
-    let app = App::load(&args.repo)?;
-    let v = match &args.command {
+    let (path, input) = match &args.command {
+        PlanCommand::Ids {
+            named_by,
+            title,
+            branch,
+        } => {
+            let (named_by, title, branch) = (*named_by, title.clone(), branch.clone());
+            return ids(
+                &args,
+                PlanIdsInput {
+                    named_by,
+                    title,
+                    branch,
+                },
+            );
+        }
         PlanCommand::Delivery {
             issue,
             at,
@@ -43,7 +80,7 @@ pub fn run(args: PlanArgs) -> Result<u8> {
             if let Some(n) = merge_number {
                 input["merge_number"] = json!(n);
             }
-            execute(&app.context, &["plan", "delivery"], input)?
+            (["plan", "delivery"], input)
         }
         PlanCommand::Drift { issue, at, gate } => {
             let mut input = json!({});
@@ -59,9 +96,11 @@ pub fn run(args: PlanArgs) -> Result<u8> {
                     DriftGateArg::Trunk => "trunk",
                 });
             }
-            execute(&app.context, &["plan", "drift"], input)?
+            (["plan", "drift"], input)
         }
     };
+    let app = App::load(&args.repo)?;
+    let v = execute(&app.context, &path, input)?;
     let drift = matches!(args.command, PlanCommand::Drift { .. });
     let body = match args.format {
         OutputFormat::Json => format!("{v:#}"),
@@ -223,6 +262,52 @@ fn drift_proof(f: &Value) -> String {
     parts.join(" ")
 }
 
+/// `plan ids` as text, one record per line and tab-separated so a shell reads it without a
+/// pattern of its own: `<id>\t<kind>\t<shaped|unshaped>\t<path>`, then a line
+/// `<word>\t-\tunresolved\t-` for every word shaped like an id that named nothing. An
+/// answer with no line says so rather than printing nothing.
+fn ids_text(v: &Value) -> String {
+    let mut lines: Vec<String> = v["ids"]
+        .as_array()
+        .map(|ids| {
+            ids.iter()
+                .map(|r| {
+                    format!(
+                        "{}\t{}\t{}\t{}",
+                        s(r, "/id"),
+                        s(r, "/kind"),
+                        if r["shaped"].as_bool() == Some(true) {
+                            "shaped"
+                        } else {
+                            "unshaped"
+                        },
+                        s(r, "/path")
+                    )
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    lines.extend(
+        v["unresolved"]
+            .as_array()
+            .map(|w| {
+                w.iter()
+                    .filter_map(Value::as_str)
+                    .map(|w| format!("{w}\t-\tunresolved\t-"))
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default(),
+    );
+    if lines.is_empty() {
+        return if s(v, "/mode") == "named_by" {
+            "no record id is named".to_string()
+        } else {
+            "no record file under .ai/repo/project".to_string()
+        };
+    }
+    lines.join("\n")
+}
+
 fn drift_text(v: &Value) -> String {
     let mut out = format!(
         "plan drift — {} at {} {} ({})\n",
@@ -308,6 +393,30 @@ fn drift_text(v: &Value) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// One record per line, tab-separated; a shaped word that names nothing is said as
+    /// unresolved, and an answer with no line says which question came back empty.
+    #[test]
+    fn the_ids_are_one_line_each_and_an_empty_answer_says_so() {
+        let declared = json!({ "mode": "declared", "unresolved": [], "ids": [
+            { "id": "V603", "kind": "issue", "shaped": true, "path": "issues/V603.yaml" },
+            { "id": "the-goal", "kind": "milestone", "shaped": false, "path": "milestones/the-goal.yaml" },
+        ] });
+        assert_eq!(
+            ids_text(&declared),
+            "V603\tissue\tshaped\tissues/V603.yaml\nthe-goal\tmilestone\tunshaped\tmilestones/the-goal.yaml"
+        );
+        let named = json!({ "mode": "named_by", "ids": [], "unresolved": ["I0999"] });
+        assert_eq!(ids_text(&named), "I0999\t-\tunresolved\t-");
+        assert_eq!(
+            ids_text(&json!({ "mode": "named_by" })),
+            "no record id is named"
+        );
+        assert_eq!(
+            ids_text(&json!({ "mode": "declared", "ids": [] })),
+            "no record file under .ai/repo/project"
+        );
+    }
 
     #[test]
     fn every_stage_names_its_proof_and_unread_sources_are_said() {

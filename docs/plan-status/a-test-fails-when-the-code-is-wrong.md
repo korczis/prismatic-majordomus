@@ -34,6 +34,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I3934; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I3937; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I3973; they may not run concurrently |
+| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares docs/COVERAGE.md with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/adrs/0190-mutation-testing-is-scheduled-evidence-over-declared-critical-pr.md with I4307; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4349; they may not run concurrently |
@@ -51,6 +52,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5257; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5288; they may not run concurrently |

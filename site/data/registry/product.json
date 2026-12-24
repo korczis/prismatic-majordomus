@@ -3,9 +3,9 @@
   "generated": "GENERATED FILE — DO NOT EDIT DIRECTLY; source: the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology; regenerate with `majordomus generate`",
   "generator": {
     "id": "majordomus-cli",
-    "version": "1.5.1"
+    "version": "1.6.0"
   },
-  "fingerprint": "93db75e52b246fb229a1fe3fac91841c163016ff436fc143fbb60abca107c429",
+  "fingerprint": "f2c1e8ee6e1e63f45d6a08ecc45468b1ded31c1669017c5a51432de7a5113282",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -13,7 +13,7 @@
     "features_all": 29,
     "featured": 16,
     "providers": 6,
-    "modules": 63,
+    "modules": 64,
     "modules_covered": 59,
     "commands": 31,
     "commands_covered": 31,
@@ -1162,7 +1162,7 @@
         "use_cases": 6,
         "rules": 13,
         "enforced_rules": 11,
-        "capabilities": 98,
+        "capabilities": 102,
         "moments": 17
       },
       "evidence": {
@@ -3240,7 +3240,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 161,
+        "capabilities": 165,
         "moments": 38
       },
       "evidence": {
@@ -4078,6 +4078,14 @@
               "cli": "majordomus executions events"
             },
             {
+              "id": "executions.follow",
+              "title": "Follow an execution another node runs",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_execution_follow",
+              "route": "POST /api/v1/executions/follow"
+            },
+            {
               "id": "executions.get",
               "title": "One execution",
               "kind": "query",
@@ -4105,6 +4113,14 @@
               "resource": "majordomus://executions/protocol",
               "route": "GET /api/v1/executions/protocol",
               "cli": "majordomus executions protocol"
+            },
+            {
+              "id": "executions.reconcile",
+              "title": "Reconcile an outcome that is not known",
+              "kind": "command",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_execution_reconcile",
+              "route": "POST /api/v1/executions/reconcile"
             },
             {
               "id": "executions.report",
@@ -4616,10 +4632,10 @@
         "ui"
       ],
       "counts": {
-        "capabilities": 26,
-        "mcp_tools": 25,
+        "capabilities": 28,
+        "mcp_tools": 27,
         "mcp_resources": 10,
-        "http_routes": 26,
+        "http_routes": 28,
         "cli_paths": 9,
         "commands": 0,
         "objects": 0,
@@ -4966,7 +4982,7 @@
         {
           "id": "monitor",
           "title": "The monitor",
-          "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
+          "description": "Everything that happens around this repository, followed in one stream: the mesh journal (sessions on every linked machine, this checkout's board among them, their claims, handovers and reviews), the executor's trail (merges, refreshes, repairs, closures, failures) and GitHub (pull requests opened, merged and closed, finished workflow runs, and runs that have not finished past the watchdog's deadline for their state), folded so that a session re-announcing itself unchanged and a step that decided nothing are counted rather than shown, with what is addressed to the reader marked (ADR 0133).",
           "stability": "experimental",
           "source_path": "apps/majordomus-cli/src/capability/builtin/monitor.rs",
           "capabilities": [
@@ -5798,6 +5814,13 @@
               "route": "POST /api/v1/mesh/link/hello"
             },
             {
+              "id": "mesh.link.relay",
+              "title": "Relay one execution to a trusted node",
+              "kind": "command",
+              "stability": "experimental",
+              "route": "POST /api/v1/mesh/link/relay"
+            },
+            {
               "id": "mesh.link.sync",
               "title": "One sync round of a link",
               "kind": "command",
@@ -6053,10 +6076,10 @@
         "reasoning"
       ],
       "counts": {
-        "capabilities": 37,
+        "capabilities": 38,
         "mcp_tools": 29,
         "mcp_resources": 2,
-        "http_routes": 31,
+        "http_routes": 32,
         "cli_paths": 14,
         "commands": 0,
         "objects": 1,
@@ -7637,15 +7660,15 @@
       "kind_refs": [
         {
           "name": "adr",
-          "objects": 176
+          "objects": 177
         },
         {
           "name": "knowledge",
-          "objects": 274
+          "objects": 279
         },
         {
           "name": "document",
-          "objects": 371
+          "objects": 372
         }
       ],
       "rule_refs": [
@@ -7918,11 +7941,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 824,
+        "mcp_resources": 831,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 821,
+        "objects": 828,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -9947,6 +9970,13 @@
               "route": "POST /api/v1/mesh/link/hello"
             },
             {
+              "id": "mesh.link.relay",
+              "title": "Relay one execution to a trusted node",
+              "kind": "command",
+              "stability": "experimental",
+              "route": "POST /api/v1/mesh/link/relay"
+            },
+            {
               "id": "mesh.link.sync",
               "title": "One sync round of a link",
               "kind": "command",
@@ -10125,6 +10155,15 @@
               "stability": "experimental",
               "tool": "majordomus_plan_flight",
               "route": "GET /api/v1/plan/flight"
+            },
+            {
+              "id": "plan.ids",
+              "title": "The record ids, by the one grammar",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_plan_ids",
+              "route": "GET /api/v1/plan/ids",
+              "cli": "majordomus plan ids"
             },
             {
               "id": "plan.issues",
@@ -10643,11 +10682,11 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 77,
-        "mcp_tools": 65,
+        "capabilities": 79,
+        "mcp_tools": 66,
         "mcp_resources": 9,
-        "http_routes": 69,
-        "cli_paths": 30,
+        "http_routes": 71,
+        "cli_paths": 31,
         "commands": 0,
         "objects": 1,
         "rules": 2,
@@ -10959,6 +10998,15 @@
               "stability": "experimental",
               "tool": "majordomus_plan_flight",
               "route": "GET /api/v1/plan/flight"
+            },
+            {
+              "id": "plan.ids",
+              "title": "The record ids, by the one grammar",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_plan_ids",
+              "route": "GET /api/v1/plan/ids",
+              "cli": "majordomus plan ids"
             },
             {
               "id": "plan.issues",
@@ -11274,6 +11322,13 @@
               "kind": "command",
               "stability": "experimental",
               "route": "POST /api/v1/mesh/link/hello"
+            },
+            {
+              "id": "mesh.link.relay",
+              "title": "Relay one execution to a trusted node",
+              "kind": "command",
+              "stability": "experimental",
+              "route": "POST /api/v1/mesh/link/relay"
             },
             {
               "id": "mesh.link.sync",
@@ -11811,6 +11866,14 @@
               "cli": "majordomus executions events"
             },
             {
+              "id": "executions.follow",
+              "title": "Follow an execution another node runs",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_execution_follow",
+              "route": "POST /api/v1/executions/follow"
+            },
+            {
               "id": "executions.get",
               "title": "One execution",
               "kind": "query",
@@ -11838,6 +11901,14 @@
               "resource": "majordomus://executions/protocol",
               "route": "GET /api/v1/executions/protocol",
               "cli": "majordomus executions protocol"
+            },
+            {
+              "id": "executions.reconcile",
+              "title": "Reconcile an outcome that is not known",
+              "kind": "command",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_execution_reconcile",
+              "route": "POST /api/v1/executions/reconcile"
             },
             {
               "id": "executions.report",
@@ -12193,11 +12264,11 @@
         "observatory"
       ],
       "counts": {
-        "capabilities": 120,
-        "mcp_tools": 104,
+        "capabilities": 124,
+        "mcp_tools": 107,
         "mcp_resources": 18,
-        "http_routes": 110,
-        "cli_paths": 55,
+        "http_routes": 114,
+        "cli_paths": 56,
         "commands": 0,
         "objects": 0,
         "rules": 3,
@@ -13572,6 +13643,15 @@
               "route": "GET /api/v1/plan/flight"
             },
             {
+              "id": "plan.ids",
+              "title": "The record ids, by the one grammar",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_plan_ids",
+              "route": "GET /api/v1/plan/ids",
+              "cli": "majordomus plan ids"
+            },
+            {
               "id": "plan.issues",
               "title": "The issues, filtered by what the graph derived",
               "kind": "query",
@@ -13654,6 +13734,12 @@
           "source_path": "apps/majordomus-cli/src/capability/builtin/devtask.rs",
           "capabilities": [
             {
+              "id": "devtask.deliver",
+              "title": "Open the pull request of a run's pushed branch",
+              "kind": "command",
+              "stability": "experimental"
+            },
+            {
               "id": "devtask.implement",
               "title": "Implement an issue: readiness, preflight, claim, worktree and one run",
               "kind": "command",
@@ -13684,6 +13770,14 @@
               "title": "A worker's run on an issue's worktree",
               "kind": "command",
               "stability": "experimental"
+            },
+            {
+              "id": "devtask.start",
+              "title": "Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each",
+              "kind": "command",
+              "stability": "experimental",
+              "tool": "majordomus_devtask_start",
+              "route": "POST /api/v1/devtask/start"
             }
           ]
         },
@@ -13821,7 +13915,7 @@
         },
         {
           "name": "issue",
-          "objects": 1505
+          "objects": 1515
         },
         {
           "name": "intent",
@@ -14029,13 +14123,13 @@
       ],
       "backlinks": [],
       "counts": {
-        "capabilities": 30,
-        "mcp_tools": 29,
-        "mcp_resources": 1734,
-        "http_routes": 29,
-        "cli_paths": 14,
+        "capabilities": 33,
+        "mcp_tools": 31,
+        "mcp_resources": 1744,
+        "http_routes": 31,
+        "cli_paths": 15,
         "commands": 1,
-        "objects": 1731,
+        "objects": 1741,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -14918,7 +15012,7 @@
       "kind_refs": [
         {
           "name": "skill",
-          "objects": 12
+          "objects": 13
         }
       ],
       "rule_refs": [
@@ -14979,11 +15073,11 @@
       "counts": {
         "capabilities": 3,
         "mcp_tools": 3,
-        "mcp_resources": 13,
+        "mcp_resources": 14,
         "http_routes": 3,
         "cli_paths": 3,
         "commands": 1,
-        "objects": 12,
+        "objects": 13,
         "rules": 1,
         "enforced_rules": 1,
         "docs": 1,
@@ -17627,6 +17721,11 @@
         ]
       },
       {
+        "id": "watchdog",
+        "title": "The watchdog",
+        "features": []
+      },
+      {
         "id": "web",
         "title": "Web surfaces",
         "features": [
@@ -17888,7 +17987,7 @@
     "kinds": [
       {
         "id": "adr",
-        "title": "adr (176)",
+        "title": "adr (177)",
         "features": [
           "knowledge"
         ]
@@ -17993,14 +18092,14 @@
       },
       {
         "id": "issue",
-        "title": "issue (1505)",
+        "title": "issue (1515)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (274)",
+        "title": "knowledge (279)",
         "features": [
           "knowledge"
         ]
@@ -18078,7 +18177,7 @@
       },
       {
         "id": "skill",
-        "title": "skill (12)",
+        "title": "skill (13)",
         "features": [
           "skills"
         ]
@@ -19053,19 +19152,19 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4461,
-    "builtin": 241,
-    "declarative": 4220,
-    "modules": 63,
-    "mcp_tools": 220,
-    "mcp_resources": 4278,
-    "http_routes": 224,
-    "cli_commands": 237,
+    "capabilities": 4498,
+    "builtin": 250,
+    "declarative": 4248,
+    "modules": 64,
+    "mcp_tools": 227,
+    "mcp_resources": 4306,
+    "http_routes": 232,
+    "cli_commands": 242,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4220,
+    "objects": 4248,
     "by_kind": {
-      "adr": 176,
+      "adr": 177,
       "application": 5,
       "area": 9,
       "audience": 8,
@@ -19076,14 +19175,14 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 371,
+      "document": 372,
       "domain": 6,
       "feature": 29,
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1505,
-      "knowledge": 274,
+      "issue": 1515,
+      "knowledge": 279,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -19094,9 +19193,9 @@
       "rule": 195,
       "scope": 1,
       "session": 96,
-      "skill": 12,
+      "skill": 13,
       "taxonomy": 10,
-      "test": 761,
+      "test": 771,
       "use-case": 50,
       "workspace": 1
     },

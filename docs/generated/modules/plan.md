@@ -1,11 +1,11 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `plan` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.1 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Module `plan` — The plan and its derivations
 
 The milestone and issue model of this repository, and everything derived from it that nobody authored: the status of each record, the dependency graphs above and below the milestone boundary, the topological execution waves, the roadmap order, the milestone being executed and the one issue to take next. Status is never stored — a record says what happened to it and the status follows from that and from the state of its dependencies — so no file can contradict the graph. This capability reads; writing a lifecycle marker into a record is `plan.transition`, which declares that it writes the repository.
 
-Stability: behaviorally_verified. Capabilities: 13.
+Stability: behaviorally_verified. Capabilities: 14.
 
 ## `plan.allocate` — Reserve the next issue, case or ADR number
 
@@ -105,6 +105,32 @@ The milestones with work in flight, the one the graph allows next, and the lates
 `inspected`. An id the plan does not declare is not found. |
 
 Output: `PlanFlight`.
+
+## `plan.ids` — The record ids, by the one grammar
+
+The record id grammar declared once — a capital letter and three or more digits, the issue schema's pattern — and the ids read by it (I2901). By default every record file of the tree, issues then milestones, each with its kind (the directory it lives in, never its first letter), whether it has the shape, and its path; `malformed` names every issue whose id does not, which is what `plan validate` refuses. With `named_by`, the ids a `title` and a `branch` name, by the predicate and the scan every surface uses (the branch read upper-cased, an id found inside a component), each resolved against the tree's record files — shape alone is never enough, so a word shaped like an id whose record nobody wrote is `unresolved`, never an id. Shell, awk and script callers take their ids from here and spell no pattern of their own.
+
+| | |
+|---|---|
+| kind | query |
+| stability | behaviorally_verified |
+| MCP tool | `majordomus_plan_ids` |
+| HTTP | `GET /api/v1/plan/ids` |
+| CLI | `majordomus plan ids` |
+| cache | — |
+| benchmark | required |
+| provenance | builtin majordomus_cli::capability::builtin::plan |
+| tags | plan, project, issues, milestones, identity |
+
+| input | type | required | description |
+|---|---|---|---|
+| `named_by` | boolean | no | Answer which ids `title` and `branch` name, by the predicate and the scan every
+surface uses, instead of listing the tree's declared ids. |
+| `title` | string or null | no | With `named_by`: a title, a subject or any text to scan as it is written. |
+| `branch` | string or null | no | With `named_by`: a branch name, scanned upper-cased, so `fix/i2420-thing` names
+I2420 and `chore/plan-done-v603-u001` names V603 and U001 when the tree holds them. |
+
+Output: `PlanIds`.
 
 ## `plan.issues` — The issues, filtered by what the graph derived
 

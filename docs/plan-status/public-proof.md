@@ -141,6 +141,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares scripts/site-build with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I2374` | shares scripts/site-build with I5126; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3757; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3764; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3765; they may not run concurrently |

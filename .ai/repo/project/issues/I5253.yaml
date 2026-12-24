@@ -1,0 +1,31 @@
+id: I5253
+milestone: a-change-is-judged-in-minutes
+title: "No tracked file spells a machine's home directory, so the pack plan is green on the machine it names"
+slug: pack-plan-names-no-home
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Take the one literal home directory out of the cache provider's observe unit and out of case 3956, rendering the unit from the policy's declared home and reading that home in the case, so that `majordomus pack plan chatgpt` finds no file naming the machine it runs on."
+why: "The pack planner refuses a selected file that names this machine (the checkout's path or the account's home directory). On 2026-12-16 on proton, the build host the mesh-cache-provider policy is written for, the pack-plan gate was red on master and on the IDD train #3592 alike: build-host-observe.service line 8 and test/cases/3956 line 67 spelled the owner's home directory, which on that host is this machine's. The pre-push hook refused the train top for it. The policy's `home` field already declares that path once; nothing else needs to spell it."
+current_state: "build-host-observe.service hardcodes ExecStart=<the owner's home>/.local/bin/majordomus and case 3956 writes a fixture under $S/host<the owner's home>; both are what the pack planner refuses on that host."
+desired_state: "The unit carries {home} and the provisioner renders it from the policy's home before it is declared (byte-identical on the host it is for); the case reads the home from policy.json; a crate test proves the asset names no /home/ and the rendered unit names the policy's; pack plan chatgpt passes on proton."
+serves:
+  - "a-change-is-judged-in-minutes#no-required-check-is-dropped"
+scope:
+  - "apps/majordomus-cli/assets/mesh-cache-provider/build-host-observe.service"
+  - "apps/majordomus-cli/src/mesh/cache_provision.rs"
+  - "test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh"
+  - ".ai/repo/project"
+depends_on:
+  - "I4343"
+acceptance_criteria:
+  - "bin/majordomus-cli pack plan chatgpt reports no pack.leak finding on the machine the cache-provider policy names"
+  - "The declared observe unit for the policy is byte-identical to the one declared before this change"
+  - "Case 3956 passes without spelling a home directory"
+validation:
+  - "majordomus plan validate"
+  - "bash test/run.sh 3956_a_node_is_provisioned_as_a_cache_provider"
+  - "cargo test -p majordomus-cli cache_provision"
+evidence_required: []
+created_at: 2026-12-16
+updated_at: 2026-12-16

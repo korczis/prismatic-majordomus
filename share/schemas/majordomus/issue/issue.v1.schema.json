@@ -22,7 +22,8 @@
   ],
   "properties": {
     "id": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[A-Z][0-9]{3,}$"
     },
     "milestone": {
       "type": "string"

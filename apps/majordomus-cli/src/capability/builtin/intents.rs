@@ -39,7 +39,7 @@ use crate::intent::{
 };
 use crate::intent_binding::{bind, BindingRequest, IntentBinding};
 use crate::intent_plan::IntentCoverage;
-use crate::intent_review::{CritiqueRecord, GapRecord};
+use crate::intent_review::{CritiqueRecord, GapRecord, InvalidRecord, CRITIQUE, GAP};
 use crate::plan::Plan;
 use crate::{capability, module};
 
@@ -144,6 +144,83 @@ impl BenchmarkCases for IntentRecordInput {
             },
         )]
     }
+}
+
+/// Whether a review of an intent is recorded, and whether what is recorded can be read.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::intents::ReviewState;
+/// assert_eq!(serde_json::json!(ReviewState::None), "none");
+/// ```
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+// the mesh's ReviewState names another vocabulary; one schema name is one definition
+#[schemars(rename = "IntentReviewState")]
+pub enum ReviewState {
+    /// A record the index accepted.
+    Recorded,
+    /// No file records one.
+    None,
+    /// A file records one and fails its schema: never read as none (I4321).
+    Invalid,
+}
+
+/// The gap recorded for an intent, or its absence said.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::intents::{IntentGap, ReviewState};
+/// let none = IntentGap { state: ReviewState::None, record: None, messages: vec![] };
+/// assert_eq!(serde_json::to_value(&none).unwrap(), serde_json::json!({ "state": "none" }));
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct IntentGap {
+    /// Whether one is recorded.
+    pub state: ReviewState,
+    /// The record, when one is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub record: Option<GapRecord>,
+    /// What the validator said of each file it refused, the file first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub messages: Vec<String>,
+}
+
+/// The critique recorded for an intent's plan, or its absence said.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::intents::{IntentCritique, ReviewState};
+/// let none = IntentCritique { state: ReviewState::None, record: None, messages: vec![] };
+/// assert_eq!(serde_json::to_value(&none).unwrap(), serde_json::json!({ "state": "none" }));
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct IntentCritique {
+    /// Whether one is recorded.
+    pub state: ReviewState,
+    /// The record, when one is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub record: Option<CritiqueRecord>,
+    /// What the validator said of each file it refused, the file first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub messages: Vec<String>,
+}
+
+/// One intent in full: everything derived about it, and the gap and the critique recorded
+/// for it.
+///
+/// ```no_run
+/// # fn demo(answer: majordomus_cli::capability::builtin::intents::IntentInFull) {
+/// use majordomus_cli::capability::builtin::intents::ReviewState;
+/// assert_eq!(answer.critique.record.is_some(), answer.critique.state == ReviewState::Recorded);
+/// # }
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct IntentInFull {
+    /// The intent, derived.
+    #[serde(flatten)]
+    pub intent: IntentView,
+    /// The recorded gap.
+    pub gap: IntentGap,
+    /// The recorded critique of its plan.
+    pub critique: IntentCritique,
 }
 
 /// The work to preflight: an issue, or the paths it will touch.
@@ -322,13 +399,47 @@ fn intent_list(ctx: &Context, _: Empty) -> Result<IntentList, CapabilityError> {
     })
 }
 
-fn intent_record(ctx: &Context, input: IntentRecordInput) -> Result<IntentView, CapabilityError> {
+fn intent_record(ctx: &Context, input: IntentRecordInput) -> Result<IntentInFull, CapabilityError> {
     let (_, intents) = derived(ctx)?;
-    intents.intent(&input.id).cloned().ok_or_else(|| {
+    let intent = intents.intent(&input.id).cloned().ok_or_else(|| {
         CapabilityError::NotFound(format!(
             "no intent '{}'; `intents.list` names every one this repository holds",
             input.id
         ))
+    })?;
+    let mine = |of: &str| of == input.id;
+    let refused = InvalidRecord::all(&ctx.index);
+    let messages = |kind: &str| -> Vec<String> {
+        refused
+            .iter()
+            .filter(|r| r.kind == kind && mine(&r.intent))
+            .map(|r| format!("{}: {}", r.source, r.message))
+            .collect()
+    };
+    let state = |recorded: bool, messages: &[String]| match (recorded, messages.is_empty()) {
+        (true, _) => ReviewState::Recorded,
+        (false, true) => ReviewState::None,
+        (false, false) => ReviewState::Invalid,
+    };
+    let gap = GapRecord::all(&ctx.index)
+        .into_iter()
+        .find(|g| mine(&g.intent));
+    let critique = CritiqueRecord::all(&ctx.index)
+        .into_iter()
+        .find(|c| mine(&c.intent));
+    let (gaps, critiques) = (messages(GAP), messages(CRITIQUE));
+    Ok(IntentInFull {
+        intent,
+        gap: IntentGap {
+            state: state(gap.is_some(), &gaps),
+            record: gap,
+            messages: gaps,
+        },
+        critique: IntentCritique {
+            state: state(critique.is_some(), &critiques),
+            record: critique,
+            messages: critiques,
+        },
     })
 }
 
@@ -505,9 +616,9 @@ pub fn module() -> ModuleDescriptor {
             capability! {
                 id: "intents.record",
                 title: "One intent, with everything derived about it",
-                description: "One intent in full: its statement and invariants as authored, each milestone with the status the plan derives, each satisfaction criterion with the state of its evidence and the command that reproduces it, the stage, and the verdict the criteria alone derive with the criteria holding it back. The record's own file stays at `majordomus://intent/<id>`.",
+                description: "One intent in full: its statement and invariants as authored, each milestone with the status the plan derives, each satisfaction criterion with the state of its evidence and the command that reproduces it, the stage, and the verdict the criteria alone derive with the criteria holding it back; and the gap and the critique recorded for it, each `recorded`, `none` or `invalid` with the validator's message. The record's own file stays at `majordomus://intent/<id>`.",
                 input: IntentRecordInput,
-                output: IntentView,
+                output: IntentInFull,
                 stability: Stability::BehaviorallyVerified,
                 exposure: Exposure {
                     mcp: mcp("majordomus_intent_record"),

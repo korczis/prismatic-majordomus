@@ -119,10 +119,16 @@ expect_no_grep 'refused: this push carries'
 
 echo "  pre-push: with no executable of the tree's generation, a gate's exit 12 is not judged here"
 printf '9001_runs_the_executable\t1\n9002_runs_no_executable\t1\n' > "$T/cases.tsv"
+# four real cases that reach the executable through another tool, and once did not say so: a
+# push from a host without one was told they had failed (2026-12-24, I5382)
+INDIRECT="1022_worktrees_share_build_intermediates 3125_the_reaper_asks_cargo_for_the_build_dir
+331_knowledge_nodes_is_gated 4235_an_evidence_token_is_matched_whole"
+for c in $INDIRECT; do cp "$ROOT/test/cases/$c.sh" fx/test/cases/; printf '%s\t1\n' "$c" >> "$T/cases.tsv"; done
 GATE_RC12=1 expect_exit 0 pushTop
 expect_grep 'executable: none'
 expect_grep "^  NOT JUDGED economics-claims \([0-9]+s\): exit 12, the launcher's refusal for want of an executable of this tree's generation; CI judges it$"
 expect_grep "^  left out case 9001_runs_the_executable: it runs the executable, and none of this tree's generation is here; CI runs it$"
+for c in $INDIRECT; do expect_grep "^  left out case $c: it runs the executable, "; done
 grep -qx '9002_runs_no_executable' "$CASES_RAN" || fail "the cases run were: $(cat "$CASES_RAN")"
 expect_grep "; not judged here: economics-claims \(exit 12 from the launcher, which has no executable of this tree's generation; CI judges them\); nothing judged here failed$"
 expect_no_grep 'FAILED|refused'
@@ -150,7 +156,8 @@ expect_grep 'executable: the gates run /bin/true'
 expect_grep 'FAILED economics-claims'
 expect_grep "refused: this push carries the train top $T13,"
 expect_no_grep 'NOT JUDGED'
-grep -qx '9001_runs_the_executable 9002_runs_no_executable' "$CASES_RAN" || fail "the cases run were: $(cat "$CASES_RAN")"
+# shellcheck disable=SC2086 # the names are joined by one space, as run-plan passes them
+grep -qx "9001_runs_the_executable 9002_runs_no_executable $(echo $INDIRECT)" "$CASES_RAN" || fail "the cases run were: $(cat "$CASES_RAN")"
 : > "$T/cases.tsv"
 
 echo "  pre-push: an uncomputable plan, or no durations, refuses with 12"

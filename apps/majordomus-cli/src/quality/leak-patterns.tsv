@@ -17,6 +17,15 @@
 #                   Linux home directory: docs/CLI.md documents a command whose sample output
 #                   names a home without a checkout, and a gate that fires on the
 #                   documentation of its own tool is a gate somebody switches off.
+#   home-path       an account's home directory, asked only of a pack that leaves the machine
+#                   (`majordomus pack`, I4578). It answers from the text alone, so every host
+#                   gives one verdict. Under a Linux home it asks for a hidden directory or a
+#                   checkout, because `/home/<word>/` alone is also a route of a web site. The
+#                   match starts where the path does, so that not-home-path can read its root.
+#   not-home-path   applied to a home-path match, not to the text: a match it finds names no
+#                   person's machine. A path rooted at a variable, a placeholder or a relative
+#                   directory is a fixture's; the names are placeholders, the accounts a
+#                   container image or a tool fixes, and a CI runner's service accounts.
 #   runner-path     the home of a hosted CI runner, where a tree built in CI would record it.
 #   private-host    a host name only a private network resolves.
 #   credential      a long opaque value assigned to something called a key, a secret, a
@@ -30,6 +39,12 @@
 #                   grep and sed disagree about every way of asking for folding.
 machine-path	macos-home	/Users/[a-z]+/
 machine-path	linux-developer-checkout	/home/[a-z]+/dev/
+home-path	macos-account	[A-Za-z0-9_.~%{}$\\/-]*/Users/[A-Za-z][A-Za-z0-9._-]*/
+home-path	linux-account	[A-Za-z0-9_.~%{}$\\/-]*/home/[A-Za-z][A-Za-z0-9._-]*/(\.[a-z]|dev/)
+not-home-path	fixture-root	^([A-Za-z0-9_.~%][^/\\]*/|[^/]*[$}])
+not-home-path	placeholder	^[^/]*/(Users|home)/([a-z]|me|you|user|username|name|someone|somebody|example|dev|app)/
+not-home-path	image-account	^[^/]*/(Users|home)/(Shared|ubuntu|node|vscode|linuxbrew|circleci)/
+not-home-path	runner-account	^[^/]*/(Users|home)/[a-z-]*runner/
 runner-path	hosted-runner-home	/home/runner/
 private-host	internal-domain	\.internal\b
 private-host	corporate-domain	\.corp\b

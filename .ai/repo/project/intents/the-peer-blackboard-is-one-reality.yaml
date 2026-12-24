@@ -36,7 +36,7 @@ satisfaction:
   - id: acted-on-through-capabilities
     criterion: An operator answers a review, takes a handover or releases their own claim from /ui/peers through the capability that owns the record, offered only where that capability admits the caller, and the page shows the result only when the blackboard does
     evidence: test
-    ref: test/cases/3383_the_peers_screen_follows_the_blackboard.sh
+    ref: test/cases/5076_blackboard_actions_go_through_capabilities.sh
   - id: explained
     criterion: The home page and the documentation say what the blackboard shows, that it is live on a running server and a labelled snapshot on the published site, and what is not built yet, naming the issues
     evidence: test

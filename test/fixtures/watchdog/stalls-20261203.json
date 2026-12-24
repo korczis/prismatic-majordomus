@@ -1,0 +1,23 @@
+{
+  "now": 1796367960,
+  "runs": [
+    {"id": 47200000001, "workflow": "validate", "status": "in_progress", "created": 1796365800,
+     "started": 1796366400, "attempt": 1, "head_sha": "77a8aaaa86ce60c8dc629c52a1b201f448c509e2"},
+    {"id": 47100000001, "workflow": "validate", "status": "queued", "created": 1796295000,
+     "attempt": 1, "head_sha": "c18a0710000000000000000000000000000000aa",
+     "url": "https://github.com/korczis/prismatic-majordomus/actions/runs/47100000001"},
+    {"id": 47113579011, "workflow": "validate", "status": "completed", "conclusion": "failure",
+     "created": 1796309040, "started": 1796309040, "updated": 1796315760, "attempt": 1,
+     "head_sha": "ee6581a1e0200000000000000000000000000000",
+     "url": "https://github.com/korczis/prismatic-majordomus/actions/runs/47113579011"},
+    {"id": 47039290398, "workflow": "pages", "status": "queued", "created": 1796366400,
+     "attempt": 1, "head_sha": "c18a0710000000000000000000000000000000aa"}
+  ],
+  "carriers": [
+    {"name": "release-v1.5.0", "state": "waiting for master ci", "entered": 1796303640,
+     "deadline": 14400, "host": "", "done": false, "session": "carrier-release-v1.5.0"}
+  ],
+  "claims": [],
+  "release": {"stance": "overdue", "waited": 108000,
+              "summary": "landed work has waited 30h00m for a release past v1.4.0"}
+}

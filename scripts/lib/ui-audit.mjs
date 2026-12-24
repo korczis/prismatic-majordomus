@@ -10,6 +10,7 @@
 // The server it drives is the repository's own — `majordomus serve` — so the audit does not
 // hold a second opinion about how the site is served or on which port.
 
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 
@@ -29,6 +30,74 @@ export const OVERFLOW_TOLERANCE = 1;
  */
 export const VISIT_DEADLINE_MS = 60000;
 
+/**
+ * Every issue id of the plan, as the executable lists them (`majordomus plan ids`).
+ *
+ * Which words are issue ids is the plan's to say, never a pattern of this file: a word of a
+ * page is an id only by membership in this list. The executable is the one `scripts/ui`
+ * drives (`MAJORDOMUS_BIN`); a run with none cannot say what an id is, and says so rather
+ * than passing every page.
+ */
+export function loadIssueIds(executable = process.env.MAJORDOMUS_BIN) {
+  if (!executable) throw new Error('links.bare-issue-id needs the executable to list the plan\'s issue ids: set MAJORDOMUS_BIN');
+  const listed = JSON.parse(execFileSync(executable, ['plan', 'ids', '--format', 'json'], { encoding: 'utf8', maxBuffer: 64 << 20 }));
+  return listed.ids.filter((r) => r.kind === 'issue').map((r) => r.id);
+}
+
+/** Whether a rule that holds every /ui page to its links applies to this route. */
+export const isUiRoute = (route) => route === '/ui' || route.startsWith('/ui/');
+
+/**
+ * The issue ids a page shows as text that is neither a link nor a command to copy.
+ *
+ * A word is a maximal run of letters, digits and underscores; one that follows a `/` or a
+ * `-` is a path segment or a branch component, not an id on its own.
+ */
+export function bareIssueIds(page, ids) {
+  return page.evaluate((known) => {
+    const issues = new Set(known);
+    const found = [];
+    const root = document.querySelector('main') ?? document.body;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.parentElement.closest('a, code, pre, kbd, script, style, [hidden]')) continue;
+      const text = n.textContent;
+      for (const m of text.matchAll(/[A-Za-z0-9_]+/g)) {
+        const before = m.index > 0 ? text[m.index - 1] : '';
+        if (before === '/' || before === '-' || !issues.has(m[0])) continue;
+        const where = n.parentElement.closest('section[aria-label], [id]');
+        const label = where ? (where.getAttribute('aria-label') || '#' + where.id) : 'main';
+        found.push({ id: m[0], where: label, text: text.trim().slice(0, 60) });
+      }
+    }
+    return found;
+  }, ids);
+}
+
+/**
+ * The markdown a page shows as its source: a fence, a strong word's asterisks, a code span's
+ * backticks (I3004). A record's prose is written in that light markup, and a renderer that
+ * draws it as one escaped string leaves the reader the marks. What a page draws as code is
+ * shown exactly on purpose, so code, a command to copy and a typed value are not read.
+ */
+export function rawMarkdown(page) {
+  return page.evaluate(() => {
+    const found = [];
+    const root = document.querySelector('main') ?? document.body;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.parentElement.closest('code, pre, kbd, samp, textarea, script, style, svg, [hidden]')) continue;
+      const text = n.textContent;
+      const mark = text.match(/```|\*\*[^\s*]|`[^`\n]+`/);
+      if (!mark) continue;
+      const where = n.parentElement.closest('section[aria-label], [id]');
+      const label = where ? (where.getAttribute('aria-label') || '#' + where.id) : 'main';
+      found.push({ mark: mark[0].slice(0, 40), where: label, text: text.trim().slice(0, 60) });
+    }
+    return found;
+  });
+}
+
 /** Run a promise against a deadline, rejecting with a message a report can print. */
 function withDeadline(work, ms, what) {
   let timer;
@@ -44,7 +113,7 @@ function withDeadline(work, ms, what) {
  * Visit one page at one width and return every finding, each already carrying the route, the
  * width, the rule it broke and enough of the DOM to find it again.
  */
-export async function auditPage(page, origin, route, width) {
+export async function auditPage(page, origin, route, width, { issueIds = [] } = {}) {
   const findings = [];
   const console_errors = [];
   const failed_requests = [];
@@ -226,6 +295,24 @@ export async function auditPage(page, origin, route, width) {
       findings.push({ rule: 'component.trigger-unnamed', detail: `a ${trigger.component} trigger has no accessible name` });
     }
   }
+  // an issue id a /ui page shows is a link to that issue, or a command to copy: never bare text
+  if (issueIds.length && isUiRoute(route)) {
+    for (const bare of await bareIssueIds(page, issueIds)) {
+      findings.push({
+        rule: 'links.bare-issue-id',
+        detail: `${bare.id} is shown as text that leads nowhere (in ${bare.where}: "${bare.text}")`,
+      });
+    }
+  }
+  // what a /ui page shows of a record's prose is drawn, never its markdown source
+  if (isUiRoute(route)) {
+    for (const raw of await rawMarkdown(page)) {
+      findings.push({
+        rule: 'text.raw-markdown',
+        detail: `${raw.mark} is shown as markdown source (in ${raw.where}: "${raw.text}")`,
+      });
+    }
+  }
   for (const error of console_errors) {
     findings.push({ rule: 'runtime.console-error', detail: error });
   }
@@ -324,7 +411,7 @@ async function launchChrome() {
 export async function audit(
   origin,
   pages,
-  { onVisit, concurrency = jobs(), launch = launchChrome } = {},
+  { onVisit, concurrency = jobs(), launch = launchChrome, issueIds = [] } = {},
 ) {
   const browser = await launch();
   const context = await browser.newContext();
@@ -351,7 +438,7 @@ export async function audit(
         let visit;
         try {
           visit = await withDeadline(
-            auditPage(page, origin, target.route, target.width),
+            auditPage(page, origin, target.route, target.width, { issueIds }),
             VISIT_DEADLINE_MS,
             `${target.route} at ${target.width}px`,
           );

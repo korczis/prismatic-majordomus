@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.1 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Command line of the Rust executable
 
 Majordomus control plane: a data-driven MCP server over the repository's .ai/ layer
@@ -238,6 +238,7 @@ Every command below is declared once, in [`apps/majordomus-cli/src/cli.rs`](../.
 | [`majordomus plan`](#majordomus-plan) | `/docs/cli/plan/` | How far each issue's work has travelled: none, branch, pr_open, merged, released or deployed, each with the object that proved it; the plan's records are read and moved by the shell tool's `plan` |
 | [`majordomus plan delivery`](#majordomus-plan-delivery) | `/docs/cli/plan/delivery/` | Every issue's furthest delivery stage, with the object that proved it and its declared status beside it |
 | [`majordomus plan drift`](#majordomus-plan-drift) | `/docs/cli/plan/drift/` | Every contradiction between an issue's declared status and its delivery — merged_not_recorded, active_without_work, done_without_trace — each with its proof; with --gate, judged against the window .ai/repo/ci/plan.yaml declares |
+| [`majordomus plan ids`](#majordomus-plan-ids) | `/docs/cli/plan/ids/` | The record ids of the tree by the plan's one grammar (a capital letter and three or more digits): every issue and milestone file with its kind, whether it has the shape and its path, and the malformed issues `plan validate` refuses; with --named-by, the ids --title and --branch name, resolved against the tree, and the words shaped like an id that name nothing (I2901) |
 | [`majordomus economics`](#majordomus-economics) | `/docs/cli/economics/` | Token economics, measured: matched runs with and without Majordomus, every metric with its measurement class and sample size, the statement the evidence allows, and the check that refuses an unsupported savings claim |
 | [`majordomus economics summary`](#majordomus-economics-summary) | `/docs/cli/economics/summary/` | Every metric with its class, sample size and interval, the pairs, the segments, the state of the evidence, and the one statement the publication rule allows |
 | [`majordomus economics explain`](#majordomus-economics-explain) | `/docs/cli/economics/explain/` | One metric and everything it rests on: formula, class, pairs, runs, exclusions, and how to reproduce it |
@@ -252,6 +253,11 @@ Every command below is declared once, in [`apps/majordomus-cli/src/cli.rs`](../.
 | [`majordomus entity show`](#majordomus-entity-show) | `/docs/cli/entity/show/` | One entity: its route, what it references, what references it, where it is served |
 | [`majordomus shell`](#majordomus-shell) | `/docs/cli/shell/` | The repository's shell automation against the tracked migration inventory: every shell unit declared with an exemption, and every exemption naming a unit the tree still has |
 | [`majordomus shell check`](#majordomus-shell-check) | `/docs/cli/shell/check/` | Refuse every shell unit the inventory does not declare, and every declaration whose unit is gone; exit 10 on a finding, 12 when the tree cannot be measured |
+| [`majordomus watchdog`](#majordomus-watchdog) | `/docs/cli/watchdog/` | Which waiting work is stalled — a run on master, a release or landing carrier, a mesh claim, an unreleased landing — each against its own deadline, and the bounded response: one rerun of a failed trunk check, then escalation on GitHub and the mesh |
+| [`majordomus watchdog status`](#majordomus-watchdog-status) | `/docs/cli/watchdog/status/` | Which waiting work is stalled, each against its own deadline; exit 10 when something is, 12 when a source could not be read |
+| [`majordomus watchdog act`](#majordomus-watchdog-act) | `/docs/cli/watchdog/act/` | Rerun a failed trunk check once and escalate the rest, once per state; exit 10 when an action could not be delivered |
+| [`majordomus watchdog carrier`](#majordomus-watchdog-carrier) | `/docs/cli/watchdog/carrier/` | Record the state a release or landing carrier is in; a repeated state keeps when it was entered |
+| [`majordomus watchdog carry`](#majordomus-watchdog-carry) | `/docs/cli/watchdog/carry/` | Run one state of a carrier under the watchdog: record it, hold the mesh claim, beat while it runs, escalate when it outlasts its deadline or fails; exits with the command's code |
 | [`majordomus layout`](#majordomus-layout) | `/docs/cli/layout/` | The boundary between the layer's tracked and local halves, checked against the layouts their contracts declare: every path a contract excludes, named with the contract |
 | [`majordomus layout check`](#majordomus-layout-check) | `/docs/cli/layout/check/` | Refuse every path a declared layout excludes, naming the contract; exit 10 on a finding, 12 when the halves cannot be read |
 | [`majordomus design`](#majordomus-design) | `/docs/cli/design/` | The repository's user interface against its UI kit: `kit` judges it against a kit profile of the distribution signal by signal (dependency, Tailwind plugin and source, the kit's JavaScript, no other kit, the shell on every root layout) and `kit adopt` declares the profile; `licence` judges whether a public tree holds a licensed kit's files, from kit-evidence/v1 fingerprints |
@@ -293,7 +299,7 @@ Every command below is declared once, in [`apps/majordomus-cli/src/cli.rs`](../.
 
 Majordomus control plane: a data-driven MCP server over the repository's .ai/ layer
 
-Subcommands: [`majordomus mcp`](#majordomus-mcp), [`majordomus serve`](#majordomus-serve), [`majordomus ui`](#majordomus-ui), [`majordomus capabilities`](#majordomus-capabilities), [`majordomus generate`](#majordomus-generate), [`majordomus bench`](#majordomus-bench), [`majordomus scope`](#majordomus-scope), [`majordomus web`](#majordomus-web), [`majordomus why`](#majordomus-why), [`majordomus devtask`](#majordomus-devtask), [`majordomus distribution`](#majordomus-distribution), [`majordomus env`](#majordomus-env), [`majordomus commands`](#majordomus-commands), [`majordomus completion`](#majordomus-completion), [`majordomus worktree`](#majordomus-worktree), [`majordomus prs`](#majordomus-prs), [`majordomus offload`](#majordomus-offload), [`majordomus convergence`](#majordomus-convergence), [`majordomus commit`](#majordomus-commit), [`majordomus product`](#majordomus-product), [`majordomus release`](#majordomus-release), [`majordomus quality`](#majordomus-quality), [`majordomus run`](#majordomus-run), [`majordomus executions`](#majordomus-executions), [`majordomus devcontext`](#majordomus-devcontext), [`majordomus guard`](#majordomus-guard), [`majordomus mesh`](#majordomus-mesh), [`majordomus monitor`](#majordomus-monitor), [`majordomus models`](#majordomus-models), [`majordomus reasoning`](#majordomus-reasoning), [`majordomus evidence`](#majordomus-evidence), [`majordomus served`](#majordomus-served), [`majordomus self`](#majordomus-self), [`majordomus runtimes`](#majordomus-runtimes), [`majordomus deploy`](#majordomus-deploy), [`majordomus rules`](#majordomus-rules), [`majordomus intent`](#majordomus-intent), [`majordomus delivery`](#majordomus-delivery), [`majordomus plan`](#majordomus-plan), [`majordomus economics`](#majordomus-economics), [`majordomus entity`](#majordomus-entity), [`majordomus shell`](#majordomus-shell), [`majordomus layout`](#majordomus-layout), [`majordomus design`](#majordomus-design), [`majordomus pack`](#majordomus-pack), [`majordomus dashboard`](#majordomus-dashboard), [`majordomus brief`](#majordomus-brief), [`majordomus proceed`](#majordomus-proceed), [`majordomus blackboard`](#majordomus-blackboard), [`majordomus board`](#majordomus-board), [`majordomus skills`](#majordomus-skills), [`majordomus knowledge`](#majordomus-knowledge), [`majordomus continuity`](#majordomus-continuity).
+Subcommands: [`majordomus mcp`](#majordomus-mcp), [`majordomus serve`](#majordomus-serve), [`majordomus ui`](#majordomus-ui), [`majordomus capabilities`](#majordomus-capabilities), [`majordomus generate`](#majordomus-generate), [`majordomus bench`](#majordomus-bench), [`majordomus scope`](#majordomus-scope), [`majordomus web`](#majordomus-web), [`majordomus why`](#majordomus-why), [`majordomus devtask`](#majordomus-devtask), [`majordomus distribution`](#majordomus-distribution), [`majordomus env`](#majordomus-env), [`majordomus commands`](#majordomus-commands), [`majordomus completion`](#majordomus-completion), [`majordomus worktree`](#majordomus-worktree), [`majordomus prs`](#majordomus-prs), [`majordomus offload`](#majordomus-offload), [`majordomus convergence`](#majordomus-convergence), [`majordomus commit`](#majordomus-commit), [`majordomus product`](#majordomus-product), [`majordomus release`](#majordomus-release), [`majordomus quality`](#majordomus-quality), [`majordomus run`](#majordomus-run), [`majordomus executions`](#majordomus-executions), [`majordomus devcontext`](#majordomus-devcontext), [`majordomus guard`](#majordomus-guard), [`majordomus mesh`](#majordomus-mesh), [`majordomus monitor`](#majordomus-monitor), [`majordomus models`](#majordomus-models), [`majordomus reasoning`](#majordomus-reasoning), [`majordomus evidence`](#majordomus-evidence), [`majordomus served`](#majordomus-served), [`majordomus self`](#majordomus-self), [`majordomus runtimes`](#majordomus-runtimes), [`majordomus deploy`](#majordomus-deploy), [`majordomus rules`](#majordomus-rules), [`majordomus intent`](#majordomus-intent), [`majordomus delivery`](#majordomus-delivery), [`majordomus plan`](#majordomus-plan), [`majordomus economics`](#majordomus-economics), [`majordomus entity`](#majordomus-entity), [`majordomus shell`](#majordomus-shell), [`majordomus watchdog`](#majordomus-watchdog), [`majordomus layout`](#majordomus-layout), [`majordomus design`](#majordomus-design), [`majordomus pack`](#majordomus-pack), [`majordomus dashboard`](#majordomus-dashboard), [`majordomus brief`](#majordomus-brief), [`majordomus proceed`](#majordomus-proceed), [`majordomus blackboard`](#majordomus-blackboard), [`majordomus board`](#majordomus-board), [`majordomus skills`](#majordomus-skills), [`majordomus knowledge`](#majordomus-knowledge), [`majordomus continuity`](#majordomus-continuity).
 
 ```text
 majordomus <COMMAND>
@@ -5565,7 +5571,7 @@ Examples:
 - **Who works on an issue, and what says so** — Every live mesh claim, board announcement and run record that names the issue, each owner with its board peer, issue and address and the facts that named it. A pid is read where it runs — its parent chain up to the provider's process and socket, its directory and the owner variables of its environment — and `host:pid` reads a declared offload host through its ssh path. Here nobody names the issue, so the answer is unknown, lists the evidence it lacked, and exits 10.
 
   ```console
-  $ majordomus mesh who I1
+  $ majordomus mesh who I0001
   ```
 
   Verified: exits 10.
@@ -6799,7 +6805,7 @@ Examples:
 
 How far each issue's work has travelled: none, branch, pr_open, merged, released or deployed, each with the object that proved it; the plan's records are read and moved by the shell tool's `plan`
 
-Subcommands: [`majordomus plan delivery`](#majordomus-plan-delivery), [`majordomus plan drift`](#majordomus-plan-drift).
+Subcommands: [`majordomus plan delivery`](#majordomus-plan-delivery), [`majordomus plan drift`](#majordomus-plan-drift), [`majordomus plan ids`](#majordomus-plan-ids).
 
 ```text
 majordomus plan [OPTIONS] <COMMAND>
@@ -6890,6 +6896,44 @@ Examples:
   ```
 
   Verified: exits 0; prints plan drift, window.
+
+<a id="majordomus-plan-ids"></a>
+## `majordomus plan ids`
+
+The record ids of the tree by the plan's one grammar (a capital letter and three or more digits): every issue and milestone file with its kind, whether it has the shape and its path, and the malformed issues `plan validate` refuses; with --named-by, the ids --title and --branch name, resolved against the tree, and the words shaped like an id that name nothing (I2901)
+
+```text
+majordomus plan ids [OPTIONS]
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--named-by` | flag | — | Answer which ids --title and --branch name instead of listing the tree's declared ids |
+| `--title` | `<TEXT>` | — | With --named-by: a title, a subject or any text, scanned as written |
+| `--branch` | `<BRANCH>` | — | With --named-by: a branch name, scanned upper-cased so `fix/i2420-thing` names I2420 |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | Output shape (accepted by every subcommand) — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **Every record id of the tree, by the one grammar** — The same answer `GET /api/v1/plan/ids` and the MCP tool `majordomus_plan_ids` return: the record id grammar (the issue schema's id pattern: a capital letter and three or more digits) and every issue and milestone file of the tree with its kind, whether its id has the shape and its path; `malformed` names the issues `plan validate` refuses. The shell tool, the forge adapter and the gates read their ids from here and spell no pattern of their own (I2901).
+
+  ```console
+  $ majordomus plan ids --format json
+  ```
+
+  Verified: exits 0; prints one JSON document carrying /grammar, /mode, /ids, /malformed.
+
+- **Which ids a title and a branch name** — `--named-by` scans a title as written and a branch upper-cased, by the predicate and the scan the PR Drain and `plan delivery` use, and resolves every word shaped like an id against the tree's record files: the ids found, each once with its kind, and under `unresolved` the words with the shape whose record nobody wrote, which name nothing.
+
+  ```console
+  $ majordomus plan ids --named-by --title 'feat(core): the thing (I0001), after I0999' --branch feature/i0001-the-thing --format json
+  ```
+
+  Verified: exits 0; prints one JSON document carrying /mode, /ids, /unresolved.
 
 <a id="majordomus-economics"></a>
 ## `majordomus economics`
@@ -7275,6 +7319,152 @@ Examples:
   ```
 
   Verified: exits 10.
+
+<a id="majordomus-watchdog"></a>
+## `majordomus watchdog`
+
+Which waiting work is stalled — a run on master, a release or landing carrier, a mesh claim, an unreleased landing — each against its own deadline, and the bounded response: one rerun of a failed trunk check, then escalation on GitHub and the mesh
+
+Subcommands: [`majordomus watchdog status`](#majordomus-watchdog-status), [`majordomus watchdog act`](#majordomus-watchdog-act), [`majordomus watchdog carrier`](#majordomus-watchdog-carrier), [`majordomus watchdog carry`](#majordomus-watchdog-carry).
+
+```text
+majordomus watchdog [OPTIONS] <COMMAND>
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | Output shape (accepted by every subcommand) — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+<a id="majordomus-watchdog-status"></a>
+## `majordomus watchdog status`
+
+Which waiting work is stalled, each against its own deadline; exit 10 when something is, 12 when a source could not be read
+
+```text
+majordomus watchdog status [OPTIONS]
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--observed` | `<OBSERVED>` | — | Judge this snapshot (a file inside the repository) instead of the live sources |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | Output shape (accepted by every subcommand) — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **A snapshot is replayed only from inside the repository** — `--observed` replays a snapshot of what the watchdog judges — the trunk's runs, the carriers, the claims and the release currency — instead of reading them live, which is how case 4950 replays the stalls of 2026-12-03. A path that leaves the repository is refused as invalid input before anything is read. Without `--observed` the command reads GitHub, this machine's carrier records, the mesh and the release currency, and exits 10 when something is stalled and 12 when a source could not be read.
+
+  ```console
+  $ majordomus watchdog status --observed ../snapshot.json
+  ```
+
+  Verified: exits 13.
+
+<a id="majordomus-watchdog-act"></a>
+## `majordomus watchdog act`
+
+Rerun a failed trunk check once and escalate the rest, once per state; exit 10 when an action could not be delivered
+
+```text
+majordomus watchdog act [OPTIONS]
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--dry-run` | flag | — | Say what would be done and do nothing |
+| `--mention` | `<MENTION>` | — | The GitHub login an escalation names, so its owner is notified |
+| `--observed` | `<OBSERVED>` | — | Act on this snapshot (with --dry-run only) |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | Output shape (accepted by every subcommand) — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **What the watchdog would do, and nothing done** — Reads as `watchdog status` does and says, for each stalled finding, whether it would rerun the failed jobs of a trunk check once or escalate it on the `watchdog` issue and the mesh, as `/acts` beside `/findings` and `/sources`. A dry run asks GitHub nothing that writes, keeps no ledger and exits 0; a source it could not read is listed with its reason.
+
+  ```console
+  $ majordomus watchdog act --dry-run --format json
+  ```
+
+  Verified: exits 0; prints one JSON document carrying /summary, /findings, /sources, /deadlines.
+
+<a id="majordomus-watchdog-carrier"></a>
+## `majordomus watchdog carrier`
+
+Record the state a release or landing carrier is in; a repeated state keeps when it was entered
+
+```text
+majordomus watchdog carrier [OPTIONS]
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--name` | `<NAME>` | required | The carrier's name: release-v1.5.0, landing-3430 |
+| `--state` | `<STATE>` | — | The state it enters or is in |
+| `--deadline` | `<DEADLINE>` | — | How long it may stay in that state: 30, 90s, 45m, 4h (default 3h) |
+| `--pid` | `<PID>` | — | The process that carries it |
+| `--session` | `<SESSION>` | — | The mesh session it beats and claims under |
+| `--done` | flag | — | It has finished |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | Output shape (accepted by every subcommand) — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **A carrier records the state it enters** — Records the carrier `example-carrier` in the state `waiting for master ci` with a four-hour deadline in this user's state directory, where `watchdog status` reads it. Recording the same state again keeps the moment it was entered, so `/progressed` is true only when the state changes: a beat is not progress.
+
+  ```console
+  $ majordomus watchdog carrier --name example-carrier --state 'waiting for master ci' --deadline 4h --format json
+  ```
+
+  Verified: exits 0; prints one JSON document carrying /record/entered, /record/deadline, /progressed, /path.
+
+<a id="majordomus-watchdog-carry"></a>
+## `majordomus watchdog carry`
+
+Run one state of a carrier under the watchdog: record it, hold the mesh claim, beat while it runs, escalate when it outlasts its deadline or fails; exits with the command's code
+
+```text
+majordomus watchdog carry [OPTIONS] <COMMAND>
+```
+
+| argument | value | default | description |
+|---|---|---|---|
+| `--name` | `<NAME>` | required | The carrier's name: release-v1.5.0, landing-3430 |
+| `--state` | `<STATE>` | required | The state this command is: `waiting for master ci` |
+| `--deadline` | `<DEADLINE>` | — | How long it may take: 30, 90s, 45m, 4h (default 3h); past it the owner is told, and nothing is killed unless --kill-after says so |
+| `--session` | `<SESSION>` | — | The mesh session it beats and claims under (default `carrier-<name>`) |
+| `--claim` | `<CLAIM>` | — | Paths to claim exclusively on the mesh while it runs (the landing claim) |
+| `--kill-after` | `<KILL_AFTER>` | — | End the command when it has run this long: 30, 90s, 45m, 12h |
+| `--last` | flag | — | The last state: record the carrier done when the command succeeds, and release the claim |
+| `--mention` | `<MENTION>` | — | The GitHub login an escalation names |
+| `<COMMAND>` | `<COMMAND>` | required | The command, after `--` |
+| `--repo` | `<PATH>` | — | Start the search for the repository root here (default: the current directory) (accepted by every subcommand) |
+| `--discovery` | `vcs` \| `filesystem` | `vcs` | How declarative files are enumerated (accepted by every subcommand) — `vcs`: Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree; `filesystem`: A walk of the work tree with the same glob semantics; untracked files included |
+| `--strict` | flag | — | Refuse to proceed when any file of the layer carries an error diagnostic (accepted by every subcommand) |
+| `--share` | `<DIR>` | — | The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable (accepted by every subcommand) |
+| `--format` | `text` \| `json` | `text` | Output shape (accepted by every subcommand) — `text`: Lines for a person; `json`: One JSON document, deterministic |
+
+Examples:
+
+- **One state of a carrier run under the watchdog** — Records the state, runs the command after `--`, beats on the mesh while it runs and exits with its code; a command that outlasts `--deadline` is escalated to the owner while it keeps running, and one that fails is escalated with its exit code. `--claim` would hold the landing claim; here the step succeeds at once and nothing is escalated.
+
+  ```console
+  $ majordomus watchdog carry --name example-carry --state 'a quick step' --deadline 1h -- true
+  ```
+
+  Verified: exits 0.
 
 <a id="majordomus-layout"></a>
 ## `majordomus layout`

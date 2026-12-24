@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-change-is-judged-in-minutes](https://majordomus.dev/plan/a-change-is-judged-in-minutes/) | ACTIVE | 5/18 | 4 | 9 | 0 | 0 | 0 | The owner should never wait on the toolchain for a change that touched little. An ordinary derive finishes in under a second. A pull request's required verdict arrives within five minutes. Both are measured and enforced, and the speed comes from not repeating work whose inputs did not move, never from weakening a gate. |
+| [a-change-is-judged-in-minutes](https://majordomus.dev/plan/a-change-is-judged-in-minutes/) | ACTIVE | 5/21 | 5 | 10 | 1 | 0 | 0 | The owner should never wait on the toolchain for a change that touched little. An ordinary derive finishes in under a second. A pull request's required verdict arrives within five minutes. Both are measured and enforced, and the speed comes from not repeating work whose inputs did not move, never from weakening a gate. |
 
 ## Issues
 
@@ -26,6 +26,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3242](https://majordomus.dev/plan/i3242/) | BLOCKED | 5 | I2472, I2350 | The pull-request critical path has a committed GitHub baseline and a budget per required job, and a run's summary names its critical path and every cache state |
 | [I3838](https://majordomus.dev/plan/i3838/) | DONE | 0 | — | The plan page renders within the audit budget at every width, because a finding is counted rather than printed once per pair |
 | [I3841](https://majordomus.dev/plan/i3841/) | READY | 0 | — | The plan's graph is drawn by milestone, so /plan/dag/ answers the site probe within its budget however large the backlog grows |
+| [I4242](https://majordomus.dev/plan/i4242/) | ACTIVE | 0 | — | Lundra is the first wave: the validate jobs of trusted events run on the repository's own runners |
 | [I4349](https://majordomus.dev/plan/i4349/) | READY | 0 | — | Checkout time and repository size have a budget, and a run past it is red |
 | [I4351](https://majordomus.dev/plan/i4351/) | BLOCKED | 1 | I4349 | A tracked derived file over 1 MB is declared with a delta budget, written to delta well, or built rather than committed |
 | [I4359](https://majordomus.dev/plan/i4359/) | BLOCKED | 2 | I4343, I4344, I4345 | Rule: no CI runs on a host whose runner layer is undeclared or whose guard is not observed live, and the runner layer is documented |
@@ -33,11 +34,15 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4524](https://majordomus.dev/plan/i4524/) | DONE | 0 | — | Telemetry does not run for a validate run that was cancelled |
 | [I4671](https://majordomus.dev/plan/i4671/) | READY | 0 | — | A push hook judges every cheap precondition before its first heavy gate, runs each heavy gate within a declared budget, and reuses a commit's review verdict unless the commit changed |
 | [I5100](https://majordomus.dev/plan/i5100/) | DONE | 0 | — | The mesh lab's cli_verify waits for verify after b's restart, and a red names the check that failed |
+| [I5252](https://majordomus.dev/plan/i5252/) | READY | 2 | I2787 | A sweep reads lsof's warnings as warnings, so a host that runs containers still reclaims idle build state |
+| [I5253](https://majordomus.dev/plan/i5253/) | BLOCKED | 1 | I4343 | No tracked file spells a machine's home directory, so the pack plan is green on the machine it names |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
+| WARN | `no_evidence_required` | `I5252` | requires no evidence; nothing gates its completion |
+| WARN | `no_evidence_required` | `I5253` | requires no evidence; nothing gates its completion |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/project/issues/I2848.yaml with I2901; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/project/issues/I2848.yaml with I2902; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/project/issues/I2848.yaml with I2903; they may not run concurrently |
@@ -102,6 +107,22 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3841` | shares docs/generated with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I5288; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I5290; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I4349; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I4357; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares docs/CI.md with I4460; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .ai/repo/automation/inventory.jsonl with I4468; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .ai/repo/automation/inventory.jsonl with I4488; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I4532; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I4534; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I4569; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I4812; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares test/cases/94_ci_plan.sh with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I4888; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I5257; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I5272; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I5288; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/ci/gates.yaml with I4357; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/policy.yaml with I4418; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares docs/CI.md with I4460; they may not run concurrently |

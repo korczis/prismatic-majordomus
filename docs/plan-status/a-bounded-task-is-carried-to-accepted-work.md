@@ -287,6 +287,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4468` | shares share/schemas/majordomus/policy with I5022; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I5089; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares scripts/ci with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I4468` | shares scripts/ci with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares apps/majordomus-cli/src/capability/builtin with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares share/allow with I5208; they may not run concurrently |
 | WARN | `scope_conflict` | `I4468` | shares scripts/ci with I5257; they may not run concurrently |

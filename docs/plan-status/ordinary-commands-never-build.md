@@ -26,3 +26,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4914` | shares lib/common.sh with I4965; they may not run concurrently |
+| WARN | `scope_conflict` | `I4965` | shares test/cases/3948_a_local_gate_reports_and_ci_decides.sh with I5382; they may not run concurrently |

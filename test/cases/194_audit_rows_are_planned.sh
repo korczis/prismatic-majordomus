@@ -19,7 +19,16 @@ expect_grep "planned row\(s\) of [0-9]+ in the gap matrix of docs/COCKPIT_IDE_AU
 
 # ---------------------------------------------------------------- a fixture tree
 F="$T/tree"
-mkdir -p "$F/docs" "$F/.ai/repo/project/issues"
+# the gate takes the ids of a row from the executable (I2901), which reads the fixture as a
+# repository of its own: a git work tree with the layer's manifest, scope and sources
+layer() {
+  mkdir -p "$F/docs" "$F/.ai/repo/project/issues" "$F/.ai/repo/knowledge"
+  ( cd "$F" && git init -q . )
+  cp "$ROOT/.ai/manifest.yaml" "$F/.ai/"
+  cp "$ROOT/.ai/repo/scope.yaml" "$F/.ai/repo/"
+  cp "$ROOT/.ai/repo/knowledge/sources.yaml" "$F/.ai/repo/knowledge/"
+}
+layer
 issue() { printf 'id: %s\ntitle: Issue %s\n' "$1" "$1" > "$F/.ai/repo/project/issues/$1.yaml"; }
 issue I0101; issue I0102
 matrix() { # <rows of the Development table...>
@@ -87,7 +96,7 @@ gate 12
 
 # ---------------------------------------------------------------- the real matrix, mutated
 # copy this checkout's matrix and plan; a row turned `planned` is held to the real issues
-rm -rf "$F"; mkdir -p "$F/docs" "$F/.ai/repo/project"
+rm -rf "$F"; layer; rm -r "$F/.ai/repo/project/issues"
 cp -R "$ROOT/.ai/repo/project/issues" "$F/.ai/repo/project/issues"
 [ ! -e "$F/.ai/repo/project/issues/I0000.yaml" ] || { echo "    I0000 is an issue; the mutation needs an id that is not"; exit 1; }
 grep -qE '^\| diffs \| absent \| ' "$ROOT/$AUDIT" || { echo "    $AUDIT has no 'diffs | absent' row to mutate"; exit 1; }
