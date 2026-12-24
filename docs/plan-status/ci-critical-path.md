@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 44/70 | 17 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
+| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 44/71 | 18 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
 
 ## Issues
 
@@ -85,6 +85,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I5330](https://majordomus.dev/plan/i5330/) | DONE | 0 | — | The working-directory probe starts lsof through the busy retry, so a stand-in written a moment ago is waited for, not read as no answer |
 | [I5334](https://majordomus.dev/plan/i5334/) | DONE | 0 | — | pages-check refuses a trunk commit only for a publication that commit owes, not for one a later commit owes |
 | [I5341](https://majordomus.dev/plan/i5341/) | READY | 0 | — | The rust lanes run where a variable of their own says |
+| [I5379](https://majordomus.dev/plan/i5379/) | READY | 0 | — | A landing by fast-forward is dated by its push, not by the age of its commits |
 
 ## Findings
 
@@ -278,6 +279,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5208; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5341; they may not run concurrently |
+| WARN | `scope_conflict` | `I2115` | shares test/cases with I5379; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I2374; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I2662; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I2714; they may not run concurrently |
@@ -477,6 +479,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5208; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares docs/CI.md with I5341; they may not run concurrently |
+| WARN | `scope_conflict` | `I2350` | shares test/cases with I5379; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3932; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3940; they may not run concurrently |

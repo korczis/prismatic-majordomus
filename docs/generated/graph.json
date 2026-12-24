@@ -94460,6 +94460,44 @@
         }
       },
       {
+        "id": "majordomus://issue/I5379",
+        "kind": "issue",
+        "label": "I5379",
+        "summary": "A landing by fast-forward is dated by its push, not by the age of its commits",
+        "route": "/cockpit/objects/issue/i5379",
+        "source": ".ai/repo/project/issues/I5379.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A fast-forward of commits older than the window, pushed inside it, leaves its records pending",
+            "The same push past the window is refused, with the remedy named",
+            "An event that names another head, or no event, is judged by the commits' dates as before"
+          ],
+          "created_at": "2026-12-24",
+          "depends_on": [],
+          "evidence_required": [
+            "a_head_is_judged_against_what_it_changes"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Two fast-forwards inside one window: the run of the second knows only its own push, so a record of the first that is still being applied is refused as before",
+            "The length of apply.window, which I5327 measured"
+          ],
+          "objective": "master is not refused for plan records whose apply is on its way when the landing moved master onto the head CI judged: scripts/ci/github-check dates the landing of a push run by the push event.",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ci/github-check",
+            "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
+            ".ai/repo/project/issues/I5379.yaml"
+          ],
+          "slug": "a-fast-forward-is-dated-by-its-push",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 1038_a_head_is_judged_against_what_it_changes"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -170336,6 +170374,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5379",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5379",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -184002,8 +184050,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4932,
-      "edges": 11100,
+      "nodes": 4933,
+      "edges": 11102,
       "acyclic": false,
       "truncated": false
     }

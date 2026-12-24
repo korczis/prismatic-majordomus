@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "3e501f0c3f328cf40185d8b9b56452ed7ffaf8cfd2fd0e83c784813b718035ad",
+    "fingerprint": "d6b544cc10e4bd3b4d86f7075d55dc50529bda5e81d7349f9f887888ac924af9",
     "summary": {
-      "total": 4446,
+      "total": 4447,
       "builtin": 241,
-      "declarative": 4205,
+      "declarative": 4206,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4205
+        "resource": 4206
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4215
+        "implemented": 4216
       },
       "mcp_tools": 220,
-      "mcp_resources": 4263,
+      "mcp_resources": 4264,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1496,
+        "capabilities": 1497,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "7a519fd8ec50ddc809169d3b982f511b8260fce3dcbc79e8ab3cd516c86dc948",
+    "fingerprint": "072795dee5add9eb27fadd14b36e880e278bf820227e622e8dcb6d05097754f5",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1496,
+      "issue": 1497,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110910,7 +110910,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157712
+        "bytes": 157838
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131506,6 +131506,17 @@
         "bytes": 2362
       },
       {
+        "uri": "majordomus://issue/I5379",
+        "kind": "issue",
+        "identity": "I5379",
+        "title": "A landing by fast-forward is dated by its push, not by the age of its commits",
+        "description": "master is not refused for plan records whose apply is on its way when the landing moved master onto the head CI judged: scripts/ci/github-check dates the landing of a push run by the push event.",
+        "path": ".ai/repo/project/issues/I5379.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2417
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -142988,7 +142999,7 @@
         "identity": "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
         "path": "test/cases/1038_a_head_is_judged_against_what_it_changes.sh",
         "source_class": "case",
-        "bytes": 17197
+        "bytes": 18851
       },
       {
         "uri": "majordomus://test/test/cases/103_obligations.sh",
@@ -149540,7 +149551,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1496
+      "objects": 1497
     },
     {
       "name": "knowledge",
