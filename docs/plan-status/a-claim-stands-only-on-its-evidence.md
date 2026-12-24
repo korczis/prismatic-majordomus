@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-claim-stands-only-on-its-evidence](https://majordomus.dev/plan/a-claim-stands-only-on-its-evidence/) | ACTIVE | 3/26 | 17 | 6 | 0 | 0 | 0 | The owner wants every rule, guarantee and delivered feature that Majordomus states to be backed by a recorded execution at the revision being shown. For a blocking rule, that execution shows a violation being refused. Every way around a gate (an override, a disabled protection, a proposed decision cited as law) must be visible. Any statement that lacks this evidence reads as not proven on every surface, never as done. |
+| [a-claim-stands-only-on-its-evidence](https://majordomus.dev/plan/a-claim-stands-only-on-its-evidence/) | ACTIVE | 4/26 | 16 | 6 | 0 | 0 | 0 | The owner wants every rule, guarantee and delivered feature that Majordomus states to be backed by a recorded execution at the revision being shown. For a blocking rule, that execution shows a violation being refused. Every way around a gate (an override, a disabled protection, a proposed decision cited as law) must be visible. Any statement that lacks this evidence reads as not proven on every surface, never as done. |
 
 ## Issues
 
@@ -25,7 +25,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3114](https://majordomus.dev/plan/i3114/) | BLOCKED | 1 | I3113 | A merge past the required check is observed from the forge and matched to the owner's recorded authorisation |
 | [I3115](https://majordomus.dev/plan/i3115/) | READY | 0 | — | A rule or guarantee that cites a proposed decision as its authority is listed, and the owner's acceptance queue is derived from it |
 | [I3116](https://majordomus.dev/plan/i3116/) | READY | 0 | — | The debt every ratchet baseline holds is one derived table, with its rule and its trend |
-| [I3117](https://majordomus.dev/plan/i3117/) | READY | 1 | I2962, I2963 | The README and the launch page say only what master does about model invocation, doctrine dispatch and overrides |
+| [I3117](https://majordomus.dev/plan/i3117/) | DONE | 1 | I2962, I2963 | The README and the launch page say only what master does about model invocation, doctrine dispatch and overrides |
 | [I3118](https://majordomus.dev/plan/i3118/) | READY | 0 | — | The edit guard's contract names every case it lets through, and each row has a test |
 | [I3119](https://majordomus.dev/plan/i3119/) | READY | 1 | I2786, I2740 | The delivery report computes required_tests_current, test_evidence_published and ui_linked instead of citing a merged pull request |
 | [I3122](https://majordomus.dev/plan/i3122/) | READY | 1 | I2965 | A coverage figure on every surface names its dimension, its commit and what it does not measure |
@@ -72,7 +72,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3087` | shares docs/EVIDENCE.md with I3255; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares docs/CLI.md with I3310; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares .ai/repo/project/issues/I3087.yaml with I3373; they may not run concurrently |
-| WARN | `scope_conflict` | `I3087` | shares docs/SURFACES.md with I3775; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares docs/SURFACES.md with I4255; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares docs/CLI.md with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I3087` | shares docs/EVIDENCE.md with I4325; they may not run concurrently |
@@ -152,6 +151,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3113` | shares scripts/ci/github-check with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I3113` | shares scripts/ci/github-check with I4813; they may not run concurrently |
 | WARN | `scope_conflict` | `I3113` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I3113` | shares scripts/ci/github-check with I5379; they may not run concurrently |
 | WARN | `scope_conflict` | `I3115` | shares scripts/generate-site-data with I3116; they may not run concurrently |
 | WARN | `scope_conflict` | `I3115` | shares lib/adr.sh with I3312; they may not run concurrently |
 | WARN | `scope_conflict` | `I3115` | shares scripts/generate-site-data with I3750; they may not run concurrently |
@@ -164,7 +164,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3115` | shares lib/adr.sh with I4362; they may not run concurrently |
 | WARN | `scope_conflict` | `I3115` | shares docs/DOCTRINE.md with I4465; they may not run concurrently |
 | WARN | `scope_conflict` | `I3115` | shares lib/adr.sh with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I3115` | shares docs/DOCTRINE.md with I4584; they may not run concurrently |
 | WARN | `scope_conflict` | `I3115` | shares docs/DOCTRINE.md with I4781; they may not run concurrently |
 | WARN | `scope_conflict` | `I3116` | shares .ai/repo/ci/gates.yaml with I3120; they may not run concurrently |
 | WARN | `scope_conflict` | `I3116` | shares .ai/repo/ci/gates.yaml with I3160; they may not run concurrently |
@@ -196,7 +195,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3116` | shares .ai/repo/ci/gates.yaml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I3116` | shares .ai/repo/ci/gates.yaml with I4534; they may not run concurrently |
 | WARN | `scope_conflict` | `I3116` | shares docs/EVIDENCE.md with I4583; they may not run concurrently |
-| WARN | `scope_conflict` | `I3116` | shares lib/doctor.sh with I4584; they may not run concurrently |
 | WARN | `scope_conflict` | `I3116` | shares lib/doctor.sh with I4602; they may not run concurrently |
 | WARN | `scope_conflict` | `I3116` | shares apps/majordomus-cli/src/capability/builtin/quality.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I3116` | shares lib/doctor.sh with I4668; they may not run concurrently |
@@ -215,10 +213,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3116` | shares docs/EVIDENCE.md with I4863; they may not run concurrently |
 | WARN | `scope_conflict` | `I3116` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I3116` | shares site/templates/evidence.html with I5126; they may not run concurrently |
-| WARN | `scope_conflict` | `I3117` | shares .ai/repo/project/intents with I3119; they may not run concurrently |
-| WARN | `scope_conflict` | `I3117` | shares .ai/repo/project/intents with I3229; they may not run concurrently |
-| WARN | `scope_conflict` | `I3117` | shares test/cases/5242_readme_claims_bound.sh with I3825; they may not run concurrently |
-| WARN | `scope_conflict` | `I3117` | shares test/cases/5242_readme_claims_bound.sh with I3837; they may not run concurrently |
 | WARN | `scope_conflict` | `I3118` | shares docs/CLAIMS.yaml with I3120; they may not run concurrently |
 | WARN | `scope_conflict` | `I3118` | shares docs/CLAIMS.yaml with I3163; they may not run concurrently |
 | WARN | `scope_conflict` | `I3118` | shares docs/MESH.md with I3174; they may not run concurrently |

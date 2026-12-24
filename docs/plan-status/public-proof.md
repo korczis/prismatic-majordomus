@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [public-proof](https://majordomus.dev/plan/public-proof/) | ACTIVE | 14/28 | 8 | 6 | 0 | 0 | 0 | One recorded scenario tells the whole story — a worker strays, claims it is done, hands over, and is refused until the repository's own test passes — and it drives the homepage hero, its own route, the README's first transcript and the live smoke check, each held to the recorded run by a gate rather than by care. |
+| [public-proof](https://majordomus.dev/plan/public-proof/) | ACTIVE | 16/28 | 6 | 6 | 0 | 0 | 0 | One recorded scenario tells the whole story — a worker strays, claims it is done, hands over, and is refused until the repository's own test passes — and it drives the homepage hero, its own route, the README's first transcript and the live smoke check, each held to the recorded run by a gate rather than by care. |
 
 ## Issues
 
@@ -38,8 +38,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3758](https://majordomus.dev/plan/i3758/) | BLOCKED | 1 | I3753 | A number in a segment is a placeholder, so a changed count keeps its translation, and site-check reports each copy's untranslated share |
 | [I3759](https://majordomus.dev/plan/i3759/) | READY | 0 | — | Every language's homepage is held to the declared weight budget, and the capability list is fetched rather than inlined |
 | [I3760](https://majordomus.dev/plan/i3760/) | READY | 0 | — | Each evidence-chain node says its own thing, and every homepage figure links to a page that counts the same number |
-| [I3765](https://majordomus.dev/plan/i3765/) | READY | 0 | — | The homepage's provider figure says what it counts, and every provider it names is a name a visitor can recognise |
-| [I3766](https://majordomus.dev/plan/i3766/) | READY | 0 | — | The install section links each page once, and the recorded refusals are grouped by the use case they prove |
+| [I3765](https://majordomus.dev/plan/i3765/) | DONE | 0 | — | The homepage's provider figure says what it counts, and every provider it names is a name a visitor can recognise |
+| [I3766](https://majordomus.dev/plan/i3766/) | DONE | 0 | — | The install section links each page once, and the recorded refusals are grouped by the use case they prove |
 | [I3777](https://majordomus.dev/plan/i3777/) | BLOCKED | 2 | I3758 | site-check refuses a translation-memory entry the build can no longer reach because it is keyed the old way |
 | [I3860](https://majordomus.dev/plan/i3860/) | BLOCKED | 13 | I3088 | An article explains in both languages why a saving is measured, not claimed |
 | [I4858](https://majordomus.dev/plan/i4858/) | READY | 0 | — | The README v2 branch (the README opens on the contract it enforces) lands or is retired |
@@ -108,8 +108,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I3762; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I3763; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I3764; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I3765; they may not run concurrently |
-| WARN | `scope_conflict` | `I2374` | shares site/templates/index.html with I3766; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares docs/generated with I3810; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares scripts/site-check with I3841; they may not run concurrently |
 | WARN | `scope_conflict` | `I2374` | shares .ai/repo/ci/gates.yaml with I3937; they may not run concurrently |
@@ -144,33 +142,15 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2374` | shares scripts/site-build with I5126; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3757; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3764; they may not run concurrently |
-| WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3765; they may not run concurrently |
-| WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3766; they may not run concurrently |
 | WARN | `scope_conflict` | `I3753` | shares site/i18n/cs/memory with I3810; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3760; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3764; they may not run concurrently |
-| WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3765; they may not run concurrently |
-| WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I3766; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares scripts/ci/homepage-check with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I3759` | shares site/templates/index.html with I4873; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares site/templates/index.html with I3764; they may not run concurrently |
-| WARN | `scope_conflict` | `I3760` | shares site/templates/index.html with I3765; they may not run concurrently |
-| WARN | `scope_conflict` | `I3760` | shares site/templates/index.html with I3766; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares scripts/ci/homepage-check with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares site/templates/index.html with I4873; they may not run concurrently |
 | WARN | `scope_conflict` | `I3760` | shares site/data/marketing.toml with I4895; they may not run concurrently |
-| WARN | `scope_conflict` | `I3765` | shares site/templates/index.html with I3766; they may not run concurrently |
-| WARN | `scope_conflict` | `I3765` | shares site/i18n/cs/memory with I3810; they may not run concurrently |
-| WARN | `scope_conflict` | `I3765` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I3765` | shares scripts/ci/homepage-check with I4812; they may not run concurrently |
-| WARN | `scope_conflict` | `I3765` | shares site/templates/index.html with I4873; they may not run concurrently |
-| WARN | `scope_conflict` | `I3765` | shares site/data/marketing.toml with I4895; they may not run concurrently |
-| WARN | `scope_conflict` | `I3766` | shares site/templates/components.html with I3793; they may not run concurrently |
-| WARN | `scope_conflict` | `I3766` | shares site/i18n/cs/memory with I3810; they may not run concurrently |
-| WARN | `scope_conflict` | `I3766` | shares scripts/ci/homepage-check with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I3766` | shares scripts/ci/homepage-check with I4812; they may not run concurrently |
-| WARN | `scope_conflict` | `I3766` | shares site/templates/index.html with I4873; they may not run concurrently |
-| WARN | `scope_conflict` | `I3766` | shares site/data/marketing.toml with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4858` | shares README.md with I4873; they may not run concurrently |

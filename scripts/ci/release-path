@@ -450,6 +450,12 @@ resume)
       # verdict, and a yield followed by a resume costs nothing that was done (I5270)
       if out="$(api -X POST "repos/$SLUG/actions/runs/$rid/rerun-failed-jobs" 2>&1)"; then
         say "rerun  #$pr: validate run $rid of ${sha:0:12} runs again, its passed jobs kept"
+      # a run cancelled before it had a job has no failed job to run again: GitHub answers
+      # "cannot be retried" to that request every time, and takes the request for the whole run.
+      # Until 2026-12-24 two pull requests (#3733, #3767) waited on it with idle runners
+      elif case "$out" in *"cannot be retried"*) true ;; *) false ;; esac \
+           && out="$(api -X POST "repos/$SLUG/actions/runs/$rid/rerun" 2>&1)"; then
+        say "rerun  #$pr: validate run $rid of ${sha:0:12} runs again whole, it had no job to keep"
       else
         warn "#$pr: validate run $rid could not be re-requested ($(printf '%s' "$out" | head -n 1)); it keeps $LABEL"
         continue
