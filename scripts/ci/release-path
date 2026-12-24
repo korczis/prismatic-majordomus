@@ -251,6 +251,11 @@ JANITOR_BIN=""; JANITOR_WHY=""
 find_janitor() {
   local dir id out tag asset
   if [ -n "$BIN" ]; then
+    # a launcher is no built executable, and is refused before it is asked (I4914)
+    # shellcheck source=../../lib/rust_bin.sh
+    . "$(cd "$(dirname "$0")/../.." && pwd)/lib/rust_bin.sh"
+    MAJORDOMUS_BIN="$BIN" mj_rust_bin_guard "$ROOT" 'release-path: ' \
+      || { JANITOR_WHY="$BIN is a Majordomus launcher, not the executable"; return 1; }
     answers "$BIN" && { JANITOR_BIN="$BIN"; return 0; }
     JANITOR_WHY="$BIN does not answer \`prs janitor\`"; return 1
   fi

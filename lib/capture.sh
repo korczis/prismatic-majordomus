@@ -1786,7 +1786,9 @@ Mesh session: $joined — this session is on the mesh under that id; claim the p
     ready\ http://*)
       # shellcheck source=rust_bin.sh
       . "$MJ_LIB_DIR/rust_bin.sh"
-      monitor="$(mj_rust_monitor_brief "$MJ_ROOT" "$MJ_HOME")" ;;
+      # the address serve ensure just answered with, so the brief does not ask for it again
+      local url="${server#ready }"
+      monitor="$(mj_rust_monitor_brief "$MJ_ROOT" "$MJ_HOME" "${url%% *}")" ;;
   esac
   mj_derive_briefing "$server" "$mesh" "$monitor" 2>/dev/null || mj_session_context_log "$provider start event: the briefing could not be assembled"
   # How to keep itself awake and reporting (ADR 0136), told to every provider's session the

@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "47fb42cf9297f9310363ebf8af5b9c79c0228c0956f50b0e60e307fecdc734f8",
+    "fingerprint": "6b72e0a16fe3c8d34dca22d661b6506041768d84288abd5711f6dfd0870ba143",
     "summary": {
-      "total": 4459,
+      "total": 4461,
       "builtin": 241,
-      "declarative": 4218,
+      "declarative": 4220,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4218
+        "resource": 4220
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4228
+        "implemented": 4230
       },
       "mcp_tools": 220,
-      "mcp_resources": 4276,
+      "mcp_resources": 4278,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102897,7 +102897,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 759,
+        "capabilities": 761,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "cc95d75a2356a7a82afd120cb32c4ed61509c3c12f72a456d3dffba1f531c99b",
+    "fingerprint": "c6c7d7a5163d0161fcd571972bb3f977309290cee6314d1b90cd55b4a6a6a8d4",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103045,7 +103045,7 @@
       "session": 96,
       "skill": 12,
       "taxonomy": 10,
-      "test": 759,
+      "test": 761,
       "use-case": 50,
       "workspace": 1
     },
@@ -109188,7 +109188,7 @@
         "description": "The recorded baselines a performance claim is compared against, one directory per measured surface.",
         "path": ".ai/repo/benchmarks/README.md",
         "source_class": "context",
-        "bytes": 1485
+        "bytes": 1846
       },
       {
         "uri": "majordomus://context/ai.repo.benchmarks.economics",
@@ -110379,7 +110379,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 51716
+        "bytes": 52603
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -110613,7 +110613,7 @@
         "title": "Distribution",
         "path": "docs/DISTRIBUTION.md",
         "source_class": "document",
-        "bytes": 51151
+        "bytes": 51878
       },
       {
         "uri": "majordomus://document/docs/DOCTRINE.md",
@@ -110649,7 +110649,7 @@
         "title": "Economics",
         "path": "docs/ECONOMICS.md",
         "source_class": "document",
-        "bytes": 13159
+        "bytes": 14769
       },
       {
         "uri": "majordomus://document/docs/EDITORS.md",
@@ -110685,7 +110685,7 @@
         "title": "The repository environment — one snapshot, every surface a rendering",
         "path": "docs/ENVIRONMENT.md",
         "source_class": "document",
-        "bytes": 9136
+        "bytes": 9306
       },
       {
         "uri": "majordomus://document/docs/EVIDENCE.md",
@@ -110847,7 +110847,7 @@
         "title": "The monitor",
         "path": "docs/MONITOR.md",
         "source_class": "document",
-        "bytes": 12604
+        "bytes": 13030
       },
       {
         "uri": "majordomus://document/docs/OFFLOAD.md",
@@ -110901,7 +110901,7 @@
         "title": "Planning — milestones, issues, and the graph between them",
         "path": "docs/PLANNING.md",
         "source_class": "document",
-        "bytes": 51907
+        "bytes": 52738
       },
       {
         "uri": "majordomus://document/docs/PLAN_STATUS.md",
@@ -110910,7 +110910,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160369
+        "bytes": 160251
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -111108,7 +111108,7 @@
         "title": "Worktrees",
         "path": "docs/WORKTREES.md",
         "source_class": "document",
-        "bytes": 65660
+        "bytes": 66398
       },
       {
         "uri": "majordomus://document/docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
@@ -112071,7 +112071,7 @@
         "title": "A gap that leaves a criterion unanswered is refused, and an issue serving an intent that started without a critique or while a blocking finding is open fails intent validation",
         "path": "docs/claims/intent-plan-reviewed.md",
         "source_class": "claim_page",
-        "bytes": 1604
+        "bytes": 1819
       },
       {
         "uri": "majordomus://document/docs/claims/intent-preflight-names-the-intent.md",
@@ -114065,7 +114065,7 @@
         "identity": "bin/majordomus",
         "path": "bin/majordomus",
         "source_class": "entrypoint",
-        "bytes": 17387
+        "bytes": 17732
       },
       {
         "uri": "majordomus://implementation/bin/majordomus-cli",
@@ -114073,7 +114073,7 @@
         "identity": "bin/majordomus-cli",
         "path": "bin/majordomus-cli",
         "source_class": "entrypoint",
-        "bytes": 4317
+        "bytes": 4427
       },
       {
         "uri": "majordomus://implementation/bin/majordomus-env",
@@ -114081,7 +114081,7 @@
         "identity": "bin/majordomus-env",
         "path": "bin/majordomus-env",
         "source_class": "entrypoint",
-        "bytes": 4445
+        "bytes": 4779
       },
       {
         "uri": "majordomus://implementation/bin/majordomus-mcp",
@@ -114121,7 +114121,7 @@
         "identity": "lib/capture.sh",
         "path": "lib/capture.sh",
         "source_class": "library",
-        "bytes": 179979
+        "bytes": 180119
       },
       {
         "uri": "majordomus://implementation/lib/changed.sh",
@@ -114161,7 +114161,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 125684
+        "bytes": 125729
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -114417,7 +114417,7 @@
         "identity": "lib/rust_bin.sh",
         "path": "lib/rust_bin.sh",
         "source_class": "library",
-        "bytes": 125285
+        "bytes": 131207
       },
       {
         "uri": "majordomus://implementation/lib/scope.sh",
@@ -127235,7 +127235,7 @@
         "path": ".ai/repo/project/issues/I4321.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4521
+        "bytes": 6212
       },
       {
         "uri": "majordomus://issue/I4322",
@@ -130623,7 +130623,7 @@
         "path": ".ai/repo/project/issues/I4965.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2759
+        "bytes": 2879
       },
       {
         "uri": "majordomus://issue/I4966",
@@ -139450,7 +139450,7 @@
         "path": ".ai/repo/rules/project/a-plan-carries-the-intent-it-serves.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 4437,
+        "bytes": 4636,
         "tags": [
           "intent",
           "project",
@@ -142599,7 +142599,7 @@
         "path": ".ai/repo/skills/implement/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 15420,
+        "bytes": 15449,
         "tags": [
           "implementation",
           "evidence",
@@ -143157,7 +143157,7 @@
         "identity": "test/cases/1054_every_session_is_told_the_stream.sh",
         "path": "test/cases/1054_every_session_is_told_the_stream.sh",
         "source_class": "case",
-        "bytes": 4502
+        "bytes": 7663
       },
       {
         "uri": "majordomus://test/test/cases/1060_the_version_is_allocated_at_landing.sh",
@@ -145621,7 +145621,7 @@
         "identity": "test/cases/357_ci_records_evidence.sh",
         "path": "test/cases/357_ci_records_evidence.sh",
         "source_class": "case",
-        "bytes": 40883
+        "bytes": 40983
       },
       {
         "uri": "majordomus://test/test/cases/358_entry_reports_only_evidence.sh",
@@ -146037,7 +146037,7 @@
         "identity": "test/cases/386_a_plan_is_held_to_its_intent.sh",
         "path": "test/cases/386_a_plan_is_held_to_its_intent.sh",
         "source_class": "case",
-        "bytes": 7591
+        "bytes": 8466
       },
       {
         "uri": "majordomus://test/test/cases/387_no_payload_is_passed_through_argv.sh",
@@ -146141,7 +146141,7 @@
         "identity": "test/cases/3948_a_local_gate_reports_and_ci_decides.sh",
         "path": "test/cases/3948_a_local_gate_reports_and_ci_decides.sh",
         "source_class": "case",
-        "bytes": 12539
+        "bytes": 13083
       },
       {
         "uri": "majordomus://test/test/cases/3950_a_cache_key_is_a_derived_triplet.sh",
@@ -146205,7 +146205,7 @@
         "identity": "test/cases/3958_no_entry_path_or_gate_builds.sh",
         "path": "test/cases/3958_no_entry_path_or_gate_builds.sh",
         "source_class": "case",
-        "bytes": 14981
+        "bytes": 15083
       },
       {
         "uri": "majordomus://test/test/cases/3959_the_shared_build_dir_stays_under_its_bound.sh",
@@ -147008,6 +147008,14 @@
         "bytes": 6250
       },
       {
+        "uri": "majordomus://test/test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+        "kind": "test",
+        "identity": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+        "path": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+        "source_class": "case",
+        "bytes": 11986
+      },
+      {
         "uri": "majordomus://test/test/cases/491_the_mesh_is_on_here.sh",
         "kind": "test",
         "identity": "test/cases/491_the_mesh_is_on_here.sh",
@@ -147030,6 +147038,14 @@
         "path": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "source_class": "case",
         "bytes": 2679
+      },
+      {
+        "uri": "majordomus://test/test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "kind": "test",
+        "identity": "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "path": "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "source_class": "case",
+        "bytes": 4295
       },
       {
         "uri": "majordomus://test/test/cases/4942_a_heading_is_named_by_its_text.sh",
@@ -147077,7 +147093,7 @@
         "identity": "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
         "path": "test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
         "source_class": "case",
-        "bytes": 18152
+        "bytes": 18861
       },
       {
         "uri": "majordomus://test/test/cases/5011_a_slow_runner_is_not_a_failing_case.sh",
@@ -149823,7 +149839,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 759
+      "objects": 761
     },
     {
       "name": "use-case",

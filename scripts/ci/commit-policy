@@ -38,6 +38,10 @@ while [ $# -gt 0 ]; do case "$1" in
 esac; done
 
 MJ="${MAJORDOMUS_BIN:-$ROOT/bin/majordomus-cli}"
+# a launcher named there is refused before it is run (I4914)
+# shellcheck source=../../lib/rust_bin.sh
+. "$(cd "$(dirname "$0")/../.." && pwd)/lib/rust_bin.sh"
+mj_rust_bin_guard "$(cd "$(dirname "$0")/../.." && pwd)" 'commit-policy: ' || exit 12
 if [ ! -x "$MJ" ]; then
   echo "commit-policy: no executable at $MJ; set MAJORDOMUS_BIN or run from a checkout" >&2
   exit 12

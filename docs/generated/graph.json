@@ -76162,12 +76162,16 @@
             "intent-planning#critique-precedes-execution"
           ],
           "slug": "an-invalid-critique-is-named-not-missing",
-          "updated_at": "2026-10-28",
+          "started_at": "2026-12-04T16:25:27Z",
+          "started_event": "sha256:678a0522d8c7ec6dbb4c0f47d27cc2dfc2f7b0eadfc5dd57db2040710d84581e",
+          "updated_at": "2026-12-04T16:27:32Z",
           "validation": [
             "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib intent_review::",
             "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --test intent_plan",
             "MJ_TEST_JOBS=4 bash test/run.sh 386_a_plan_is_held_to_its_intent"
-          ]
+          ],
+          "verified_at": "2026-12-04T16:27:32Z",
+          "verified_event": "sha256:884251193089cede65d5776cd3f36dad7806400e443b2b89e8f98b9505d8ea2c"
         }
       },
       {
@@ -90662,8 +90666,11 @@
           "scope": [
             "apps/majordomus-cli/src/capability/builtin/lifecycle.rs",
             "apps/majordomus-cli/src/commands/generate.rs",
+            "apps/majordomus-cli/src/share.rs",
+            "lib/common.sh",
             ".githooks/pre-commit",
             "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+            "test/cases/3948_a_local_gate_reports_and_ci_decides.sh",
             ".ai/repo/project/issues/I4965.yaml"
           ],
           "serves": [
@@ -124594,6 +124601,13 @@
         "source": "test/cases/490_rustdoc_new_module.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+        "kind": "test",
+        "label": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+        "route": "/cockpit/objects/test/test-cases-4914-a-launcher-named-as-the-executable-is-refused-sh",
+        "source": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/491_the_mesh_is_on_here.sh",
         "kind": "test",
         "label": "test/cases/491_the_mesh_is_on_here.sh",
@@ -124613,6 +124627,13 @@
         "label": "test/cases/493_mesh_compaction_keeps_what_is_live.sh",
         "route": "/cockpit/objects/test/test-cases-493-mesh-compaction-keeps-what-is-live-sh",
         "source": "test/cases/493_mesh_compaction_keeps_what_is_live.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "kind": "test",
+        "label": "test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
+        "route": "/cockpit/objects/test/test-cases-4941-a-foreign-share-is-refused-at-commit-sh",
+        "source": "test/cases/4941_a_foreign_share_is_refused_at_commit.sh"
       },
       {
         "id": "majordomus://test/test/cases/4942_a_heading_is_named_by_its_text.sh",
@@ -179110,6 +179131,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/491_the_mesh_is_on_here.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -179121,6 +179147,11 @@
       },
       {
         "source": "majordomus://test/test/cases/493_mesh_compaction_keeps_what_is_live.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4941_a_foreign_share_is_refused_at_commit.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -184396,8 +184427,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4945,
-      "edges": 11121,
+      "nodes": 4947,
+      "edges": 11123,
       "acyclic": false,
       "truncated": false
     }

@@ -26,6 +26,10 @@
 # Exit: 0 clean, 10 findings, 12 unusable.
 set -eu
 ROOT="${MJ_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
+# a launcher named in MAJORDOMUS_BIN is refused at once, before anything is checked (I4914)
+# shellcheck source=../../lib/rust_bin.sh
+. "$(cd "$(dirname "$0")/../.." && pwd)/lib/rust_bin.sh"
+mj_rust_bin_guard "$(cd "$(dirname "$0")/../.." && pwd)" 'providers-check: ' || exit 12
 cd "$ROOT"
 # The owner's standing SSH authorization is a repository rule, not a tool default.
 # Keep its native projections together; do not invent a permission when the rule is absent.

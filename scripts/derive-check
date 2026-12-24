@@ -33,6 +33,8 @@ export MAJORDOMUS_SHARE="${MAJORDOMUS_SHARE:-$ROOT/share}"
 # for mj_cargo_target_dir: cargo does not necessarily build into "$CRATE/target"
 # shellcheck source=../lib/rust_bin.sh
 . "$ROOT/lib/rust_bin.sh"
+# a launcher named there is refused before it is run (I4914)
+mj_rust_bin_guard "$ROOT" 'derive-check: ' || exit 12
 if [ -n "${MAJORDOMUS_BIN:-}" ]; then RB="$MAJORDOMUS_BIN"
   # named, for the same reason scripts/derive names it: a check run with a borrowed binary
   # is indistinguishable in a log from one that built its own

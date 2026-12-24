@@ -70,6 +70,8 @@ CSS="$ROOT/site/static/app.css"
 # own, and sourcing it later would replace the trap that stops the server this script starts.
 # shellcheck source=../lib/common.sh
 . "$ROOT/lib/common.sh"
+# a launcher named there is refused before it is run (I4914)
+mj_rust_bin_guard "$ROOT" 'ui: ' || exit 12
 # cargo does not necessarily build into apps/majordomus-cli/target; ask it where
 MJ="${MAJORDOMUS_BIN:-$(mj_cargo_target_dir "$ROOT/apps/majordomus-cli" ask-cargo)/debug/majordomus}"
 

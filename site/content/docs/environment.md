@@ -67,7 +67,9 @@ on the repository would be a defect.
 that the environment and the banner are re-evaluated when the shared server comes up or goes
 away, and evaluates one call: `bin/majordomus-env enter --shell direnv`. That one process
 writes the assignments — `MAJORDOMUS_ROOT`, `MAJORDOMUS_SHARE`, and `MAJORDOMUS_URL` when a
-server is running — on standard output, where direnv reads the environment it applies, and
+server is running — on standard output (a `MAJORDOMUS_SHARE` a shell carries into another
+worktree of the repository is refused by `generate` and the commit hook, exit 15, naming that
+worktree's own `share/`), where direnv reads the environment it applies, and
 the banner on standard error; it refreshes the workflow bridge when a declaration behind it
 moved; and it makes sure this repository's shared server is serving this checkout.
 `bin/majordomus-env` finds the executable through `lib/rust_bin.sh` and never builds it: a

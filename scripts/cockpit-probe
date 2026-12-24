@@ -62,6 +62,8 @@ SRV=""
 # rather than "I cannot read this" — the day anything wrote that document pretty-printed.
 # Only an executable that is already built is asked: compiling one to find out whether a
 # server is already running would spend exactly the build this shortcut exists to save.
+# a launcher named there is refused before it is run (I4914)
+mj_rust_bin_guard "$ROOT" 'cockpit-probe: ' || exit 12
 HELD_BIN="${MAJORDOMUS_BIN:-$CRATE/target/debug/majordomus}"
 if [ -z "$BASE" ] && [ -x "$HELD_BIN" ] && command -v jq >/dev/null; then
   held="$("$HELD_BIN" serve status --repo "$ROOT" --format json 2>/dev/null \

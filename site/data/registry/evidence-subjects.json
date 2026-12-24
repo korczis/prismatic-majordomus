@@ -13739,6 +13739,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4914_a_launcher_named_as_the_executable_is_refused",
+          "path": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:578_an_unknown_gate_refuses_completed",
           "path": "test/cases/578_an_unknown_gate_refuses_completed.sh",
           "category": "e2e"
@@ -13825,6 +13831,12 @@
           "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4914_a_launcher_named_as_the_executable_is_refused",
+          "path": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
           "category": "e2e"
         },
         {
@@ -19931,6 +19943,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4914_a_launcher_named_as_the_executable_is_refused",
+          "path": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:821_a_session_moves_between_machines",
           "path": "test/cases/821_a_session_moves_between_machines.sh",
           "category": "e2e"
@@ -19975,6 +19993,12 @@
           "via": "negative",
           "test": "suite:4652_start_refusal_names_the_active_task_owner",
           "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4914_a_launcher_named_as_the_executable_is_refused",
+          "path": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
           "category": "e2e"
         }
       ],
@@ -31250,6 +31274,7 @@
     "crate:environment",
     "crate:external_extension",
     "crate:generate_check",
+    "crate:generate_foreign_share",
     "crate:generated_documents",
     "crate:guard_hook",
     "crate:health_server",
@@ -31564,6 +31589,7 @@
     "suite:47_mutation",
     "suite:48_roadmap_graph",
     "suite:491_the_mesh_is_on_here",
+    "suite:4941_a_foreign_share_is_refused_at_commit",
     "suite:4942_a_heading_is_named_by_its_text",
     "suite:5010_the_queue_janitor_cancels_what_decides_nothing",
     "suite:5011_a_slow_runner_is_not_a_failing_case",

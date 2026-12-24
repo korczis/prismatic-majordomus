@@ -23,6 +23,11 @@
 mj_cargo_target_dir() { :; }
 mj_rust_bin() { :; }
 mj_rust_is_launcher() { :; }
+mj_rust_bin_depth_max() { :; }
+mj_rust_bin_depth() { :; }
+mj_rust_bin_handoff() { :; }
+mj_rust_bin_instead() { :; }
+mj_rust_bin_guard() { :; }
 mj_rust_stale() { :; }
 mj_rust_installed() { :; }
 MJ_RUST_CRATE_INPUTS=
@@ -93,5 +98,6 @@ mj_cargo_private_dir() { :; }
 mj_build_cache_start() { :; }
 mj_cargo_bounded() { :; }
 mj_rust_reasoning_report() { :; }
+MJ_MONITOR_BRIEF_SECONDS_DEFAULT=
 mj_rust_monitor_brief() { :; }
 mj_rust_prs_brief() { :; }
