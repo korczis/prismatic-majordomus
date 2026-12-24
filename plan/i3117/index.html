@@ -203,7 +203,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
   
 <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Scope</h2>
-<ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">README.md</li><li class="font-mono text-heading break-words">docs/LAUNCH.md</li><li class="font-mono text-heading break-words">docs/CLAIMS.yaml</li><li class="font-mono text-heading break-words">.ai/repo/project/intents</li></ul>
+<ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">README.md</li><li class="font-mono text-heading break-words">docs/LAUNCH.md</li><li class="font-mono text-heading break-words">docs/CLAIMS.yaml</li><li class="font-mono text-heading break-words">.ai/repo/project/intents</li><li class="font-mono text-heading break-words">docs/claims/readme-claims-bound.md</li><li class="font-mono text-heading break-words">test/cases/5242_readme_claims_bound.sh</li><li class="font-mono text-heading break-words">.ai/repo/project/issues/I3117.yaml</li></ul>
   
 <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Out of scope</h2>
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li>Marketing rewrite</li><li>README.md:7 &#39;lightweight&#39;, the product sentence and every page title (I3134)</li><li>The &#39;portable shell ... no server&#39; clause of README.md:20 and site/content/getting-started.md (I2971, in flight on another branch)</li><li>A ratchet-baseline count in README (I3116&#39;s table is the projection)</li><li>README.md:211-213 (&#39;no baseline, and no override&#39;): the owner decided on 2026-10-30 (P00 question Q-H6) that it is reworded to describe declared, shrink-only exemptions under one exemption grammar, which I4468 carries</li></ul>
@@ -219,7 +219,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li>The issue edits only the model-invocation clause (README.md:20-21 &#39;never invokes a model&#39;, docs/LAUNCH.md:44 &#39;never calls a model&#39;, :61) and the override/expedited-landing sentence</li><li>No README or launch-page sentence contradicts master on model invocation or expedited landings</li><li>claim-proof-check binds the corrected sentences</li><li>A new case carrying evidence readme_claims_bound (its number from scripts/case-numbers next, announced on the board when the issue starts) binds each corrected sentence through docs/CLAIMS.yaml claim readme_claims_bound, and intent criterion public-text-true is rebound to that claim</li></ul>
   
 <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Validation</h2>
-<ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">scripts/ci/claim-proof-check</li><li class="font-mono text-heading break-words">scripts/ci/english-only-check</li></ul>
+<ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5242_readme_claims_bound</li><li class="font-mono text-heading break-words">scripts/ci/claim-proof-check</li><li class="font-mono text-heading break-words">scripts/ci/english-only-check</li></ul>
   
 <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Evidence required</h2>
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">readme_claims_bound</li></ul>
@@ -235,7 +235,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   </dl>
   <p class="mt-3 max-w-3xl text-sm text-body">Those three fields, the evidence above and the state of the dependencies are all the status is made of. There is no status field to disagree with them.</p>
 
-  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/267dbc8b19816e696d83320bf4e9448ee2fa6e7f/.ai/repo/project/issues/I3117.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I3117.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I3117</code>.</p>
+  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/50e0040c980194102c8ca296088ff7e7250ec097/.ai/repo/project/issues/I3117.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I3117.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I3117</code>.</p>
 </div>
 
 </div>
@@ -285,16 +285,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/267dbc8b19816e696d83320bf4e9448ee2fa6e7f/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/267dbc8b19816e696d83320bf4e9448ee2fa6e7f/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/267dbc8b19816e696d83320bf4e9448ee2fa6e7f/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/50e0040c980194102c8ca296088ff7e7250ec097/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/50e0040c980194102c8ca296088ff7e7250ec097/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/50e0040c980194102c8ca296088ff7e7250ec097/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.1">v1.5.1</span> at commit <a href="https://github.com/korczis/prismatic-majordomus/commit/267dbc8b19816e696d83320bf4e9448ee2fa6e7f" class="font-mono underline">267dbc8</a> · inputs <span class="font-mono">5c3208bfdb71</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.1">v1.5.1</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/50e0040c980194102c8ca296088ff7e7250ec097" class="font-mono underline">50e0040</a> · inputs <span class="font-mono">889b81f2afa4</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "267dbc8b19816e696d83320bf4e9448ee2fa6e7f",
+  "commit": "50e0040c980194102c8ca296088ff7e7250ec097",
   "source_version": "1.5.1",
-  "registry_fingerprint": "562f981b7e6b24b061c5fed2c7ad102d898caeeb06ebd3cc251be5b69b189b9c"
+  "registry_fingerprint": "3b166e1cdfc9e57b9d4cc9b9789a3e53241836b701ab364003569a32b9cf1a08"
  },
  "counts": {
-  "pages": 7114,
-  "capabilities": 4432,
+  "pages": 7116,
+  "capabilities": 4443,
   "cli_commands": 136,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4249,
+  "mcp_resources": 4260,
   "modules": 97
  },
  "kinds": [
@@ -54,7 +54,7 @@
    "route": "/guarantees/",
    "title": null,
    "reason": null,
-   "count": 258
+   "count": 259
   },
   {
    "kind": "command",
@@ -110,7 +110,7 @@
    "route": null,
    "title": null,
    "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-   "count": 370
+   "count": 371
   },
   {
    "kind": "domain",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 744
+   "count": 753
   },
   {
    "kind": "use-case",
@@ -7800,6 +7800,12 @@
    "route": "/cs/guarantees/published-translation-is-declared/",
    "title": "Stránka publikovaného webu psaná v jazyce čtenáře se deklaruje s tímto jazykem a důvodem a odmítne se, pokud stejný jazyk nedeklaruje i sama stránka",
    "description": "project.english-only váže tento repozitář na jediný pracovní jazyk a verze 2 jej pojmenovává",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/guarantees/readme-claims-bound/",
+   "title": "The README and the launch page say that the task cycle calls no model and name the two parts that ask one when run by name (the optional advisor consult and the economics measurement), and that an expedited landing is an override on the owner's recorded word, and a test fails when either stops being what master does",
+   "description": "README.md and docs/LAUNCH.md say that the task cycle calls no model, and they name the two",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -26949,6 +26955,12 @@
    "section": "Guaranteed, advisory, planned"
   },
   {
+   "route": "/guarantees/readme-claims-bound/",
+   "title": "The README and the launch page say that the task cycle calls no model and name the two parts that ask one when run by name (the optional advisor consult and the economics measurement), and that an expedited landing is an override on the owner's recorded word, and a test fails when either stops being what master does",
+   "description": "README.md and docs/LAUNCH.md say that the task cycle calls no model, and they name the two",
+   "section": "Guaranteed, advisory, planned"
+  },
+  {
    "route": "/guarantees/reasoning-survives-the-session/",
    "title": "A decision and its provenance survive the session: the next session finds them in its context and handover, reuses a standing conclusion instead of consulting again, and reopens it only on new evidence",
    "description": "Consultation reduces repeated reasoning instead of multiplying it. A later session reads",
@@ -40934,7 +40946,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.1 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.1, built from commit 267dbc8b19816e696d83320bf4e9448ee2fa6e7f: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.1, built from commit 50e0040c980194102c8ca296088ff7e7250ec097: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.1 — Rust API reference"
   },
   {
