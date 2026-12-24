@@ -46,6 +46,26 @@ function forge(port) {
 const block = (page, label) => page.locator(
   `#implement [data-mj-implement-runs] section[data-mj-run-role="run"][aria-label$=" of ${label}"]`);
 
+// The worker writes these two lines 0.8 s apart (worker.sh). Lines handed over together reach
+// the page within a few milliseconds of each other, so a quarter of that gap tells the two apart.
+const FIRST = 'line 1 of the work on I0001';
+const LAST = 'waiting to be cancelled';
+const SPREAD_MS = 200;
+
+// note in the page when each text is first drawn as an output line. The page's own clock is
+// read: counting lines from here took a round trip, which on a loaded runner outlasted the
+// worker's whole output, so lines that had arrived one by one were read as arriving together.
+const stampArrivals = (page, ...texts) => page.evaluate((wanted) => {
+  const at = {};
+  window.mjArrivals = at;
+  new MutationObserver(() => {
+    const drawn = [...document.querySelectorAll('#implement [data-mj-run-line]')];
+    for (const text of wanted) {
+      if (!(text in at) && drawn.some((l) => l.textContent.includes(text))) at[text] = performance.now();
+    }
+  }).observe(document.querySelector('#implement'), { childList: true, subtree: true, characterData: true });
+}, texts);
+
 // confirm the preview and return the block of the run of `label`, once the server answered the
 // start: a run it already held is shown from the page's load (I4883), so the block alone does not
 // say the confirmed start was answered
@@ -84,13 +104,16 @@ export async function walk(w) {
     // this node asks for work: the adapter appears where the server looks for it
     w.sh('cp', [fileURLToPath(new URL('../worker.sh', import.meta.url)), adapter]);
     const from = asked.length;
+    await stampArrivals(page, FIRST, LAST);
     await held.locator('[data-mj-run-act="retry"]').click();
     await held.locator('[data-mj-run-said]', { hasText: 'placement asked again: started' }).waitFor();
     const lines = held.locator('[data-mj-run-output] [data-mj-run-line]');
-    await lines.filter({ hasText: 'line 1 of the work on I0001' }).waitFor();
-    const early = await lines.count();
-    await lines.filter({ hasText: 'waiting to be cancelled' }).waitFor();
-    if (early >= await lines.count()) fail('the lines arrived together, not as the worker wrote them');
+    await lines.filter({ hasText: LAST }).waitFor();
+    const arrived = await page.evaluate(() => window.mjArrivals);
+    const spread = arrived[LAST] - arrived[FIRST];
+    if (!(spread >= SPREAD_MS)) {
+      fail(`the lines arrived together, not as the worker wrote them: ${Math.round(spread)} ms apart`);
+    }
     const out = await held.locator('[data-mj-run-output]').innerText();
     if (!out.includes('the worker sees GH_TOKEN=«credential»') || out.includes(PLANTED)) {
       fail(`the planted credential was not replaced: ${out}`);
