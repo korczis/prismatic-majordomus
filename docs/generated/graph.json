@@ -94498,6 +94498,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I5380",
+        "kind": "issue",
+        "label": "I5380",
+        "summary": "A screen that says it is current shows the commit the repository is at",
+        "route": "/cockpit/objects/issue/i5380",
+        "source": ".ai/repo/project/issues/I5380.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A unit test drives the order of events that lands an old answer as current, fails before the change and passes after it",
+            "300 starts of a server, each followed by one commit, give no unmarked page with the previous commit"
+          ],
+          "created_at": "2026-12-24",
+          "depends_on": [
+            "I2486"
+          ],
+          "desired_state": "An answer read before the repository moved is never landed as current for the generation after it.",
+          "evidence_required": [
+            "a_current_screen_shows_the_current_commit"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "Reading the page again in case 1096 until it is right: that would hide the defect the case found"
+          ],
+          "objective": "The dashboard never carries the previous commit without marking itself as catching up, and case 1096 no longer fails on an unchanged tree.",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/capability/readings.rs",
+            "apps/majordomus-cli/src/capability/executor.rs",
+            "apps/majordomus-cli/src/live.rs",
+            "test/cases/1096_no_screen_waits_for_a_source.sh",
+            ".ai/repo/project/issues/I5380.yaml"
+          ],
+          "slug": "a-current-screen-shows-the-current-commit",
+          "validation": [
+            "MJ_TEST_JOBS=1 bash test/run.sh 1096_no_screen_waits_for_a_source"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -170384,6 +170425,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5380",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5380",
+        "target": "majordomus://issue/I2486",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5380",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -184050,8 +184106,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4933,
-      "edges": 11102,
+      "nodes": 4934,
+      "edges": 11105,
       "acyclic": false,
       "truncated": false
     }

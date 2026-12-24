@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "d6b544cc10e4bd3b4d86f7075d55dc50529bda5e81d7349f9f887888ac924af9",
+    "fingerprint": "df8cf520bd6bfe390ca513c967f0b498be67b4c58eea502cc6fd0c499dc18e9c",
     "summary": {
-      "total": 4447,
+      "total": 4448,
       "builtin": 241,
-      "declarative": 4206,
+      "declarative": 4207,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4206
+        "resource": 4207
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4216
+        "implemented": 4217
       },
       "mcp_tools": 220,
-      "mcp_resources": 4264,
+      "mcp_resources": 4265,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1497,
+        "capabilities": 1498,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "072795dee5add9eb27fadd14b36e880e278bf820227e622e8dcb6d05097754f5",
+    "fingerprint": "2069f12af31627f2da6430ba201fffed5ae7c493202f4acc64337241c164810e",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1497,
+      "issue": 1498,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110910,7 +110910,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 157838
+        "bytes": 157958
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131517,6 +131517,17 @@
         "bytes": 2417
       },
       {
+        "uri": "majordomus://issue/I5380",
+        "kind": "issue",
+        "identity": "I5380",
+        "title": "A screen that says it is current shows the commit the repository is at",
+        "description": "The dashboard never carries the previous commit without marking itself as catching up, and case 1096 no longer fails on an unchanged tree.",
+        "path": ".ai/repo/project/issues/I5380.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2401
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -149551,7 +149562,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1497
+      "objects": 1498
     },
     {
       "name": "knowledge",

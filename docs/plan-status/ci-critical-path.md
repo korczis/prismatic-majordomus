@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 44/71 | 18 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
+| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 44/72 | 19 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
 
 ## Issues
 
@@ -86,6 +86,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I5334](https://majordomus.dev/plan/i5334/) | DONE | 0 | — | pages-check refuses a trunk commit only for a publication that commit owes, not for one a later commit owes |
 | [I5341](https://majordomus.dev/plan/i5341/) | READY | 0 | — | The rust lanes run where a variable of their own says |
 | [I5379](https://majordomus.dev/plan/i5379/) | READY | 0 | — | A landing by fast-forward is dated by its push, not by the age of its commits |
+| [I5380](https://majordomus.dev/plan/i5380/) | READY | 2 | I2486 | A screen that says it is current shows the commit the repository is at |
 
 ## Findings
 
