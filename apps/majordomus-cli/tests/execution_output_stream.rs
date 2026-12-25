@@ -278,10 +278,7 @@ fn a_run_streams_its_lines_in_order_bounded_and_scrubbed_and_cancel_stops_its_pr
             "line 3 of the work on I0001",
         ]
     );
-    assert_eq!(
-        stdout[3], "the worker sees GH_TOKEN=«credential»",
-        "{stdout:?}"
-    );
+    assert_eq!(stdout[3], "the worker sees GH_TOKEN=unset", "{stdout:?}");
     assert_eq!(stdout.last(), Some(&"waiting to be cancelled"));
     assert!(lines
         .iter()
@@ -360,11 +357,11 @@ fn a_run_streams_its_lines_in_order_bounded_and_scrubbed_and_cancel_stops_its_pr
     // the planted credential is in no event of the run
     let (_, history) = s.get(&format!("/api/v1/executions/events?id={id}&limit=1000"));
     assert!(!history.to_string().contains(PLANTED), "{history}");
-    // nor in the journal a restart reads it back from (I4480), which holds the scrubbed line
+    // nor in the journal a restart reads it back from (I4480): the worker was never handed it
     let journal =
         std::fs::read_to_string(f.path(&format!(".ai/local/state/executions/{id}.jsonl"))).unwrap();
     assert!(
-        journal.contains("the worker sees GH_TOKEN=«credential»"),
+        journal.contains("the worker sees GH_TOKEN=unset"),
         "{journal}"
     );
     assert!(!journal.contains(PLANTED), "{journal}");

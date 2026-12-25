@@ -48,7 +48,7 @@ get() { curl -s --max-time 60 "$U$1"; }
 # ---------------------------------------------------------------- an intent
 page="$(get '/ui/roadmap?intent=probe')"
 printf '%s' "$page" | grep -q 'id="intent"' \
-  || { echo "    ?intent=probe opened no inspector:"; printf '%s\n' "$page" | grep -o 'mj-ui-empty">[^<]*' | sed 's/^/    | /'; echo; exit 1; }
+  || { echo "    ?intent=probe opened no inspector:"; printf '%s\n' "$page" | grep -o 'mj-empty">[^<]*' | sed 's/^/    | /'; echo; exit 1; }
 for want in 'The outcome is true for the people it is for.' 'probe-passes' '0 of 1 criteria met' \
             'href="/ui/roadmap?milestone=probe#milestone"' 'href="/ui/prs?issue=I0001#issue"'; do
   printf '%s' "$page" | grep -qF "$want" || { echo "    the inspector has no $want"; exit 1; }

@@ -545,6 +545,23 @@
       "tool": null
     },
     {
+      "api_anchor": "/docs/api/design/#op-design-components",
+      "claims": [],
+      "cli": null,
+      "id": "design.components",
+      "kind": "query",
+      "module": "design",
+      "module_route": "/registry/modules/design/",
+      "resource": null,
+      "route": "/registry/capabilities/design-components/",
+      "slug": "design-components",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/design.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/design.rs",
+      "tests": [],
+      "title": "The component kit and what proves it",
+      "tool": "majordomus_design_components"
+    },
+    {
       "api_anchor": "/docs/api/design/#op-design-contrast",
       "claims": [],
       "cli": null,
@@ -815,6 +832,23 @@
       "tests": [],
       "title": "Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each",
       "tool": "majordomus_devtask_start"
+    },
+    {
+      "api_anchor": "/docs/api/diagram/#op-diagram-check",
+      "claims": [],
+      "cli": "majordomus diagram check",
+      "id": "diagram.check",
+      "kind": "query",
+      "module": "diagram",
+      "module_route": "/registry/modules/diagram/",
+      "resource": null,
+      "route": "/registry/capabilities/diagram-check/",
+      "slug": "diagram-check",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/diagram.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/diagram.rs",
+      "tests": [],
+      "title": "Refuse a diagram typed as text",
+      "tool": "majordomus_diagram_check"
     },
     {
       "api_anchor": "/docs/api/directories/#op-directories-list",
@@ -3520,6 +3554,23 @@
       "tool": "majordomus_product_validate"
     },
     {
+      "api_anchor": "/docs/api/python/#op-python-check",
+      "claims": [],
+      "cli": "majordomus python check",
+      "id": "python.check",
+      "kind": "query",
+      "module": "python",
+      "module_route": "/registry/modules/python/",
+      "resource": null,
+      "route": "/registry/capabilities/python-check/",
+      "slug": "python-check",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/python.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/python.rs",
+      "tests": [],
+      "title": "Refuse new Python",
+      "tool": "majordomus_python_check"
+    },
+    {
       "api_anchor": "/docs/api/quality/#op-quality-report",
       "claims": [],
       "cli": "majordomus quality report",
@@ -5057,9 +5108,9 @@
     ]
   },
   "counts": {
-    "capabilities": 250,
+    "capabilities": 253,
     "claims": 93,
-    "modules": 64
+    "modules": 66
   },
   "generator": "majordomus-cli 1.6.0",
   "modules": [
@@ -5358,6 +5409,11 @@
     {
       "capabilities": [
         {
+          "id": "design.components",
+          "route": "/registry/capabilities/design-components/",
+          "slug": "design-components"
+        },
+        {
           "id": "design.contrast",
           "route": "/registry/capabilities/design-contrast/",
           "slug": "design-contrast"
@@ -5467,6 +5523,22 @@
       "source_path": "apps/majordomus-cli/src/capability/builtin/devtask.rs",
       "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/devtask.rs",
       "title": "Executable development scopes"
+    },
+    {
+      "capabilities": [
+        {
+          "id": "diagram.check",
+          "route": "/registry/capabilities/diagram-check/",
+          "slug": "diagram-check"
+        }
+      ],
+      "claims": [],
+      "id": "diagram",
+      "route": "/registry/modules/diagram/",
+      "slug": "diagram",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/diagram.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/diagram.rs",
+      "title": "Diagrams are drawn"
     },
     {
       "capabilities": [
@@ -6596,6 +6668,22 @@
       "source_path": "apps/majordomus-cli/src/capability/builtin/product.rs",
       "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/product.rs",
       "title": "Product"
+    },
+    {
+      "capabilities": [
+        {
+          "id": "python.check",
+          "route": "/registry/capabilities/python-check/",
+          "slug": "python-check"
+        }
+      ],
+      "claims": [],
+      "id": "python",
+      "route": "/registry/modules/python/",
+      "slug": "python",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/python.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/python.rs",
+      "title": "Python that is left"
     },
     {
       "capabilities": [

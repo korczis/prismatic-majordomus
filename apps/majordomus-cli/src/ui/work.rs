@@ -8,7 +8,7 @@ use crate::cockpit::html::el;
 use super::dashboard::{issues_panel, PULL_REQUESTS_PANEL, ROWS};
 use super::shell::View;
 use super::source::{ask_all, Source};
-use super::view::{hero, kpi, list, panel, state, table, text, unanswered, value, wide};
+use super::view::{deferred, hero, kpi, list, panel, state, table, text, unanswered, value, wide};
 
 /// The route of the screen.
 pub const ROUTE: &str = "/ui/work";
@@ -47,36 +47,15 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
     let ready = issue_table(issues, "READY", "No issue is ready to start.");
     let active = issue_table(issues, "ACTIVE", "No issue is in progress.");
 
-    let queue = el("section")
-        .class("mj-ui-panel")
-        .attr("aria-label", "Pull-request queue")
-        .attr("data-panel-src", panel_src.clone())
-        .attr("aria-busy", "false")
-        .child(
-            el("header")
-                .class("mj-ui-panel-head")
-                .child(
-                    el("h2")
-                        .class("mj-ui-panel-title")
-                        .text("Pull-request queue"),
-                )
-                .child(
-                    el("p")
-                        .class("mj-ui-panel-sub")
-                        .text("Asked on its own, once this screen has painted."),
-                ),
-        )
-        .child(
-            el("p").class("mj-ui-panel-body").child(
-                el("a")
-                    .class("mj-ui-link")
-                    .attr("href", panel_src)
-                    .text("Open the pull-request queue"),
-            ),
-        );
+    let queue = deferred(
+        "Pull-request queue",
+        "Asked on its own, once this screen has painted.",
+        &panel_src,
+        "Open the pull-request queue",
+    );
 
     let grid = el("div")
-        .class("mj-ui-grid")
+        .class("mj-panels")
         .child(wide(queue))
         .child(panel(
             "Ready to start",
@@ -94,7 +73,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
 
     View::new(
         "Issues & PRs",
-        el("div").class("mj-ui-stack").child(top).child(grid),
+        el("div").class("mj-blocks").child(top).child(grid),
     )
 }
 
@@ -120,11 +99,7 @@ fn issue_table(
                             el("a")
                                 .class("mj-ui-row-link")
                                 .attr("href", format!("{}?issue={id}#issue", super::prs::ROUTE))
-                                .child(
-                                    el("span")
-                                        .class("mj-ui-mono mj-ui-dim")
-                                        .text(value(i, "id")),
-                                )
+                                .child(el("span").class("mj-ui-mono mj-muted").text(value(i, "id")))
                                 .child(super::prose::title(&value(i, "title"))),
                         ),
                     )

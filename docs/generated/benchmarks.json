@@ -5,24 +5,24 @@
   "coverage": [
     {
       "scope": "direct",
-      "required": 250,
-      "covered": 191,
+      "required": 253,
+      "covered": 194,
       "missing": 0,
       "waived": 59,
       "inapplicable": 0
     },
     {
       "scope": "http",
-      "required": 232,
-      "covered": 189,
+      "required": 235,
+      "covered": 192,
       "missing": 0,
       "waived": 43,
       "inapplicable": 0
     },
     {
       "scope": "mcp",
-      "required": 227,
-      "covered": 185,
+      "required": 230,
+      "covered": 188,
       "missing": 0,
       "waived": 42,
       "inapplicable": 0
@@ -37,8 +37,8 @@
     },
     {
       "scope": "total",
-      "required": 723,
-      "covered": 579,
+      "required": 732,
+      "covered": 588,
       "missing": 0,
       "waived": 144,
       "inapplicable": 0
@@ -423,6 +423,18 @@
       "cases": []
     },
     {
+      "id": "design.components",
+      "module": "design",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "covered",
+      "http": "covered",
+      "cases": [
+        "default"
+      ]
+    },
+    {
       "id": "design.contrast",
       "module": "design",
       "kind": "query",
@@ -612,6 +624,18 @@
       "mcp": "waived",
       "http": "waived",
       "cases": []
+    },
+    {
+      "id": "diagram.check",
+      "module": "diagram",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "covered",
+      "http": "covered",
+      "cases": [
+        "default"
+      ]
     },
     {
       "id": "directories.list",
@@ -2377,6 +2401,18 @@
       ]
     },
     {
+      "id": "python.check",
+      "module": "python",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "covered",
+      "http": "covered",
+      "cases": [
+        "default"
+      ]
+    },
+    {
       "id": "quality.report",
       "module": "quality",
       "kind": "query",
@@ -3181,6 +3217,12 @@
       "deferred": false
     },
     {
+      "key": "system.http.ui.components",
+      "route": "/ui/components",
+      "view": "pinned",
+      "deferred": false
+    },
+    {
       "key": "system.http.ui.docs",
       "route": "/ui/docs",
       "view": "pinned",
@@ -3295,6 +3337,12 @@
       "deferred": false
     },
     {
+      "key": "system.http.live.ui.components",
+      "route": "/ui/components",
+      "view": "live",
+      "deferred": false
+    },
+    {
       "key": "system.http.live.ui.docs",
       "route": "/ui/docs",
       "view": "live",
@@ -3327,6 +3375,12 @@
     {
       "key": "system.http.ui.panels.drain",
       "route": "/ui/panels/drain",
+      "view": "pinned",
+      "deferred": true
+    },
+    {
+      "key": "system.http.ui.panels.issue_trace",
+      "route": "/ui/panels/issue-trace",
       "view": "pinned",
       "deferred": true
     },

@@ -258,6 +258,18 @@
           "route": "/docs/cli/shell/"
         },
         {
+          "about": "Every file that still runs Python against the tracked list that only shrinks",
+          "command": "majordomus python",
+          "name": "python",
+          "route": "/docs/cli/python/"
+        },
+        {
+          "about": "No relationship in a published document is typed as text: each is a mermaid block",
+          "command": "majordomus diagram",
+          "name": "diagram",
+          "route": "/docs/cli/diagram/"
+        },
+        {
           "about": "Which waiting work is stalled — a run on master, a release or landing carrier, a mesh claim, an unreleased landing — each against its own deadline, and the bounded response: one rerun of a failed trunk check, then escalation on GitHub and the mesh",
           "command": "majordomus watchdog",
           "name": "watchdog",
@@ -38773,6 +38785,502 @@
       "usage": "majordomus shell check [OPTIONS]"
     },
     {
+      "about": "Every file that still runs Python against the tracked list that only shrinks",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "text"
+          ],
+          "global": true,
+          "help": "Output shape",
+          "long": "format",
+          "name": "format",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Lines for a person",
+              "name": "text"
+            },
+            {
+              "help": "One JSON document, deterministic",
+              "name": "json"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FORMAT"
+        }
+      ],
+      "children": [
+        {
+          "about": "Refuse Python the list does not allow, and a list that allows more than there is; exit 10 on a finding, 12 when the tree cannot be read",
+          "command": "majordomus python check",
+          "name": "check",
+          "route": "/docs/cli/python/check/"
+        }
+      ],
+      "command": "majordomus python",
+      "depth": 1,
+      "examples": [],
+      "executable": false,
+      "long_about": null,
+      "name": "python",
+      "parent_route": "/docs/cli/",
+      "path": [
+        "majordomus",
+        "python"
+      ],
+      "route": "/docs/cli/python/",
+      "usage": "majordomus python [OPTIONS] <COMMAND>"
+    },
+    {
+      "about": "Refuse Python the list does not allow, and a list that allows more than there is; exit 10 on a finding, 12 when the tree cannot be read",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        },
+        {
+          "command": "majordomus python",
+          "name": "python",
+          "route": "/docs/cli/python/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "text"
+          ],
+          "global": true,
+          "help": "Output shape",
+          "long": "format",
+          "name": "format",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Lines for a person",
+              "name": "text"
+            },
+            {
+              "help": "One JSON document, deterministic",
+              "name": "json"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FORMAT"
+        }
+      ],
+      "children": [],
+      "command": "majordomus python check",
+      "depth": 2,
+      "examples": [
+        {
+          "argv": [
+            "python",
+            "check",
+            "--format",
+            "json"
+          ],
+          "command": "majordomus python check --format json",
+          "description": "How many uses there are, the files the list allows with why each is still Python and what replaces it, and every finding with its remedy, as `/uses`, `/units`, `/findings` and `/passes`. The exit code is the verdict: 0 when the tree holds exactly what the list allows, 10 on a finding, and 12 when the tree could not be read. Here the repository runs none, so the answer is 0.",
+          "expectation": "exits 0",
+          "id": "python-check-json",
+          "setup": [],
+          "title": "What still runs Python"
+        }
+      ],
+      "executable": true,
+      "long_about": null,
+      "name": "check",
+      "parent_route": "/docs/cli/python/",
+      "path": [
+        "majordomus",
+        "python",
+        "check"
+      ],
+      "route": "/docs/cli/python/check/",
+      "usage": "majordomus python check [OPTIONS]"
+    },
+    {
+      "about": "No relationship in a published document is typed as text: each is a mermaid block",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "text"
+          ],
+          "global": true,
+          "help": "Output shape",
+          "long": "format",
+          "name": "format",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Lines for a person",
+              "name": "text"
+            },
+            {
+              "help": "One JSON document, deterministic",
+              "name": "json"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FORMAT"
+        }
+      ],
+      "children": [
+        {
+          "about": "Name every relationship a published document draws in box art or arrows instead of a mermaid block; exit 10 on any, 12 when the trees cannot be read",
+          "command": "majordomus diagram check",
+          "name": "check",
+          "route": "/docs/cli/diagram/check/"
+        }
+      ],
+      "command": "majordomus diagram",
+      "depth": 1,
+      "examples": [],
+      "executable": false,
+      "long_about": null,
+      "name": "diagram",
+      "parent_route": "/docs/cli/",
+      "path": [
+        "majordomus",
+        "diagram"
+      ],
+      "route": "/docs/cli/diagram/",
+      "usage": "majordomus diagram [OPTIONS] <COMMAND>"
+    },
+    {
+      "about": "Name every relationship a published document draws in box art or arrows instead of a mermaid block; exit 10 on any, 12 when the trees cannot be read",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        },
+        {
+          "command": "majordomus diagram",
+          "name": "diagram",
+          "route": "/docs/cli/diagram/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "text"
+          ],
+          "global": true,
+          "help": "Output shape",
+          "long": "format",
+          "name": "format",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Lines for a person",
+              "name": "text"
+            },
+            {
+              "help": "One JSON document, deterministic",
+              "name": "json"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FORMAT"
+        }
+      ],
+      "children": [],
+      "command": "majordomus diagram check",
+      "depth": 2,
+      "examples": [
+        {
+          "argv": [
+            "diagram",
+            "check",
+            "--format",
+            "json"
+          ],
+          "command": "majordomus diagram check --format json",
+          "description": "Every relationship a published document draws in characters, with its document, line and first line, as `/drawings`, how many documents were read as `/documents`, what to write instead as `/remedy`, and the verdict as `/passes`. The exit code is the verdict: 0 when every relationship is a mermaid block, 10 when one is not, and 12 when the trees could not be read. Here there is none, so the answer is 0.",
+          "expectation": "exits 0",
+          "id": "diagram-check-json",
+          "setup": [],
+          "title": "No diagram is typed as text"
+        }
+      ],
+      "executable": true,
+      "long_about": null,
+      "name": "check",
+      "parent_route": "/docs/cli/diagram/",
+      "path": [
+        "majordomus",
+        "diagram",
+        "check"
+      ],
+      "route": "/docs/cli/diagram/check/",
+      "usage": "majordomus diagram check [OPTIONS]"
+    },
+    {
       "about": "Which waiting work is stalled — a run on master, a release or landing carrier, a mesh claim, an unreleased landing — each against its own deadline, and the bounded response: one rerun of a failed trunk check, then escalation on GitHub and the mesh",
       "ancestors": [
         {
@@ -44669,10 +45177,10 @@
     }
   ],
   "counts": {
-    "arguments": 1946,
-    "commands": 279,
-    "examples": 277,
-    "runnable": 242
+    "arguments": 1966,
+    "commands": 283,
+    "examples": 279,
+    "runnable": 244
   },
   "declaration": "apps/majordomus-cli/src/cli.rs",
   "generator_version": "1.6.0",

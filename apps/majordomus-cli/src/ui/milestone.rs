@@ -18,7 +18,7 @@ use serde_json::Value;
 use crate::cockpit::html::{el, El};
 
 use super::source::Answer;
-use super::view::{list, meter, nothing, panel, state, table, text, unanswered};
+use super::view::{fact, fact_tiles, list, meter, nothing, panel, state, table, text, unanswered};
 
 /// A plan milestone id: letters, digits, `-` and `_`, as the plan's own ids are (`M004`,
 /// `development-runtime`), and nothing a link could carry anything else in.
@@ -126,7 +126,7 @@ fn chip(href: String, label: String) -> El {
 
 fn chips(ids: &[String], to: fn(&str) -> String) -> El {
     if ids.is_empty() {
-        return el("span").class("mj-ui-dim").text("none");
+        return el("span").class("mj-muted").text("none");
     }
     el("span")
         .class("mj-ui-badges")
@@ -161,7 +161,7 @@ fn narrative(record: &Value, known: &super::prose::Known) -> Vec<El> {
             }
             _ => continue,
         };
-        out.push(el("h3").class("mj-ui-panel-title").text(*heading));
+        out.push(el("h3").class("mj-panel-title").text(*heading));
         out.push(drawn);
     }
     out
@@ -192,7 +192,7 @@ pub fn inspector_with(roadmap: &Answer, issues: &Answer, record: &Answer, id: &s
             "What it is for",
             "The milestone's own record: why it exists, what it promises, and what would prove it.",
             told.into_iter()
-                .fold(el("div").class("mj-ui-stack"), El::child),
+                .fold(el("div").class("mj-blocks"), El::child),
             &[record],
         )
         .attr("id", "milestone-record")
@@ -242,7 +242,7 @@ pub fn inspector(roadmap: &Answer, issues: &Answer, id: &str) -> El {
                                     .class("mj-ui-row-link")
                                     .attr("href", issue_href(&iid))
                                     .child(
-                                        el("span").class("mj-ui-mono mj-ui-dim").text(iid.clone()),
+                                        el("span").class("mj-ui-mono mj-muted").text(iid.clone()),
                                     )
                                     .child(super::prose::title(&text(i, "title"))),
                             ),
@@ -263,12 +263,6 @@ pub fn inspector(roadmap: &Answer, issues: &Answer, id: &str) -> El {
                         .child(el("td").child(chips(&strings(i, "blocked_by"), issue_href)))
                 })
                 .collect::<Vec<_>>();
-            let fact = |label: &str, value: El| {
-                el("div")
-                    .class("mj-ui-fact")
-                    .child(el("dt").text(label))
-                    .child(el("dd").child(value))
-            };
             let count = |s: &str| {
                 m.pointer(&format!("/counts/by_status/{s}"))
                     .and_then(Value::as_u64)
@@ -280,7 +274,7 @@ pub fn inspector(roadmap: &Answer, issues: &Answer, id: &str) -> El {
                 .child(
                     el("div")
                         .class("mj-ui-detail-head")
-                        .child(el("p").class("mj-ui-mono mj-ui-dim").text(format!(
+                        .child(el("p").class("mj-ui-mono mj-muted").text(format!(
                             "{id} · order {} · {}",
                             m.get("order").map(Value::to_string).unwrap_or_else(|| "?".into()),
                             text(&m, "priority")
@@ -296,7 +290,7 @@ pub fn inspector(roadmap: &Answer, issues: &Answer, id: &str) -> El {
                                 .child(state(&m, "status"))
                                 .child(
                                     el("a")
-                                        .class("mj-ui-more")
+                                        .class("mj-more")
                                         .attr(
                                             "href",
                                             format!("{}#milestone-{id}", super::roadmap::ROUTE),
@@ -306,8 +300,7 @@ pub fn inspector(roadmap: &Answer, issues: &Answer, id: &str) -> El {
                         ),
                 )
                 .child(
-                    el("dl")
-                        .class("mj-ui-facts")
+                    fact_tiles([])
                         .child(fact(
                             "Done",
                             meter(
@@ -336,7 +329,7 @@ pub fn inspector(roadmap: &Answer, issues: &Answer, id: &str) -> El {
                         ))
                         .child(fact("Serves", chips(&serves, super::intent::href))),
                 )
-                .child(el("h4").class("mj-ui-panel-title").text("Critical path"))
+                .child(el("h4").class("mj-panel-title").text("Critical path"))
                 .child(if path.is_empty() {
                     nothing("No issue of it is open.")
                 } else {
@@ -348,7 +341,7 @@ pub fn inspector(roadmap: &Answer, issues: &Answer, id: &str) -> El {
                                 .map(|i| el("li").child(chip(issue_href(i), i.clone()))),
                         )
                 })
-                .child(el("h4").class("mj-ui-panel-title").text("Issues"))
+                .child(el("h4").class("mj-panel-title").text("Issues"))
                 .child(table(
                     &["Issue", "Status", "Priority", "Wave", "Blocked by"],
                     rows,
@@ -452,7 +445,7 @@ mod tests {
         // the panel's title is level two and each part of the narrative the level below it:
         // no level is skipped on the way down to the inspector's own headings
         assert!(
-            html.contains("<h3 class=\"mj-ui-panel-title\">The problem</h3>"),
+            html.contains("<h3 class=\"mj-panel-title\">The problem</h3>"),
             "{html}"
         );
         let first_h4 = html.find("<h4").expect("the inspector's own headings");

@@ -28,13 +28,14 @@ use crate::capability::Context;
 use crate::cockpit::html::{el, El};
 use crate::intent::IntentStage;
 use crate::plan::Transition;
+use crate::web::kit;
 
 use super::dashboard::milestone_row;
 use super::shell::View;
 use super::source::{ask_all, Answer, Source};
 use super::view::{
-    command, graph, hero, hero_under, items, kpi, kpi_count, list, nothing, panel, panel_to, state,
-    status_tone, table, text, unanswered, GraphNode, Layout,
+    command, deferred, graph, hero, hero_under, items, kpi, kpi_count, list, nothing, panel,
+    panel_to, state, status_tone, table, text, unanswered, GraphNode, Layout,
 };
 
 /// The route of the screen.
@@ -44,6 +45,8 @@ const INTENTS: Source = Source::of("intents.list");
 const ROADMAP: Source = Source::of("plan.roadmap");
 const ISSUES: Source = Source::of("plan.issues");
 const WAVES: Source = Source::of("plan.waves");
+/// The Implement panel of the chosen intent, asked as a question like every other (I3001).
+const IMPLEMENT_TITLE: &str = "Should its ready work start now?";
 const NEXT: Source = Source::of("plan.next");
 /// One intent in full, asked by id for the headline numbers (I2907).
 const RECORD: &str = "intents.record";
@@ -185,7 +188,16 @@ fn chip(href: String, label: String) -> El {
 }
 
 /// The Intent workspace screen; `query` may name the intent (`?intent=intent-bound-work`).
+///
+/// The reader is taken to be on this machine; [`screen_for`] is told where they are.
+#[cfg(test)]
 pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
+    screen_for(ctx, query, false)
+}
+
+/// The screen for a reader on this machine or, when `remote`, on another host, who is offered
+/// no proposal: it writes a record, and a write is admitted only from here (ADR 0126).
+pub fn screen_for(ctx: &Context, query: &[(String, String)], remote: bool) -> View {
     let answers = ask_all(ctx, &[INTENTS, ROADMAP, ISSUES, WAVES, NEXT, MOVES]);
     // the chosen intent in full, asked by its id, so the headline numbers are its own (I2907)
     let record = chosen(query, items(&answers[&INTENTS], "/intents"))
@@ -200,6 +212,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
         &answers[&NEXT],
         &answers[&MOVES],
         query,
+        remote,
     )
 }
 
@@ -240,6 +253,7 @@ fn render(
     next: &Answer,
     moves: &Answer,
     query: &[(String, String)],
+    remote: bool,
 ) -> View {
     let all = items(intents, "/intents");
     let id = chosen(query, all);
@@ -307,6 +321,7 @@ fn render(
             if let Some(issue) = picked_issue(query) {
                 detail.push(move_panel(ctx, issues, &mine, &issue));
             }
+            detail.push(super::implement::titled(ctx, IMPLEMENT_TITLE, "intent", id));
             detail.push(milestones(roadmap, intent));
             detail.push(issue_table(
                 issues,
@@ -338,10 +353,12 @@ fn render(
     View::new(
         "Intent workspace",
         el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .attr("data-follows-executions", "")
             .child(top)
-            .child(body),
+            .child(body)
+            // last, at the page's width: the next loop begins where this one was read
+            .child(super::propose::form(ctx, remote)),
     )
 }
 
@@ -368,7 +385,7 @@ fn progress(intent: &Value, served: Option<&Served>) -> El {
         }
     };
     el("span")
-        .class("mj-ui-dim")
+        .class("mj-muted")
         .attr("data-progress", "")
         .text(format!("{met}/{total} criteria met · {work}"))
 }
@@ -392,7 +409,7 @@ fn choice(intents: &Answer, issues: &Answer, roadmap: &Answer, open: Option<&str
                                 .class("mj-ui-row-link")
                                 .attr("href", href(&id))
                                 .attr_if("aria-current", current.then_some("page"))
-                                .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
+                                .child(el("span").class("mj-ui-mono mj-muted").text(id.clone()))
                                 .child(super::prose::title(&text(i, "title"))),
                         ),
                     )
@@ -402,7 +419,7 @@ fn choice(intents: &Answer, issues: &Answer, roadmap: &Answer, open: Option<&str
                         el("td").child(progress(i, served.as_ref())).children(
                             super::intent::record_still_open(i, roadmap).map(|open| {
                                 el("span")
-                                    .class("mj-ui-dim")
+                                    .class("mj-muted")
                                     .attr("data-still-open", "")
                                     .text(format!(" · {open}"))
                             }),
@@ -416,9 +433,9 @@ fn choice(intents: &Answer, issues: &Answer, roadmap: &Answer, open: Option<&str
             );
         }
         el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .child(table(&["Intent", "Stage", "Verdict", "Progress"], rows, ""))
-            .child(el("p").class("mj-ui-dim").text(format!(
+            .child(el("p").class("mj-muted").text(format!(
                 "A link that names no intent opens the first intent whose stage is {}, in that order.",
                 PREFERRED_STAGES
                     .iter()
@@ -452,7 +469,7 @@ fn milestones(roadmap: &Answer, intent: &Value) -> El {
                 let waits: Vec<String> = strings(m, "blocked_by");
                 let row = milestone_row(m);
                 row.child(el("td").child(if waits.is_empty() {
-                    el("span").class("mj-ui-dim").text("nothing")
+                    el("span").class("mj-muted").text("nothing")
                 } else {
                     el("p").class("mj-ui-badges").children(
                         waits
@@ -467,7 +484,7 @@ fn milestones(roadmap: &Answer, intent: &Value) -> El {
             el("tr")
                 .child(el("td").class("mj-ui-mono").text(m.clone()))
                 .child(el("td").child(state(&Value::Null, "status")))
-                .child(el("td").class("mj-ui-dim").text("not in the plan"))
+                .child(el("td").class("mj-muted").text("not in the plan"))
                 .child(el("td"))
         }));
         table(
@@ -532,29 +549,23 @@ fn status_tabs(mine: &[Value], intent: &str, picked: Option<&str>) -> El {
         .iter()
         .map(|s| (*s, held(s)))
         .filter(|(_, n)| *n > 0);
-    let tab = |label: String, href: String, current: bool| {
-        el("a")
-            .class("mj-ui-tab")
-            .attr("href", href)
-            .attr_if("aria-current", current.then_some("page"))
-            .text(label)
-    };
-    el("nav")
-        .class("mj-ui-tabs")
-        .attr("id", "work")
-        .attr("aria-label", "Which of its issues")
-        .child(tab(
-            format!("All {}", mine.len()),
-            format!("{}#work", href(intent)),
-            picked.is_none(),
-        ))
-        .children(counts.map(|(s, n)| {
-            tab(
-                format!("{} {n}", s.to_lowercase()),
-                format!("{}&status={s}#work", href(intent)),
-                picked == Some(s),
-            )
+    kit::tabs(
+        "Which of its issues",
+        std::iter::once(kit::Tab {
+            label: "All".into(),
+            count: Some(mine.len() as u64),
+            href: format!("{}#work", href(intent)),
+            current: picked.is_none(),
+        })
+        .chain(counts.map(|(s, n)| kit::Tab {
+            label: s.to_lowercase(),
+            count: Some(n as u64),
+            href: format!("{}&status={s}#work", href(intent)),
+            current: picked == Some(s),
         }))
+        .collect(),
+    )
+    .attr("id", "work")
 }
 
 /// The issues that serve the intent, in the plan's wave order, each with what blocks it and
@@ -586,10 +597,10 @@ fn issue_table(
                 let mut title = el("a")
                     .class("mj-ui-row-link")
                     .attr("href", issue_href(&id))
-                    .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
+                    .child(el("span").class("mj-ui-mono mj-muted").text(id.clone()))
                     .child(super::prose::title(&text(x, "title")));
                 if next_id.as_deref() == Some(id.as_str()) {
-                    title = title.child(el("span").class("mj-ui-dim").text(" — the plan's next"));
+                    title = title.child(el("span").class("mj-muted").text(" — the plan's next"));
                 }
                 let mv = move_of(&status);
                 el("tr")
@@ -607,7 +618,7 @@ fn issue_table(
                     )
                     .child(el("td").class("mj-ui-mono").text(text(x, "priority")))
                     .child(el("td").child(if blocked_by.is_empty() {
-                        el("span").class("mj-ui-dim").text("nothing")
+                        el("span").class("mj-muted").text("nothing")
                     } else {
                         el("p")
                             .class("mj-ui-badges")
@@ -615,12 +626,12 @@ fn issue_table(
                     }))
                     .child(el("td").child(match mv {
                         Some(word) => super::view::move_link(
-                            "mj-ui-more",
+                            "mj-more",
                             &move_href(intent, &id),
                             &format!("the move plan.transition makes: {word} {id}"),
                             word,
                         ),
-                        None => el("span").class("mj-ui-dim").text("none"),
+                        None => el("span").class("mj-muted").text("none"),
                     }))
             })
             .collect::<Vec<_>>();
@@ -631,7 +642,7 @@ fn issue_table(
             _ => "No issue serves this intent yet.".to_string(),
         };
         el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .children((!mine.is_empty()).then(|| status_tabs(mine, intent, status)))
             .child(table(
                 &[
@@ -708,7 +719,7 @@ fn primary_action(issues: &Answer, next: &Answer, mine: &[Value], intent: &str) 
         Some((word, x)) => {
             let id = text(x, "id");
             el("div")
-                .class("mj-ui-stack")
+                .class("mj-blocks")
                 .child(
                     el("p")
                         .class("mj-ui-badges")
@@ -721,7 +732,7 @@ fn primary_action(issues: &Answer, next: &Answer, mine: &[Value], intent: &str) 
                         .child(state(x, "status"))
                         .child(super::prose::title(&text(x, "title"))),
                 )
-                .child(el("p").class("mj-ui-dim").text(
+                .child(el("p").class("mj-muted").text(
                     "Picked the way the plan picks its next issue: its own next issue when it serves this intent, else the lowest wave, then priority, then id, with ready work before work under way.",
                 ))
         }
@@ -746,7 +757,7 @@ fn move_panel(ctx: &Context, issues: &Answer, mine: &[Value], issue: &str) -> El
                 "{issue} does not serve this intent: pick one of its issues below."
             )),
             Some(x) => el("div")
-                .class("mj-ui-stack")
+                .class("mj-blocks")
                 .child(
                     el("p")
                         .class("mj-ui-badges")
@@ -815,7 +826,7 @@ fn wave_panel(waves: &Answer, mine: &[Value], known: &super::prose::Known, inten
             ),
         };
         let conflicts = shared_scope(waves, &ids);
-        let mut body = el("div").class("mj-ui-stack").child(waves_body);
+        let mut body = el("div").class("mj-blocks").child(waves_body);
         if !conflicts.is_empty() {
             // one line says how many pairs share a scope; the pairs are one click away, so they
             // never outweigh the waves they qualify (I2900). An intent of many issues has
@@ -1033,29 +1044,12 @@ pub fn standing_href(id: &str) -> String {
 /// The standing panel as the screen draws it before it is asked: a placeholder the script
 /// fills from [`STANDING_PANEL`], and a link to that route for a reader without it.
 fn standing_placeholder(id: &str) -> El {
-    el("section")
-        .class("mj-ui-panel")
-        .attr("aria-label", STANDING_TITLE)
-        .attr("data-panel-src", standing_href(id))
-        .attr("aria-busy", "false")
-        .child(
-            el("header").class("mj-ui-panel-head").child(
-                el("div")
-                    .class("mj-ui-panel-heading")
-                    .child(el("h2").class("mj-ui-panel-title").text(STANDING_TITLE))
-                    .child(el("p").class("mj-ui-panel-sub").text(
-                        "Asked on its own: the answer joins the ledger, the session records and the peer board, which would hold this screen back.",
-                    )),
-            ),
-        )
-        .child(
-            el("p").class("mj-ui-panel-body").child(
-                el("a")
-                    .class("mj-ui-link")
-                    .attr("href", standing_href(id))
-                    .text("Open why this intent stands where it stands"),
-            ),
-        )
+    deferred(
+        STANDING_TITLE,
+        "Asked on its own: the answer joins the ledger, the session records and the peer board, which would hold this screen back.",
+        &standing_href(id),
+        "Open why this intent stands where it stands",
+    )
 }
 
 /// The intent a panel query names, when it is one an id could be: letters, digits, `-` and
@@ -1159,7 +1153,7 @@ fn standing_body(id: &str, explain: &Answer, known: &super::prose::Known) -> El 
                     el("tr")
                         .child(
                             el("td")
-                                .child(el("span").class("mj-ui-mono mj-ui-dim").text(format!(
+                                .child(el("span").class("mj-ui-mono mj-muted").text(format!(
                                     "{} {}",
                                     text(unit, "kind"),
                                     text(unit, "id")
@@ -1191,13 +1185,13 @@ fn standing_body(id: &str, explain: &Answer, known: &super::prose::Known) -> El 
                     },
                 ));
         let mut stack = el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .child(sentences)
-            .child(el("h3").class("mj-ui-panel-title").text("What is missing?"))
+            .child(el("h3").class("mj-panel-title").text("What is missing?"))
             .child(criteria)
             .child(
                 el("h3")
-                    .class("mj-ui-panel-title")
+                    .class("mj-panel-title")
                     .text("What work realises it?"),
             )
             .child(realising);
@@ -1205,7 +1199,7 @@ fn standing_body(id: &str, explain: &Answer, known: &super::prose::Known) -> El 
             stack = stack
                 .child(
                     el("h3")
-                        .class("mj-ui-panel-title")
+                        .class("mj-panel-title")
                         .text("Where has the record drifted?"),
                 )
                 .child(drift);
@@ -1242,8 +1236,8 @@ fn moves_panel(moves: &Answer, mine: &[Value]) -> El {
                         el("td").child(
                             el("a")
                                 .class("mj-ui-row-link")
-                                .attr("href", format!("/cockpit/executions/{id}"))
-                                .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone())),
+                                .attr("href", super::execution::href(&id))
+                                .child(el("span").class("mj-ui-mono mj-muted").text(id.clone())),
                         ),
                     )
                     .child(el("td").child(chip(issue_href(issue), issue.to_string())))
@@ -1450,7 +1444,7 @@ mod tests {
         let disclosure = html
             .find("<details class=\"mj-ui-sources\"")
             .expect("the disclosure");
-        let last_panel = html.rfind("class=\"mj-ui-panel\"").expect("a panel");
+        let last_panel = html.rfind("class=\"mj-panel\"").expect("a panel");
         assert!(disclosure > last_panel, "{html}");
         assert!(
             !html[..disclosure].contains("mj-ui-source"),
@@ -1486,11 +1480,11 @@ mod tests {
             "{html}"
         );
         assert_eq!(
-            texts_of(&html, "mj-ui-eyebrow"),
+            texts_of(&html, "mj-page-eyebrow"),
             ["Intent workspace"],
             "{html}"
         );
-        let titles = texts_of(&html, "mj-ui-panel-title");
+        let titles = texts_of(&html, "mj-panel-title");
         assert!(titles.len() >= 5, "the panels are titled: {titles:?}");
         for title in &titles {
             assert!(title.ends_with('?'), "{title} is a question");
@@ -1512,7 +1506,7 @@ mod tests {
             ["Intent workspace"],
             "{html}"
         );
-        assert!(texts_of(&html, "mj-ui-eyebrow").is_empty(), "{html}");
+        assert!(texts_of(&html, "mj-page-eyebrow").is_empty(), "{html}");
     }
 
     /// The panels stand in the order a person asks: what the intent is, what it still
@@ -1522,7 +1516,7 @@ mod tests {
         let repo = planned_with_an_intent();
         let ctx = repo.context().expect("a context");
         let html = screen(&ctx, &q("issue", "I0001")).main.render();
-        let titles = texts_of(&html, "mj-ui-panel-title");
+        let titles = texts_of(&html, "mj-panel-title");
         let at = |title: &str| {
             titles
                 .iter()
@@ -1534,6 +1528,7 @@ mod tests {
             "What should happen next?",
             STANDING_TITLE,
             "What does this move do?",
+            IMPLEMENT_TITLE,
             "Which milestones carry it?",
             "What work serves it?",
             "What can run together?",
@@ -1589,7 +1584,7 @@ mod tests {
             assert!(detail < at, "{title} is in the detail: {html}");
         }
         assert!(
-            !html.contains("mj-ui-grid"),
+            !html.contains("mj-panels"),
             "the panels are not a grid any more: {html}"
         );
 
@@ -1648,7 +1643,7 @@ mod tests {
             master.contains("var(--ui-bar"),
             "beneath the site's bar: {master}"
         );
-        let panel = rule(".mj-ui-split-master > .mj-ui-panel");
+        let panel = rule(".mj-ui-split-master > .mj-panel");
         assert!(
             panel.contains("max-height:") && panel.contains("overflow-y: auto"),
             "the list scrolls on its own: {panel}"
@@ -2289,7 +2284,7 @@ mod tests {
         let issues = answer(ISSUES, Ok(serde_json::json!({ "issues": mine })));
         let html = dependency_graph(&issues, &mine).render();
         assert!(
-            html.contains(&format!("<p class=\"mj-ui-empty\">{NO_DEPENDENCY}</p>")),
+            html.contains(&format!("<p class=\"mj-empty\">{NO_DEPENDENCY}</p>")),
             "{html}"
         );
         for gone in ["mj-ui-graph", "data-graph", "<table"] {

@@ -28,16 +28,16 @@ satisfaction:
     ref: "majordomus intent explain a-build-reuses-what-the-mesh-already-built"
   - id: a-second-node-reuses
     criterion: "What one node saved for a triplet is restored by another node of that platform from one shared store instead of being done again (planned proof: case 3952 of I3952 with two nodes sharing one stub store)"
-    evidence: command
-    ref: "majordomus intent explain a-build-reuses-what-the-mesh-already-built"
+    evidence: test
+    ref: "test/cases/3952_a_dependency_install_is_restored_and_saved.sh"
   - id: reuse-is-measured-on-real-nodes
     criterion: "The time a real second node saves is measured on two real nodes of one platform and recorded with its commit and machines; it is never counted met without that measurement (planned proof: the claim of I3955 for the cargo build directory, and of I2676 for sccache and the dependency archives)"
     evidence: command
     ref: "majordomus intent explain a-build-reuses-what-the-mesh-already-built"
   - id: every-build-path-goes-through-it
     criterion: "Every local build path of this repository goes through the cache, and a new local path that installs or compiles around it is refused by a gate unless it declares why (planned proof: case 3953 of I3953 and scripts/ci/build-cache-check)"
-    evidence: command
-    ref: "majordomus intent explain a-build-reuses-what-the-mesh-already-built"
+    evidence: test
+    ref: "test/cases/3953_every_build_path_goes_through_the_cache.sh"
   - id: nothing-secret-nothing-unbounded
     criterion: "No answer, log, process environment or document carries a credential, and the local archive level stays under its declared bound (planned proof: cases 3951 and 3952)"
     evidence: command

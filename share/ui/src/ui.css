@@ -28,8 +28,10 @@
 @import "../../design/theme.css";
 @import "../../design/surface.css";
 @import "../../design/status.css";
+@import "../../design/code.css";
 @import "../../design/base.css";
 @import "../../design/primitives.css";
+@import "../../design/figure.css";
 @import "../../design/kit.css";
 @plugin "flowbite/plugin";
 @source "../../../apps/majordomus-cli/src/ui/navbar.html";
@@ -67,9 +69,6 @@
     color: var(--mj-fg);
     border: 1px solid var(--mj-line);
   }
-  .mj-ui-icon {
-    @apply h-5 w-5 shrink-0;
-  }
   .mj-ui-label {
     @apply truncate;
   }
@@ -78,9 +77,6 @@
     /* a path, a rule id or a command is one word to the browser: at phone width it breaks
        rather than widening the page (two rule pages measured 356 and 400 px at 320) */
     overflow-wrap: anywhere;
-  }
-  .mj-ui-dim {
-    color: var(--mj-muted);
   }
   .mj-ui-link {
     color: var(--mj-accent);
@@ -180,13 +176,13 @@
   /* a filter form inside a panel (the Issues and Capabilities browsers) holds choices beside
      its search: it wraps, and a choice whose options are long (a milestone with its title)
      shrinks to the panel instead of widening the page */
-  .mj-ui-panel .mj-ui-search {
+  .mj-panel .mj-ui-search {
     @apply flex-wrap basis-auto py-1.5 sm:max-w-none;
   }
-  .mj-ui-panel .mj-ui-search > label {
+  .mj-panel .mj-ui-search > label {
     @apply mb-0 flex min-w-0 max-w-full items-center gap-1;
   }
-  .mj-ui-panel .mj-ui-search select {
+  .mj-panel .mj-ui-search select {
     @apply min-w-0 max-w-full truncate;
   }
   .mj-ui-tools {
@@ -216,118 +212,12 @@
   .mj-ui-main {
     @apply mx-auto flex w-full min-w-0 max-w-[var(--mj-cockpit)] flex-col gap-6 px-4 py-6 lg:px-6;
   }
-  .mj-ui-stack {
-    @apply flex min-w-0 flex-col gap-6;
-  }
 
   /* ---------------------------------------------------------------- the hero */
 
-  /* the text on the left, the lit mark on the right, the KPI tiles as one row beneath:
-     a screen may have four tiles or six, and the text never shares a row with them */
-  .mj-ui-hero {
-    @apply relative grid min-w-0 gap-6 overflow-hidden rounded-2xl p-6 lg:p-8;
-    background:
-      radial-gradient(60% 120% at 70% 0%, var(--mj-accent-soft), transparent 70%),
-      linear-gradient(180deg, var(--mj-raised), var(--mj-bg));
-    border: 1px solid var(--mj-line);
-  }
-  .mj-ui-hero-text {
-    @apply relative z-10 flex min-w-0 flex-col gap-2 lg:pr-56;
-  }
-  .mj-ui-hero-heading {
-    @apply flex min-w-0 items-center gap-3;
-  }
-  .mj-ui-hero-glyph {
-    @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl;
-    color: var(--mj-tone-fg, var(--mj-accent));
-    background: var(--mj-tone-bg, var(--mj-accent-soft));
-    border: 1px solid var(--mj-tone-line, var(--mj-accent-line));
-  }
-  .mj-ui-hero-glyph > .mj-ui-icon {
-    @apply h-6 w-6;
-  }
-  .mj-ui-title {
-    @apply text-3xl font-bold tracking-tight sm:text-4xl;
-  }
-  /* the screen's name above the title of the one record a screen shows */
-  .mj-ui-hero-titles {
-    @apply flex min-w-0 flex-col gap-0.5;
-  }
-  .mj-ui-eyebrow {
-    @apply text-xs font-semibold uppercase tracking-wide;
-    color: var(--mj-muted);
-  }
-  .mj-ui-tagline {
-    @apply text-lg font-medium;
-    color: var(--mj-fg);
-  }
-  /* a screen's opening paragraph is prose, read at the measure and in the colour of prose;
-     muted grey is for what stands beside it (I3003) */
-  .mj-ui-lead {
-    @apply max-w-prose text-base leading-relaxed;
-    color: var(--mj-body);
-    overflow-wrap: anywhere;
-  }
-  /* the brand mark, large and lit, behind the hero: decoration, hidden from assistive
-     technology, and gone below xl where the KPIs need the room */
-  .mj-ui-hero-art {
-    @apply pointer-events-none absolute right-10 top-6 hidden h-36 w-36 opacity-70 lg:block;
-    color: var(--mj-accent);
-    filter: drop-shadow(0 0 2rem var(--mj-accent));
-  }
-  .mj-ui-hero-art > svg {
-    @apply h-full w-full;
-  }
-  .mj-ui-hero-kpis {
-    @apply relative z-10 m-0 grid list-none gap-px overflow-hidden rounded-xl p-0;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
-    background: var(--mj-line);
-    border: 1px solid var(--mj-line);
-  }
-  .mj-ui-kpi-item {
-    @apply flex min-w-0;
-    background: var(--mj-raised);
-  }
-  .mj-ui-kpi {
-    @apply flex w-full min-w-0 flex-col gap-1 px-4 py-3;
-  }
-  .mj-ui-kpi-anchor {
-    @apply flex w-full min-w-0 no-underline;
-    color: inherit;
-  }
-  .mj-ui-kpi-anchor:hover {
-    background: var(--mj-sunken);
-  }
-  .mj-ui-kpi-anchor:hover .mj-ui-kpi-label {
-    color: var(--mj-accent);
-  }
-  .mj-ui-kpi-label {
-    @apply truncate text-xs font-medium;
-    color: var(--mj-muted);
-  }
-  .mj-ui-kpi-value {
-    @apply truncate text-2xl font-semibold leading-tight;
-    color: var(--mj-fg);
-  }
-  .mj-ui-kpi-source {
-    @apply truncate font-mono text-xs;
-    color: var(--mj-muted);
-  }
-  .mj-ui-strip {
-    @apply m-0 grid list-none gap-px overflow-hidden rounded-xl p-0;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
-    background: var(--mj-line);
-    border: 1px solid var(--mj-line);
-  }
 
   /* ---------------------------------------------------------------- panels */
 
-  .mj-ui-grid {
-    @apply grid min-w-0 gap-6 xl:grid-cols-2;
-  }
-  .mj-ui-span {
-    @apply min-w-0 xl:col-span-2;
-  }
   /* master and detail (I2911): a list and the one entry chosen from it. From the lg
      breakpoint (1024 px) they stand side by side, the list on the left and the entry on the
      right, so that at 1280 px both are in the first viewport; below that width they are one
@@ -346,7 +236,7 @@
       top: calc(var(--ui-bar, 0rem) + 1.5rem);
     }
   }
-  .mj-ui-split-master > .mj-ui-panel {
+  .mj-ui-split-master > .mj-panel {
     @variant lg {
       max-height: calc(100vh - var(--ui-bar, 0rem) - 3rem);
       overflow-y: auto;
@@ -354,43 +244,6 @@
   }
   .mj-ui-split-detail {
     @apply flex min-w-0 flex-col gap-6;
-  }
-  .mj-ui-panel {
-    @apply flex min-w-0 flex-col gap-4 rounded-2xl p-5;
-    background: var(--mj-raised);
-    border: 1px solid var(--mj-line);
-  }
-  /* a panel being fetched says so by its frame and the pointer, never by fading its text:
-     faded text fails the contrast it owes while it is read (axe, /ui/deployments) */
-  .mj-ui-panel[aria-busy="true"] {
-    border-style: dashed;
-    cursor: progress;
-  }
-  .mj-ui-panel-head {
-    @apply flex min-w-0 items-start justify-between gap-4;
-  }
-  .mj-ui-panel-heading {
-    @apply flex min-w-0 flex-col gap-1;
-  }
-  .mj-ui-more {
-    @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-medium no-underline;
-    color: var(--mj-accent);
-  }
-  .mj-ui-more:hover {
-    @apply underline;
-  }
-  .mj-ui-more > .mj-ui-icon {
-    @apply h-4 w-4;
-  }
-  .mj-ui-panel-title {
-    @apply text-base font-semibold;
-  }
-  .mj-ui-panel-sub {
-    @apply text-sm;
-    color: var(--mj-muted);
-  }
-  .mj-ui-panel-body {
-    @apply min-w-0 flex-1;
   }
   /* A screen's sources are one disclosure at its foot (I2912): closed, one line saying how
      many capabilities the screen read; open, one line per capability with its time, the other
@@ -405,7 +258,7 @@
     @apply cursor-pointer select-none text-base font-semibold;
     color: var(--mj-body);
   }
-  .mj-ui-sources-summary > .mj-ui-dim {
+  .mj-ui-sources-summary > .mj-muted {
     @apply text-sm font-normal;
   }
   .mj-ui-source-list {
@@ -443,14 +296,6 @@
   }
   .mj-ui-technical:hover {
     color: var(--mj-accent);
-  }
-  .mj-ui-empty {
-    @apply text-sm;
-    color: var(--mj-muted);
-    /* an empty or unobserved panel says why in the source's words, which can hold a key or a
-       path with no place to break: a runner's "this machine's key <64 hex digits> is not in
-       trust.allow" made /ui 578 px wide at 320 (run 39115660488) */
-    overflow-wrap: anywhere;
   }
 
   /* Prose a record carries (ui/prose.rs): a milestone's problem and outcome, a list of
@@ -518,22 +363,6 @@
     @apply min-w-0 max-w-full;
   }
 
-  /* a meter: the bar is a picture of the two numbers written beside it */
-  .mj-ui-meter {
-    @apply flex items-center gap-2;
-  }
-  .mj-ui-meter-track {
-    @apply block h-1.5 flex-1 overflow-hidden rounded-full;
-    background: var(--mj-sunken);
-  }
-  .mj-ui-meter-fill {
-    @apply block h-full rounded-full;
-    background: var(--mj-accent-fill);
-  }
-  .mj-ui-meter-text {
-    @apply whitespace-nowrap font-mono text-xs;
-    color: var(--mj-muted);
-  }
 
   /* a donut and its legend; each segment takes its tone from the design system */
   .mj-ui-donut {
@@ -584,30 +413,6 @@
     color: var(--mj-fg);
   }
 
-  /* a timeline of dated entries */
-  .mj-ui-timeline {
-    @apply relative m-0 grid list-none gap-3 p-0;
-  }
-  .mj-ui-timeline-item {
-    @apply relative grid items-start gap-3;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .mj-ui-timeline-dot {
-    @apply mt-1.5 h-2.5 w-2.5 rounded-full;
-    background: var(--mj-accent-fill);
-    box-shadow: 0 0 0 4px var(--mj-accent-soft);
-  }
-  .mj-ui-timeline-body {
-    @apply flex min-w-0 flex-col;
-  }
-  .mj-ui-timeline-title {
-    @apply font-mono font-semibold;
-    color: var(--mj-fg);
-  }
-  .mj-ui-timeline-when {
-    @apply whitespace-nowrap font-mono text-xs;
-    color: var(--mj-muted);
-  }
 
   /* a list of checks, each with its status */
   .mj-ui-checks {
@@ -733,23 +538,6 @@
     }
   }
 
-  /* tabs: links to the same route with the filter a capability declares */
-  .mj-ui-tabs {
-    @apply flex flex-wrap gap-1 rounded-xl p-1;
-    background: var(--mj-sunken);
-    border: 1px solid var(--mj-line);
-  }
-  .mj-ui-tab {
-    @apply rounded-lg px-3 py-1.5 text-sm font-medium no-underline;
-    color: var(--mj-body);
-  }
-  .mj-ui-tab:hover {
-    color: var(--mj-fg);
-  }
-  .mj-ui-tab[aria-current="page"] {
-    color: var(--mj-on-accent);
-    background: var(--mj-accent-fill);
-  }
 
   /* cards: one entity each, as the product features are */
   .mj-ui-cards {
@@ -790,26 +578,6 @@
     box-shadow: 0 0 0 2px var(--mj-accent);
   }
 
-  /* named counts, listed rather than summed */
-  .mj-ui-facts {
-    @apply m-0 grid gap-2;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
-  }
-  /* a fact's value can be one long word (`behaviorally_verified`): the fact may shrink below
-     it and the value breaks, or the grid widens the page */
-  .mj-ui-fact {
-    @apply flex min-w-0 flex-col gap-0.5 rounded-lg px-3 py-2;
-    background: var(--mj-sunken);
-  }
-  .mj-ui-fact > dt {
-    @apply text-xs;
-    color: var(--mj-muted);
-  }
-  .mj-ui-fact > dd {
-    @apply m-0 font-mono text-lg font-semibold;
-    color: var(--mj-fg);
-    overflow-wrap: anywhere;
-  }
 
   /* the Observatory (/ui/observatory, /ui/kiosk): a stage the script draws on, sized for a wall display.
      Every word on it is set by the script from the projection the page carries. */

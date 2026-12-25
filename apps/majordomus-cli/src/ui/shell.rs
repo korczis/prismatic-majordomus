@@ -331,7 +331,7 @@ pub fn not_found(path: &str) -> View {
     View {
         title: "Not a screen".into(),
         main: el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .child(alert("fail", format!("The UI serves no screen at {path}.")))
             .child(
                 el("p").child(

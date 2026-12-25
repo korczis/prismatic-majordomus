@@ -4,7 +4,7 @@
 {#- Where this page is: each item `title` and `href`; the last is the page and links nowhere. -#}
 {% component trail(items, label="Breadcrumb") %}
 <nav aria-label="{{ label }}">
-  <ol class="mj-trail">
+  <ol class="mj-crumbs">
     {%- for c in items %}<li>{% if loop.last %}<span aria-current="page">{{ c.title }}</span>{% else %}<a href="{{ c.href }}">{{ c.title }}</a>{% endif %}</li>{% endfor %}
   </ol>
 </nav>

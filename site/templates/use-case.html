@@ -112,6 +112,8 @@
     </ul>
     {%- endif %}
 
+    {% include "partials/academy-lesson.html" %}
+
     {%- if u.related_ids | length > 0 %}
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Related use cases</h2>
     <p class="mt-2 text-xs text-body-subtle">Computed from what they share: claims, rules, commands, category, applications. Nobody maintains this list.</p>

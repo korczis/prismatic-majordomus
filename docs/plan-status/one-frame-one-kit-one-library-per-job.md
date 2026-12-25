@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [one-frame-one-kit-one-library-per-job](https://majordomus.dev/plan/one-frame-one-kit-one-library-per-job/) | PLANNED | 0/14 | 1 | 13 | 0 | 0 | 0 | A reader meets one frame, one kit and one behaviour on /ui, /cockpit and majordomus.dev: the Flowbite Pro shell, one component per kind in both renderers, Flowbite JS for every interactive control, ECharts for charts and graphs, D3 for bespoke layouts and force physics, p5 for the kiosk's generative scenes, Alpine CSP components for behaviour, every visual a maximisable, deep-linked model whose state is in the URL, one advanced table on every list, every id and every mark a link, and every page with a JSON alternate and an llms.txt beside it. The gates land first, as ratchets over a baseline that only shrinks (I4534, slice S0, for design kit and the frame, kit and library case; I4828 for project.viz-ergonomics and project.everything-interlinked), and I4546 holds them at zero last. The plan is the 14 slices I4534 to I4546 and I4828, taken in dependency order; each is one pull request except I4535, which lands its deletion order one step per pull request. |
+| [one-frame-one-kit-one-library-per-job](https://majordomus.dev/plan/one-frame-one-kit-one-library-per-job/) | PLANNED | 0/14 | 2 | 12 | 0 | 0 | 0 | A reader meets one frame, one kit and one behaviour on /ui, /cockpit and majordomus.dev: the Flowbite Pro shell, one component per kind in both renderers, Flowbite JS for every interactive control, ECharts for charts and graphs, D3 for bespoke layouts and force physics, p5 for the kiosk's generative scenes, Alpine CSP components for behaviour, every visual a maximisable, deep-linked model whose state is in the URL, one advanced table on every list, every id and every mark a link, and every page with a JSON alternate and an llms.txt beside it. The gates land first, as ratchets over a baseline that only shrinks (I4534, slice S0, for design kit and the frame, kit and library case; I4828 for project.viz-ergonomics and project.everything-interlinked), and I4546 holds them at zero last. The plan is the 14 slices I4534 to I4546 and I4828, taken in dependency order; each is one pull request except I4535, which lands its deletion order one step per pull request. |
 
 ## Issues
 
@@ -18,22 +18,23 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4534](https://majordomus.dev/plan/i4534/) | READY | 0 | — | The open UI pull requests and the older one-kit records each get a recorded end, the routes are inventoried, and the kit's gates start as ratchets, before the reintegration touches their paths |
 | [I4535](https://majordomus.dev/plan/i4535/) | BLOCKED | 2 | I4534, I3794 | One share/design/js/core module set, served from its own asset root, holds every shared client helper, and every byte copy and hand-kept near-duplicate is gone |
 | [I4536](https://majordomus.dev/plan/i4536/) | BLOCKED | 3 | I4534, I4535 | Flowbite JS, vendored from npm 4.0.2 and CSP-checked, drives collapse, dropdown, modal, drawer, tabs and tooltip on every surface |
-| [I4537](https://majordomus.dev/plan/i4537/) | BLOCKED | 4 | I4535, I4536 | One component kit: the /ui and Cockpit El kits merge into web/kit, the Tera kit emits the same markup contract, and a case holds the two together |
-| [I4538](https://majordomus.dev/plan/i4538/) | BLOCKED | 5 | I4535, I4536, I4537 | One Pro page frame serves /ui and /cockpit, /ui SCREENS is derived from the router's route table, and the site wears the Pro navbar and footer |
-| [I4539](https://majordomus.dev/plan/i4539/) | BLOCKED | 6 | I4537, I4540, I4495 | One advanced table component, rendered on the server and enhanced on the client, lists issues, prs, capabilities, skills, objects, executions and commands |
-| [I4540](https://majordomus.dev/plan/i4540/) | BLOCKED | 5 | I4537 | One link resolver maps every entity id and every chart and graph mark to its canonical page on each surface, and case 1091 refuses an id or a mark without its link |
-| [I4541](https://majordomus.dev/plan/i4541/) | BLOCKED | 7 | I4535, I4536, I4540, I4542, I4828, I4494 | Graphs are ECharts graph series and bespoke layouts are D3, through one share/design/js/graph module, the duplicated PR and milestone dependency graphs become one each, and Cytoscape leaves |
-| [I4542](https://majordomus.dev/plan/i4542/) | BLOCKED | 6 | I4535, I4536, I4540, I4828 | ECharts draws every chart of the three surfaces through share/design/js/chart, the activity time series leaves p5, p5 keeps the kiosk's generative scenes through share/design/js/scene, and /ui/trends and /trends/ share one definition |
+| [I4537](https://majordomus.dev/plan/i4537/) | READY | 0 | — | One component kit: the /ui and Cockpit El kits merge into web/kit, the Tera kit emits the same markup contract, and a case holds the two together |
+| [I4538](https://majordomus.dev/plan/i4538/) | BLOCKED | 4 | I4535, I4536, I4537 | One Pro page frame serves /ui and /cockpit, /ui SCREENS is derived from the router's route table, and the site wears the Pro navbar and footer |
+| [I4539](https://majordomus.dev/plan/i4539/) | BLOCKED | 2 | I4537, I4540, I4495 | One advanced table component, rendered on the server and enhanced on the client, lists issues, prs, capabilities, skills, objects, executions and commands |
+| [I4540](https://majordomus.dev/plan/i4540/) | BLOCKED | 1 | I4537 | One link resolver maps every entity id and every chart and graph mark to its canonical page on each surface, and case 1091 refuses an id or a mark without its link |
+| [I4541](https://majordomus.dev/plan/i4541/) | BLOCKED | 6 | I4535, I4536, I4540, I4542, I4828, I4494 | Graphs are ECharts graph series and bespoke layouts are D3, through one share/design/js/graph module, the duplicated PR and milestone dependency graphs become one each, and Cytoscape leaves |
+| [I4542](https://majordomus.dev/plan/i4542/) | BLOCKED | 5 | I4535, I4536, I4540, I4828 | ECharts draws every chart of the three surfaces through share/design/js/chart, the activity time series leaves p5, p5 keeps the kiosk's generative scenes through share/design/js/scene, and /ui/trends and /trends/ share one definition |
 | [I4543](https://majordomus.dev/plan/i4543/) | BLOCKED | 4 | I4535, I4536 | Alpine runs as one CSP build everywhere, the site's inline x-data become Alpine.data components in one module, and the duplicate tabs and copy controls retire |
-| [I4544](https://majordomus.dev/plan/i4544/) | BLOCKED | 6 | I4538 | Every page carries rel=alternate JSON of the data it shows, and /ui and the site publish an llms.txt derived from the route registry |
+| [I4544](https://majordomus.dev/plan/i4544/) | BLOCKED | 5 | I4538 | Every page carries rel=alternate JSON of the data it shows, and /ui and the site publish an llms.txt derived from the route registry |
 | [I4545](https://majordomus.dev/plan/i4545/) | BLOCKED | 1 | I4534 | The handbook loads ECharts, Mermaid and highlight.js vendored at the site's versions instead of from cdnjs |
-| [I4546](https://majordomus.dev/plan/i4546/) | BLOCKED | 8 | I4538, I4539, I4540, I4541, I4542, I4543, I4544, I4545, I4828 | Every route, kit component and share/design/js module is covered by a probe or a case, the published copy is probed after the deploy, and every gate of the plan is held at zero |
+| [I4546](https://majordomus.dev/plan/i4546/) | BLOCKED | 7 | I4538, I4539, I4540, I4541, I4542, I4543, I4544, I4545, I4828 | Every route, kit component and share/design/js module is covered by a probe or a case, the published copy is probed after the deploy, and every gate of the plan is held at zero |
 | [I4828](https://majordomus.dev/plan/i4828/) | BLOCKED | 4 | I4535, I4536 | Every chart, graph and scene is a driven model in one maximise and deep-link wrapper, and project.viz-ergonomics and project.everything-interlinked ship as blocking rules with their gates |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
+| WARN | `scope_conflict` | `I4534` | shares test/fixtures with I4537; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares .github/workflows/validate.yml with I4569; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares .githooks/pre-push with I4573; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares scripts/ci/run-plan with I4588; they may not run concurrently |
@@ -51,3 +52,114 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4534` | shares .github/workflows/validate.yml with I5288; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares .github/workflows/validate.yml with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I4534` | shares .github/workflows/validate.yml with I5381; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares scripts/ci/run-plan with I5388; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares scripts/ci/run-plan with I5391; they may not run concurrently |
+| WARN | `scope_conflict` | `I4534` | shares .ai/repo/ci/gates.yaml with I5395; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4568; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4569; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4577; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4578; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4581; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4582; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4583; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4585; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4586; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4587; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I4588; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4594; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4596; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4597; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4599; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4602; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I4605; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I4612; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4622; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I4630; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4632; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I4633; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4668; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4669; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4671; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4673; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4674; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4677; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4678; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4680; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4683; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I4684; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I4702; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I4704; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I4706; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I4718; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4740; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4753; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4754; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4778; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4780; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4781; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4788; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4791; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4792; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4793; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4803; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4804; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4805; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4806; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4807; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4808; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares share/cockpit/src/cockpit.css with I4812; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4813; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4838; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4852; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/src/ui with I4853; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I4854; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4859; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I4863; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4864; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4865; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares site/templates with I4873; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I4888; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4892; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4893; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4894; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/src/ui/view.rs with I4896; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4925; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I4987; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I5021; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I5022; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I5048; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I5049; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I5059; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I5077; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I5089; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I5118; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/src/ui with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares site/templates with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I5127; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/src/cockpit with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I5193; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I5194; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I5208; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I5256; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I5257; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I5267; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I5272; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I5290; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I5298; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/src/ui with I5335; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I5341; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I5379; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I5381; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I5383; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I5384; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I5386; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I5387; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I5388; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares scripts with I5390; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares docs with I5391; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares apps/majordomus-cli/tests with I5395; they may not run concurrently |
+| WARN | `scope_conflict` | `I4537` | shares site/templates/kit with I5398; they may not run concurrently |

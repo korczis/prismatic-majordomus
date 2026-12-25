@@ -97,7 +97,7 @@ artifact_of() {
                print n; exit }'
 }
 
-# This machine's target is packed for real. The others are copies of it under their own
+# This machine's target is packed for real. The others are copies of its tree under their own
 # names: the installer downloads exactly one artifact — its own — and a fixture that
 # cross-built five more would be testing cargo rather than the installer. The record still
 # has to name every supported target, which is the invariant being exercised.
@@ -134,11 +134,17 @@ if [ "$version" != "$real" ]; then
   ( cd "$work/repack" && tar -czf "$host_archive" "$root" )
 fi
 
+# Each copy carries its own root directory, named for its artifact as a published one is: the
+# installer refuses an archive whose root is another target's (I5384).
+mkdir -p "$work/copies"
+tar -xzf "$host_archive" -C "$work/copies"
+root="$(ls "$work/copies")"
 for id in $targets; do
   [ "$id" = "$host_id" ] && continue
   name="$(artifact_of "$id")"
   [ -n "$name" ] || die "the model names no artifact for $id" 10
-  cp "$host_archive" "$out/$name"
+  mv "$work/copies/$root" "$work/copies/${name%.tar.gz}"; root="${name%.tar.gz}"
+  tar -cf - -C "$work/copies" "$root" | gzip -1 > "$out/$name"
 done
 
 "$ROOT/scripts/release-record" --tag "$tag" --dir "$out" --channel "$channel" \

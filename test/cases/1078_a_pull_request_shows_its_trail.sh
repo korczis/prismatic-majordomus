@@ -54,7 +54,7 @@ get() { curl -s --max-time 120 "$U$1"; }
 
 drain="$(get '/ui/panels/drain?fragment&pr=5')"
 printf '%s' "$drain" | grep -q 'What the executor did' \
-  || { echo "    ?pr=5 opened no trail:"; printf '%s\n' "$drain" | grep -o 'mj-ui-empty">[^<]*' | sed 's/^/    | /'; echo; exit 1; }
+  || { echo "    ?pr=5 opened no trail:"; printf '%s\n' "$drain" | grep -o 'mj-empty">[^<]*' | sed 's/^/    | /'; echo; exit 1; }
 
 # ---------------------------------------------------------------- the inspector
 own="$(printf '%s' "$drain" | sed -n 's/.*What the executor did\(.*\)/\1/p' | sed 's#</ol>.*##')"

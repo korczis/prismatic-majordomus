@@ -13,7 +13,8 @@ use crate::cockpit::html::{el, El};
 use super::shell::View;
 use super::source::{ask_all, ask_input, Answer, Source};
 use super::view::{
-    counts, donut, hero, kpi, list, nothing, panel, state, table, text, unanswered, wide,
+    counts, donut, fact, fact_tiles, hero, kpi, list, nothing, panel, state, table, text,
+    unanswered, wide,
 };
 
 /// The route of the screen.
@@ -52,7 +53,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
         ],
     );
 
-    let mut grid = el("div").class("mj-ui-grid");
+    let mut grid = el("div").class("mj-panels");
     if let Some(id) = picked {
         grid = grid.child(wide(detail(ctx, &id)));
     }
@@ -87,7 +88,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
 
     View::new(
         "Capabilities",
-        el("div").class("mj-ui-stack").child(top).child(grid),
+        el("div").class("mj-blocks").child(top).child(grid),
     )
 }
 
@@ -104,7 +105,7 @@ fn catalogue(answer: &Answer, empty: &str) -> El {
                             el("a")
                                 .class("mj-ui-row-link")
                                 .attr("href", format!("{ROUTE}?id={id}#detail"))
-                                .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
+                                .child(el("span").class("mj-ui-mono mj-muted").text(id.clone()))
                                 .child(super::prose::title(&text(c, "title"))),
                         ),
                     )
@@ -145,7 +146,7 @@ fn detail(ctx: &Context, id: &str) -> El {
                             .child(el("td").class("mj-ui-mono").text(name))
                             .child(
                                 el("td")
-                                    .class("mj-ui-dim")
+                                    .class("mj-muted")
                                     .nodes(super::prose::label(&text(schema, "description"))),
                             )
                     })
@@ -153,7 +154,7 @@ fn detail(ctx: &Context, id: &str) -> El {
             })
             .unwrap_or_default();
         el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .child(
                 el("div")
                     .class("mj-ui-detail-head")
@@ -164,26 +165,19 @@ fn detail(ctx: &Context, id: &str) -> El {
                     )
                     .child(
                         el("p")
-                            .class("mj-ui-dim")
+                            .class("mj-muted")
                             .nodes(super::prose::label(&at("/description"))),
                     ),
             )
-            .child(
-                el("dl").class("mj-ui-facts").children(
-                    [
-                        ("kind", "/kind"),
-                        ("module", "/module"),
-                        ("stability", "/stability"),
-                    ]
-                    .into_iter()
-                    .map(|(label, p)| {
-                        el("div")
-                            .class("mj-ui-fact")
-                            .child(el("dt").text(label))
-                            .child(el("dd").text(at(p)))
-                    }),
-                ),
-            )
+            .child(fact_tiles(
+                [
+                    ("kind", "/kind"),
+                    ("module", "/module"),
+                    ("stability", "/stability"),
+                ]
+                .into_iter()
+                .map(|(label, p)| fact(label, el("span").text(at(p)))),
+            ))
             .child(if fields.is_empty() {
                 nothing("It takes no input.")
             } else {

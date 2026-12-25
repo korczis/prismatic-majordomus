@@ -1,0 +1,31 @@
+id: I5386
+milestone: runtime-lifecycle
+title: "A port another server answers on is taken, whichever interface it listens on"
+slug: an-answered-port-is-taken
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "http::server::bind and bind_declared refuse a port on which a caller of that address is already answered, so that bind_or_fallback takes a free one, on macOS as on Linux."
+why: "On 2026-12-24 case 108 failed on every Mac that runs a standing server on *:8741. macOS lets a socket on 127.0.0.1 share the port of a wildcard one. Measured with release 1.5.1: server a on 0.0.0.0 and server b on 127.0.0.1 took the same port, both 0.0.0.0 and 127.0.0.1 then answered with b's repository, and after b stopped its address answered with a's. A client of a, configured with the address a published, reached another repository's server."
+current_state: "The bind is the only question asked, and Linux alone refuses it."
+desired_state: "Before it binds, the server asks whether anybody answers at the address, a wildcard host on its loopback address; an answer is a taken port. A port nobody answers on is bound as before, so a restart keeps its address."
+scope:
+  - "apps/majordomus-cli/src/http/server.rs"
+  - "apps/majordomus-cli/tests/shared_units.rs"
+  - "docs/MCP.md"
+  - ".ai/repo/project/issues/I5386.yaml"
+non_scope:
+  - "Two servers that start in the same instant: both can ask before either listens"
+  - "A server that listens only on another interface's own address while this one takes every interface"
+depends_on: []
+acceptance_criteria:
+  - "With a listener on 0.0.0.0, a bind of 127.0.0.1 on the same port is refused naming who answers, and the fallback takes another port; the same the other way round"
+  - "After that listener is gone the port is bound again"
+  - "Case 108 passes on a Mac with a standing server on *:8741"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test shared_units"
+  - "bash test/run.sh 108_entry_converges_on_a_server"
+evidence_required:
+  - "a_port_answered_on_another_interface_is_taken"
+serves: []
+created_at: 2026-12-24

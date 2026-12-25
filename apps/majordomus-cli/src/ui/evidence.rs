@@ -54,7 +54,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
                         ),
                     )
                     .child(el("td").child(state(f, "state")))
-                    .child(el("td").class("mj-ui-dim").text(text(f, "reason")))
+                    .child(el("td").class("mj-muted").text(text(f, "reason")))
             })
             .collect::<Vec<_>>();
         table(
@@ -75,14 +75,14 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
                             el("a")
                                 .class("mj-ui-row-link")
                                 .attr("href", super::claim::href(&text(c, "id")))
-                                .child(el("span").class("mj-ui-mono mj-ui-dim").text(text(c, "id")))
+                                .child(el("span").class("mj-ui-mono mj-muted").text(text(c, "id")))
                                 .child(super::prose::title(&text(c, "claim"))),
                         ),
                     )
                     .child(el("td").child(state(c, "state")))
                     .child(
                         el("td")
-                            .class("mj-ui-mono mj-ui-dim")
+                            .class("mj-ui-mono mj-muted")
                             .text(text(c, "test_path")),
                     )
             })
@@ -90,7 +90,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
         table(&["Claim", "State", "Settled by"], rows, "No claim is made.")
     });
 
-    let mut grid = el("div").class("mj-ui-grid");
+    let mut grid = el("div").class("mj-panels");
     if let Some(inspector) = inspected {
         grid = grid.child(wide(inspector));
     }
@@ -116,7 +116,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
 
     View::new(
         "Evidence",
-        el("div").class("mj-ui-stack").child(top).child(grid),
+        el("div").class("mj-blocks").child(top).child(grid),
     )
 }
 

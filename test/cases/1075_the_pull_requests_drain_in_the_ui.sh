@@ -50,13 +50,13 @@ printf '%s' "$page" | grep -q 'onclick' && { echo "    the page echoes a handler
 drain="$(get '/ui/panels/drain?fragment')"
 printf '%s' "$drain" | grep -q 'The forge was not observed in this checkout' \
   || { echo "    the drain does not say the forge was not observed:"; printf '%s\n' "$drain" | head -c 600 | sed 's/^/    | /'; exit 1; }
-printf '%s' "$drain" | grep -q 'mj-ui-tabs' && { echo "    an unobserved forge drew tabs"; exit 1; }
+printf '%s' "$drain" | grep -q 'mj-tabbar' && { echo "    an unobserved forge drew tabs"; exit 1; }
 printf '%s' "$drain" | grep -q '<html' && { echo "    a fragment came back framed"; exit 1; }
 
 # ---------------------------------------------------------------- an issue
 page="$(get '/ui/prs?issue=I0002')"
 printf '%s' "$page" | grep -q 'id="issue"' \
-  || { echo "    ?issue=I0002 opened no issue:"; printf '%s\n' "$page" | grep -o 'mj-ui-empty">[^<]*' | sed 's/^/    | /'; exit 1; }
+  || { echo "    ?issue=I0002 opened no issue:"; printf '%s\n' "$page" | grep -o 'mj-empty">[^<]*' | sed 's/^/    | /'; exit 1; }
 printf '%s' "$page" | grep -qF 'href="/ui/prs?issue=I0001"' \
   || { echo "    the issue's dependency is not a link to it"; exit 1; }
 page="$(get '/ui/prs?issue=I0001')"

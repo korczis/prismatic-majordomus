@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 250 | 191 | 0 | 59 |
-| http | 232 | 189 | 0 | 43 |
-| mcp | 227 | 185 | 0 | 42 |
+| direct | 253 | 194 | 0 | 59 |
+| http | 235 | 192 | 0 | 43 |
+| mcp | 230 | 188 | 0 | 42 |
 | system | 14 | 14 | 0 | 0 |
-| total | 723 | 579 | 0 | 144 |
+| total | 732 | 588 | 0 | 144 |
 
 ## Capabilities
 
@@ -51,6 +51,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `deploy.list` | deploy | query | — | covered | covered | covered | `default` |
 | `deploy.observed` | deploy | query | — | covered | covered | covered | `default` |
 | `deploy.slug` | deploy | command | — | waived | — | — | — |
+| `design.components` | design | query | — | covered | covered | covered | `default` |
 | `design.contrast` | design | query | — | covered | covered | covered | `default` |
 | `design.explain` | design | query | — | covered | covered | covered | `role`, `state` |
 | `design.kit` | design | query | — | covered | covered | — | `policy`, `evidence` |
@@ -67,6 +68,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `devtask.milestone` | devtask | query | — | covered | covered | covered | `first-milestone` |
 | `devtask.run` | devtask | command | — | waived | — | — | — |
 | `devtask.start` | devtask | command | — | waived | waived | waived | — |
+| `diagram.check` | diagram | query | — | covered | covered | covered | `default` |
 | `directories.list` | directories | query | process, 8 entries, 5s | covered | covered | covered | `whole-tree`, `one-directory`, `effective-everywhere`, `owed` |
 | `distribution.artifact` | distribution | query | — | covered | covered | covered | `first-published-target` |
 | `distribution.build` | distribution | query | — | covered | covered | covered | `default` |
@@ -216,6 +218,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `product.matrix` | product | query | process, 2 entries | covered | covered | covered | `default` |
 | `product.providers` | product | query | process, 2 entries | covered | covered | covered | `default` |
 | `product.validate` | product | query | process, 2 entries | covered | covered | covered | `default` |
+| `python.check` | python | query | — | covered | covered | covered | `default` |
 | `quality.report` | quality | query | process, 8 entries, 10s | covered | covered | covered | `default` |
 | `quality.rustdoc` | quality | query | process, 8 entries, 10s | covered | covered | covered | `default`, `missing-pages-summary` |
 | `reasoning.advisors` | reasoning | query | — | covered | covered | covered | `default` |
@@ -311,6 +314,7 @@ Every screen and panel of the UI's own route list, read with `GET` and `Accept: 
 | `system.http.ui.trends` | `/ui/trends` | pinned | — |
 | `system.http.ui.evidence` | `/ui/evidence` | pinned | — |
 | `system.http.ui.knowledge` | `/ui/knowledge` | pinned | — |
+| `system.http.ui.components` | `/ui/components` | pinned | — |
 | `system.http.ui.docs` | `/ui/docs` | pinned | — |
 | `system.http.ui.governance` | `/ui/governance` | pinned | — |
 | `system.http.ui.observatory` | `/ui/observatory` | pinned | — |
@@ -330,12 +334,14 @@ Every screen and panel of the UI's own route list, read with `GET` and `Accept: 
 | `system.http.live.ui.trends` | `/ui/trends` | live | — |
 | `system.http.live.ui.evidence` | `/ui/evidence` | live | — |
 | `system.http.live.ui.knowledge` | `/ui/knowledge` | live | — |
+| `system.http.live.ui.components` | `/ui/components` | live | — |
 | `system.http.live.ui.docs` | `/ui/docs` | live | — |
 | `system.http.live.ui.governance` | `/ui/governance` | live | — |
 | `system.http.live.ui.observatory` | `/ui/observatory` | live | — |
 | `system.http.ui.panels.pull_requests` | `/ui/panels/pull-requests` | pinned | yes |
 | `system.http.ui.panels.delivery` | `/ui/panels/delivery` | pinned | yes |
 | `system.http.ui.panels.drain` | `/ui/panels/drain` | pinned | yes |
+| `system.http.ui.panels.issue_trace` | `/ui/panels/issue-trace` | pinned | yes |
 | `system.http.ui.panels.standing` | `/ui/panels/standing` | pinned | yes |
 | `system.http.ui.panels.shared_scope` | `/ui/panels/shared-scope` | pinned | yes |
 

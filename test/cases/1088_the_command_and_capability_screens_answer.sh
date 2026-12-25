@@ -33,6 +33,20 @@ grep -qF 'href="/ui/capabilities?id=' page.html \
 [ "$(get '/ui/command?origin=executable')" = 200 ] || { echo "    the origin tab did not answer"; exit 1; }
 grep -qF 'aria-current="page"' page.html || { echo "    the origin tab is not marked current"; exit 1; }
 
+# ---------------------------------------------------------------- one execution (I4483)
+run="$(curl -fsS --max-time 60 -X POST -H 'content-type: application/json' \
+  --data '{"capability":"executions.demonstrate","input":{"steps":2,"delay_ms":0}}' \
+  "$U/api/v1/executions/start" | sed -n 's/.*"id": *"\(x-[0-9TZ]*-[0-9a-f]*\)".*/\1/p' | head -1)"
+[ -n "$run" ] || { echo "    no execution was started"; exit 1; }
+[ "$(get "/ui/command?execution=$run")" = 200 ] || { echo "    the execution $run has no page"; exit 1; }
+for want in 'id="execution"' "$run" 'Outcome' 'executions.events' 'href="/ui/capabilities?id=executions.demonstrate'; do
+  grep -qF "$want" page.html || { echo "    the page of $run does not show: $want"; exit 1; }
+done
+[ "$(get '/ui/command?execution=x-20260908T010203Z-0a1b2c3d')" = 200 ] || { echo "    a forgotten execution did not answer"; exit 1; }
+grep -qF 'could not answer' page.html || { echo "    a forgotten execution does not say it is not answered"; exit 1; }
+[ "$(get '/ui/command?execution=not-an-id-7731')" = 200 ] || { echo "    a malformed id did not answer"; exit 1; }
+if grep -qF 'not-an-id-7731' page.html; then echo "    a malformed id is echoed"; exit 1; fi
+
 # ---------------------------------------------------------------- capabilities
 [ "$(get /ui/capabilities)" = 200 ] || { echo "    /ui/capabilities did not answer 200"; exit 1; }
 for want in 'By kind' 'By stability' 'capabilities.list' 'repository.info' 'plan.status'; do

@@ -8,7 +8,7 @@ priority: p1
 profile: implementation
 parallel_safe: false
 objective: "Slice S3 of milestone one-frame-one-kit-one-library-per-job. Merge apps/majordomus-cli/src/ui/view.rs into the Cockpit's El kit as apps/majordomus-cli/src/web/kit, one implementation each of card, kpi, table, badge, hero, meter, timeline, breadcrumbs, pagination, facts and alert. Remove the .mj-ui-* classes and the duplicate stat and kpi CSS so share/design/kit.css is the one stylesheet of the kit. Bring site/templates/kit to emit the same markup contract, and add a case that renders every component through both renderers and compares the structure and classes. The mj-ui- baseline this slice reads is the one I4534's ratchet case started, and it only shrinks. It absorbs #2583 (the Blackboard is the board of the work, I4236), whose screen is rebuilt on the merged kit, as I4534's verdict proposes; #2583 stays open until this slice merges and is closed naming the delivering commit."
-why: "The owner's order of 2026-11-07 13:30Z asks for /ui, /cockpit and the site to be reintegrated on one kit: max reuse, Flowbite Pro best practices, one library per job, everything derived, tested, deployed and linked (intent one-kit-on-every-surface). Each component is drawn two or three ways over overlapping classes, so a fix in one surface never reaches the others."
+why: "The owner's order of 2026-12-25: 'ui zaslouzi velky update, velkou komponentizaci, velky pokrok v components'; asked which slice comes first, the owner chose this one ('Nejdřív společný kit'), ahead of I4535 and I4536. The owner's order of 2026-11-07 13:30Z asks for /ui, /cockpit and the site to be reintegrated on one kit: max reuse, Flowbite Pro best practices, one library per job, everything derived, tested, deployed and linked (intent one-kit-on-every-surface). Each component is drawn two or three ways over overlapping classes, so a fix in one surface never reaches the others."
 current_state: "Measured on master on 2026-11-07: card, kpi, table, badge, hero, meter, timeline, breadcrumbs, footer and sidebar are drawn by two or three implementations over .mj-card, .mj-ui-panel and .mj-panel, and .mj-stat, .mj-ui-kpi and .mj-kpi; share/ui/src/ui.css imports ../../design/kit.css (line 33) and uses none of it; apps/majordomus-cli/src/ui/view.rs and apps/majordomus-cli/src/cockpit/view.rs are two El kits; site/templates/kit holds the Tera kit's 6 files."
 desired_state: "apps/majordomus-cli/src/web/kit is the one El kit both /ui and /cockpit use; no .mj-ui-* class remains; share/design/kit.css styles every component; site/templates/kit emits the same contract; the contract case passes and fails on a planted divergence."
 scope:
@@ -21,13 +21,34 @@ scope:
   - "site/templates/kit"
   - ".ai/repo/project/issues/I4537.yaml"
   - "share/design/primitives.css"
-  - "test/cases"
+  - "apps/majordomus-cli/src/ui"
+  - "apps/majordomus-cli/src/cockpit"
+  - "apps/majordomus-cli/tests"
+  - "site/templates"
+  - "docs"
+  - "scripts"
+  - ".ai/repo/project/intents/one-kit-on-every-surface.yaml"
+  - "test/fixtures/kit-contract.html"
+  - "test/cases/1075_the_pull_requests_drain_in_the_ui.sh"
+  - "test/cases/1076_the_roadmap_opens_a_milestone.sh"
+  - "test/cases/1078_a_pull_request_shows_its_trail.sh"
+  - "test/cases/1079_the_drain_draws_its_throughput.sh"
+  - "test/cases/1080_the_issues_are_browsed.sh"
+  - "test/cases/1081_an_intent_opens_what_serves_it.sh"
+  - "test/cases/1082_a_claim_opens_its_proof.sh"
+  - "test/cases/1083_a_rule_opens_its_proof.sh"
+  - "test/cases/1092_the_ui_snapshot_holds_every_screen.sh"
+  - "test/cases/2983_the_published_ui_is_the_trunks.sh"
+  - "test/cases/3057_unlinked_work_is_classed_end_to_end.sh"
+  - "test/cases/3220_the_idd_loop_is_walked_in_a_browser.sh"
+  - "test/cases/3240_the_published_screens_carry_their_slow_panels.sh"
+  - "test/cases/5394_one_markup_contract_across_the_two_renderers.sh"
+  - "test/cases/540_the_cockpit_says_only_what_it_knows.sh"
+  - "test/cases/546_a_statistic_names_the_capability_it_asked.sh"
 non_scope:
   - "The page frame (I4538)"
   - "The advanced table's behaviour (I4539)"
-depends_on:
-  - "I4535"
-  - "I4536"
+depends_on: []
 acceptance_criteria:
   - "A case (numbered by scripts/case-numbers next) renders each of the 11 components through the El kit and the Tera kit and finds one element structure and one class list; a planted divergence fails it"
   - "Cases 790 and 791 still pass"
@@ -44,4 +65,4 @@ validation:
 evidence_required:
   - "kit_contract_case"
 created_at: 2026-11-07
-updated_at: 2026-11-17
+updated_at: 2026-12-25

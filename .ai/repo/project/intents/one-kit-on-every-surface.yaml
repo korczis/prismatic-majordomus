@@ -19,9 +19,9 @@ satisfaction:
     evidence: command
     ref: "majordomus design kit --check"
   - id: one-component-kit
-    criterion: "Card, kpi, table, badge, hero, meter, timeline, breadcrumbs, pagination, facts and alert each have one implementation per renderer (the Rust El kit and the Tera kit), both emit one markup contract, and a case that renders both and compares them holds it (planned proof: a test/cases case numbered by scripts/case-numbers next, to be written by I4537)"
-    evidence: command
-    ref: "majordomus intent explain one-kit-on-every-surface"
+    criterion: "Card, kpi, table, badge, hero, meter, timeline, breadcrumbs, pagination, facts and alert each have one implementation per renderer (the Rust El kit and the Tera kit), both emit one markup contract, and a case that renders both and compares them holds it"
+    evidence: test
+    ref: "test/cases/5394_one_markup_contract_across_the_two_renderers.sh"
   - id: flowbite-js-drives-behaviour
     criterion: "Flowbite JS, vendored from npm and CSP-safe, drives collapse, dropdown, modal, drawer, tabs and tooltip on every surface, and no hand-written re-implementation of them remains: majordomus design kit --check reports zero S3 findings (planned by I4536)"
     evidence: command

@@ -6,27 +6,27 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "4fa1a692758cd5ed9ba745dc4e87d40a88414d0e573874fefce37ba25ef9ff6a",
+    "fingerprint": "91b2ce5beacedfe8c61c38cb9cb1b071606130624ee856443fd69aedaa469094",
     "summary": {
-      "total": 4522,
-      "builtin": 250,
-      "declarative": 4272,
+      "total": 4546,
+      "builtin": 253,
+      "declarative": 4293,
       "by_kind": {
         "command": 53,
-        "query": 197,
-        "resource": 4272
+        "query": 200,
+        "resource": 4293
       },
       "by_stability": {
-        "behaviorally_verified": 158,
+        "behaviorally_verified": 161,
         "experimental": 82,
-        "implemented": 4282
+        "implemented": 4303
       },
-      "mcp_tools": 227,
-      "mcp_resources": 4330,
-      "http_routes": 232,
-      "cli_commands": 140,
-      "modules": 98,
-      "benchmark_required": 191,
+      "mcp_tools": 230,
+      "mcp_resources": 4351,
+      "http_routes": 235,
+      "cli_commands": 142,
+      "modules": 100,
+      "benchmark_required": 194,
       "benchmark_waived": 59,
       "cached": 55
     },
@@ -14421,6 +14421,154 @@
         "source_path": "apps/majordomus-cli/src/capability/builtin/deploy.rs"
       },
       {
+        "id": "design.components",
+        "module": "design",
+        "kind": "query",
+        "title": "The component kit and what proves it",
+        "description": "Every component the UI and the Cockpit are composed of, read from the kit's own source as this executable was built from it: what it is, where it is defined, the tests that call it, the property tests that hold it for generated input, the name its benchmark reports under, and a sample of its markup exactly as a page carries it. The page that draws them is /ui/components.",
+        "input": {
+          "name": "Empty",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "No input.",
+            "title": "Empty"
+          }
+        },
+        "output": {
+          "name": "ComponentList",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "format": "uint",
+                "minimum": 0,
+                "description": "How many components the kit defines."
+              },
+              "tested": {
+                "type": "integer",
+                "format": "uint",
+                "minimum": 0,
+                "description": "How many are run by a test that names them."
+              },
+              "held": {
+                "type": "integer",
+                "format": "uint",
+                "minimum": 0,
+                "description": "How many are held by a property test."
+              },
+              "components": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/KitComponent"
+                },
+                "description": "The components, in the order of the kit's files."
+              }
+            },
+            "required": [
+              "total",
+              "tested",
+              "held",
+              "components"
+            ],
+            "description": "The component kit, listed with what proves each part of it.",
+            "title": "ComponentList",
+            "$defs": {
+              "KitComponent": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The function's name."
+                  },
+                  "summary": {
+                    "type": "string",
+                    "description": "What it is, from its documentation."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The repository-relative file that defines it."
+                  },
+                  "line": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "The line it is defined on."
+                  },
+                  "tests": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The tests that call it by name."
+                  },
+                  "properties": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The property tests that draw every sample, or this component with generated input."
+                  },
+                  "benchmark": {
+                    "type": "string",
+                    "description": "The name its benchmark reports under: `cargo bench --bench kit -- <name>`."
+                  },
+                  "markup": {
+                    "type": "string",
+                    "description": "The sample's markup, exactly as a page carries it."
+                  }
+                },
+                "required": [
+                  "name",
+                  "summary",
+                  "path",
+                  "line",
+                  "tests",
+                  "properties",
+                  "benchmark",
+                  "markup"
+                ],
+                "description": "One component and what proves it."
+              }
+            }
+          }
+        },
+        "provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::design"
+        },
+        "exposure": {
+          "mcp": {
+            "tool": "majordomus_design_components"
+          },
+          "http": {
+            "method": "GET",
+            "path": "/api/v1/design/components"
+          }
+        },
+        "availability": "runtime",
+        "visibility": "public",
+        "stability": "behaviorally_verified",
+        "tags": [
+          "design",
+          "ui",
+          "introspection"
+        ],
+        "benchmark": {
+          "policy": "required"
+        },
+        "cache": {
+          "policy": "disabled"
+        },
+        "execution": {
+          "effect": "read",
+          "cancellable": false,
+          "concurrency": "unrestricted"
+        },
+        "source_path": "apps/majordomus-cli/src/capability/builtin/design.rs"
+      },
+      {
         "id": "design.contrast",
         "module": "design",
         "kind": "query",
@@ -21109,7 +21257,7 @@
                     ],
                     "format": "uint64",
                     "minimum": 0,
-                    "description": "The estimated cost the run may reach, in US cents."
+                    "description": "The estimated cost the run may reach, in US cents. An adapter reports its cost only in\nits final line, so this bound is judged after the fact, when that line arrives."
                   }
                 },
                 "description": "How much one run may spend, as its adapter reports it; `None` bounds nothing.\n\n```\nuse majordomus_cli::worker::Bounds;\nlet b = Bounds { max_tokens: Some(10), max_cost_cents: None };\nassert_eq!(serde_json::to_value(&b).unwrap()[\"max_tokens\"], 10);\nassert!(Bounds::default().max_tokens.is_none());\n```"
@@ -22563,7 +22711,7 @@
                     ],
                     "format": "uint64",
                     "minimum": 0,
-                    "description": "The estimated cost the run may reach, in US cents."
+                    "description": "The estimated cost the run may reach, in US cents. An adapter reports its cost only in\nits final line, so this bound is judged after the fact, when that line arrives."
                   }
                 },
                 "description": "How much one run may spend, as its adapter reports it; `None` bounds nothing.\n\n```\nuse majordomus_cli::worker::Bounds;\nlet b = Bounds { max_tokens: Some(10), max_cost_cents: None };\nassert_eq!(serde_json::to_value(&b).unwrap()[\"max_tokens\"], 10);\nassert!(Bounds::default().max_tokens.is_none());\n```"
@@ -22608,6 +22756,142 @@
           "concurrency": "serial"
         },
         "source_path": "apps/majordomus-cli/src/capability/builtin/devtask.rs"
+      },
+      {
+        "id": "diagram.check",
+        "module": "diagram",
+        "kind": "query",
+        "title": "Refuse a diagram typed as text",
+        "description": "Every Markdown fence and every HTML pre or multi-line code block of the published trees (the documents, the site's pages and templates, the decisions, the rules, the handbook, and the Markdown the UI renders from its sources) that draws a relationship in box art or arrows, each with its document, line, language and first line of content. A mermaid block, literal output fenced as what it is (console, bash, json and the like, or an HTML class or data-lang that says so), a file listing with its annotations, and a quoted HTML comment are not drawings. Reads the files git would commit; no build and no network.",
+        "input": {
+          "name": "Empty",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "No input.",
+            "title": "Empty"
+          }
+        },
+        "output": {
+          "name": "DrawnReport",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "measured": {
+                "type": "boolean",
+                "description": "Whether the trees could be read at all. `false` is not a pass."
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why they could not be read, when they could not."
+              },
+              "documents": {
+                "type": "integer",
+                "format": "uint",
+                "minimum": 0,
+                "description": "How many documents were read."
+              },
+              "drawings": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Drawing"
+                },
+                "description": "Every relationship typed as text, by document and line."
+              },
+              "remedy": {
+                "type": "string",
+                "description": "What to write instead."
+              },
+              "passes": {
+                "type": "boolean",
+                "description": "`true` when the trees were read and nothing was found."
+              }
+            },
+            "required": [
+              "measured",
+              "documents",
+              "drawings",
+              "remedy",
+              "passes"
+            ],
+            "description": "The verdict on every published tree.",
+            "title": "DrawnReport",
+            "$defs": {
+              "Drawing": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "The document, relative to the repository root."
+                  },
+                  "line": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "The line its block starts at, counted from 1."
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "The language the block declares, `text` when it declares none."
+                  },
+                  "first": {
+                    "type": "string",
+                    "description": "The first line of its content."
+                  }
+                },
+                "required": [
+                  "path",
+                  "line",
+                  "language",
+                  "first"
+                ],
+                "description": "One relationship drawn in text."
+              }
+            }
+          }
+        },
+        "provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::diagram"
+        },
+        "exposure": {
+          "mcp": {
+            "tool": "majordomus_diagram_check"
+          },
+          "http": {
+            "method": "GET",
+            "path": "/api/v1/diagram/check"
+          },
+          "cli": {
+            "path": [
+              "diagram",
+              "check"
+            ]
+          }
+        },
+        "availability": "runtime",
+        "visibility": "public",
+        "stability": "behaviorally_verified",
+        "tags": [
+          "diagrams",
+          "documentation",
+          "governance"
+        ],
+        "benchmark": {
+          "policy": "required"
+        },
+        "cache": {
+          "policy": "disabled"
+        },
+        "execution": {
+          "effect": "read",
+          "cancellable": false,
+          "concurrency": "unrestricted"
+        },
+        "source_path": "apps/majordomus-cli/src/capability/builtin/diagram.rs"
       },
       {
         "id": "directories.list",
@@ -36409,7 +36693,7 @@
                     "type": "integer",
                     "format": "uint",
                     "minimum": 0,
-                    "description": "How many files held nothing an execution could be rebuilt from, and were removed."
+                    "description": "How many files held nothing an execution could be rebuilt from, or could not be read,\nand were set aside beside the journal as `<id>.jsonl.damaged`."
                   },
                   "write_failures": {
                     "type": "integer",
@@ -53169,7 +53453,7 @@
         "module": "intents",
         "kind": "query",
         "title": "What the intent model refuses",
-        "description": "Every finding over the intents: an intent naming no milestone or no criterion, a milestone that does not resolve, a criterion with no evidence reference or one that names nothing this repository holds, governance that does not resolve, a successor that is not an intent, a file name that disagrees with its id — each a failure — and a milestone no intent serves, a warning.",
+        "description": "Every finding over the intents: an intent naming no milestone or no criterion, a milestone that does not resolve, a criterion with no evidence reference or one that names nothing this repository holds, governance that does not resolve, a successor that is not an intent, a file name that disagrees with its id — each a failure — and a milestone no intent serves or a criterion whose ref is its own intent's `majordomus intent explain` (a placeholder that judges nothing), each a warning.",
         "input": {
           "name": "Empty",
           "schema": {
@@ -82538,6 +82822,179 @@
         "source_path": "apps/majordomus-cli/src/capability/builtin/product.rs"
       },
       {
+        "id": "python.check",
+        "module": "python",
+        "kind": "query",
+        "title": "Refuse new Python",
+        "description": "Every code file that uses Python — a .py file, or a line outside a comment that names python or python3 — against .ai/repo/automation/python.jsonl: a file that is not listed, one that uses more than its record allows, a record that allows more than the file uses, a record whose file uses none, one that does not say why it is Python and what replaces it, a duplicate and one out of order are each a finding with its remedy. Reads the files git would commit; no build and no network.",
+        "input": {
+          "name": "Empty",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "No input.",
+            "title": "Empty"
+          }
+        },
+        "output": {
+          "name": "PythonReport",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "measured": {
+                "type": "boolean",
+                "description": "Whether the tree could be read at all. `false` is not a pass."
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why the tree could not be read, when it could not."
+              },
+              "baseline": {
+                "type": "string",
+                "description": "The baseline read, relative to the repository root."
+              },
+              "uses": {
+                "type": "integer",
+                "format": "uint",
+                "minimum": 0,
+                "description": "Every use in the tree together."
+              },
+              "units": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/PythonRecord"
+                },
+                "description": "The files that still use Python, by path, with why and what replaces each."
+              },
+              "findings": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/PythonFinding"
+                },
+                "description": "Every finding, by path. Empty is the passing answer."
+              },
+              "passes": {
+                "type": "boolean",
+                "description": "`true` when the tree was read and nothing was found."
+              }
+            },
+            "required": [
+              "measured",
+              "baseline",
+              "uses",
+              "units",
+              "findings",
+              "passes"
+            ],
+            "description": "The verdict of one check of the tree.",
+            "title": "PythonReport",
+            "$defs": {
+              "PythonRecord": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "unit": {
+                    "type": "string",
+                    "description": "The file, relative to the repository root."
+                  },
+                  "uses": {
+                    "type": "integer",
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "How many uses it may hold: exactly as many as it does."
+                  },
+                  "why": {
+                    "type": "string",
+                    "description": "Why it is still Python."
+                  },
+                  "removal": {
+                    "type": "string",
+                    "description": "What replaces it."
+                  }
+                },
+                "required": [
+                  "unit",
+                  "uses",
+                  "why",
+                  "removal"
+                ],
+                "description": "One file that uses Python, as the baseline declares it."
+              },
+              "PythonFinding": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "The file the finding is about, or the baseline itself."
+                  },
+                  "code": {
+                    "type": "string",
+                    "description": "`python.new`, `python.grew`, `python.slack`, `python.stale`, `python.unexplained`,\n`python.duplicate`, `python.out_of_order` or `python.malformed`."
+                  },
+                  "message": {
+                    "type": "string",
+                    "description": "What is wrong, in a sentence."
+                  },
+                  "remedy": {
+                    "type": "string",
+                    "description": "What to do about it."
+                  }
+                },
+                "required": [
+                  "path",
+                  "code",
+                  "message",
+                  "remedy"
+                ],
+                "description": "One thing the check refuses, with what to do about it."
+              }
+            }
+          }
+        },
+        "provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::python"
+        },
+        "exposure": {
+          "mcp": {
+            "tool": "majordomus_python_check"
+          },
+          "http": {
+            "method": "GET",
+            "path": "/api/v1/python/check"
+          },
+          "cli": {
+            "path": [
+              "python",
+              "check"
+            ]
+          }
+        },
+        "availability": "runtime",
+        "visibility": "public",
+        "stability": "behaviorally_verified",
+        "tags": [
+          "python",
+          "governance",
+          "migration"
+        ],
+        "benchmark": {
+          "policy": "required"
+        },
+        "cache": {
+          "policy": "disabled"
+        },
+        "execution": {
+          "effect": "read",
+          "cancellable": false,
+          "concurrency": "unrestricted"
+        },
+        "source_path": "apps/majordomus-cli/src/capability/builtin/python.rs"
+      },
+      {
         "id": "quality.report",
         "module": "quality",
         "kind": "query",
@@ -106895,8 +107352,9 @@
         "description": "The one declaration of how every surface of this tool looks — the semantic roles, the status vocabulary, the type scale, the theme contract — as this executable carries it: its fingerprint, its tokens, what any one of them means, and whether the colours it pairs are readable on one another. The stylesheets the site and the Cockpit load, the tokens the executable's own pages compile in, and the dataset the site's templates read are all projections of it; a page compares its `--mj-design` with this fingerprint to know whether it is wearing the design this executable was built with.",
         "stability": "behaviorally_verified",
         "source": "builtin",
-        "capabilities": 7,
+        "capabilities": 8,
         "capability_ids": [
+          "design.components",
           "design.contrast",
           "design.explain",
           "design.kit",
@@ -106942,6 +107400,18 @@
           "module": "majordomus_cli::capability::builtin::devtask",
           "path": "majordomus_cli/capability/builtin/devtask/index.html"
         }
+      },
+      {
+        "id": "diagram",
+        "title": "Diagrams are drawn",
+        "description": "A relationship in a published document is a mermaid block, which a page draws, links and themes, and never box art or arrows typed as text.",
+        "stability": "behaviorally_verified",
+        "source": "builtin",
+        "capabilities": 1,
+        "capability_ids": [
+          "diagram.check"
+        ],
+        "source_path": "apps/majordomus-cli/src/capability/builtin/diagram.rs"
       },
       {
         "id": "directories",
@@ -107287,7 +107757,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1523,
+        "capabilities": 1536,
         "capability_ids": []
       },
       {
@@ -107295,7 +107765,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 292,
+        "capabilities": 293,
         "capability_ids": []
       },
       {
@@ -107655,6 +108125,18 @@
         "capability_ids": []
       },
       {
+        "id": "python",
+        "title": "Python that is left",
+        "description": "Every file that still runs Python, held to a tracked list that only shrinks: new logic is typed Rust, a Rhai script over typed capabilities, or Rust compiled to WebAssembly.",
+        "stability": "behaviorally_verified",
+        "source": "builtin",
+        "capabilities": 1,
+        "capability_ids": [
+          "python.check"
+        ],
+        "source_path": "apps/majordomus-cli/src/capability/builtin/python.rs"
+      },
+      {
         "id": "quality",
         "title": "Public API quality",
         "description": "What this executable's own public surface is held to, measured from its syntax tree: documentation that says more than the signature, an executable example on everything that carries behaviour, a module boundary something exercises, and every command of the command line accounted for against the capability registry. The rules are project.rust-public-api-quality and project.operation-transport-parity; this is the measurement of them.",
@@ -107764,7 +108246,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 195,
+        "capabilities": 197,
         "capability_ids": []
       },
       {
@@ -107926,7 +108408,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 774,
+        "capabilities": 779,
         "capability_ids": []
       },
       {
@@ -108034,7 +108516,7 @@
     ]
   },
   "index": {
-    "fingerprint": "e95da984ddc75aaf87e18768697c30bace35ab672f502ce1e320db5a32f906f2",
+    "fingerprint": "3c748b9ee221afa1baa1734c62042a121696640b33a6053b4a089e07fc8db326",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108074,8 +108556,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1523,
-      "knowledge": 292,
+      "issue": 1536,
+      "knowledge": 293,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -108083,12 +108565,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 48,
-      "rule": 195,
+      "rule": 197,
       "scope": 1,
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 774,
+      "test": 779,
       "use-case": 50,
       "workspace": 1
     },
@@ -115439,7 +115921,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 52603
+        "bytes": 52780
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -115538,7 +116020,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 66209
+        "bytes": 66901
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -115646,7 +116128,7 @@
         "title": "The design system — one declaration, every surface",
         "path": "docs/DESIGN_SYSTEM.md",
         "source_class": "document",
-        "bytes": 32480
+        "bytes": 34811
       },
       {
         "uri": "majordomus://document/docs/DEVELOPMENT_RUNTIME.md",
@@ -115664,7 +116146,7 @@
         "title": "Diagrams and charts",
         "path": "docs/DIAGRAMS.md",
         "source_class": "document",
-        "bytes": 12747
+        "bytes": 13606
       },
       {
         "uri": "majordomus://document/docs/DISTRIBUTION.md",
@@ -115673,7 +116155,7 @@
         "title": "Distribution",
         "path": "docs/DISTRIBUTION.md",
         "source_class": "document",
-        "bytes": 51878
+        "bytes": 52201
       },
       {
         "uri": "majordomus://document/docs/DOCTRINE.md",
@@ -115835,7 +116317,7 @@
         "title": "Pull-request integration",
         "path": "docs/INTEGRATION.md",
         "source_class": "document",
-        "bytes": 90815
+        "bytes": 91226
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION_ROLLOUT.md",
@@ -115871,7 +116353,7 @@
         "title": "`majordomus ui` — the product",
         "path": "docs/MAJORDOMUS_UI.md",
         "source_class": "document",
-        "bytes": 52343
+        "bytes": 53937
       },
       {
         "uri": "majordomus://document/docs/MCP.md",
@@ -115880,7 +116362,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 90740
+        "bytes": 90904
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -115889,7 +116371,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 126032
+        "bytes": 126066
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -115961,7 +116443,7 @@
         "title": "Planning — milestones, issues, and the graph between them",
         "path": "docs/PLANNING.md",
         "source_class": "document",
-        "bytes": 54258
+        "bytes": 54444
       },
       {
         "uri": "majordomus://document/docs/PLAN_STATUS.md",
@@ -115970,7 +116452,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160392
+        "bytes": 161742
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -116087,7 +116569,7 @@
         "title": "Shell automation",
         "path": "docs/SHELL.md",
         "source_class": "document",
-        "bytes": 5529
+        "bytes": 6250
       },
       {
         "uri": "majordomus://document/docs/SITE_CLAIMS.md",
@@ -116141,7 +116623,7 @@
         "title": "Executable use cases",
         "path": "docs/USE_CASES.md",
         "source_class": "document",
-        "bytes": 16262
+        "bytes": 17478
       },
       {
         "uri": "majordomus://document/docs/WATCHDOG.md",
@@ -118882,7 +119364,7 @@
         "path": ".ai/repo/features/mesh.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 11060,
+        "bytes": 11059,
         "tags": [
           "mesh",
           "discovery",
@@ -119599,7 +120081,7 @@
         "path": ".ai/repo/project/intents/a-build-reuses-what-the-mesh-already-built.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 4838
+        "bytes": 4815
       },
       {
         "uri": "majordomus://intent/a-change-is-judged-in-minutes",
@@ -119709,7 +120191,7 @@
         "path": ".ai/repo/project/intents/a-session-proceeds-through-the-mesh.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 5456
+        "bytes": 5257
       },
       {
         "uri": "majordomus://intent/a-session-record-says-what-it-served",
@@ -119753,7 +120235,7 @@
         "path": ".ai/repo/project/intents/a-visitor-understands-and-checks-majordomus.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 3459
+        "bytes": 3313
       },
       {
         "uri": "majordomus://intent/an-authorised-node-connects-from-anywhere",
@@ -119775,7 +120257,7 @@
         "path": ".ai/repo/project/intents/any-work-is-implemented-from-the-ui-through-the-mesh.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 11817
+        "bytes": 11070
       },
       {
         "uri": "majordomus://intent/campaigns-are-provenance-the-plan-reads",
@@ -119973,7 +120455,7 @@
         "path": ".ai/repo/project/intents/one-kit-on-every-surface.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 9751
+        "bytes": 9664
       },
       {
         "uri": "majordomus://intent/operation-convergence",
@@ -124307,7 +124789,7 @@
         "path": ".ai/repo/project/issues/I2656.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2335
+        "bytes": 3547
       },
       {
         "uri": "majordomus://issue/I2660",
@@ -124989,7 +125471,7 @@
         "path": ".ai/repo/project/issues/I2747.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 1870
+        "bytes": 1990
       },
       {
         "uri": "majordomus://issue/I2748",
@@ -133129,7 +133611,7 @@
         "path": ".ai/repo/project/issues/I4468.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 9165
+        "bytes": 9129
       },
       {
         "uri": "majordomus://issue/I4469",
@@ -133690,7 +134172,7 @@
         "path": ".ai/repo/project/issues/I4537.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4737
+        "bytes": 6102
       },
       {
         "uri": "majordomus://issue/I4538",
@@ -135604,7 +136086,7 @@
         "path": ".ai/repo/project/issues/I4895.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3944
+        "bytes": 4749
       },
       {
         "uri": "majordomus://issue/I4896",
@@ -135737,6 +136219,39 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2172
+      },
+      {
+        "uri": "majordomus://issue/I4946",
+        "kind": "issue",
+        "identity": "I4946",
+        "title": "The execution journal is written outside the store's lock, so a slow disk stalls no reader of the store",
+        "description": "Move the journal's file I/O (append, compaction, forget) out from under ExecutionStore's mutex, keeping the order of events per execution, so that one slow write blocks no publish, read or event stream of another execution.",
+        "path": ".ai/repo/project/issues/I4946.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2155
+      },
+      {
+        "uri": "majordomus://issue/I4947",
+        "kind": "issue",
+        "identity": "I4947",
+        "title": "Two servers on one checkout never share one execution journal",
+        "description": "Make the execution journal of a checkout owned by one server at a time (a lock taken when the journal is opened, or a directory per server run), so that a second server on the same checkout neither reads another's live executions as recovered nor compacts or quarantines files another server is still appending to.",
+        "path": ".ai/repo/project/issues/I4947.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2202
+      },
+      {
+        "uri": "majordomus://issue/I4948",
+        "kind": "issue",
+        "identity": "I4948",
+        "title": "Hour-long issue runs hold a bounded share of the execution engine, so a delivery is never starved",
+        "description": "Give the executions that work for an issue (devtask.run, which may run for an hour) a concurrency cap of their own below the engine's max_running, so that devtask.deliver and every other execution always find a worker.",
+        "path": ".ai/repo/project/issues/I4948.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1969
       },
       {
         "uri": "majordomus://issue/I4965",
@@ -136861,6 +137376,17 @@
         "bytes": 1985
       },
       {
+        "uri": "majordomus://issue/I5384",
+        "kind": "issue",
+        "identity": "I5384",
+        "title": "The installer asks which C library the machine uses, and a fixture archive carries its own root",
+        "description": "detect_libc answers the C library the machine's own programs are loaded by, whatever other loaders are on disk; every archive scripts/release-fixture writes has the root directory of its own artifact; and case 85 prints what the installer said when an install that has to succeed is refused.",
+        "path": ".ai/repo/project/issues/I5384.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2698
+      },
+      {
         "uri": "majordomus://issue/I5385",
         "kind": "issue",
         "identity": "I5385",
@@ -136870,6 +137396,105 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2392
+      },
+      {
+        "uri": "majordomus://issue/I5386",
+        "kind": "issue",
+        "identity": "I5386",
+        "title": "A port another server answers on is taken, whichever interface it listens on",
+        "description": "http::server::bind and bind_declared refuse a port on which a caller of that address is already answered, so that bind_or_fallback takes a free one, on macOS as on Linux.",
+        "path": ".ai/repo/project/issues/I5386.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2114
+      },
+      {
+        "uri": "majordomus://issue/I5387",
+        "kind": "issue",
+        "identity": "I5387",
+        "title": "A case reads a tool's answer by its id, not as the last line",
+        "description": "Every case that calls an MCP tool reads the frame that carries its call's id through one shared reader, and shell-lint refuses a new read by position.",
+        "path": ".ai/repo/project/issues/I5387.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2511
+      },
+      {
+        "uri": "majordomus://issue/I5388",
+        "kind": "issue",
+        "identity": "I5388",
+        "title": "A pushed train top is judged by the delivery its merge would prove, before CI is",
+        "description": "When a push carries a train top, scripts/ci/run-plan --before-push runs the gate merge-delivery on the pushed commit, as the merge of a pull request from that branch under a title that names no issue, and the pre-push hook refuses the push on its refusal, with the gate's own remedy.",
+        "path": ".ai/repo/project/issues/I5388.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2916
+      },
+      {
+        "uri": "majordomus://issue/I5390",
+        "kind": "issue",
+        "identity": "I5390",
+        "title": "A merge attribute git could not read is said to be unread, never a missing rule",
+        "description": "scripts/ci/backlog-check reports a merge attribute it could not read as CANNOT MEASURE with git's own message, and exits 12 when nothing else was found.",
+        "path": ".ai/repo/project/issues/I5390.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1733
+      },
+      {
+        "uri": "majordomus://issue/I5391",
+        "kind": "issue",
+        "identity": "I5391",
+        "title": "A link to a heading GitHub and the site name differently is refused before the push",
+        "description": "scripts/ci/reference-check refuses a link to a heading of a published document whose GitHub and Zola slugs differ, names both slugs, and is asked before a push for the documents the push can break.",
+        "path": ".ai/repo/project/issues/I5391.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2162
+      },
+      {
+        "uri": "majordomus://issue/I5393",
+        "kind": "issue",
+        "identity": "I5393",
+        "title": "Two users of one machine can both run the crate's tests",
+        "description": "A temporary directory the crate reuses between runs belongs to the user who runs it: the integration tests' and the economics suites' default work directory carry the user's id.",
+        "path": ".ai/repo/project/issues/I5393.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1890
+      },
+      {
+        "uri": "majordomus://issue/I5395",
+        "kind": "issue",
+        "identity": "I5395",
+        "title": "Nothing new runs Python: every file that still does is on a tracked list that only shrinks, and a gate refuses the rest",
+        "description": "Add python.check, one typed capability on CLI, MCP and HTTP that counts every use of Python in the code this repository keeps, holds the count to .ai/repo/automation/python.jsonl exactly, and runs as a gate in CI.",
+        "path": ".ai/repo/project/issues/I5395.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2587
+      },
+      {
+        "uri": "majordomus://issue/I5396",
+        "kind": "issue",
+        "identity": "I5396",
+        "title": "A diagram typed as text is found by a typed capability, and the embedded Python that found it is deleted",
+        "description": "Replace scripts/ci/diagram-check, a shell script around 170 lines of embedded Python, with diagram.check: one capability on CLI, MCP and HTTP, with property tests, and delete the script, its two shell cases and the baseline that reached zero.",
+        "path": ".ai/repo/project/issues/I5396.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2701
+      },
+      {
+        "uri": "majordomus://issue/I5398",
+        "kind": "issue",
+        "identity": "I5398",
+        "title": "The academy: every use case with a recorded run is a lesson, in one derived order, with the reader's progress",
+        "description": "Publish /academy/, a course derived from the executable use cases: ordered by difficulty and category, filtered by what the reader does, each lesson naming its place and neighbours, with progress kept in the reader's browser.",
+        "path": ".ai/repo/project/issues/I5398.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1971
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -137578,6 +138203,22 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 3894,
+        "tags": [
+          "decision",
+          "ci",
+          "owner-answer"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/owner-answers-2026-12-25-the-i5077-collision-of-train-bc-is-accepted",
+        "kind": "knowledge",
+        "identity": "owner-answers-2026-12-25-the-i5077-collision-of-train-bc-is-accepted",
+        "title": "Owner answer 2026-12-25: the I5077 collision of train BC is accepted, the newer record wins and the parked branch stays",
+        "description": "When a session revives the parked branch of closed pull request 3490, meets two versions of the issue record I5077, or asks who accepted the collision of integration/train-20261224-bc",
+        "path": ".ai/repo/knowledge/curated/owner-answers-2026-12-25-the-i5077-collision-of-train-bc-is-accepted.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2591,
         "tags": [
           "decision",
           "ci",
@@ -142614,7 +143255,7 @@
         "path": ".ai/repo/project/milestones/truthful-plan-surfaces.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 3936
+        "bytes": 3891
       },
       {
         "uri": "majordomus://milestone/two-folder-integration",
@@ -144921,12 +145562,29 @@
         "path": ".ai/repo/rules/project/a-diagram-is-drawn-not-typed.v2.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 9734,
+        "bytes": 8769,
         "tags": [
           "documentation",
           "diagrams",
           "web",
           "accessibility"
+        ]
+      },
+      {
+        "uri": "majordomus://rule/project.a-document-is-drawn-as-a-document@1",
+        "kind": "rule",
+        "identity": "project.a-document-is-drawn-as-a-document@1",
+        "title": "A document a surface shows is drawn as a document, by one renderer, one diagram viewer and one highlighter",
+        "description": "A Markdown file shown as its source is a file dump, and a second renderer beside the first draws the same document differently. Every surface the executable renders draws a document through crate::web::markdown, a diagram through the site's viewer and code through crate::highlight.",
+        "path": ".ai/repo/rules/project/a-document-is-drawn-as-a-document.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 2156,
+        "tags": [
+          "documentation",
+          "diagrams",
+          "web",
+          "design"
         ]
       },
       {
@@ -145773,7 +146431,7 @@
         "path": ".ai/repo/rules/project/hand-written-links-resolve.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 6838,
+        "bytes": 7708,
         "tags": [
           "documentation",
           "links",
@@ -146118,6 +146776,22 @@
           "cache",
           "derivation",
           "enforcement"
+        ]
+      },
+      {
+        "uri": "majordomus://rule/project.nothing-new-runs-python@1",
+        "kind": "rule",
+        "identity": "project.nothing-new-runs-python@1",
+        "title": "Nothing new runs Python, and what still does only shrinks",
+        "description": "The owner ruled Python out. New logic is typed Rust, a Rhai script over typed capabilities, or Rust compiled to WebAssembly for a browser; every file that still uses Python is on a tracked list whose counts only go down.",
+        "path": ".ai/repo/rules/project/nothing-new-runs-python.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 1698,
+        "tags": [
+          "automation",
+          "migration",
+          "rust"
         ]
       },
       {
@@ -148531,7 +149205,7 @@
         "identity": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
         "path": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
         "source_class": "case",
-        "bytes": 10122
+        "bytes": 9849
       },
       {
         "uri": "majordomus://test/test/cases/1018_one_derive_at_a_time_and_no_orphans.sh",
@@ -148563,7 +149237,7 @@
         "identity": "test/cases/1021_a_push_runs_what_ci_would_find_first.sh",
         "path": "test/cases/1021_a_push_runs_what_ci_would_find_first.sh",
         "source_class": "case",
-        "bytes": 11357
+        "bytes": 12990
       },
       {
         "uri": "majordomus://test/test/cases/1022_worktrees_share_build_intermediates.sh",
@@ -148795,7 +149469,7 @@
         "identity": "test/cases/1075_the_pull_requests_drain_in_the_ui.sh",
         "path": "test/cases/1075_the_pull_requests_drain_in_the_ui.sh",
         "source_class": "case",
-        "bytes": 4321
+        "bytes": 4317
       },
       {
         "uri": "majordomus://test/test/cases/1076_the_roadmap_opens_a_milestone.sh",
@@ -148803,7 +149477,7 @@
         "identity": "test/cases/1076_the_roadmap_opens_a_milestone.sh",
         "path": "test/cases/1076_the_roadmap_opens_a_milestone.sh",
         "source_class": "case",
-        "bytes": 3132
+        "bytes": 3129
       },
       {
         "uri": "majordomus://test/test/cases/1077_ci_timings_are_measured.sh",
@@ -148819,7 +149493,7 @@
         "identity": "test/cases/1078_a_pull_request_shows_its_trail.sh",
         "path": "test/cases/1078_a_pull_request_shows_its_trail.sh",
         "source_class": "case",
-        "bytes": 4183
+        "bytes": 4180
       },
       {
         "uri": "majordomus://test/test/cases/1079_the_drain_draws_its_throughput.sh",
@@ -148827,7 +149501,7 @@
         "identity": "test/cases/1079_the_drain_draws_its_throughput.sh",
         "path": "test/cases/1079_the_drain_draws_its_throughput.sh",
         "source_class": "case",
-        "bytes": 4154
+        "bytes": 4151
       },
       {
         "uri": "majordomus://test/test/cases/107_design_tokens.sh",
@@ -148851,7 +149525,7 @@
         "identity": "test/cases/1080_the_issues_are_browsed.sh",
         "path": "test/cases/1080_the_issues_are_browsed.sh",
         "source_class": "case",
-        "bytes": 3060
+        "bytes": 4399
       },
       {
         "uri": "majordomus://test/test/cases/1081_an_intent_opens_what_serves_it.sh",
@@ -148859,7 +149533,7 @@
         "identity": "test/cases/1081_an_intent_opens_what_serves_it.sh",
         "path": "test/cases/1081_an_intent_opens_what_serves_it.sh",
         "source_class": "case",
-        "bytes": 3547
+        "bytes": 3544
       },
       {
         "uri": "majordomus://test/test/cases/1082_a_claim_opens_its_proof.sh",
@@ -148867,7 +149541,7 @@
         "identity": "test/cases/1082_a_claim_opens_its_proof.sh",
         "path": "test/cases/1082_a_claim_opens_its_proof.sh",
         "source_class": "case",
-        "bytes": 3154
+        "bytes": 3151
       },
       {
         "uri": "majordomus://test/test/cases/1083_a_rule_opens_its_proof.sh",
@@ -148875,7 +149549,7 @@
         "identity": "test/cases/1083_a_rule_opens_its_proof.sh",
         "path": "test/cases/1083_a_rule_opens_its_proof.sh",
         "source_class": "case",
-        "bytes": 2713
+        "bytes": 2710
       },
       {
         "uri": "majordomus://test/test/cases/1086_a_remote_caller_cannot_write.sh",
@@ -148899,7 +149573,7 @@
         "identity": "test/cases/1088_the_command_and_capability_screens_answer.sh",
         "path": "test/cases/1088_the_command_and_capability_screens_answer.sh",
         "source_class": "case",
-        "bytes": 2498
+        "bytes": 3704
       },
       {
         "uri": "majordomus://test/test/cases/1089_the_work_and_mesh_screens_answer.sh",
@@ -148963,7 +149637,7 @@
         "identity": "test/cases/1092_the_ui_snapshot_holds_every_screen.sh",
         "path": "test/cases/1092_the_ui_snapshot_holds_every_screen.sh",
         "source_class": "case",
-        "bytes": 6036
+        "bytes": 6024
       },
       {
         "uri": "majordomus://test/test/cases/1093_the_ui_snapshot_links_nothing_absent.sh",
@@ -149163,7 +149837,7 @@
         "identity": "test/cases/12_site_build.sh",
         "path": "test/cases/12_site_build.sh",
         "source_class": "case",
-        "bytes": 12611
+        "bytes": 12817
       },
       {
         "uri": "majordomus://test/test/cases/12b_site_data_transactional.sh",
@@ -149219,7 +149893,7 @@
         "identity": "test/cases/131_backlog_hygiene.sh",
         "path": "test/cases/131_backlog_hygiene.sh",
         "source_class": "case",
-        "bytes": 10107
+        "bytes": 12098
       },
       {
         "uri": "majordomus://test/test/cases/131_completion_gates.sh",
@@ -149275,7 +149949,7 @@
         "identity": "test/cases/133_plan_transition.sh",
         "path": "test/cases/133_plan_transition.sh",
         "source_class": "case",
-        "bytes": 11100
+        "bytes": 11132
       },
       {
         "uri": "majordomus://test/test/cases/133_rule_graph.sh",
@@ -149670,14 +150344,6 @@
         "bytes": 11870
       },
       {
-        "uri": "majordomus://test/test/cases/272_diagrams_are_drawn.sh",
-        "kind": "test",
-        "identity": "test/cases/272_diagrams_are_drawn.sh",
-        "path": "test/cases/272_diagrams_are_drawn.sh",
-        "source_class": "case",
-        "bytes": 11148
-      },
-      {
         "uri": "majordomus://test/test/cases/273_navigation_is_declared_once.sh",
         "kind": "test",
         "identity": "test/cases/273_navigation_is_declared_once.sh",
@@ -149811,7 +150477,7 @@
         "identity": "test/cases/2978_an_intent_is_proposed_by_a_capability.sh",
         "path": "test/cases/2978_an_intent_is_proposed_by_a_capability.sh",
         "source_class": "case",
-        "bytes": 7564
+        "bytes": 7596
       },
       {
         "uri": "majordomus://test/test/cases/2979_a_personal_layer_changes_nothing_shared.sh",
@@ -149827,7 +150493,7 @@
         "identity": "test/cases/2980_a_capability_is_invoked_by_name_from_claude_code.sh",
         "path": "test/cases/2980_a_capability_is_invoked_by_name_from_claude_code.sh",
         "source_class": "case",
-        "bytes": 7902
+        "bytes": 7870
       },
       {
         "uri": "majordomus://test/test/cases/2981_the_cockpit_snapshot_holds_its_routes.sh",
@@ -149851,7 +150517,7 @@
         "identity": "test/cases/2983_the_published_ui_is_the_trunks.sh",
         "path": "test/cases/2983_the_published_ui_is_the_trunks.sh",
         "source_class": "case",
-        "bytes": 21606
+        "bytes": 21597
       },
       {
         "uri": "majordomus://test/test/cases/2984_a_handbook_edition_is_built_from_the_tree.sh",
@@ -149859,7 +150525,7 @@
         "identity": "test/cases/2984_a_handbook_edition_is_built_from_the_tree.sh",
         "path": "test/cases/2984_a_handbook_edition_is_built_from_the_tree.sh",
         "source_class": "case",
-        "bytes": 8388
+        "bytes": 8630
       },
       {
         "uri": "majordomus://test/test/cases/2985_session_records_are_capped_and_archived.sh",
@@ -150251,7 +150917,7 @@
         "identity": "test/cases/3057_unlinked_work_is_classed_end_to_end.sh",
         "path": "test/cases/3057_unlinked_work_is_classed_end_to_end.sh",
         "source_class": "case",
-        "bytes": 8511
+        "bytes": 8510
       },
       {
         "uri": "majordomus://test/test/cases/3058_bench_compares_two_runs.sh",
@@ -150411,7 +151077,7 @@
         "identity": "test/cases/3102_a_milestone_version_is_inferred.sh",
         "path": "test/cases/3102_a_milestone_version_is_inferred.sh",
         "source_class": "case",
-        "bytes": 6680
+        "bytes": 6690
       },
       {
         "uri": "majordomus://test/test/cases/3103_the_roadmap_draws_every_milestone.sh",
@@ -150438,12 +151104,12 @@
         "bytes": 8878
       },
       {
-        "uri": "majordomus://test/test/cases/3106_every_published_tree_draws_its_diagrams.sh",
+        "uri": "majordomus://test/test/cases/3107_one_highlighter.sh",
         "kind": "test",
-        "identity": "test/cases/3106_every_published_tree_draws_its_diagrams.sh",
-        "path": "test/cases/3106_every_published_tree_draws_its_diagrams.sh",
+        "identity": "test/cases/3107_one_highlighter.sh",
+        "path": "test/cases/3107_one_highlighter.sh",
         "source_class": "case",
-        "bytes": 6014
+        "bytes": 6375
       },
       {
         "uri": "majordomus://test/test/cases/310_rustdoc_projection.sh",
@@ -150627,7 +151293,7 @@
         "identity": "test/cases/3220_the_idd_loop_is_walked_in_a_browser.sh",
         "path": "test/cases/3220_the_idd_loop_is_walked_in_a_browser.sh",
         "source_class": "case",
-        "bytes": 29608
+        "bytes": 29595
       },
       {
         "uri": "majordomus://test/test/cases/3221_a_bare_session_start_joins_the_cluster.sh",
@@ -150683,7 +151349,7 @@
         "identity": "test/cases/3240_the_published_screens_carry_their_slow_panels.sh",
         "path": "test/cases/3240_the_published_screens_carry_their_slow_panels.sh",
         "source_class": "case",
-        "bytes": 3179
+        "bytes": 3268
       },
       {
         "uri": "majordomus://test/test/cases/3242_a_claim_newer_than_the_ledger_is_not_yet_recorded.sh",
@@ -151083,7 +151749,7 @@
         "identity": "test/cases/3440_an_id_is_taken_by_one_atomic_claim.sh",
         "path": "test/cases/3440_an_id_is_taken_by_one_atomic_claim.sh",
         "source_class": "case",
-        "bytes": 7158
+        "bytes": 7126
       },
       {
         "uri": "majordomus://test/test/cases/3441_the_choice_ranks_by_what_it_unblocks.sh",
@@ -151899,7 +152565,7 @@
         "identity": "test/cases/4005_proceed_step_is_one_idempotent_work_order.sh",
         "path": "test/cases/4005_proceed_step_is_one_idempotent_work_order.sh",
         "source_class": "case",
-        "bytes": 14997
+        "bytes": 14965
       },
       {
         "uri": "majordomus://test/test/cases/4007_an_idle_server_leaves_by_itself.sh",
@@ -152531,7 +153197,7 @@
         "identity": "test/cases/4832_hand_written_links_resolve.sh",
         "path": "test/cases/4832_hand_written_links_resolve.sh",
         "source_class": "case",
-        "bytes": 11383
+        "bytes": 14228
       },
       {
         "uri": "majordomus://test/test/cases/484_the_version_is_authored_once.sh",
@@ -152588,6 +153254,14 @@
         "path": "test/cases/488_rustdoc_discoverable.sh",
         "source_class": "case",
         "bytes": 12982
+      },
+      {
+        "uri": "majordomus://test/test/cases/4895_intent_criteria_name_what_judges_them.sh",
+        "kind": "test",
+        "identity": "test/cases/4895_intent_criteria_name_what_judges_them.sh",
+        "path": "test/cases/4895_intent_criteria_name_what_judges_them.sh",
+        "source_class": "case",
+        "bytes": 4187
       },
       {
         "uri": "majordomus://test/test/cases/489_rustdoc_deploy.sh",
@@ -153070,6 +153744,46 @@
         "bytes": 2633
       },
       {
+        "uri": "majordomus://test/test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh",
+        "kind": "test",
+        "identity": "test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh",
+        "path": "test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh",
+        "source_class": "case",
+        "bytes": 2953
+      },
+      {
+        "uri": "majordomus://test/test/cases/5392_a_train_tops_delivery_is_judged_before_its_push.sh",
+        "kind": "test",
+        "identity": "test/cases/5392_a_train_tops_delivery_is_judged_before_its_push.sh",
+        "path": "test/cases/5392_a_train_tops_delivery_is_judged_before_its_push.sh",
+        "source_class": "case",
+        "bytes": 7051
+      },
+      {
+        "uri": "majordomus://test/test/cases/5393_a_tool_answer_is_read_by_its_id.sh",
+        "kind": "test",
+        "identity": "test/cases/5393_a_tool_answer_is_read_by_its_id.sh",
+        "path": "test/cases/5393_a_tool_answer_is_read_by_its_id.sh",
+        "source_class": "case",
+        "bytes": 4386
+      },
+      {
+        "uri": "majordomus://test/test/cases/5394_one_markup_contract_across_the_two_renderers.sh",
+        "kind": "test",
+        "identity": "test/cases/5394_one_markup_contract_across_the_two_renderers.sh",
+        "path": "test/cases/5394_one_markup_contract_across_the_two_renderers.sh",
+        "source_class": "case",
+        "bytes": 5267
+      },
+      {
+        "uri": "majordomus://test/test/cases/5395_a_document_is_drawn_as_a_document.sh",
+        "kind": "test",
+        "identity": "test/cases/5395_a_document_is_drawn_as_a_document.sh",
+        "path": "test/cases/5395_a_document_is_drawn_as_a_document.sh",
+        "source_class": "case",
+        "bytes": 7822
+      },
+      {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "kind": "test",
         "identity": "test/cases/53_status_vocabulary.sh",
@@ -153083,7 +153797,7 @@
         "identity": "test/cases/540_the_cockpit_says_only_what_it_knows.sh",
         "path": "test/cases/540_the_cockpit_says_only_what_it_knows.sh",
         "source_class": "case",
-        "bytes": 7096
+        "bytes": 7095
       },
       {
         "uri": "majordomus://test/test/cases/543_a_declared_guarantee_is_not_coloured_as_proven.sh",
@@ -153115,7 +153829,7 @@
         "identity": "test/cases/546_a_statistic_names_the_capability_it_asked.sh",
         "path": "test/cases/546_a_statistic_names_the_capability_it_asked.sh",
         "source_class": "case",
-        "bytes": 3992
+        "bytes": 3987
       },
       {
         "uri": "majordomus://test/test/cases/547_the_ui_says_only_what_is_derived.sh",
@@ -153243,7 +153957,7 @@
         "identity": "test/cases/581_no_plan_stamp_without_its_event.sh",
         "path": "test/cases/581_no_plan_stamp_without_its_event.sh",
         "source_class": "case",
-        "bytes": 8279
+        "bytes": 8305
       },
       {
         "uri": "majordomus://test/test/cases/582_the_done_guard_holds_in_both_engines.sh",
@@ -153251,7 +153965,7 @@
         "identity": "test/cases/582_the_done_guard_holds_in_both_engines.sh",
         "path": "test/cases/582_the_done_guard_holds_in_both_engines.sh",
         "source_class": "case",
-        "bytes": 12732
+        "bytes": 12758
       },
       {
         "uri": "majordomus://test/test/cases/58_home_path_gate.sh",
@@ -153939,7 +154653,7 @@
         "identity": "test/cases/85_installer.sh",
         "path": "test/cases/85_installer.sh",
         "source_class": "case",
-        "bytes": 23804
+        "bytes": 24417
       },
       {
         "uri": "majordomus://test/test/cases/85_ui_conformance.sh",
@@ -154379,7 +155093,7 @@
         "identity": "test/cases/962_plan_start_asks_the_binding_in_both_engines.sh",
         "path": "test/cases/962_plan_start_asks_the_binding_in_both_engines.sh",
         "source_class": "case",
-        "bytes": 7968
+        "bytes": 8003
       },
       {
         "uri": "majordomus://test/test/cases/96_rust_public_api_quality.sh",
@@ -154595,7 +155309,7 @@
         "identity": "test/cases/99_plan_capabilities.sh",
         "path": "test/cases/99_plan_capabilities.sh",
         "source_class": "case",
-        "bytes": 18903
+        "bytes": 19582
       },
       {
         "uri": "majordomus://test/test/cases/99_work_graph_chain.sh",
@@ -155339,7 +156053,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1523
+      "objects": 1536
     },
     {
       "name": "knowledge",
@@ -155349,7 +156063,7 @@
       "identity": [
         "id"
       ],
-      "objects": 292
+      "objects": 293
     },
     {
       "name": "mesh-declaration",
@@ -155436,7 +156150,7 @@
         "id",
         "version"
       ],
-      "objects": 195
+      "objects": 197
     },
     {
       "name": "scope",
@@ -155501,7 +156215,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 774
+      "objects": 779
     },
     {
       "name": "use-case",
@@ -188883,6 +189597,432 @@
       {
         "path": [
           "majordomus",
+          "python"
+        ],
+        "route": "/docs/cli/python/",
+        "executable": false,
+        "usage": "majordomus python [OPTIONS] <COMMAND>",
+        "about": "Every file that still runs Python against the tracked list that only shrinks",
+        "args": [
+          {
+            "name": "repo",
+            "long": "repo",
+            "positional": false,
+            "help": "Start the search for the repository root here (default: the current directory)",
+            "value_name": "PATH",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [],
+            "defaults": []
+          },
+          {
+            "name": "discovery",
+            "long": "discovery",
+            "positional": false,
+            "help": "How declarative files are enumerated",
+            "value_name": "DISCOVERY",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [
+              {
+                "name": "vcs",
+                "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+              },
+              {
+                "name": "filesystem",
+                "help": "A walk of the work tree with the same glob semantics; untracked files included"
+              }
+            ],
+            "defaults": [
+              "vcs"
+            ]
+          },
+          {
+            "name": "strict",
+            "long": "strict",
+            "positional": false,
+            "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+            "value_name": "STRICT",
+            "takes_value": false,
+            "required": false,
+            "global": true,
+            "possible_values": [],
+            "defaults": [
+              "false"
+            ]
+          },
+          {
+            "name": "share",
+            "long": "share",
+            "positional": false,
+            "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+            "value_name": "DIR",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [],
+            "defaults": []
+          },
+          {
+            "name": "format",
+            "long": "format",
+            "positional": false,
+            "help": "Output shape",
+            "value_name": "FORMAT",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [
+              {
+                "name": "text",
+                "help": "Lines for a person"
+              },
+              {
+                "name": "json",
+                "help": "One JSON document, deterministic"
+              }
+            ],
+            "defaults": [
+              "text"
+            ]
+          }
+        ],
+        "examples": [],
+        "subcommands": [
+          {
+            "path": [
+              "majordomus",
+              "python",
+              "check"
+            ],
+            "route": "/docs/cli/python/check/",
+            "executable": true,
+            "usage": "majordomus python check [OPTIONS]",
+            "about": "Refuse Python the list does not allow, and a list that allows more than there is; exit 10 on a finding, 12 when the tree cannot be read",
+            "args": [
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "Output shape",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "python-check-json",
+                "title": "What still runs Python",
+                "description": "How many uses there are, the files the list allows with why each is still Python and what replaces it, and every finding with its remedy, as `/uses`, `/units`, `/findings` and `/passes`. The exit code is the verdict: 0 when the tree holds exactly what the list allows, 10 on a finding, and 12 when the tree could not be read. Here the repository runs none, so the answer is 0.",
+                "argv": [
+                  "python",
+                  "check",
+                  "--format",
+                  "json"
+                ],
+                "command": "majordomus python check --format json",
+                "setup": [],
+                "expectation": "exits 0"
+              }
+            ],
+            "subcommands": []
+          }
+        ]
+      },
+      {
+        "path": [
+          "majordomus",
+          "diagram"
+        ],
+        "route": "/docs/cli/diagram/",
+        "executable": false,
+        "usage": "majordomus diagram [OPTIONS] <COMMAND>",
+        "about": "No relationship in a published document is typed as text: each is a mermaid block",
+        "args": [
+          {
+            "name": "repo",
+            "long": "repo",
+            "positional": false,
+            "help": "Start the search for the repository root here (default: the current directory)",
+            "value_name": "PATH",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [],
+            "defaults": []
+          },
+          {
+            "name": "discovery",
+            "long": "discovery",
+            "positional": false,
+            "help": "How declarative files are enumerated",
+            "value_name": "DISCOVERY",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [
+              {
+                "name": "vcs",
+                "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+              },
+              {
+                "name": "filesystem",
+                "help": "A walk of the work tree with the same glob semantics; untracked files included"
+              }
+            ],
+            "defaults": [
+              "vcs"
+            ]
+          },
+          {
+            "name": "strict",
+            "long": "strict",
+            "positional": false,
+            "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+            "value_name": "STRICT",
+            "takes_value": false,
+            "required": false,
+            "global": true,
+            "possible_values": [],
+            "defaults": [
+              "false"
+            ]
+          },
+          {
+            "name": "share",
+            "long": "share",
+            "positional": false,
+            "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+            "value_name": "DIR",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [],
+            "defaults": []
+          },
+          {
+            "name": "format",
+            "long": "format",
+            "positional": false,
+            "help": "Output shape",
+            "value_name": "FORMAT",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [
+              {
+                "name": "text",
+                "help": "Lines for a person"
+              },
+              {
+                "name": "json",
+                "help": "One JSON document, deterministic"
+              }
+            ],
+            "defaults": [
+              "text"
+            ]
+          }
+        ],
+        "examples": [],
+        "subcommands": [
+          {
+            "path": [
+              "majordomus",
+              "diagram",
+              "check"
+            ],
+            "route": "/docs/cli/diagram/check/",
+            "executable": true,
+            "usage": "majordomus diagram check [OPTIONS]",
+            "about": "Name every relationship a published document draws in box art or arrows instead of a mermaid block; exit 10 on any, 12 when the trees cannot be read",
+            "args": [
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "Output shape",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "diagram-check-json",
+                "title": "No diagram is typed as text",
+                "description": "Every relationship a published document draws in characters, with its document, line and first line, as `/drawings`, how many documents were read as `/documents`, what to write instead as `/remedy`, and the verdict as `/passes`. The exit code is the verdict: 0 when every relationship is a mermaid block, 10 when one is not, and 12 when the trees could not be read. Here there is none, so the answer is 0.",
+                "argv": [
+                  "diagram",
+                  "check",
+                  "--format",
+                  "json"
+                ],
+                "command": "majordomus diagram check --format json",
+                "setup": [],
+                "expectation": "exits 0"
+              }
+            ],
+            "subcommands": []
+          }
+        ]
+      },
+      {
+        "path": [
+          "majordomus",
           "watchdog"
         ],
         "route": "/docs/cli/watchdog/",
@@ -194503,6 +195643,23 @@
         "output": "ObservedDeployments"
       },
       {
+        "name": "majordomus_design_components",
+        "id": "design.components",
+        "title": "The component kit and what proves it",
+        "description": "Every component the UI and the Cockpit are composed of, read from the kit's own source as this executable was built from it: what it is, where it is defined, the tests that call it, the property tests that hold it for generated input, the name its benchmark reports under, and a sample of its markup exactly as a page carries it. The page that draws them is /ui/components.",
+        "kind": "query",
+        "read_only": true,
+        "effect": "read",
+        "hints": {
+          "read_only": true,
+          "destructive": false,
+          "idempotent": true,
+          "open_world": false
+        },
+        "input": "Empty",
+        "output": "ComponentList"
+      },
+      {
         "name": "majordomus_design_contrast",
         "id": "design.contrast",
         "title": "Whether the declared colours can be read",
@@ -194722,6 +195879,23 @@
         },
         "input": "WorkStartInput",
         "output": "WorkStartAnswer"
+      },
+      {
+        "name": "majordomus_diagram_check",
+        "id": "diagram.check",
+        "title": "Refuse a diagram typed as text",
+        "description": "Every Markdown fence and every HTML pre or multi-line code block of the published trees (the documents, the site's pages and templates, the decisions, the rules, the handbook, and the Markdown the UI renders from its sources) that draws a relationship in box art or arrows, each with its document, line, language and first line of content. A mermaid block, literal output fenced as what it is (console, bash, json and the like, or an HTML class or data-lang that says so), a file listing with its annotations, and a quoted HTML comment are not drawings. Reads the files git would commit; no build and no network.",
+        "kind": "query",
+        "read_only": true,
+        "effect": "read",
+        "hints": {
+          "read_only": true,
+          "destructive": false,
+          "idempotent": true,
+          "open_world": false
+        },
+        "input": "Empty",
+        "output": "DrawnReport"
       },
       {
         "name": "majordomus_directories",
@@ -195662,7 +196836,7 @@
         "name": "majordomus_intent_validate",
         "id": "intents.validate",
         "title": "What the intent model refuses",
-        "description": "Every finding over the intents: an intent naming no milestone or no criterion, a milestone that does not resolve, a criterion with no evidence reference or one that names nothing this repository holds, governance that does not resolve, a successor that is not an intent, a file name that disagrees with its id — each a failure — and a milestone no intent serves, a warning.",
+        "description": "Every finding over the intents: an intent naming no milestone or no criterion, a milestone that does not resolve, a criterion with no evidence reference or one that names nothing this repository holds, governance that does not resolve, a successor that is not an intent, a file name that disagrees with its id — each a failure — and a milestone no intent serves or a criterion whose ref is its own intent's `majordomus intent explain` (a placeholder that judges nothing), each a warning.",
         "kind": "query",
         "read_only": true,
         "effect": "read",
@@ -197000,6 +198174,23 @@
         },
         "input": "Empty",
         "output": "ProductValidationReport"
+      },
+      {
+        "name": "majordomus_python_check",
+        "id": "python.check",
+        "title": "Refuse new Python",
+        "description": "Every code file that uses Python — a .py file, or a line outside a comment that names python or python3 — against .ai/repo/automation/python.jsonl: a file that is not listed, one that uses more than its record allows, a record that allows more than the file uses, a record whose file uses none, one that does not say why it is Python and what replaces it, a duplicate and one out of order are each a finding with its remedy. Reads the files git would commit; no build and no network.",
+        "kind": "query",
+        "read_only": true,
+        "effect": "read",
+        "hints": {
+          "read_only": true,
+          "destructive": false,
+          "idempotent": true,
+          "open_world": false
+        },
+        "input": "Empty",
+        "output": "PythonReport"
       },
       {
         "name": "majordomus_quality",
@@ -198452,6 +199643,12 @@
       },
       {
         "method": "GET",
+        "path": "/api/v1/design/components",
+        "id": "design.components",
+        "kind": "query"
+      },
+      {
+        "method": "GET",
         "path": "/api/v1/design/contrast",
         "id": "design.contrast",
         "kind": "query"
@@ -198515,6 +199712,12 @@
         "path": "/api/v1/devtask/start",
         "id": "devtask.start",
         "kind": "command"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/diagram/check",
+        "id": "diagram.check",
+        "kind": "query"
       },
       {
         "method": "GET",
@@ -199354,6 +200557,12 @@
         "method": "GET",
         "path": "/api/v1/product/validate",
         "id": "product.validate",
+        "kind": "query"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/python/check",
+        "id": "python.check",
         "kind": "query"
       },
       {
@@ -200659,6 +201868,35 @@
         "route": "GET /api/v1/deployments/observed"
       },
       {
+        "key": "design.components|direct|default",
+        "kind": "capability",
+        "transport": "direct",
+        "id": "design.components",
+        "module": "design",
+        "case": "default",
+        "cached": false
+      },
+      {
+        "key": "design.components|mcp|default",
+        "kind": "capability",
+        "transport": "mcp",
+        "id": "design.components",
+        "module": "design",
+        "case": "default",
+        "cached": false,
+        "tool": "majordomus_design_components"
+      },
+      {
+        "key": "design.components|http|default",
+        "kind": "capability",
+        "transport": "http",
+        "id": "design.components",
+        "module": "design",
+        "case": "default",
+        "cached": false,
+        "route": "GET /api/v1/design/components"
+      },
+      {
         "key": "design.contrast|direct|default",
         "kind": "capability",
         "transport": "direct",
@@ -201207,6 +202445,35 @@
         "case": "first-milestone",
         "cached": false,
         "route": "GET /api/v1/devtask/milestone"
+      },
+      {
+        "key": "diagram.check|direct|default",
+        "kind": "capability",
+        "transport": "direct",
+        "id": "diagram.check",
+        "module": "diagram",
+        "case": "default",
+        "cached": false
+      },
+      {
+        "key": "diagram.check|mcp|default",
+        "kind": "capability",
+        "transport": "mcp",
+        "id": "diagram.check",
+        "module": "diagram",
+        "case": "default",
+        "cached": false,
+        "tool": "majordomus_diagram_check"
+      },
+      {
+        "key": "diagram.check|http|default",
+        "kind": "capability",
+        "transport": "http",
+        "id": "diagram.check",
+        "module": "diagram",
+        "case": "default",
+        "cached": false,
+        "route": "GET /api/v1/diagram/check"
       },
       {
         "key": "directories.list|direct|whole-tree",
@@ -205799,6 +207066,35 @@
         "route": "GET /api/v1/product/validate"
       },
       {
+        "key": "python.check|direct|default",
+        "kind": "capability",
+        "transport": "direct",
+        "id": "python.check",
+        "module": "python",
+        "case": "default",
+        "cached": false
+      },
+      {
+        "key": "python.check|mcp|default",
+        "kind": "capability",
+        "transport": "mcp",
+        "id": "python.check",
+        "module": "python",
+        "case": "default",
+        "cached": false,
+        "tool": "majordomus_python_check"
+      },
+      {
+        "key": "python.check|http|default",
+        "kind": "capability",
+        "transport": "http",
+        "id": "python.check",
+        "module": "python",
+        "case": "default",
+        "cached": false,
+        "route": "GET /api/v1/python/check"
+      },
+      {
         "key": "quality.report|direct|default",
         "kind": "capability",
         "transport": "direct",
@@ -207794,6 +209090,14 @@
         "route": "GET /ui/knowledge"
       },
       {
+        "key": "system.http.ui.components",
+        "kind": "page",
+        "transport": "http",
+        "module": "system",
+        "cached": true,
+        "route": "GET /ui/components"
+      },
+      {
         "key": "system.http.ui.docs",
         "kind": "page",
         "transport": "http",
@@ -207946,6 +209250,14 @@
         "route": "GET /ui/knowledge"
       },
       {
+        "key": "system.http.live.ui.components",
+        "kind": "page",
+        "transport": "http",
+        "module": "system",
+        "cached": true,
+        "route": "GET /ui/components"
+      },
+      {
         "key": "system.http.live.ui.docs",
         "kind": "page",
         "transport": "http",
@@ -207992,6 +209304,14 @@
         "module": "system",
         "cached": true,
         "route": "GET /ui/panels/drain"
+      },
+      {
+        "key": "system.http.ui.panels.issue_trace",
+        "kind": "page",
+        "transport": "http",
+        "module": "system",
+        "cached": true,
+        "route": "GET /ui/panels/issue-trace"
       },
       {
         "key": "system.http.ui.panels.standing",
@@ -208687,6 +210007,27 @@
           "reason": "destructive"
         },
         {
+          "subject": "design.components",
+          "module": "design",
+          "transport": "direct",
+          "state": "covered",
+          "cases": 1
+        },
+        {
+          "subject": "design.components",
+          "module": "design",
+          "transport": "mcp",
+          "state": "covered",
+          "cases": 1
+        },
+        {
+          "subject": "design.components",
+          "module": "design",
+          "transport": "http",
+          "state": "covered",
+          "cases": 1
+        },
+        {
           "subject": "design.contrast",
           "module": "design",
           "transport": "direct",
@@ -208974,6 +210315,27 @@
           "state": "waived",
           "cases": 0,
           "reason": "transient_state"
+        },
+        {
+          "subject": "diagram.check",
+          "module": "diagram",
+          "transport": "direct",
+          "state": "covered",
+          "cases": 1
+        },
+        {
+          "subject": "diagram.check",
+          "module": "diagram",
+          "transport": "mcp",
+          "state": "covered",
+          "cases": 1
+        },
+        {
+          "subject": "diagram.check",
+          "module": "diagram",
+          "transport": "http",
+          "state": "covered",
+          "cases": 1
         },
         {
           "subject": "directories.list",
@@ -212026,6 +213388,27 @@
           "cases": 1
         },
         {
+          "subject": "python.check",
+          "module": "python",
+          "transport": "direct",
+          "state": "covered",
+          "cases": 1
+        },
+        {
+          "subject": "python.check",
+          "module": "python",
+          "transport": "mcp",
+          "state": "covered",
+          "cases": 1
+        },
+        {
+          "subject": "python.check",
+          "module": "python",
+          "transport": "http",
+          "state": "covered",
+          "cases": 1
+        },
+        {
           "subject": "quality.report",
           "module": "quality",
           "transport": "direct",
@@ -213221,22 +214604,22 @@
       ],
       "tallies": {
         "direct": {
-          "required": 250,
-          "covered": 191,
+          "required": 253,
+          "covered": 194,
           "missing": 0,
           "waived": 59,
           "inapplicable": 0
         },
         "http": {
-          "required": 232,
-          "covered": 189,
+          "required": 235,
+          "covered": 192,
           "missing": 0,
           "waived": 43,
           "inapplicable": 0
         },
         "mcp": {
-          "required": 227,
-          "covered": 185,
+          "required": 230,
+          "covered": 188,
           "missing": 0,
           "waived": 42,
           "inapplicable": 0
@@ -213249,8 +214632,8 @@
           "inapplicable": 0
         },
         "total": {
-          "required": 723,
-          "covered": 579,
+          "required": 732,
+          "covered": 588,
           "missing": 0,
           "waived": 144,
           "inapplicable": 0

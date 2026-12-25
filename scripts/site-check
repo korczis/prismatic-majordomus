@@ -1157,10 +1157,14 @@ relay_check link "$ROOT/scripts/ci/link-check" "OK   links        " "FAIL "
 # markup alone. What each spec asserts is exercised in a browser by scripts/interaction-probe.
 relay_check controls "$ROOT/scripts/ci/interaction-check" "OK   controls     " "FAIL control       "
 # 7. assets present
-for a in app.css js/nav.js js/search.js js/alpine.min.js js/theme.js js/mermaid.min.js js/diagrams.js js/charts.js js/echarts.min.js js/graph.js js/cytoscape.min.js images/logo-mark.svg images/logo.svg images/social-card.png favicon.svg giallo-light.css giallo-dark.css; do
+for a in app.css js/nav.js js/search.js js/alpine.min.js js/theme.js js/mermaid.min.js js/diagrams.js js/charts.js js/echarts.min.js js/graph.js js/cytoscape.min.js images/logo-mark.svg images/logo.svg images/social-card.png favicon.svg; do
   [ -f "$PUB/$a" ] || bad asset "$a missing from site/public"
-done; ok asset "css, nav, search, alpine, mermaid, echarts, cytoscape, theme, diagrams, charts, graph, images, highlighting present"
-grep -qE '^[[:space:]]*\.dark ' "$PUB/giallo-dark.css" && ok darkcss "giallo-dark.css scoped under .dark" || bad darkcss "giallo-dark.css not scoped under .dark (site-build post-step)"
+done; ok asset "css, nav, search, alpine, mermaid, echarts, cytoscape, theme, diagrams, charts, graph, images present"
+# one highlighter, one palette (ADR 0166 §7): code is coloured by share/design/code.css inside
+# app.css, so no page carries a second highlighting stylesheet, and the one Zola writes is gone
+if ls "$PUB"/giallo*.css >/dev/null 2>&1; then bad highlight "a highlighting palette beside app.css: $(cd "$PUB" && ls giallo*.css | tr '\n' ' ')(site-build removes it)"
+elif grep -rlq 'giallo[a-z-]*\.css' "$PUB" --include='*.html'; then bad highlight "a page links a highlighting palette other than app.css"
+else ok highlight "code is coloured by the design's one stylesheet"; fi
 # 7b. the status vocabulary: every state word a rendered badge carries is one the design
 # declaration files under a status. A word it does not know renders neutral and says nothing,
 # which is the failure the vocabulary exists to prevent; the declaration is the expectation,
@@ -1568,6 +1572,19 @@ jq -r '.use_cases[] | select(.scenario != null and .scenario.mode != "live") | .
   [ "$res" = pass ] || bad evidence "use case $u carries evidence '$res'; a page shows only a scenario that passed"
   [ "$(grep -c '\$ majordomus ' "$PUB/use-cases/$u/index.html")" -ge "$n" ] || bad evidence "use case $u renders fewer executed commands than its evidence has ($n)"
 done < "$PAGEROWS.found"
+# the academy (I5398) is every use case with a recorded run, once, in one order: the page lists
+# each, and each lesson's page says its place, so neither can fall behind the catalogue
+jq -r '.use_cases[] | select(.evidence != null and .status != "draft") | .id' "$SITE/data/generated/catalogue.json" | LC_ALL=C sort > "$PAGEROWS.found"
+grep -oE 'data-lesson="?[a-z0-9-]+' "$PUB/academy/index.html" 2>/dev/null | sed 's/.*[="]//' | LC_ALL=C sort > "$PAGEROWS.lessons"
+cmp -s "$PAGEROWS.found" "$PAGEROWS.lessons" || bad academy "/academy/ does not list every use case with a recorded run exactly once: $(comm -3 "$PAGEROWS.found" "$PAGEROWS.lessons" | tr -d '\t' | head -5 | tr '\n' ' ')"
+while read -r u; do
+  grep -qE 'data-lesson-done="?'"$u"'[" >]' "$PUB/use-cases/$u/index.html" || bad academy "use case $u is a lesson and its page does not say so"
+done < "$PAGEROWS.found"
+# and the homepage sends a newcomer to the lesson the academy lists first, never to a typed one
+lesson_home="$(grep -oE 'data-first-lesson="?[a-z0-9-]+' "$PUB/index.html" | sed 's/.*[="]//')"
+lesson_first="$(grep -oE 'data-lesson="?[a-z0-9-]+' "$PUB/academy/index.html" 2>/dev/null | sed 's/.*[="]//' | awk 'NR == 1')"
+[ -n "$lesson_home" ] && [ "$lesson_home" = "$lesson_first" ] || bad academy "the homepage starts the academy at '$lesson_home', and the academy's first lesson is '$lesson_first'"
+rm -f "$PAGEROWS.lessons"
 # every category is a page, every category link resolves, related links resolve, coverage is a page
 for cid in $(jq -r '.categories[].id' "$SITE/data/generated/catalogue.json"); do [ -f "$PUB/use-cases/$cid/index.html" ] || bad tiles "no page for use-case category $cid"; done
 [ -f "$PUB/use-cases/coverage/index.html" ] || bad tiles "no page for /use-cases/coverage/"

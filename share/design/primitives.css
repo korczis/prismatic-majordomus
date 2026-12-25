@@ -24,7 +24,7 @@
      alone; the colour is the status the word is filed under, or neutral when it is filed
      under none. */
   .mj-badge {
-    @apply inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-mono text-label font-medium;
+    @apply relative inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 font-mono text-label font-medium;
     color: var(--mj-status-fg, var(--mj-fg));
     background: var(--mj-status-bg, var(--mj-sunken));
     border: 1px solid var(--mj-status-line, var(--mj-line));
@@ -59,35 +59,8 @@
 
   /* ------------------------------------------------------------------ surfaces */
 
-  .mj-card {
-    @apply rounded-lg p-4;
-    background: var(--mj-raised);
-    border: 1px solid var(--mj-line);
-  }
-  .mj-card-head {
-    @apply mb-3 flex flex-wrap items-center justify-between gap-3;
-  }
-  .mj-card-title {
-    @apply text-label font-semibold uppercase tracking-caps;
-    color: var(--mj-muted);
-    /* A title can carry an identifier with nowhere to break: a discovered node's card is
-       titled with its 32-hex node id, uppercased and letter-spaced. In a card head it is a
-       flex item, whose min-width defaults to its content, so it could neither shrink nor
-       wrap and pushed /cockpit/mesh 25px past a 320px viewport. It may shrink, and a long
-       word breaks where it has to. */
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .mj-card > .mj-card-title {
-    @apply mb-3;
-  }
   .mj-subheading {
     @apply mb-1 mt-3 text-label font-semibold uppercase tracking-caps;
-    color: var(--mj-muted);
-  }
-  .mj-empty {
-    @apply rounded-md border border-dashed p-4 text-center;
-    border-color: var(--mj-line);
     color: var(--mj-muted);
   }
   .mj-note {
@@ -110,33 +83,6 @@
 
   /* -------------------------------------------------------------------- tables */
 
-  /* The wrapper scrolls sideways; the page never does. No negative margin: it made the
-     wrapper wider than its parent, which the browser probe measured as a page wider than
-     the viewport. */
-  .mj-table-wrap {
-    @apply w-full overflow-x-auto;
-  }
-  .mj-table {
-    @apply w-full border-collapse text-left;
-  }
-  .mj-table th {
-    @apply whitespace-nowrap px-2 py-1.5 text-meta font-semibold uppercase tracking-caps;
-    color: var(--mj-muted);
-    border-bottom: 1px solid var(--mj-line);
-  }
-  .mj-table td {
-    @apply px-2 py-1.5 align-top;
-    border-bottom: 1px solid var(--mj-line);
-  }
-  .mj-table tbody tr:nth-child(even) td {
-    background: color-mix(in oklab, var(--mj-sunken) 55%, transparent);
-  }
-  .mj-table tbody tr:hover td {
-    background: var(--mj-sunken);
-  }
-  .mj-table tbody tr:last-child td {
-    border-bottom: 0;
-  }
   /* An identifier is one word and stays on its line: truncated, whole in its tooltip. */
   .mj-cell-id {
     @apply max-w-[22rem];
@@ -150,19 +96,6 @@
     color: var(--mj-fg);
   }
 
-  /* A key–value list. */
-  .mj-facts {
-    @apply grid gap-x-4 gap-y-1;
-    grid-template-columns: minmax(min(8rem, 40%), max-content) minmax(0, 1fr);
-  }
-  .mj-facts-key {
-    @apply text-label uppercase tracking-caps;
-    color: var(--mj-muted);
-  }
-  .mj-facts-value {
-    @apply min-w-0 break-words;
-    color: var(--mj-fg);
-  }
   .mj-list {
     @apply list-disc space-y-0.5 pl-5;
   }
@@ -258,10 +191,6 @@
   .mj-field {
     @apply flex min-w-0 flex-col gap-1 sm:min-w-[10rem];
   }
-  .mj-field-label {
-    @apply flex items-baseline gap-2 text-label font-medium uppercase tracking-caps;
-    color: var(--mj-muted);
-  }
   .mj-field-type {
     @apply font-mono text-meta normal-case tracking-normal;
   }
@@ -276,42 +205,10 @@
     @apply text-label;
     color: var(--mj-muted);
   }
-  .mj-input,
-  .mj-select,
-  .mj-textarea {
-    @apply w-full rounded-sm px-2 py-1.5 font-mono text-small;
-    background: var(--mj-bg);
-    border: 1px solid var(--mj-line);
-    color: var(--mj-fg);
-  }
-  .mj-textarea {
-    @apply leading-snug;
-  }
   .mj-checkbox {
     @apply h-4 w-4 rounded-sm;
     border: 1px solid var(--mj-line);
     accent-color: var(--mj-accent-fill);
-  }
-  .mj-button {
-    @apply rounded-md px-3 py-1.5 text-small font-medium;
-    background: var(--mj-sunken);
-    border: 1px solid var(--mj-line);
-    color: var(--mj-fg);
-  }
-  .mj-button:hover {
-    border-color: var(--mj-accent);
-  }
-  .mj-button--primary {
-    background: var(--mj-accent-fill);
-    border-color: var(--mj-accent-fill);
-    color: var(--mj-on-accent);
-  }
-  .mj-button--quiet {
-    @apply px-2 py-1 text-label;
-    color: var(--mj-muted);
-  }
-  .mj-button[disabled] {
-    @apply cursor-not-allowed opacity-50;
   }
 
   /* ------------------------------------------------------------------ swatches */
@@ -322,5 +219,562 @@
   .mj-swatch {
     @apply inline-block h-5 w-8 shrink-0 rounded-sm align-middle;
     border: 1px solid var(--mj-line);
+  }
+
+  /* =================================================================== the kit
+
+     The components crate::web::kit draws for /ui and the Cockpit and site/templates/kit draws
+     for the site, once each (I4537). The structure is Flowbite Pro's admin shell; every value
+     is a token of share/design/tokens.yaml. */
+
+  .mj-icon {
+    @apply h-5 w-5 shrink-0;
+  }
+  .mj-icon--sm {
+    @apply h-4 w-4;
+  }
+  .mj-icon--lg {
+    @apply h-6 w-6;
+  }
+  .mj-icon--xl {
+    @apply h-8 w-8;
+  }
+
+  /* ---------------------------------------------------------------- the page's head */
+
+  .mj-blocks {
+    @apply flex min-w-0 flex-col gap-6;
+  }
+  .mj-page-top {
+    @apply flex min-w-0 flex-col gap-5;
+  }
+  .mj-page-head {
+    @apply flex min-w-0 flex-wrap items-start gap-x-4 gap-y-3;
+  }
+  .mj-page-glyph {
+    @apply hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg sm:inline-flex;
+    color: var(--mj-tone-fg, var(--mj-accent));
+    background: var(--mj-tone-bg, var(--mj-accent-soft));
+    border: 1px solid var(--mj-tone-line, var(--mj-accent-line));
+  }
+  .mj-page-text {
+    @apply flex min-w-0 flex-1 basis-64 flex-col gap-1;
+  }
+  .mj-page-eyebrow {
+    @apply text-xs font-semibold uppercase tracking-wide;
+    color: var(--mj-muted);
+  }
+  /* A heading can be an identity — `document.docs/EXTRACTION_REPORT.md` — with no space to
+     break at: it breaks anywhere rather than widening the page. */
+  .mj-page-title {
+    @apply text-2xl font-bold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-3xl;
+    color: var(--mj-fg);
+  }
+  .mj-page-subtitle {
+    @apply max-w-[var(--mj-measure)] text-base [overflow-wrap:anywhere];
+    color: var(--mj-body);
+  }
+  /* prose, read at the measure of prose (I3003) */
+  .mj-page-lead {
+    @apply max-w-prose text-sm leading-relaxed [overflow-wrap:anywhere];
+    color: var(--mj-muted);
+  }
+  .mj-page-actions {
+    @apply flex w-full flex-wrap items-center gap-2 sm:w-auto;
+  }
+  .mj-crumbs {
+    @apply mb-3 flex min-w-0 flex-wrap items-center gap-1 text-sm [overflow-wrap:anywhere];
+    color: var(--mj-muted);
+  }
+  .mj-crumbs li + li::before {
+    content: "/";
+    @apply mr-1 opacity-50;
+  }
+  .mj-crumbs a {
+    @apply no-underline;
+    color: inherit;
+  }
+  .mj-crumbs a:hover {
+    @apply underline;
+    color: var(--mj-fg);
+  }
+
+  /* ------------------------------------------------------------------------ panels */
+
+  .mj-panels {
+    @apply grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-2;
+  }
+  .mj-span {
+    @apply min-w-0 xl:col-span-2;
+  }
+  .mj-panel {
+    @apply relative flex min-w-0 flex-col rounded-lg p-4 shadow-xs sm:p-6;
+    background: var(--mj-raised);
+    border: 1px solid var(--mj-line);
+  }
+  .mj-panel--flush {
+    @apply p-0;
+  }
+  .mj-panel--quiet {
+    @apply shadow-none;
+    background: var(--mj-sunken);
+  }
+  /* A panel in its tone: the ground fades from the tone into the card. */
+  .mj-panel--toned {
+    background: linear-gradient(180deg, var(--mj-tone-bg, var(--mj-sunken)) 0%, var(--mj-raised) 70%);
+    border-color: var(--mj-tone-line, var(--mj-line));
+  }
+  .mj-panel-foot {
+    @apply mt-auto pt-4;
+  }
+  /* a panel being fetched says so by its frame and the pointer, never by fading its text:
+     faded text fails the contrast it owes while it is read */
+  .mj-panel[aria-busy="true"] {
+    @apply cursor-progress border-dashed;
+  }
+  .mj-panel-head {
+    @apply mb-4 flex min-w-0 items-start justify-between gap-4;
+  }
+  .mj-panel-heading {
+    @apply flex min-w-0 flex-1 flex-col gap-1;
+  }
+  /* a title can carry an identifier with nowhere to break (a node's 32 hex digits) */
+  .mj-panel-title {
+    @apply text-lg font-semibold leading-snug [overflow-wrap:anywhere];
+    color: var(--mj-fg);
+  }
+  .mj-panel > .mj-panel-title {
+    @apply mb-4;
+  }
+  .mj-panel-body .mj-panel-title {
+    @apply text-base;
+  }
+  .mj-panel-sub {
+    @apply text-sm [overflow-wrap:anywhere];
+    color: var(--mj-muted);
+  }
+  .mj-panel-body {
+    @apply min-w-0 flex-1;
+  }
+  .mj-panel-body:has(> .mj-panel-foot) {
+    @apply flex flex-col;
+  }
+  .mj-more {
+    @apply inline-flex shrink-0 items-center gap-1 whitespace-nowrap py-1 text-sm font-medium no-underline;
+    color: var(--mj-accent);
+  }
+  .mj-more:hover {
+    @apply underline;
+  }
+  .mj-more > .mj-icon {
+    @apply h-4 w-4;
+  }
+  .mj-empty {
+    @apply rounded-lg border border-dashed px-4 py-6 text-center text-sm [overflow-wrap:anywhere];
+    border-color: var(--mj-line);
+    color: var(--mj-muted);
+  }
+
+  /* ------------------------------------------------------------------------- tiles */
+
+  /* As many cards as the container holds. The group is a container, so a tile is sized by the
+     room it has and not by the window: the same tile stands in a page and in a panel. */
+  .mj-kpis {
+    @apply m-0 grid min-w-0 list-none gap-3 p-0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  }
+  .mj-kpi {
+    @apply flex min-w-0 items-start gap-3 rounded-lg p-4 shadow-xs;
+    background: var(--mj-raised);
+    border: 1px solid var(--mj-line);
+  }
+  .mj-panel .mj-kpi {
+    @apply shadow-none;
+    background: var(--mj-sunken);
+  }
+  .mj-kpi:has(> .mj-kpi-link:hover) {
+    border-color: var(--mj-accent);
+  }
+  .mj-kpi-link {
+    @apply flex min-w-0 flex-1 no-underline;
+    color: inherit;
+  }
+  .mj-kpi-link:hover .mj-kpi-label {
+    color: var(--mj-accent);
+  }
+  .mj-kpi-body {
+    @apply flex min-w-0 flex-1 flex-col gap-1;
+  }
+  .mj-kpi-label {
+    @apply text-sm font-medium;
+    color: var(--mj-muted);
+  }
+  .mj-kpi-value {
+    @apply text-2xl font-bold leading-tight tracking-tight tabular-nums [overflow-wrap:anywhere];
+    color: var(--mj-fg);
+  }
+  .mj-kpi-value--words {
+    @apply text-base font-semibold leading-8 tracking-normal;
+  }
+  .mj-kpi-source {
+    @apply mt-auto line-clamp-2 font-mono text-xs [overflow-wrap:anywhere];
+    color: var(--mj-muted);
+  }
+
+  /* -------------------------------------------------------------- names and values */
+
+  .mj-facts {
+    @apply m-0 grid gap-x-6 gap-y-2 text-sm;
+    grid-template-columns: minmax(min(8rem, 40%), max-content) minmax(0, 1fr);
+  }
+  .mj-facts-key {
+    @apply font-medium;
+    color: var(--mj-muted);
+  }
+  .mj-facts-value {
+    @apply m-0 min-w-0 break-words;
+    color: var(--mj-fg);
+  }
+  .mj-fact-tiles {
+    @apply m-0 grid gap-3;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  }
+  .mj-fact {
+    @apply flex min-w-0 flex-col gap-1 rounded-lg px-3 py-2;
+    background: var(--mj-sunken);
+  }
+  .mj-fact > dt {
+    @apply text-xs font-medium;
+    color: var(--mj-muted);
+  }
+  .mj-fact > dd {
+    @apply m-0 text-sm font-semibold [overflow-wrap:anywhere];
+    color: var(--mj-fg);
+  }
+
+  /* ------------------------------------------------------------------------ tables */
+
+  /* The wrapper scrolls sideways; the page never does. It is positioned, so that what a cell
+     hides for a screen reader scrolls with it instead of widening the page. */
+  .mj-table-wrap {
+    @apply relative w-full overflow-x-auto rounded-lg;
+    border: 1px solid var(--mj-line);
+  }
+  .mj-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .mj-table th {
+    @apply whitespace-nowrap px-4 py-3 text-xs font-semibold;
+    color: var(--mj-muted);
+    background: var(--mj-sunken);
+    border-bottom: 1px solid var(--mj-line);
+  }
+  .mj-table td {
+    @apply px-4 py-3 align-top;
+    border-bottom: 1px solid var(--mj-line);
+  }
+  .mj-table tbody tr:hover td {
+    background: var(--mj-sunken);
+  }
+  .mj-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* ---------------------------------------------------------------- share, history */
+
+  .mj-meter-row {
+    @apply flex min-w-32 items-center gap-2;
+  }
+  .mj-meter {
+    @apply block h-1.5 w-full min-w-12 flex-1 overflow-hidden rounded-full;
+    background: var(--mj-sunken);
+  }
+  .mj-table tr:hover .mj-meter {
+    background: var(--mj-line);
+  }
+  /* The share is a rect whose width is an attribute, never a style. */
+  .mj-meter-fill {
+    fill: var(--mj-tone-fill, var(--mj-accent-fill));
+  }
+  .mj-meter-text {
+    @apply whitespace-nowrap font-mono text-xs;
+    color: var(--mj-muted);
+  }
+  .mj-timeline {
+    @apply m-0 grid list-none gap-4 p-0;
+  }
+  .mj-timeline-item {
+    @apply relative grid items-start gap-3;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .mj-timeline-item:not(:last-child)::before {
+    @apply absolute bottom-[-1rem] left-1 top-4 w-px;
+    content: "";
+    background: var(--mj-line);
+  }
+  .mj-timeline-dot {
+    @apply relative mt-1.5 h-2.5 w-2.5 rounded-full;
+    background: var(--mj-accent-fill);
+  }
+  .mj-timeline-body {
+    @apply flex min-w-0 flex-col;
+  }
+  .mj-timeline-title {
+    @apply font-semibold [overflow-wrap:anywhere];
+    color: var(--mj-fg);
+  }
+  .mj-timeline-when {
+    @apply whitespace-nowrap font-mono text-xs;
+    color: var(--mj-muted);
+  }
+
+  /* ---------------------------------------------------------- the filters of a list */
+
+  /* the parts of a list, each a link: the row scrolls inside itself on a phone */
+  .mj-tabbar {
+    @apply -mb-px flex min-w-0 gap-1 overflow-x-auto;
+    border-bottom: 1px solid var(--mj-line);
+  }
+  .mj-tabbar-tab {
+    @apply inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-medium no-underline;
+    color: var(--mj-muted);
+  }
+  .mj-tabbar-tab:hover {
+    color: var(--mj-fg);
+    border-color: var(--mj-line);
+  }
+  .mj-tabbar-tab[aria-current="page"] {
+    color: var(--mj-accent);
+    border-color: var(--mj-accent);
+  }
+  .mj-tabbar-count {
+    @apply rounded-full px-2 py-0.5 text-xs tabular-nums;
+    background: var(--mj-sunken);
+    color: var(--mj-body);
+  }
+  .mj-tabbar-tab[aria-current="page"] > .mj-tabbar-count {
+    background: var(--mj-accent-soft);
+    color: var(--mj-accent-strong);
+  }
+  .mj-filterbar {
+    @apply flex min-w-0 flex-wrap items-end gap-3;
+  }
+  .mj-filter {
+    @apply m-0 flex min-w-0 flex-1 basis-40 flex-col gap-1;
+  }
+  .mj-filter--search {
+    @apply basis-64 grow-[2];
+  }
+  .mj-filter-label {
+    @apply text-sm font-medium;
+    color: var(--mj-fg);
+  }
+  .mj-control-with-icon {
+    @apply relative block;
+  }
+  .mj-control-with-icon > .mj-icon {
+    @apply pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2;
+    color: var(--mj-muted);
+  }
+  .mj-control-with-icon > .mj-control {
+    @apply pl-9;
+  }
+  .mj-filter-actions {
+    @apply flex items-center gap-2;
+  }
+  .mj-list-foot {
+    @apply flex min-w-0 flex-col gap-3 text-sm;
+  }
+
+  /* --------------------------------------------------------------- pages of a list */
+
+  .mj-pagination {
+    @apply flex flex-wrap items-center justify-between gap-3 pt-4;
+  }
+  .mj-pagination-summary {
+    @apply text-sm tabular-nums;
+    color: var(--mj-muted);
+  }
+  /* it wraps: a row that cannot makes the whole document scroll sideways (WCAG reflow) */
+  .mj-pagination-list {
+    @apply m-0 inline-flex list-none flex-wrap items-center -space-x-px p-0;
+  }
+  .mj-page-link,
+  .mj-page-gap {
+    @apply flex h-9 min-w-9 items-center justify-center px-3 text-sm no-underline;
+    background: var(--mj-raised);
+    border: 1px solid var(--mj-line);
+    color: var(--mj-muted);
+  }
+  .mj-pagination-list li:first-child .mj-page-link {
+    @apply rounded-l-lg;
+  }
+  .mj-pagination-list li:last-child .mj-page-link {
+    @apply rounded-r-lg;
+  }
+  a.mj-page-link:hover {
+    background: var(--mj-sunken);
+    color: var(--mj-fg);
+  }
+  .mj-page-link--current {
+    @apply font-semibold;
+    background: var(--mj-accent-soft);
+    border-color: var(--mj-accent-line);
+    color: var(--mj-accent-strong);
+  }
+  .mj-page-link--disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  /* --------------------------------------------------------------- form controls */
+
+  .mj-field-label {
+    @apply flex items-baseline gap-2 text-sm font-medium;
+    color: var(--mj-fg);
+  }
+  /* 16 px on a phone, so the browser does not zoom into the field */
+  .mj-control,
+  .mj-input,
+  .mj-select,
+  .mj-textarea {
+    @apply block min-h-11 w-full min-w-0 rounded-lg px-3 py-2 text-base sm:min-h-10 sm:text-sm;
+    background-color: var(--mj-sunken);
+    border: 1px solid var(--mj-line);
+    color: var(--mj-fg);
+  }
+  select.mj-control,
+  .mj-select {
+    @apply truncate pr-9;
+  }
+  .mj-control:focus,
+  .mj-input:focus,
+  .mj-select:focus,
+  .mj-textarea:focus {
+    border-color: var(--mj-accent);
+    box-shadow: 0 0 0 1px var(--mj-accent);
+  }
+  .mj-control::placeholder,
+  .mj-input::placeholder {
+    color: var(--mj-muted);
+  }
+  .mj-textarea {
+    @apply font-mono leading-snug;
+  }
+  .mj-button {
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-medium no-underline sm:min-h-10;
+    background: var(--mj-raised);
+    border: 1px solid var(--mj-line);
+    color: var(--mj-fg);
+  }
+  .mj-button:hover {
+    background: var(--mj-sunken);
+  }
+  .mj-button--primary,
+  .mj-button--primary:hover {
+    background: var(--mj-accent-fill);
+    border-color: var(--mj-accent-fill);
+    color: var(--mj-on-accent);
+  }
+  .mj-button--quiet {
+    @apply min-h-9 px-2 py-1 sm:min-h-8;
+    color: var(--mj-muted);
+  }
+  .mj-button[disabled] {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  /* ---------------------------------------------------------------------- documents */
+
+  /* A document of the repository, drawn by crate::web::markdown (I2656): the elements are the
+     parser's, so they are styled by name inside the one box that holds them. */
+  .mj-doc {
+    @apply min-w-0 max-w-[var(--mj-measure)] text-base leading-relaxed [overflow-wrap:anywhere];
+    color: var(--mj-body);
+  }
+  .mj-doc > * + * {
+    @apply mt-4;
+  }
+  .mj-doc :is(h1, h2, h3, h4, h5, h6) {
+    @apply mt-8 font-semibold leading-snug;
+    color: var(--mj-fg);
+  }
+  .mj-doc > :first-child {
+    @apply mt-0;
+  }
+  .mj-doc h3 {
+    @apply text-xl;
+  }
+  .mj-doc h4 {
+    @apply text-lg;
+  }
+  .mj-doc a {
+    @apply underline underline-offset-2;
+    color: var(--mj-accent);
+  }
+  .mj-doc strong {
+    color: var(--mj-fg);
+  }
+  .mj-doc ul {
+    @apply list-disc space-y-1 pl-6;
+  }
+  .mj-doc ol {
+    @apply list-decimal space-y-1 pl-6;
+  }
+  .mj-doc blockquote {
+    @apply border-l-4 pl-4;
+    border-color: var(--mj-line);
+    color: var(--mj-muted);
+  }
+  .mj-doc hr {
+    border-color: var(--mj-line);
+  }
+  .mj-doc :not(pre) > code {
+    @apply rounded-sm px-1 py-0.5 font-mono text-sm;
+    background: var(--mj-sunken);
+    color: var(--mj-fg);
+  }
+  .mj-doc pre.mermaid {
+    @apply overflow-x-auto rounded-lg p-4 font-mono text-sm;
+    background: var(--mj-sunken);
+    color: var(--mj-fg);
+  }
+  .mj-doc table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .mj-doc :is(th, td) {
+    @apply px-4 py-2 align-top;
+    border-bottom: 1px solid var(--mj-line);
+  }
+  .mj-doc th {
+    @apply font-semibold;
+    background: var(--mj-sunken);
+    color: var(--mj-fg);
+  }
+  .mj-doc tr:last-child > td {
+    border-bottom: 0;
+  }
+
+  /* what a run wrote, scrolling inside itself */
+  .mj-log {
+    @apply max-h-96 overflow-y-auto rounded-md p-2 font-mono text-label;
+    background: var(--mj-sunken);
+    border: 1px solid var(--mj-line);
+    color: var(--mj-fg);
+  }
+  .mj-log-line {
+    @apply flex flex-wrap items-baseline gap-2 py-0.5;
+  }
+  .mj-log-time {
+    @apply shrink-0 text-meta;
+    color: var(--mj-muted);
+  }
+  /* The stream name carries the status the word is filed under: `stderr` is filed as bad. */
+  .mj-log-stream {
+    @apply shrink-0 rounded-sm px-1 text-meta uppercase tracking-caps;
+    border: 1px solid var(--mj-line);
+    color: var(--mj-status-fg, var(--mj-muted));
+  }
+  .mj-log-text {
+    @apply min-w-0 break-words whitespace-pre-wrap;
   }
 }

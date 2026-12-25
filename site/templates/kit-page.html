@@ -231,6 +231,25 @@
         </div>
       </section>
 
+      {#- ------------------------------------------------------- shared with the app -#}
+      <section id="app" aria-labelledby="app-title">
+        {{ <section kicker="08b / the app" title="What the app draws too" lead="The page head, facts, badges, alerts, meters, timelines and pages of a listing: the executable's own screens draw these with the same structure and the same classes." /> }}
+        <div class="mj-panel mb-4">{{ <page_head level={3} eyebrow="Release" icon="commit" tone="green" title={latest.version} sub="the head of a record's page" lead="A record's page opens with what it is, in one heading, one line and one sentence." /> }}</div>
+        <div class="mj-panels">
+          {% <panel title="Facts and share" sub="names beside values, and how much of a whole"> %}
+            {{ <facts items={[{"title": "Rules", "value": kinds.rule}, {"title": "Decisions", "value": kinds.adr}]} /> }}
+            <div class="mt-4">{{ <meter done={kinds.rule} total={kinds.rule + kinds.adr} /> }}</div>
+            <div class="mj-marks mt-4">{{ <badge status="ok" label="ok" /> }}{{ <badge status="warn" label="warn" /> }}{{ <badge status="fail" label="fail" /> }}</div>
+          {% </panel> %}
+          {% <panel title="Alerts and history" sub="a sentence with a status, and dated entries"> %}
+            {{ <alert level="info" text="A sentence that informs." /> }}
+            {{ <alert level="warn" text="A sentence that warns." /> }}
+            {{ <timeline items={[{"at": latest.date, "shown": latest.date, "title": latest.version, "text": "the latest release"}]} /> }}
+          {% </panel> %}
+        </div>
+        <div class="mt-4">{{ <pagination summary="1–50 of 101" page={1} slots={[{"n": 1, "href": "#app"}, {"n": 2, "href": "#app"}, {"n": 3, "href": "#app"}]} next="#app" /> }}</div>
+      </section>
+
       {#- --------------------------------------------------------------- diagrams -#}
       <section id="diagrams" aria-labelledby="diagrams-title">
         {{ <section kicker="09 / diagrams" title="Stack, fan and cycle" lead="Drawn from the data they are handed, with no script: a fan's curves are computed from how many rows each side has, and on a phone the parts stack with an arrow between them." /> }}

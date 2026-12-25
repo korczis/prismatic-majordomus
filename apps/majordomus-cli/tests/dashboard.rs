@@ -174,7 +174,7 @@ fn the_cockpit_overview_carries_every_card_and_asks_first() {
         .find("data-question=\"healthy\"")
         .expect("the overview page carries no four questions");
     let statistics = page
-        .find("mj-stats")
+        .find("mj-kpis")
         .expect("the overview keeps its statistics");
     assert!(questions < statistics, "the four questions are not first");
 

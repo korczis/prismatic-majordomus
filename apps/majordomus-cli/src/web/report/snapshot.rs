@@ -1104,16 +1104,16 @@ fn redirect_page(subject: &Subject, file: &str, target: &str, to: &str) -> Strin
 
 fn live_page(subject: &Subject, frame: Option<&str>, origin: &Origin) -> String {
     let body = el("div")
-        .class("mj-ui-stack")
+        .class("mj-blocks")
         .child(
             el("h1")
-                .class("mj-ui-title")
+                .class("mj-page-title")
                 .text(format!("The live {}", subject.name)),
         )
         .child(el("p").text(
             "This link leads to something only a running process answers: a page read again as the repository changes, a query, a form, a page past the snapshot's bound, another surface of the server or its API. Run the server in a checkout and open the same path there:",
         ))
-        .child(crate::cockpit::view::pre(format!(
+        .child(crate::cockpit::view::code("bash", format!(
             "majordomus serve\n# then open http://localhost:<port>{}",
             subject.prefix
         )))

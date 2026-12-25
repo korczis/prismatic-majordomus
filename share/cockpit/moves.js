@@ -145,6 +145,15 @@ export function install(form) {
 // left behind is read, and the findings and the outcome arrive on its channel), and a run that
 // ended or whose outcome is not known offers Implement again: the same server-confirmed preview,
 // for the run's issue, under its next attempt's key, which never answers the run before it.
+//
+// What it holds is bounded. A run's channel closes once the run has ended, an outcome that is
+// not known included, so a reload of a finished run replays it and lets go. At most as many runs
+// as the panel names (`data-mj-implement-follow-max`) are followed live at once; one beyond it
+// is shown as the server rendered it, and its own page follows it. A run's lines and timeline
+// keep the newest the server would replay of it (`data-mj-implement-bound`), and say when older
+// ones left the page. A panel with a run followed stays the reader's (`aria-busy`), so the
+// screen's refresh does not replace it; a panel replaced or removed all the same closes every
+// channel it had open.
 
 /** Wire one Implement panel: ask for the preview, show it, and start what it names once confirmed. */
 export function installImplement(panel) {
@@ -162,11 +171,22 @@ export function installImplement(panel) {
   // the work the panel names; Implement again names one run's issue, as a new attempt
   const own = { kind, id };
   let confirmedFor = own;
+  // what bounds it: the lines and events a run keeps here, and the runs followed live at once
+  const bound = Number(panel.dataset.mjImplementBound) || 0;
+  const followMax = Number(panel.dataset.mjImplementFollowMax || FOLLOW_MAX);
   // the runs this panel follows, by execution id, and the confirmation they were started under
   const followed = new Map();
   let confirmation = null;
   ask.disabled = false;
   ask.addEventListener('click', () => preview(own));
+  // a panel the page no longer holds — the screen's refresh replaced it, or a script removed
+  // it — closes every channel it opened: nobody reads them any more
+  const gone = new MutationObserver(() => {
+    if (panel.isConnected) return;
+    gone.disconnect();
+    for (const live of followed.values()) hangUp(live);
+  });
+  gone.observe(document.body, { childList: true, subtree: true });
   // the runs this server already holds for the panel's issues, started before this page
   // loaded — in another tab, on an earlier visit, before a restart — followed and replayed as
   // one this tab started (I4883)
@@ -199,10 +219,10 @@ export function installImplement(panel) {
     box.appendChild(node('p', 'mj-ui-detail-title', title));
     box.appendChild(list(p.admitted.map((a) => a.issue + ' ' + a.title + ' (key ' + a.idempotency_key + ', branch ' + a.branch + ')'), 'data-mj-implement-admitted'));
     if (p.left.length) {
-      box.appendChild(node('p', 'mj-ui-dim', 'Left now:'));
+      box.appendChild(node('p', 'mj-muted', 'Left now:'));
       box.appendChild(list(p.left.map((l) => l.issue + ': ' + l.why), 'data-mj-implement-left'));
     }
-    box.appendChild(node('p', 'mj-ui-dim', p.does + ' (' + p.effect.replace(/_/g, ' ') + ')'));
+    box.appendChild(node('p', 'mj-muted', p.does + ' (' + p.effect.replace(/_/g, ' ') + ')'));
     const actions = node('div', 'mj-ui-badges');
     if (p.confirmation) {
       const yes = node('button', 'mj-btn mj-btn--accent', 'Yes, implement');
@@ -240,7 +260,7 @@ export function installImplement(panel) {
       const link = node('a', 'mj-link', execution.id);
       link.href = (execution.links && execution.links.cockpit) || '#';
       li.appendChild(link);
-      if (run.pending) li.appendChild(node('span', 'mj-ui-dim', ' (' + run.pending + ')'));
+      if (run.pending) li.appendChild(node('span', 'mj-muted', ' (' + run.pending + ')'));
       ul.appendChild(li);
     }
     box.appendChild(ul);
@@ -275,26 +295,34 @@ export function installImplement(panel) {
     // the key says which attempt it is: implementing again never answers the run before it
     const key = execution.idempotency_key ? ' · ' + execution.idempotency_key : '';
     const named = label + ' · ' + execution.capability + ' · ' + execution.id + key;
-    head.appendChild(node('span', 'mj-ui-mono mj-ui-dim', named));
+    head.appendChild(node('span', 'mj-ui-mono mj-muted', named));
     const badge = node('span', 'mj-badge');
     badge.dataset.mjRunState = '';
     const channel = node('span', 'mj-badge mj-badge--offline', 'connecting');
     channel.dataset.mjRunChannel = '';
     head.append(badge, channel);
-    const timeline = node('ol', 'mj-ui-timeline');
+    const timeline = node('ol', 'mj-timeline');
     timeline.dataset.mjRunSteps = '';
     const output = node('pre', 'mj-pre');
     output.dataset.mjRunOutput = '';
     output.setAttribute('aria-live', 'polite');
-    const said = node('p', 'mj-ui-dim');
+    const said = node('p', 'mj-muted');
     said.dataset.mjRunSaid = '';
     said.setAttribute('role', 'status');
     const actions = node('div', 'mj-ui-badges');
     actions.dataset.mjRunActions = '';
-    block.append(head, timeline, output, said, actions);
+    // said once older lines or events left the page for the newest the bound keeps
+    const trimmed = node('p', 'mj-ui-dim');
+    trimmed.dataset.mjRunTrimmed = '';
+    trimmed.hidden = true;
+    block.append(head, trimmed, timeline, output, said, actions);
     runsArea().appendChild(block);
     const links = execution.links || {};
-    const live = { block, badge, channel, timeline, output, said, actions, label, role, links };
+    const live = {
+      block, badge, channel, timeline, output, said, actions, trimmed, label, role, links,
+      // the last event the server held when it answered this run, and the last one shown here
+      through: execution.last_sequence || 0, seen: 0, ended: false,
+    };
     followed.set(execution.id, live);
     panel.setAttribute('aria-busy', 'true'); // a followed run is the reader's until closed
     become(live, execution.state);
@@ -306,6 +334,13 @@ export function installImplement(panel) {
       tell(live, 'relayed read-only from ' + (origin.name || origin.runtime)
         + ': it is cancelled or delivered on that node');
     }
+    return connect(live);
+  }
+
+  // follow a run live from the last event shown of it: from its start when the panel first shows
+  // it, and from there when a reconciliation has more to say of one that was let go
+  async function connect(live) {
+    const id = live.block.dataset.mjRun;
     let client = null;
     try {
       client = await import(document.body.dataset.socketLib);
@@ -313,16 +348,28 @@ export function installImplement(panel) {
       // a page that names no client, or a snapshot: the execution's own page follows it
     }
     const none = 'no live channel on this page: the execution\'s own page follows it';
-    if (!client || !links.websocket) return tell(live, none);
-    live.socket = client.follow(links.websocket, {
-      message: (frame) => render(live, frame),
+    if (!client || !live.links.websocket) return tell(live, none);
+    if (Array.from(followed.values()).filter((l) => l.socket).length >= followMax) {
+      return tell(live, 'not followed live: this panel follows ' + followMax
+        + ' runs at once, and the execution\'s own page follows this one');
+    }
+    live.socket = client.follow(resumed(live.links.websocket, live.seen), {
+      message: (frame) => {
+        render(live, frame);
+        if (typeof frame.sequence !== 'number') return;
+        live.seen = frame.sequence;
+        // the channel lets go once it said the run ended and everything the server held of it is
+        // shown: an outcome not known that was reconciled since is followed by what was found
+        if (STATE_OF[frame.type]) live.ended = ENDED.includes(STATE_OF[frame.type]);
+        if (live.ended && live.seen >= live.through) hangUp(live);
+      },
       state: (state) => {
         live.channel.className = 'mj-badge mj-badge--' + state;
         live.channel.textContent = state;
       },
       // what the bound dropped before the replay is said by its sequences (I4883)
       ready: (data) => {
-        for (const gone of (data.dropped || []).filter((d) => d.execution_id === execution.id)) {
+        for (const gone of (data.dropped || []).filter((d) => d.execution_id === id)) {
           live.block.dataset.mjRunDropped = gone.from + '-' + gone.to;
           tell(live, 'events ' + gone.from + ' to ' + gone.to
             + ' of this run were dropped by the bound; it is shown from ' + (gone.to + 1));
@@ -342,6 +389,7 @@ export function installImplement(panel) {
       line.dataset.mjRunLine = d.stream;
       line.dataset.mjRunSeq = frame.sequence;
       live.output.appendChild(line);
+      keep(live, live.output);
       return;
     }
     if (frame.type === 'execution.step.completed') {
@@ -349,41 +397,58 @@ export function installImplement(panel) {
         || entry(live, frame, d.name);
       step.dataset.mjRunStepState = d.ok ? 'ok' : 'failed';
       const ended = (d.ok ? 'done' : 'not done') + (d.detail ? ': ' + d.detail : '');
-      step.querySelector('.mj-ui-timeline-body').appendChild(node('span', 'mj-ui-dim', ended));
+      step.querySelector('.mj-timeline-body').appendChild(node('span', 'mj-muted', ended));
       return;
     }
     const item = entry(live, frame, frame.type === 'execution.step.started' ? d.name : '');
-    item.querySelector('.mj-ui-timeline-body').appendChild(node('span', 'mj-ui-dim', summaryOf(d)));
+    item.querySelector('.mj-timeline-body').appendChild(node('span', 'mj-muted', summaryOf(d)));
     const state = STATE_OF[frame.type];
     if (state) become(live, state);
   }
 
   // one timeline item: what happened, and when
   function entry(live, frame, step) {
-    const li = node('li', 'mj-ui-timeline-item');
+    const li = node('li', 'mj-timeline-item');
     li.dataset.mjRunEvent = frame.type;
     // a control frame of the channel (`stream.resynced`) has no sequence, and says none
     if (typeof frame.sequence === 'number') li.dataset.mjRunSeq = frame.sequence;
     if (step) li.dataset.mjRunStep = step;
-    const dot = node('span', 'mj-ui-timeline-dot');
+    const dot = node('span', 'mj-timeline-dot');
     dot.setAttribute('aria-hidden', 'true');
-    const body = node('div', 'mj-ui-timeline-body');
+    const body = node('div', 'mj-timeline-body');
     const title = (frame.data && frame.data.title) || frame.type.replace(/^execution\./, '');
-    body.appendChild(node('span', 'mj-ui-timeline-title', title));
-    const when = node('time', 'mj-ui-timeline-when', String(frame.timestamp || '').slice(11, 19));
+    body.appendChild(node('span', 'mj-timeline-title', title));
+    const when = node('time', 'mj-timeline-when', String(frame.timestamp || '').slice(11, 19));
     when.setAttribute('datetime', frame.timestamp || '');
     li.append(dot, body, when);
     live.timeline.appendChild(li);
+    keep(live, live.timeline);
     return li;
+  }
+
+  // the newest `bound` entries of a run's lines or timeline; the page says when older ones left
+  function keep(live, list) {
+    if (!bound || list.children.length <= bound) return;
+    while (list.children.length > bound) list.firstElementChild.remove();
+    live.block.dataset.mjRunKept = String(bound);
+    live.trimmed.hidden = false;
+    live.trimmed.textContent = 'Older lines and events of this run were dropped from this page: it '
+      + 'keeps the newest ' + bound + ' of each, as many as the server replays. The execution\'s '
+      + 'own page holds its history.';
+  }
+
+  // stop following a run live; its block stays until it is closed
+  function hangUp(live) {
+    if (live.socket) live.socket.close();
+    live.socket = null;
   }
 
   // the run's state, said by its badge, and the answers it allows
   function become(live, state) {
     live.state = state;
-    live.badge.className = 'mj-badge mj-badge--' + state;
+    live.badge.className = 'mj-badge mj-badge--' + (state === 'unknown_outcome' ? 'unknown' : state);
     live.badge.textContent = state;
     live.block.dataset.mjRunState = state;
-    if (ENDED.includes(state) && live.socket) live.socket.close();
     const stopped = 'cancelled: the worker was stopped; the timeline says where its claim stands';
     if (state === 'cancelled') tell(live, stopped);
     live.actions.textContent = '';
@@ -393,9 +458,9 @@ export function installImplement(panel) {
         () => retry(live)],
       ['Deliver', 'deliver', live.role === 'run' && state === 'succeeded' && run && delivery,
         () => deliver(live)],
-      ['Reconcile', 'reconcile', live.role === 'run' && state === 'unknown' && reconciler,
+      ['Reconcile', 'reconcile', live.role === 'run' && state === 'unknown_outcome' && reconciler,
         () => reconcile(live)],
-      ['Implement again', 'again', live.role === 'run' && (ENDED.includes(state) || state === 'unknown'),
+      ['Implement again', 'again', live.role === 'run' && ENDED.includes(state),
         () => preview({ kind: 'issue', id: live.label, again: true })],
       ['Close', 'close', true, () => close(live)],
     ];
@@ -435,6 +500,12 @@ export function installImplement(panel) {
     const answer = await api(reconciler, post({ id: live.block.dataset.mjRun }));
     const found = answer.ok && answer.body ? 'reconciled: ' + answer.body.outcome + ': ' + answer.body.found.join('; ') : refusal(answer);
     tell(live, found);
+    // its channel was let go when its outcome was not known: what was found is read from there,
+    // up to the last event the run holds now
+    if (!answer.ok || live.socket) return;
+    const now = answer.body.execution || {};
+    live.through = now.last_sequence || live.through;
+    if (live.through > live.seen) await connect(live);
   }
 
   async function deliver(live) {
@@ -447,7 +518,7 @@ export function installImplement(panel) {
 
   // close one run's block and its channel; the run itself goes on, and its own page follows it
   function close(live) {
-    if (live.socket) live.socket.close();
+    hangUp(live);
     followed.delete(live.block.dataset.mjRun);
     live.block.remove();
     if (!followed.size) panel.setAttribute('aria-busy', 'false');
@@ -473,11 +544,12 @@ export function installImplement(panel) {
     settle(false);
   }
 
-  // the panel is the screen's again; `clear` drops what it shows
+  // the preview is done with; `clear` drops what it shows. The panel is the screen's again only
+  // when no run is followed in it: a followed run stays the reader's until it is closed
   function settle(clear) {
     if (clear) holder.textContent = '';
     ask.disabled = false;
-    panel.setAttribute('aria-busy', 'false');
+    panel.setAttribute('aria-busy', String(followed.size > 0));
   }
 
   function say(tone, text) {
@@ -488,7 +560,12 @@ export function installImplement(panel) {
   }
 }
 
-// what each typed event says of the run's state; one this build does not know changes nothing
+// how many runs a panel follows live at once when it names no number of its own: each is a
+// channel of the server's, which serves a bounded number for every tab together
+const FOLLOW_MAX = 8;
+
+// what each typed event says of the run's state, in the server's own words (`ExecutionState`);
+// one this build does not know changes nothing
 const STATE_OF = {
   'execution.queued': 'queued',
   'execution.started': 'running',
@@ -497,9 +574,19 @@ const STATE_OF = {
   'execution.failed': 'failed',
   'execution.cancelled': 'cancelled',
   'execution.refused': 'refused',
-  'execution.unknown_outcome': 'unknown',
+  'execution.unknown_outcome': 'unknown_outcome',
 };
-const ENDED = ['succeeded', 'failed', 'cancelled', 'refused'];
+// the states after which nothing more is followed live: the final ones, and an outcome that is
+// not known, which only a reconciliation moves on and the execution's own page shows
+const ENDED = ['succeeded', 'failed', 'cancelled', 'refused', 'unknown_outcome'];
+
+// the channel's path resumed after `seen`, the last event shown; untouched before the first
+function resumed(path, seen) {
+  if (!seen) return path;
+  const url = new URL(path, window.location.href);
+  url.searchParams.set('after', String(seen));
+  return url.pathname + url.search;
+}
 
 // one line for any event's data: the fields a reader looks for, whichever the event carries
 function summaryOf(d) {

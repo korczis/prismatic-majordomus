@@ -54,7 +54,7 @@ trap 'serve_down' EXIT
 serve_up serve.out serve.err || exit 1
 drain="$(curl -s --max-time 120 "$U/ui/panels/drain?fragment")"
 section="$(printf '%s' "$drain" | sed -n 's/.*id="throughput"\(.*\)/\1/p')"
-[ -n "$section" ] || { echo "    the drain draws no throughput"; printf '%s\n' "$drain" | grep -o 'mj-ui-empty">[^<]*' | sed 's/^/    | /'; echo; exit 1; }
+[ -n "$section" ] || { echo "    the drain draws no throughput"; printf '%s\n' "$drain" | grep -o 'mj-empty">[^<]*' | sed 's/^/    | /'; echo; exit 1; }
 # the window the queue states, read from the same answer the screen reads
 days="$(curl -s --max-time 120 "$U/api/v1/pull-requests" | jq -r '.throughput.window_days')"
 [ "$days" = 7 ] || { echo "    the queue states a window of '$days' days, and this case's expectation is written for 7"; exit 1; }

@@ -1,0 +1,25 @@
+{#- A use case as a lesson of the academy: its place in the order, the lessons beside it, and the
+    reader's mark. The caller sets `cat` and `u`. A use case with no recorded run is no lesson
+    and draws nothing. -#}
+{%- set captured %}{% include "partials/academy-order.html" %}{% endset -%}
+{%- set order = captured | trim | split(pat=" ") -%}
+{%- if u.id in order -%}
+{%- set state %}{% include "partials/academy-state.html" %}{% endset -%}
+<nav aria-label="Academy" data-academy class="mt-10 rounded-base border border-default bg-neutral-primary-soft p-4" x-data="{ {{ state | trim }} }">
+  {%- for id in order -%}{%- if id == u.id -%}
+  {%- set at = loop.index0 -%}
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p id="lesson-{{ u.id }}" class="m-0 text-sm text-body"><a href="{{ get_url(path='/academy/', trailing_slash=true) }}" class="font-medium text-fg-brand hover:underline">Academy</a>, lesson <span class="font-mono text-heading">{{ loop.index }}</span> of <span class="font-mono text-heading">{{ order | length }}</span></p>
+    {% set lesson_id = u.id %}{% include "partials/academy-done.html" %}
+  </div>
+  <div class="mt-3 grid gap-3 sm:grid-cols-2">
+    {%- if at > 0 %}{%- set p = cat.use_cases[cat.uc_index[order[at - 1]]] %}
+    <a rel="prev" href="{{ get_url(path='/use-cases/' ~ p.id ~ '/', trailing_slash=true) }}" class="flex min-h-11 flex-col rounded-base border border-default bg-neutral-primary p-3 hover:bg-neutral-secondary-medium"><span class="text-xs text-body-subtle">Previous</span><span class="text-sm font-medium text-heading">{{ p.title }}</span></a>
+    {%- endif %}
+    {%- if at + 1 < order | length %}{%- set n = cat.use_cases[cat.uc_index[order[at + 1]]] %}
+    <a rel="next" href="{{ get_url(path='/use-cases/' ~ n.id ~ '/', trailing_slash=true) }}" class="flex min-h-11 flex-col rounded-base border border-default bg-neutral-primary p-3 hover:bg-neutral-secondary-medium sm:col-start-2 sm:text-end"><span class="text-xs text-body-subtle">Next</span><span class="text-sm font-medium text-heading">{{ n.title }}</span></a>
+    {%- endif %}
+  </div>
+  {%- endif -%}{%- endfor %}
+</nav>
+{%- endif %}

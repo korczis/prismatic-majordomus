@@ -1,6 +1,6 @@
 /* The site's two figures: a diagram's viewer and a chart (ADR 0152). Hand-written, over the
-   design tokens, and imported by the site's Tailwind entry point only: the Cockpit and
-   `majordomus ui` draw their own graphs and load none of this.
+   design tokens, and imported by every surface that shows a document: the site, the Cockpit and
+   `majordomus ui`, which serve the same viewer (I2656).
 
    The same contract as share/design/primitives.css. Every colour is a role (`--mj-*`,
    generated from share/design/tokens.yaml) and the pairs used here are ones the primitives

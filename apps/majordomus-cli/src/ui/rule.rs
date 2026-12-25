@@ -13,7 +13,8 @@ use crate::cockpit::html::{el, El};
 
 use super::source::{ask_input, Answer};
 use super::view::{
-    code_link, none, object, object_or, panel, state, table, text, unanswered, value,
+    code_link, fact, fact_tiles, none, object, object_or, panel, state, table, text, unanswered,
+    value,
 };
 
 /// A rule id as the index writes them (`project.worktree-topology`, `majordomus.adr-integrity@1`):
@@ -56,7 +57,7 @@ pub fn ask(ctx: &Context, id: &str) -> Answer {
 
 fn chips(ids: Vec<String>) -> El {
     if ids.is_empty() {
-        return el("span").class("mj-ui-dim").text("none");
+        return el("span").class("mj-muted").text("none");
     }
     el("span")
         .class("mj-ui-badges")
@@ -92,12 +93,6 @@ pub fn inspector(answer: &Answer, id: &str) -> El {
         let proof = a.get("proof").cloned().unwrap_or(Value::Null);
         let rule = proof.get("rule").cloned().unwrap_or(Value::Null);
         let enforcement = rule.get("enforcement").cloned().unwrap_or(Value::Null);
-        let fact = |label: &str, value: El| {
-            el("div")
-                .class("mj-ui-fact")
-                .child(el("dt").text(label))
-                .child(el("dd").child(value))
-        };
         let tests = proof
             .get("tests")
             .and_then(Value::as_array)
@@ -120,7 +115,7 @@ pub fn inspector(answer: &Answer, id: &str) -> El {
                 el("tr")
                     .child(el("td").child(test))
                     .child(el("td").child(state(t, "state")))
-                    .child(el("td").class("mj-ui-dim").text(value(t, "meaning")))
+                    .child(el("td").class("mj-muted").text(value(t, "meaning")))
             })
             .collect::<Vec<_>>();
         let missing = text(&a, "missing");
@@ -133,7 +128,7 @@ pub fn inspector(answer: &Answer, id: &str) -> El {
                     .class("mj-ui-detail-head")
                     .child(
                         el("p")
-                            .class("mj-ui-mono mj-ui-dim")
+                            .class("mj-ui-mono mj-muted")
                             .text(value(&rule, "identity")),
                     )
                     .child(
@@ -149,17 +144,16 @@ pub fn inspector(answer: &Answer, id: &str) -> El {
                             .child(state(&proof, "state"))
                             .child(
                                 el("a")
-                                    .class("mj-ui-more")
+                                    .class("mj-more")
                                     .attr("href", super::governance::ROUTE)
                                     .text("Close"),
                             ),
                     ),
             )
-            .child(el("p").class("mj-ui-lead").text(text(&rule, "statement")))
+            .child(el("p").class("mj-page-lead").text(text(&rule, "statement")))
             .child(el("p").class("mj-ui-line").text(text(&proof, "meaning")))
             .child(
-                el("dl")
-                    .class("mj-ui-facts")
+                fact_tiles([])
                     .child(fact(
                         "Enforced",
                         el("span").class("mj-ui-mono").text(format!(
@@ -191,14 +185,14 @@ pub fn inspector(answer: &Answer, id: &str) -> El {
                         object_or(&text(&rule, "uri"), &text(&rule, "path"))
                     })),
             )
-            .child(el("h4").class("mj-ui-panel-title").text("What proves it"))
+            .child(el("h4").class("mj-panel-title").text("What proves it"))
             .child(table(
                 &["Test", "State", "What that means"],
                 tests,
                 "It names no test.",
             ))
             .when(!missing.is_empty(), |s| {
-                s.child(el("h4").class("mj-ui-panel-title").text("To prove it"))
+                s.child(el("h4").class("mj-panel-title").text("To prove it"))
                     .child(el("code").class("mj-ui-mono").text(missing))
             })
     });

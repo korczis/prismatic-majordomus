@@ -41,11 +41,13 @@
 pub(crate) mod capabilities;
 pub(crate) mod claim;
 pub(crate) mod command;
+pub(crate) mod components;
 pub(crate) mod dashboard;
 pub(crate) mod delivery;
 pub(crate) mod deployments;
 pub(crate) mod docs;
 pub(crate) mod evidence;
+pub(crate) mod execution;
 pub(crate) mod governance;
 pub(crate) mod icons;
 pub(crate) mod idd;
@@ -58,6 +60,7 @@ pub(crate) mod milestone;
 pub(crate) mod navbar;
 pub(crate) mod observatory;
 pub(crate) mod peers;
+pub(crate) mod propose;
 pub(crate) mod prose;
 pub(crate) mod prs;
 pub(crate) mod roadmap;
@@ -236,6 +239,12 @@ pub(crate) const SCREENS: &[Screen] = &[
         answers: "What the work left for review, and whether the deriver is still writing.",
     },
     Screen {
+        route: components::ROUTE,
+        title: "Components",
+        icon: "layers",
+        answers: "What these pages are composed of, and what proves each part.",
+    },
+    Screen {
         route: docs::ROUTE,
         title: "Documentation",
         icon: "book",
@@ -261,6 +270,7 @@ pub(crate) const PANELS: &[&str] = &[
     dashboard::PULL_REQUESTS_PANEL,
     deployments::DELIVERY_PANEL,
     prs::PANEL,
+    prs::TRACE_PANEL,
     idd::STANDING_PANEL,
     idd::SHARED_SCOPE_PANEL,
 ];
@@ -406,10 +416,10 @@ impl Ui {
         }
         if behind {
             screen.main = crate::cockpit::html::el("div")
-                .class("mj-ui-stack")
+                .class("mj-blocks")
                 .child(
                     crate::cockpit::html::el("p")
-                        .class("mj-ui-dim")
+                        .class("mj-muted")
                         .attr(view::CATCHING_UP, "")
                         .text("The repository changed: this screen shows it as it was, and is being read again."),
                 )
@@ -419,10 +429,10 @@ impl Ui {
         // itself; the fragment a screen pulls in does not, or the screen would have two.
         if !fragment && PANELS.contains(&path) {
             screen.main = crate::cockpit::html::el("div")
-                .class("mj-ui-stack")
+                .class("mj-blocks")
                 .child(
                     crate::cockpit::html::el("h1")
-                        .class("mj-ui-title")
+                        .class("mj-page-title")
                         .text(&screen.title),
                 )
                 .child(screen.main);
@@ -464,6 +474,7 @@ impl Ui {
                 screen,
             )
         };
+        let body = crate::web::markdown::viewer(&body, self.assets.diagrams()).unwrap_or(body);
         let mut response = Response::new(status, "text/html; charset=utf-8", body);
         for (name, value) in [
             ("Cache-Control", "no-cache"),
@@ -489,7 +500,7 @@ impl Ui {
     ) -> shell::View {
         match path {
             "" | PREFIX => dashboard::screen(ctx),
-            idd::ROUTE => idd::screen(ctx, query),
+            idd::ROUTE => idd::screen_for(ctx, query, remote),
             roadmap::ROUTE => roadmap::screen(ctx, query),
             work::ROUTE => work::screen(ctx, query),
             issues::ROUTE => issues::screen(ctx, query),
@@ -498,10 +509,11 @@ impl Ui {
             peers::ROUTE => peers::screen(ctx, &self.assets.url(peers::LIB), remote),
             delivery::ROUTE => delivery::screen(ctx),
             deployments::ROUTE => deployments::screen(ctx),
-            command::ROUTE => command::screen(ctx, query),
+            command::ROUTE => command::screen(ctx, query, remote),
             capabilities::ROUTE => capabilities::screen(ctx, query),
             skills::ROUTE => skills::screen(ctx),
-            docs::ROUTE => docs::screen(ctx),
+            components::ROUTE => components::screen(ctx),
+            docs::ROUTE => docs::screen(ctx, query),
             trends::ROUTE => trends::screen(ctx),
             evidence::ROUTE => evidence::screen(ctx, query),
             knowledge::ROUTE => knowledge::screen(ctx),
@@ -517,6 +529,7 @@ impl Ui {
             dashboard::PULL_REQUESTS_PANEL => dashboard::pull_requests_panel(ctx, query),
             deployments::DELIVERY_PANEL => deployments::delivery_panel(ctx),
             prs::PANEL => prs::panel_view(ctx, query),
+            prs::TRACE_PANEL => prs::trace_panel(ctx, query),
             idd::STANDING_PANEL => idd::standing_panel(ctx, query),
             idd::SHARED_SCOPE_PANEL => idd::shared_scope_panel(ctx, query),
             other => shell::not_found(other),
@@ -884,7 +897,7 @@ mod tests {
                 governance::ROUTE,
                 governance::screen(&ctx, &[("rule".into(), "no.such-rule".into())]),
             ),
-            (command::ROUTE, command::screen(&ctx, &[])),
+            (command::ROUTE, command::screen(&ctx, &[], false)),
             (
                 capabilities::ROUTE,
                 capabilities::screen(&ctx, &[("id".into(), "plan.status".into())]),
@@ -892,13 +905,14 @@ mod tests {
             (deployments::ROUTE, deployments::screen(&ctx)),
             (trends::ROUTE, trends::screen(&ctx)),
             (skills::ROUTE, skills::screen(&ctx)),
-            (docs::ROUTE, docs::screen(&ctx)),
+            (components::ROUTE, components::screen(&ctx)),
+            (docs::ROUTE, docs::screen(&ctx, &[])),
             (knowledge::ROUTE, knowledge::screen(&ctx)),
         ] {
             let html = view.main.render();
             assert_eq!(view.status, 200, "{route}");
-            assert!(html.contains("mj-ui-hero"), "{route} has no hero");
-            assert!(html.contains("mj-ui-panel"), "{route} has no panel");
+            assert!(html.contains("mj-page-head"), "{route} has no page head");
+            assert!(html.contains("mj-panel"), "{route} has no panel");
             assert!(html.contains("mj-ui-source"), "{route} names no source");
             assert!(
                 !html.contains("NaN") && !html.contains("undefined"),

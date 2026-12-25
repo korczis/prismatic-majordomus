@@ -13,8 +13,8 @@ use crate::cockpit::html::{el, El};
 use super::shell::View;
 use super::source::{ask_all, Answer, Availability, Reading, Source};
 use super::view::{
-    hero, kpi, kpi_state, link, list, more, nothing, object, panel, state, table, text, unanswered,
-    wide,
+    fact, fact_tiles, hero, kpi, kpi_state, link, list, more, nothing, object, panel, state, table,
+    text, unanswered, wide,
 };
 use crate::web::discover::DOCS_MOUNT;
 
@@ -90,12 +90,12 @@ pub fn screen(ctx: &Context) -> View {
     // In the order a reviewer reads: what awaits them, what it is about, how to review it,
     // and last whether the queue is still being filled.
     let grid = el("div")
-        .class("mj-ui-grid")
+        .class("mj-panels")
         .children(queue_panels(queue))
         .child(panel(
             "How to review",
             "The commands a reviewer runs, in order. This screen only reads the queue; promoting and rejecting are a person's act.",
-            el("div").class("mj-ui-stack").child(review()).child(manual()),
+            el("div").class("mj-blocks").child(review()).child(manual()),
             &[],
         ))
         .child(panel(
@@ -107,7 +107,7 @@ pub fn screen(ctx: &Context) -> View {
 
     View::new(
         "Knowledge",
-        el("div").class("mj-ui-stack").child(top).child(grid),
+        el("div").class("mj-blocks").child(top).child(grid),
     )
 }
 
@@ -190,20 +190,14 @@ fn deriver(status: &Answer) -> El {
         (Some(false), _) => "not judged; the findings say why",
         (None, _) => "the status carries no judgement",
     };
-    let fact = |name: &str, value: String| {
-        el("div")
-            .class("mj-ui-fact")
-            .child(el("dt").text(name))
-            .child(el("dd").text(value))
-    };
-    let facts = el("dl")
-        .class("mj-ui-facts")
+    let fact = |name: &str, value: String| fact(name, el("span").text(value));
+    let facts = fact_tiles([])
         .child(fact("Up to date", verdict.to_string()))
         .child(fact("Last learned from", mark("last_derived")))
         .child(fact("Last session closed", mark("last_closed")))
         .child(fact("Why", text(answer, "freshness_reason")));
     let findings = list(status, "/findings");
-    let body = el("div").class("mj-ui-stack").child(facts);
+    let body = el("div").class("mj-blocks").child(facts);
     if findings.is_empty() {
         return body;
     }
@@ -317,14 +311,14 @@ fn subjects(queue: &Answer) -> El {
         .map(|group| {
             el("tr")
                 .child(el("td").text(text(group, "about")))
-                .child(el("td").class("mj-ui-dim").text(text(group, "route")))
+                .child(el("td").class("mj-muted").text(text(group, "route")))
                 .child(el("td").text(size(group, "candidates")))
                 .child(el("td").text(size(group, "rejected")))
                 .child(el("td").text(size(group, "episodes")))
         })
         .collect::<Vec<_>>();
     let shown = rows.len();
-    let body = el("div").class("mj-ui-stack").child(table(
+    let body = el("div").class("mj-blocks").child(table(
         &["About", "Route", "Awaiting", "Rejected", "Episodes"],
         rows,
         "No record derived from an observation awaits review.",
@@ -358,17 +352,17 @@ fn candidates(queue: &Answer) -> El {
                         .child(object(&uri, id))
                         .child(super::prose::title(&text(record, "title"))),
                 )
-                .child(el("td").class("mj-ui-dim").text(text(record, "class")))
-                .child(el("td").class("mj-ui-dim").text(from))
+                .child(el("td").class("mj-muted").text(text(record, "class")))
+                .child(el("td").class("mj-muted").text(from))
                 .child(
                     el("td")
                         .child(state(record, "freshness"))
-                        .child(el("span").class("mj-ui-dim").text(waited(record))),
+                        .child(el("span").class("mj-muted").text(waited(record))),
                 )
         })
         .collect::<Vec<_>>();
     let shown = rows.len();
-    let body = el("div").class("mj-ui-stack").child(table(
+    let body = el("div").class("mj-blocks").child(table(
         &["Record", "Class", "From", "Waiting"],
         rows,
         "No candidate awaits review.",
@@ -473,7 +467,7 @@ mod tests {
             ),
             "{html}"
         );
-        assert!(!html.contains("mj-ui-fact"), "{html}");
+        assert!(!html.contains("mj-fact"), "{html}");
     }
 
     /// The screen reads in the order a reviewer works: the queue, how to review it, then
@@ -517,7 +511,7 @@ mod tests {
         let ctx = repo.context().expect("a context");
         let html = screen(&ctx).main.render();
         let labels: Vec<&str> = html
-            .split("<span class=\"mj-ui-kpi-label\">")
+            .split("<span class=\"mj-kpi-label\">")
             .skip(1)
             .filter_map(|rest| rest.split('<').next())
             .collect();

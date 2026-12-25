@@ -13,18 +13,28 @@
 //!   { "journal": 1, "event": <ExecutionEvent> }    one event, exactly as the stream carried it
 //! ```
 //!
+//! An execution another process runs and reports here adds a third kind of line,
+//! `{ "journal": 1, "reported": <n> }`: the reporter's sequence the store holds everything up
+//! to, so that a server started while the reporter still runs resumes its report where it was.
+//!
 //! A reader takes the last snapshot and folds the events after its `last_sequence` into it,
 //! which is how the store itself builds a snapshot, so the record a restart answers is the
 //! one the stream described. A line that does not parse — the torn last line of a process
-//! that was killed mid-write — is counted and passed over, never fatal: every complete line
-//! before it still counts, and the file is written again whole so the next append does not
-//! glue onto the torn bytes.
+//! that was killed mid-write, or bytes that are not UTF-8 — is counted and passed over, never
+//! fatal: every complete line before and after it still counts, an append starts on a line of
+//! its own whatever the file ends with, and the file is written again whole at the next start.
+//! A gap in the events (lines lost between two that were kept) is kept as it is: the events
+//! before it still count, and a page of the history stops at it, so the next page names the
+//! missing sequences as dropped rather than running over them.
 //!
-//! Bounded like the store. A file holds at most [`super::Limits::max_events`] event lines:
-//! the append that reaches the bound compacts the file to its newest three quarters behind a
-//! fresh snapshot, so a long run costs a constant amount of disk and the head of the file
-//! says from which sequence its events are kept. The number of files is the store's number
-//! of executions: a record the store forgets is removed from disk in the same step.
+//! Bounded like the store. A file holds at most [`super::Limits::max_events`] lines after its
+//! head: the append that reaches the bound compacts the file to its newest three quarters
+//! behind a fresh snapshot, so a long run costs a constant amount of disk and the head of the
+//! file says from which sequence its events are kept. The number of files is the store's
+//! number of executions: a record the store forgets is removed from disk in the same step. A
+//! file is replaced only by writing beside it, syncing, renaming over it and syncing the
+//! directory, so a crash leaves the old file or the new one, never an empty one; and a file
+//! nothing can be rebuilt from is set aside as `<id>.jsonl.damaged`, never deleted.
 //!
 //! Durable at the moments that decide (I4885). A line written is in the operating system's
 //! cache, and a power loss takes what the cache had not handed to the disk. Every snapshot
@@ -97,6 +107,10 @@ struct Line {
     /// may keep it (I4885): what a repeated start after a restart is matched against.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     digest: Option<String>,
+    /// The reporter's sequence the store holds everything up to, for an execution another
+    /// process runs and reports here.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    reported: Option<u64>,
 }
 
 /// What the journal said when the store opened it, for `executions.list` and the log.
@@ -118,7 +132,8 @@ pub struct JournalStatus {
     /// How many lines could not be read (a torn last line, a line of another version) and
     /// were passed over.
     pub damaged_lines: usize,
-    /// How many files held nothing an execution could be rebuilt from, and were removed.
+    /// How many files held nothing an execution could be rebuilt from, or could not be read,
+    /// and were set aside beside the journal as `<id>.jsonl.damaged`.
     pub unreadable_files: usize,
     /// How many writes to the journal failed since this server started. A failed write never
     /// fails an execution; it is counted here and logged, and the first one of each execution
@@ -140,12 +155,16 @@ pub struct Recovered {
     /// When it was accepted, in nanoseconds since the epoch: what orders two executions whose
     /// `created_at` (to the second) is the same.
     pub accepted: u64,
-    /// The events the file holds, oldest first, densely, at most the bound.
+    /// The events the file holds, oldest first and in order, at most the bound; a gap is
+    /// kept as it is, never closed by dropping what came before it.
     pub events: Vec<ExecutionEvent>,
     /// How many lines of the file could not be read.
     pub damaged: usize,
     /// The digest of a keyed start's input, when the last snapshot line kept it.
     pub digest: Option<String>,
+    /// The reporter's sequence the store held everything up to, for an execution another
+    /// process reported here; `None` when the file says nothing of one.
+    pub reported: Option<u64>,
 }
 
 /// What a snapshot line is written with: the record, when it was accepted, and the digest of
@@ -230,9 +249,19 @@ impl ExecutionJournal {
     }
 
     /// Start an execution's file with its snapshot as accepted, replacing whatever a file of
-    /// that id held: synced, and its name with it.
+    /// that id held: written beside it and renamed over it ([`Self::replace`]).
     pub fn accept(&self, head: Head<'_>) -> std::io::Result<()> {
-        self.write_synced(&self.file(&head.snapshot.id), &snapshot_line(head))?;
+        self.replace(&head.snapshot.id, &snapshot_line(head))
+    }
+
+    /// Write `text` as an execution's whole file: into `<id>.jsonl.partial`, synced, renamed
+    /// over the file, and the directory synced, so that a crash at any point leaves either the
+    /// file as it was or the file as it is now, and never an empty one where a snapshot was. A
+    /// sync the disk refuses is an error: durability that did not happen is never assumed.
+    fn replace(&self, id: &ExecutionId, text: &str) -> std::io::Result<()> {
+        let partial = self.dir.join(format!("{id}.jsonl.partial"));
+        self.write_synced(&partial, text)?;
+        std::fs::rename(&partial, self.file(id))?;
         self.sync_dir()
     }
 
@@ -246,6 +275,7 @@ impl ExecutionJournal {
             accepted: None,
             event: Some(event.clone()),
             digest: None,
+            reported: None,
         });
         self.append_text(&event.execution_id, &line, sync)
     }
@@ -255,10 +285,31 @@ impl ExecutionJournal {
         self.append_text(&head.snapshot.id, &snapshot_line(head), true)
     }
 
+    /// Append the reporter's sequence the store now holds everything up to, for an execution
+    /// another process runs and reports here. It waits for the next sync as an output line does:
+    /// the file is synced in order, so it is never kept without the events it counts.
+    pub fn append_reported(&self, id: &ExecutionId, through: u64) -> std::io::Result<()> {
+        self.append_text(id, &reported_line(through), false)
+    }
+
+    /// Append one line. A file that does not end with a newline — an append cut short by a
+    /// full disk or a kill — is ended first, so the new line is a line of its own and the torn
+    /// bytes are one damaged line rather than the ruin of this one.
     fn append_text(&self, id: &ExecutionId, text: &str, sync: bool) -> std::io::Result<()> {
+        use std::io::{Read, Seek, SeekFrom};
         let mut file = std::fs::OpenOptions::new()
+            .read(true)
             .append(true)
             .open(self.file(id))?;
+        let len = file.metadata()?.len();
+        if len > 0 {
+            let mut last = [0u8; 1];
+            file.seek(SeekFrom::Start(len - 1))?;
+            file.read_exact(&mut last)?;
+            if last[0] != b'\n' {
+                file.write_all(b"\n")?;
+            }
+        }
         file.write_all(text.as_bytes())?;
         if sync {
             file.sync_data()?;
@@ -267,15 +318,22 @@ impl ExecutionJournal {
         Ok(())
     }
 
-    /// Write an execution's file again: `head`'s snapshot, then the newest `keep` of the
-    /// events the file holds. Written beside it, synced, and renamed over it, so a reader
-    /// never sees half a file and a power loss leaves the old file or the new one. Answers how
-    /// many events the file holds afterwards.
+    /// Write an execution's file again: `head`'s snapshot, the reporter's sequence when the file
+    /// held one, then the newest `keep` of the events the file holds. Written beside it, synced
+    /// and renamed over it ([`Self::replace`]), so a reader never sees half a file and a power
+    /// loss leaves the old file or the new one. Answers how many events the file holds
+    /// afterwards.
     pub fn compact(&self, head: Head<'_>, keep: usize) -> std::io::Result<usize> {
         let id = &head.snapshot.id;
-        let held = self.read(id)?.map(|r| r.events).unwrap_or_default();
+        let (held, reported) = self
+            .read(id)?
+            .map(|r| (r.events, r.reported))
+            .unwrap_or_default();
         let kept = &held[held.len().saturating_sub(keep)..];
         let mut text = snapshot_line(head);
+        if let Some(through) = reported {
+            text.push_str(&reported_line(through));
+        }
         for event in kept {
             text.push_str(&render(&Line {
                 journal: JOURNAL_VERSION,
@@ -283,12 +341,10 @@ impl ExecutionJournal {
                 accepted: None,
                 event: Some(event.clone()),
                 digest: None,
+                reported: None,
             }));
         }
-        let partial = self.dir.join(format!("{id}.jsonl.partial"));
-        self.write_synced(&partial, &text)?;
-        std::fs::rename(&partial, self.file(id))?;
-        self.sync_dir().map(|()| kept.len())
+        self.replace(id, &text).map(|()| kept.len())
     }
 
     /// Remove an execution's file, and its worker's: the store has forgotten it.
@@ -300,20 +356,23 @@ impl ExecutionJournal {
         }
     }
 
-    /// One execution's file, read. `None` when there is no file, or nothing in it an
-    /// execution can be rebuilt from (no snapshot line).
+    /// One execution's file, read as bytes, line by line. `None` when there is no file, or
+    /// nothing in it an execution can be rebuilt from (no snapshot line).
     pub fn read(&self, id: &ExecutionId) -> std::io::Result<Option<Recovered>> {
-        let text = match std::fs::read_to_string(self.file(id)) {
-            Ok(text) => text,
+        let bytes = match std::fs::read(self.file(id)) {
+            Ok(bytes) => bytes,
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
             Err(e) => return Err(e),
         };
-        Ok(parse(id, &text))
+        Ok(parse(id, &bytes))
     }
 
-    /// Every execution the journal holds, and how many files held nothing readable (they are
-    /// removed). A leftover `.partial` of a compaction that did not finish is removed too: the
-    /// file it was to replace is still whole.
+    /// Every execution the journal holds, and how many files held nothing readable. Such a
+    /// file — no snapshot of this version, or one that cannot be read at all — is set aside as
+    /// `<id>.jsonl.damaged`, where no later read takes it for a journal file and a person can
+    /// still look at it: a file a newer server wrote is not an older one's to destroy. A
+    /// leftover `.partial` of a compaction that did not finish is removed: the file it was to
+    /// replace is still whole. Only a directory that cannot be listed is an error.
     pub fn read_all(&self) -> std::io::Result<(Vec<Recovered>, usize)> {
         let mut found = Vec::new();
         let mut unreadable = 0usize;
@@ -331,11 +390,11 @@ impl ExecutionJournal {
             let Some(id) = name.strip_suffix(".jsonl").and_then(ExecutionId::parse) else {
                 continue;
             };
-            match self.read(&id)? {
-                Some(recovered) => found.push(recovered),
-                None => {
+            match self.read(&id) {
+                Ok(Some(recovered)) => found.push(recovered),
+                Ok(None) | Err(_) => {
                     unreadable += 1;
-                    let _ = std::fs::remove_file(&path);
+                    let _ = std::fs::rename(&path, path.with_extension("jsonl.damaged"));
                 }
             }
         }
@@ -343,40 +402,42 @@ impl ExecutionJournal {
     }
 }
 
-/// Parse one file's text: the last snapshot of `id`, its events densely by sequence, and the
-/// lines that could not be read.
-fn parse(id: &ExecutionId, text: &str) -> Option<Recovered> {
+/// Parse one file's bytes: the last snapshot of `id`, its events in order by sequence, the
+/// reporter's last sequence, and the lines that could not be read. Each line is parsed on its
+/// own, so bytes that are not UTF-8 damage the line they are in and nothing else.
+fn parse(id: &ExecutionId, bytes: &[u8]) -> Option<Recovered> {
     let mut snapshot: Option<Execution> = None;
     let mut digest: Option<String> = None;
     let mut accepted = 0u64;
     let mut events: Vec<ExecutionEvent> = Vec::new();
     let mut damaged = 0usize;
-    for raw in text.lines().filter(|l| !l.trim().is_empty()) {
-        let line = match serde_json::from_str::<Line>(raw) {
+    let mut reported = None;
+    let lines = bytes
+        .split(|b| *b == b'\n')
+        .filter(|l| !l.iter().all(u8::is_ascii_whitespace));
+    for raw in lines {
+        let line = match serde_json::from_slice::<Line>(raw) {
             Ok(line) if line.journal == JOURNAL_VERSION => line,
             _ => {
                 damaged += 1;
                 continue;
             }
         };
-        match (line.snapshot, line.event) {
-            (Some(s), None) if &s.id == id => {
+        match (line.snapshot, line.event, line.reported) {
+            (Some(s), None, None) if &s.id == id => {
                 accepted = line.accepted.unwrap_or(accepted);
                 digest = line.digest;
                 snapshot = Some(s);
             }
-            (None, Some(e)) if &e.execution_id == id => {
-                // dense and in order: a line that repeats or goes back is passed over, and a
-                // gap starts the kept run again from the event after it
+            (None, Some(e), None) if &e.execution_id == id => {
+                // in order: a line that repeats or goes back is passed over; one after a gap
+                // is kept with everything before it, and the gap is a page's to name
                 match events.last().map(|l| l.sequence) {
                     Some(last) if e.sequence <= last => damaged += 1,
-                    Some(last) if e.sequence != last + 1 => {
-                        events.clear();
-                        events.push(e);
-                    }
                     _ => events.push(e),
                 }
             }
+            (None, None, Some(through)) => reported = Some(through),
             _ => damaged += 1,
         }
     }
@@ -386,6 +447,19 @@ fn parse(id: &ExecutionId, text: &str) -> Option<Recovered> {
         events,
         damaged,
         digest,
+        reported,
+    })
+}
+
+/// A line of the reporter's sequence.
+fn reported_line(through: u64) -> String {
+    render(&Line {
+        journal: JOURNAL_VERSION,
+        snapshot: None,
+        accepted: None,
+        event: None,
+        reported: Some(through),
+        digest: None,
     })
 }
 
@@ -397,6 +471,7 @@ fn snapshot_line(head: Head<'_>) -> String {
         accepted: Some(head.accepted),
         event: None,
         digest: head.digest.map(str::to_string),
+        reported: None,
     })
 }
 
@@ -713,8 +788,10 @@ mod tests {
         );
     }
 
+    /// A gap (lines lost between two that were kept) keeps every event before it: dropping
+    /// them, as the reader once did, lost them for good at the next compaction.
     #[test]
-    fn a_gap_starts_the_kept_run_again_and_compaction_keeps_the_newest() {
+    fn a_gap_keeps_the_events_before_it_and_compaction_keeps_the_newest() {
         let dir = tempfile::tempdir().unwrap();
         let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
         let id = ExecutionId::fresh();
@@ -725,9 +802,10 @@ mod tests {
         let read = journal.read(&id).unwrap().unwrap();
         assert_eq!(
             read.events.iter().map(|e| e.sequence).collect::<Vec<_>>(),
-            [5, 6, 7],
-            "the run after the gap"
+            [1, 2, 5, 6, 7],
+            "the events on both sides of the gap"
         );
+        assert_eq!(read.damaged, 0, "a gap is not a damaged line");
         let mut now = snapshot(&id);
         now.last_sequence = 7;
         assert_eq!(journal.compact(head(&now, 1), 2).unwrap(), 2);
@@ -753,7 +831,7 @@ mod tests {
     }
 
     #[test]
-    fn read_all_skips_strangers_removes_leftovers_and_files_with_no_snapshot() {
+    fn read_all_skips_strangers_removes_leftovers_and_sets_aside_files_with_no_snapshot() {
         let dir = tempfile::tempdir().unwrap();
         let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
         let kept = ExecutionId::fresh();
@@ -768,7 +846,15 @@ mod tests {
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].snapshot.id, kept);
         assert_eq!(unreadable, 1);
-        assert!(!journal.file(&headless).exists(), "removed");
+        assert!(
+            !journal.file(&headless).exists(),
+            "no longer a journal file"
+        );
+        assert_eq!(
+            std::fs::read_to_string(dir.path().join(format!("{headless}.jsonl.damaged"))).unwrap(),
+            "{\"journal\":1,\"ev",
+            "set aside as it was, never deleted"
+        );
         assert!(!dir.path().join(format!("{kept}.jsonl.partial")).exists());
         assert!(
             dir.path().join("notes.txt").exists(),
@@ -824,18 +910,23 @@ mod tests {
             "a directory where the file belongs"
         );
         assert!(journal.forget(&id).is_err());
-        assert!(journal.read_all().is_err());
-        // a compaction that cannot read the file, or cannot write beside it
+        // a compaction that cannot read the file, and an accept that cannot take its name
         assert!(journal.compact(head(&snapshot(&id), 1), 1).is_err());
-        let other = ExecutionId::fresh();
-        journal.accept(head(&snapshot(&other), 1)).unwrap();
-        std::fs::create_dir(dir.path().join(format!("{other}.jsonl.partial"))).unwrap();
-        assert!(journal.compact(head(&snapshot(&other), 1), 1).is_err());
-        // a directory that cannot be synced, and a file it cannot create
         assert!(
             journal.accept(head(&snapshot(&id), 1)).is_err(),
             "a directory holds its name"
         );
+        // reading every file is not stopped by one that cannot be read: it is set aside
+        let (found, unreadable) = journal.read_all().unwrap();
+        assert_eq!((found.len(), unreadable), (0, 1));
+        assert!(dir.path().join(format!("{id}.jsonl.damaged")).is_dir());
+        // a compaction, or an accept, that cannot write beside the file
+        let other = ExecutionId::fresh();
+        journal.accept(head(&snapshot(&other), 1)).unwrap();
+        std::fs::create_dir(dir.path().join(format!("{other}.jsonl.partial"))).unwrap();
+        assert!(journal.compact(head(&snapshot(&other), 1), 1).is_err());
+        assert!(journal.accept(head(&snapshot(&other), 1)).is_err());
+        // a directory that cannot be synced
         let left = ExecutionJournal::in_dir(&dir.path().join("left")).unwrap();
         let mut moved = std::path::PathBuf::from(left.dir());
         moved.set_extension("moved");
@@ -861,6 +952,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
         let id = ExecutionId::fresh();
+        let partial = dir.path().join(format!("{id}.jsonl.partial"));
+        std::os::unix::fs::symlink("/dev/null", &partial).unwrap();
         std::os::unix::fs::symlink("/dev/null", journal.file(&id)).unwrap();
         assert!(
             journal.accept(head(&snapshot(&id), 1)).is_err(),
@@ -896,6 +989,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
         let id = ExecutionId::fresh();
+        let partial = dir.path().join(format!("{id}.jsonl.partial"));
+        std::os::unix::fs::symlink("/dev/full", partial).unwrap();
         std::os::unix::fs::symlink("/dev/full", journal.file(&id)).unwrap();
         let accepted = journal.accept(head(&snapshot(&id), 1)).unwrap_err();
         assert_eq!(accepted.raw_os_error(), Some(28), "ENOSPC: {accepted}");
@@ -1129,5 +1224,128 @@ mod tests {
             per(every) / per(none).max(0.001),
             per(policy)
         );
+    }
+
+    /// Bytes that are not UTF-8 — a disk that filled in the middle of a character — damage
+    /// the line they are in and nothing else: reading the whole file as text failed it, and
+    /// with it every restart of the server.
+    #[test]
+    fn a_line_that_is_not_utf8_is_one_damaged_line_and_never_fails_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
+        let id = ExecutionId::fresh();
+        journal.accept(head(&snapshot(&id), 1)).unwrap();
+        journal.append_event(&log(&id, 1), false).unwrap();
+        let mut file = std::fs::OpenOptions::new()
+            .append(true)
+            .open(journal.file(&id))
+            .unwrap();
+        file.write_all(b"{\"journal\":1,\"event\":\"\xff\xfe\"}\n")
+            .unwrap();
+        drop(file);
+        journal.append_event(&log(&id, 2), false).unwrap();
+        let read = journal.read(&id).unwrap().unwrap();
+        assert_eq!(
+            read.events.iter().map(|e| e.sequence).collect::<Vec<_>>(),
+            [1, 2]
+        );
+        assert_eq!(read.damaged, 1);
+        let (found, unreadable) = journal.read_all().unwrap();
+        assert_eq!((found.len(), unreadable), (1, 0));
+    }
+
+    /// An append after one cut short — half a line and no newline — starts a line of its
+    /// own: glued onto the torn bytes, it was lost with them.
+    #[test]
+    fn an_append_after_a_torn_write_starts_on_a_line_of_its_own() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
+        let id = ExecutionId::fresh();
+        journal.accept(head(&snapshot(&id), 1)).unwrap();
+        journal.append_event(&log(&id, 1), false).unwrap();
+        let mut file = std::fs::OpenOptions::new()
+            .append(true)
+            .open(journal.file(&id))
+            .unwrap();
+        file.write_all(b"{\"journal\":1,\"ev").unwrap();
+        drop(file);
+        journal.append_event(&log(&id, 2), false).unwrap();
+        let read = journal.read(&id).unwrap().unwrap();
+        assert_eq!(
+            read.events.iter().map(|e| e.sequence).collect::<Vec<_>>(),
+            [1, 2],
+            "the event after the torn bytes is read"
+        );
+        assert_eq!(read.damaged, 1, "the torn bytes alone");
+    }
+
+    /// A file a newer server wrote (another line version), or one with no snapshot, is set
+    /// aside as `.damaged` rather than deleted, and is not read again as a journal file.
+    #[test]
+    fn a_file_of_another_version_is_set_aside_and_never_read_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
+        let id = ExecutionId::fresh();
+        let newer = format!(
+            "{}\n",
+            serde_json::json!({ "journal": 2, "snapshot": snapshot(&id), "accepted": 1 })
+        );
+        std::fs::write(journal.file(&id), &newer).unwrap();
+        let (found, unreadable) = journal.read_all().unwrap();
+        assert_eq!((found.len(), unreadable), (0, 1));
+        assert!(!journal.file(&id).exists());
+        let aside = dir.path().join(format!("{id}.jsonl.damaged"));
+        assert_eq!(
+            std::fs::read_to_string(&aside).unwrap(),
+            newer,
+            "kept whole"
+        );
+        let (found, unreadable) = journal.read_all().unwrap();
+        assert_eq!(
+            (found.len(), unreadable),
+            (0, 0),
+            "not a journal file any more"
+        );
+        assert!(aside.exists());
+    }
+
+    /// An accept replaces a file by writing beside it and renaming: one that cannot write
+    /// beside it fails and leaves the file whole, where writing in place truncated it first.
+    #[test]
+    fn an_accept_writes_beside_the_file_and_never_truncates_it_in_place() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
+        let id = ExecutionId::fresh();
+        journal.accept(head(&snapshot(&id), 1)).unwrap();
+        journal.append_event(&log(&id, 1), false).unwrap();
+        let before = std::fs::read_to_string(journal.file(&id)).unwrap();
+        std::fs::create_dir(dir.path().join(format!("{id}.jsonl.partial"))).unwrap();
+        assert!(journal.accept(head(&snapshot(&id), 2)).is_err());
+        assert_eq!(std::fs::read_to_string(journal.file(&id)).unwrap(), before);
+        std::fs::remove_dir(dir.path().join(format!("{id}.jsonl.partial"))).unwrap();
+        journal.accept(head(&snapshot(&id), 2)).unwrap();
+        let read = journal.read(&id).unwrap().unwrap();
+        assert_eq!((read.accepted, read.events.len()), (2, 0), "replaced whole");
+        assert!(!dir.path().join(format!("{id}.jsonl.partial")).exists());
+    }
+
+    /// The reporter's sequence is read back, and a compaction keeps it.
+    #[test]
+    fn the_reporters_sequence_is_read_back_and_kept_by_a_compaction() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = ExecutionJournal::in_dir(dir.path()).unwrap();
+        let id = ExecutionId::fresh();
+        journal.accept(head(&snapshot(&id), 1)).unwrap();
+        assert_eq!(journal.read(&id).unwrap().unwrap().reported, None);
+        for n in 1..=3 {
+            journal.append_event(&log(&id, n), false).unwrap();
+            journal.append_reported(&id, n + 1).unwrap();
+        }
+        let read = journal.read(&id).unwrap().unwrap();
+        assert_eq!((read.reported, read.damaged), (Some(4), 0));
+        assert_eq!(journal.compact(head(&snapshot(&id), 1), 1).unwrap(), 1);
+        let compacted = journal.read(&id).unwrap().unwrap();
+        assert_eq!(compacted.reported, Some(4));
+        assert_eq!(compacted.events.len(), 1);
     }
 }

@@ -13,7 +13,8 @@
 //     attempt with its kept lines, the worker stopped and its outcome not known; nothing ran it
 //     again, and a keyed start sent again after the restart is answered its execution;
 //   - Reconcile reads what the attempt left behind, says it, and ends it failed: origin holds no
-//     branch of it.
+//     branch of it; a page reloaded after it shows the same end, not the outcome that was not
+//     known.
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -169,7 +170,7 @@ export async function walk(w) {
     }
     await page.goto(`${own.base}/ui/prs?issue=I0001`, { waitUntil: 'networkidle' });
     const lost = block(page, second);
-    await page.waitForSelector(`#implement section[data-mj-run="${second}"][data-mj-run-state="unknown"]`);
+    await page.waitForSelector(`#implement section[data-mj-run="${second}"][data-mj-run-state="unknown_outcome"]`);
     await lost.locator('[data-mj-run-event="execution.diagnostic"]', { hasText: 'worker_stopped' }).waitFor();
     if (!(await lines(lost).allInnerTexts()).some((l) => l.includes('waiting to be cancelled'))) {
       fail('the restart lost the attempt\'s lines');
@@ -190,7 +191,16 @@ export async function walk(w) {
       fail('the findings did not reach the run\'s timeline');
     }
     if (await lost.locator('[data-mj-run-act="reconcile"]').count() !== 0) fail('a reconciled run offers Reconcile');
+    const settled = await sequences(lost);
+    if (new Set(settled).size !== settled.length) fail(`reconciling showed an event twice: ${settled}`);
     await page.screenshot({ path: `${w.shots}/60-reconciled.png`, fullPage: true });
+
+    // ---- a reload replays past the outcome that was not known, to the one that was found
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.waitForSelector(`#implement section[data-mj-run="${second}"][data-mj-run-state="failed"]`);
+    await lost.locator('[data-mj-run-event="execution.failed"]').waitFor();
+    await lost.locator('[data-mj-run-event="execution.diagnostic"]', { hasText: 'reconciled' }).first().waitFor();
+    await lost.locator('[data-mj-run-channel]', { hasText: 'offline' }).waitFor();
     await page.goto('about:blank');
   } finally {
     await page.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});

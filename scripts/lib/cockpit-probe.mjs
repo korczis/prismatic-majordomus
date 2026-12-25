@@ -393,7 +393,7 @@ async function runner(context) {
 
   // the capability's own benchmark case fills the form. The examples live behind a
   // disclosure, so a person opens it first and so does this.
-  await page.click('.mj-card:has([data-mj-fill]) .mj-summary');
+  await page.click('.mj-panel:has([data-mj-fill]) .mj-summary');
   await page.waitForSelector('[data-mj-fill]', { state: 'visible', timeout: 5000 });
   await page.click('[data-mj-fill]');
   const filled = await preview();

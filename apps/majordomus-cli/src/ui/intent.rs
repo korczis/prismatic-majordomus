@@ -193,7 +193,7 @@ fn review(
 /// link to the records they name.
 fn provenance(r: &Value, by: &str, at: &str, known: &super::prose::Known) -> El {
     el("p")
-        .class("mj-ui-dim")
+        .class("mj-muted")
         .nodes(super::prose::inline(&text(r, by), known))
         .text(" at ")
         .child(el("code").class("mj-ui-mono").text(text(r, at)))
@@ -204,7 +204,7 @@ fn provenance(r: &Value, by: &str, at: &str, known: &super::prose::Known) -> El 
 /// A cell of an id and the sentence it names.
 fn named(id: String, sentence: &str, known: &super::prose::Known) -> El {
     el("td")
-        .child(el("span").class("mj-ui-mono mj-ui-dim").text(id))
+        .child(el("span").class("mj-ui-mono mj-muted").text(id))
         .child(
             el("span")
                 .class("mj-ui-cell-title")
@@ -345,7 +345,7 @@ pub fn inspector_closing_to(
                     el("tr")
                         .child(
                             el("td")
-                                .child(el("span").class("mj-ui-mono mj-ui-dim").text(text(c, "id")))
+                                .child(el("span").class("mj-ui-mono mj-muted").text(text(c, "id")))
                                 .child(
                                     el("span")
                                         .class("mj-ui-cell-title")
@@ -362,7 +362,7 @@ pub fn inspector_closing_to(
                             },
                         )))
                         .child(el("td").child(if reproduce.is_empty() {
-                            el("span").class("mj-ui-dim").text("none")
+                            el("span").class("mj-muted").text("none")
                         } else {
                             command(&reproduce)
                         }))
@@ -375,7 +375,7 @@ pub fn inspector_closing_to(
                 .child(
                     el("div")
                         .class("mj-ui-detail-head")
-                        .child(el("p").class("mj-ui-mono mj-ui-dim").text(id.to_string()))
+                        .child(el("p").class("mj-ui-mono mj-muted").text(id.to_string()))
                         .child(
                             el("h3")
                                 .class("mj-ui-detail-title")
@@ -388,7 +388,7 @@ pub fn inspector_closing_to(
                                 .child(verdict(i))
                                 .child(
                                     el("span")
-                                        .class("mj-ui-mono mj-ui-dim")
+                                        .class("mj-ui-mono mj-muted")
                                         .text(format!("{met} of {} criteria met", criteria.len())),
                                 )
                                 .children(
@@ -396,18 +396,13 @@ pub fn inspector_closing_to(
                                         el("span").attr("data-still-open", "").text(open)
                                     }),
                                 )
-                                .child(
-                                    el("a")
-                                        .class("mj-ui-more")
-                                        .attr("href", close)
-                                        .text("Close"),
-                                ),
+                                .child(el("a").class("mj-more").attr("href", close).text("Close")),
                         ),
                 )
                 .child(super::prose::paragraph(&text(i, "statement"), &known))
                 .child(
                     el("h4")
-                        .class("mj-ui-panel-title")
+                        .class("mj-panel-title")
                         .text("What does it hold the work to?"),
                 )
                 .child({
@@ -420,7 +415,7 @@ pub fn inspector_closing_to(
                 })
                 .child(
                     el("h4")
-                        .class("mj-ui-panel-title")
+                        .class("mj-panel-title")
                         .text("Which milestones serve it?"),
                 )
                 .child(if milestones.is_empty() {
@@ -437,7 +432,7 @@ pub fn inspector_closing_to(
                 })
                 .child(
                     el("h4")
-                        .class("mj-ui-panel-title")
+                        .class("mj-panel-title")
                         .text("Which issues serve it?"),
                 )
                 .child(if serving.is_empty() {
@@ -452,7 +447,7 @@ pub fn inspector_closing_to(
                 })
                 .child(
                     el("h4")
-                        .class("mj-ui-panel-title")
+                        .class("mj-panel-title")
                         .text("When is it satisfied?"),
                 )
                 .child(table(

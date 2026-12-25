@@ -14,7 +14,8 @@ use crate::cockpit::view::word_badge;
 
 use super::source::{ask_input, Answer};
 use super::view::{
-    command, more, nothing, object_if, panel, state, table, text, unanswered, value,
+    command, fact, fact_tiles, more, nothing, object_if, panel, state, table, text, unanswered,
+    value,
 };
 
 /// A claim id as the matrix spells them (`a-finding-names-how-to-see-it-again`): letters,
@@ -89,15 +90,9 @@ pub fn inspector(ctx: &Context, answer: &Answer, id: &str) -> El {
     let body = unanswered(answer).unwrap_or_else(|| {
         // `unanswered` has spoken for an answer that failed; this one answered
         let c = answer.ok().cloned().unwrap_or(Value::Null);
-        let fact = |label: &str, value: El| {
-            el("div")
-                .class("mj-ui-fact")
-                .child(el("dt").text(label))
-                .child(el("dd").child(value))
-        };
         let run = c.get("execution").cloned().unwrap_or(Value::Null);
         let last = if run.is_null() {
-            el("span").class("mj-ui-dim").text("never run")
+            el("span").class("mj-muted").text("never run")
         } else {
             el("span")
                 .child(word_badge(&text(&run, "outcome")))
@@ -124,12 +119,12 @@ pub fn inspector(ctx: &Context, answer: &Answer, id: &str) -> El {
                     .child(el("td").class("mj-ui-mono").text(commit(e)))
                     .child(
                         el("td")
-                            .class("mj-ui-mono mj-ui-dim")
+                            .class("mj-ui-mono mj-muted")
                             .text(value(e, "working_tree")),
                     )
                     .child(
                         el("td")
-                            .class("mj-ui-mono mj-ui-dim")
+                            .class("mj-ui-mono mj-muted")
                             .text(value(e, "at").replace('T', " ")),
                     )
             })
@@ -144,7 +139,7 @@ pub fn inspector(ctx: &Context, answer: &Answer, id: &str) -> El {
             .child(
                 el("div")
                     .class("mj-ui-detail-head")
-                    .child(el("p").class("mj-ui-mono mj-ui-dim").text(id.to_string()))
+                    .child(el("p").class("mj-ui-mono mj-muted").text(id.to_string()))
                     .child(
                         el("h3")
                             .class("mj-ui-detail-title")
@@ -157,16 +152,15 @@ pub fn inspector(ctx: &Context, answer: &Answer, id: &str) -> El {
                             .child(state(&c, "status"))
                             .child(
                                 el("a")
-                                    .class("mj-ui-more")
+                                    .class("mj-more")
                                     .attr("href", super::evidence::ROUTE)
                                     .text("Close"),
                             ),
                     ),
             )
-            .child(el("p").class("mj-ui-lead").text(text(&c, "meaning")))
+            .child(el("p").class("mj-page-lead").text(text(&c, "meaning")))
             .child(
-                el("dl")
-                    .class("mj-ui-facts")
+                fact_tiles([])
                     .child(fact("Said in", {
                         let source = text(&c, "source");
                         object_if(ctx, &format!("majordomus://document/{source}"), &source)
@@ -183,7 +177,7 @@ pub fn inspector(ctx: &Context, answer: &Answer, id: &str) -> El {
                     .child(fact(
                         "Reproduce",
                         if reproduce.is_empty() {
-                            el("span").class("mj-ui-dim").text("none")
+                            el("span").class("mj-muted").text("none")
                         } else {
                             command(&reproduce)
                         },
@@ -191,7 +185,7 @@ pub fn inspector(ctx: &Context, answer: &Answer, id: &str) -> El {
             )
             .child(
                 el("h4")
-                    .class("mj-ui-panel-title")
+                    .class("mj-panel-title")
                     .text("Changed since it was proven"),
             )
             .child(if changed.is_empty() {
@@ -203,7 +197,7 @@ pub fn inspector(ctx: &Context, answer: &Answer, id: &str) -> El {
             })
             .child(
                 el("h4")
-                    .class("mj-ui-panel-title")
+                    .class("mj-panel-title")
                     .text("Also proved by the same test"),
             )
             .child(if also.is_empty() {
@@ -218,7 +212,7 @@ pub fn inspector(ctx: &Context, answer: &Answer, id: &str) -> El {
             })
             .child(
                 el("h4")
-                    .class("mj-ui-panel-title")
+                    .class("mj-panel-title")
                     .text("Runs the ledger holds"),
             )
             .child(table(

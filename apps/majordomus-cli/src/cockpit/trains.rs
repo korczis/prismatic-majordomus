@@ -14,7 +14,7 @@ use super::html::{el, El, Node};
 use super::nav::Area;
 use super::pages::{ask, disposition_status, failed, word, Page};
 use super::view::{
-    alert, badge, card, card_with, cell, details, facts, link, mono, nothing, pre, row, statistic,
+    alert, badge, card, card_with, cell, code, details, facts, link, mono, nothing, row, statistic,
     table, tag, text_cell, word_badge,
 };
 use crate::capability::Context;
@@ -53,7 +53,9 @@ fn of_view(view: TrainsView) -> Page {
             .child(el("p").class("mj-prose").text(
                 "The page reads; nothing here pushes, fetches or moves a ref. The prepared heads under refs/prep/ are the executor's, pushed at each link's turn.",
             ))
-            .child(pre(format!(
+            .child(code(
+                "bash",
+                format!(
                 "majordomus prs refresh                  # observe the forge now; the one network read\n\
                  majordomus prs trains                   # these trains, in landing order\n\
                  majordomus prs trains --format json     # the same answer this page draws\n\
@@ -88,8 +90,8 @@ fn of_view(view: TrainsView) -> Page {
     }
 
     let source = format!("{CAPABILITY} · tallies");
-    let stats = el("div")
-        .class("mj-stats")
+    let stats = el("ul")
+        .class("mj-kpis")
         .child(statistic(
             view.tallies.trains.to_string(),
             "trains",
@@ -228,11 +230,11 @@ fn viewer(view: &TrainsView) -> El {
     };
     let links: usize = view.trains.iter().map(|t| t.links.len()).sum();
     el("section")
-        .class("mj-card")
+        .class("mj-panel")
         .child(
             el("div")
-                .class("mj-card-head")
-                .child(el("h2").class("mj-card-title").text("Graph"))
+                .class("mj-panel-head")
+                .child(el("h2").class("mj-panel-title").text("Graph"))
                 .child(
                     el("div")
                         .class("mj-graph-controls")
@@ -373,14 +375,14 @@ fn train_card(t: &Train) -> El {
     let roots = numbers(&t.roots);
     let tops = numbers(&t.tops);
     el("section")
-        .class("mj-card")
+        .class("mj-panel")
         .attr("id", t.id.clone())
         .child(
             el("div")
-                .class("mj-card-head")
+                .class("mj-panel-head")
                 .child(
                     el("h2")
-                        .class("mj-card-title")
+                        .class("mj-panel-title")
                         .text(format!("{} — roots {roots}, tops {tops}", t.id)),
                 )
                 .child(match t.next {

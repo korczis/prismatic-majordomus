@@ -17,13 +17,15 @@ use crate::capability::Context;
 use crate::cockpit::html::{el, El};
 use crate::cockpit::view::word_badge;
 use crate::plan::{RecordKind, RecordTree};
+use crate::web::kit;
 
 use super::icons::icon;
 use super::shell::View;
 use super::source::{ask_all, Answer, Availability, Reading, Source};
 use super::view::{
-    code_link, day, graph, hero, kpi, kpi_to, list, meter, more, none, nothing, panel, panel_to,
-    state, status_tone, strip, table, text, unanswered, value, wide, GraphNode, Layout,
+    code_link, day, deferred, fact, fact_tiles, graph, hero, kpi, kpi_to, list, meter, more, none,
+    nothing, panel, panel_to, state, status_tone, strip, table, text, unanswered, value, wide,
+    GraphNode, Layout,
 };
 
 /// The route of the screen.
@@ -31,6 +33,16 @@ pub const ROUTE: &str = "/ui/prs";
 
 /// The route of the drain itself, the slow panel the screen fills once it has painted.
 pub const PANEL: &str = "/ui/panels/drain";
+
+/// The route that answers what realised one issue, asked after the screen (I4485): the trace
+/// reads git, which the first paint does not wait for.
+pub const TRACE_PANEL: &str = "/ui/panels/issue-trace";
+
+/// The panel's heading.
+const TRACE_TITLE: &str = "What realised it?";
+
+/// The capability that states the forge's address.
+const FORGE: Source = Source::of("deploy.observed");
 
 const QUEUE: Source = Source::of("integration.queue");
 const EVENTS: Source = Source::of("integration.events");
@@ -207,34 +219,17 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
     );
 
     let src = filter.href(PANEL, "", None);
-    let drain = el("section")
-        .class("mj-ui-panel")
-        .attr("aria-label", "Pull-request drain")
-        .attr("data-panel-src", src.clone())
-        .attr("aria-busy", "false")
-        .child(
-            el("header").class("mj-ui-panel-head").child(
-                el("div")
-                    .class("mj-ui-panel-heading")
-                    .child(el("h2").class("mj-ui-panel-title").text("Pull-request drain"))
-                    .child(el("p").class("mj-ui-panel-sub").text(
-                        "The integration lane asks the forge for every open pull request; this takes a while and arrives after the screen.",
-                    )),
-            ),
-        )
-        .child(
-            el("div").class("mj-ui-panel-body").child(
-                el("p").class("mj-ui-empty").child(
-                    el("a")
-                        .attr("href", src)
-                        .text("Open the drain on its own page"),
-                ),
-            ),
-        );
+    let drain = deferred(
+        "Pull-request drain",
+        "The integration lane asks the forge for every open pull request; this takes a while and arrives after the screen.",
+        &src,
+        "Open the drain on its own page",
+    );
 
-    let mut grid = el("div").class("mj-ui-grid");
+    let mut grid = el("div").class("mj-panels");
     if let Some(id) = &filter.issue {
         grid = grid.child(wide(issue_panel(issues, id, &filter)));
+        grid = grid.child(wide(trace_placeholder(id)));
         // what its work has reached, as `plan.flight` derives it for its milestone, and the
         // one action the issue offers (I4880)
         let milestone = list(issues, "/issues")
@@ -265,6 +260,146 @@ pub fn panel_view(ctx: &Context, query: &[(String, String)]) -> View {
         "Pull-request drain",
         drain_with(&answers[&QUEUE], Some(&answers[&EVENTS]), &filter, &tree),
     )
+}
+
+/// Where the trace of issue `id` is answered.
+fn trace_href(id: &str) -> String {
+    format!("{TRACE_PANEL}?issue={}", encode(id))
+}
+
+/// The trace panel as the screen draws it before it is asked: a placeholder the script fills
+/// from [`TRACE_PANEL`], and a link to that route for a reader without it.
+fn trace_placeholder(id: &str) -> El {
+    kit::deferred(
+        TRACE_TITLE,
+        "Asked on its own: the trace reads every branch that names the issue out of git.",
+        &trace_href(id),
+        "Open the branches and commits that realised it",
+    )
+}
+
+/// What realised the issue the query names, from `trace.issue`: each branch that names it,
+/// how it stands to the trunk in the trace's own word, and the commits it holds.
+pub fn trace_panel(ctx: &Context, query: &[(String, String)]) -> View {
+    let filter = Filter::from_query(query);
+    let Some(id) = &filter.issue else {
+        let body = nothing("Name an issue: open it from the PR Drain or the Issues screen.");
+        let sub = "The branches that name one issue, and the commits each holds.";
+        return View::new(TRACE_TITLE, panel(TRACE_TITLE, sub, body, &[]));
+    };
+    let trace = super::source::ask_input(ctx, "trace.issue", serde_json::json!({ "issue": id }));
+    let answers = ask_all(ctx, &[FORGE, QUEUE]);
+    let (forge, queue) = (&answers[&FORGE], &answers[&QUEUE]);
+    View::new(
+        TRACE_TITLE,
+        panel(
+            TRACE_TITLE,
+            "The branches that name it, and the commits each holds beyond the trunk.",
+            trace_body(&trace, forge, queue, &filter, &super::prose::known_of(ctx)),
+            &[&trace, forge, queue],
+        ),
+    )
+}
+
+/// The branches of one trace, each with its commits; the trace's silence said as it is.
+fn trace_body(
+    trace: &Answer,
+    forge: &Answer,
+    queue: &Answer,
+    filter: &Filter,
+    known: &super::prose::Known,
+) -> El {
+    if let Some(unread) = unanswered(trace) {
+        return unread;
+    }
+    let branches = list(trace, "/branches");
+    if branches.is_empty() {
+        let declared = trace.ok().and_then(|t| t.get("declared")?.as_bool());
+        return nothing(match declared {
+            Some(false) => "The plan declares no such issue, and no branch names it.",
+            _ => "No branch names it: git holds nothing that realises it yet.",
+        });
+    }
+    let address = forge
+        .ok()
+        .and_then(|v| v.get("repository_url")?.as_str())
+        .filter(|a| !a.is_empty());
+    let pulls = list(queue, "/queue/assessments");
+    el("div").children(
+        branches
+            .iter()
+            .map(|b| branch(b, address, &pulls, filter, known)),
+    )
+}
+
+/// One branch: its name, its standing, its head, the pull request open for it, its commits.
+fn branch(
+    b: &Value,
+    address: Option<&str>,
+    pulls: &[Value],
+    filter: &Filter,
+    known: &super::prose::Known,
+) -> El {
+    let name = text(b, "name");
+    let remote = b.get("remote").and_then(Value::as_bool) == Some(true);
+    // a remote-tracking name carries its remote, the pull request's head does not
+    let head_ref = match name.split_once('/') {
+        Some((_, rest)) if remote => rest,
+        _ => name.as_str(),
+    };
+    let pull = pulls
+        .iter()
+        .find(|a| text(a, "head_ref") == head_ref)
+        .and_then(number);
+    let commits = b.get("commits").and_then(Value::as_array);
+    el("section")
+        .class("mj-ui-detail")
+        .attr("aria-label", format!("Branch {name}"))
+        .child(
+            el("p")
+                .class("mj-ui-badges")
+                .child(el("code").class("mj-ui-mono").text(name.clone()))
+                .child(state(b, "integration"))
+                .child(commit(address, &text(b, "head"), None))
+                .when(remote, |p| {
+                    p.child(el("span").class("mj-muted").text("only the remote has it"))
+                })
+                .children(pull.map(|n| {
+                    el("a")
+                        .class("mj-more")
+                        .attr("href", filter.href(ROUTE, "pr", Some(&n.to_string())))
+                        .text(format!("Pull request #{n}"))
+                })),
+        )
+        .children(
+            Some(text(b, "note"))
+                .filter(|n| !n.is_empty())
+                .map(|n| super::prose::paragraph(&n, known).class("mj-muted")),
+        )
+        .children(commits.filter(|c| !c.is_empty()).map(|commits| {
+            el("ul")
+                .class("mj-ui-prose-list")
+                .children(commits.iter().map(|c| {
+                    el("li")
+                        .child(commit(address, &text(c, "id"), Some(&text(c, "short"))))
+                        .text(" ")
+                        .nodes(super::prose::inline(&text(c, "subject"), known))
+                        .child(el("span").class("mj-muted").text(format!(
+                            " — {}, {}",
+                            value(c, "author"),
+                            value(c, "date")
+                        )))
+                }))
+        }))
+}
+
+/// A commit by its short name: a link where the forge's address is known, text where not.
+fn commit(address: Option<&str>, id: &str, short: Option<&str>) -> El {
+    let short = short.unwrap_or(&id[..id.len().min(10)]);
+    match address {
+        Some(address) if !id.is_empty() => code_link(format!("{address}/commit/{id}"), short),
+        _ => el("span").class("mj-ui-mono").text(short),
+    }
 }
 
 /// The declared issue ids `plan.ids` answered: the [`RecordTree`] of this screen. An
@@ -340,7 +475,7 @@ pub fn drain_with(
                     inspector(a, &all, &repository, filter, tree)
                         .child(
                             el("h4")
-                                .class("mj-ui-panel-title")
+                                .class("mj-panel-title")
                                 .text("What the executor did"),
                         )
                         .child(if events.is_none() {
@@ -355,7 +490,7 @@ pub fn drain_with(
             )
         });
         el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .child(tallies(queue))
             .when(events.is_some(), |s| s.child(throughput(&trail, queue)))
             .child(next_up(queue, filter))
@@ -386,7 +521,7 @@ pub fn drain_with(
                 s.child(
                     el("div")
                         .attr("id", "activity")
-                        .child(el("h3").class("mj-ui-panel-title").text("Recent activity"))
+                        .child(el("h3").class("mj-panel-title").text("Recent activity"))
                         .child(if recent.is_empty() {
                             nothing("The executor has recorded nothing about a pull request.")
                         } else {
@@ -447,7 +582,7 @@ fn throughput(trail_newest_first: &[Value], queue: &Answer) -> El {
     let Some(window) = queue.read("/throughput/window_days").count() else {
         return el("div")
             .attr("id", "throughput")
-            .child(el("h3").class("mj-ui-panel-title").text("Merge throughput"))
+            .child(el("h3").class("mj-panel-title").text("Merge throughput"))
             .child(nothing(
                 "The queue states no throughput window, so no day is counted here.",
             ));
@@ -503,8 +638,8 @@ fn throughput(trail_newest_first: &[Value], queue: &Answer) -> El {
     };
     el("div")
         .attr("id", "throughput")
-        .child(el("h3").class("mj-ui-panel-title").text("Merge throughput"))
-        .child(el("p").class("mj-ui-line mj-ui-dim").text(format!(
+        .child(el("h3").class("mj-panel-title").text("Merge throughput"))
+        .child(el("p").class("mj-ui-line mj-muted").text(format!(
             "Over the queue's window of {window} days, ending on the day of the trail's newest event."
         )))
         .child(body)
@@ -525,11 +660,11 @@ fn trail_of(events: &[Value], filter: &Filter) -> El {
                 };
                 let reasons = strings(e, "reasons").join(", ");
                 let detail = el("span")
-                    .class("mj-ui-dim")
+                    .class("mj-muted")
                     .when(pr.is_some(), |d| {
                         d.child(
                             el("a")
-                                .class("mj-ui-more")
+                                .class("mj-more")
                                 .attr(
                                     "href",
                                     format!(
@@ -615,7 +750,7 @@ fn next_up(queue: &Answer, filter: &Filter) -> El {
     let v = queue.ok();
     let links = |ns: &[u64]| -> El {
         if ns.is_empty() {
-            return el("span").class("mj-ui-dim").text("none");
+            return el("span").class("mj-muted").text("none");
         }
         el("span")
             .children(ns.iter().take(NEXT_UP).map(|n| {
@@ -625,7 +760,7 @@ fn next_up(queue: &Answer, filter: &Filter) -> El {
                     .child(el("code").class("mj-ui-chip-value").text(format!("#{n}")))
             }))
             .when(ns.len() > NEXT_UP, |s| {
-                s.child(el("span").class("mj-ui-dim").text(format!(
+                s.child(el("span").class("mj-muted").text(format!(
                     " and {} more in the rows below",
                     ns.len() - NEXT_UP
                 )))
@@ -639,7 +774,7 @@ fn next_up(queue: &Answer, filter: &Filter) -> El {
             .map(|xs| xs.iter().filter_map(Value::as_u64).collect::<Vec<_>>())
         {
             Some(ns) => links(&ns),
-            None => el("span").class("mj-ui-dim").text("unknown"),
+            None => el("span").class("mj-muted").text("unknown"),
         }
     };
     let next_merge: Vec<u64> = v
@@ -651,14 +786,7 @@ fn next_up(queue: &Answer, filter: &Filter) -> El {
         .into_iter()
         .collect();
     let last = v.and_then(|v| v.get("last_merge")).filter(|m| !m.is_null());
-    let fact = |label: &str, value: El| {
-        el("div")
-            .class("mj-ui-fact")
-            .child(el("dt").text(label))
-            .child(el("dd").child(value))
-    };
-    el("dl")
-        .class("mj-ui-facts")
+    fact_tiles([])
         .attr("aria-label", "What the lane does next")
         .child(fact("Next merge", links(&next_merge)))
         .child(fact("Next refresh", listed("/queue/next_refresh")))
@@ -673,12 +801,12 @@ fn next_up(queue: &Answer, filter: &Filter) -> El {
                             .into_iter()
                             .collect::<Vec<_>>(),
                     ))
-                    .child(el("span").class("mj-ui-dim").text(format!(
+                    .child(el("span").class("mj-muted").text(format!(
                         " {} · {}",
                         text(m, "at").replace('T', " "),
                         text(m, "detail")
                     ))),
-                None => el("span").class("mj-ui-dim").text("none recorded"),
+                None => el("span").class("mj-muted").text("none recorded"),
             },
         ))
 }
@@ -698,74 +826,46 @@ fn tabs(queue: &Answer, filter: &Filter) -> El {
     // a queue that did not count its dispositions has no tabs, rather than an `All 0`
     let Some(counts) = counts else {
         return el("p")
-            .class("mj-ui-empty")
+            .class("mj-empty")
             .text("The queue did not count its dispositions.");
     };
     let total: u64 = counts.iter().map(|(_, n)| n).sum();
-    let tab = |label: String, href: String, current: bool| {
-        el("a")
-            .class("mj-ui-tab")
-            .attr("href", href)
-            .attr_if("aria-current", current.then_some("page"))
-            .text(label)
-    };
-    el("nav")
-        .class("mj-ui-tabs")
-        .attr("aria-label", "Which pull requests")
-        .child(tab(
-            format!("All {total}"),
-            filter.href(ROUTE, "disposition", None),
-            filter.disposition.is_none(),
-        ))
-        .children(counts.iter().map(|(word, n)| {
-            tab(
-                format!("{} {n}", word.replace('_', " ")),
-                filter.href(ROUTE, "disposition", Some(word)),
-                filter.disposition.as_deref() == Some(word.as_str()),
-            )
+    kit::tabs(
+        "Which pull requests",
+        std::iter::once(kit::Tab {
+            label: "All".into(),
+            count: Some(total),
+            href: filter.href(ROUTE, "disposition", None),
+            current: filter.disposition.is_none(),
+        })
+        .chain(counts.iter().map(|(word, n)| kit::Tab {
+            label: word.replace('_', " "),
+            count: Some(*n),
+            href: filter.href(ROUTE, "disposition", Some(word)),
+            current: filter.disposition.as_deref() == Some(word.as_str()),
         }))
+        .collect(),
+    )
 }
 
 /// The search: a GET form to this screen, carrying the tabs the reader is on.
 fn search(filter: &Filter) -> El {
-    let hidden = |k: &str, v: Option<String>| {
-        v.map(|v| {
-            el("input")
-                .attr("type", "hidden")
-                .attr("name", k)
-                .attr("value", v)
-        })
-    };
-    el("form")
-        .class("mj-ui-search")
-        .attr("role", "search")
-        .attr("method", "get")
-        .attr("action", ROUTE)
-        .child(icon("search"))
-        .child(
-            el("label")
-                .class("mj-sr-only")
-                .attr("for", "mj-ui-drain-q")
-                .text("Search pull requests"),
-        )
-        .child(
-            el("input")
-                .attr("id", "mj-ui-drain-q")
-                .attr("type", "search")
-                .attr("name", "q")
-                .attr("placeholder", "Title, branch, author or #number")
-                .attr("value", filter.q.clone().unwrap_or_default()),
-        )
-        .children(hidden("disposition", filter.disposition.clone()))
-        .children(hidden("lane", filter.lane.clone()))
-        .when(filter.q.is_some(), |f| {
-            f.child(
-                el("a")
-                    .class("mj-ui-more")
-                    .attr("href", filter.href(ROUTE, "q", None))
-                    .text("Clear"),
-            )
-        })
+    let keep = [("disposition", &filter.disposition), ("lane", &filter.lane)]
+        .into_iter()
+        .filter_map(|(k, v)| v.clone().map(|v| (k, v)))
+        .collect();
+    let clear = filter.q.is_some().then(|| filter.href(ROUTE, "q", None));
+    kit::filters(
+        ROUTE,
+        vec![kit::search(
+            "mj-ui-drain-q",
+            "Search pull requests",
+            "Title, branch, author or #number",
+            filter.q.as_deref().unwrap_or_default(),
+        )],
+        keep,
+        clear.as_deref(),
+    )
 }
 
 /// The pull requests the filter admits, in the queue's rank order, each row a link to its
@@ -803,7 +903,7 @@ fn rows(shown: &[&Value], filter: &Filter) -> El {
                 )
                 .child(
                     el("td")
-                        .class("mj-ui-mono mj-ui-dim")
+                        .class("mj-ui-mono mj-muted")
                         .text(text(a, "head_ref")),
                 )
                 .child(el("td").text(text(a, "author")))
@@ -812,7 +912,7 @@ fn rows(shown: &[&Value], filter: &Filter) -> El {
                 .child(el("td").child(state(a, "risk")))
                 .child(
                     el("td")
-                        .class("mj-ui-mono mj-ui-dim")
+                        .class("mj-ui-mono mj-muted")
                         .text(super::dashboard::first_reasons(&reasons)),
                 )
         })
@@ -866,7 +966,7 @@ fn path_chips(paths: &[String]) -> El {
         .when(paths.len() > PATHS, |s| {
             s.child(
                 el("span")
-                    .class("mj-ui-chip mj-ui-dim")
+                    .class("mj-ui-chip mj-muted")
                     .attr("title", paths[PATHS..].join("\n"))
                     .text(format!("and {} more", paths.len() - PATHS)),
             )
@@ -894,7 +994,7 @@ fn inspector(
         };
         el("li")
             .child(el("a").attr("href", href).text(format!("#{m}")))
-            .child(el("span").class("mj-ui-dim").text(extra))
+            .child(el("span").class("mj-muted").text(extra))
     };
     let dependencies = a
         .get("dependencies")
@@ -975,7 +1075,7 @@ fn inspector(
             el("tr")
                 .child(el("td").class("mj-ui-mono").text(text(e, "kind")))
                 .child(el("td").child(state(e, "status")))
-                .child(el("td").class("mj-ui-dim").text(text(e, "detail")))
+                .child(el("td").class("mj-muted").text(text(e, "detail")))
         })
         .collect::<Vec<_>>();
     let since = a
@@ -984,7 +1084,7 @@ fn inspector(
         .map(day);
     let section = |title: &str, body: El| {
         el("div")
-            .child(el("h4").class("mj-ui-panel-title").text(title))
+            .child(el("h4").class("mj-panel-title").text(title))
             .child(body)
     };
     el("section")
@@ -994,7 +1094,7 @@ fn inspector(
         .child(
             el("div")
                 .class("mj-ui-detail-head")
-                .child(el("p").class("mj-ui-mono mj-ui-dim").text(format!(
+                .child(el("p").class("mj-ui-mono mj-muted").text(format!(
                     "#{n} · {} · {} → {}",
                     text(a, "author"),
                     text(a, "head_ref"),
@@ -1020,7 +1120,7 @@ fn inspector(
                         .when(!repository.is_empty(), |p| {
                             p.child(
                                 el("a")
-                                    .class("mj-ui-more")
+                                    .class("mj-more")
                                     .attr(
                                         "href",
                                         format!("https://github.com/{repository}/pull/{n}"),
@@ -1032,7 +1132,7 @@ fn inspector(
                         })
                         .child(
                             el("a")
-                                .class("mj-ui-more")
+                                .class("mj-more")
                                 .attr("href", format!("{}#pr", filter.href(ROUTE, "pr", None)))
                                 .text("Close"),
                         ),
@@ -1044,7 +1144,7 @@ fn inspector(
                 .filter(|s| !s.is_empty())
                 .unwrap_or_else(|| "nothing to do".into())
         )))
-        .child(el("p").class("mj-ui-mono mj-ui-dim").text(format!(
+        .child(el("p").class("mj-ui-mono mj-muted").text(format!(
             "{}{}",
             strings(a, "reasons").join(" · "),
             since.map(|d| format!(" · actionable since {d}")).unwrap_or_default()
@@ -1081,7 +1181,7 @@ fn inspector(
         ))
         .child(section(
             "Risk",
-            el("p").class("mj-ui-dim").text({
+            el("p").class("mj-muted").text({
                 let f = strings(a, "risk_factors");
                 if f.is_empty() {
                     "No factor was named.".into()
@@ -1134,15 +1234,15 @@ fn blockers(all: &[Value], filter: &Filter) -> El {
                 .child(el("td").child(state(a, "disposition")))
                 .child(
                     el("td")
-                        .class("mj-ui-mono mj-ui-dim")
+                        .class("mj-ui-mono mj-muted")
                         .text(strings(a, "reasons").join(", ")),
                 )
-                .child(el("td").class("mj-ui-dim").text(text(a, "next_action")))
+                .child(el("td").class("mj-muted").text(text(a, "next_action")))
         })
         .collect::<Vec<_>>();
     el("div")
         .attr("id", "blockers")
-        .child(el("h3").class("mj-ui-panel-title").text("Blockers"))
+        .child(el("h3").class("mj-panel-title").text("Blockers"))
         .child(table(
             &["PR", "Disposition", "Why", "What would move it"],
             rows,
@@ -1175,7 +1275,7 @@ fn dependency_graph(all: &[Value], repository: &str, filter: &Filter) -> El {
                 el("tr")
                     .child(el("td").class("mj-ui-mono").text(format!("#{n}")))
                     .child(el("td").class("mj-ui-mono").text(format!("#{m}")))
-                    .child(el("td").class("mj-ui-dim").text(format!(
+                    .child(el("td").class("mj-muted").text(format!(
                         "{} · {}",
                         text(d, "certainty"),
                         text(d, "state")
@@ -1221,7 +1321,7 @@ fn dependency_graph(all: &[Value], repository: &str, filter: &Filter) -> El {
         .attr("id", "dependencies")
         .child(
             el("h3")
-                .class("mj-ui-panel-title")
+                .class("mj-panel-title")
                 .text("What depends on what"),
         )
         .child(if edges.is_empty() {
@@ -1249,7 +1349,7 @@ fn move_to_make(issue: &Value, id: &str) -> Option<El> {
     let served = strings(issue, "serves");
     let intent = super::intent::intent_of(served.first()?);
     Some(super::view::move_link(
-        "mj-ui-more",
+        "mj-more",
         &super::idd::move_href(intent, id),
         &format!("the move plan.transition makes: {word} {id}"),
         word,
@@ -1280,7 +1380,7 @@ fn issue_panel(issues: &Answer, id: &str, filter: &Filter) -> El {
         let ids = |k: &str| -> El {
             let v = strings(&i, k);
             if v.is_empty() {
-                return el("span").class("mj-ui-dim").text("none");
+                return el("span").class("mj-muted").text("none");
             }
             el("span").children(v.into_iter().map(|other| {
                 el("a")
@@ -1288,12 +1388,6 @@ fn issue_panel(issues: &Answer, id: &str, filter: &Filter) -> El {
                     .attr("href", filter.href(ROUTE, "issue", Some(&other)))
                     .child(el("code").class("mj-ui-chip-value").text(other))
             }))
-        };
-        let fact = |label: &str, value: El| {
-            el("div")
-                .class("mj-ui-fact")
-                .child(el("dt").text(label))
-                .child(el("dd").child(value))
         };
         let when = |k: &str| {
             el("span").class("mj-ui-mono").text(
@@ -1312,7 +1406,7 @@ fn issue_panel(issues: &Answer, id: &str, filter: &Filter) -> El {
                     .child({
                         let milestone = text(&i, "milestone");
                         el("p")
-                            .class("mj-ui-mono mj-ui-dim")
+                            .class("mj-ui-mono mj-muted")
                             .child(issue_link(id))
                             .text(" · ")
                             .child(if milestone.is_empty() {
@@ -1340,7 +1434,7 @@ fn issue_panel(issues: &Answer, id: &str, filter: &Filter) -> El {
                             .children(move_to_make(&i, id))
                             .child(
                                 el("a")
-                                    .class("mj-ui-more")
+                                    .class("mj-more")
                                     .attr("href", {
                                         let f = Filter {
                                             q: Some(id.to_string()),
@@ -1353,7 +1447,7 @@ fn issue_panel(issues: &Answer, id: &str, filter: &Filter) -> El {
                             )
                             .child(
                                 el("a")
-                                    .class("mj-ui-more")
+                                    .class("mj-more")
                                     .attr("href", filter.href(ROUTE, "issue", None))
                                     .text("Close"),
                             ),
@@ -1361,12 +1455,11 @@ fn issue_panel(issues: &Answer, id: &str, filter: &Filter) -> El {
             )
             .child(
                 el("p")
-                    .class("mj-ui-lead")
+                    .class("mj-page-lead")
                     .nodes(super::prose::inline(&text(&i, "objective"), &known)),
             )
             .child(
-                el("dl")
-                    .class("mj-ui-facts")
+                fact_tiles([])
                     .child(fact("Depends on", ids("depends_on")))
                     .child(fact("Blocked by", ids("blocked_by")))
                     .child(fact("Unblocks", ids("dependents")))
@@ -1694,7 +1787,7 @@ mod tests {
         )
         .render();
         assert!(html.contains("not observed in this checkout: gh is not authenticated"));
-        assert!(!html.contains("mj-ui-tabs"));
+        assert!(!html.contains("mj-tabbar"));
     }
 
     #[test]
@@ -1757,6 +1850,106 @@ mod tests {
             took: Duration::from_millis(1),
             standing: crate::ui::source::Standing::NOW,
         }
+    }
+
+    fn read(capability: &'static str, value: Result<Value, String>) -> Answer {
+        Answer {
+            source: Source::of(capability),
+            route: None,
+            exposure: Exposure::default(),
+            value: value.map(Into::into),
+            took: Duration::from_millis(1),
+            standing: crate::ui::source::Standing::NOW,
+        }
+    }
+
+    /// The trace draws each branch with its standing, its commits and the pull request open
+    /// for it; a commit is a link only where the forge's address was answered (I4485).
+    #[test]
+    fn a_trace_draws_its_branches_and_links_a_commit_only_to_a_known_forge() {
+        let trace = read(
+            "trace.issue",
+            Ok(
+                serde_json::json!({ "issue": "I0002", "declared": true, "branches": [
+                { "name": "chore/packs", "remote": false, "head": "aaaaaaaaaaaaaaaa",
+                  "integration": "open", "commits": [
+                    { "id": "aaaaaaaaaaaaaaaa", "short": "aaaaaaa", "author": "A", "date": "2026-12-20", "subject": "feat: `two`" },
+                    { "id": "bbbbbbbbbbbbbbbb", "short": "bbbbbbb", "author": "A", "date": "2026-12-19", "subject": "feat: one (I0003)" } ] },
+                { "name": "origin/chore/plan", "remote": true, "head": "cccccccccccccccc",
+                  "integration": "absorbed", "note": "reached the trunk without a merge", "commits": [] },
+                { "name": "bare", "remote": true, "integration": "unknown" } ] }),
+            ),
+        );
+        let known = super::super::prose::Known {
+            issues: ["I0003".to_string()].into(),
+            ..Default::default()
+        };
+        let drain = queue(sample());
+        let silent = read("deploy.observed", Err("never asked".into()));
+        let forge = read(
+            "deploy.observed",
+            Ok(serde_json::json!({ "repository_url": "https://forge.example/o/r" })),
+        );
+        let filter = Filter::from_query(&q(&[("issue", "I0002")]));
+        let html = trace_body(&trace, &forge, &drain, &filter, &known).render();
+        for want in [
+            "https://forge.example/o/r/commit/aaaaaaaaaaaaaaaa",
+            "https://forge.example/o/r/commit/bbbbbbbbbbbbbbbb",
+            ">two</code>",
+            "issue=I0003#issue",
+            "pr=931",
+            "pr=820",
+            "only the remote has it",
+            "reached the trunk without a merge",
+            "absorbed",
+        ] {
+            assert!(html.contains(want), "no {want}: {html}");
+        }
+        let html = trace_body(&trace, &silent, &drain, &filter, &known).render();
+        assert!(
+            html.contains("aaaaaaa") && !html.contains("/commit/"),
+            "{html}"
+        );
+    }
+
+    /// An issue no branch names is said in words, a typo is told from it, and a trace that
+    /// was not answered is unknown: never an empty table.
+    #[test]
+    fn a_trace_without_branches_says_so() {
+        let none = queue(serde_json::json!({}));
+        let forge = read("deploy.observed", Ok(serde_json::json!({})));
+        let says = |trace: Result<Value, String>| {
+            trace_body(
+                &read("trace.issue", trace),
+                &forge,
+                &none,
+                &Filter::default(),
+                &super::super::prose::Known::default(),
+            )
+            .render()
+        };
+        let empty =
+            |declared: bool| Ok(serde_json::json!({ "declared": declared, "branches": [] }));
+        assert!(says(empty(true)).contains("No branch names it"));
+        assert!(says(empty(false)).contains("The plan declares no such issue"));
+        assert!(says(Err("git is gone".into())).contains("git is gone"));
+    }
+
+    /// The panel asks for the issue the query names, and for one when it names none.
+    #[test]
+    fn the_trace_panel_answers_one_issue_off_the_first_paint() {
+        let repo = crate::synthetic::SyntheticRepository::new(crate::synthetic::Shape::default())
+            .expect("a synthetic repository");
+        let ctx = repo.context().expect("a context");
+        let page = screen(&ctx, &q(&[("issue", "I0001")])).main.render();
+        assert!(
+            page.contains(&format!("data-panel-src=\"{TRACE_PANEL}?issue=I0001\"")),
+            "{page}"
+        );
+        let panel = trace_panel(&ctx, &q(&[("issue", "I0001")])).main.render();
+        assert!(panel.contains("The branches that name it"), "{panel}");
+        let panel = trace_panel(&ctx, &[]).main.render();
+        assert!(panel.contains("Name an issue"), "{panel}");
     }
 
     /// An issue opens with where it sits, what it waits for and unblocks (each a link to that
@@ -2034,7 +2227,7 @@ mod tests {
         let html = issue_panel(&issues, "I0007", &Filter::default()).render();
         assert!(html.contains(">M1</a> · p2 · wave unknown"), "{html}");
         assert!(
-            html.contains("<dt>Serves</dt><dd><span class=\"mj-ui-dim\">none</span>"),
+            html.contains("<dt>Serves</dt><dd><span class=\"mj-muted\">none</span>"),
             "{html}"
         );
     }
@@ -2065,9 +2258,7 @@ mod tests {
         );
         let html = issue_panel(&issues, "I0008", &Filter::default()).render();
         assert!(
-            html.contains(
-                "I0008</a> · <span class=\"mj-ui-dim\">none</span> · none · wave unknown"
-            ),
+            html.contains("I0008</a> · <span class=\"mj-muted\">none</span> · none · wave unknown"),
             "{html}"
         );
     }

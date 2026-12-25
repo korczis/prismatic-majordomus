@@ -1,0 +1,33 @@
+id: I5398
+milestone: a-visitor-understands-and-checks-majordomus
+title: "The academy: every use case with a recorded run is a lesson, in one derived order, with the reader's progress"
+slug: the-academy-is-the-use-cases-in-order
+priority: p1
+profile: implementation
+objective: "Publish /academy/, a course derived from the executable use cases: ordered by difficulty and category, filtered by what the reader does, each lesson naming its place and neighbours, with progress kept in the reader's browser."
+why: "The owner's order of 2026-12-25, verbatim: 'pridej demos, tutoruials, academy, enforcni update, in sync, via tooling, tested, benchmarked, documented, all pages updated, extended, rich, presented, explained, visible'."
+current_state: "The use cases carry recorded runs, but a newcomer meets them as a filtered catalogue with no first step, no next step and no memory of what they have read."
+desired_state: "A newcomer starts the first lesson from the navigation, follows the next one, and returns to where they stopped; a new use case takes its place without an edit."
+scope:
+  - "README.md"
+  - "docs/USE_CASES.md"
+  - "scripts/lib/interaction-specs/lesson-done.mjs"
+  - "scripts/site-check"
+  - "site/content-src/academy.md"
+  - "site/data/nav.toml"
+  - "site/templates"
+  - ".ai/repo/use-cases"
+serves:
+  - "a-visitor-understands-and-checks-majordomus#scenarios-are-recorded"
+acceptance_criteria:
+  - "/academy/ lists every use case with a recorded run exactly once, and scripts/site-check refuses a missing or extra one"
+  - "Each lesson's page names its place, the lesson before it and the one after"
+  - "A mark is counted, survives a reload and can be taken back, driven in a real browser on the built page"
+  - "With scripts off every lesson is listed and linked"
+validation:
+  - "scripts/site-build && scripts/site-check"
+  - "scripts/interaction-probe"
+evidence_required:
+  - "script:scripts/site-check"
+created_at: 2026-12-25
+updated_at: 2026-12-25

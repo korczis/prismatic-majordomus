@@ -82,7 +82,7 @@ modules:
     description: "The one declaration of how every surface of this tool looks — the semantic roles, the status vocabulary, the type scale, the theme contract — as this executable carries it: its fingerprint, its tokens, what any one of them means, and whether the colours it pairs are readable on one another. The stylesheets the site and the Cockpit load, the tokens the executable's own pages compile in, and the dataset the site's templates read are all projections of it; a page compares its `--mj-design` with this fingerprint to know whether it is wearing the design this executable was built with."
     stability: behaviorally_verified
     source: builtin
-    capabilities: 7
+    capabilities: 8
   - id: devcontext
     title: Development context
     description: "The context a development session should be given, derived from the repository rather than composed by hand: given an issue, a milestone, an intent or a set of paths, the canonical objects that bear on the work, why each one is in the answer, what was left out and why, what collapsed into what, and the whole cost against a budget. The selection is structured — every entry keeps its identifier, its provenance, the selector that reached it and its confidence — because rendering a prompt is a projection of the selection and not the selection itself."
@@ -95,6 +95,12 @@ modules:
     stability: behaviorally_verified
     source: builtin
     capabilities: 6
+  - id: diagram
+    title: Diagrams are drawn
+    description: "A relationship in a published document is a mermaid block, which a page draws, links and themes, and never box art or arrows typed as text."
+    stability: behaviorally_verified
+    source: builtin
+    capabilities: 1
   - id: directories
     title: Directory contracts
     description: "The layer's directories as a hierarchy: the contract each one declares, what it owes and which contract said so, and the chain that applies to it once inheritance is resolved."
@@ -287,6 +293,12 @@ modules:
     stability: behaviorally_verified
     source: builtin
     capabilities: 6
+  - id: python
+    title: Python that is left
+    description: "Every file that still runs Python, held to a tracked list that only shrinks: new logic is typed Rust, a Rhai script over typed capabilities, or Rust compiled to WebAssembly."
+    stability: behaviorally_verified
+    source: builtin
+    capabilities: 1
   - id: quality
     title: Public API quality
     description: "What this executable's own public surface is held to, measured from its syntax tree: documentation that says more than the signature, an executable example on everything that carries behaviour, a module boundary something exercises, and every command of the command line accounted for against the capability registry. The rules are project.rust-public-api-quality and project.operation-transport-parity; this is the measurement of them."
@@ -10406,6 +10418,119 @@ capabilities:
       cancellable: false
       concurrency: serial
     source_path: apps/majordomus-cli/src/capability/builtin/deploy.rs
+  - id: design.components
+    module: design
+    kind: query
+    title: The component kit and what proves it
+    description: "Every component the UI and the Cockpit are composed of, read from the kit's own source as this executable was built from it: what it is, where it is defined, the tests that call it, the property tests that hold it for generated input, the name its benchmark reports under, and a sample of its markup exactly as a page carries it. The page that draws them is /ui/components."
+    input:
+      name: Empty
+      schema:
+        type: object
+        additionalProperties: false
+        description: No input.
+        title: Empty
+    output:
+      name: ComponentList
+      schema:
+        type: object
+        properties:
+          total:
+            type: integer
+            format: uint
+            minimum: 0
+            description: How many components the kit defines.
+          tested:
+            type: integer
+            format: uint
+            minimum: 0
+            description: How many are run by a test that names them.
+          held:
+            type: integer
+            format: uint
+            minimum: 0
+            description: How many are held by a property test.
+          components:
+            type: array
+            items:
+              "$ref": "#/$defs/KitComponent"
+            description: "The components, in the order of the kit's files."
+        required:
+          - total
+          - tested
+          - held
+          - components
+        description: "The component kit, listed with what proves each part of it."
+        title: ComponentList
+        "$defs":
+          KitComponent:
+            type: object
+            properties:
+              name:
+                type: string
+                description: "The function's name."
+              summary:
+                type: string
+                description: "What it is, from its documentation."
+              path:
+                type: string
+                description: The repository-relative file that defines it.
+              line:
+                type: integer
+                format: uint
+                minimum: 0
+                description: The line it is defined on.
+              tests:
+                type: array
+                items:
+                  type: string
+                description: The tests that call it by name.
+              properties:
+                type: array
+                items:
+                  type: string
+                description: "The property tests that draw every sample, or this component with generated input."
+              benchmark:
+                type: string
+                description: "The name its benchmark reports under: `cargo bench --bench kit -- <name>`."
+              markup:
+                type: string
+                description: "The sample's markup, exactly as a page carries it."
+            required:
+              - name
+              - summary
+              - path
+              - line
+              - tests
+              - properties
+              - benchmark
+              - markup
+            description: One component and what proves it.
+    provenance:
+      source: builtin
+      module: majordomus_cli::capability::builtin::design
+    exposure:
+      mcp:
+        tool: majordomus_design_components
+      http:
+        method: GET
+        path: /api/v1/design/components
+    availability: runtime
+    visibility: public
+    stability: behaviorally_verified
+    tags:
+      - design
+      - ui
+      - introspection
+    benchmark:
+      policy: required
+    cache:
+      policy: disabled
+    execution:
+      effect: read
+      cancellable: false
+      concurrency: unrestricted
+    source_path: apps/majordomus-cli/src/capability/builtin/design.rs
   - id: design.contrast
     module: design
     kind: query
@@ -15240,7 +15365,7 @@ capabilities:
                   - "null"
                 format: uint64
                 minimum: 0
-                description: "The estimated cost the run may reach, in US cents."
+                description: "The estimated cost the run may reach, in US cents. An adapter reports its cost only in\nits final line, so this bound is judged after the fact, when that line arrives."
             description: "How much one run may spend, as its adapter reports it; `None` bounds nothing.\n\n```\nuse majordomus_cli::worker::Bounds;\nlet b = Bounds { max_tokens: Some(10), max_cost_cents: None };\nassert_eq!(serde_json::to_value(&b).unwrap()[\"max_tokens\"], 10);\nassert!(Bounds::default().max_tokens.is_none());\n```"
     output:
       name: RunReport
@@ -16253,7 +16378,7 @@ capabilities:
                   - "null"
                 format: uint64
                 minimum: 0
-                description: "The estimated cost the run may reach, in US cents."
+                description: "The estimated cost the run may reach, in US cents. An adapter reports its cost only in\nits final line, so this bound is judged after the fact, when that line arrives."
             description: "How much one run may spend, as its adapter reports it; `None` bounds nothing.\n\n```\nuse majordomus_cli::worker::Bounds;\nlet b = Bounds { max_tokens: Some(10), max_cost_cents: None };\nassert_eq!(serde_json::to_value(&b).unwrap()[\"max_tokens\"], 10);\nassert!(Bounds::default().max_tokens.is_none());\n```"
     provenance:
       source: builtin
@@ -16284,6 +16409,108 @@ capabilities:
       cancellable: false
       concurrency: serial
     source_path: apps/majordomus-cli/src/capability/builtin/devtask.rs
+  - id: diagram.check
+    module: diagram
+    kind: query
+    title: Refuse a diagram typed as text
+    description: "Every Markdown fence and every HTML pre or multi-line code block of the published trees (the documents, the site's pages and templates, the decisions, the rules, the handbook, and the Markdown the UI renders from its sources) that draws a relationship in box art or arrows, each with its document, line, language and first line of content. A mermaid block, literal output fenced as what it is (console, bash, json and the like, or an HTML class or data-lang that says so), a file listing with its annotations, and a quoted HTML comment are not drawings. Reads the files git would commit; no build and no network."
+    input:
+      name: Empty
+      schema:
+        type: object
+        additionalProperties: false
+        description: No input.
+        title: Empty
+    output:
+      name: DrawnReport
+      schema:
+        type: object
+        properties:
+          measured:
+            type: boolean
+            description: "Whether the trees could be read at all. `false` is not a pass."
+          reason:
+            type:
+              - string
+              - "null"
+            description: "Why they could not be read, when they could not."
+          documents:
+            type: integer
+            format: uint
+            minimum: 0
+            description: How many documents were read.
+          drawings:
+            type: array
+            items:
+              "$ref": "#/$defs/Drawing"
+            description: "Every relationship typed as text, by document and line."
+          remedy:
+            type: string
+            description: What to write instead.
+          passes:
+            type: boolean
+            description: "`true` when the trees were read and nothing was found."
+        required:
+          - measured
+          - documents
+          - drawings
+          - remedy
+          - passes
+        description: The verdict on every published tree.
+        title: DrawnReport
+        "$defs":
+          Drawing:
+            type: object
+            properties:
+              path:
+                type: string
+                description: "The document, relative to the repository root."
+              line:
+                type: integer
+                format: uint
+                minimum: 0
+                description: "The line its block starts at, counted from 1."
+              language:
+                type: string
+                description: "The language the block declares, `text` when it declares none."
+              first:
+                type: string
+                description: The first line of its content.
+            required:
+              - path
+              - line
+              - language
+              - first
+            description: One relationship drawn in text.
+    provenance:
+      source: builtin
+      module: majordomus_cli::capability::builtin::diagram
+    exposure:
+      mcp:
+        tool: majordomus_diagram_check
+      http:
+        method: GET
+        path: /api/v1/diagram/check
+      cli:
+        path:
+          - diagram
+          - check
+    availability: runtime
+    visibility: public
+    stability: behaviorally_verified
+    tags:
+      - diagrams
+      - documentation
+      - governance
+    benchmark:
+      policy: required
+    cache:
+      policy: disabled
+    execution:
+      effect: read
+      cancellable: false
+      concurrency: unrestricted
+    source_path: apps/majordomus-cli/src/capability/builtin/diagram.rs
   - id: directories.list
     module: directories
     kind: query
@@ -26080,7 +26307,7 @@ capabilities:
                 type: integer
                 format: uint
                 minimum: 0
-                description: "How many files held nothing an execution could be rebuilt from, and were removed."
+                description: "How many files held nothing an execution could be rebuilt from, or could not be read,\nand were set aside beside the journal as `<id>.jsonl.damaged`."
               write_failures:
                 type: integer
                 format: uint
@@ -37719,7 +37946,7 @@ capabilities:
     module: intents
     kind: query
     title: What the intent model refuses
-    description: "Every finding over the intents: an intent naming no milestone or no criterion, a milestone that does not resolve, a criterion with no evidence reference or one that names nothing this repository holds, governance that does not resolve, a successor that is not an intent, a file name that disagrees with its id — each a failure — and a milestone no intent serves, a warning."
+    description: "Every finding over the intents: an intent naming no milestone or no criterion, a milestone that does not resolve, a criterion with no evidence reference or one that names nothing this repository holds, governance that does not resolve, a successor that is not an intent, a file name that disagrees with its id — each a failure — and a milestone no intent serves or a criterion whose ref is its own intent's `majordomus intent explain` (a placeholder that judges nothing), each a warning."
     input:
       name: Empty
       schema:
@@ -58926,6 +59153,136 @@ capabilities:
       cancellable: false
       concurrency: unrestricted
     source_path: apps/majordomus-cli/src/capability/builtin/product.rs
+  - id: python.check
+    module: python
+    kind: query
+    title: Refuse new Python
+    description: "Every code file that uses Python — a .py file, or a line outside a comment that names python or python3 — against .ai/repo/automation/python.jsonl: a file that is not listed, one that uses more than its record allows, a record that allows more than the file uses, a record whose file uses none, one that does not say why it is Python and what replaces it, a duplicate and one out of order are each a finding with its remedy. Reads the files git would commit; no build and no network."
+    input:
+      name: Empty
+      schema:
+        type: object
+        additionalProperties: false
+        description: No input.
+        title: Empty
+    output:
+      name: PythonReport
+      schema:
+        type: object
+        properties:
+          measured:
+            type: boolean
+            description: "Whether the tree could be read at all. `false` is not a pass."
+          reason:
+            type:
+              - string
+              - "null"
+            description: "Why the tree could not be read, when it could not."
+          baseline:
+            type: string
+            description: "The baseline read, relative to the repository root."
+          uses:
+            type: integer
+            format: uint
+            minimum: 0
+            description: Every use in the tree together.
+          units:
+            type: array
+            items:
+              "$ref": "#/$defs/PythonRecord"
+            description: "The files that still use Python, by path, with why and what replaces each."
+          findings:
+            type: array
+            items:
+              "$ref": "#/$defs/PythonFinding"
+            description: "Every finding, by path. Empty is the passing answer."
+          passes:
+            type: boolean
+            description: "`true` when the tree was read and nothing was found."
+        required:
+          - measured
+          - baseline
+          - uses
+          - units
+          - findings
+          - passes
+        description: The verdict of one check of the tree.
+        title: PythonReport
+        "$defs":
+          PythonRecord:
+            type: object
+            additionalProperties: false
+            properties:
+              unit:
+                type: string
+                description: "The file, relative to the repository root."
+              uses:
+                type: integer
+                format: uint
+                minimum: 0
+                description: "How many uses it may hold: exactly as many as it does."
+              why:
+                type: string
+                description: Why it is still Python.
+              removal:
+                type: string
+                description: What replaces it.
+            required:
+              - unit
+              - uses
+              - why
+              - removal
+            description: "One file that uses Python, as the baseline declares it."
+          PythonFinding:
+            type: object
+            properties:
+              path:
+                type: string
+                description: "The file the finding is about, or the baseline itself."
+              code:
+                type: string
+                description: "`python.new`, `python.grew`, `python.slack`, `python.stale`, `python.unexplained`,\n`python.duplicate`, `python.out_of_order` or `python.malformed`."
+              message:
+                type: string
+                description: "What is wrong, in a sentence."
+              remedy:
+                type: string
+                description: What to do about it.
+            required:
+              - path
+              - code
+              - message
+              - remedy
+            description: "One thing the check refuses, with what to do about it."
+    provenance:
+      source: builtin
+      module: majordomus_cli::capability::builtin::python
+    exposure:
+      mcp:
+        tool: majordomus_python_check
+      http:
+        method: GET
+        path: /api/v1/python/check
+      cli:
+        path:
+          - python
+          - check
+    availability: runtime
+    visibility: public
+    stability: behaviorally_verified
+    tags:
+      - python
+      - governance
+      - migration
+    benchmark:
+      policy: required
+    cache:
+      policy: disabled
+    execution:
+      effect: read
+      cancellable: false
+      concurrency: unrestricted
+    source_path: apps/majordomus-cli/src/capability/builtin/python.rs
   - id: quality.report
     module: quality
     kind: query

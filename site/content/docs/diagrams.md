@@ -121,6 +121,18 @@ The frame is the diagram's own `<pre>`: it keeps its id and its place in the tab
 diagram that fails to draw keeps its source visible, gets no controls, and reports the
 error on the browser console, which `scripts/interaction-probe` treats as a finding.
 
+## In the app
+
+`majordomus ui` and the Cockpit draw a document of the repository themselves, with the same
+viewer: `/ui/docs?document=<path>` reads one in place, and the Cockpit's object page shows one
+with its technical view. `crate::web::markdown` is the one Markdown renderer of the executable;
+a `mermaid` fence becomes the element the viewer draws, other code goes through the highlighter
+the site uses, and HTML written in a document is shown as text. The viewer and the pinned
+Mermaid are asked for only by a page that holds a diagram; a distribution without the library
+(it is vendored by `scripts/cockpit-assets`, not committed) shows the diagram's source. The
+build's inferred links between nodes and pages are the site's alone. The rule is
+`project.a-document-is-drawn-as-a-document`.
+
 ## Addresses
 
 <div class="overflow-x-auto" tabindex="0">
@@ -250,7 +262,7 @@ Four charts are drawn this way today:
 | names, nodes, toolbar, links, idempotence, the refusal of a duplicate name, and both kinds of address through `link-check` | `bash test/run.sh 3006_diagrams_are_interactive_and_linkable` |
 | every link the pass wrote resolves | `scripts/ci/link-check`, on every build |
 | the toolbar, the keys, the address and the linked nodes behave in a browser | the `diagram` spec of `scripts/interaction-probe` |
-| no relationship is typed as box art | `scripts/ci/diagram-check` |
+| no relationship is typed as box art | `majordomus diagram check` (MCP `majordomus_diagram_check`, `GET /api/v1/diagram/check`) |
 
 </div>
 

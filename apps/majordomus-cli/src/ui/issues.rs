@@ -15,7 +15,7 @@ use serde_json::Value;
 
 use crate::capability::Context;
 use crate::cockpit::html::{el, El};
-use crate::cockpit::view::{Window, PER_PAGE};
+use crate::web::kit::{filters, pagination, search, select, tabs, Choice, Tab, Window, PER_PAGE};
 
 use super::shell::View;
 use super::source::{ask_all, Answer, Source};
@@ -197,9 +197,9 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
     );
     View::new(
         "Issues",
-        el("div").class("mj-ui-stack").child(top).child(
+        el("div").class("mj-blocks").child(top).child(
             el("div")
-                .class("mj-ui-grid")
+                .class("mj-panels")
                 .child(wide(browser(issues, roadmap, &pick))),
         ),
     )
@@ -212,114 +212,76 @@ pub fn browser(issues: &Answer, roadmap: &Answer, pick: &Pick) -> El {
         let admitted: Vec<&Value> = all.iter().filter(|i| pick.admits(i)).collect();
         let window = Window::new(pick.page.unwrap_or(1), PER_PAGE, admitted.len());
         let shown = &admitted[window.range()];
-        let tab = |label: String, href: String, current: bool| {
-            el("a")
-                .class("mj-ui-tab")
-                .attr("href", href)
-                .attr_if("aria-current", current.then_some("page"))
-                .text(label)
-        };
-        let tabs = el("nav")
-            .class("mj-ui-tabs")
-            .attr("aria-label", "Which issues")
-            .child(tab(
-                format!("All {}", all.len()),
-                pick.href("status", None),
-                pick.status.is_none(),
-            ))
-            .children(tally(all, "status").into_iter().map(|(s, n)| {
-                let current = pick
-                    .status
-                    .as_deref()
-                    .is_some_and(|p| p.eq_ignore_ascii_case(&s));
-                tab(
-                    format!("{} {n}", s.to_lowercase()),
-                    pick.href("status", Some(&s)),
-                    current,
-                )
-            }));
+        let tabs = tabs(
+            "Which issues",
+            std::iter::once(Tab {
+                label: "All".into(),
+                count: Some(all.len() as u64),
+                href: pick.href("status", None),
+                current: pick.status.is_none(),
+            })
+            .chain(tally(all, "status").into_iter().map(|(s, n)| {
+                Tab {
+                    label: s.to_lowercase(),
+                    count: Some(n),
+                    href: pick.href("status", Some(&s)),
+                    current: pick
+                        .status
+                        .as_deref()
+                        .is_some_and(|p| p.eq_ignore_ascii_case(&s)),
+                }
+            }))
+            .collect(),
+        );
         let milestones: Vec<(String, String)> = list(roadmap, "/milestones")
             .iter()
             .map(|m| (text(m, "id"), text(m, "title")))
             .collect();
-        let select =
-            |name: &str, label: &str, options: Vec<(String, String)>, picked: &Option<String>| {
-                el("label")
-                    .class("mj-ui-line")
-                    .child(el("span").class("mj-ui-dim").text(format!("{label} ")))
-                    .child(
-                        el("select")
-                            .attr("name", name)
-                            .child(el("option").attr("value", "").text("any"))
-                            .children(options.into_iter().map(|(value, shown)| {
-                                el("option")
-                                    .attr_if(
-                                        "selected",
-                                        (picked.as_deref() == Some(value.as_str()))
-                                            .then_some("selected"),
-                                    )
-                                    .attr("value", value)
-                                    .text(shown)
-                            })),
-                    )
-            };
-        let form = el("form")
-            .class("mj-ui-search")
-            .attr("role", "search")
-            .attr("method", "get")
-            .attr("action", ROUTE)
-            .child(
-                el("label")
-                    .class("mj-sr-only")
-                    .attr("for", "mj-ui-issues-q")
-                    .text("Search issues"),
-            )
-            .child(
-                el("input")
-                    .attr("id", "mj-ui-issues-q")
-                    .attr("type", "search")
-                    .attr("name", "q")
-                    .attr("placeholder", "Id, title or objective")
-                    .attr("value", pick.q.clone().unwrap_or_default()),
-            )
-            .children(pick.status.clone().map(|s| {
-                el("input")
-                    .attr("type", "hidden")
-                    .attr("name", "status")
-                    .attr("value", s)
-            }))
-            .child(select(
-                "milestone",
-                "Milestone",
-                milestones
-                    .iter()
-                    .map(|(id, t)| (id.clone(), format!("{id} {t}")))
-                    .collect(),
-                &pick.milestone,
-            ))
-            .child(select(
-                "priority",
-                "Priority",
-                tally(all, "priority")
-                    .into_iter()
-                    .map(|(p, n)| (p.clone(), format!("{p} ({n})")))
-                    .collect(),
-                &pick.priority,
-            ))
-            .child(
-                el("button")
-                    .attr("type", "submit")
-                    .class("mj-ui-more")
-                    .text("Apply"),
-            )
-            .when(pick != &Pick::default(), |f| {
-                f.child(
-                    el("a")
-                        .class("mj-ui-more")
-                        .attr("href", ROUTE)
-                        .text("Clear"),
-                )
-            });
+        let choices = |pairs: Vec<(String, String)>| {
+            pairs
+                .into_iter()
+                .map(|(value, label)| Choice { value, label })
+                .collect::<Vec<_>>()
+        };
+        let form = filters(
+            ROUTE,
+            vec![
+                search(
+                    "mj-ui-issues-q",
+                    "Search issues",
+                    "Id, title or objective",
+                    pick.q.as_deref().unwrap_or_default(),
+                ),
+                select(
+                    "milestone",
+                    "Milestone",
+                    choices(
+                        milestones
+                            .iter()
+                            .map(|(id, t)| (id.clone(), format!("{id} {t}")))
+                            .collect(),
+                    ),
+                    pick.milestone.as_deref(),
+                ),
+                select(
+                    "priority",
+                    "Priority",
+                    choices(
+                        tally(all, "priority")
+                            .into_iter()
+                            .map(|(p, n)| (p.clone(), format!("{p} ({n})")))
+                            .collect(),
+                    ),
+                    pick.priority.as_deref(),
+                ),
+            ],
+            pick.status
+                .clone()
+                .map(|s| ("status", s))
+                .into_iter()
+                .collect(),
+            (pick != &Pick::default()).then_some(ROUTE),
+        );
         let rows = shown
             .iter()
             .map(|i| {
@@ -332,19 +294,19 @@ pub fn browser(issues: &Answer, roadmap: &Answer, pick: &Pick) -> El {
                             el("a")
                                 .class("mj-ui-row-link")
                                 .attr("href", issue_href(&id))
-                                .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
+                                .child(el("span").class("mj-ui-mono mj-muted").text(id.clone()))
                                 .child(super::prose::title(&text(i, "title"))),
                         ),
                     )
                     .child(el("td").child(state(i, "status")))
                     .child(el("td").child(if milestone.is_empty() {
-                        el("span").class("mj-ui-dim").text("none")
+                        el("span").class("mj-muted").text("none")
                     } else {
                         chip(super::milestone::href(&milestone), milestone)
                     }))
                     .child(el("td").class("mj-ui-mono").text(text(i, "priority")))
                     .child(el("td").child(if blocked.is_empty() {
-                        el("span").class("mj-ui-dim").text("nothing")
+                        el("span").class("mj-muted").text("nothing")
                     } else {
                         el("span")
                             .class("mj-ui-badges")
@@ -357,7 +319,7 @@ pub fn browser(issues: &Answer, roadmap: &Answer, pick: &Pick) -> El {
             })
             .collect::<Vec<_>>();
         el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .child(tabs)
             .child(form)
             .child(table(
@@ -382,32 +344,16 @@ pub fn browser(issues: &Answer, roadmap: &Answer, pick: &Pick) -> El {
     )
 }
 
-/// What the table shows of what the pick admits, and the way to the pages beside it.
+/// How many of the plan's issues the pick admits, and the way to the pages beside this one.
 fn pages(window: Window, all: usize, pick: &Pick) -> El {
-    if window.pages() == 1 {
-        return el("p")
-            .class("mj-ui-line")
-            .text(format!("{} of {all} issues shown", window.total));
-    }
-    let range = window.range();
-    let step = |label: &str, rel: &str, to: usize| {
-        el("a")
-            .class("mj-ui-more")
-            .attr("href", pick.page_href(to))
-            .attr("rel", rel)
-            .text(label)
-    };
-    el("nav")
-        .class("mj-ui-line")
-        .attr("aria-label", "Pages of issues")
-        .child(el("span").text(format!(
-            "{} to {} of {} matching issues shown, {all} in the plan ",
-            range.start + 1,
-            range.end,
-            window.total
-        )))
-        .children((window.page > 1).then(|| step("Previous", "prev", window.page - 1)))
-        .children((window.page < window.pages()).then(|| step("Next", "next", window.page + 1)))
+    el("div")
+        .class("mj-list-foot")
+        .child(
+            el("p")
+                .class("mj-muted")
+                .text(format!("{} of {all} issues shown", window.total)),
+        )
+        .children((window.pages() > 1).then(|| pagination(window, |n| pick.page_href(n))))
 }
 
 #[cfg(test)]
@@ -461,10 +407,10 @@ mod tests {
         let (issues, roadmap) = plan();
         let all = browser(&issues, &roadmap, &Pick::default()).render();
         for want in [
-            "All 3",
-            "blocked 1",
-            "done 1",
-            "ready 1",
+            ">All<span class=\"mj-tabbar-count\">3<",
+            ">blocked<span class=\"mj-tabbar-count\">1<",
+            ">done<span class=\"mj-tabbar-count\">1<",
+            ">ready<span class=\"mj-tabbar-count\">1<",
             "3 of 3 issues shown",
         ] {
             assert!(all.contains(want), "no {want}: {all}");
@@ -560,10 +506,7 @@ mod tests {
             browser(&issues, &roadmap, &Pick::from_query(&q(pairs))).render()
         };
         let first = at(&[("status", "READY")]);
-        assert!(
-            first.contains("1 to 50 of 101 matching issues shown, 101 in the plan"),
-            "{first}"
-        );
+        assert!(first.contains("1–50 of 101"), "{first}");
         assert!(first.contains("I0050") && !first.contains("I0051"));
         assert!(first.contains("rel=\"next\"") && !first.contains("rel=\"prev\""));
         let pick = Pick::from_query(&q(&[("status", "READY"), ("page", "2")]));

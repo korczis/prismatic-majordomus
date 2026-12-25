@@ -1096,7 +1096,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)], libs: &Libs, kiosk: boo
         )
         .child(
             el("p")
-                .class("mj-obs-noscript mj-ui-dim")
+                .class("mj-obs-noscript mj-muted")
                 .text("The scenes are drawn by the page's script. Without it, the table below holds every fact a scene would show."),
         );
 
@@ -1154,10 +1154,10 @@ pub fn screen(ctx: &Context, query: &[(String, String)], libs: &Libs, kiosk: boo
             "Observatory"
         },
         el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .child(top)
             .child(stage)
-            .child(el("p").class("mj-ui-dim").child(other))
+            .child(el("p").class("mj-muted").child(other))
             .child(scenes),
     )
 }

@@ -200,6 +200,7 @@ impl Cockpit {
             version: self.version,
         };
         let body = view::page(&shell, page.main);
+        let body = crate::web::markdown::viewer(&body, self.assets.diagrams()).unwrap_or(body);
         let mut response = Response::new(page.status, "text/html; charset=utf-8", body);
         // a page is derived from the registry and the index, which follow the repository
         // as it moves under this process: revalidation is right, and the assets carry the

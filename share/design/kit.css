@@ -24,18 +24,6 @@
 @layer components {
   /* -------------------------------------------------------------------- icons */
 
-  .mj-icon {
-    @apply h-5 w-5 shrink-0;
-  }
-  .mj-icon--sm {
-    @apply h-4 w-4;
-  }
-  .mj-icon--lg {
-    @apply h-6 w-6;
-  }
-  .mj-icon--xl {
-    @apply h-8 w-8;
-  }
   /* An icon on its tone's ground: the square every list item and card leads with. */
   .mj-glyph {
     @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg;
@@ -159,24 +147,6 @@
 
   /* -------------------------------------------------------------------- panels */
 
-  /* The container every block of a composed page sits in. */
-  .mj-panel {
-    @apply relative flex min-w-0 flex-col rounded-xl p-5 shadow-xs sm:p-6;
-    background: var(--mj-raised);
-    border: 1px solid var(--mj-line);
-  }
-  .mj-panel--flush {
-    @apply p-0;
-  }
-  .mj-panel--quiet {
-    @apply shadow-none;
-    background: var(--mj-sunken);
-  }
-  /* A panel in its tone: the ground fades from the tone into the card. */
-  .mj-panel--toned {
-    background: linear-gradient(180deg, var(--mj-tone-bg, var(--mj-sunken)) 0%, var(--mj-raised) 70%);
-    border-color: var(--mj-tone-line, var(--mj-line));
-  }
   /* a well inside a quiet panel would vanish into it: it takes the card's ground instead */
   .mj-panel--quiet .mj-cmd,
   .mj-panel--quiet .mj-code {
@@ -186,24 +156,6 @@
   .mj-panel--toned .mj-panel-sub,
   .mj-panel--toned .mj-point-text {
     color: var(--mj-body);
-  }
-  .mj-panel-head {
-    @apply mb-4 flex min-w-0 items-start gap-3;
-  }
-  .mj-panel-heading {
-    @apply min-w-0 flex-1;
-  }
-  .mj-panel-title {
-    @apply text-lg font-semibold leading-snug;
-    color: var(--mj-fg);
-  }
-  .mj-panel-sub {
-    @apply mt-0.5 text-sm;
-    color: var(--mj-muted);
-    overflow-wrap: anywhere;
-  }
-  .mj-panel-foot {
-    @apply mt-auto pt-4;
   }
 
   /* A numbered step: the tone's fill with the accent's text on it. */
@@ -463,14 +415,6 @@
   .mj-figure-source {
     @apply mt-1 block font-mono text-xs;
     color: var(--mj-muted);
-  }
-  .mj-meter {
-    @apply mt-3 block h-1 w-full overflow-hidden rounded-full;
-    background: var(--mj-sunken);
-  }
-  /* The share is an SVG rect whose width is the share out of 100: an attribute, never a style. */
-  .mj-meter-fill {
-    fill: var(--mj-tone-fill);
   }
 
   /* A cloud of kinds: each a monospace word on its tone. */
@@ -790,30 +734,6 @@
     border: 1px solid var(--mj-line);
   }
 
-  /* A count with what it counts, on its tone's glyph. */
-  /* As many columns as the container holds: a row of counts sits in a full-width band and
-     in a quarter-width panel of a pictured window alike. */
-  .mj-kpis {
-    @apply grid gap-3;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
-  }
-  .mj-kpi {
-    @apply flex min-w-0 items-center gap-3 rounded-lg p-3;
-    background: var(--mj-raised);
-    border: 1px solid var(--mj-line);
-  }
-  .mj-kpi-label {
-    @apply block truncate text-xs;
-    color: var(--mj-muted);
-  }
-  .mj-kpi-value {
-    @apply block text-2xl font-semibold leading-tight;
-    color: var(--mj-fg);
-  }
-  .mj-kpi-source {
-    @apply block truncate font-mono text-xs;
-    color: var(--mj-muted);
-  }
 
   /* A series drawn as a line with its area: the stroke and the fill are the tone's. */
   .mj-chart {
@@ -919,24 +839,6 @@
 
   /* ---------------------------------------------------------- documentation */
 
-  .mj-trail {
-    @apply m-0 flex min-w-0 list-none flex-wrap items-center gap-x-2 gap-y-1 p-0 text-sm;
-    color: var(--mj-muted);
-  }
-  .mj-trail li + li::before {
-    @apply me-2;
-    content: "\203A";
-  }
-  .mj-trail a {
-    @apply no-underline;
-    color: var(--mj-body);
-  }
-  .mj-trail a:hover {
-    color: var(--mj-accent);
-  }
-  .mj-trail [aria-current] {
-    color: var(--mj-fg);
-  }
 
   /* On this page: the headings of the page, the one being read marked by the script. */
   .mj-toc {

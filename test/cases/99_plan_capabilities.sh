@@ -35,14 +35,16 @@ plan_tool() { # <repository> <tool> <arguments-json>
     printf '{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
     printf '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"%s","arguments":%s}}\n' "$tool" "$args"
   } | ( cd "$repo" && "$RB" mcp 2>"$S/mcp.err" ) > "$out" || { printf '    the server failed on %s:\n' "$tool" >&2; sed 's/^/    | /' "$S/mcp.err" >&2; return 1; }
-  tail -n 1 "$out" | jq -e '.result.isError == false' >/dev/null \
-    || { printf '    %s returned an error frame: %s\n' "$tool" "$(tail -n 1 "$out")" >&2; return 1; }
-  tail -n 1 "$out" | jq '.result.structuredContent'
+  mcp_answer "$out" || { printf '    %s did not answer\n' "$tool" >&2; return 1; }
 }
 
 # The two engines, over one repository, on one derivation. Both sides are normalised to the
 # same document by jq and compared byte for byte, so a difference names the field.
-same() { # <label> <shell-file> <rust-file>
+# An empty side is an engine that said nothing, and two of them agree on nothing: only the
+# next ready issue may be absent, and its caller says so.
+same() { # <label> <shell-file> <rust-file> [may-be-empty]
+  [ -n "${4:-}" ] || { [ -s "$2" ] && [ -s "$3" ]; } \
+    || { echo "    $1: an engine derived nothing (shell $(wc -c < "$2" | tr -d ' ') bytes, executable $(wc -c < "$3" | tr -d ' ') bytes)"; return 1; }
   cmp -s "$2" "$3" && return 0
   echo "    the shell and the executable disagree on $1:"
   diff "$2" "$3" | head -30 | sed 's/^/    | /'
@@ -83,12 +85,14 @@ compare_repository() { # <repository> <label>
   ( cd "$repo" && "$MJ" plan next --json 2>/dev/null ) | jq -S -c '{id, title, milestone, wave}' > "$S/sh.next" || : > "$S/sh.next"
   plan_tool "$repo" majordomus_plan_next '{}' \
     | jq -S -c 'if .issue then {id: .issue.id, title: .issue.title, milestone: .issue.milestone, wave: .issue.wave} else empty end' > "$S/rs.next" || return 1
-  same "$label: the next ready issue" "$S/sh.next" "$S/rs.next" || return 1
+  same "$label: the next ready issue" "$S/sh.next" "$S/rs.next" may-be-empty || return 1
 
   # --- the findings, code for code and message for message, in derivation order, and the
   #     tallies they are counted into. `plan validate` exits 10 on an invalid model, which
   #     is a verdict and not a failure of the run.
-  ( cd "$repo" && "$MJ" plan validate --json ) > "$S/sh.validate" 2>/dev/null || true
+  local rc=0
+  ( cd "$repo" && "$MJ" plan validate --json ) > "$S/sh.validate" 2>"$S/sh.validate.err" || rc=$?
+  case "$rc" in 0|10) ;; *) echo "    $label: plan validate ended with $rc, not a verdict:"; tail -5 "$S/sh.validate.err" | sed 's/^/    | /'; return 1 ;; esac
   plan_tool "$repo" majordomus_plan_validate '{}' > "$S/rs.validate" || return 1
   jq -S -c 'select(.category) | {level, code: .category, subject, message}' < "$S/sh.validate" > "$S/sh.findings"
   jq -S -c '.findings[] | {level, code, subject, message}' < "$S/rs.validate" > "$S/rs.findings"
@@ -114,6 +118,10 @@ compare_repository() { # <repository> <label>
   [ "$n_blocked" = "$(grep -c '"status":"BLOCKED"' "$S/rs.issues" || true)" ] \
     || { echo "    $label: the BLOCKED filter and the whole listing disagree"; return 1; }
 }
+
+# ---------------------------------------------------------------- silence is no agreement
+: > "$S/nothing"
+if same "two empty files" "$S/nothing" "$S/nothing" >/dev/null; then echo "    two engines that said nothing were called equal"; exit 1; fi
 
 # ---------------------------------------------------------------- the projections exist
 # Declared once, in `capability!`, and reaching MCP and HTTP by derivation. If the generator

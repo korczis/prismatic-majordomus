@@ -31,6 +31,7 @@
     "op-deploy-get": "docs/api/deploy/",
     "op-deploy-list": "docs/api/deploy/",
     "op-deploy-observed": "docs/api/deploy/",
+    "op-design-components": "docs/api/design/",
     "op-design-contrast": "docs/api/design/",
     "op-design-explain": "docs/api/design/",
     "op-design-system": "docs/api/design/",
@@ -42,6 +43,7 @@
     "op-devtask-issue": "docs/api/devtask/",
     "op-devtask-milestone": "docs/api/devtask/",
     "op-devtask-start": "docs/api/devtask/",
+    "op-diagram-check": "docs/api/diagram/",
     "op-directories-list": "docs/api/directories/",
     "op-distribution-artifact": "docs/api/distribution/",
     "op-distribution-build": "docs/api/distribution/",
@@ -182,6 +184,7 @@
     "op-product-matrix": "docs/api/product/",
     "op-product-providers": "docs/api/product/",
     "op-product-validate": "docs/api/product/",
+    "op-python-check": "docs/api/python/",
     "op-quality-report": "docs/api/quality/",
     "op-quality-rustdoc": "docs/api/quality/",
     "op-reasoning-advisors": "docs/api/reasoning/",
@@ -414,6 +417,7 @@
     "schema-Completion": "docs/api/gates/",
     "schema-CompletionPolicyReport": "docs/api/gates/",
     "schema-Component": "docs/api/continuity/",
+    "schema-ComponentList": "docs/api/design/",
     "schema-ConclusionView": "docs/api/reasoning/",
     "schema-ConditionState": "docs/api/intents/",
     "schema-Confidence": "docs/api/environment/",
@@ -513,6 +517,8 @@
     "schema-DomainMember": "docs/api/product/",
     "schema-DomainRef": "docs/api/product/",
     "schema-DoneQuestion": "docs/api/gates/",
+    "schema-Drawing": "docs/api/diagram/",
+    "schema-DrawnReport": "docs/api/diagram/",
     "schema-DriftClass": "docs/api/plan/",
     "schema-DriftFinding": "docs/api/plan/",
     "schema-DriftGate": "docs/api/plan/",
@@ -803,6 +809,7 @@
     "schema-KindEntry": "docs/api/entity/",
     "schema-KindList": "docs/api/entity/",
     "schema-KindRef": "docs/api/product/",
+    "schema-KitComponent": "docs/api/design/",
     "schema-KnowledgeCandidate": "docs/api/knowledge-base/",
     "schema-KnowledgeCandidates": "docs/api/knowledge-base/",
     "schema-KnowledgeGroup": "docs/api/knowledge-base/",
@@ -1071,6 +1078,9 @@
     "schema-PullRequestDependency": "docs/api/integration/",
     "schema-PullRequestDisposition": "docs/api/integration/",
     "schema-PullRequestReview": "docs/api/integration/",
+    "schema-PythonFinding": "docs/api/python/",
+    "schema-PythonRecord": "docs/api/python/",
+    "schema-PythonReport": "docs/api/python/",
     "schema-QualityAnswer": "docs/api/quality/",
     "schema-QualityReport": "docs/api/quality/",
     "schema-QualitySeverity": "docs/api/quality/",
@@ -1457,6 +1467,7 @@
     "tag-design": "docs/api/design/",
     "tag-devcontext": "docs/api/devcontext/",
     "tag-devtask": "docs/api/devtask/",
+    "tag-diagram": "docs/api/diagram/",
     "tag-directories": "docs/api/directories/",
     "tag-distribution": "docs/api/distribution/",
     "tag-economics": "docs/api/economics/",
@@ -1489,6 +1500,7 @@
     "tag-plan": "docs/api/plan/",
     "tag-proceed": "docs/api/proceed/",
     "tag-product": "docs/api/product/",
+    "tag-python": "docs/api/python/",
     "tag-quality": "docs/api/quality/",
     "tag-reasoning": "docs/api/reasoning/",
     "tag-recover": "docs/api/recover/",
@@ -1508,9 +1520,9 @@
   },
   "binding": "GET binds every top-level input property as a query parameter; POST binds the input as the JSON body",
   "counts": {
-    "operations": 232,
-    "schemas": 1210,
-    "tags": 63
+    "operations": 235,
+    "schemas": 1217,
+    "tags": 65
   },
   "dialect": "https://spec.openapis.org/oas/3.1/dialect/base",
   "errors": [
@@ -1637,6 +1649,7 @@
     "deploy.get": "deploy",
     "deploy.list": "deploy",
     "deploy.observed": "deploy",
+    "design.components": "design",
     "design.contrast": "design",
     "design.explain": "design",
     "design.system": "design",
@@ -1648,6 +1661,7 @@
     "devtask.issue": "devtask",
     "devtask.milestone": "devtask",
     "devtask.start": "devtask",
+    "diagram.check": "diagram",
     "directories.list": "directories",
     "distribution.artifact": "distribution",
     "distribution.build": "distribution",
@@ -1788,6 +1802,7 @@
     "product.matrix": "product",
     "product.providers": "product",
     "product.validate": "product",
+    "python.check": "python",
     "quality.report": "quality",
     "quality.rustdoc": "quality",
     "reasoning.advisors": "reasoning",
@@ -2024,6 +2039,7 @@
     "Completion": "gates",
     "CompletionPolicyReport": "gates",
     "Component": "continuity",
+    "ComponentList": "design",
     "ConclusionView": "reasoning",
     "ConditionState": "intents",
     "Confidence": "environment",
@@ -2123,6 +2139,8 @@
     "DomainMember": "product",
     "DomainRef": "product",
     "DoneQuestion": "gates",
+    "Drawing": "diagram",
+    "DrawnReport": "diagram",
     "DriftClass": "plan",
     "DriftFinding": "plan",
     "DriftGate": "plan",
@@ -2413,6 +2431,7 @@
     "KindEntry": "entity",
     "KindList": "entity",
     "KindRef": "product",
+    "KitComponent": "design",
     "KnowledgeCandidate": "knowledge-base",
     "KnowledgeCandidates": "knowledge-base",
     "KnowledgeGroup": "knowledge-base",
@@ -2681,6 +2700,9 @@
     "PullRequestDependency": "integration",
     "PullRequestDisposition": "integration",
     "PullRequestReview": "integration",
+    "PythonFinding": "python",
+    "PythonRecord": "python",
+    "PythonReport": "python",
     "QualityAnswer": "quality",
     "QualityReport": "quality",
     "QualitySeverity": "quality",
@@ -12746,6 +12768,51 @@
       "variants": []
     },
     {
+      "description": "The component kit, listed with what proves each part of it.",
+      "home": "design",
+      "is_enum": false,
+      "name": "ComponentList",
+      "properties": [
+        {
+          "description": "How many components the kit defines.",
+          "name": "total",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "How many are run by a test that names them.",
+          "name": "tested",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "How many are held by a property test.",
+          "name": "held",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "The components, in the order of the kit's files.",
+          "name": "components",
+          "refs": [
+            "KitComponent"
+          ],
+          "required": true,
+          "type": "array of KitComponent"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "design.components"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One conclusion, as the state reports it.\n\nBesides the decision and its computed review, the view counts the validations\nrecorded against the conclusion and names the later conclusion that superseded it,\nif any. A superseded conclusion stays in the list; the report leaves it out.\n\n```\n#### use majordomus_cli::reasoning::record::ReasoningRecord;\n#### use serde_json::json;\n#### fn rec(id: &str, n: u32, body: serde_json::Value) -> ReasoningRecord {\n####     serde_json::from_value(json!({\n####         \"schema\": \"majordomus/reasoning-record\", \"version\": 1, \"id\": id, \"task\": \"t\",\n####         \"recorded_at\": format!(\"2026-10-01T00:00:{n:02}Z\"), \"body\": body,\n####     }))\n####     .unwrap()\n#### }\nuse majordomus_cli::reasoning::state::{derive, ConclusionView};\nuse majordomus_cli::reasoning::store::Loaded;\n\nlet conclusion = |decision: &str, supersedes: Option<&str>| {\n    json!({\n        \"kind\": \"conclusion\", \"assessment\": \"assessment-0\", \"decision\": decision,\n        \"rationale\": \"r\", \"supersedes\": supersedes,\n        \"reviewed_by\": [], \"independent_review_count\": 0,\n    })\n};\nlet mut loaded = Loaded::default();\nloaded.records.push(rec(\"conclusion-1\", 1, conclusion(\"A\", None)));\nloaded.records.push(rec(\"validation-2\", 2, json!({\n    \"kind\": \"validation\", \"conclusion\": \"conclusion-1\", \"check\": \"x\", \"outcome\": \"fail\",\n})));\nloaded.records.push(rec(\"conclusion-3\", 3, conclusion(\"B\", Some(\"conclusion-1\"))));\n\nlet state = derive(&loaded, None);\nlet first: &ConclusionView = &state.conclusions[0];\nassert_eq!((first.validations_passed, first.validations_failed), (0, 1));\nassert_eq!(first.superseded_by.as_deref(), Some(\"conclusion-3\"));\nassert_eq!(state.conclusions[1].superseded_by, None);\n```",
       "home": "reasoning",
       "is_enum": false,
@@ -18531,6 +18598,108 @@
       "variants": []
     },
     {
+      "description": "One relationship drawn in text.",
+      "home": "diagram",
+      "is_enum": false,
+      "name": "Drawing",
+      "properties": [
+        {
+          "description": "The document, relative to the repository root.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The line its block starts at, counted from 1.",
+          "name": "line",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "The language the block declares, `text` when it declares none.",
+          "name": "language",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The first line of its content.",
+          "name": "first",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "DrawnReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The verdict on every published tree.",
+      "home": "diagram",
+      "is_enum": false,
+      "name": "DrawnReport",
+      "properties": [
+        {
+          "description": "Whether the trees could be read at all. `false` is not a pass.",
+          "name": "measured",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Why they could not be read, when they could not.",
+          "name": "reason",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "How many documents were read.",
+          "name": "documents",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Every relationship typed as text, by document and line.",
+          "name": "drawings",
+          "refs": [
+            "Drawing"
+          ],
+          "required": true,
+          "type": "array of Drawing"
+        },
+        {
+          "description": "What to write instead.",
+          "name": "remedy",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`true` when the trees were read and nothing was found.",
+          "name": "passes",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "diagram.check"
+      ],
+      "used_by_schemas": [],
+      "values": [],
+      "variants": []
+    },
+    {
       "description": "One kind of contradiction between the stamps and the work.",
       "home": "plan",
       "is_enum": true,
@@ -22784,6 +22953,7 @@
         "deploy.check",
         "deploy.observed",
         "design.system",
+        "design.components",
         "design.contrast",
         "design.explain",
         "design.tokens",
@@ -22794,6 +22964,7 @@
         "devtask.issue",
         "devtask.milestone",
         "devtask.start",
+        "diagram.check",
         "directories.list",
         "distribution.model",
         "distribution.artifact",
@@ -22932,6 +23103,7 @@
         "integration.prove_dry_run",
         "integration.timings",
         "integration.trains",
+        "python.check",
         "quality.report",
         "quality.rustdoc",
         "health.ready",
@@ -34689,7 +34861,7 @@
           "type": "integer (uint)"
         },
         {
-          "description": "How many files held nothing an execution could be rebuilt from, and were removed.",
+          "description": "How many files held nothing an execution could be rebuilt from, or could not be read,\nand were set aside beside the journal as `<id>.jsonl.damaged`.",
           "name": "unreadable_files",
           "refs": [],
           "required": true,
@@ -35084,6 +35256,77 @@
       "used_by": [],
       "used_by_schemas": [
         "ResolvedRefs"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One component and what proves it.",
+      "home": "design",
+      "is_enum": false,
+      "name": "KitComponent",
+      "properties": [
+        {
+          "description": "The function's name.",
+          "name": "name",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What it is, from its documentation.",
+          "name": "summary",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The repository-relative file that defines it.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The line it is defined on.",
+          "name": "line",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "The tests that call it by name.",
+          "name": "tests",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "The property tests that draw every sample, or this component with generated input.",
+          "name": "properties",
+          "refs": [],
+          "required": true,
+          "type": "array of string"
+        },
+        {
+          "description": "The name its benchmark reports under: `cargo bench --bench kit -- <name>`.",
+          "name": "benchmark",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "The sample's markup, exactly as a page carries it.",
+          "name": "markup",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "ComponentList"
       ],
       "values": [],
       "variants": []
@@ -49651,6 +49894,160 @@
           "value": "unknown"
         }
       ],
+      "variants": []
+    },
+    {
+      "description": "One thing the check refuses, with what to do about it.",
+      "home": "python",
+      "is_enum": false,
+      "name": "PythonFinding",
+      "properties": [
+        {
+          "description": "The file the finding is about, or the baseline itself.",
+          "name": "path",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "`python.new`, `python.grew`, `python.slack`, `python.stale`, `python.unexplained`,\n`python.duplicate`, `python.out_of_order` or `python.malformed`.",
+          "name": "code",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What is wrong, in a sentence.",
+          "name": "message",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What to do about it.",
+          "name": "remedy",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "PythonReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "One file that uses Python, as the baseline declares it.",
+      "home": "python",
+      "is_enum": false,
+      "name": "PythonRecord",
+      "properties": [
+        {
+          "description": "The file, relative to the repository root.",
+          "name": "unit",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "How many uses it may hold: exactly as many as it does.",
+          "name": "uses",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "Why it is still Python.",
+          "name": "why",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "What replaces it.",
+          "name": "removal",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "type": "object",
+      "used_by": [],
+      "used_by_schemas": [
+        "PythonReport"
+      ],
+      "values": [],
+      "variants": []
+    },
+    {
+      "description": "The verdict of one check of the tree.",
+      "home": "python",
+      "is_enum": false,
+      "name": "PythonReport",
+      "properties": [
+        {
+          "description": "Whether the tree could be read at all. `false` is not a pass.",
+          "name": "measured",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        },
+        {
+          "description": "Why the tree could not be read, when it could not.",
+          "name": "reason",
+          "refs": [],
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "description": "The baseline read, relative to the repository root.",
+          "name": "baseline",
+          "refs": [],
+          "required": true,
+          "type": "string"
+        },
+        {
+          "description": "Every use in the tree together.",
+          "name": "uses",
+          "refs": [],
+          "required": true,
+          "type": "integer (uint)"
+        },
+        {
+          "description": "The files that still use Python, by path, with why and what replaces each.",
+          "name": "units",
+          "refs": [
+            "PythonRecord"
+          ],
+          "required": true,
+          "type": "array of PythonRecord"
+        },
+        {
+          "description": "Every finding, by path. Empty is the passing answer.",
+          "name": "findings",
+          "refs": [
+            "PythonFinding"
+          ],
+          "required": true,
+          "type": "array of PythonFinding"
+        },
+        {
+          "description": "`true` when the tree was read and nothing was found.",
+          "name": "passes",
+          "refs": [],
+          "required": true,
+          "type": "boolean"
+        }
+      ],
+      "type": "object",
+      "used_by": [
+        "python.check"
+      ],
+      "used_by_schemas": [],
+      "values": [],
       "variants": []
     },
     {
@@ -70145,7 +70542,7 @@
           "type": "integer | null"
         },
         {
-          "description": "The estimated cost the run may reach, in US cents.",
+          "description": "The estimated cost the run may reach, in US cents. An adapter reports its cost only in\nits final line, so this bound is judged after the fact, when that line arrives.",
           "name": "max_cost_cents",
           "refs": [],
           "required": false,
@@ -72984,6 +73381,60 @@
           "cache": "disabled",
           "cache_detail": "",
           "cli": "",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/design/components\"",
+          "description": "Every component the UI and the Cockpit are composed of, read from the kit's own source as this executable was built from it: what it is, where it is defined, the tests that call it, the property tests that hold it for generated input, the name its benchmark reports under, and a sample of its markup exactly as a page carries it. The page that draws them is /ui/components.",
+          "home": "design",
+          "id": "design.components",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_design_components",
+          "method": "GET",
+          "parameters": [],
+          "path": "/api/v1/design/components",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::design",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "The component kit and what proves it: the result.",
+              "schema": "ComponentList",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "ComponentList",
+          "stability": "behaviorally_verified",
+          "summary": "The component kit and what proves it"
+        },
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "",
           "curl": "curl -s \"http://127.0.0.1:8741/api/v1/design/contrast\"",
           "description": "Every foreground the design puts on a ground, in both themes, measured against WCAG 2.1 AA: the pair, the palette entries behind it, the ratio and the threshold. The pairs are not a list — they are derived from the declaration, which files each status's text with its own ground, and from the primitives that consume it, where a rule that sets a colour and a background states a pair and a rule that sets only a colour states a foreground that lands on every ground a container sets. A pair below the threshold is a finding that names the role, the ground, the theme, the measured ratio and the required one.",
           "home": "design",
@@ -73838,6 +74289,67 @@
         }
       ],
       "slug": "devtask"
+    },
+    {
+      "description": "A relationship in a published document is a mermaid block, which a page draws, links and themes, and never box art or arrows typed as text.",
+      "name": "diagram",
+      "operations": [
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "diagram check",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/diagram/check\"",
+          "description": "Every Markdown fence and every HTML pre or multi-line code block of the published trees (the documents, the site's pages and templates, the decisions, the rules, the handbook, and the Markdown the UI renders from its sources) that draws a relationship in box art or arrows, each with its document, line, language and first line of content. A mermaid block, literal output fenced as what it is (console, bash, json and the like, or an HTML class or data-lang that says so), a file listing with its annotations, and a quoted HTML comment are not drawings. Reads the files git would commit; no build and no network.",
+          "home": "diagram",
+          "id": "diagram.check",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_diagram_check",
+          "method": "GET",
+          "parameters": [],
+          "path": "/api/v1/diagram/check",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::diagram",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Refuse a diagram typed as text: the result.",
+              "schema": "DrawnReport",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "DrawnReport",
+          "stability": "behaviorally_verified",
+          "summary": "Refuse a diagram typed as text"
+        }
+      ],
+      "slug": "diagram"
     },
     {
       "description": "The layer's directories as a hierarchy: the contract each one declares, what it owes and which contract said so, and the chain that applies to it once inheritance is resolved.",
@@ -77882,7 +78394,7 @@
           "cache_detail": "",
           "cli": "intent validate",
           "curl": "curl -s \"http://127.0.0.1:8741/api/v1/intents/validate\"",
-          "description": "Every finding over the intents: an intent naming no milestone or no criterion, a milestone that does not resolve, a criterion with no evidence reference or one that names nothing this repository holds, governance that does not resolve, a successor that is not an intent, a file name that disagrees with its id — each a failure — and a milestone no intent serves, a warning.",
+          "description": "Every finding over the intents: an intent naming no milestone or no criterion, a milestone that does not resolve, a criterion with no evidence reference or one that names nothing this repository holds, governance that does not resolve, a successor that is not an intent, a file name that disagrees with its id — each a failure — and a milestone no intent serves or a criterion whose ref is its own intent's `majordomus intent explain` (a placeholder that judges nothing), each a warning.",
           "home": "intents",
           "id": "intents.validate",
           "kind": "query",
@@ -83868,6 +84380,67 @@
         }
       ],
       "slug": "product"
+    },
+    {
+      "description": "Every file that still runs Python, held to a tracked list that only shrinks: new logic is typed Rust, a Rhai script over typed capabilities, or Rust compiled to WebAssembly.",
+      "name": "python",
+      "operations": [
+        {
+          "benchmark": "required",
+          "benchmark_reason": "",
+          "body_examples": [],
+          "body_schema": "",
+          "cache": "disabled",
+          "cache_detail": "",
+          "cli": "python check",
+          "curl": "curl -s \"http://127.0.0.1:8741/api/v1/python/check\"",
+          "description": "Every code file that uses Python — a .py file, or a line outside a comment that names python or python3 — against .ai/repo/automation/python.jsonl: a file that is not listed, one that uses more than its record allows, a record that allows more than the file uses, a record whose file uses none, one that does not say why it is Python and what replaces it, a duplicate and one out of order are each a finding with its remedy. Reads the files git would commit; no build and no network.",
+          "home": "python",
+          "id": "python.check",
+          "kind": "query",
+          "mcp_resource": "",
+          "mcp_tool": "majordomus_python_check",
+          "method": "GET",
+          "parameters": [],
+          "path": "/api/v1/python/check",
+          "primary": true,
+          "provenance": {
+            "module": "majordomus_cli::capability::builtin::python",
+            "source": "builtin"
+          },
+          "responses": [
+            {
+              "description": "Refuse new Python: the result.",
+              "schema": "PythonReport",
+              "status": "200"
+            },
+            {
+              "description": "`invalid_input`: The input does not fit the schema: a parameter of the wrong type, an unknown one, or a value the capability rejects.",
+              "schema": "ErrorBody",
+              "status": "400"
+            },
+            {
+              "description": "`not_found`: The input names something the repository does not hold.",
+              "schema": "ErrorBody",
+              "status": "404"
+            },
+            {
+              "description": "`internal`: The capability failed for a reason of its own; the message names it.",
+              "schema": "ErrorBody",
+              "status": "500"
+            },
+            {
+              "description": "Any other failure the transport reports: 405 `method_not_allowed` for another method on this path, 400 `invalid_input` for a body that is not a JSON object.",
+              "schema": "ErrorBody",
+              "status": "default"
+            }
+          ],
+          "result_schema": "PythonReport",
+          "stability": "behaviorally_verified",
+          "summary": "Refuse new Python"
+        }
+      ],
+      "slug": "python"
     },
     {
       "description": "What this executable's own public surface is held to, measured from its syntax tree: documentation that says more than the signature, an executable example on everything that carries behaviour, a module boundary something exercises, and every command of the command line accounted for against the capability registry. The rules are project.rust-public-api-quality and project.operation-transport-parity; this is the measurement of them.",

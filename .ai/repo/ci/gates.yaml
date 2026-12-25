@@ -129,6 +129,13 @@ gates:
     runs: scripts/ci/argv-limit-check
     summary: a whole file's JSON may not travel to jq on the command line — Linux refuses a single argument over 131072 bytes and macOS never will, so the shape is checked rather than the size
 
+  - id: highlighter-check
+    job: structure
+    lane: feedback
+    always: true
+    runs: scripts/ci/highlighter-check
+    summary: every code block on every surface is highlighted by one engine, giallo (ADR 0166 §7) — no surface loads, calls or styles highlight.js, Prism, Shiki or a CDN copy of one
+
   - id: doc-command-check
     job: structure
     lane: feedback
@@ -692,6 +699,14 @@ gates:
     runs: bin/majordomus-cli shell check
     summary: every shell unit under bin/, lib/, scripts/, share/, apps/majordomus-cli/assets/, .githooks/ and .claude/hooks/ is declared in .ai/repo/automation/inventory.jsonl with an exemption that says why it is shell and when it stops being, and no record names a unit the tree no longer has
 
+  # Python only leaves (rule project.nothing-new-runs-python). Selected by its own class, for
+  # the reason shell-inventory is.
+  - id: python-shrinks
+    job: structure
+    lane: feedback
+    runs: bin/majordomus-cli python check
+    summary: every code file that uses Python is declared in .ai/repo/automation/python.jsonl with why and what replaces it, none uses more than its record says and none less, so the list only shrinks and nothing new runs Python
+
   - id: step-bound
     job: structure
     lane: feedback
@@ -915,11 +930,11 @@ gates:
 
   # Box art in a published document: a picture nothing can render, link, theme, diff against
   # what it describes, or wrap on a phone. File reads only, so it belongs in the structure
-  # job; the ratchet is meant to reach zero.
+  # job.
   - id: diagram-check
     job: structure
     lane: feedback
-    runs: scripts/ci/diagram-check
+    runs: bin/majordomus-cli diagram check
     summary: no architectural relationship in a published document (docs, the site's pages and templates, the decisions, the rules, the handbook, the markdown majordomus ui renders) is typed in box art — every one is a mermaid block, with literal terminal output, file listings, quoted file content and the verbatim campaign packs exempt by declaration
 
   # The site's navigation is one declaration — site/data/nav.toml — and the navbar and the
@@ -1359,3 +1374,8 @@ classes:
   - id: shell-inventory
     paths: [bin/**, lib/**, scripts/**, share/**, .githooks/**, .claude/hooks/**, .ai/repo/automation/**, apps/majordomus-cli/src/automation/**, apps/majordomus-cli/src/capability/builtin/shell.rs, apps/majordomus-cli/src/commands/shell.rs, test/cases/365_new_shell_is_refused.sh, test/cases/366_automation_inventory_agrees_with_the_tree.sh]
     gates: [shell-inventory]
+
+  # Every root python.check reads, its list, and the module that judges it.
+  - id: python-shrinks
+    paths: [.claude/**, .githooks/**, .github/**, .just/**, apps/**, bin/**, handbook/**, justfile, lib/**, scripts/**, share/**, site/static/install.sh, test/**, .ai/repo/automation/python.jsonl]
+    gates: [python-shrinks]

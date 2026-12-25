@@ -228,6 +228,18 @@ Conventions a component keeps, so that a page composes them without reading thei
   `{% block kit %}{% include "partials/kit-assets.html" %}{% endblock kit %}`; every other
   page loads none of it, which keeps the homepage within its byte budget.
 
+**Shared with the app.** Eleven components are drawn by two renderers: the site's templates
+and the executable's own kit, `apps/majordomus-cli/src/web/kit`, which every screen of `/ui`
+and the Cockpit is composed of. They are the page head, panel, tiles, facts, table, badge,
+alert, meter, timeline, trail and pagination. Their classes live in
+`share/design/primitives.css`, once; `kit.css` holds only what the site alone draws.
+`test/fixtures/kit-contract.html` is the markup both must emit: a test of the crate holds the
+Rust side to it, and
+`test/cases/5394_one_markup_contract_across_the_two_renderers.sh` holds the templates to it and
+proves that a class changed on one side alone is refused. The Rust kit also draws the tabs, the
+filter bar and the deferred panel, which only the app has. A `/ui` panel or tile adds the source
+it was read from (`ui/view.rs`), which the kit itself knows nothing about.
+
 **Screens.** A screen is a whole page composed of nothing but the kit, rendering one of the
 owner's page designs (architecture, integrations, documentation, CLI, Cockpit, features, how it
 works, landing) from this repository's data at `/kit/<screen>/`. A screen template
@@ -249,6 +261,11 @@ every copy button, tab and search field in a browser. Zola 0.23's Tera 2 types a
 component's argument by its default, takes a literal argument only in braces
 (`count={4}`), allows one `for` per comprehension and arrays two levels deep; the kit is
 written within those limits.
+
+`/ui/components` draws every component live, with the tests that run it, the property tests that
+hold it for generated input, and its benchmark. The page, `design.components` (MCP and HTTP) and
+`benches/kit.rs` read one registry, `web::kit::gallery`, and the kit's own source; a test refuses
+a component that has no sample, no test or no property.
 
 ## The navbar: the site is the reference
 
@@ -311,9 +328,24 @@ each status's text with its own ground, and the primitives say the rest: a rule 
 colour and a background states a pair, a rule setting only a colour states a foreground that
 lands on every ground a container sets — so a role added tomorrow is measured tomorrow and
 no list has to be kept. The threshold is WCAG 2.1 AA, 4.5:1 for text, the same constant
-`scripts/lib/ui-contrast.mjs` holds for the generated highlighting palettes; a border is
-measured against 3:1 and reported rather than enforced, because the primitive that draws it
-always shows the word beside it.
+`scripts/lib/ui-contrast.mjs` holds; a border is measured against 3:1 and reported rather
+than enforced, because the primitive that draws it always shows the word beside it.
+
+## Highlighted code
+
+Every code block on every surface is highlighted by one engine (ADR 0166 §7): giallo, the
+highlighter Zola 0.23 embeds, which the executable embeds too at the same version. The site
+gets it through Zola; the Cockpit, the UI and the reports through `crate::highlight`, which
+configures it exactly as `site/config.toml` configures Zola, so a block carries the same spans
+and classes wherever it is drawn. The handbook reads the same stylesheet.
+
+The engine's theme (`site/highlighting/majordomus.json`, generated) decides which scope is
+which *kind* of token and nothing else: its colours are sentinels, so a class names a kind
+(`z-2` is a keyword everywhere). The colours are the `code-*` roles above, and
+`share/design/code.css`, generated from them, is imported by every Tailwind build, so one
+stylesheet colours code in both themes and `design.contrast` measures it like any other
+foreground. `scripts/ci/highlighter-check` refuses a second highlighter — highlight.js,
+Prism, Shiki or a CDN copy of any — on every surface.
 
 ## Introspection
 
@@ -321,8 +353,8 @@ always shows the word beside it.
 
 | surface | how |
 |---|---|
-| MCP | `majordomus_design`, `majordomus_design_tokens`, `majordomus_design_explain`, `majordomus_design_contrast`, `majordomus_design_kit`; resource `majordomus://design` |
-| HTTP | `GET /api/v1/design`, `/api/v1/design/tokens?kind=role`, `/api/v1/design/explain?token=fg`, `/api/v1/design/contrast` |
+| MCP | `majordomus_design`, `majordomus_design_tokens`, `majordomus_design_explain`, `majordomus_design_components`, `majordomus_design_contrast`, `majordomus_design_kit`; resource `majordomus://design` |
+| HTTP | `GET /api/v1/design`, `/api/v1/design/tokens?kind=role`, `/api/v1/design/components`, `/api/v1/design/explain?token=fg`, `/api/v1/design/contrast` |
 | OpenAPI, Swagger | the same four operations, from the registry |
 | Cockpit | `/cockpit/design`: every role with both themes' swatches, every status with its words as badges, the type scale at its own sizes, the projections — and the badge that says whether the stylesheet the page loaded agrees with the executable |
 | reference | `docs/generated/design.md`, and the JSON and YAML beside it |

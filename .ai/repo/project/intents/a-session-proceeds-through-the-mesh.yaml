@@ -10,13 +10,13 @@ milestones:
   - a-session-proceeds-through-the-mesh
 satisfaction:
   - id: a-fresh-session-finds-the-right-work
-    criterion: "a fresh session in a supervised repository is told by /proceed which admissible work to take, derived from intent_realization and the claim-aware plan.next, with no question asked of a person (planned proof: case 4005, issue I4005)"
-    evidence: command
-    ref: "majordomus intent explain a-session-proceeds-through-the-mesh"
+    criterion: "a fresh session in a supervised repository is told by /proceed which admissible work to take, derived from intent_realization and the claim-aware plan.next, with no question asked of a person"
+    evidence: test
+    ref: test/cases/4005_proceed_step_is_one_idempotent_work_order.sh
   - id: two-sessions-never-share-an-item
-    criterion: "two sessions asking for work at once never receive the same item: the item's mesh claim is taken in the handler before any worker starts, an overlap is refused with a reason, and the claim is released when the run ends (planned proof: case 4004, issue I4004)"
-    evidence: command
-    ref: "majordomus intent explain a-session-proceeds-through-the-mesh"
+    criterion: "two sessions asking for work at once never receive the same item: the item's mesh claim is taken in the handler before any worker starts, an overlap is refused with a reason, and the claim is released when the run ends"
+    evidence: test
+    ref: test/cases/4004_an_execution_holds_its_issue_claim.sh
   - id: a-dead-loop-resumes
     criterion: "a proceeding loop that stopped is detected from deadlines and events, woken, its handover published and resumed by another session, and reaped only by its owner or a seat after assess-before-deleting (planned proof: case 4009, issue I4009)"
     evidence: command
@@ -30,13 +30,13 @@ satisfaction:
     evidence: command
     ref: "majordomus intent explain a-session-proceeds-through-the-mesh"
   - id: it-stops-when-the-intent-is-met
-    criterion: "a /proceed step on an intent whose realisation is met answers that it is done and schedules no next step (planned proof: case 4005, issue I4005)"
-    evidence: command
-    ref: "majordomus intent explain a-session-proceeds-through-the-mesh"
+    criterion: "a /proceed step on an intent whose realisation is met answers that it is done and schedules no next step"
+    evidence: test
+    ref: test/cases/4005_proceed_step_is_one_idempotent_work_order.sh
   - id: an-implement-request-runs-once
-    criterion: "an implement request runs once: a repeated executions.start with the same idempotency key answers the same execution id and a double click never starts two executions (Mission Control) (planned proof: case 4000, issue I4000)"
-    evidence: command
-    ref: "majordomus intent explain a-session-proceeds-through-the-mesh"
+    criterion: "an implement request runs once: a repeated executions.start with the same idempotency key answers the same execution id and a double click never starts two executions (Mission Control)"
+    evidence: test
+    ref: test/cases/4000_a_repeated_start_is_one_execution.sh
 governance:
   - rule:project.work-serves-a-declared-intent
   - rule:project.no-new-nouns
@@ -51,4 +51,4 @@ non_goals:
   - "A scheduler of its own: next_due_at is consumed by /loop on Claude Code, and a provider without one steps when asked"
   - "Propagating the verbs into adopters' repositories through share/skeleton"
 created_at: 2026-10-22
-updated_at: 2026-10-23
+updated_at: 2026-12-18

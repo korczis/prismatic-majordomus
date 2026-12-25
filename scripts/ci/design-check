@@ -89,10 +89,13 @@ fail() { echo "FAIL $1"; status=10; }
 
 # every tracked file, once; the questions below filter it
 tracked="$(git ls-files 2>/dev/null || true)"
+# crate::highlight is left out: its hex numbers are sentinels that number the kinds of token
+# (`#000001` is the first), its own tests hold them so, and the colours are code.css's
 first_party() { # the files a person writes that can put something on a screen
   printf '%s\n' "$tracked" | grep -E '\.(css|html|rs|js|mjs|tera)$' | grep -vE \
     -e '^share/design/[^/]+\.css$' -e '^apps/majordomus-cli/src/web/tokens\.css$' \
     -e '^apps/majordomus-cli/src/design/.*\.rs$' \
+    -e '^apps/majordomus-cli/src/highlight\.rs$' \
     -e '/vendor/' -e '^share/cockpit/cockpit\.css$' -e '^share/ui/ui\.css$' -e '^site/static/app\.css$' -e '^node_modules/' \
     -e '^scripts/lib/ui-contrast\.mjs$' -e '^scripts/lib/ui\.test\.mjs$' -e '^scripts/lib/cockpit-probe\.mjs$' \
     -e '^scripts/ci/design-check$' || true

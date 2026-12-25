@@ -36,7 +36,7 @@ get() { curl -s --max-time 60 "$U$1"; }
 # ---------------------------------------------------------------- a milestone
 page="$(get '/ui/roadmap?milestone=M2')"
 printf '%s' "$page" | grep -q 'id="milestone"' \
-  || { echo "    ?milestone=M2 opened no inspector:"; printf '%s' "$page" | grep -o 'mj-ui-empty">[^<]*' | sed 's/^/    | /'; exit 1; }
+  || { echo "    ?milestone=M2 opened no inspector:"; printf '%s' "$page" | grep -o 'mj-empty">[^<]*' | sed 's/^/    | /'; exit 1; }
 for want in 'href="/ui/prs?issue=I0001#issue"' 'href="/ui/prs?issue=I0003#issue"' 'href="/ui/roadmap?milestone=M1#milestone"'; do
   printf '%s' "$page" | grep -qF "$want" || { echo "    the inspector has no link $want"; exit 1; }
 done

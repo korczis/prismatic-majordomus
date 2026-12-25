@@ -156,6 +156,32 @@ pub struct TokenList {
     pub tokens: Vec<Token>,
 }
 
+/// The component kit, listed with what proves each part of it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub struct ComponentList {
+    /// How many components the kit defines.
+    pub total: usize,
+    /// How many are run by a test that names them.
+    pub tested: usize,
+    /// How many are held by a property test.
+    pub held: usize,
+    /// The components, in the order of the kit's files.
+    pub components: Vec<crate::web::kit::KitComponent>,
+}
+
+fn components(_: &Context, _: Empty) -> Result<ComponentList, CapabilityError> {
+    let components = crate::web::kit::components();
+    Ok(ComponentList {
+        total: components.len(),
+        tested: components.iter().filter(|c| !c.tests.is_empty()).count(),
+        held: components
+            .iter()
+            .filter(|c| !c.properties.is_empty())
+            .count(),
+        components,
+    })
+}
+
 /// The input of `design.explain`: one token by name.
 #[derive(Debug, Default, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -480,6 +506,21 @@ pub fn module() -> ModuleDescriptor {
                 handler: tokens,
             },
             capability! {
+                id: "design.components",
+                title: "The component kit and what proves it",
+                description: "Every component the UI and the Cockpit are composed of, read from the kit's own source as this executable was built from it: what it is, where it is defined, the tests that call it, the property tests that hold it for generated input, the name its benchmark reports under, and a sample of its markup exactly as a page carries it. The page that draws them is /ui/components.",
+                input: Empty,
+                output: ComponentList,
+                stability: Stability::BehaviorallyVerified,
+                exposure: Exposure {
+                    mcp: mcp("majordomus_design_components"),
+                    http: get("/api/v1/design/components"),
+                    cli: None,
+                },
+                tags: ["design", "ui", "introspection"],
+                handler: components,
+            },
+            capability! {
                 id: "design.explain",
                 title: "What a design token means",
                 description: "One token by name or by the custom property it becomes: what it is for, what it resolves to in each theme, which Flowbite names are synonyms of it, which state words it colours, and which generated files it reaches.",
@@ -580,6 +621,11 @@ mod tests {
                 Some("/api/v1/design/tokens"),
             ),
             (
+                "design.components",
+                "majordomus_design_components",
+                Some("/api/v1/design/components"),
+            ),
+            (
                 "design.explain",
                 "majordomus_design_explain",
                 Some("/api/v1/design/explain"),
@@ -601,7 +647,7 @@ mod tests {
         let mut want: Vec<&str> = expected.iter().map(|(id, _, _)| *id).collect();
         want.push("design.kit.adopt");
         assert_eq!(ids, want);
-        let adopt = &m.capabilities[6].capability;
+        let adopt = &m.capabilities[7].capability;
         assert_eq!(adopt.kind, CapabilityKind::Command);
         assert_eq!(
             adopt.execution.effect,
@@ -616,7 +662,7 @@ mod tests {
             ["design", "kit", "adopt"]
         );
         assert_eq!(
-            m.capabilities[5]
+            m.capabilities[6]
                 .capability
                 .exposure
                 .cli

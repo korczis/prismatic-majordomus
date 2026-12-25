@@ -27,7 +27,8 @@ use serde_json::Value;
 
 use crate::capability::Context;
 use crate::cockpit::html::{el, El};
-use crate::cockpit::view::word_badge;
+use crate::web::kit::{self, word_badge};
+pub use crate::web::kit::{deferred, fact, fact_tiles, meter, wide};
 
 use super::icons::icon;
 use super::source::{Answer, Availability, Reading};
@@ -67,51 +68,18 @@ fn hero_of(
     lead: &str,
     kpis: Vec<El>,
 ) -> El {
-    let heading = el("h1")
-        .attr("id", "mj-ui-title")
-        .class("mj-ui-title")
-        .text(title);
-    let heading = match eyebrow {
-        Some(eyebrow) => el("div")
-            .class("mj-ui-hero-titles")
-            .child(el("p").class("mj-ui-eyebrow").text(eyebrow))
-            .child(heading),
-        None => heading,
-    };
-    el("section")
-        .class("mj-ui-hero")
-        .attr("aria-labelledby", "mj-ui-title")
-        .child(
-            el("div")
-                .class("mj-ui-hero-text")
-                .child(
-                    el("div")
-                        .class("mj-ui-hero-heading")
-                        .child(
-                            el("span")
-                                .class(format!("mj-ui-hero-glyph mj-tone--{tone}"))
-                                .child(icon(glyph)),
-                        )
-                        .child(heading),
-                )
-                .child(el("p").class("mj-ui-tagline").text(tagline))
-                .child(el("p").class("mj-ui-lead").text(lead)),
-        )
-        .child(
-            el("div")
-                .class("mj-ui-hero-art")
-                .attr("aria-hidden", "true")
-                .raw(super::shell::MARK),
-        )
-        .child(
-            el("ul")
-                .class("mj-ui-hero-kpis")
-                .attr("aria-label", format!("{title} at a glance"))
-                .children(
-                    kpis.into_iter()
-                        .map(|k| el("li").class("mj-ui-kpi-item").child(k)),
-                ),
-        )
+    el("div")
+        .class("mj-page-top")
+        .child(kit::page_head(kit::PageHead {
+            id: Some("mj-ui-title"),
+            glyph: Some((glyph.to_string(), tone.to_string())),
+            eyebrow: eyebrow.map(str::to_string),
+            title: title.to_string(),
+            sub: Some(tagline.to_string()),
+            lead: Some(lead.to_string()),
+            actions: Vec::new(),
+        }))
+        .children(kit::kpis(Some(&format!("{title} at a glance")), kpis))
 }
 
 /// One KPI tile of a hero group: a label, the value the reading holds and, as its title,
@@ -144,22 +112,21 @@ pub fn kpi_state(label: &str, reading: &Reading) -> El {
 /// `no`, because a runtime that is not here measured nothing (a published snapshot's runner
 /// is on no mesh, a checkout may run no forge). The reason is the answer's own word.
 pub fn kpi_not_observed(label: &str, reason: &str, reading: &Reading) -> El {
-    el("span")
-        .class("mj-ui-kpi")
-        .attr(
-            "title",
-            format!("not observed: {reason}; read from {}", reading.cite()),
-        )
-        .child(el("span").class("mj-ui-kpi-label").text(label))
-        .child(el("span").class("mj-ui-kpi-value").text("not observed"))
-        .child(el("span").class("mj-ui-kpi-source").text(reading.cite()))
+    kit::kpi(
+        kit::Tile::new(label, "", reading.cite())
+            .words("not observed")
+            .title(format!(
+                "not observed: {reason}; read from {}",
+                reading.cite()
+            )),
+    )
 }
 
 /// The body of a panel whose subject this process did not observe, with the reason the
 /// source gave: an unobserved subject is said in words, never drawn as an empty one.
 pub fn not_observed(subject: &str, reason: &str) -> El {
     el("p")
-        .class("mj-ui-empty")
+        .class("mj-empty")
         .child(word_badge("unknown"))
         .nodes(super::prose::label(&format!(
             " {subject} was not observed here: {reason}"
@@ -167,15 +134,14 @@ pub fn not_observed(subject: &str, reason: &str) -> El {
 }
 
 fn kpi_with(label: &str, reading: &Reading, value: String, badge: Option<El>) -> El {
-    el("span")
-        .class("mj-ui-kpi")
-        .attr("title", format!("read from {}", reading.cite()))
-        .child(el("span").class("mj-ui-kpi-label").text(label))
-        .child(match badge {
-            Some(b) => el("span").class("mj-ui-kpi-value").child(b),
-            None => el("span").class("mj-ui-kpi-value").text(value),
-        })
-        .child(el("span").class("mj-ui-kpi-source").text(reading.cite()))
+    let tile =
+        kit::Tile::new(label, "", reading.cite()).title(format!("read from {}", reading.cite()));
+    kit::kpi(match badge {
+        Some(b) => tile.badge(b),
+        // a number is read at a glance; words are read, so they are drawn to fit
+        None if value.chars().any(|c| c.is_ascii_digit()) => tile.value(value),
+        None => tile.words(value),
+    })
 }
 
 /// What a reading shows: its value, or which way it is missing. A number is shown as the
@@ -213,77 +179,38 @@ pub fn panel(title: &str, sub: &str, body: El, answers: &[&Answer]) -> El {
 /// A panel that leads to the screen holding the whole of what it summarises: its heading
 /// carries "View all", as every panel of the owner's references does.
 pub fn panel_to(title: &str, sub: &str, more: Option<&str>, body: El, answers: &[&Answer]) -> El {
-    let heading = el("h2").class("mj-ui-panel-title").text(title);
-    headed(title, heading, sub, more, body, answers)
+    cited_panel(
+        kit::Panel::new(title, body)
+            .sub(sub)
+            .label(title)
+            .aside(more.map(|href| kit::more(href, "View all", title))),
+        answers,
+    )
 }
 
 /// A panel about one record: its heading is `title` and the record's id, which leads to it.
 pub fn panel_about(title: &str, id: El, name: &str, sub: &str, body: El, of: &[&Answer]) -> El {
-    let heading = el("h2")
-        .class("mj-ui-panel-title")
-        .text(format!("{title} "));
-    headed(
-        &format!("{title} {name}"),
-        heading.child(id),
-        sub,
-        None,
-        body,
-        of,
-    )
+    let mut p = kit::Panel::new(format!("{title} "), body)
+        .sub(sub)
+        .label(format!("{title} {name}"));
+    p.title = p.title.child(id);
+    cited_panel(p, of)
 }
 
-fn headed(
-    title: &str,
-    heading: El,
-    sub: &str,
-    more: Option<&str>,
-    body: El,
-    answers: &[&Answer],
-) -> El {
-    let mut head = el("header").class("mj-ui-panel-head").child(
-        el("div")
-            .class("mj-ui-panel-heading")
-            .child(heading)
-            .child(el("p").class("mj-ui-panel-sub").text(sub)),
-    );
-    if let Some(href) = more {
-        head = head.child(
-            el("a")
-                .class("mj-ui-more")
-                .attr("href", href)
-                .attr("aria-label", format!("View all: {title}"))
-                .child(el("span").text("View all"))
-                .child(icon("arrow-right")),
-        );
-    }
-    el("section")
-        .class("mj-ui-panel")
-        .attr("aria-label", title)
-        .child(head)
-        .child(el("div").class("mj-ui-panel-body").child(body))
-        .children(sources(answers))
+/// The kit's panel with the lines naming its sources, which every panel of the UI carries
+/// (ADR 0088) and the kit, which knows no capability, does not.
+fn cited_panel(p: kit::Panel, answers: &[&Answer]) -> El {
+    kit::panel(p).children(sources(answers))
 }
 
 /// A KPI tile that leads to the screen explaining its value.
 pub fn kpi_to(tile: El, href: &str) -> El {
-    el("a")
-        .class("mj-ui-kpi-anchor")
-        .attr("href", href)
-        .child(tile)
+    kit::kpi_link(tile, href)
 }
 
-/// A row of KPI tiles outside a hero, each in its own list item.
+/// A row of KPI tiles outside a page's head.
 pub fn strip(tiles: Vec<El>) -> El {
-    el("ul").class("mj-ui-strip").children(
-        tiles
-            .into_iter()
-            .map(|k| el("li").class("mj-ui-kpi-item").child(k)),
-    )
-}
-
-/// A wide panel, spanning the grid.
-pub fn wide(panel: El) -> El {
-    el("div").class("mj-ui-span").child(panel)
+    kit::kpis(None, tiles).unwrap_or_else(|| nothing("Nothing was measured."))
 }
 
 /// The attribute a source line carries while its reading is not of the repository as it is
@@ -322,13 +249,13 @@ pub fn sources(answers: &[&Answer]) -> Vec<El> {
             )
             .child(
                 el("span")
-                    .class("mj-ui-dim")
+                    .class("mj-muted")
                     .text(format!("{} ms", a.took.as_millis())),
             );
         // a reading that is not simply current says so, and one a newer reading is about to
         // replace marks its line, which is what the page's script reads the screen again for
         if let Some(note) = a.standing.note() {
-            line = line.child(el("span").class("mj-ui-dim").text(note));
+            line = line.child(el("span").class("mj-muted").text(note));
         }
         if a.standing.catching_up() {
             line = line.attr(CATCHING_UP, "");
@@ -380,7 +307,7 @@ pub fn disclose_sources(main: El) -> El {
                     .text("Sources")
                     .child(
                         el("span")
-                            .class("mj-ui-dim")
+                            .class("mj-muted")
                             .text(" · ")
                             .child(
                                 el("span")
@@ -486,7 +413,7 @@ pub fn code_link(href: impl Into<String>, label: impl Into<String>) -> El {
 
 /// A value a source does not have, said: `none`, never a blank cell.
 pub fn none() -> El {
-    el("span").class("mj-ui-dim").text("none")
+    el("span").class("mj-muted").text("none")
 }
 
 /// A string field of an entry, or `none` when the entry has no such field or it is empty:
@@ -501,7 +428,7 @@ pub fn value(entry: &Value, key: &str) -> String {
 /// is when there is a place that shows it. Nothing when nothing was left out.
 pub fn more(shown: usize, total: usize, whole: Option<&str>) -> Option<El> {
     (total > shown).then(|| {
-        let line = el("p").class("mj-ui-line mj-ui-dim").text(format!(
+        let line = el("p").class("mj-ui-line mj-muted").text(format!(
             "The first {shown} of {total}; {} more not shown here. ",
             total - shown
         ));
@@ -530,7 +457,7 @@ pub fn anchor(id: &str) -> String {
 pub fn unanswered(a: &Answer) -> Option<El> {
     a.value.as_ref().err().map(|reason| {
         el("p")
-            .class("mj-ui-empty")
+            .class("mj-empty")
             .child(word_badge("unknown"))
             .nodes(super::prose::label(&format!(
                 " {} could not answer: {reason}",
@@ -625,7 +552,7 @@ pub fn live_only(main: El) -> El {
 
 /// An empty list, said in words.
 pub fn nothing(what: &str) -> El {
-    el("p").class("mj-ui-empty").text(what)
+    kit::empty(what)
 }
 
 /// A state word an entry carries, or `unknown` when it carries none: an absent status is
@@ -676,38 +603,7 @@ pub fn table(headers: &[&str], rows: Vec<El>, empty: &str) -> El {
     if rows.is_empty() {
         return nothing(empty);
     }
-    crate::cockpit::view::table(headers, rows)
-}
-
-/// A meter of `done` out of `total`, with both numbers as text: the bar is a picture of the
-/// two numbers the source gave, not a percentage of its own.
-pub fn meter(done: Option<u64>, total: Option<u64>) -> El {
-    match (done, total) {
-        (Some(d), Some(t)) if t > 0 => {
-            let width = (d.min(t) * 100 / t).to_string();
-            el("span")
-                .class("mj-ui-meter")
-                .child(
-                    el("span")
-                        .class("mj-ui-meter-track")
-                        .attr("aria-hidden", "true")
-                        .child(
-                            el("span")
-                                .class("mj-ui-meter-fill")
-                                .attr("style", format!("width:{width}%")),
-                        ),
-                )
-                .child(
-                    el("span")
-                        .class("mj-ui-meter-text")
-                        .text(format!("{d} of {t}")),
-                )
-        }
-        (Some(d), Some(t)) => el("span")
-            .class("mj-ui-meter-text")
-            .text(format!("{d} of {t}")),
-        _ => el("span").class("mj-ui-meter-text").text("unknown"),
-    }
+    kit::table(headers, rows)
 }
 
 // ---------------------------------------------------------------- graphs
@@ -886,29 +782,17 @@ pub fn counts(answer: &Answer, pointer: &str) -> Vec<(String, u64)> {
 
 /// A vertical timeline of dated entries, newest first, as the source ordered them.
 pub fn timeline(entries: Vec<(String, String, El)>) -> El {
-    el("ol")
-        .class("mj-ui-timeline")
-        .children(entries.into_iter().map(|(when, title, detail)| {
-            el("li")
-                .class("mj-ui-timeline-item")
-                .child(
-                    el("span")
-                        .class("mj-ui-timeline-dot")
-                        .attr("aria-hidden", "true"),
-                )
-                .child(
-                    el("div")
-                        .class("mj-ui-timeline-body")
-                        .child(el("span").class("mj-ui-timeline-title").text(title))
-                        .child(detail),
-                )
-                .child(
-                    el("time")
-                        .class("mj-ui-timeline-when")
-                        .attr("datetime", when.clone())
-                        .text(day(&when)),
-                )
-        }))
+    kit::timeline(
+        entries
+            .into_iter()
+            .map(|(at, title, detail)| kit::Moment {
+                shown: day(&at),
+                at,
+                title,
+                detail,
+            })
+            .collect(),
+    )
 }
 
 /// The day of an RFC 3339 timestamp, as written: no clock, no zone arithmetic.
@@ -1238,7 +1122,7 @@ mod tests {
         let mut moves = answer(Ok(Value::Null));
         moves.source = Source::with("executions.list", r#"{"capability":"plan.transition"}"#);
         let screen = el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .child(panel("One", "sub", el("p"), &[&status]))
             .child(panel("Two", "sub", el("p"), &[&status, &moves]));
         let html = disclose_sources(screen).render();
@@ -1261,7 +1145,7 @@ mod tests {
             "{html}"
         );
         // after the last panel, in the panels' order, and counted
-        let foot = html.rfind("class=\"mj-ui-panel\"").expect("a panel");
+        let foot = html.rfind("class=\"mj-panel\"").expect("a panel");
         let first = html.find("data-source=").expect("a line");
         assert!(first > foot, "{html}");
         assert!(
@@ -1302,7 +1186,7 @@ mod tests {
         assert_eq!(value(&e, "title"), "A");
         assert_eq!(value(&e, "empty"), "none");
         assert_eq!(value(&e, "absent"), "none");
-        assert_eq!(none().render(), "<span class=\"mj-ui-dim\">none</span>");
+        assert_eq!(none().render(), "<span class=\"mj-muted\">none</span>");
     }
 
     /// A list cut short says how many it leaves out and where the whole list is; one that

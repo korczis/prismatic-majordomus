@@ -101,8 +101,8 @@ pub fn screen(ctx: &Context) -> View {
                     .attr("id", format!("gate-{}", anchor(&id)))
                     .child(el("td").child(code_link(gate_href(&id), value(g, "id"))))
                     .child(el("td").text(value(g, "job")))
-                    .child(el("td").class("mj-ui-dim").text(when))
-                    .child(super::prose::cell(&value(g, "summary"), &known).class("mj-ui-dim"))
+                    .child(el("td").class("mj-muted").text(when))
+                    .child(super::prose::cell(&value(g, "summary"), &known).class("mj-muted"))
                     .child(el("td").child(gates_named(g, "implies")))
             })
             .collect::<Vec<_>>();
@@ -114,7 +114,7 @@ pub fn screen(ctx: &Context) -> View {
     });
 
     let grid = el("div")
-        .class("mj-ui-grid")
+        .class("mj-panels")
         .child(releases_panel(releases, version, None))
         .child(panel(
             "Deployments",
@@ -136,7 +136,7 @@ pub fn screen(ctx: &Context) -> View {
 
     View::new(
         "CI/CD & Releases",
-        el("div").class("mj-ui-stack").child(top).child(grid),
+        el("div").class("mj-blocks").child(top).child(grid),
     )
 }
 

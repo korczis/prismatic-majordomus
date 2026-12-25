@@ -1143,6 +1143,59 @@ async function wireActs() {
   }
   if (actedSaid) sayAct(holder.querySelector('[data-mj-acted]'), 'ok', actedSaid);
 }
+// Proposing an intent (`data-mj-propose`, the capability's own route): the sentence and the
+// title are posted as they were typed, a refusal is shown in the capability's words, and what
+// was written is named with a link to it. What the reader typed is kept until it is accepted.
+let proposedSaid = null;
+async function wirePropose() {
+  const form = document.querySelector('#main form[data-mj-propose]');
+  if (!form) return;
+  giveBack(form);
+  const line = form.querySelector('[data-mj-propose-said]');
+  if (proposedSaid) sayProposed(line);
+  const lib = document.body.dataset.movesLib;
+  let client;
+  try {
+    client = (await import(new URL('api.js', new URL(lib, window.location.href)).href)).api;
+  } catch (e) {
+    return; // the button stays disabled, as drawn
+  }
+  const button = form.querySelector('button[type="submit"]');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const input = { statement: form.elements.statement.value.trim() };
+    const title = form.elements.title.value.trim();
+    if (title) input.title = title;
+    button.disabled = true;
+    sayAct(line, 'info', 'Sent; waiting for the answer.');
+    const answer = await client(form.dataset.mjPropose, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    button.disabled = false;
+    if (answer.ok) {
+      for (const control of form.querySelectorAll('[data-mj-keep]')) {
+        control.value = '';
+        typedIn.delete(keyOf(control));
+      }
+      proposedSaid = answer.body;
+      sayProposed(line);
+    } else {
+      const error = answer.body && answer.body.error;
+      sayAct(line, 'fail', error ? error.message : 'HTTP ' + answer.status);
+    }
+  });
+  button.disabled = false;
+}
+function sayProposed(line) {
+  sayAct(line, 'ok', 'Written to ' + proposedSaid.path + '. ');
+  const link = document.createElement('a');
+  link.className = 'mj-ui-link';
+  link.href = '/ui/idd?intent=' + encodeURIComponent(proposedSaid.id);
+  link.textContent = 'Open ' + proposedSaid.title;
+  line.append(link);
+}
 async function act(form) {
   const capability = form.dataset.mjAct;
   const record = form.dataset.mjRecord;
@@ -1302,6 +1355,7 @@ function enhance() {
     }
     wireMoves();
     wireActs();
+    wirePropose();
     followExecutions();
   }
   drawGraphs();

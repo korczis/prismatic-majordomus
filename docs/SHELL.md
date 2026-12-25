@@ -7,6 +7,20 @@ migration of that shape converges only if new shell stops arriving while the old
 being moved, and that is what this page is about: the inventory that tracks the migration,
 and the check that refuses shell nobody declared.
 
+## Python
+
+The same migration has a second list. `.ai/repo/automation/python.jsonl` names every file that
+still uses Python, how many times, why, and what replaces it, and `majordomus python check`
+(MCP `majordomus_python_check`, `GET /api/v1/python/check`) refuses a file that is not on it,
+one that uses more than its record allows, and a record that allows more than is there. A use
+is a line of code that names `python` or `python3`, or a `.py` file. So the list only shrinks,
+and new logic is typed Rust, a Rhai script or Rust compiled to WebAssembly
+(rule `project.nothing-new-runs-python`, gate `python-shrinks`).
+
+```sh
+majordomus python check --format json   # every finding with its remedy; exit 10 on any
+```
+
 ## The check
 
 ```sh

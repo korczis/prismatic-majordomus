@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [test-evidence](https://majordomus.dev/plan/test-evidence/) | ACTIVE | 22/39 | 7 | 10 | 0 | 0 | 0 | Evidence is indexed by subject and judged at the presented revision, as ADR 0087 records. Every claim, rule, feature, command, capability, MCP tool and use case is a subject of one derived index, and every widget that states behaviour names one. Every surface reads its verdict from the tracked ledger alone, through one freshness function and one aggregation, at the revision it presents: the CLI and HTTP and MCP at the working tree or the checked-out commit, the site at the commit it was built from. A trunk run reaches the ledger through a reviewed recording pull request, and a supplementary record (a run record, coverage, a local row) can only weaken a verdict, naming itself when it does. Verified is rendered only for the one proven row of the freshness table, on every surface. |
+| [test-evidence](https://majordomus.dev/plan/test-evidence/) | ACTIVE | 22/40 | 8 | 10 | 0 | 0 | 0 | Evidence is indexed by subject and judged at the presented revision, as ADR 0087 records. Every claim, rule, feature, command, capability, MCP tool and use case is a subject of one derived index, and every widget that states behaviour names one. Every surface reads its verdict from the tracked ledger alone, through one freshness function and one aggregation, at the revision it presents: the CLI and HTTP and MCP at the working tree or the checked-out commit, the site at the commit it was built from. A trunk run reaches the ledger through a reviewed recording pull request, and a supplementary record (a run record, coverage, a local row) can only weaken a verdict, naming itself when it does. Verified is rendered only for the one proven row of the freshness table, on every surface. |
 
 ## Issues
 
@@ -54,6 +54,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4850](https://majordomus.dev/plan/i4850/) | READY | 0 | — | The prevention branches of 2026-10-10 (I2293, I2294, I2295, I2302) land or are retired |
 | [I4856](https://majordomus.dev/plan/i4856/) | READY | 0 | — | The branch where a blackboard follower ends at its failed heartbeat (I4201) lands or is retired |
 | [I5047](https://majordomus.dev/plan/i5047/) | DONE | 0 | — | plan evidence writes every value as the YAML subset's readers read it back, and refuses one it cannot hold |
+| [I5387](https://majordomus.dev/plan/i5387/) | READY | 0 | — | A case reads a tool's answer by its id, not as the last line |
 
 ## Findings
 
@@ -81,6 +82,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4201` | shares apps/majordomus-cli/src/http/follow.rs with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I4201` | shares .ai/repo/project/issues/I4201.yaml with I4856; they may not run concurrently |
 | WARN | `scope_conflict` | `I4201` | shares apps/majordomus-cli/src/http/follow.rs with I4893; they may not run concurrently |
+| WARN | `scope_conflict` | `I4325` | shares docs/EVIDENCE.md with I4537; they may not run concurrently |
 | WARN | `scope_conflict` | `I4325` | shares docs/EVIDENCE.md with I4583; they may not run concurrently |
 | WARN | `scope_conflict` | `I4325` | shares apps/majordomus-cli/src/commands/evidence.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I4325` | shares apps/majordomus-cli/src/intent_realization.rs with I4859; they may not run concurrently |
@@ -89,4 +91,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4342` | shares apps/majordomus-cli/src/integration/drain.rs with I4523; they may not run concurrently |
 | WARN | `scope_conflict` | `I4850` | shares test/run.sh with I4859; they may not run concurrently |
 | WARN | `scope_conflict` | `I4850` | shares scripts/ci/run-plan with I5381; they may not run concurrently |
+| WARN | `scope_conflict` | `I4850` | shares scripts/ci/run-plan with I5388; they may not run concurrently |
+| WARN | `scope_conflict` | `I4850` | shares scripts/ci/run-plan with I5391; they may not run concurrently |
 | WARN | `scope_conflict` | `I4856` | shares apps/majordomus-cli/src/http/follow.rs with I4893; they may not run concurrently |

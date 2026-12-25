@@ -141,8 +141,8 @@ serve_up "$S/out.txt" "$S/err.txt" || exit 1
 code="$(curl -s -m 60 -o "$S/page.html" -w '%{http_code}' "$U/cockpit/intents")"
 same "/cockpit/intents answers" 200 "$code"
 stat_of() {
-  grep -oE "mj-stat-value\">[^<]*</span><span class=\"mj-stat-label\">$1<" "$S/page.html" \
-    | head -1 | sed -E 's/mj-stat-value">([^<]*)<.*/\1/'
+  grep -oE "mj-kpi-label\">$1</span><span class=\"mj-kpi-value\">[^<]*<" "$S/page.html" \
+    | head -1 | sed -E 's/.*mj-kpi-value">([^<]*)<.*/\1/'
 }
 same "the orphans statistic" 1 "$(stat_of 'units of work serving no intent')"
 same "the empty statistic" 1 "$(stat_of 'empty session records, not orphan work')"

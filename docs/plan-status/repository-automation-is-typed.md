@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [repository-automation-is-typed](https://majordomus.dev/plan/repository-automation-is-typed/) | PLANNED | 0/12 | 3 | 9 | 0 | 0 | 0 | A person, CI and an agent run the same repository automation through one executable with an embedded Rhai engine and typed Rust capabilities; just recipes are derived from the command graph and the commit hook is one call of the executable; shell remains only at declared OS, bootstrap and provider boundaries, and the domain logic left in shell only shrinks; and every migrated unit proved it behaves as its predecessor before the predecessor was deleted. |
+| [repository-automation-is-typed](https://majordomus.dev/plan/repository-automation-is-typed/) | PLANNED | 0/14 | 4 | 10 | 0 | 0 | 0 | A person, CI and an agent run the same repository automation through one executable with an embedded Rhai engine and typed Rust capabilities; just recipes are derived from the command graph and the commit hook is one call of the executable; shell remains only at declared OS, bootstrap and provider boundaries, and the domain logic left in shell only shrinks; and every migrated unit proved it behaves as its predecessor before the predecessor was deleted. |
 
 ## Issues
 
@@ -27,6 +27,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4490](https://majordomus.dev/plan/i4490/) | BLOCKED | 5 | I1506, I3141, I3142, I3144, I3145, I3159, I3320 | The lifecycle units leave lib: start, checkpoint, handover, evidence, finish and session are routed to their capabilities and their shell is deleted |
 | [I4491](https://majordomus.dev/plan/i4491/) | BLOCKED | 1 | I3155 | Embedded shell is judged, not described: a sh -c spawn in Rust, a multi-line workflow step and a record whose anchor is gone are findings of shell check |
 | [I4492](https://majordomus.dev/plan/i4492/) | BLOCKED | 1 | I3155 | An exemption for shell that is to be migrated names the issue that removes it, and the number that name none does not rise |
+| [I5395](https://majordomus.dev/plan/i5395/) | READY | 0 | — | Nothing new runs Python: every file that still does is on a tracked list that only shrinks, and a gate refuses the rest |
+| [I5396](https://majordomus.dev/plan/i5396/) | BLOCKED | 1 | I5395 | A diagram typed as text is found by a typed capability, and the embedded Python that found it is deleted |
 
 ## Findings
 
@@ -56,6 +58,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3155` | shares apps/majordomus-cli/src/ui/mod.rs with I4485; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares apps/majordomus-cli/src/capability/builtin/shell.rs with I4486; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares .ai/repo/automation with I4488; they may not run concurrently |
+| WARN | `scope_conflict` | `I3155` | shares docs/SHELL.md with I4537; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares apps/majordomus-cli/src/capability/builtin/shell.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares apps/majordomus-cli/src/ui/mod.rs with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares docs/generated/modules/shell.md with I4892; they may not run concurrently |
@@ -63,8 +66,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3155` | shares docs/generated/modules/shell.md with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares apps/majordomus-cli/src/ui/mod.rs with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I3155` | shares apps/majordomus-cli/src/ui/mod.rs with I5125; they may not run concurrently |
+| WARN | `scope_conflict` | `I3155` | shares .ai/repo/automation with I5395; they may not run concurrently |
 | WARN | `scope_conflict` | `I3156` | shares bin/majordomus with I4254; they may not run concurrently |
 | WARN | `scope_conflict` | `I3156` | shares bin/majordomus with I4322; they may not run concurrently |
 | WARN | `scope_conflict` | `I3156` | shares bin/majordomus with I4329; they may not run concurrently |
+| WARN | `scope_conflict` | `I3156` | shares docs/COMMANDS.md with I4537; they may not run concurrently |
 | WARN | `scope_conflict` | `I3156` | shares share/commands.yaml with I4632; they may not run concurrently |
 | WARN | `scope_conflict` | `I3156` | shares bin/majordomus with I4741; they may not run concurrently |

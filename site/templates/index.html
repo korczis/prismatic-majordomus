@@ -284,6 +284,18 @@
       {%- endfor %}
     </ol>
     <p class="mt-6 max-w-3xl text-base leading-relaxed text-heading">{{ m.workflow.closing }}</p>
+    {#- the academy (I5398): its first lesson in its own derived order, so a new use case that
+        sorts first is the one a newcomer is sent to -#}
+    {%- set captured %}{% include "partials/academy-order.html" %}{% endset -%}
+    {%- set lessons = captured | trim | split(pat=" ") -%}
+    {%- set first = cat.use_cases[cat.uc_index[lessons[0]]] %}
+    <div data-home-academy class="mt-8 flex flex-col gap-4 rounded-base border border-default bg-neutral-primary p-5 shadow-xs lg:flex-row lg:items-center lg:justify-between">
+      <p class="m-0 max-w-xl text-base leading-relaxed text-body">{{ m.workflow.academy }}</p>
+      <div class="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
+        <a href="{{ get_url(path='/use-cases/' ~ first.id ~ '/', trailing_slash=true) }}" data-first-lesson="{{ first.id }}" title="{{ first.title }}" class="inline-flex min-h-11 items-center justify-center rounded-base bg-brand px-5 text-sm font-medium text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium">{{ m.workflow.academy_start }}</a>
+        <a href="{{ get_url(path='/academy/', trailing_slash=true) }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-base border border-default px-5 text-sm font-medium text-heading hover:bg-neutral-secondary-medium"><span>{{ m.workflow.academy_all }}</span> <span class="font-mono text-body-subtle">{{ lessons | length }}</span></a>
+      </div>
+    </div>
   </div>
 </section>
 

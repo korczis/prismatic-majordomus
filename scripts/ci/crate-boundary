@@ -105,6 +105,8 @@ webpki-roots          the Mozilla roots that TLS verifies against, compiled in: 
 getrandom             OS entropy for the node's signing key and instance ids
 regex                 applies the leak patterns as the grep gates do; already linked via jsonschema
 tiktoken-rs           the tokenizer economics counts with: o200k_base, embedded, no network
+giallo                highlights code with the engine and version Zola embeds, so /ui and the site agree (ADR 0166)
+pulldown-cmark        draws a repository document as a document (I2656); its HTML writer alone
 rhai                  the sandboxed engine a scripted capability runs in (ADR 0069)
 tempfile              tests and benches that need a scratch tree
 criterion             the benchmark harness

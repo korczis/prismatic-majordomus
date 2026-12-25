@@ -122,6 +122,10 @@ pub enum Command {
     Entity(EntityArgs),
     /// The repository's shell automation against the tracked migration inventory: every shell unit declared with an exemption, and every exemption naming a unit the tree still has
     Shell(ShellArgs),
+    /// Every file that still runs Python against the tracked list that only shrinks
+    Python(PythonArgs),
+    /// No relationship in a published document is typed as text: each is a mermaid block
+    Diagram(DiagramArgs),
     /// Which waiting work is stalled — a run on master, a release or landing carrier, a mesh claim, an unreleased landing — each against its own deadline, and the bounded response: one rerun of a failed trunk check, then escalation on GitHub and the mesh
     Watchdog(WatchdogArgs),
     /// The boundary between the layer's tracked and local halves, checked against the layouts their contracts declare: every path a contract excludes, named with the contract
@@ -613,6 +617,90 @@ pub enum ShellCommand {
         #[arg(long)]
         canonical: bool,
     },
+}
+
+#[derive(Debug, Args)]
+/// `majordomus diagram`. The output shape is global, so it reads the way a person writes it.
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{Cli, Command, OutputFormat, DiagramArgs};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from(["majordomus", "diagram", "check", "--format", "json"]).unwrap();
+/// let Command::Diagram(args) = cli.command else { panic!("not the diagram command") };
+/// let args: DiagramArgs = args;
+/// assert!(matches!(args.format, OutputFormat::Json));
+/// ```
+pub struct DiagramArgs {
+    #[command(flatten)]
+    /// Where and how the repository is read.
+    pub repo: RepoArgs,
+
+    #[command(subcommand)]
+    /// `check`. Required: the group runs nothing of its own.
+    pub command: DiagramCommand,
+
+    #[arg(long, value_enum, default_value_t = OutputFormat::Text, global = true)]
+    /// Output shape
+    pub format: OutputFormat,
+}
+
+#[derive(Debug, Subcommand)]
+/// The subcommands of `majordomus diagram`.
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{Cli, Command, DiagramCommand};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from(["majordomus", "diagram", "check"]).unwrap();
+/// let Command::Diagram(args) = cli.command else { panic!("not the diagram command") };
+/// assert!(matches!(args.command, DiagramCommand::Check));
+/// ```
+pub enum DiagramCommand {
+    /// Name every relationship a published document draws in box art or arrows instead of a mermaid block; exit 10 on any, 12 when the trees cannot be read
+    Check,
+}
+
+#[derive(Debug, Args)]
+/// `majordomus python`. The output shape is global, so it reads the way a person writes it.
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{Cli, Command, OutputFormat, PythonArgs};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from(["majordomus", "python", "check", "--format", "json"]).unwrap();
+/// let Command::Python(args) = cli.command else { panic!("not the python command") };
+/// let args: PythonArgs = args;
+/// assert!(matches!(args.format, OutputFormat::Json));
+/// ```
+pub struct PythonArgs {
+    #[command(flatten)]
+    /// Where and how the repository is read.
+    pub repo: RepoArgs,
+
+    #[command(subcommand)]
+    /// `check`. Required: the group runs nothing of its own.
+    pub command: PythonCommand,
+
+    #[arg(long, value_enum, default_value_t = OutputFormat::Text, global = true)]
+    /// Output shape
+    pub format: OutputFormat,
+}
+
+#[derive(Debug, Subcommand)]
+/// The subcommands of `majordomus python`.
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{Cli, Command, PythonCommand};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from(["majordomus", "python", "check"]).unwrap();
+/// let Command::Python(args) = cli.command else { panic!("not the python command") };
+/// assert!(matches!(args.command, PythonCommand::Check));
+/// ```
+pub enum PythonCommand {
+    /// Refuse Python the list does not allow, and a list that allows more than there is; exit 10 on a finding, 12 when the tree cannot be read
+    Check,
 }
 
 #[derive(Debug, Args)]
@@ -6985,6 +7073,28 @@ pub const EXAMPLES: &[CommandExamples] = &[
             argv: &["shell", "check", "--format", "json"],
             setup: &[],
             expect: Expect::ExitCode(10),
+        }],
+    },
+    CommandExamples {
+        command: "diagram check",
+        examples: &[ExampleDoc {
+            id: "diagram-check-json",
+            title: "No diagram is typed as text",
+            description: "Every relationship a published document draws in characters, with its document, line and first line, as `/drawings`, how many documents were read as `/documents`, what to write instead as `/remedy`, and the verdict as `/passes`. The exit code is the verdict: 0 when every relationship is a mermaid block, 10 when one is not, and 12 when the trees could not be read. Here there is none, so the answer is 0.",
+            argv: &["diagram", "check", "--format", "json"],
+            setup: &[],
+            expect: Expect::ExitCode(0),
+        }],
+    },
+    CommandExamples {
+        command: "python check",
+        examples: &[ExampleDoc {
+            id: "python-check-json",
+            title: "What still runs Python",
+            description: "How many uses there are, the files the list allows with why each is still Python and what replaces it, and every finding with its remedy, as `/uses`, `/units`, `/findings` and `/passes`. The exit code is the verdict: 0 when the tree holds exactly what the list allows, 10 on a finding, and 12 when the tree could not be read. Here the repository runs none, so the answer is 0.",
+            argv: &["python", "check", "--format", "json"],
+            setup: &[],
+            expect: Expect::ExitCode(0),
         }],
     },
     CommandExamples {

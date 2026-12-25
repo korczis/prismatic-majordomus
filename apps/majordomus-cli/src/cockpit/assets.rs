@@ -69,6 +69,12 @@ impl Loaded {
     }
 }
 
+/// The site's diagram viewer, a byte copy of `site/diagrams.js` beside each surface's files.
+pub const DIAGRAMS: &str = "diagrams.js";
+
+/// The Mermaid build `package.json` pins.
+pub const MERMAID: &str = "vendor/mermaid.min.js";
+
 /// A surface's asset directory, with what has been read from it: the Cockpit's
 /// `share/cockpit/` under `/cockpit/assets/`, or another surface's beside it (ADR 0135).
 #[derive(Debug)]
@@ -148,6 +154,12 @@ impl Assets {
     /// Is this file there and servable?
     pub fn has(&self, name: &str) -> bool {
         self.load(name).is_some()
+    }
+
+    /// The diagram viewer and the Mermaid build it draws with, when this distribution holds
+    /// both: the library is vendored by `scripts/cockpit-assets` and not committed.
+    pub fn diagrams(&self) -> Option<(String, String)> {
+        (self.has(DIAGRAMS) && self.has(MERMAID)).then(|| (self.url(DIAGRAMS), self.url(MERMAID)))
     }
 
     /// The URL a page emits for an asset: the path with the digest of its bytes, so the

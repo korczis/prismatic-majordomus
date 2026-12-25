@@ -208,14 +208,14 @@ fn a_move_on_the_intents_issue_is_listed_and_a_move_on_another_intents_issue_is_
         "the move on I0001 is not listed"
     );
     assert!(
-        page.contains(&format!("href=\"/cockpit/executions/{ours}\"")),
+        page.contains(&format!("href=\"/ui/command?execution={ours}#execution\"")),
         "the move does not lead to its execution"
     );
     assert!(
         !page.contains(&theirs),
         "a move on another intent's issue is listed on this intent's workspace"
     );
-    let (status, _, execution) = s.request("GET", &format!("/cockpit/executions/{ours}"), None);
+    let (status, _, execution) = s.request("GET", &format!("/ui/command?execution={ours}"), None);
     assert_eq!(
         status, 200,
         "the execution the row leads to is a page: {execution}"

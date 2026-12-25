@@ -1,7 +1,7 @@
 +++
 title = "Adopt a repository that already has its own rules"
 description = "Install the supervisory layer into a repository with a hand-written CLAUDE.md, without the tool taking ownership of a file somebody else wrote."
-weight = 1
+weight = 3
 [extra]
 id = "adopt-an-existing-repository"
 source = ".ai/repo/use-cases/adopt-an-existing-repository.md"

@@ -5,14 +5,18 @@
 //! A document is named by its path, which is where it lives; the published site renders the
 //! same files, and the surface that serves them is listed beside them.
 
+use serde_json::{json, Value};
+
 use crate::capability::Context;
-use crate::cockpit::html::el;
+use crate::cockpit::html::{el, El};
+use crate::web::markdown;
 
 use super::dashboard::ROWS;
 use super::shell::View;
-use super::source::{ask_all, Source};
+use super::source::{ask_all, ask_input, Source};
 use super::view::{
-    hero, kpi, kpi_count, list, more, object_or, panel, table, text, unanswered, value, wide,
+    code_link, hero, kpi, kpi_count, link, list, more, nothing, object, object_or, panel, table,
+    text, unanswered, value, wide,
 };
 
 /// The route of the screen.
@@ -22,8 +26,66 @@ const FEATURES: Source = Source::with("objects.list", r#"{"kind":"feature"}"#);
 const DOCUMENTS: Source = Source::with("objects.list", r#"{"kind":"document"}"#);
 const SURFACES: Source = Source::of("web.surfaces");
 
+/// Where the document at `path` is read.
+pub fn href(path: &str) -> String {
+    format!(
+        "{ROUTE}?document={}#document",
+        crate::http::router::percent_encode(path)
+    )
+}
+
+/// The document the address picks, drawn as a document: its links lead to the documents they
+/// name, its code is highlighted and its diagrams are drawn. A path no document of the
+/// repository has is said, never guessed at.
+fn reader(ctx: &Context, path: &str, documents: &[Value]) -> El {
+    let held = documents.iter().find(|d| text(d, "path") == path);
+    let Some(held) = held else {
+        return panel(
+            "Document",
+            "What the address asks for.",
+            nothing(&format!("The repository holds no document at {path}.")),
+            &[],
+        )
+        .attr("id", "document");
+    };
+    let uri = text(held, "uri");
+    let read = ask_input(ctx, "objects.get", json!({ "uri": uri }));
+    let body = unanswered(&read).unwrap_or_else(|| {
+        let content = read.ok().map(|a| text(a, "content")).unwrap_or_default();
+        let resolve = |to: &str| {
+            documents
+                .iter()
+                .any(|d| text(d, "path") == to)
+                .then(|| href(to))
+        };
+        markdown::document(
+            &content,
+            &markdown::Page {
+                path,
+                top: 3,
+                resolve: &resolve,
+            },
+        )
+    });
+    panel(
+        &text(held, "title"),
+        path,
+        el("div")
+            .class("mj-blocks")
+            .child(
+                el("p")
+                    .class("mj-ui-badges")
+                    .child(object(&uri, "Technical view"))
+                    .child(link(ROUTE, "Close")),
+            )
+            .child(body),
+        &[&read],
+    )
+    .attr("id", "document")
+}
+
 /// The Documentation screen.
-pub fn screen(ctx: &Context) -> View {
+pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
     let answers = ask_all(ctx, &[FEATURES, DOCUMENTS, SURFACES]);
     let (features, documents, surfaces) = (
         &answers[&FEATURES],
@@ -68,7 +130,7 @@ pub fn screen(ctx: &Context) -> View {
     });
 
     let documents_body = unanswered(documents).unwrap_or_else(|| {
-        let under_docs: Vec<serde_json::Value> = list(documents, "/objects")
+        let under_docs: Vec<Value> = list(documents, "/objects")
             .into_iter()
             .filter(|d| text(d, "path").starts_with("docs/"))
             .collect();
@@ -76,10 +138,10 @@ pub fn screen(ctx: &Context) -> View {
             .iter()
             .take(ROWS * 6)
             .map(|d| {
-                // a document objects.list names is an object of the index: its technical view
+                // a document is read here; its technical view is a link in the reader
                 el("tr")
                     .child(el("td").child(super::prose::title(&value(d, "title"))))
-                    .child(el("td").child(object_or(&text(d, "uri"), &text(d, "path"))))
+                    .child(el("td").child(code_link(href(&text(d, "path")), text(d, "path"))))
             })
             .collect::<Vec<_>>();
         el("div")
@@ -111,7 +173,7 @@ pub fn screen(ctx: &Context) -> View {
                         ),
                     )
                     .child(el("td").class("mj-ui-mono").text(mount))
-                    .child(el("td").class("mj-ui-dim").text(value(s, "availability")))
+                    .child(el("td").class("mj-muted").text(value(s, "availability")))
             })
             .collect::<Vec<_>>();
         table(
@@ -121,8 +183,14 @@ pub fn screen(ctx: &Context) -> View {
         )
     });
 
+    let picked = query
+        .iter()
+        .find(|(k, v)| k == "document" && !v.trim().is_empty())
+        .map(|(_, path)| reader(ctx, path.trim(), &list(documents, "/objects")));
+
     let grid = el("div")
-        .class("mj-ui-grid")
+        .class("mj-panels")
+        .children(picked.map(wide))
         .child(wide(panel(
             "What the product does",
             "Each feature as one file of the layer declares it.",
@@ -144,7 +212,7 @@ pub fn screen(ctx: &Context) -> View {
 
     View::new(
         "Documentation",
-        el("div").class("mj-ui-stack").child(top).child(grid),
+        el("div").class("mj-blocks").child(top).child(grid),
     )
 }
 
@@ -159,7 +227,7 @@ mod tests {
     fn every_declared_feature_is_a_card() {
         let repo = furnished();
         let ctx = repo.context().expect("a context");
-        let html = screen(&ctx).main.render();
+        let html = screen(&ctx, &[]).main.render();
         assert!(html.contains("mj-ui-card"), "{html}");
         assert!(html.contains(">synthetic<"), "{html}");
         assert!(html.contains("A synthetic feature"), "{html}");
@@ -169,21 +237,42 @@ mod tests {
         );
     }
 
-    /// A feature and a document lead to their technical views by the URI the index gives
-    /// them, and a feature's card is a place a link can lead to.
+    /// A feature leads to its technical view by the URI the index gives it, and a document is
+    /// read on this screen.
     #[test]
-    fn a_feature_and_a_document_lead_to_their_technical_views() {
+    fn a_feature_and_a_document_lead_to_where_they_are_read() {
         let repo = furnished();
         let ctx = repo.context().expect("a context");
-        let html = screen(&ctx).main.render();
+        let html = screen(&ctx, &[]).main.render();
         assert!(html.contains("id=\"feature-synthetic\""), "{html}");
         assert!(
             html.contains("href=\"/cockpit/object?uri=majordomus%3A%2F%2Ffeature%2Fsynthetic\""),
             "{html}"
         );
+        assert!(html.contains("href=\"/ui/docs?document=docs%2F"), "{html}");
         assert!(
-            html.contains("href=\"/cockpit/object?uri=majordomus%3A%2F%2Fdocument%2Fdocs%2F"),
-            "a document under docs/ leads to its technical view: {html}"
+            !html.contains("id=\"document\""),
+            "nothing is picked: {html}"
+        );
+    }
+
+    #[test]
+    fn a_picked_document_is_drawn_as_a_document() {
+        let repo = furnished();
+        let ctx = repo.context().expect("a context");
+        let read = |path: &str| {
+            screen(&ctx, &[("document".into(), path.into())])
+                .main
+                .render()
+        };
+        let html = read("docs/DOC_0.md");
+        assert!(html.contains("class=\"mj-doc\""), "{html}");
+        assert!(html.contains(">Technical view</a>"), "{html}");
+        assert!(html.contains("href=\"/ui/docs\">Close</a>"), "{html}");
+        let missing = read("docs/<b>NONE</b>.md");
+        assert!(
+            missing.contains("The repository holds no document at docs/&lt;b&gt;NONE"),
+            "{missing}"
         );
     }
 }

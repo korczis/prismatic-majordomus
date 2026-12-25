@@ -51,11 +51,11 @@
 {#- Counts with what they count. An item is `title`, `value`, `icon`, `tone` and `source`,
     the command or file the count was read from. -#}
 {% component kpis(items) %}
-<ul class="mj-kpis m-0 list-none p-0">
+<ul class="mj-kpis">
   {%- for k in items %}
   <li class="mj-kpi">
     {%- if k.icon %}{{ <glyph icon={k.icon} tone={k.tone or ""} /> }}{% endif %}
-    <span class="min-w-0"><span class="mj-kpi-label">{{ k.title }}</span><span class="mj-kpi-value">{{ k.value }}</span>{% if k.source %}<span class="mj-kpi-source">{{ k.source }}</span>{% endif %}</span>
+    <span class="mj-kpi-body"><span class="mj-kpi-label">{{ k.title }}</span><span class="mj-kpi-value">{{ k.value }}</span>{% if k.source %}<span class="mj-kpi-source">{{ k.source }}</span>{% endif %}</span>
   </li>
   {%- endfor %}
 </ul>

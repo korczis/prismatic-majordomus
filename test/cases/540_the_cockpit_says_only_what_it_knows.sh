@@ -56,8 +56,8 @@ claim() { "$@" || fails=$((fails + 1)); }
 page() { curl -s -m 60 "$U$1" > "$S/page.html"; LAST_OUT="$(cat "$S/page.html")"; }
 # the value of the statistic labelled $1 on the last page
 stat_of() {
-  grep -oE "mj-stat-value\">[^<]*</span><span class=\"mj-stat-label\">$1<" "$S/page.html" \
-    | head -1 | sed -E 's/mj-stat-value">([^<]*)<.*/\1/'
+  grep -oE "mj-kpi-label\">$1</span><span class=\"mj-kpi-value\">[^<]*<" "$S/page.html" \
+    | head -1 | sed -E 's/.*mj-kpi-value">([^<]*)<.*/\1/'
 }
 
 # ---------------------------------------------------------------- Overview: Distribution

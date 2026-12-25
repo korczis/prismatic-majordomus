@@ -48,15 +48,15 @@
 {% component panel(title="", sub="", icon="", tone="", step=0, variant="", cls="", level="2", id="") %}
 <section class="mj-panel{% if variant %} mj-panel--{{ variant }}{% endif %}{% if tone %} mj-tone--{{ tone }}{% endif %}{% if cls %} {{ cls }}{% endif %}"{% if id %} id="{{ id }}"{% endif %}>
   {%- if title %}
-  <div class="mj-panel-head">
+  <header class="mj-panel-head">
     {%- if step %}{{ <step n={step} /> }}{% elif icon %}{{ <glyph icon={icon} /> }}{% endif %}
     <div class="mj-panel-heading">
       <h{{ level }} class="mj-panel-title">{{ title }}</h{{ level }}>
       {%- if sub %}<p class="mj-panel-sub">{{ sub }}</p>{% endif %}
     </div>
-  </div>
+  </header>
   {%- endif %}
-  {{ body }}
+  <div class="mj-panel-body">{{ body }}</div>
 </section>
 {%- endcomponent panel %}
 
@@ -171,7 +171,7 @@
     <span class="mj-figure-value">{{ value }}</span>
     <span class="mj-figure-label">{{ label }}</span>
     {#- drawn, not styled: the site's policy refuses a style attribute, and a width is a length -#}
-    {%- if share >= 0 %}<svg class="mj-meter mj-tone--{{ tone }}" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="{{ share }} percent"><rect class="mj-meter-fill" width="{{ share }}" height="4" rx="2"/></svg>{% endif %}
+    {%- if share >= 0 %}<svg class="mj-meter mt-3 mj-tone--{{ tone }}" viewBox="0 0 100 4" preserveAspectRatio="none" role="img" aria-label="{{ share }} percent"><rect class="mj-meter-fill" width="{{ share }}" height="4" rx="2"/></svg>{% endif %}
     {%- if source %}<span class="mj-figure-source">{{ source }}</span>{% endif %}
   </div>
 </div>
@@ -187,7 +187,7 @@
 {#- A table of rows: `columns` is a list of `key`, `title` and optional `mono`; a row is a map
     by those keys, and a row that carries `href` links its first cell. -#}
 {% component table(columns, rows, caption="") %}
-<div class="mj-table-wrap overflow-x-auto" tabindex="0">
+<div class="mj-table-wrap" tabindex="0">
   <table class="mj-table">
     {%- if caption %}<caption class="mj-note text-left">{{ caption }}</caption>{% endif %}
     <thead><tr>{% for c in columns %}<th scope="col">{{ c.title }}</th>{% endfor %}</tr></thead>
@@ -197,3 +197,65 @@
   </table>
 </div>
 {%- endcomponent table %}
+
+{#- The components below and `panel`, `table`, `kpis` and `trail` are the ones the executable
+    draws too (crate::web::kit, I4537): one structure and one class list in both renderers,
+    held together by a test case. Change the two in one commit. -#}
+
+{#- The head of a page: what it is, in one heading, one line and one sentence. -#}
+{% component page_head(title, sub="", lead="", eyebrow="", icon="", tone="blue", level=1) %}
+<header class="mj-page-head">
+  {%- if icon %}<span class="mj-page-glyph mj-tone--{{ tone }}">{{ <icon name={icon} /> }}</span>{% endif %}
+  <div class="mj-page-text">
+    {%- if eyebrow %}<p class="mj-page-eyebrow">{{ eyebrow }}</p>{% endif -%}
+    <h{{ level }} class="mj-page-title">{{ title }}</h{{ level }}>
+    {%- if sub %}<p class="mj-page-subtitle">{{ sub }}</p>{% endif %}
+    {%- if lead %}<p class="mj-page-lead">{{ lead }}</p>{% endif %}
+  </div>
+</header>
+{%- endcomponent page_head %}
+
+{#- A sentence with a status: ok, warn, fail or info. Only a failure interrupts a reader. -#}
+{% component alert(level, text) %}<div class="mj-alert mj-alert--{{ level }}" role="{% if level == "fail" %}alert{% else %}status{% endif %}">{{ text }}</div>{% endcomponent alert %}
+
+{#- Names and their values, one row each. An item is `title` and `value`. -#}
+{% component facts(items) %}
+<dl class="mj-facts">
+  {%- for f in items %}<dt class="mj-facts-key">{{ f.title }}</dt><dd class="mj-facts-value">{{ f.value }}</dd>{% endfor %}
+</dl>
+{%- endcomponent facts %}
+
+{#- How much of a whole is done: a bar, and the two numbers it is a picture of. -#}
+{% component meter(done, total) %}
+<span class="mj-meter-row">
+  {%- if total > 0 %}<svg class="mj-meter" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="mj-meter-fill" width="{{ (done * 100 / total) | round(method="floor") | int }}" height="4" rx="2"></rect></svg>{% endif -%}
+  <span class="mj-meter-text">{{ done }} of {{ total }}</span>
+</span>
+{%- endcomponent meter %}
+
+{#- Dated entries in the order given. An item is `at`, `shown`, `title` and `text`. -#}
+{% component timeline(items) %}
+<ol class="mj-timeline">
+  {%- for t in items %}
+  <li class="mj-timeline-item">
+    <span class="mj-timeline-dot" aria-hidden="true"></span>
+    <div class="mj-timeline-body"><span class="mj-timeline-title">{{ t.title }}</span>{% if t.text %}<span>{{ t.text }}</span>{% endif %}</div>
+    <time class="mj-timeline-when" datetime="{{ t.at }}">{{ t.shown }}</time>
+  </li>
+  {%- endfor %}
+</ol>
+{%- endcomponent timeline %}
+
+{#- The pages of a listing. A slot of `slots` is `n` and `href`; one without `n` is a gap, and
+    the one whose `n` is `page` is the page being read. `prev` and `next` are where the steps
+    lead, empty at the ends. -#}
+{% component pagination(summary, slots=[], page=1, prev="", next="") %}
+<nav class="mj-pagination" aria-label="Pagination">
+  <p class="mj-pagination-summary">{{ summary }}</p>
+  <ul class="mj-pagination-list">
+    <li>{% if prev %}<a class="mj-page-link" href="{{ prev }}" rel="prev">Previous</a>{% else %}<span class="mj-page-link mj-page-link--disabled" aria-disabled="true">Previous</span>{% endif %}</li>
+    {%- for s in slots %}<li>{% if not s.n %}<span class="mj-page-gap" aria-hidden="true">…</span>{% elif s.n == page %}<span class="mj-page-link mj-page-link--current" aria-current="page">{{ s.n }}</span>{% else %}<a class="mj-page-link" href="{{ s.href }}" aria-label="Page {{ s.n }}">{{ s.n }}</a>{% endif %}</li>{% endfor %}
+    <li>{% if next %}<a class="mj-page-link" href="{{ next }}" rel="next">Next</a>{% else %}<span class="mj-page-link mj-page-link--disabled" aria-disabled="true">Next</span>{% endif %}</li>
+  </ul>
+</nav>
+{%- endcomponent pagination %}

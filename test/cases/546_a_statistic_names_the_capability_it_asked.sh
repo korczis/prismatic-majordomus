@@ -35,12 +35,12 @@ get /api/v1/repository > "$S/repository.json"
 python3 - "$S/overview.html" > "$S/stats.tsv" <<'PY'
 import re, sys
 html = open(sys.argv[1], encoding="utf-8").read()
-for m in re.finditer(r'<div class="mj-stat">(.*?)</div>', html, re.S):
+for m in re.finditer(r'<li class="mj-kpi">(.*?)</li>', html, re.S):
     body = m.group(1)
-    value = re.search(r'class="mj-stat-value">([^<]*)<', body)
+    value = re.search(r'class="mj-kpi-value">([^<]*)<', body)
     cap = re.search(r'data-capability="([^"]*)"', body)
     field = re.search(r'data-field="([^"]*)"', body)
-    source = re.search(r'class="mj-stat-source[^"]*"[^>]*>([^<]*)<', body)
+    source = re.search(r'class="mj-kpi-source[^"]*"[^>]*>([^<]*)<', body)
     print("\t".join([value.group(1) if value else "",
                      cap.group(1) if cap else "",
                      field.group(1) if field else "",

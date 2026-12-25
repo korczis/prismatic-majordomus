@@ -1,0 +1,10 @@
+{#- The mark a reader puts on a lesson. The caller sets `lesson_id`, inside a component that carries
+    partials/academy-state.html, and gives the lesson's name the id `lesson-<id>`, which describes
+    the button. Without a script it could do nothing, so it is cloaked. Both words are in the
+    markup, shown in turn: a word a script writes is one no edition translates. -#}
+<button type="button" x-cloak data-lesson-done="{{ lesson_id }}" aria-describedby="lesson-{{ lesson_id }}" x-on:click="toggle($el.dataset.lessonDone)" :aria-pressed="done.includes($el.dataset.lessonDone) ? 'true' : 'false'"
+  :class="done.includes($el.dataset.lessonDone) ? 'border-success-subtle bg-success-soft text-fg-success-strong' : 'border-default bg-neutral-primary text-heading hover:bg-neutral-secondary-medium'"
+  class="inline-flex min-h-11 items-center gap-1.5 rounded-base border px-3 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-medium">
+  <span aria-hidden="true" x-text="done.includes($el.closest('button').dataset.lessonDone) ? '✓' : '○'">○</span>
+  <span x-show="!done.includes($el.closest('button').dataset.lessonDone)">Mark done</span><span x-show="done.includes($el.closest('button').dataset.lessonDone)">Done</span>
+</button>

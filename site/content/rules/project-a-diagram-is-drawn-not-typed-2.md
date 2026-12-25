@@ -107,36 +107,24 @@ next to it for the terminal.
 
 ## Failure behaviour
 
-`scripts/ci/diagram-check`, registered as the `diagram-check` gate, fails when the number of
-hand-drawn diagrams in the published tree rises above `.ai/repo/diagram-baseline.txt`,
-listing each with its file, line and first line of content. It also fails when it falls *below*
-the baseline without the baseline being lowered — a ratchet above the truth is a gate that
-has stopped looking, and the only way to go down is to record that you did.
-
-The baseline exists because the debt predates the rule. It is meant to reach zero; a change
-that raises it is refused rather than accommodated.
+`majordomus diagram check`, registered as the `diagram-check` gate, exits 10 on any hand-drawn
+diagram in the published trees and names each with its document, line and first line of
+content. It exits 12 when the trees could not be read. There is no baseline: the last drawing
+typed as text was converted on 2026-10-17.
 
 ## Verification
 
 ```sh
-scripts/ci/diagram-check          # the gate
-scripts/ci/diagram-check --list   # every hand-drawn diagram, for converting
-bash test/run.sh 272_diagrams_are_drawn 3106_every_published_tree_draws_its_diagrams
+majordomus diagram check                 # the gate; --format json for a machine
 ```
 
-`test/cases/272_diagrams_are_drawn.sh` builds the blocks the gate must tell apart in a
-fixture of its own — a box-art architecture, a mermaid block, a `console` transcript, a file
-tree, a tree whose annotation contains an arrow, and a block quoting an HTML comment — so the
-gate is measured by what it decides rather than by what this repository happens to contain.
-Each of those is asked again of the HTML form: a template's `<pre><code>` box art and
-entity-encoded arrows must be caught, and a `<pre class="console">` holding real terminal
-output, a `<pre>` holding a file tree, a `<pre class="mermaid">`, `class="language-bash"`, an
-inline `<code>` in a sentence and a ```html fence quoting the markup of a drawing must not.
-
-`test/cases/3106_every_published_tree_draws_its_diagrams.sh` plants box art in each tree
-version 2 added (a decision, a rule, a handbook chapter, a UI module's doc comment and a UI
-script) and requires the gate to name every one. A mermaid block, a file listing and a
-campaign pack in the same places stay clean, and the real tree stays at zero.
+The unit tests of `apps/majordomus-cli/src/diagram/drawn.rs` build the blocks the gate must
+tell apart: box art, a flow, a plus-box, a drawing whose arrows only point down and one whose
+margin looks like a listing are found as a fence, as HTML, in a doc comment and in a string. A
+mermaid block, a `console` transcript, a listing whose annotation holds an arrow, a quoted
+comment and the markup of a drawing inside a fence are not. A property test reads any mixture
+of those pieces. `apps/majordomus-cli/tests/diagram_check.rs` runs the command on a planted
+drawing and on this repository.
 
 ## History
 

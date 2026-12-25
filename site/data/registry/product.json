@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.6.0"
   },
-  "fingerprint": "3549bf7c1436f2e14a48b7a46a2fb4ab74ed6c38435a2e47f92c99499366296e",
+  "fingerprint": "ef93e26278d5b85c223b90117f119f47744382b1e26cc419f3a5aa1d161bae26",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -13,7 +13,7 @@
     "features_all": 29,
     "featured": 16,
     "providers": 6,
-    "modules": 64,
+    "modules": 66,
     "modules_covered": 59,
     "commands": 31,
     "commands_covered": 31,
@@ -3240,7 +3240,7 @@
         "use_cases": 10,
         "rules": 15,
         "enforced_rules": 14,
-        "capabilities": 165,
+        "capabilities": 166,
         "moments": 38
       },
       "evidence": {
@@ -7664,7 +7664,7 @@
         },
         {
           "name": "knowledge",
-          "objects": 292
+          "objects": 293
         },
         {
           "name": "document",
@@ -7941,11 +7941,11 @@
       "counts": {
         "capabilities": 5,
         "mcp_tools": 5,
-        "mcp_resources": 844,
+        "mcp_resources": 845,
         "http_routes": 5,
         "cli_paths": 3,
         "commands": 6,
-        "objects": 841,
+        "objects": 842,
         "rules": 4,
         "enforced_rules": 3,
         "docs": 2,
@@ -8180,7 +8180,7 @@
       "kind_refs": [
         {
           "name": "rule",
-          "objects": 195
+          "objects": 197
         }
       ],
       "rule_refs": [
@@ -8556,11 +8556,11 @@
       "counts": {
         "capabilities": 7,
         "mcp_tools": 5,
-        "mcp_resources": 197,
+        "mcp_resources": 199,
         "http_routes": 7,
         "cli_paths": 4,
         "commands": 5,
-        "objects": 195,
+        "objects": 197,
         "rules": 7,
         "enforced_rules": 7,
         "docs": 2,
@@ -12404,6 +12404,14 @@
           "source_path": "apps/majordomus-cli/src/capability/builtin/design.rs",
           "capabilities": [
             {
+              "id": "design.components",
+              "title": "The component kit and what proves it",
+              "kind": "query",
+              "stability": "behaviorally_verified",
+              "tool": "majordomus_design_components",
+              "route": "GET /api/v1/design/components"
+            },
+            {
               "id": "design.contrast",
               "title": "Whether the declared colours can be read",
               "kind": "query",
@@ -12660,10 +12668,10 @@
         "ui"
       ],
       "counts": {
-        "capabilities": 11,
-        "mcp_tools": 8,
+        "capabilities": 12,
+        "mcp_tools": 9,
         "mcp_resources": 2,
-        "http_routes": 8,
+        "http_routes": 9,
         "cli_paths": 4,
         "commands": 0,
         "objects": 0,
@@ -13915,7 +13923,7 @@
         },
         {
           "name": "issue",
-          "objects": 1523
+          "objects": 1536
         },
         {
           "name": "intent",
@@ -14125,11 +14133,11 @@
       "counts": {
         "capabilities": 33,
         "mcp_tools": 31,
-        "mcp_resources": 1752,
+        "mcp_resources": 1765,
         "http_routes": 31,
         "cli_paths": 15,
         "commands": 1,
-        "objects": 1749,
+        "objects": 1762,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -17389,6 +17397,11 @@
         ]
       },
       {
+        "id": "diagram",
+        "title": "Diagrams are drawn",
+        "features": []
+      },
+      {
         "id": "directories",
         "title": "Directory contracts",
         "features": [
@@ -17624,6 +17637,11 @@
         "features": [
           "declare-once"
         ]
+      },
+      {
+        "id": "python",
+        "title": "Python that is left",
+        "features": []
       },
       {
         "id": "quality",
@@ -18092,14 +18110,14 @@
       },
       {
         "id": "issue",
-        "title": "issue (1523)",
+        "title": "issue (1536)",
         "features": [
           "planning"
         ]
       },
       {
         "id": "knowledge",
-        "title": "knowledge (292)",
+        "title": "knowledge (293)",
         "features": [
           "knowledge"
         ]
@@ -18155,7 +18173,7 @@
       },
       {
         "id": "rule",
-        "title": "rule (195)",
+        "title": "rule (197)",
         "features": [
           "doctrine"
         ]
@@ -19152,17 +19170,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4522,
-    "builtin": 250,
-    "declarative": 4272,
-    "modules": 64,
-    "mcp_tools": 227,
-    "mcp_resources": 4330,
-    "http_routes": 232,
-    "cli_commands": 242,
+    "capabilities": 4546,
+    "builtin": 253,
+    "declarative": 4293,
+    "modules": 66,
+    "mcp_tools": 230,
+    "mcp_resources": 4351,
+    "http_routes": 235,
+    "cli_commands": 244,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4272,
+    "objects": 4293,
     "by_kind": {
       "adr": 177,
       "application": 5,
@@ -19181,8 +19199,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1523,
-      "knowledge": 292,
+      "issue": 1536,
+      "knowledge": 293,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -19190,12 +19208,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 48,
-      "rule": 195,
+      "rule": 197,
       "scope": 1,
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 774,
+      "test": 779,
       "use-case": 50,
       "workspace": 1
     },

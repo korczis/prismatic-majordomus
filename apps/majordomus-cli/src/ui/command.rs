@@ -7,6 +7,7 @@
 
 use crate::capability::Context;
 use crate::cockpit::html::{el, El};
+use crate::web::kit;
 
 use super::dashboard::ROWS;
 use super::shell::View;
@@ -87,7 +88,7 @@ const ORIGINS: &[(&str, &str)] = &[
 ];
 
 /// The Command screen; `query` may carry the catalogue's `origin` filter.
-pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
+pub fn screen(ctx: &Context, query: &[(String, String)], remote: bool) -> View {
     let origin = query
         .iter()
         .find(|(k, _)| k == "origin")
@@ -117,33 +118,42 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
         ],
     );
 
-    let tabs = el("nav")
-        .class("mj-ui-tabs")
-        .attr("aria-label", "Which commands")
-        .children(ORIGINS.iter().map(|(id, label)| {
-            let current = origin.unwrap_or("") == *id;
-            let href = if id.is_empty() {
-                ROUTE.to_string()
-            } else {
-                format!("{ROUTE}?origin={id}")
-            };
-            el("a")
-                .class("mj-ui-tab")
-                .attr("href", href)
-                .attr_if("aria-current", current.then_some("page"))
-                .text(*label)
-        }));
+    let tabs = kit::tabs(
+        "Which commands",
+        ORIGINS
+            .iter()
+            .map(|(id, label)| kit::Tab {
+                label: label.to_string(),
+                count: None,
+                href: if id.is_empty() {
+                    ROUTE.to_string()
+                } else {
+                    format!("{ROUTE}?origin={id}")
+                },
+                current: origin.unwrap_or("") == *id,
+            })
+            .collect(),
+    );
 
     let known = super::prose::known_of(ctx);
     let catalogue = catalogue(&commands, registry, &known);
-    let running = running(executions);
+    let running = if remote {
+        super::execution::withheld()
+    } else {
+        running(executions)
+    };
 
     let grid = el("div")
-        .class("mj-ui-grid")
+        .class("mj-panels")
+        .children(
+            super::execution::picked(query)
+                .into_iter()
+                .flat_map(|id| super::execution::inspector(ctx, &id, remote)),
+        )
         .child(wide(panel(
             "Commands",
             "Each with the line a person types and what it changes when it runs.",
-            el("div").class("mj-ui-stack").child(tabs).child(catalogue),
+            el("div").class("mj-blocks").child(tabs).child(catalogue),
             &[&commands, &answers[&CAPABILITIES]],
         )))
         .child(wide(panel(
@@ -155,7 +165,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
 
     View::new(
         "Command",
-        el("div").class("mj-ui-stack").child(top).child(grid),
+        el("div").class("mj-blocks").child(top).child(grid),
     )
 }
 
@@ -179,7 +189,7 @@ fn catalogue(commands: &Answer, registry: &[serde_json::Value], known: &super::p
                 };
                 el("tr")
                     .child(el("td").child(command))
-                    .child(super::prose::cell(&value(c, "summary"), known).class("mj-ui-dim"))
+                    .child(super::prose::cell(&value(c, "summary"), known).class("mj-muted"))
                     .child(el("td").child(state(c, "effect")))
             })
             .collect::<Vec<_>>();
@@ -202,7 +212,14 @@ fn running(executions: &Answer) -> El {
             .map(|e| {
                 let capability = text(e, "capability");
                 el("tr")
-                    .child(el("td").class("mj-ui-mono").text(value(e, "id")))
+                    .child(el("td").child({
+                        let id = text(e, "id");
+                        if id.is_empty() {
+                            none()
+                        } else {
+                            code_link(super::execution::href(&id), id)
+                        }
+                    }))
                     .child(el("td").child(if capability.is_empty() {
                         none()
                     } else {
@@ -265,7 +282,7 @@ mod tests {
     fn the_origin_filter_marks_its_tab_and_an_unknown_one_is_ignored() {
         let repo = SyntheticRepository::small().expect("a synthetic repository");
         let ctx = repo.context().expect("a context");
-        let html = screen(&ctx, &[("origin".into(), "executable".into())])
+        let html = screen(&ctx, &[("origin".into(), "executable".into())], false)
             .main
             .render();
         assert!(
@@ -274,7 +291,7 @@ mod tests {
             )),
             "{html}"
         );
-        let html = screen(&ctx, &[("origin".into(), "nonsense".into())])
+        let html = screen(&ctx, &[("origin".into(), "nonsense".into())], false)
             .main
             .render();
         assert!(
@@ -298,7 +315,7 @@ mod tests {
             )
             .expect("an execution starts");
         let id = started["id"].as_str().expect("its id").to_string();
-        let html = screen(&ctx, &[]).main.render();
+        let html = screen(&ctx, &[], false).main.render();
         assert!(html.contains(&id), "{html}");
         assert!(html.contains("executions.demonstrate"), "{html}");
         assert!(
@@ -329,7 +346,7 @@ mod tests {
 
         let repo = SyntheticRepository::small().expect("a synthetic repository");
         let ctx = repo.context().expect("a context");
-        let html = screen(&ctx, &[]).main.render();
+        let html = screen(&ctx, &[], false).main.render();
         assert!(
             html.contains("href=\"/ui/capabilities?id="),
             "a command of the executable leads to its capability: {html}"

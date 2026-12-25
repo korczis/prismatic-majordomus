@@ -125,16 +125,8 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
                 };
                 el("tr")
                     .child(el("td").class("mj-ui-mono").text(text(m, "id")))
-                    .child(
-                        el("td")
-                            .class("mj-ui-mono mj-ui-dim")
-                            .text(on("depends_on")),
-                    )
-                    .child(
-                        el("td")
-                            .class("mj-ui-mono mj-ui-dim")
-                            .text(on("blocked_by")),
-                    )
+                    .child(el("td").class("mj-ui-mono mj-muted").text(on("depends_on")))
+                    .child(el("td").class("mj-ui-mono mj-muted").text(on("blocked_by")))
             })
             .collect::<Vec<_>>();
         table(
@@ -195,7 +187,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
                             el("a")
                                 .class("mj-ui-row-link")
                                 .attr("href", super::intent::href(&text(i, "id")))
-                                .child(el("span").class("mj-ui-mono mj-ui-dim").text(text(i, "id")))
+                                .child(el("span").class("mj-ui-mono mj-muted").text(text(i, "id")))
                                 .child(super::prose::title(&text(i, "title"))),
                         ),
                     )
@@ -210,7 +202,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
         )
     });
 
-    let mut grid = el("div").class("mj-ui-grid");
+    let mut grid = el("div").class("mj-panels");
     if let (Some(id), Some(issues)) = (&intent, answers.get(&ISSUES)) {
         grid = grid.child(wide(super::intent::inspector(intents, issues, roadmap, id)));
         let record =
@@ -276,7 +268,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
 
     View::new(
         "Roadmap",
-        el("div").class("mj-ui-stack").child(top).child(grid),
+        el("div").class("mj-blocks").child(top).child(grid),
     )
 }
 
@@ -304,7 +296,7 @@ fn now_panel(flight: &Answer) -> El {
                         el("a")
                             .class("mj-ui-row-link")
                             .attr("href", super::milestone::href(&id))
-                            .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
+                            .child(el("span").class("mj-ui-mono mj-muted").text(id.clone()))
                             .child(super::prose::title(&text(m, "title"))),
                     ),
                 )
@@ -392,7 +384,7 @@ fn issue_table(m: &Value, why: bool) -> El {
                     .when(!unread.is_empty(), |td| {
                         td.child(
                             el("span")
-                                .class("mj-ui-dim")
+                                .class("mj-muted")
                                 .text(format!(" unread: {}", unread.join(", "))),
                         )
                     });
@@ -402,7 +394,7 @@ fn issue_table(m: &Value, why: bool) -> El {
                         el("a")
                             .class("mj-ui-row-link")
                             .attr("href", format!("{}?issue={id}#issue", super::prs::ROUTE))
-                            .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
+                            .child(el("span").class("mj-ui-mono mj-muted").text(id.clone()))
                             .child(super::prose::title(&text(i, "title"))),
                     ),
                 )
@@ -411,7 +403,7 @@ fn issue_table(m: &Value, why: bool) -> El {
             let row = if why {
                 row.child(
                     el("td")
-                        .class("mj-ui-mono mj-ui-dim")
+                        .class("mj-ui-mono mj-muted")
                         .text(strings(i, "in_flight").join(", ")),
                 )
             } else {
@@ -437,7 +429,7 @@ fn proof_list(i: &Value) -> El {
         .cloned()
         .unwrap_or_default();
     if proofs.is_empty() {
-        return el("span").class("mj-ui-dim").text("nothing names it");
+        return el("span").class("mj-muted").text("nothing names it");
     }
     let mut out = el("span");
     for (n, p) in proofs.iter().enumerate() {
@@ -474,7 +466,7 @@ fn release_panel(flight: &Answer) -> El {
                     .child(el("td").class("mj-ui-mono").text(value(r, "version")))
                     .child(el("td").child(if href.is_empty() {
                         el("span")
-                            .class("mj-ui-dim")
+                            .class("mj-muted")
                             .nodes(super::prose::label(&detail))
                     } else {
                         el("a")

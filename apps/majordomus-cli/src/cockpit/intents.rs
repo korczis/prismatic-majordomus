@@ -225,8 +225,8 @@ pub fn list(ctx: &Context) -> Page {
     let body = el("div")
         .class("mj-grid")
         .child(
-            el("div")
-                .class("mj-stats")
+            el("ul")
+                .class("mj-kpis")
                 .child(statistic(r.intents.len().to_string(), "intents", "intent_realization.work"))
                 .child(statistic(format!("{met}/{criteria}"), "criteria met", "intent_realization.work"))
                 .child(statistic(
@@ -351,8 +351,8 @@ pub fn intent(ctx: &Context, id: &str) -> Page {
         el("div")
             .child(el("p").class("mj-prose").text(&i.statement))
             .child(
-                el("div")
-                    .class("mj-stats")
+                el("ul")
+                    .class("mj-kpis")
                     .child(statistic(
                         i.stage.as_str().to_string(),
                         "stage",

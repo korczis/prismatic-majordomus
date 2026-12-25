@@ -1,0 +1,31 @@
+id: I4947
+milestone: the-ui-implements-through-the-mesh
+title: "Two servers on one checkout never share one execution journal"
+slug: two-servers-never-share-one-journal
+priority: p2
+profile: implementation
+parallel_safe: true
+serves:
+  - "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-is-persisted-and-replayed"
+objective: "Make the execution journal of a checkout owned by one server at a time (a lock taken when the journal is opened, or a directory per server run), so that a second server on the same checkout neither reads another's live executions as recovered nor compacts or quarantines files another server is still appending to."
+why: "An independent review of #3290 (I4883) found that two servers started on one checkout (a ghost server, a server started by hand beside the shared one) open the same .ai/local/state/executions directory: each answers the other's running executions as unknown_outcome, and either may compact or set aside a file the other is writing. Recorded by the review-findings builder (fix/ui-mission-review-findings) as a follow-up, deliberately not fixed there."
+current_state: "Read on 5452d88f71a (I4883's head): execution::durable opens the checkout's journal directory with no ownership; nothing records which server run wrote a file."
+desired_state: "One server run owns a checkout's journal at a time; a second one either reads it as a reader that writes nothing, or refuses to journal and says which server owns it."
+scope:
+  - "apps/majordomus-cli/src/execution/durable.rs"
+  - "apps/majordomus-cli/src/execution/store.rs"
+  - ".ai/repo/project/issues/I4947.yaml"
+non_scope:
+  - "Several servers on several checkouts (each has its own journal)"
+depends_on:
+  - "I4883"
+acceptance_criteria:
+  - "A second store opened on a journal a live store owns does not mark that store's running executions unknown_outcome and does not rewrite its files"
+  - "The second store says which owner holds the journal"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib execution::"
+  - "majordomus plan validate"
+evidence_required:
+  - "apps/majordomus-cli/src/execution/durable.rs"
+created_at: 2026-12-01
+updated_at: 2026-12-01

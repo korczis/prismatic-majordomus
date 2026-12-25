@@ -29,6 +29,8 @@
 //! contract (`test/run.sh` runs `test/cases/*.sh`), so refusing them would refuse every new
 //! test until the harness itself moves; the harness is one inventory record instead.
 
+pub(crate) mod python;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read;
 use std::path::Path;
@@ -247,13 +249,8 @@ pub(crate) fn governed(path: &str) -> bool {
     GOVERNED.iter().any(|dir| path.starts_with(dir))
 }
 
-/// Every shell unit under the governed directories of `root`.
-///
-/// The files are the ones git would commit — tracked, plus untracked files no ignore rule
-/// excludes — so a unit is refused before it is added rather than after. A tracked file
-/// deleted from the working tree is gone. A symbolic link is not a unit: what it points at
-/// is, where it is in the tree, and following one could read outside the repository.
-pub(crate) fn enumerate(root: &Path) -> Result<Vec<ShellUnit>, String> {
+/// The files under `under` git would commit: tracked, and untracked ones no rule ignores.
+pub(crate) fn files(root: &Path, under: &[&str]) -> Result<BTreeSet<String>, String> {
     let out = crate::git::read_only(root)
         .args([
             "ls-files",
@@ -263,7 +260,7 @@ pub(crate) fn enumerate(root: &Path) -> Result<Vec<ShellUnit>, String> {
             "--exclude-standard",
             "--",
         ])
-        .args(GOVERNED)
+        .args(under)
         .output()
         .map_err(|e| format!("cannot run git: {e}"))?;
     if !out.status.success() {
@@ -272,12 +269,22 @@ pub(crate) fn enumerate(root: &Path) -> Result<Vec<ShellUnit>, String> {
             String::from_utf8_lossy(&out.stderr).trim()
         ));
     }
-    let paths: BTreeSet<String> = out
+    Ok(out
         .stdout
         .split(|b| *b == 0)
         .filter(|s| !s.is_empty())
         .map(|s| String::from_utf8_lossy(s).into_owned())
-        .collect();
+        .collect())
+}
+
+/// Every shell unit under the governed directories of `root`.
+///
+/// The files are the ones git would commit — tracked, plus untracked files no ignore rule
+/// excludes — so a unit is refused before it is added rather than after. A tracked file
+/// deleted from the working tree is gone. A symbolic link is not a unit: what it points at
+/// is, where it is in the tree, and following one could read outside the repository.
+pub(crate) fn enumerate(root: &Path) -> Result<Vec<ShellUnit>, String> {
+    let paths = files(root, GOVERNED)?;
     let mut units = Vec::new();
     // git matched the pathspecs; the prefix test is what a caller reading the contract checks
     for path in paths.into_iter().filter(|p| governed(p)) {

@@ -1,0 +1,55 @@
+{% extends "page.html" %}
+{% block body %}
+{%- set cat = load_data(path="data/generated/catalogue.json") -%}
+{%- set captured %}{% include "partials/academy-order.html" %}{% endset -%}
+{%- set order = captured | trim | split(pat=" ") -%}
+{%- set state %}{% include "partials/academy-state.html" %}{% endset -%}
+{#- Every lesson, count and role is read off the catalogue; nothing on this page names one. -#}
+<div x-data="{ role: 'all', {{ state | trim }} }" data-academy>
+  <article class="format max-w-3xl dark:format-invert lg:format-lg">{{ page.content | safe }}</article>
+
+  <div class="mt-8 rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <p class="m-0 text-sm text-body" role="status"><span class="font-mono text-2xl font-semibold text-heading" x-text="[...$root.querySelectorAll('[data-lesson]')].filter((l) => done.includes(l.dataset.lesson)).length">0</span> of <span class="font-mono text-heading">{{ order | length }}</span> lessons done</p>
+      <a href="{{ get_url(path='/use-cases/' ~ order[0] ~ '/', trailing_slash=true) }}" :href="([...$root.querySelectorAll('[data-lesson]')].find((l) => (role === 'all' || l.dataset.actors.split(' ').includes(role)) && !done.includes(l.dataset.lesson)) || $root.querySelector('[data-lesson]')).querySelector('a').href"
+        class="inline-flex min-h-11 items-center rounded-base bg-brand px-4 text-sm font-medium text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium"><span x-show="!done.length">Start the first lesson</span><span x-show="done.length" x-cloak>Continue</span></a>
+    </div>
+    <div class="mt-4 h-2 overflow-hidden rounded-full bg-neutral-secondary-medium" aria-hidden="true"><div class="h-2 rounded-full bg-brand" style="width:0" :style="{ width: 100 * [...$root.querySelectorAll('[data-lesson]')].filter((l) => done.includes(l.dataset.lesson)).length / {{ order | length }} + '%' }"></div></div>
+  </div>
+
+  <div class="mt-6 flex flex-wrap gap-2" role="group" aria-label="Show the lessons for what you do" x-cloak>
+    <button type="button" x-on:click="role = 'all'" :aria-pressed="role === 'all' ? 'true' : 'false'" :class="role === 'all' ? 'border-brand-subtle bg-brand-softer text-fg-brand-strong' : 'border-default text-body hover:bg-neutral-secondary-medium'" class="min-h-11 rounded-base border px-3 text-sm font-medium">everyone</button>
+    {%- for a in cat.facets.actors %}
+    <button type="button" x-on:click="role = '{{ a }}'" :aria-pressed="role === '{{ a }}' ? 'true' : 'false'" :class="role === '{{ a }}' ? 'border-brand-subtle bg-brand-softer text-fg-brand-strong' : 'border-default text-body hover:bg-neutral-secondary-medium'" class="min-h-11 rounded-base border px-3 text-sm font-medium">{{ a }}</button>
+    {%- endfor %}
+  </div>
+
+  {%- for level in ["basic", "intermediate", "advanced"] -%}
+  {%- set lessons = [id for id in order if cat.use_cases[cat.uc_index[id]].difficulty == level] -%}
+  {%- if lessons | length > 0 %}
+  <section class="mt-10" aria-labelledby="level-{{ level }}">
+    <h2 id="level-{{ level }}" class="text-xl font-semibold tracking-tight text-heading">{{ level | capitalize }} <span class="font-mono text-sm font-normal text-body-subtle">{{ lessons | length }}</span></h2>
+    <ol class="mt-4 grid list-none gap-4 p-0 md:grid-cols-2">
+      {%- for id in lessons -%}
+      {%- set u = cat.use_cases[cat.uc_index[id]] -%}{%- set c = cat.categories[cat.cat_index[u.category]] -%}
+      <li data-lesson="{{ id }}" data-actors="{{ u.actors | join(sep=" ") }}" x-show="role === 'all' || $el.dataset.actors.split(' ').includes(role)" class="flex min-w-0 flex-col rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs">
+        <p class="m-0 text-xs text-body-subtle">{{ c.title }}</p>
+        <h3 id="lesson-{{ id }}" class="mt-1 text-lg font-semibold tracking-tight text-heading"><a href="{{ get_url(path='/use-cases/' ~ id ~ '/', trailing_slash=true) }}" class="hover:underline">{{ u.title }}</a></h3>
+        <p class="mt-2 text-sm leading-relaxed text-body">{{ u.summary }}</p>
+        <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
+          <span class="font-mono text-xs text-body-subtle">{{ u.evidence.steps | length }} recorded step(s)</span>
+          {% set lesson_id = id %}{% include "partials/academy-done.html" %}
+        </div>
+      </li>
+      {%- endfor -%}
+    </ol>
+  </section>
+  {%- endif -%}
+  {%- endfor %}
+
+  <section class="mt-12 max-w-3xl" aria-labelledby="add-a-lesson">
+    <h2 id="add-a-lesson" class="text-xl font-semibold tracking-tight text-heading">Add a lesson</h2>
+    <p class="mt-3 text-body">Write one file under <code class="font-mono text-heading">.ai/repo/use-cases/</code> with its scenario. It takes its place here from its difficulty and category, and its recorded run becomes the lesson. <a href="{{ get_url(path='/docs/use-cases/', trailing_slash=true) }}" class="text-fg-brand underline">How a use case is written</a>, and <a href="{{ get_url(path='/use-cases/coverage/', trailing_slash=true) }}" class="text-fg-brand underline">what no lesson covers yet</a>.</p>
+  </section>
+</div>
+{% endblock body %}

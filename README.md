@@ -818,7 +818,10 @@ file under `.ai/repo/use-cases/`, naming the commands, rules and claims it relie
 carrying a scenario the tool runs against itself; the page it becomes shows that
 execution, its maturity is observed from the evidence, and a public command no use case
 runs is a gap `doctor` reports and `finish` refuses. `majordomus usecase` lists, runs,
-tallies, traces and scaffolds them: [`docs/USE_CASES.md`](docs/USE_CASES.md).
+tallies, traces and scaffolds them: [`docs/USE_CASES.md`](docs/USE_CASES.md). The same runs,
+in order from the first step to the hard ones, are the
+[academy](https://majordomus.dev/academy/): the lessons are derived, so it holds what the tool
+does today.
 
 **It reads what the repository declares it may.** What a worker reads of the repository is
 declared once in `.ai/repo/scope.yaml` (in: the sources, the tests, the layer; out, which

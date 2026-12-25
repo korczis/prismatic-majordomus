@@ -125,7 +125,7 @@ pub fn panel_of(timings: &Answer) -> El {
                         Some(n) => el("a")
                             .attr("href", format!("{}?pr={n}#pr", super::prs::ROUTE))
                             .text(format!("#{n}")),
-                        None => el("span").class("mj-ui-dim").text("unnumbered"),
+                        None => el("span").class("mj-muted").text("unnumbered"),
                     }))
                     .child(
                         el("td")
@@ -136,7 +136,7 @@ pub fn panel_of(timings: &Answer) -> El {
                             ))
                             .child(el("span").class("mj-ui-mono").text(format!(" {}", seconds(num(h, "wall_seconds"))))),
                     )
-                    .child(el("td").class("mj-ui-mono mj-ui-dim").text(format!(
+                    .child(el("td").class("mj-ui-mono mj-muted").text(format!(
                         "{} · {}",
                         text(h, "slowest_check"),
                         seconds(num(h, "slowest_seconds"))
@@ -144,7 +144,7 @@ pub fn panel_of(timings: &Answer) -> El {
             })
             .collect::<Vec<_>>();
         el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .child(strip(vec![
                 kpi("Runs measured", &timings.read("/timings/measured_runs")),
                 kpi("Not measured", &timings.read("/timings/unmeasured_runs")),
@@ -155,7 +155,7 @@ pub fn panel_of(timings: &Answer) -> El {
                 check_rows,
                 "No check was measured.",
             ))
-            .child(el("h3").class("mj-ui-panel-title").text("Longest waits"))
+            .child(el("h3").class("mj-panel-title").text("Longest waits"))
             .child(table(
                 &["Pull request", "Wall time", "Slowest check"],
                 head_rows,

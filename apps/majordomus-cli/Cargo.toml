@@ -83,6 +83,16 @@ tiktoken-rs = "=0.12.0"
 # request is the crate's own few lines (src/mcp/bridge.rs) over a rustls stream.
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 webpki-roots = "1"
+# giallo: every code block on every surface is highlighted by one engine (ADR 0166 §7). The
+# site is built by Zola 0.23, which highlights with giallo 0.5.2, so the executable uses the
+# same crate at the same version: the UI's markup for a block is the site's markup for that
+# block, token for token, because it is the same program. Pinned exactly: a giallo release
+# that tokenised differently from the one Zola embeds would make the two surfaces disagree.
+# `dump` carries the built-in grammars (VS Code's TextMate grammars, ~1.2 MiB compressed).
+giallo = { version = "=0.5.2", features = ["dump"] }
+# pulldown-cmark: a document of the repository is drawn as a document on every surface the
+# executable renders (src/web/markdown.rs, I2656); the HTML writer and nothing else of it.
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 
 [build-dependencies]
 # sha2: build.rs takes the generation — the digest of the crate sources this build read —
@@ -122,6 +132,18 @@ harness = false
 
 [[bench]]
 name = "commands"
+harness = false
+
+[[bench]]
+name = "idd"
+harness = false
+
+[[bench]]
+name = "document"
+harness = false
+
+[[bench]]
+name = "kit"
 harness = false
 
 [profile.release]

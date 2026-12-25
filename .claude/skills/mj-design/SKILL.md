@@ -1,6 +1,6 @@
 ---
 name: mj-design
-description: "Majordomus design: Whether the declared colours can be read; What a design token means; Whether the interface is built on the kit; Whether a public tree holds a licensed kit's files; The design system; The design tokens."
+description: "Majordomus design: The component kit and what proves it; Whether the declared colours can be read; What a design token means; Whether the interface is built on the kit; Whether a public tree holds a licensed kit's files; The design system; The design tokens."
 argument-hint: "[request]"
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
@@ -15,6 +15,7 @@ $ARGUMENTS
 
 | Capability | What it is | MCP tool | Command line | Effect |
 |---|---|---|---|---|
+| `design.components` | The component kit and what proves it | `majordomus_design_components` | — | reads |
 | `design.contrast` | Whether the declared colours can be read | `majordomus_design_contrast` | — | reads |
 | `design.explain` | What a design token means | `majordomus_design_explain` | — | reads |
 | `design.kit` | Whether the interface is built on the kit | `majordomus_design_kit` | `majordomus design kit` | reads |

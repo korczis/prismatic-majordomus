@@ -46,6 +46,7 @@ pub(crate) mod design;
 pub(crate) mod design_licence;
 pub(crate) mod devcontext;
 pub(crate) mod devtask;
+pub(crate) mod diagram;
 pub(crate) mod distribution;
 pub(crate) mod economics;
 pub(crate) mod entity;
@@ -67,6 +68,7 @@ pub(crate) mod plan;
 pub(crate) mod proceed;
 pub(crate) mod product;
 pub(crate) mod prs;
+pub(crate) mod python;
 pub(crate) mod quality;
 pub(crate) mod reasoning;
 pub(crate) mod release;
@@ -132,6 +134,8 @@ pub fn run(cli: Cli) -> Result<u8> {
         Command::Economics(args) => economics::run(args),
         Command::Entity(args) => entity::run(args),
         Command::Shell(args) => shell::run(args),
+        Command::Python(args) => python::run(args),
+        Command::Diagram(args) => diagram::run(args),
         Command::Watchdog(args) => watchdog::run(args),
         Command::Layout(args) => layout::run(args),
         Command::Design(args) => design::run(args),

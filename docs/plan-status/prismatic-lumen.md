@@ -35,5 +35,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I4485; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I4494; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I4495; they may not run concurrently |
+| WARN | `scope_conflict` | `I3137` | shares docs/CONCEPTS.md with I4537; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I3137` | shares docs/MAJORDOMUS_UI.md with I4925; they may not run concurrently |

@@ -15,8 +15,8 @@ use crate::cockpit::html::{el, El};
 use super::shell::View;
 use super::source::{ask, ask_all, Answer, Source};
 use super::view::{
-    anchor, hero, kpi, kpi_count, link, list, none, nothing, object_if, panel, panel_to, state,
-    strip, table, text, unanswered, value, wide,
+    anchor, deferred, hero, kpi, kpi_count, link, list, none, nothing, object_if, panel, panel_to,
+    state, strip, table, text, unanswered, value, wide,
 };
 
 /// The route of the screen.
@@ -38,11 +38,7 @@ pub fn summary_row(ctx: &Context, d: &Value) -> El {
                     el("a")
                         .class("mj-ui-row-link")
                         .attr("href", href(&id))
-                        .child(
-                            el("span")
-                                .class("mj-ui-mono mj-ui-dim")
-                                .text(value(d, "id")),
-                        )
+                        .child(el("span").class("mj-ui-mono mj-muted").text(value(d, "id")))
                         .child(super::prose::title(&value(d, "title"))),
                 )
                 .child(object_if(
@@ -164,7 +160,7 @@ fn observed_panels(observed: &Answer) -> Vec<El> {
         .collect::<Vec<_>>();
     vec![
         el("h3")
-            .class("mj-ui-panel-title")
+            .class("mj-panel-title")
             .text("Where each environment stands"),
         table(
             &[
@@ -179,7 +175,7 @@ fn observed_panels(observed: &Answer) -> Vec<El> {
             "The forge has recorded no deployment.",
         ),
         el("h3")
-            .class("mj-ui-panel-title")
+            .class("mj-panel-title")
             .text("Every deployment observed"),
         table(
             &[
@@ -194,7 +190,7 @@ fn observed_panels(observed: &Answer) -> Vec<El> {
             deployments,
             "The forge has recorded no deployment.",
         ),
-        el("h3").class("mj-ui-panel-title").text("Releases"),
+        el("h3").class("mj-panel-title").text("Releases"),
         table(
             &["Tag", "Title", "Published", "Kind"],
             releases,
@@ -239,29 +235,15 @@ pub fn screen(ctx: &Context) -> View {
         )
     });
 
-    let placeholder = el("section")
-        .class("mj-ui-panel")
-        .attr("aria-label", "Delivery")
-        .attr("data-panel-src", DELIVERY_PANEL)
-        .attr("aria-busy", "false")
-        .child(
-            el("header").class("mj-ui-panel-head").child(
-                el("div")
-                    .class("mj-ui-panel-heading")
-                    .child(el("h2").class("mj-ui-panel-title").text("Delivery"))
-                    .child(el("p").class("mj-ui-panel-sub").text(
-                        "Asked on its own: delivery.report probes the public site and judges every feature, which would hold this screen back.",
-                    )),
-            ),
-        )
-        .child(
-            el("p").class("mj-ui-panel-body").child(
-                el("a").class("mj-ui-link").attr("href", DELIVERY_PANEL).text("Open the delivery report"),
-            ),
-        );
+    let placeholder = deferred(
+        "Delivery",
+        "Asked on its own: delivery.report probes the public site and judges every feature, which would hold this screen back.",
+        DELIVERY_PANEL,
+        "Open the delivery report",
+    );
 
     let grid = el("div")
-        .class("mj-ui-grid")
+        .class("mj-panels")
         .child(wide(panel(
             "Declared deployments",
             "Where the product is declared to run.",
@@ -273,14 +255,14 @@ pub fn screen(ctx: &Context) -> View {
             "Every deployment the forge recorded, to every environment, and every release — as it was last observed.",
             observed_panels(observed)
                 .into_iter()
-                .fold(el("div").class("mj-ui-stack"), El::child),
+                .fold(el("div").class("mj-blocks"), El::child),
             &[observed],
         )))
         .child(wide(placeholder));
 
     View::new(
         "Deployments",
-        el("div").class("mj-ui-stack").child(top).child(grid),
+        el("div").class("mj-blocks").child(top).child(grid),
     )
 }
 
@@ -353,13 +335,13 @@ fn delivery(ctx: &Context, report: &Answer) -> El {
                         none()
                     } else {
                         el("span")
-                            .class("mj-ui-mono mj-ui-dim")
+                            .class("mj-ui-mono mj-muted")
                             .text(blocking.join(", "))
                     }))
             })
             .collect::<Vec<_>>();
         el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .child(tallies)
             .child(publication)
             .child(table(
@@ -652,7 +634,7 @@ pub(crate) mod tests {
         // a feature with nothing blocking it says so; the fixture's index holds neither
         // feature, so each id is text rather than a link to a page that would answer 404
         assert!(
-            html.contains("<span class=\"mj-ui-dim\">none</span>"),
+            html.contains("<span class=\"mj-muted\">none</span>"),
             "{html}"
         );
         assert!(

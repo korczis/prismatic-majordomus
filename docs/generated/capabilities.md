@@ -21,9 +21,10 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `dashboard` | Dashboards | behaviorally_verified | 1 | [`modules/dashboard.md`](modules/dashboard.md) |
 | `delivery` | Delivery | experimental | 3 | [`modules/delivery.md`](modules/delivery.md) |
 | `deploy` | Deployment | behaviorally_verified | 5 | [`modules/deploy.md`](modules/deploy.md) |
-| `design` | Design system | behaviorally_verified | 7 | [`modules/design.md`](modules/design.md) |
+| `design` | Design system | behaviorally_verified | 8 | [`modules/design.md`](modules/design.md) |
 | `devcontext` | Development context | behaviorally_verified | 3 | [`modules/devcontext.md`](modules/devcontext.md) |
 | `devtask` | Executable development scopes | behaviorally_verified | 6 | [`modules/devtask.md`](modules/devtask.md) |
+| `diagram` | Diagrams are drawn | behaviorally_verified | 1 | [`modules/diagram.md`](modules/diagram.md) |
 | `directories` | Directory contracts | behaviorally_verified | 1 | [`modules/directories.md`](modules/directories.md) |
 | `distribution` | Distribution | behaviorally_verified | 5 | [`modules/distribution.md`](modules/distribution.md) |
 | `economics` | Token economics | behaviorally_verified | 5 | [`modules/economics.md`](modules/economics.md) |
@@ -56,6 +57,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `plan` | The plan and its derivations | behaviorally_verified | 14 | [`modules/plan.md`](modules/plan.md) |
 | `proceed` | What a session proceeds with | behaviorally_verified | 2 | [`modules/proceed.md`](modules/proceed.md) |
 | `product` | Product | behaviorally_verified | 6 | [`modules/product.md`](modules/product.md) |
+| `python` | Python that is left | behaviorally_verified | 1 | [`modules/python.md`](modules/python.md) |
 | `quality` | Public API quality | behaviorally_verified | 2 | [`modules/quality.md`](modules/quality.md) |
 | `reasoning` | Reasoning | experimental | 6 | [`modules/reasoning.md`](modules/reasoning.md) |
 | `recover` | Recovery of the record stores | behaviorally_verified | 1 | [`modules/recover.md`](modules/recover.md) |
@@ -110,6 +112,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `deploy.list` | `deploy` | query | behaviorally_verified | `majordomus_deployments` | `majordomus://deployments` | `GET /api/v1/deployments` | — | — | required |
 | `deploy.observed` | `deploy` | query | behaviorally_verified | `majordomus_deployments_observed` | — | `GET /api/v1/deployments/observed` | — | — | required |
 | `deploy.slug` | `deploy` | command | behaviorally_verified | — | — | — | `majordomus deploy slug` | — | waived (destructive) |
+| `design.components` | `design` | query | behaviorally_verified | `majordomus_design_components` | — | `GET /api/v1/design/components` | — | — | required |
 | `design.contrast` | `design` | query | behaviorally_verified | `majordomus_design_contrast` | — | `GET /api/v1/design/contrast` | — | — | required |
 | `design.explain` | `design` | query | behaviorally_verified | `majordomus_design_explain` | — | `GET /api/v1/design/explain` | — | — | required |
 | `design.kit` | `design` | query | behaviorally_verified | `majordomus_design_kit` | — | — | `majordomus design kit` | — | required |
@@ -126,6 +129,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `devtask.milestone` | `devtask` | query | behaviorally_verified | `majordomus_devtask_milestone` | — | `GET /api/v1/devtask/milestone` | `majordomus devtask milestone` | — | required |
 | `devtask.run` | `devtask` | command | experimental | — | — | — | — | — | waived (transient_state) |
 | `devtask.start` | `devtask` | command | experimental | `majordomus_devtask_start` | — | `POST /api/v1/devtask/start` | — | — | waived (transient_state) |
+| `diagram.check` | `diagram` | query | behaviorally_verified | `majordomus_diagram_check` | — | `GET /api/v1/diagram/check` | `majordomus diagram check` | — | required |
 | `directories.list` | `directories` | query | behaviorally_verified | `majordomus_directories` | `majordomus://directories` | `GET /api/v1/directories` | — | process, 8 entries, 5s | required |
 | `distribution.artifact` | `distribution` | query | behaviorally_verified | `majordomus_artifact` | — | `GET /api/v1/distribution/artifact` | `majordomus distribution artifact` | — | required |
 | `distribution.build` | `distribution` | query | behaviorally_verified | `majordomus_build` | — | `GET /api/v1/distribution/build` | `majordomus distribution build` | — | required |
@@ -275,6 +279,7 @@ Every capability this executable ships, as the registry holds it. MCP tools and 
 | `product.matrix` | `product` | query | behaviorally_verified | `majordomus_product_matrix` | `majordomus://product/matrix` | `GET /api/v1/product/matrix` | `majordomus product matrix` | process, 2 entries | required |
 | `product.providers` | `product` | query | behaviorally_verified | `majordomus_providers` | `majordomus://product/providers` | `GET /api/v1/product/providers` | `majordomus product providers` | process, 2 entries | required |
 | `product.validate` | `product` | query | behaviorally_verified | `majordomus_product_validate` | — | `GET /api/v1/product/validate` | `majordomus product validate` | process, 2 entries | required |
+| `python.check` | `python` | query | behaviorally_verified | `majordomus_python_check` | — | `GET /api/v1/python/check` | `majordomus python check` | — | required |
 | `quality.report` | `quality` | query | behaviorally_verified | `majordomus_quality` | `majordomus://quality` | `GET /api/v1/quality` | `majordomus quality report` | process, 8 entries, 10s | required |
 | `quality.rustdoc` | `quality` | query | behaviorally_verified | `majordomus_quality_rustdoc` | `majordomus://quality/rustdoc` | `GET /api/v1/quality/rustdoc` | `majordomus quality rustdoc` | process, 8 entries, 10s | required |
 | `reasoning.advisors` | `reasoning` | query | experimental | `majordomus_reasoning_advisors` | `majordomus://reasoning/advisors` | `GET /api/v1/reasoning/advisors` | `majordomus reasoning advisors` | — | required |

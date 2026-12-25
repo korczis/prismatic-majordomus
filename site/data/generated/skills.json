@@ -783,7 +783,7 @@
       "path": ".claude/skills/mj-design/SKILL.md",
       "kind": "domain",
       "source": "module:design",
-      "description": "Majordomus design: Whether the declared colours can be read; What a design token means; Whether the interface is built on the kit; Whether a public tree holds a licensed kit's files; The design system; The design tokens."
+      "description": "Majordomus design: The component kit and what proves it; Whether the declared colours can be read; What a design token means; Whether the interface is built on the kit; Whether a public tree holds a licensed kit's files; The design system; The design tokens."
     },
     {
       "name": "mj-devcontext",
@@ -798,6 +798,13 @@
       "kind": "domain",
       "source": "module:devtask",
       "description": "Majordomus devtask: Implement an issue: readiness, preflight, claim, worktree and one run; One issue as an executable development task; One milestone as an executable dependency graph; Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each."
+    },
+    {
+      "name": "mj-diagram",
+      "path": ".claude/skills/mj-diagram/SKILL.md",
+      "kind": "domain",
+      "source": "module:diagram",
+      "description": "Majordomus diagram: Refuse a diagram typed as text."
     },
     {
       "name": "mj-directories",
@@ -1024,6 +1031,13 @@
       "description": "Majordomus product: The domains; One feature; The features; Features against interfaces; The providers; Validate the model."
     },
     {
+      "name": "mj-python",
+      "path": ".claude/skills/mj-python/SKILL.md",
+      "kind": "domain",
+      "source": "module:python",
+      "description": "Majordomus python: Refuse new Python."
+    },
+    {
       "name": "mj-quality",
       "path": ".claude/skills/mj-quality/SKILL.md",
       "kind": "domain",
@@ -1222,7 +1236,7 @@
   ],
   "claude_by_kind": {
     "command": 2,
-    "domain": 63,
+    "domain": 65,
     "skill": 12
   }
 }

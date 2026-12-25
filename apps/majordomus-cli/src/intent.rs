@@ -1198,17 +1198,23 @@ pub fn stage(
 
 /// Whether a command criterion's reference is `majordomus intent explain <its own intent>`:
 /// a placeholder for a proof still planned, never a receipt, because `intent explain` exits 0
-/// whatever it finds. Such a criterion reads `not_derivable`, naming the command.
+/// whatever it finds. The program is the installed name or a path to it. Such a criterion reads
+/// `not_derivable`, naming the command, and `intent validate` warns on it (I4895).
 ///
 /// ```
 /// # use majordomus_cli::intent::placeholder_command;
 /// assert!(placeholder_command("x", "majordomus intent explain x"));
+/// assert!(placeholder_command("x", "bin/majordomus  intent explain x"));
 /// assert!(!placeholder_command("x", "majordomus intent explain y"));
+/// assert!(!placeholder_command("x", "not-majordomus intent explain x"));
 /// assert!(!placeholder_command("x", "majordomus intent validate"));
 /// ```
 pub fn placeholder_command(intent: &str, reference: &str) -> bool {
     let words: Vec<&str> = reference.split_whitespace().collect();
-    words.len() >= 4 && words[..3] == ["majordomus", "intent", "explain"] && words[3] == intent
+    let [program, "intent", "explain", id, ..] = words.as_slice() else {
+        return false;
+    };
+    *id == intent && program.rsplit('/').next() == Some("majordomus")
 }
 
 fn criterion_of(
@@ -1312,6 +1318,24 @@ fn criterion_of(
             }
             // `command`: the schema admits nothing else
             _ => {
+                // The placeholder the intents were planned with (I4895): a criterion whose
+                // proof is its own intent's explain command judges nothing, so it is never
+                // met and the intent can never close, whatever is delivered.
+                if placeholder_command(intent, r) {
+                    finding(
+                        findings,
+                        WARN,
+                        "placeholder_evidence_ref",
+                        intent,
+                        format!(
+                            "criterion `{}`: its ref `{r}` is its own intent's explain command, \
+                             which judges nothing, so the criterion is never met: name the test, \
+                             case, claim or recorded command that judges it, or keep its planned \
+                             proof in the text and list it as unproven",
+                            c.id
+                        ),
+                    );
+                }
                 reproduce = Some(r.to_string());
                 if placeholder_command(intent, r) {
                     IntentEvidenceState::NotDerivable
@@ -3354,6 +3378,50 @@ mod tests {
         assert_eq!(i.findings[0].level, WARN);
         assert_eq!(i.failures(), 0);
         assert_eq!(i.warnings(), 1);
+    }
+
+    #[test]
+    fn a_criterion_proved_by_its_own_explain_command_is_a_warning() {
+        let p = plan(vec![milestone("m", "ACTIVE")], vec![]);
+        let ev = Table::new();
+        let own = ("own", "command", "majordomus intent explain x");
+        let spaced = ("spaced", "command", "  bin/majordomus  intent explain   x ");
+        let i = Intents::derive(vec![record("x", &["m"], &[own, spaced])], &p, &ev);
+        assert_eq!(
+            codes(&i),
+            ["placeholder_evidence_ref", "placeholder_evidence_ref"]
+        );
+        assert!(i
+            .findings
+            .iter()
+            .all(|f| f.level == WARN && f.subject == "x"));
+        assert!(i.findings[0].message.contains("criterion `own`"));
+        assert_eq!(i.failures(), 0);
+        // still a command criterion: never met by itself, reproduced by its ref
+        let c = &i.intents[0].satisfaction[0];
+        assert_eq!(c.state, IntentEvidenceState::NotDerivable);
+        assert_eq!(c.reproduce.as_deref(), Some("majordomus intent explain x"));
+    }
+
+    #[test]
+    fn a_command_that_judges_something_else_is_not_a_placeholder() {
+        let p = plan(vec![milestone("m", "ACTIVE")], vec![]);
+        let ev = Table::new();
+        let other = ("other", "command", "majordomus intent explain y");
+        let check = ("check", "command", "scripts/ci/homepage-check");
+        let foreign = ("foreign", "command", "notmajordomus intent explain x");
+        let i = Intents::derive(vec![record("x", &["m"], &[other, check, foreign])], &p, &ev);
+        assert!(codes(&i).is_empty(), "{:?}", codes(&i));
+        assert!(placeholder_command(
+            "x",
+            "/opt/bin/majordomus intent explain x"
+        ));
+        assert!(!placeholder_command("x", "majordomus intent show x"));
+        // an output flag changes what is printed, not that nothing is judged
+        assert!(placeholder_command(
+            "x",
+            "majordomus intent explain x --format json"
+        ));
     }
 
     #[test]

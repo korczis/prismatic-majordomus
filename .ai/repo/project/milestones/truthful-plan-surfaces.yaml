@@ -43,7 +43,7 @@ acceptance_criteria:
   - "One highlighter: no highlight.js and no CDN highlighter on any surface, and a gate refuses one"
 validation:
   - "bin/majordomus plan validate"
-  - "bash test/run.sh 3100_an_issue_delivery_is_inferred 3101_merged_work_unrecorded_is_drift 3102_a_milestone_version_is_inferred 3103_the_roadmap_draws_every_milestone 3104_the_ui_roadmap_reads_delivery 3105_the_homepage_states_no_present_it_does_not_read 3106_every_published_tree_draws_its_diagrams 3107_one_highlighter"
+  - "bash test/run.sh 3100_an_issue_delivery_is_inferred 3101_merged_work_unrecorded_is_drift 3102_a_milestone_version_is_inferred 3103_the_roadmap_draws_every_milestone 3104_the_ui_roadmap_reads_delivery 3105_the_homepage_states_no_present_it_does_not_read 3107_one_highlighter"
 evidence_required:
   - "delivery_inferred"
   - "drift_gated"

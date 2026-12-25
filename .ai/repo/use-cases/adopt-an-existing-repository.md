@@ -6,7 +6,7 @@ summary: 'Install the supervisory layer into a repository with a hand-written CL
 category: adoption
 status: active
 target: guaranteed
-weight: 1
+weight: 2
 actors: [maintainer]
 difficulty: basic
 commands: [init, update, doctor]

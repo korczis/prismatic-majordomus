@@ -23,7 +23,8 @@ S="$PWD/target/web/ui-snapshot"
 # the pages of a tree that still defer a panel to a script
 deferring() {
   find "$1" -name '*.html' | LC_ALL=C sort | while IFS= read -r f; do
-    if grep -q 'data-panel-src=' "$f"; then printf '%s\n' "${f#"$1"/}"; fi
+    # an attribute, not the text of one: the component catalogue shows this markup escaped
+    if grep -q 'data-panel-src="' "$f"; then printf '%s\n' "${f#"$1"/}"; fi
   done
 }
 
@@ -45,7 +46,7 @@ if grep -q 'Open the drain on its own page' "$P"; then
 fi
 # this repository has no forge, so the drain's own answer is that it observed none
 grep -q 'forge was not observed' "$P" \
-  || { echo "    the PR Drain carries no answer of the drain:"; grep -o 'mj-ui-panel-title">[^<]*' "$P" | head -5 | sed 's/^/    | /'; exit 1; }
+  || { echo "    the PR Drain carries no answer of the drain:"; grep -o 'mj-panel-title">[^<]*' "$P" | head -5 | sed 's/^/    | /'; exit 1; }
 
 # ---------------------------------------------------------------- one heading
 for f in "$P" "$S/index.html"; do

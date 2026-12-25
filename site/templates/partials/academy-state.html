@@ -1,0 +1,3 @@
+{#- What a reader has finished, kept in this browser alone under one key. Storage may be refused
+    (a private window), and then the marks last as long as the page. -#}
+done: [], init() { try { this.done = JSON.parse(localStorage.getItem('mj-academy')) || [] } catch (e) { this.done = [] } }, toggle(id) { this.done = this.done.includes(id) ? this.done.filter((d) => d !== id) : [...this.done, id]; try { localStorage.setItem('mj-academy', JSON.stringify(this.done)) } catch (e) {} }

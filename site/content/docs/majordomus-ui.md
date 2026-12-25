@@ -78,12 +78,12 @@ lists it), declared beside the Cockpit in `apps/majordomus-cli/src/web/discover.
 | Screen | Route | Reads |
 |---|---|---|
 | Dashboard | `/ui` | `repository.info`, `health.report`, `release.version`, `distribution.releases`, `plan.status`, `plan.roadmap`, `mesh.peers`; the queue on its own route |
-| Command | `/ui/command` | `commands.list` (its `origin` filter is the screen's tabs), `executions.list`; `capabilities.list` for the capability a command is |
+| Command | `/ui/command` | `commands.list` (its `origin` filter is the screen's tabs), `executions.list`; one execution (`?execution=`) from `executions.get` and `executions.events`: where it stands, its steps, output and outcome, read again until it ends, and withheld from a reader on another host; `capabilities.list` for the capability a command is |
 | Intent workspace | `/ui/idd` | `intents.list`, `intents.record` (the chosen intent in full, with the gap and the critique recorded for it, or that none is), `plan.roadmap`, `plan.issues`, `plan.waves`, `plan.next`: the list of intents and the one chosen from it as master and detail — from 1024 px side by side, the list on the left and kept in view while the intent is read, so that at 1280 px both are in the first viewport; one column below that width, the list first (I2911, measured by case 3220), each row with its progress, the criteria met of all from `intents.list` and the issues done of all that serve it from `plan.issues` (I2913) — one intent (`?intent=`, else the first `intents.list` reports executing, then verifying, planned, declared — the rule is printed) with its inspector, the milestones it names in the roadmap's order with what each waits for, every issue of those milestones or naming the intent by wave with its status, priority, blockers and the move its status allows (`plan::Transition`'s own rule, the one `plan.transition` refuses by, I2902), narrowed to one status by `?status=` (I2918) — an intent whose criteria are met while its milestones hold open issues says how many (I2904), and the list is walked with the arrow keys (I2919); `?issue=` opens that issue's move panel on the screen itself, the form the Cockpit's issue page renders, wired by the one module both surfaces load (`share/cockpit/moves.js`, named by the page as `data-moves-lib`) and made by `plan.transition` as an execution, which refuses a move the plan does not allow and names why, the waves those issues occupy with the scope conflicts that serialise them, and their dependency graph over a table of the same edges. Why the intent stands where it stands is asked on its own route (`/ui/panels/standing?intent=`, `intent_realization.explain`, which takes seconds): the sentences its stage and verdict rest on, each unmet criterion with its evidence state, the command that reproduces it and the issues serving it, the work realising the intent with each link's provenance, and its drift. `executions.list` gives every `plan.transition` this server ran on the intent's issues, newest first, each leading to its execution on the Cockpit. The screen reads itself again when an execution of its server ends on `/events`, and says what that channel is doing (below). It decides no status, wave or membership of its own |
 | Roadmap | `/ui/roadmap` | `plan.roadmap`, `plan.status`, `intents.list`; one milestone (`?milestone=`) in the inspector, with `plan.issues`: its issues, what can start, its critical path and its neighbours; one intent (`?intent=`) in its inspector: its statement, invariants and criteria with their evidence, and the milestones and issues that serve it |
 | Issues & PRs | `/ui/work` | `plan.status`, `plan.issues`; the queue on its own route, one pull request (`?pr=`) in its detail |
 | Issues | `/ui/issues` | `plan.issues`, `plan.status`, `plan.roadmap`: every issue, narrowed by `?status=` (the plan's own statuses as tabs), `?milestone=`, `?priority=` and `?q=`, fifty at a time (`?page=`), each leading to its inspector |
-| PR Drain | `/ui/prs` | `plan.issues` (one issue, `?issue=`); `integration.queue` (one count per lane it counted) and `integration.events` on its own route (`/ui/panels/drain`), narrowed by `?disposition=`, `?lane=` and `?q=`, one pull request (`?pr=`) in the inspector with what the executor did to it, the lane's recent activity, and its merges per day over the fortnight the trail ends on |
+| PR Drain | `/ui/prs` | `plan.issues` (one issue, `?issue=`), with what realised it on a route of its own (`/ui/panels/issue-trace`): `trace.issue`, the branches that name the issue, how each stands to the trunk and its commits, each a link where `deploy.observed` states the forge, and the pull request `integration.queue` holds for the branch; `integration.queue` (one count per lane it counted) and `integration.events` on its own route (`/ui/panels/drain`), narrowed by `?disposition=`, `?lane=` and `?q=`, one pull request (`?pr=`) in the inspector with what the executor did to it, the lane's recent activity, and its merges per day over the fortnight the trail ends on |
 | Capabilities | `/ui/capabilities` | `repository.info`, `capabilities.list` by kind; one capability (`?id=`) from `capabilities.describe` |
 | Mesh | `/ui/mesh` | `mesh.peers`, `mesh.events`, `mesh.state` (live claims); one machine (`?node=`) in the inspector, and who holds each seat of [rule `project.the-cooperation-model-is-the-owners-word`](https://github.com/korczis/prismatic-majordomus/blob/@source-ref@/.ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md) read from the claims |
 | Peers | `/ui/peers` | `blackboard.snapshot`, read through the live channel's shared read: every worker of every board and linked machine with its intent and claims, the claims that meet, the reviews and handovers that wait, the typed relations and every source; read again when the channel says the blackboard changed ([Followed live](#followed-live)). A review is answered, a handover taken and a claim of this runtime's current run released from it, each through its capability; which claims are of that run is `mesh.cooperation`'s to say ([Acting on the blackboard](#acting-on-the-blackboard)) |
@@ -92,6 +92,7 @@ lists it), declared beside the Cockpit in `apps/majordomus-cli/src/web/discover.
 | Trends | `/ui/trends` | `delivery.trends`: the series `scripts/pages trends` wrote to `site/data/trends.json` (schema `trends/v1`, never committed, never derived), read from the checkout when the screen is asked. Coverage as percentage lines (lines, functions, regions: covered over total) and wall and queued minutes per run as inline SVG, the slowest job medians in a table and every run's figures as text. A run that measured no coverage is a gap in the line, never zero. A checkout with no such file, or a file of another schema, answers `no trends recorded in this checkout: the series is written by the pages publication`; the screen writes nothing |
 | Evidence | `/ui/evidence` | `evidence.report`; one claim (`?claim=`) in its inspector from `evidence.claim`: what settles it, its last run, what changed since, how to reproduce it, and the claims its test also proves |
 | Knowledge | `/ui/knowledge` | `knowledge_base.status`, `knowledge_base.candidates`: the candidates awaiting review, newest first and bounded with what is left out counted, the subjects they are about, and whether the deriver is still writing. The review's commands are named as text; the screen promotes and rejects nothing |
+| Components | `/ui/components` | `design.components` |
 | Documentation | `/ui/docs` | `objects.list` (features, documents), `web.surfaces` |
 | Governance | `/ui/governance` | `rules.report`, each rule named and leading to its inspector; one rule (`?rule=`) from `rules.show`: what it states, how it is enforced, the tests that prove it, what is missing, and the rules around it |
 | Observatory | `/ui/observatory`, and `/ui/kiosk` as its preset | `mesh.peers`, `mesh.events`, `blackboard.snapshot`, `plan.roadmap`, `distribution.releases`, `release.version`, `health.report`, `economics.runs`, `repository.info`, `rules.report`, `evidence.report`, `quality.report`, `plan.waves`, `distribution.status`, `capabilities.list`: fifteen scenes, each drawn from what its sources answered or named as unavailable with the source's reason ([The Observatory](#the-observatory)) |
@@ -369,6 +370,14 @@ refresh runs as on every other screen.
 `/ui/peers` is the first such screen. The published snapshot withholds it (I2984): it names
 every worker's intent, worktree and machine as they are now.
 
+### Proposing and implementing on the Intent workspace
+
+`/ui/idd` carries the loop from its first step. "What should become true next?" is the form of
+`intents.propose`: one sentence, kept word for word, written as an intent record with no
+milestone. "Should its ready work start now?" is the Implement panel of the chosen intent: the
+server's preview names every issue it would start and every one it leaves, and only its own
+confirmation starts anything. A reader on another host is offered no proposal and told why.
+
 ### Acting on the blackboard
 
 `/ui/peers` puts the actions the blackboard's records already have beside the records (I2999).
@@ -395,6 +404,13 @@ What an operator typed in a form survives the screen being read again on every f
 `test/cases/5076_blackboard_actions_go_through_capabilities.sh` proves it in a real browser at
 desktop and phone width. It holds the frames back to show that the row waits for the blackboard,
 then reads the page from another host and finds no action offered.
+
+## Reading a document
+
+The Documentation screen reads every document of the repository in place:
+`/ui/docs?document=docs/DIAGRAMS.md` is that document, with its links leading to the documents
+they name, its code highlighted and its diagrams drawn by the site's viewer
+([in the app](@/docs/diagrams.md#in-the-app)).
 
 ## Relationship graphs
 
@@ -598,7 +614,9 @@ The stylesheet imports the tokens, the status vocabulary, the primitives and the
 `share/design/`, where the site and the Cockpit import the same files. Every colour is a role,
 a status or a tone; none is a literal. The markup names what a thing is, never a utility
 class, because the stylesheet compiles only what is written in it — except the site's bar,
-which is the site's markup and is compiled from its copy. The icons are the kit's,
+which is the site's markup and is compiled from its copy. The components are `crate::web::kit`'s, the
+same ones the Cockpit draws and the site's templates are held to ([the
+kit](@/docs/design-system.md#the-kit)). The icons are the kit's,
 declared once in `site/data/kit/icons.toml` and compiled into the crate by `majordomus
 generate` (`apps/majordomus-cli/src/ui/icons.toml`); a test holds the two equal.
 
@@ -717,9 +735,10 @@ probe refuses a published first screen with an undecided figure, and
 
 ## What it does not do yet
 
-- Nothing on the UI starts work yet: launching a capability, an issue or a milestone through
-  the executor and following its run live is the execution control plane of the V4 pack.
-  An action on a mesh node is the same, behind the executor (V5); the inspector says so.
+- An intent is proposed from the command line (`majordomus intent propose`): `/ui/idd` shows,
+  explains and moves the work but has no form that writes a new intent.
+- A running execution is followed in the panel that started it; there is no page of its own yet
+  (I4483). An action on a mesh node waits behind the executor (V5); the inspector says so.
 - There is no Settings screen: no capability holds a reader's settings.
 - CI timings are what the open pull requests' latest runs took, measured from the recorded
   forge observation (`integration.timings`); there is no history of runs yet, so no trend is

@@ -258,10 +258,10 @@ try {
   // the page is titled by the intent it opened, the screen's name above it (I3001)
   const h1 = (await a.locator('h1').innerText()).trim();
   if (h1 !== 'The answer is known') fail(`the page's heading reads "${h1}", not the intent's title`);
-  const eyebrow = (await a.locator('.mj-ui-eyebrow').innerText()).trim();
+  const eyebrow = (await a.locator('.mj-page-eyebrow').innerText()).trim();
   if (eyebrow.toLowerCase() !== 'intent workspace') fail(`the eyebrow reads "${eyebrow}"`);
   // and it reads in the order a person asks: the intent, what it misses, the work, what was done (I2916)
-  const heads = await a.locator('.mj-ui-panel-title').allInnerTexts();
+  const heads = await a.locator('.mj-panel-title').allInnerTexts();
   const order = ['What is this intent for?', 'What should happen next?', 'Why does it stand where it stands?', 'Which milestones carry it?',
     'What work serves it?', 'What waits for what?', 'What was done here?'].map((t) => heads.indexOf(t));
   if (order.some((i, k) => i < 0 || (k > 0 && i < order[k - 1]))) fail(`the panels stand out of order: ${heads.join(' | ')}`);
@@ -274,7 +274,7 @@ try {
   const tags = await a.locator('main .mj-tag').allInnerTexts();
   if (tags.length) fail(`the workspace draws ${tags.length} boxed tag(s): ${tags.join(', ')}`);
   for (const label of ['Stage', 'Verdict']) {
-    const tile = a.locator('.mj-ui-kpi', { has: a.locator('.mj-ui-kpi-label', { hasText: label }) });
+    const tile = a.locator('.mj-kpi', { has: a.locator('.mj-kpi-label', { hasText: label }) });
     if (await tile.locator('.mj-badge').count() !== 1) fail(`the ${label} tile is not drawn as a state badge`);
   }
   if (await a.locator('#issue-I0001 .mj-badge').count() < 1) fail('I0001\'s status is not drawn as a state badge');
@@ -355,7 +355,7 @@ try {
   watch(s, 'second intent');
   await s.goto(`${base}/ui/idd?intent=the-question-is-asked`, { waitUntil: 'networkidle' });
   const sentenceOf = async (title, want) => {
-    const body = s.locator(`section[aria-label="${title}"] .mj-ui-panel-body`);
+    const body = s.locator(`section[aria-label="${title}"] .mj-panel-body`);
     if (await body.count() !== 1) fail(`the second intent has no panel "${title}"`);
     const said = (await body.innerText()).replace(/\s+/g, ' ').trim();
     if (said !== want) fail(`"${title}" reads "${said}", not the one sentence "${want}"`);
@@ -436,7 +436,7 @@ try {
   // panel's source joined it, with every capability the screen read, and no panel keeps a line
   const disclosures = await a.locator('#main details.mj-ui-sources').count();
   if (disclosures !== 1) fail(`the screen carries ${disclosures} Sources disclosures, not one`);
-  const footers = await a.locator('#main .mj-ui-panel [data-source]').count();
+  const footers = await a.locator('#main .mj-panel [data-source]').count();
   if (footers) fail(`${footers} source line(s) are still in a panel`);
   const cited = await a.locator('#main details.mj-ui-sources').evaluate((d) => d.textContent);
   for (const want of ['intent_realization.explain', 'plan.issues', 'technical view']) {

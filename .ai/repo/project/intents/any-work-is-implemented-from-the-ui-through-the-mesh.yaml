@@ -21,29 +21,29 @@ milestones:
   - "the-ui-implements-through-the-mesh"
 satisfaction:
   - id: a-work-page-offers-implement
-    criterion: "The issue, milestone and intent pages of /ui show the record's details, what its work has reached (pull request, train, landing, release) and one Implement action built from a Flowbite Pro block on the --mj-* tokens; the action needs a confirmation the server issues and checks, a caller from another machine or another origin is refused with the reason the router gives, and a double click or two tabs answer one execution (planned proof: apps/majordomus-cli/tests/ui_implement_action.rs (to be written by I4880))"
-    evidence: command
-    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+    criterion: "The issue, milestone and intent pages of /ui show the record's details, what its work has reached (pull request, train, landing, release) and one Implement action built from a Flowbite Pro block on the --mj-* tokens; the action needs a confirmation the server issues and checks, a caller from another machine or another origin is refused with the reason the router gives, and a double click or two tabs answer one execution"
+    evidence: test
+    ref: apps/majordomus-cli/tests/ui_implement_action.rs
   - id: the-click-is-placed-on-the-mesh
     criterion: "A confirmed Implement is placed on this node, on a peer that asked for work, or on a remote node that consents under the decision the owner accepted, whichever has room under the disk floors, the memory gate, the builder limit and the exclusive claims, or refused with the node at its limit named; a worker adapter runs it there in the issue's worktree within the token and cost bounds the policy sets and the confirmation showed, until its validation is recorded as evidence and its branch pushed (planned proof: apps/majordomus-cli/tests/dispatch_place.rs (to be written by I4881) and a mesh-lab scenario (to be written by I4891))"
     evidence: command
     ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
   - id: the-output-streams-to-the-browser
-    criterion: "The worker's output and steps arrive in the browser as typed execution events over /events while the run lasts, with no secret in them, and Cancel on the live panel stops the worker and releases the issue's claim (planned proof: apps/majordomus-cli/tests/execution_output_stream.rs (to be written by I4882))"
-    evidence: command
-    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+    criterion: "The worker's output and steps arrive in the browser as typed execution events over /events while the run lasts, with no secret in them, and Cancel on the live panel stops the worker and releases the issue's claim"
+    evidence: test
+    ref: apps/majordomus-cli/tests/execution_output_stream.rs
   - id: the-output-is-persisted-and-replayed
-    criterion: "A run's events are read past the memory bound and across a server restart from the execution journal, and a reload or a viewer that joins late replays them from the first kept event before following live, a dropped range being said (planned proof: apps/majordomus-cli/tests/execution_event_journal.rs (to be written by I4883))"
-    evidence: command
-    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+    criterion: "A run's events are read past the memory bound and across a server restart from the execution journal, and a reload or a viewer that joins late replays them from the first kept event before following live, a dropped range being said"
+    evidence: test
+    ref: apps/majordomus-cli/tests/execution_event_journal.rs
   - id: several-computers-watch-one-run
-    criterion: "The same run is followed live from several computers at once: a person on another computer follows it through their own trusted node, which relays the run's /events from the node that started it (ADR 0220 decision 4), a caller that is neither local nor a trusted node is refused by name, and every viewer sees the same events in the same order (planned proof: apps/majordomus-cli/tests/execution_remote_viewers.rs (to be written by I4884))"
-    evidence: command
-    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+    criterion: "The same run is followed live from several computers at once: a person on another computer follows it through their own trusted node, which relays the run's /events from the node that started it (ADR 0220 decision 4), a caller that is neither local nor a trusted node is refused by name, and every viewer sees the same events in the same order"
+    evidence: test
+    ref: apps/majordomus-cli/tests/execution_remote_viewers.rs
   - id: nothing-is-lost-silently
-    criterion: "A dropped connection resumes from the last event it saw; a run whose node stopped beating or whose server restarted is shown as interrupted or of unknown outcome with every kept event and its claim released at the lease's end, never re-run by itself; implementing it again starts a new attempt; every missing range of events is named (planned proof: apps/majordomus-cli/tests/execution_resilience.rs (to be written by I4885))"
-    evidence: command
-    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+    criterion: "A dropped connection resumes from the last event it saw; a run whose node stopped beating or whose server restarted is shown as interrupted or of unknown outcome with every kept event and its claim released at the lease's end, never re-run by itself; implementing it again starts a new attempt; every missing range of events is named"
+    evidence: test
+    ref: apps/majordomus-cli/tests/execution_resilience.rs
   - id: every-work-surface-is-derived
     criterion: "A capability declares the entity kind it implements, and every /ui and /cockpit page of that kind, the HTTP API, the MCP tool and the command line get its action and its live run panel from that one declaration through majordomus generate, with no page writing its own button (planned proof: apps/majordomus-cli/tests/entity_actions_are_derived.rs (to be written by I4886))"
     evidence: command
@@ -53,9 +53,9 @@ satisfaction:
     evidence: command
     ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
   - id: it-is-proved-in-a-real-browser
-    criterion: "A real browser clicks Implement on a fixture issue with a fixture worker and a fixture forge, watches the output stream in two browsers at once, loses and regains its connection, sees the server restart, and ends on the run's evidence, each issue of the milestone adding its step to one walk; every new line of Rust and of browser JavaScript is run by a test, and a coverage gate refuses one that is not (planned proof: a case under test/cases numbered at build time (to be written by I4888))"
-    evidence: command
-    ref: "majordomus intent explain any-work-is-implemented-from-the-ui-through-the-mesh"
+    criterion: "A real browser clicks Implement on a fixture issue with a fixture worker and a fixture forge, watches the output stream in two browsers at once, loses and regains its connection, sees the server restart, and ends on the run's evidence, each issue of the milestone adding its step to one walk; every new line of Rust and of browser JavaScript is run by a test, and a coverage gate refuses one that is not"
+    evidence: test
+    ref: test/cases/4873_the_ui_implement_walk_reads_an_issue.sh
   - id: it-is-documented-deployed-and-integrated
     criterion: "The documentation and the claim pages say how a run is started, placed, streamed, kept and watched; the landing page tells it; the app's navigation and dashboard lead to it; and the released executable and the deployed pages serve it (planned proof: a case under test/cases numbered at build time (to be written by I4889))"
     evidence: command
@@ -67,4 +67,4 @@ governance:
   - "rule:project.mesh-is-observation-not-authority"
   - "rule:project.new-code-is-covered"
 created_at: 2026-11-30
-updated_at: 2026-11-30
+updated_at: 2026-12-18

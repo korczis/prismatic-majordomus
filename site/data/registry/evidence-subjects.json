@@ -204,6 +204,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:design.components",
+      "path": "/evidence/capabilities/design-components/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:design.contrast",
       "path": "/evidence/capabilities/design-contrast/"
     },
@@ -281,6 +286,11 @@
       "kind": "capability",
       "subject": "capability:devtask.start",
       "path": "/evidence/capabilities/devtask-start/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:diagram.check",
+      "path": "/evidence/capabilities/diagram-check/"
     },
     {
       "kind": "capability",
@@ -1026,6 +1036,11 @@
       "kind": "capability",
       "subject": "capability:product.validate",
       "path": "/evidence/capabilities/product-validate/"
+    },
+    {
+      "kind": "capability",
+      "subject": "capability:python.check",
+      "path": "/evidence/capabilities/python-check/"
     },
     {
       "kind": "capability",
@@ -2854,6 +2869,11 @@
     },
     {
       "kind": "command",
+      "subject": "command:diagram check",
+      "path": "/evidence/commands/diagram-check/"
+    },
+    {
+      "kind": "command",
       "subject": "command:distribution artifact",
       "path": "/evidence/commands/distribution-artifact/"
     },
@@ -3511,6 +3531,11 @@
       "kind": "command",
       "subject": "command:prs",
       "path": "/evidence/commands/prs/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:python check",
+      "path": "/evidence/commands/python-check/"
     },
     {
       "kind": "command",
@@ -4710,6 +4735,16 @@
       "mechanisms": [],
       "findings": []
     },
+    "capability:design.components": {
+      "kind": "capability",
+      "id": "design.components",
+      "page": "/evidence/capabilities/design-components/",
+      "programs": [],
+      "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "capability:design.contrast": {
       "kind": "capability",
       "id": "design.contrast",
@@ -4889,6 +4924,18 @@
       "page": "/evidence/capabilities/devtask-start/",
       "programs": [],
       "members": [],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:diagram.check": {
+      "kind": "capability",
+      "id": "diagram.check",
+      "page": "/evidence/capabilities/diagram-check/",
+      "programs": [],
+      "members": [
+        "command:diagram check"
+      ],
       "routes": [],
       "mechanisms": [],
       "findings": []
@@ -6689,6 +6736,18 @@
       "programs": [],
       "members": [
         "command:product validate"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:python.check": {
+      "kind": "capability",
+      "id": "python.check",
+      "page": "/evidence/capabilities/python-check/",
+      "programs": [],
+      "members": [
+        "command:python check"
       ],
       "routes": [],
       "mechanisms": [],
@@ -14913,6 +14972,25 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:diagram check": {
+      "kind": "command",
+      "id": "diagram check",
+      "page": "/evidence/commands/diagram-check/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:distribution": {
       "kind": "command",
       "id": "distribution",
@@ -18801,6 +18879,25 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:python check": {
+      "kind": "command",
+      "id": "python check",
+      "page": "/evidence/commands/python-check/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:quality report": {
       "kind": "command",
       "id": "quality report",
@@ -22499,6 +22596,18 @@
       "mechanisms": [],
       "findings": []
     },
+    "mcp:majordomus_design_components": {
+      "kind": "mcp",
+      "id": "majordomus_design_components",
+      "alias_of": "capability:design.components",
+      "programs": [],
+      "members": [
+        "capability:design.components"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "mcp:majordomus_design_contrast": {
       "kind": "mcp",
       "id": "majordomus_design_contrast",
@@ -22638,6 +22747,18 @@
       "programs": [],
       "members": [
         "capability:devtask.start"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_diagram_check": {
+      "kind": "mcp",
+      "id": "majordomus_diagram_check",
+      "alias_of": "capability:diagram.check",
+      "programs": [],
+      "members": [
+        "capability:diagram.check"
       ],
       "routes": [],
       "mechanisms": [],
@@ -24114,6 +24235,18 @@
       "programs": [],
       "members": [
         "capability:integration.prove_dry_run"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_python_check": {
+      "kind": "mcp",
+      "id": "majordomus_python_check",
+      "alias_of": "capability:python.check",
+      "programs": [],
+      "members": [
+        "capability:python.check"
       ],
       "routes": [],
       "mechanisms": [],
@@ -26245,27 +26378,38 @@
       "routes": [
         {
           "via": "rule",
-          "test": "suite:272_diagrams_are_drawn",
-          "path": "test/cases/272_diagrams_are_drawn.sh",
-          "category": "e2e",
+          "test": "crate:diagram_check",
+          "path": "apps/majordomus-cli/tests/diagram_check.rs",
+          "category": "integration",
           "inputs": [
-            "test/cases/272_diagrams_are_drawn.sh",
-            ".ai/repo/rules/project/a-diagram-is-drawn-not-typed.v2.md"
-          ]
-        },
-        {
-          "via": "rule",
-          "test": "suite:3106_every_published_tree_draws_its_diagrams",
-          "path": "test/cases/3106_every_published_tree_draws_its_diagrams.sh",
-          "category": "e2e",
-          "inputs": [
-            "test/cases/3106_every_published_tree_draws_its_diagrams.sh",
+            "apps/majordomus-cli/tests/diagram_check.rs",
             ".ai/repo/rules/project/a-diagram-is-drawn-not-typed.v2.md"
           ]
         }
       ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "rule:project.a-document-is-drawn-as-a-document": {
+      "kind": "rule",
+      "id": "project.a-document-is-drawn-as-a-document",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "suite:5395_a_document_is_drawn_as_a_document",
+          "path": "test/cases/5395_a_document_is_drawn_as_a_document.sh",
+          "category": "e2e",
+          "inputs": [
+            "test/cases/5395_a_document_is_drawn_as_a_document.sh",
+            ".ai/repo/rules/project/a-document-is-drawn-as-a-document.v1.md"
+          ]
+        }
+      ],
       "mechanisms": [
-        "scripts/ci/diagram-check"
+        "scripts/ci/highlighter-check"
       ],
       "findings": []
     },
@@ -28613,6 +28757,27 @@
           "inputs": [
             "test/cases/1096_no_screen_waits_for_a_source.sh",
             ".ai/repo/rules/project/no-screen-waits-for-a-source.v1.md"
+          ]
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "rule:project.nothing-new-runs-python": {
+      "kind": "rule",
+      "id": "project.nothing-new-runs-python",
+      "status": "active",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "rule",
+          "test": "crate:python_check",
+          "path": "apps/majordomus-cli/tests/python_check.rs",
+          "category": "integration",
+          "inputs": [
+            "apps/majordomus-cli/tests/python_check.rs",
+            ".ai/repo/rules/project/nothing-new-runs-python.v1.md"
           ]
         }
       ],
@@ -31811,6 +31976,7 @@
     "suite:3103_the_roadmap_draws_every_milestone",
     "suite:3104_the_ui_roadmap_reads_delivery",
     "suite:3105_the_homepage_states_no_present_it_does_not_read",
+    "suite:3107_one_highlighter",
     "suite:310_rustdoc_projection",
     "suite:3110_a_served_surface_names_its_checkout",
     "suite:3112_a_publication_that_did_not_arrive_is_a_finding",
@@ -31952,6 +32118,7 @@
     "suite:47_mutation",
     "suite:4873_the_ui_implement_walk_reads_an_issue",
     "suite:4874_the_browser_coverage_gate_refuses_an_unrun_line",
+    "suite:4895_intent_criteria_name_what_judges_them",
     "suite:48_roadmap_graph",
     "suite:491_the_mesh_is_on_here",
     "suite:4923_two_snapshots_of_one_commit_hold_one_page_set",
@@ -31989,6 +32156,10 @@
     "suite:5381_the_nightly_macos_jobs_can_finish",
     "suite:5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy",
     "suite:5390_a_dirty_build_names_its_sources_and_links_none",
+    "suite:5391_the_installer_asks_which_c_library_the_system_uses",
+    "suite:5392_a_train_tops_delivery_is_judged_before_its_push",
+    "suite:5393_a_tool_answer_is_read_by_its_id",
+    "suite:5394_one_markup_contract_across_the_two_renderers",
     "suite:53_status_vocabulary",
     "suite:540_the_cockpit_says_only_what_it_knows",
     "suite:543_a_declared_guarantee_is_not_coloured_as_proven",

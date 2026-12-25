@@ -196,7 +196,7 @@ fn chart(label: &str, unit: &str, lines: &[Line], runs: &[Value], ceiling: Optio
                     None => "never recorded".into(),
                 }))
         }));
-    el("div").class("mj-ui-stack").child(svg).child(legend)
+    el("div").class("mj-blocks").child(svg).child(legend)
 }
 
 /// The percentage of one coverage kind of a run, or `None` when the run measured none or
@@ -303,11 +303,11 @@ pub fn screen(ctx: &crate::capability::Context) -> View {
         unanswered(trends).unwrap_or_else(|| {
             if !recorded {
                 return el("div")
-                    .class("mj-ui-stack")
+                    .class("mj-blocks")
                     .child(nothing(NONE_RECORDED))
                     .child(
                         el("p")
-                            .class("mj-ui-dim")
+                            .class("mj-muted")
                             .text(reason.clone().unwrap_or_default()),
                     );
             }
@@ -387,7 +387,7 @@ pub fn screen(ctx: &crate::capability::Context) -> View {
     });
 
     let grid = el("div")
-        .class("mj-ui-grid")
+        .class("mj-panels")
         .child(panel(
             "Coverage",
             "Percent covered per run: lines, functions and regions. A run that measured none leaves a gap.",
@@ -415,7 +415,7 @@ pub fn screen(ctx: &crate::capability::Context) -> View {
 
     View::new(
         "Trends",
-        el("div").class("mj-ui-stack").child(top).child(grid),
+        el("div").class("mj-blocks").child(top).child(grid),
     )
 }
 

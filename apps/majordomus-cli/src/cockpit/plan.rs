@@ -249,8 +249,8 @@ pub fn plan(ctx: &Context, query: &[(String, String)]) -> Page {
         Err(e) => return failed(Area::Plan, "Plan", e),
     };
 
-    let statistics = el("div")
-        .class("mj-stats")
+    let statistics = el("ul")
+        .class("mj-kpis")
         .child(statistic(
             roadmap.milestones.len().to_string(),
             "milestones",
@@ -490,8 +490,8 @@ pub fn milestone(ctx: &Context, id: &str) -> Page {
         return undeclared("milestone", id);
     }
 
-    let statistics = el("div")
-        .class("mj-stats")
+    let statistics = el("ul")
+        .class("mj-kpis")
         .child(statistic(
             graph.counts.total.to_string(),
             "issues",

@@ -50,7 +50,7 @@ pub fn has(name: &str) -> bool {
 /// is what is read.
 pub fn icon(name: &str) -> El {
     el("svg")
-        .class("mj-ui-icon")
+        .class("mj-icon")
         .attr("viewBox", "0 0 24 24")
         .attr("fill", "none")
         .attr("stroke", "currentColor")

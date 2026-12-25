@@ -1,0 +1,36 @@
+id: I5395
+milestone: repository-automation-is-typed
+title: "Nothing new runs Python: every file that still does is on a tracked list that only shrinks, and a gate refuses the rest"
+slug: nothing-runs-python
+priority: p1
+profile: implementation
+objective: "Add python.check, one typed capability on CLI, MCP and HTTP that counts every use of Python in the code this repository keeps, holds the count to .ai/repo/automation/python.jsonl exactly, and runs as a gate in CI."
+why: "The owner's order of 2026-12-25, verbatim: 'nenavidim python, chci vsude kde to je mozne rhai/rust/wasm + full test bench lean coverage, enforced, always'. shell.check governs shell files and does not see a program embedded in one, so nothing refused new Python. The Lean half of the order is I5143. The owner's later orders of the same day, verbatim: 'vse musi byt extensible, hackable, easy to use, documented, 100 % test and bench covered, documented, marketed, presented ui/ux/dx'."
+current_state: "At d523ca7568f2 154 files use Python 317 times (counted by the rule python.check applies): 102 shell cases, the gates under scripts/ci, the site and coverage scripts, lib/doctor.sh and the handbook's build. Nothing refuses another one."
+desired_state: "No new use can land, each remaining one says why it is there and what replaces it, and every port lowers the list."
+scope:
+  - ".ai/repo/automation/python.jsonl"
+  - ".ai/repo/ci/gates.yaml"
+  - ".ai/repo/rules/project/nothing-new-runs-python.v1.md"
+  - ".github/actions/setup-rust/action.yml"
+  - "apps/majordomus-cli/src/automation"
+  - "apps/majordomus-cli/src/capability/builtin/python.rs"
+  - "apps/majordomus-cli/src/commands/python.rs"
+  - "apps/majordomus-cli/src/cli.rs"
+  - "apps/majordomus-cli/tests/python_check.rs"
+  - "docs/SHELL.md"
+serves:
+  - "repository-automation-is-typed#domain-shell-ratchet"
+acceptance_criteria:
+  - "A .py file, an embedded program or a call of python3 in a file the list does not name is refused with exit 10 and its remedy"
+  - "A record that allows more than its file holds, or whose file holds none, is refused, so the list only shrinks"
+  - "The answer is the same on the command line, MCP and HTTP, from one capability"
+  - "Property tests hold that a baseline of any tree passes and any drift from it does not"
+  - "The python-shrinks gate runs it on every change to a root it reads"
+validation:
+  - "bin/majordomus-cli python check"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test python_check"
+evidence_required:
+  - "test_python_check"
+created_at: 2026-12-25
+updated_at: 2026-12-25

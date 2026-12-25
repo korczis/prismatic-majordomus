@@ -534,6 +534,8 @@ jq -n --argjson outcomes "$OUTCOMES" --argjson labels "$LABELS" --argjson steps 
 for srcp in $(cd "$ROOT/site/content-src" && find . -name '*.md' | sed 's#^\./##' | LC_ALL=C sort); do
   srcp="$ROOT/site/content-src/$srcp"; rel="${srcp#"$ROOT"/site/content-src/}"
   dst="$STAGE/content/$rel"
+  # a source that wraps itself would be wrapped twice, and Zola refuses the page and with it the site
+  if grep -qx '{% raw %}' "$srcp"; then echo "generate-site-data: site/content-src/$rel carries its own {% raw %}; the projection adds it, so remove that line and its endraw" >&2; exit 10; fi
   mkdir -p "$(dirname "$dst")"
   # The body is raw: a brace in prose is prose, not template. The one exception is a figure
   # citation, `{{ <cite_figure name="..." /> }}`, which the raw block is closed around so that

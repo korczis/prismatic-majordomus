@@ -282,6 +282,27 @@ taxonomy and carry their counts. `/use-cases/` lists by category; `/use-cases/<i
 the page; `scripts/site-check` refuses a page whose evidence, links or category do not
 resolve. Nothing on a page was typed into a template.
 
+## The academy
+
+[`/academy/`](https://majordomus.dev/academy/) is the same use cases, read as a course. A use
+case with a recorded run is a lesson; one that is only described is not. The order is derived:
+`difficulty` first (basic, intermediate, advanced), then the taxonomy's category order, then
+`weight`. A reader filters the lessons by what they do (`actors`), starts the first one that is
+not done, and marks each lesson; the marks stay in that browser, under the key `mj-academy`.
+Each lesson's page carries its place, the lesson before it and the one after.
+
+To add a lesson, write a use case with a scenario. To move one, change its `difficulty`,
+`category` or `weight`. No list of lessons exists to edit.
+
+| what | where |
+|---|---|
+| the order | `site/templates/partials/academy-order.html` |
+| the page | `site/templates/academy.html`, `site/content-src/academy.md` |
+| a lesson's place and its neighbours | `site/templates/partials/academy-lesson.html` |
+| the reader's marks | `site/templates/partials/academy-{state,done}.html` |
+| the check that no lesson is missing | `scripts/site-check`, "academy" |
+| the check that the marks work in a browser | `scripts/lib/interaction-specs/lesson-done.mjs` |
+
 ## The gates, in one place
 
 | gate | where | what it refuses |

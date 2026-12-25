@@ -2,224 +2,6 @@
   "schema": 1,
   "use_cases": [
     {
-      "id": "adopt-an-existing-repository",
-      "kind": "use-case",
-      "title": "Adopt a repository that already has its own rules",
-      "summary": "Install the supervisory layer into a repository with a hand-written CLAUDE.md, without the tool taking ownership of a file somebody else wrote.",
-      "category": "adoption",
-      "status": "active",
-      "target": "guaranteed",
-      "weight": 1,
-      "actors": [
-        "maintainer"
-      ],
-      "difficulty": "basic",
-      "commands": [
-        "init",
-        "update",
-        "doctor"
-      ],
-      "doctrines": [
-        "majordomus.projection-integrity",
-        "majordomus.enforcement-wiring",
-        "majordomus.policy-integrity"
-      ],
-      "claims": [
-        "region-projection",
-        "no-silent-overwrite",
-        "projection-fingerprint",
-        "dispatcher-wiring"
-      ],
-      "responsibilities": [
-        "projection",
-        "policy",
-        "doctor"
-      ],
-      "applications": [
-        "repository-with-authored-governance"
-      ],
-      "scenario": {
-        "setup": "authored-governance",
-        "given": [
-          "a hand-written CLAUDE.md people follow, committed",
-          "Majordomus installed, the policy projecting CLAUDE.md in region mode",
-          "the two enforcements wired as git hooks"
-        ],
-        "steps": [
-          {
-            "id": "refuse-overwrite",
-            "run": [
-              "init"
-            ],
-            "note": "a second init never overwrites a layer that is there",
-            "expect": {
-              "exit": 15,
-              "stdout_contains": [
-                "already exists"
-              ]
-            }
-          },
-          {
-            "id": "render-the-region",
-            "run": [
-              "update"
-            ],
-            "note": "the generated region is appended inside the authored file and stamped; the authored text is untouched",
-            "expect": {
-              "exit": 0,
-              "stdout_contains": [
-                "^create CLAUDE.md$"
-              ],
-              "files_contain": [
-                {
-                  "path": "CLAUDE.md",
-                  "pattern": "Hand-written governance"
-                },
-                {
-                  "path": "CLAUDE.md",
-                  "pattern": "^<!-- majordomus:begin [0-9a-f]{12} [0-9a-f]{16} -->$"
-                }
-              ]
-            }
-          },
-          {
-            "id": "prove-it-holds",
-            "run": [
-              "doctor"
-            ],
-            "note": "the projection matches its stamp and the declared enforcement is invoked by the hooks",
-            "expect": {
-              "exit": 0,
-              "stdout_contains": [
-                "^OK   projection",
-                "doctor: 0 failure"
-              ]
-            }
-          }
-        ],
-        "then": [
-          "the authored text is byte for byte what it was",
-          "the region carries the policy hash and its own content hash",
-          "doctor is green because the hooks exist and call the tool"
-        ]
-      },
-      "path": ".ai/repo/use-cases/adopt-an-existing-repository.md",
-      "maturity": "guaranteed",
-      "evidence": {
-        "schema": "majordomus/use-case-evidence/v1",
-        "use_case": "adopt-an-existing-repository",
-        "setup": "authored-governance",
-        "result": "pass",
-        "steps": [
-          {
-            "id": "refuse-overwrite",
-            "actor": "tool",
-            "command": "majordomus init",
-            "argv": [
-              "init"
-            ],
-            "stdin": null,
-            "exit": 15,
-            "expected_exit": 15,
-            "output": "majordomus: .ai/ already exists in <repo> (use --extend to add what is missing; nothing is overwritten)",
-            "assertions": [
-              {
-                "kind": "exit",
-                "expected": 15,
-                "observed": 15,
-                "result": "pass"
-              },
-              {
-                "kind": "stdout_contains",
-                "pattern": "already exists",
-                "result": "pass"
-              }
-            ],
-            "result": "pass",
-            "reason": null
-          },
-          {
-            "id": "render-the-region",
-            "actor": "tool",
-            "command": "majordomus update",
-            "argv": [
-              "update"
-            ],
-            "stdin": null,
-            "exit": 0,
-            "expected_exit": 0,
-            "output": "create AGENTS.md\ncreate CLAUDE.md\ngenerated 2 target(s) from policy 9b1be8954705; each carries its own stamp",
-            "assertions": [
-              {
-                "kind": "exit",
-                "expected": 0,
-                "observed": 0,
-                "result": "pass"
-              },
-              {
-                "kind": "stdout_contains",
-                "pattern": "^create CLAUDE.md$",
-                "result": "pass"
-              },
-              {
-                "kind": "file_contains",
-                "path": "CLAUDE.md",
-                "pattern": "Hand-written governance",
-                "result": "pass"
-              },
-              {
-                "kind": "file_contains",
-                "path": "CLAUDE.md",
-                "pattern": "^<!-- majordomus:begin [0-9a-f]{12} [0-9a-f]{16} -->$",
-                "result": "pass"
-              }
-            ],
-            "result": "pass",
-            "reason": null
-          },
-          {
-            "id": "prove-it-holds",
-            "actor": "tool",
-            "command": "majordomus doctor",
-            "argv": [
-              "doctor"
-            ],
-            "stdin": null,
-            "exit": 0,
-            "expected_exit": 0,
-            "output": "OK   knowledge   graph — buildable here: 98 node(s), 56 edge(s), compiled into a temporary file and removed; no stored index to go stale\nOK   knowledge   records — 0 record(s) valid against knowledge/v1; every reference resolves  [reproduce: majordomus knowledge check]\nOK   knowledge   candidates — 0 await review, cap 40\nOK   layout      .ai/manifest.yaml — schema ai-repository/v1\nOK   layout      .ai/repo/scope.yaml — version 1; 14 in pathspec(s); every key is one the schema declares\nOK   layout      .ai/local/ — ignored, and nothing under it is tracked\nOK   layout      .ai/ — every section the manifest names exists; the layer is readable without the tool\nOK   layout      .ai/repo/prompts — present\nOK   layout      .ai/local/state/handovers — present, 0 record(s)\nOK   layout      .ai/local/state/checkpoints — present, 0 record(s)\nOK   records     ledger.jsonl — every line is a well-formed event\nOK   policy      42 key(s) — every policy value the code reads is declared, with no reader-side default\nOK   bootstrap   2 projection(s) — each points at .ai/README.md, carries no rule of its own and names only rules in force\nOK   catalogue   0 use case(s), 0 application(s) — every command, doctrine, claim, responsibility, category, setup and cross-reference resolves, both directions\nOK   context     .ai/ — 20 context document(s) carry the contract; ids unique, references resolve, no final document superseded, no cycle  [reproduce: majordomus context validate]\nOK   policy      .ai/repo/policy.yaml — parsed, version 1\nOK   profiles    4 files — parsed; default 'implementation' exists\nOK   profile-limits debugging — limits checkpoint_max_age_seconds=900 history_events=50 knowledge_pointers=8\nOK   profile-limits deep-work — limits checkpoint_max_age_seconds=1800 history_events=200 knowledge_pointers=12\nOK   profile-limits implementation — limits checkpoint_max_age_seconds=900 history_events=0 knowledge_pointers=8\nOK   profile-limits routine — limits checkpoint_max_age_seconds=1800 history_events=0 knowledge_pointers=0\nINFO adr         .ai/repo/adrs/ — no decisions; nothing to validate\nOK   records     decisions.md — every entry is attributable\nINFO project     .ai/repo/project — no canonical project model here; nothing to validate\nOK   command     surface — 31 public command(s), reconciled against the dispatch table  [reproduce: majordomus doctor]\nOK   doctrine    50 of 61 rule(s) carry a validator — validator, dispatch, propagation, test and CI resolve for every one of the 50; the remaining 11 declare no validator and this check does not examine them\nOK   wiring      doctor-on-commit — wired via .githooks/pre-commit\nOK   wiring      finish-on-push — wired via .githooks/pre-push\nOK   command     coverage — every public command is exercised and refuted  [reproduce: bash test/run.sh 31_command_coverage]\nOK   resolver    handovers — no record for this worktree and branch (absence, not a stale match)  [reproduce: majordomus handover --resolve]\nOK   lifecycle   activity — 0 episode(s) opened here; too few to judge whether the writers stopped\nOK   knowledge   wiring — the close path and the compaction adapter call the deriver\nOK   knowledge   deriver — no episode has closed here; nothing to judge\nINFO project     .ai/repo/project — no canonical project model here; nothing to validate\nOK   projection  AGENTS.md — content matches its stamp\nOK   projection  CLAUDE.md — content matches its stamp (region)\nOK   budget      AGENTS.md — 42 lines, budget 150\nOK   links       AGENTS.md — all references resolve\nOK   counts      AGENTS.md — no hardcoded counts\nOK   context     builder — 21 lines, budget 300  [reproduce: majordomus context]\nOK   capture     share/schemas/majordomus/capture/capture.v1 — 2 file(s) describe majordomus.capture/v1 at the path the identifier derives: the record as JSON Schema, the document as protobuf\nOK   capture     .ai/local/prompts — ignored and untracked\nOK   capture     .ai/local/prompts — no records yet; the archive is empty\nOK   capture     .ai/local/prompts — every prompt is present as all three: the record, the Markdown and the YAML\nOK   prompts     .ai/local/prompts — the archive and every record in it are readable by their owner only\nOK   prompts     .ai/local/prompts — no records yet; the archive is empty\nOK   prompt      4 asset(s) — front matter valid, every token known\nOK   records     open-questions.md — every entry parses\nOK   retention   ledger — 1 lines, cap 5000\nOK   retention   handovers — 0 files, cap 200\nOK   retention   checkpoints — 0 files, cap 500\nOK   retention   sessions — 0 records, cap 500\nINFO project     .ai/repo/project — no canonical project model here; nothing to validate\nOK   rules       .ai/repo/rules/vendor/majordomus — every file matches the manifest (1 (1.6.0))\nOK   rules       61 rule(s) — resolve in one deterministic order; vendored baseline plus project rules, no override — 51 carry a validator, 10 are normative text this tool does not check\nOK   rules       blocking — all 44 blocking rule(s) carry a validator\nOK   schema      rules — 61 rule(s) resolve in one order: the vendored baseline in manifest order, then the project's, as a dependency graph\nOK   schema      share/kinds.yaml — 37 kind(s); every one that carries metadata declares a schema\nOK   schema      share/schemas — 54 schema(s), each valid JSON and each applied — by a kind, through an allow-list the tool reads, by a validator that names it, or as a generated document's contract (15)\nOK   records     0 record(s) — every changed_files names work, not generated or local state\nOK   session     .ai/local/session-contexts — ignored and untracked\nOK   session     .ai/local/session-contexts — no working contexts yet; the store is empty\nINFO skill       .ai/repo/skills/ — no skills; nothing to validate\nOK   skill       reachable — no personal command or skill shares a name with a projected skill  [reproduce: majordomus run editors.status]\nINFO use-case    31 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:scope command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 31 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nINFO env         - — bash <version>, git <version>, jq <version>, shellcheck present\nWARN clone       unpushed — commits on no remote: main(2) — work on one disk is invisible to every other session and cannot be integrated  [reproduce: git push -u origin <branch>]\nOK   clone       uncommitted — no linked worktree, so no uncommitted work can sit in one\nINFO clone       trunk — no remote-tracking branch, so this checkout's distance from the remote trunk cannot be measured\nINFO clone       release — no remote-tracking branch, so whether the trunk's landed work is released cannot be measured\n·    reasoning   <decided by the advisors and the executable of the recording machine>\n·    layout      - — <judged when the recording machine has built the executable>\n·    budget      doctor — <timed against the policy budget>\ndoctor: 0 failure(s)",
-            "assertions": [
-              {
-                "kind": "exit",
-                "expected": 0,
-                "observed": 0,
-                "result": "pass"
-              },
-              {
-                "kind": "stdout_contains",
-                "pattern": "^OK   projection",
-                "result": "pass"
-              },
-              {
-                "kind": "stdout_contains",
-                "pattern": "doctor: 0 failure",
-                "result": "pass"
-              }
-            ],
-            "result": "pass",
-            "reason": null
-          }
-        ]
-      },
-      "related_ids": [
-        "keep-the-bootstrap-thin-and-within-budget",
-        "extend-what-the-executable-serves",
-        "find-out-what-drifted",
-        "trust-the-policy-before-reading-it",
-        "say-what-the-tool-is-for"
-      ]
-    },
-    {
       "id": "catch-an-agent-that-says-it-is-done",
       "kind": "use-case",
       "title": "Catch an agent that says it is done when it is not",
@@ -780,6 +562,437 @@
       "applications": []
     },
     {
+      "id": "install-the-tool-in-one-command",
+      "kind": "use-case",
+      "title": "Install the tool in one command, on a machine with no toolchain",
+      "summary": "Paste one line, get a verified binary for this machine, and run majordomus init — no git, no Rust, no Node, no Python, no root, and no way to install an archive whose digest does not match.",
+      "category": "adoption",
+      "status": "active",
+      "target": "guaranteed",
+      "weight": 1,
+      "actors": [
+        "operator",
+        "maintainer"
+      ],
+      "difficulty": "basic",
+      "commands": [
+        "version",
+        "init",
+        "doctor"
+      ],
+      "mcp_tools": [
+        "majordomus_distribution",
+        "majordomus_releases",
+        "majordomus_build",
+        "majordomus_artifact"
+      ],
+      "doctrines": [
+        "majordomus.ai-layout-integrity"
+      ],
+      "claims": [
+        "distribution-canonical-model",
+        "installer-verifies-before-installing",
+        "release-is-complete-or-absent",
+        "install-command-is-derived"
+      ],
+      "responsibilities": [
+        "layer",
+        "doctor"
+      ],
+      "applications": [
+        "repository-with-authored-governance",
+        "repository-opened-in-ai-clients"
+      ],
+      "scenario": {
+        "setup": "bare",
+        "given": [
+          "a repository with no AI layer, and a machine with the tool already installed the way the installer installs it"
+        ],
+        "steps": [
+          {
+            "id": "version",
+            "run": [
+              "version"
+            ],
+            "note": "the installed tool says which release it is; the installer refused to install an archive whose executable said anything else",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "^majordomus [0-9]"
+              ]
+            }
+          },
+          {
+            "id": "init",
+            "run": [
+              "init"
+            ],
+            "note": "the command the installer points at next, in the repository you want supervised",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "next: majordomus update",
+                "next: majordomus doctor"
+              ],
+              "files_exist": [
+                ".ai/repo/policy.yaml",
+                ".ai/manifest.yaml"
+              ]
+            }
+          },
+          {
+            "id": "doctor",
+            "run": [
+              "doctor"
+            ],
+            "note": "the layer the installed tool created is a layer the installed tool accepts; the hook lines init printed are not in place yet, which is exactly what doctor is for",
+            "expect": {
+              "exit": 12,
+              "stdout_contains": [
+                "^OK   layout      .ai/"
+              ]
+            }
+          }
+        ],
+        "then": [
+          "nothing was installed into the project except .ai/ and the files the policy names",
+          "the hook line init printed names the launcher, so an upgrade does not break it",
+          "uninstalling removes the launchers and the prefix, and no repository state"
+        ]
+      },
+      "path": ".ai/repo/use-cases/install-the-tool-in-one-command.md",
+      "maturity": "guaranteed",
+      "evidence": {
+        "schema": "majordomus/use-case-evidence/v1",
+        "use_case": "install-the-tool-in-one-command",
+        "setup": "bare",
+        "result": "pass",
+        "steps": [
+          {
+            "id": "version",
+            "actor": "tool",
+            "command": "majordomus version",
+            "argv": [
+              "version"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "majordomus 1.6.0",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^majordomus [0-9]",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "init",
+            "actor": "tool",
+            "command": "majordomus init",
+            "argv": [
+              "init"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "created\n  .ai/README.md\n  .ai/manifest.yaml\n  .ai/repo/README.md\n  .ai/repo/policy.yaml\n  .ai/repo/scope.yaml\n  .ai/repo/profiles/\n  .ai/repo/prompts/\n  .ai/repo/profiles/README.md\n  .ai/repo/prompts/README.md\n  .ai/repo/rules/README.md\n  .ai/repo/rules/project/README.md\n  .ai/repo/rules/vendor/majordomus/\n  .ai/repo/knowledge/\n  .ai/repo/knowledge/curated/README.md\n  .ai/repo/knowledge/candidates/README.md\n  .ai/repo/workflows/\n  .ai/repo/skills/\n  .ai/repo/adrs/\n  .ai/repo/use-cases/\n  .ai/repo/applications/\n  .ai/repo/why/\n  .ai/repo/features/\n  .ai/repo/sessions/README.md\n  .ai/repo/deployments/README.md\n  .ai/repo/project/README.md\n  .ai/repo/mesh/\n  .gitignore:.ai/local/\n  .gitignore:.ai/repo/**/.tmp.*\nscope: no stack recognised at the root (looked for mix.exs, Cargo.toml, pyproject.toml, package.json, go.mod); seeded only the entries every repository shares; add your own to .ai/repo/scope.yaml\nlocal state: .ai/local/state/ (ignored by git; this checkout's own)\nnext: majordomus update      # generate the provider instruction files named in the policy\nnext: majordomus doctor      # verify nothing is declared that is not wired\nhooks are not installed by init; add these two lines yourself, doctor verifies them:\n  pre-commit: MAJORDOMUS_DOCTOR_CONTEXT=commit majordomus doctor || exit $?\n  pre-push:   majordomus finish --check || exit $?",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "next: majordomus update",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "next: majordomus doctor",
+                "result": "pass"
+              },
+              {
+                "kind": "file_exists",
+                "path": ".ai/repo/policy.yaml",
+                "result": "pass"
+              },
+              {
+                "kind": "file_exists",
+                "path": ".ai/manifest.yaml",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "doctor",
+            "actor": "tool",
+            "command": "majordomus doctor",
+            "argv": [
+              "doctor"
+            ],
+            "stdin": null,
+            "exit": 12,
+            "expected_exit": 12,
+            "output": "OK   knowledge   graph — buildable here: 0 node(s), 0 edge(s), compiled into a temporary file and removed; no stored index to go stale\nOK   knowledge   records — 0 record(s) valid against knowledge/v1; every reference resolves  [reproduce: majordomus knowledge check]\nOK   knowledge   candidates — 0 await review, cap 40\nOK   layout      .ai/manifest.yaml — schema ai-repository/v1\nOK   layout      .ai/repo/scope.yaml — version 1; 14 in pathspec(s); every key is one the schema declares\nOK   layout      .ai/local/ — ignored, and nothing under it is tracked\nOK   layout      .ai/ — every section the manifest names exists; the layer is readable without the tool\nOK   layout      .ai/repo/prompts — present\nOK   layout      .ai/local/state/handovers — present, 0 record(s)\nOK   layout      .ai/local/state/checkpoints — present, 0 record(s)\nOK   records     ledger.jsonl — every line is a well-formed event\nOK   policy      42 key(s) — every policy value the code reads is declared, with no reader-side default\nOK   bootstrap   3 projection(s) — each points at .ai/README.md, carries no rule of its own and names only rules in force\nOK   catalogue   0 use case(s), 0 application(s) — every command, doctrine, claim, responsibility, category, setup and cross-reference resolves, both directions\nOK   context     .ai/ — 20 context document(s) carry the contract; ids unique, references resolve, no final document superseded, no cycle  [reproduce: majordomus context validate]\nOK   policy      .ai/repo/policy.yaml — parsed, version 1\nOK   profiles    4 files — parsed; default 'implementation' exists\nOK   profile-limits debugging — limits checkpoint_max_age_seconds=900 history_events=50 knowledge_pointers=8\nOK   profile-limits deep-work — limits checkpoint_max_age_seconds=1800 history_events=200 knowledge_pointers=12\nOK   profile-limits implementation — limits checkpoint_max_age_seconds=900 history_events=0 knowledge_pointers=8\nOK   profile-limits routine — limits checkpoint_max_age_seconds=1800 history_events=0 knowledge_pointers=0\nINFO adr         .ai/repo/adrs/ — no decisions; nothing to validate\nOK   records     decisions.md — every entry is attributable\nINFO project     .ai/repo/project — no canonical project model here; nothing to validate\nOK   command     surface — 31 public command(s), reconciled against the dispatch table  [reproduce: majordomus doctor]\nOK   doctrine    50 of 61 rule(s) carry a validator — validator, dispatch, propagation, test and CI resolve for every one of the 50; the remaining 11 declare no validator and this check does not examine them\nFAIL wiring      doctor-on-commit — hook .git/hooks/pre-commit does not exist  [reproduce: ls -l .git/hooks/pre-commit]\nFAIL wiring      finish-on-push — hook .git/hooks/pre-push does not exist  [reproduce: ls -l .git/hooks/pre-push]\nOK   command     coverage — every public command is exercised and refuted  [reproduce: bash test/run.sh 31_command_coverage]\nOK   resolver    handovers — no record for this worktree and branch (absence, not a stale match)  [reproduce: majordomus handover --resolve]\nOK   lifecycle   ledger — no ledger yet; nothing has happened here to be silent about\nOK   knowledge   wiring — the close path and the compaction adapter call the deriver\nOK   knowledge   deriver — no ledger yet; no episode has closed here\nINFO project     .ai/repo/project — no canonical project model here; nothing to validate\nFAIL projection  AGENTS.md — missing (run: majordomus update)  [reproduce: majordomus update]\nFAIL projection  CLAUDE.md — missing (run: majordomus update)  [reproduce: majordomus update]\nFAIL projection  GEMINI.md — missing (run: majordomus update)  [reproduce: majordomus update]\nOK   context     builder — 21 lines, budget 300  [reproduce: majordomus context]\nOK   capture     share/schemas/majordomus/capture/capture.v1 — 2 file(s) describe majordomus.capture/v1 at the path the identifier derives: the record as JSON Schema, the document as protobuf\nOK   capture     .ai/local/prompts — ignored and untracked\nOK   capture     .ai/local/prompts — no records yet; the archive is empty\nOK   capture     .ai/local/prompts — every prompt is present as all three: the record, the Markdown and the YAML\nOK   prompts     .ai/local/prompts — the archive and every record in it are readable by their owner only\nOK   prompts     .ai/local/prompts — no records yet; the archive is empty\nOK   prompt      4 asset(s) — front matter valid, every token known\nOK   records     open-questions.md — every entry parses\nOK   retention   ledger — 0 lines, cap 5000\nOK   retention   handovers — 0 files, cap 200\nOK   retention   checkpoints — 0 files, cap 500\nOK   retention   sessions — 0 records, cap 500\nINFO project     .ai/repo/project — no canonical project model here; nothing to validate\nOK   rules       .ai/repo/rules/vendor/majordomus — every file matches the manifest (1 (1.6.0))\nOK   rules       61 rule(s) — resolve in one deterministic order; vendored baseline plus project rules, no override — 51 carry a validator, 10 are normative text this tool does not check\nOK   rules       blocking — all 44 blocking rule(s) carry a validator\nOK   schema      rules — 61 rule(s) resolve in one order: the vendored baseline in manifest order, then the project's, as a dependency graph\nOK   schema      share/kinds.yaml — 37 kind(s); every one that carries metadata declares a schema\nOK   schema      share/schemas — 54 schema(s), each valid JSON and each applied — by a kind, through an allow-list the tool reads, by a validator that names it, or as a generated document's contract (15)\nWARN session     .ai/repo/sessions/ — 1 record(s) exist here and are committed nowhere, so they reach no surface: README.md  [reproduce: git add .ai/repo/sessions && majordomus derive]\nOK   records     0 record(s) — every changed_files names work, not generated or local state\nOK   session     .ai/local/session-contexts — ignored and untracked\nOK   session     .ai/local/session-contexts — no working contexts yet; the store is empty\nINFO skill       .ai/repo/skills/ — no skills; nothing to validate\nOK   skill       reachable — no personal command or skill shares a name with a projected skill  [reproduce: majordomus run editors.status]\nINFO use-case    31 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:scope command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 31 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nINFO env         - — bash <version>, git <version>, jq <version>, shellcheck present\nWARN clone       unpushed — commits on no remote: main(2) — work on one disk is invisible to every other session and cannot be integrated  [reproduce: git push -u origin <branch>]\nOK   clone       uncommitted — no linked worktree, so no uncommitted work can sit in one\nINFO clone       trunk — no remote-tracking branch, so this checkout's distance from the remote trunk cannot be measured\nINFO clone       release — no remote-tracking branch, so whether the trunk's landed work is released cannot be measured\n·    reasoning   <decided by the advisors and the executable of the recording machine>\n·    layout      - — <judged when the recording machine has built the executable>\n·    budget      doctor — <timed against the policy budget>\ndoctor: 5 failure(s)",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 12,
+                "observed": 12,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^OK   layout      .ai/",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          }
+        ]
+      },
+      "related_ids": [
+        "extend-what-the-executable-serves",
+        "say-what-the-tool-is-for",
+        "use-the-tool-as-your-own-in-a-shared-repository",
+        "serve-the-layer-to-ai-clients",
+        "classify-what-belongs-in-the-context"
+      ]
+    },
+    {
+      "id": "adopt-an-existing-repository",
+      "kind": "use-case",
+      "title": "Adopt a repository that already has its own rules",
+      "summary": "Install the supervisory layer into a repository with a hand-written CLAUDE.md, without the tool taking ownership of a file somebody else wrote.",
+      "category": "adoption",
+      "status": "active",
+      "target": "guaranteed",
+      "weight": 2,
+      "actors": [
+        "maintainer"
+      ],
+      "difficulty": "basic",
+      "commands": [
+        "init",
+        "update",
+        "doctor"
+      ],
+      "doctrines": [
+        "majordomus.projection-integrity",
+        "majordomus.enforcement-wiring",
+        "majordomus.policy-integrity"
+      ],
+      "claims": [
+        "region-projection",
+        "no-silent-overwrite",
+        "projection-fingerprint",
+        "dispatcher-wiring"
+      ],
+      "responsibilities": [
+        "projection",
+        "policy",
+        "doctor"
+      ],
+      "applications": [
+        "repository-with-authored-governance"
+      ],
+      "scenario": {
+        "setup": "authored-governance",
+        "given": [
+          "a hand-written CLAUDE.md people follow, committed",
+          "Majordomus installed, the policy projecting CLAUDE.md in region mode",
+          "the two enforcements wired as git hooks"
+        ],
+        "steps": [
+          {
+            "id": "refuse-overwrite",
+            "run": [
+              "init"
+            ],
+            "note": "a second init never overwrites a layer that is there",
+            "expect": {
+              "exit": 15,
+              "stdout_contains": [
+                "already exists"
+              ]
+            }
+          },
+          {
+            "id": "render-the-region",
+            "run": [
+              "update"
+            ],
+            "note": "the generated region is appended inside the authored file and stamped; the authored text is untouched",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "^create CLAUDE.md$"
+              ],
+              "files_contain": [
+                {
+                  "path": "CLAUDE.md",
+                  "pattern": "Hand-written governance"
+                },
+                {
+                  "path": "CLAUDE.md",
+                  "pattern": "^<!-- majordomus:begin [0-9a-f]{12} [0-9a-f]{16} -->$"
+                }
+              ]
+            }
+          },
+          {
+            "id": "prove-it-holds",
+            "run": [
+              "doctor"
+            ],
+            "note": "the projection matches its stamp and the declared enforcement is invoked by the hooks",
+            "expect": {
+              "exit": 0,
+              "stdout_contains": [
+                "^OK   projection",
+                "doctor: 0 failure"
+              ]
+            }
+          }
+        ],
+        "then": [
+          "the authored text is byte for byte what it was",
+          "the region carries the policy hash and its own content hash",
+          "doctor is green because the hooks exist and call the tool"
+        ]
+      },
+      "path": ".ai/repo/use-cases/adopt-an-existing-repository.md",
+      "maturity": "guaranteed",
+      "evidence": {
+        "schema": "majordomus/use-case-evidence/v1",
+        "use_case": "adopt-an-existing-repository",
+        "setup": "authored-governance",
+        "result": "pass",
+        "steps": [
+          {
+            "id": "refuse-overwrite",
+            "actor": "tool",
+            "command": "majordomus init",
+            "argv": [
+              "init"
+            ],
+            "stdin": null,
+            "exit": 15,
+            "expected_exit": 15,
+            "output": "majordomus: .ai/ already exists in <repo> (use --extend to add what is missing; nothing is overwritten)",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 15,
+                "observed": 15,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "already exists",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "render-the-region",
+            "actor": "tool",
+            "command": "majordomus update",
+            "argv": [
+              "update"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "create AGENTS.md\ncreate CLAUDE.md\ngenerated 2 target(s) from policy 9b1be8954705; each carries its own stamp",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^create CLAUDE.md$",
+                "result": "pass"
+              },
+              {
+                "kind": "file_contains",
+                "path": "CLAUDE.md",
+                "pattern": "Hand-written governance",
+                "result": "pass"
+              },
+              {
+                "kind": "file_contains",
+                "path": "CLAUDE.md",
+                "pattern": "^<!-- majordomus:begin [0-9a-f]{12} [0-9a-f]{16} -->$",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          },
+          {
+            "id": "prove-it-holds",
+            "actor": "tool",
+            "command": "majordomus doctor",
+            "argv": [
+              "doctor"
+            ],
+            "stdin": null,
+            "exit": 0,
+            "expected_exit": 0,
+            "output": "OK   knowledge   graph — buildable here: 98 node(s), 56 edge(s), compiled into a temporary file and removed; no stored index to go stale\nOK   knowledge   records — 0 record(s) valid against knowledge/v1; every reference resolves  [reproduce: majordomus knowledge check]\nOK   knowledge   candidates — 0 await review, cap 40\nOK   layout      .ai/manifest.yaml — schema ai-repository/v1\nOK   layout      .ai/repo/scope.yaml — version 1; 14 in pathspec(s); every key is one the schema declares\nOK   layout      .ai/local/ — ignored, and nothing under it is tracked\nOK   layout      .ai/ — every section the manifest names exists; the layer is readable without the tool\nOK   layout      .ai/repo/prompts — present\nOK   layout      .ai/local/state/handovers — present, 0 record(s)\nOK   layout      .ai/local/state/checkpoints — present, 0 record(s)\nOK   records     ledger.jsonl — every line is a well-formed event\nOK   policy      42 key(s) — every policy value the code reads is declared, with no reader-side default\nOK   bootstrap   2 projection(s) — each points at .ai/README.md, carries no rule of its own and names only rules in force\nOK   catalogue   0 use case(s), 0 application(s) — every command, doctrine, claim, responsibility, category, setup and cross-reference resolves, both directions\nOK   context     .ai/ — 20 context document(s) carry the contract; ids unique, references resolve, no final document superseded, no cycle  [reproduce: majordomus context validate]\nOK   policy      .ai/repo/policy.yaml — parsed, version 1\nOK   profiles    4 files — parsed; default 'implementation' exists\nOK   profile-limits debugging — limits checkpoint_max_age_seconds=900 history_events=50 knowledge_pointers=8\nOK   profile-limits deep-work — limits checkpoint_max_age_seconds=1800 history_events=200 knowledge_pointers=12\nOK   profile-limits implementation — limits checkpoint_max_age_seconds=900 history_events=0 knowledge_pointers=8\nOK   profile-limits routine — limits checkpoint_max_age_seconds=1800 history_events=0 knowledge_pointers=0\nINFO adr         .ai/repo/adrs/ — no decisions; nothing to validate\nOK   records     decisions.md — every entry is attributable\nINFO project     .ai/repo/project — no canonical project model here; nothing to validate\nOK   command     surface — 31 public command(s), reconciled against the dispatch table  [reproduce: majordomus doctor]\nOK   doctrine    50 of 61 rule(s) carry a validator — validator, dispatch, propagation, test and CI resolve for every one of the 50; the remaining 11 declare no validator and this check does not examine them\nOK   wiring      doctor-on-commit — wired via .githooks/pre-commit\nOK   wiring      finish-on-push — wired via .githooks/pre-push\nOK   command     coverage — every public command is exercised and refuted  [reproduce: bash test/run.sh 31_command_coverage]\nOK   resolver    handovers — no record for this worktree and branch (absence, not a stale match)  [reproduce: majordomus handover --resolve]\nOK   lifecycle   activity — 0 episode(s) opened here; too few to judge whether the writers stopped\nOK   knowledge   wiring — the close path and the compaction adapter call the deriver\nOK   knowledge   deriver — no episode has closed here; nothing to judge\nINFO project     .ai/repo/project — no canonical project model here; nothing to validate\nOK   projection  AGENTS.md — content matches its stamp\nOK   projection  CLAUDE.md — content matches its stamp (region)\nOK   budget      AGENTS.md — 42 lines, budget 150\nOK   links       AGENTS.md — all references resolve\nOK   counts      AGENTS.md — no hardcoded counts\nOK   context     builder — 21 lines, budget 300  [reproduce: majordomus context]\nOK   capture     share/schemas/majordomus/capture/capture.v1 — 2 file(s) describe majordomus.capture/v1 at the path the identifier derives: the record as JSON Schema, the document as protobuf\nOK   capture     .ai/local/prompts — ignored and untracked\nOK   capture     .ai/local/prompts — no records yet; the archive is empty\nOK   capture     .ai/local/prompts — every prompt is present as all three: the record, the Markdown and the YAML\nOK   prompts     .ai/local/prompts — the archive and every record in it are readable by their owner only\nOK   prompts     .ai/local/prompts — no records yet; the archive is empty\nOK   prompt      4 asset(s) — front matter valid, every token known\nOK   records     open-questions.md — every entry parses\nOK   retention   ledger — 1 lines, cap 5000\nOK   retention   handovers — 0 files, cap 200\nOK   retention   checkpoints — 0 files, cap 500\nOK   retention   sessions — 0 records, cap 500\nINFO project     .ai/repo/project — no canonical project model here; nothing to validate\nOK   rules       .ai/repo/rules/vendor/majordomus — every file matches the manifest (1 (1.6.0))\nOK   rules       61 rule(s) — resolve in one deterministic order; vendored baseline plus project rules, no override — 51 carry a validator, 10 are normative text this tool does not check\nOK   rules       blocking — all 44 blocking rule(s) carry a validator\nOK   schema      rules — 61 rule(s) resolve in one order: the vendored baseline in manifest order, then the project's, as a dependency graph\nOK   schema      share/kinds.yaml — 37 kind(s); every one that carries metadata declares a schema\nOK   schema      share/schemas — 54 schema(s), each valid JSON and each applied — by a kind, through an allow-list the tool reads, by a validator that names it, or as a generated document's contract (15)\nOK   records     0 record(s) — every changed_files names work, not generated or local state\nOK   session     .ai/local/session-contexts — ignored and untracked\nOK   session     .ai/local/session-contexts — no working contexts yet; the store is empty\nINFO skill       .ai/repo/skills/ — no skills; nothing to validate\nOK   skill       reachable — no personal command or skill shares a name with a projected skill  [reproduce: majordomus run editors.status]\nINFO use-case    31 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:scope command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 31 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nINFO env         - — bash <version>, git <version>, jq <version>, shellcheck present\nWARN clone       unpushed — commits on no remote: main(2) — work on one disk is invisible to every other session and cannot be integrated  [reproduce: git push -u origin <branch>]\nOK   clone       uncommitted — no linked worktree, so no uncommitted work can sit in one\nINFO clone       trunk — no remote-tracking branch, so this checkout's distance from the remote trunk cannot be measured\nINFO clone       release — no remote-tracking branch, so whether the trunk's landed work is released cannot be measured\n·    reasoning   <decided by the advisors and the executable of the recording machine>\n·    layout      - — <judged when the recording machine has built the executable>\n·    budget      doctor — <timed against the policy budget>\ndoctor: 0 failure(s)",
+            "assertions": [
+              {
+                "kind": "exit",
+                "expected": 0,
+                "observed": 0,
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "^OK   projection",
+                "result": "pass"
+              },
+              {
+                "kind": "stdout_contains",
+                "pattern": "doctor: 0 failure",
+                "result": "pass"
+              }
+            ],
+            "result": "pass",
+            "reason": null
+          }
+        ]
+      },
+      "related_ids": [
+        "keep-the-bootstrap-thin-and-within-budget",
+        "extend-what-the-executable-serves",
+        "find-out-what-drifted",
+        "trust-the-policy-before-reading-it",
+        "say-what-the-tool-is-for"
+      ]
+    },
+    {
       "id": "hand-work-between-sessions",
       "kind": "use-case",
       "title": "Hand unfinished work to the next session",
@@ -1021,219 +1234,6 @@
         "resume-from-a-prompt-asset",
         "checkpoint-long-work",
         "catch-an-agent-that-says-it-is-done"
-      ]
-    },
-    {
-      "id": "install-the-tool-in-one-command",
-      "kind": "use-case",
-      "title": "Install the tool in one command, on a machine with no toolchain",
-      "summary": "Paste one line, get a verified binary for this machine, and run majordomus init — no git, no Rust, no Node, no Python, no root, and no way to install an archive whose digest does not match.",
-      "category": "adoption",
-      "status": "active",
-      "target": "guaranteed",
-      "weight": 2,
-      "actors": [
-        "operator",
-        "maintainer"
-      ],
-      "difficulty": "basic",
-      "commands": [
-        "version",
-        "init",
-        "doctor"
-      ],
-      "mcp_tools": [
-        "majordomus_distribution",
-        "majordomus_releases",
-        "majordomus_build",
-        "majordomus_artifact"
-      ],
-      "doctrines": [
-        "majordomus.ai-layout-integrity"
-      ],
-      "claims": [
-        "distribution-canonical-model",
-        "installer-verifies-before-installing",
-        "release-is-complete-or-absent",
-        "install-command-is-derived"
-      ],
-      "responsibilities": [
-        "layer",
-        "doctor"
-      ],
-      "applications": [
-        "repository-with-authored-governance",
-        "repository-opened-in-ai-clients"
-      ],
-      "scenario": {
-        "setup": "bare",
-        "given": [
-          "a repository with no AI layer, and a machine with the tool already installed the way the installer installs it"
-        ],
-        "steps": [
-          {
-            "id": "version",
-            "run": [
-              "version"
-            ],
-            "note": "the installed tool says which release it is; the installer refused to install an archive whose executable said anything else",
-            "expect": {
-              "exit": 0,
-              "stdout_contains": [
-                "^majordomus [0-9]"
-              ]
-            }
-          },
-          {
-            "id": "init",
-            "run": [
-              "init"
-            ],
-            "note": "the command the installer points at next, in the repository you want supervised",
-            "expect": {
-              "exit": 0,
-              "stdout_contains": [
-                "next: majordomus update",
-                "next: majordomus doctor"
-              ],
-              "files_exist": [
-                ".ai/repo/policy.yaml",
-                ".ai/manifest.yaml"
-              ]
-            }
-          },
-          {
-            "id": "doctor",
-            "run": [
-              "doctor"
-            ],
-            "note": "the layer the installed tool created is a layer the installed tool accepts; the hook lines init printed are not in place yet, which is exactly what doctor is for",
-            "expect": {
-              "exit": 12,
-              "stdout_contains": [
-                "^OK   layout      .ai/"
-              ]
-            }
-          }
-        ],
-        "then": [
-          "nothing was installed into the project except .ai/ and the files the policy names",
-          "the hook line init printed names the launcher, so an upgrade does not break it",
-          "uninstalling removes the launchers and the prefix, and no repository state"
-        ]
-      },
-      "path": ".ai/repo/use-cases/install-the-tool-in-one-command.md",
-      "maturity": "guaranteed",
-      "evidence": {
-        "schema": "majordomus/use-case-evidence/v1",
-        "use_case": "install-the-tool-in-one-command",
-        "setup": "bare",
-        "result": "pass",
-        "steps": [
-          {
-            "id": "version",
-            "actor": "tool",
-            "command": "majordomus version",
-            "argv": [
-              "version"
-            ],
-            "stdin": null,
-            "exit": 0,
-            "expected_exit": 0,
-            "output": "majordomus 1.6.0",
-            "assertions": [
-              {
-                "kind": "exit",
-                "expected": 0,
-                "observed": 0,
-                "result": "pass"
-              },
-              {
-                "kind": "stdout_contains",
-                "pattern": "^majordomus [0-9]",
-                "result": "pass"
-              }
-            ],
-            "result": "pass",
-            "reason": null
-          },
-          {
-            "id": "init",
-            "actor": "tool",
-            "command": "majordomus init",
-            "argv": [
-              "init"
-            ],
-            "stdin": null,
-            "exit": 0,
-            "expected_exit": 0,
-            "output": "created\n  .ai/README.md\n  .ai/manifest.yaml\n  .ai/repo/README.md\n  .ai/repo/policy.yaml\n  .ai/repo/scope.yaml\n  .ai/repo/profiles/\n  .ai/repo/prompts/\n  .ai/repo/profiles/README.md\n  .ai/repo/prompts/README.md\n  .ai/repo/rules/README.md\n  .ai/repo/rules/project/README.md\n  .ai/repo/rules/vendor/majordomus/\n  .ai/repo/knowledge/\n  .ai/repo/knowledge/curated/README.md\n  .ai/repo/knowledge/candidates/README.md\n  .ai/repo/workflows/\n  .ai/repo/skills/\n  .ai/repo/adrs/\n  .ai/repo/use-cases/\n  .ai/repo/applications/\n  .ai/repo/why/\n  .ai/repo/features/\n  .ai/repo/sessions/README.md\n  .ai/repo/deployments/README.md\n  .ai/repo/project/README.md\n  .ai/repo/mesh/\n  .gitignore:.ai/local/\n  .gitignore:.ai/repo/**/.tmp.*\nscope: no stack recognised at the root (looked for mix.exs, Cargo.toml, pyproject.toml, package.json, go.mod); seeded only the entries every repository shares; add your own to .ai/repo/scope.yaml\nlocal state: .ai/local/state/ (ignored by git; this checkout's own)\nnext: majordomus update      # generate the provider instruction files named in the policy\nnext: majordomus doctor      # verify nothing is declared that is not wired\nhooks are not installed by init; add these two lines yourself, doctor verifies them:\n  pre-commit: MAJORDOMUS_DOCTOR_CONTEXT=commit majordomus doctor || exit $?\n  pre-push:   majordomus finish --check || exit $?",
-            "assertions": [
-              {
-                "kind": "exit",
-                "expected": 0,
-                "observed": 0,
-                "result": "pass"
-              },
-              {
-                "kind": "stdout_contains",
-                "pattern": "next: majordomus update",
-                "result": "pass"
-              },
-              {
-                "kind": "stdout_contains",
-                "pattern": "next: majordomus doctor",
-                "result": "pass"
-              },
-              {
-                "kind": "file_exists",
-                "path": ".ai/repo/policy.yaml",
-                "result": "pass"
-              },
-              {
-                "kind": "file_exists",
-                "path": ".ai/manifest.yaml",
-                "result": "pass"
-              }
-            ],
-            "result": "pass",
-            "reason": null
-          },
-          {
-            "id": "doctor",
-            "actor": "tool",
-            "command": "majordomus doctor",
-            "argv": [
-              "doctor"
-            ],
-            "stdin": null,
-            "exit": 12,
-            "expected_exit": 12,
-            "output": "OK   knowledge   graph — buildable here: 0 node(s), 0 edge(s), compiled into a temporary file and removed; no stored index to go stale\nOK   knowledge   records — 0 record(s) valid against knowledge/v1; every reference resolves  [reproduce: majordomus knowledge check]\nOK   knowledge   candidates — 0 await review, cap 40\nOK   layout      .ai/manifest.yaml — schema ai-repository/v1\nOK   layout      .ai/repo/scope.yaml — version 1; 14 in pathspec(s); every key is one the schema declares\nOK   layout      .ai/local/ — ignored, and nothing under it is tracked\nOK   layout      .ai/ — every section the manifest names exists; the layer is readable without the tool\nOK   layout      .ai/repo/prompts — present\nOK   layout      .ai/local/state/handovers — present, 0 record(s)\nOK   layout      .ai/local/state/checkpoints — present, 0 record(s)\nOK   records     ledger.jsonl — every line is a well-formed event\nOK   policy      42 key(s) — every policy value the code reads is declared, with no reader-side default\nOK   bootstrap   3 projection(s) — each points at .ai/README.md, carries no rule of its own and names only rules in force\nOK   catalogue   0 use case(s), 0 application(s) — every command, doctrine, claim, responsibility, category, setup and cross-reference resolves, both directions\nOK   context     .ai/ — 20 context document(s) carry the contract; ids unique, references resolve, no final document superseded, no cycle  [reproduce: majordomus context validate]\nOK   policy      .ai/repo/policy.yaml — parsed, version 1\nOK   profiles    4 files — parsed; default 'implementation' exists\nOK   profile-limits debugging — limits checkpoint_max_age_seconds=900 history_events=50 knowledge_pointers=8\nOK   profile-limits deep-work — limits checkpoint_max_age_seconds=1800 history_events=200 knowledge_pointers=12\nOK   profile-limits implementation — limits checkpoint_max_age_seconds=900 history_events=0 knowledge_pointers=8\nOK   profile-limits routine — limits checkpoint_max_age_seconds=1800 history_events=0 knowledge_pointers=0\nINFO adr         .ai/repo/adrs/ — no decisions; nothing to validate\nOK   records     decisions.md — every entry is attributable\nINFO project     .ai/repo/project — no canonical project model here; nothing to validate\nOK   command     surface — 31 public command(s), reconciled against the dispatch table  [reproduce: majordomus doctor]\nOK   doctrine    50 of 61 rule(s) carry a validator — validator, dispatch, propagation, test and CI resolve for every one of the 50; the remaining 11 declare no validator and this check does not examine them\nFAIL wiring      doctor-on-commit — hook .git/hooks/pre-commit does not exist  [reproduce: ls -l .git/hooks/pre-commit]\nFAIL wiring      finish-on-push — hook .git/hooks/pre-push does not exist  [reproduce: ls -l .git/hooks/pre-push]\nOK   command     coverage — every public command is exercised and refuted  [reproduce: bash test/run.sh 31_command_coverage]\nOK   resolver    handovers — no record for this worktree and branch (absence, not a stale match)  [reproduce: majordomus handover --resolve]\nOK   lifecycle   ledger — no ledger yet; nothing has happened here to be silent about\nOK   knowledge   wiring — the close path and the compaction adapter call the deriver\nOK   knowledge   deriver — no ledger yet; no episode has closed here\nINFO project     .ai/repo/project — no canonical project model here; nothing to validate\nFAIL projection  AGENTS.md — missing (run: majordomus update)  [reproduce: majordomus update]\nFAIL projection  CLAUDE.md — missing (run: majordomus update)  [reproduce: majordomus update]\nFAIL projection  GEMINI.md — missing (run: majordomus update)  [reproduce: majordomus update]\nOK   context     builder — 21 lines, budget 300  [reproduce: majordomus context]\nOK   capture     share/schemas/majordomus/capture/capture.v1 — 2 file(s) describe majordomus.capture/v1 at the path the identifier derives: the record as JSON Schema, the document as protobuf\nOK   capture     .ai/local/prompts — ignored and untracked\nOK   capture     .ai/local/prompts — no records yet; the archive is empty\nOK   capture     .ai/local/prompts — every prompt is present as all three: the record, the Markdown and the YAML\nOK   prompts     .ai/local/prompts — the archive and every record in it are readable by their owner only\nOK   prompts     .ai/local/prompts — no records yet; the archive is empty\nOK   prompt      4 asset(s) — front matter valid, every token known\nOK   records     open-questions.md — every entry parses\nOK   retention   ledger — 0 lines, cap 5000\nOK   retention   handovers — 0 files, cap 200\nOK   retention   checkpoints — 0 files, cap 500\nOK   retention   sessions — 0 records, cap 500\nINFO project     .ai/repo/project — no canonical project model here; nothing to validate\nOK   rules       .ai/repo/rules/vendor/majordomus — every file matches the manifest (1 (1.6.0))\nOK   rules       61 rule(s) — resolve in one deterministic order; vendored baseline plus project rules, no override — 51 carry a validator, 10 are normative text this tool does not check\nOK   rules       blocking — all 44 blocking rule(s) carry a validator\nOK   schema      rules — 61 rule(s) resolve in one order: the vendored baseline in manifest order, then the project's, as a dependency graph\nOK   schema      share/kinds.yaml — 37 kind(s); every one that carries metadata declares a schema\nOK   schema      share/schemas — 54 schema(s), each valid JSON and each applied — by a kind, through an allow-list the tool reads, by a validator that names it, or as a generated document's contract (15)\nWARN session     .ai/repo/sessions/ — 1 record(s) exist here and are committed nowhere, so they reach no surface: README.md  [reproduce: git add .ai/repo/sessions && majordomus derive]\nOK   records     0 record(s) — every changed_files names work, not generated or local state\nOK   session     .ai/local/session-contexts — ignored and untracked\nOK   session     .ai/local/session-contexts — no working contexts yet; the store is empty\nINFO skill       .ai/repo/skills/ — no skills; nothing to validate\nOK   skill       reachable — no personal command or skill shares a name with a projected skill  [reproduce: majordomus run editors.status]\nINFO use-case    31 advisory gap(s) — not covered by an active use case, and the policy does not require it: command:init command:update command:doctor command:watch command:start command:context command:checkpoint command:handover command:scope command:check command:finish command:history command:decision command:question command:prompt command:evidence command:skills command:capture command:search command:doctrine command:plan command:version command:session command:knowledge command:adr command:usecase command:rules command:migrate command:recover command:bench command:archive  [reproduce: majordomus usecase coverage]\nOK   use-case    0 of 31 target(s) covered — every public command the policy requires is named and run by an active use case (policy use_cases.coverage)\nINFO env         - — bash <version>, git <version>, jq <version>, shellcheck present\nWARN clone       unpushed — commits on no remote: main(2) — work on one disk is invisible to every other session and cannot be integrated  [reproduce: git push -u origin <branch>]\nOK   clone       uncommitted — no linked worktree, so no uncommitted work can sit in one\nINFO clone       trunk — no remote-tracking branch, so this checkout's distance from the remote trunk cannot be measured\nINFO clone       release — no remote-tracking branch, so whether the trunk's landed work is released cannot be measured\n·    reasoning   <decided by the advisors and the executable of the recording machine>\n·    layout      - — <judged when the recording machine has built the executable>\n·    budget      doctor — <timed against the policy budget>\ndoctor: 5 failure(s)",
-            "assertions": [
-              {
-                "kind": "exit",
-                "expected": 12,
-                "observed": 12,
-                "result": "pass"
-              },
-              {
-                "kind": "stdout_contains",
-                "pattern": "^OK   layout      .ai/",
-                "result": "pass"
-              }
-            ],
-            "result": "pass",
-            "reason": null
-          }
-        ]
-      },
-      "related_ids": [
-        "extend-what-the-executable-serves",
-        "say-what-the-tool-is-for",
-        "use-the-tool-as-your-own-in-a-shared-repository",
-        "serve-the-layer-to-ai-clients",
-        "classify-what-belongs-in-the-context"
       ]
     },
     {
@@ -14774,6 +14774,15 @@
       },
       {
         "class": "mcp_tool",
+        "id": "majordomus_design_components",
+        "use_cases": 0,
+        "executable": 0,
+        "evidence": 0,
+        "status": "gap",
+        "policy": "advisory"
+      },
+      {
+        "class": "mcp_tool",
         "id": "majordomus_design_contrast",
         "use_cases": 0,
         "executable": 0,
@@ -14874,6 +14883,15 @@
       {
         "class": "mcp_tool",
         "id": "majordomus_devtask_start",
+        "use_cases": 0,
+        "executable": 0,
+        "evidence": 0,
+        "status": "gap",
+        "policy": "advisory"
+      },
+      {
+        "class": "mcp_tool",
+        "id": "majordomus_diagram_check",
         "use_cases": 0,
         "executable": 0,
         "evidence": 0,
@@ -15989,6 +16007,15 @@
       },
       {
         "class": "mcp_tool",
+        "id": "majordomus_python_check",
+        "use_cases": 0,
+        "executable": 0,
+        "evidence": 0,
+        "status": "gap",
+        "policy": "advisory"
+      },
+      {
+        "class": "mcp_tool",
         "id": "majordomus_quality",
         "use_cases": 0,
         "executable": 0,
@@ -16474,7 +16501,7 @@
         "policy": "advisory"
       }
     ],
-    "total": 385,
+    "total": 388,
     "covered": 149,
     "partial": 3,
     "gaps_required": 0
@@ -16491,10 +16518,10 @@
     }
   },
   "uc_index": {
-    "adopt-an-existing-repository": 0,
-    "catch-an-agent-that-says-it-is-done": 1,
-    "hand-work-between-sessions": 2,
-    "install-the-tool-in-one-command": 3,
+    "catch-an-agent-that-says-it-is-done": 0,
+    "install-the-tool-in-one-command": 1,
+    "adopt-an-existing-repository": 2,
+    "hand-work-between-sessions": 3,
     "prove-a-rule-is-enforced": 4,
     "use-the-tool-as-your-own-in-a-shared-repository": 5,
     "run-several-workers-at-once": 6,

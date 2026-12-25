@@ -719,7 +719,7 @@ fn assets_are_served_from_the_distribution_with_immutable_urls_and_no_traversal(
     const IMMUTABLE: &str = majordomus_cli::cockpit::assets::IMMUTABLE;
     assert_eq!(status, 200);
     assert!(
-        body.contains(".mj-card"),
+        body.contains(".mj-panel"),
         "the stylesheet defines the components"
     );
     assert!(

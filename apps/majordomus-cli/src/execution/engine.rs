@@ -531,7 +531,11 @@ impl ExecutionEngine {
         if whole {
             self.store.keep_digest(&id);
         }
-        self.lock().held.insert(id.clone(), issue);
+        {
+            let mut inner = self.lock();
+            self.forget_unheld(&mut inner);
+            inner.held.insert(id.clone(), issue);
+        }
         self.store.publish(&id, EventPayload::Queued { ahead: 0 });
         self.store.publish(
             &id,
@@ -656,7 +660,19 @@ impl ExecutionEngine {
     /// assert!(!ExecutionEngine::default().is_held(&ExecutionId::fresh()));
     /// ```
     pub fn is_held(&self, id: &ExecutionId) -> bool {
-        self.lock().held.contains_key(id)
+        let mut inner = self.lock();
+        self.forget_unheld(&mut inner);
+        inner.held.contains_key(id)
+    }
+
+    /// Forget every held execution that is no longer waiting to be placed: one cancelled while
+    /// it waited, and one the store has evicted, which nothing can place any more.
+    fn forget_unheld(&self, inner: &mut Inner) {
+        inner.held.retain(|id, _| {
+            self.store
+                .get(id)
+                .is_some_and(|e| e.state == ExecutionState::Queued)
+        });
     }
 
     /// Start whatever may start now: the bound on concurrent handlers, and the serial
@@ -737,9 +753,13 @@ impl ExecutionEngine {
             .map(|c| c.execution.concurrency)
     }
 
-    /// Ask an execution to stop.
+    /// Ask an execution to stop. A held execution the cancel ends is held no more: nothing
+    /// can place it.
     pub fn cancel(&self, id: &ExecutionId, by: &str) -> super::store::CancelOutcome {
-        self.store.request_cancel(id, by)
+        let outcome = self.store.request_cancel(id, by);
+        let mut inner = self.lock();
+        self.forget_unheld(&mut inner);
+        outcome
     }
 
     /// Stop accepting executions, ask every one that is running to stop, and wait for the
@@ -1334,8 +1354,26 @@ mod tests {
             "{said:?}"
         );
 
+        // cancelled through the engine while it waited: it is held no more
+        let cancelled = hold("k3");
+        ctx.executions.cancel(&cancelled.id, "the test");
+        until(&ctx, &cancelled.id, |e| {
+            e.state == ExecutionState::Cancelled
+        });
+        assert!(!ctx.executions.is_held(&cancelled.id));
+        assert!(!ctx.executions.lock().held.contains_key(&cancelled.id));
+        let refused = ctx
+            .executions
+            .place(&ctx, &cancelled.id, good.clone(), "too late")
+            .unwrap_err();
+        assert!(
+            refused.to_string().contains("is not held for placement"),
+            "{refused}"
+        );
+
+        // stopped in the store behind the engine's back: placing it finds it no longer queued
         let gone = hold("k2");
-        ctx.executions.cancel(&gone.id, "the test");
+        let _ = ctx.executions.store().request_cancel(&gone.id, "the test");
         until(&ctx, &gone.id, |e| e.state == ExecutionState::Cancelled);
         let late = ctx
             .executions
@@ -1457,6 +1495,43 @@ mod tests {
             held.execution.input["delay_ms"],
             crate::execution::redact::REDACTED
         );
+    }
+
+    /// A held execution that ended behind the engine's back, and that the store then evicted
+    /// to stay within its bound, is held no more: the engine forgets it the next time it is
+    /// asked.
+    #[test]
+    fn a_held_execution_the_store_evicted_is_forgotten() {
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let ctx = repo.context().unwrap();
+        let engine = ExecutionEngine::new(Limits {
+            max_executions: 1,
+            ..Limits::default()
+        });
+        let hold = |key: &str| {
+            engine
+                .hold(
+                    &ctx,
+                    "executions.demonstrate",
+                    serde_json::json!({}),
+                    Actor::of(ActorKind::Http),
+                    StartOptions {
+                        idempotency_key: Some(IdempotencyKey::parse(key).unwrap()),
+                        issue: None,
+                    },
+                    "nobody has room",
+                )
+                .unwrap()
+                .execution
+        };
+        let first = hold("first");
+        assert!(engine.is_held(&first.id));
+        let _ = engine.store().request_cancel(&first.id, "the test");
+        let second = hold("second");
+        assert!(engine.store().get(&first.id).is_none(), "evicted");
+        assert!(!engine.is_held(&first.id));
+        assert_eq!(engine.lock().held.len(), 1);
+        assert!(engine.is_held(&second.id));
     }
 
     #[test]

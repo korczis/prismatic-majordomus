@@ -38,7 +38,7 @@ pub fn screen(ctx: &Context) -> View {
     );
 
     let grid = el("div")
-        .class("mj-ui-grid")
+        .class("mj-panels")
         .child(wide(panel(
             "Workflow skills",
             "The layer's own procedures, one directory each under the skills section.",
@@ -54,7 +54,7 @@ pub fn screen(ctx: &Context) -> View {
 
     View::new(
         "Skills",
-        el("div").class("mj-ui-stack").child(top).child(grid),
+        el("div").class("mj-blocks").child(top).child(grid),
     )
 }
 
@@ -67,10 +67,10 @@ fn workflows(answer: &Answer) -> El {
                     .attr("id", format!("skill-{}", text(s, "id")))
                     .child(
                         el("td")
-                            .child(el("span").class("mj-ui-mono mj-ui-dim").text(text(s, "id")))
+                            .child(el("span").class("mj-ui-mono mj-muted").text(text(s, "id")))
                             .child(super::prose::title(&text(s, "title"))),
                     )
-                    .child(el("td").class("mj-ui-dim").text(text(s, "description")))
+                    .child(el("td").class("mj-muted").text(text(s, "description")))
                     .child(el("td").child(state(s, "status")))
             })
             .collect::<Vec<_>>();
@@ -113,7 +113,7 @@ fn projected(answer: &Answer) -> El {
                         el("tr")
                             .child(el("td").class("mj-ui-mono").text(typed(path)))
                             .child(el("td").text(title.clone()))
-                            .child(el("td").class("mj-ui-mono mj-ui-dim").text(what.clone()))
+                            .child(el("td").class("mj-ui-mono mj-muted").text(what.clone()))
                             .child(el("td").child(state(&capability, "support"))),
                     );
                 }

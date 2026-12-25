@@ -14,23 +14,23 @@ milestones:
 satisfaction:
   - id: scenarios-are-recorded
     criterion: "The hero's left column links the challenge, as the default, and every use case whose recorded run holds a refusal (site/data/generated/terminal.json refusals), each naming the homepage problem it answers and reachable with scripts off (planned proof: scripts/ci/homepage-check with a refusal fixture in case 333 (to be extended by I3223))"
-    evidence: command
-    ref: "majordomus intent explain a-visitor-understands-and-checks-majordomus"
+    evidence: test
+    ref: test/cases/333_homepage_narrative.sh
   - id: every-node-leads-to-evidence
     criterion: "Every problem and every step of the homepage links to its derived features and their evidence and wears the feature's declared status and its claims' evidence verdict (planned proof: scripts/ci/homepage-check with a node-without-feature fixture in case 333 (to be extended by I3224))"
-    evidence: command
-    ref: "majordomus intent explain a-visitor-understands-and-checks-majordomus"
+    evidence: test
+    ref: test/cases/333_homepage_narrative.sh
   - id: the-published-page-is-probed
     criterion: "After every deploy, the published homepage is probed and every hero choice of majordomus.dev is found reachable (planned proof: scripts/pages verify --smoke (to be extended by I3324))"
-    evidence: command
-    ref: "majordomus intent explain a-visitor-understands-and-checks-majordomus"
+    evidence: test
+    ref: test/cases/4563_the_live_site_is_probed_in_a_real_browser.sh
   - id: the-copy-says-only-what-is-proved
     criterion: "The product sentence is declared once and every page, the README and the launch kit read it, and the copy refuses a word or a claim that no recorded run or comparison permits (planned proof: scripts/ci/homepage-check, extended by I3134, I3135 and I3136)"
-    evidence: command
-    ref: "majordomus intent explain a-visitor-understands-and-checks-majordomus"
+    evidence: test
+    ref: test/cases/333_homepage_narrative.sh
   - id: every-page-carries-its-share-contract
     criterion: "Every page the build publishes is classified, and every content page carries one title, description and canonical, the full Open Graph and Twitter set whose image's declared type and size are the served asset's, and a locale agreeing with its language and alternates; a page that does not is refused before it is published (planned proof: scripts/lib/share-check.mjs through scripts/site-check, test/cases/4864, I4869)"
-    evidence: command
-    ref: "majordomus intent explain a-visitor-understands-and-checks-majordomus"
+    evidence: test
+    ref: test/cases/4864_every_page_carries_its_share_contract.sh
 created_at: 2026-10-18
-updated_at: 2026-11-29
+updated_at: 2026-12-13

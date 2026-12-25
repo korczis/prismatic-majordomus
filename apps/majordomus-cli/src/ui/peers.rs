@@ -69,9 +69,9 @@ struct Act {
 }
 
 /// An action a reader is offered, as the capability's declaration describes it.
-struct Offer {
+pub(super) struct Offer {
     /// The capability's POST route.
-    path: String,
+    pub(super) path: String,
     /// Its title.
     title: String,
     /// What it changes, in words, when its execution policy says a client asks first.
@@ -122,7 +122,7 @@ impl Acts {
 }
 
 /// Whether `capability` is offered to this reader, as `capabilities.describe` declares it.
-fn offer(ctx: &Context, capability: &str, remote: bool) -> Result<Offer, String> {
+pub(super) fn offer(ctx: &Context, capability: &str, remote: bool) -> Result<Offer, String> {
     ask_input(ctx, "capabilities.describe", json!({ "id": capability }))
         .value
         .map_err(|e| format!("{capability} cannot be offered here: {e}"))
@@ -285,7 +285,7 @@ pub fn screen(ctx: &Context, lib: &str, remote: bool) -> View {
     );
 
     let following = el("p")
-        .class("mj-ui-dim")
+        .class("mj-muted")
         .attr("data-follow-state", "")
         .text("Read when this page was served. While JavaScript runs it follows the live channel and is read again when the blackboard changes.");
     // what an action came to once the blackboard shows it: written by ui.js, never by a timer
@@ -295,7 +295,7 @@ pub fn screen(ctx: &Context, lib: &str, remote: bool) -> View {
         .flag("hidden");
 
     let grid = el("div")
-        .class("mj-ui-grid")
+        .class("mj-panels")
         .child(wide(panel(
             "Workers",
             "Each worker with where it works, the client it is, whether it is here, what it announced and what it claims. A claim of this runtime's current run can be released here.",
@@ -330,7 +330,7 @@ pub fn screen(ctx: &Context, lib: &str, remote: bool) -> View {
     View::new(
         "Peers",
         el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .attr("data-follow", CHANNEL)
             .attr("data-follow-lib", lib)
             // a reading that holds the blackboard: only such a reading tells ui.js that a record
@@ -353,7 +353,7 @@ fn who(w: &Value) -> El {
         .child(el("span").class("mj-ui-cell-title").text(name))
         .child(
             el("span")
-                .class("mj-ui-mono mj-ui-dim mj-identity")
+                .class("mj-ui-mono mj-muted mj-identity")
                 .text(text(w, "key")),
         )
 }
@@ -422,7 +422,7 @@ fn workers(answer: &Answer, acts: &Acts, known: &Known) -> El {
             })
             .collect::<Vec<_>>();
         el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .children(refused(&[&acts.release]))
             .child(table(
                 &["Worker", "Where", "Client", "Here", "Intent", "Claims"],
@@ -522,7 +522,7 @@ fn waiting(answer: &Answer, acts: &Acts, known: &Known) -> El {
         }
         let named = acting && !rows.is_empty();
         el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .children(refused(&[&acts.review, &acts.handover]))
             .when(named, |e| e.child(act_as()))
             .child(table(&headers, rows, "No review and no handover waits."))
@@ -563,7 +563,7 @@ fn sources(answer: &Answer) -> El {
                     .child(el("td").child(state(s, "state")))
                     .child(
                         el("td")
-                            .class("mj-ui-dim mj-identity")
+                            .class("mj-muted mj-identity")
                             .nodes(prose::label(&text(s, "reason"))),
                     )
             })

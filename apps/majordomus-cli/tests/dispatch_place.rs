@@ -602,8 +602,8 @@ fn a_confirmed_implement_runs_on_the_fixture_adapter_until_its_evidence_and_bran
     );
     assert!(message.contains("of 1000"), "{message}");
 
-    // the planted credential is in no input, no event and no answer of any execution,
-    // although the fixture worker printed it
+    // the planted credential is in no input, no event and no answer of any execution: the
+    // fixture worker, which prints what it sees, never saw it (only the push is given it)
     let (status, all) = s.get("/api/v1/executions?limit=100");
     assert_eq!(status, 200);
     let every: Vec<String> = [id.as_str(), delivery_id.as_str(), spent_id.as_str()]
@@ -613,8 +613,8 @@ fn a_confirmed_implement_runs_on_the_fixture_adapter_until_its_evidence_and_bran
         .collect();
     let said = events(&s, &id);
     assert!(
-        said.contains("the worker sees GH_TOKEN=«credential»"),
-        "the worker did print it: {said}"
+        said.contains("the worker sees GH_TOKEN=unset and MAJORDOMUS_FORGE_TOKEN=unset"),
+        "the worker was handed the forge's credential: {said}"
     );
     for text in every {
         assert!(

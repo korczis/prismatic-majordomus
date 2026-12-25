@@ -1,7 +1,7 @@
 +++
 title = "Work moves through seats held as mesh claims, prs drain lands every green head by a fast-forward, and every checkout is kept current"
 description = "Work moves through seats held as mesh claims, prs drain lands every green head by a fast-forward, and every checkout is kept current"
-weight = 171
+weight = 173
 [extra]
 kind = "rule"
 slug = "project-the-cooperation-model-is-the-owners-word-5"

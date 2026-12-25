@@ -73,6 +73,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/ci/gates.yaml with I4488; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/ci/gates.yaml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/ci/gates.yaml with I4534; they may not run concurrently |
+| WARN | `scope_conflict` | `I2848` | shares scripts/ci/run-plan with I4537; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares scripts/ci/run-plan with I4588; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares scripts/ci/run-plan with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/ci/gates.yaml with I4812; they may not run concurrently |
@@ -80,12 +81,16 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2848` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares .ai/repo/ci/gates.yaml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I2848` | shares scripts/ci/run-plan with I5381; they may not run concurrently |
+| WARN | `scope_conflict` | `I2848` | shares scripts/ci/run-plan with I5388; they may not run concurrently |
+| WARN | `scope_conflict` | `I2848` | shares scripts/ci/run-plan with I5391; they may not run concurrently |
+| WARN | `scope_conflict` | `I2848` | shares .ai/repo/ci/gates.yaml with I5395; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/templates/plan-section.html with I4298; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I4411; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares docs/generated with I4418; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares docs/generated with I4466; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares scripts/site-check with I4533; they may not run concurrently |
+| WARN | `scope_conflict` | `I3841` | shares site/templates/dag.html with I4537; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I4596; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I4597; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I4599; they may not run concurrently |
@@ -109,6 +114,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3841` | shares site/content with I5288; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I5290; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares scripts/site-check with I5381; they may not run concurrently |
+| WARN | `scope_conflict` | `I3841` | shares site/templates/dag.html with I5398; they may not run concurrently |
 | WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I4349; they may not run concurrently |
 | WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I4357; they may not run concurrently |
 | WARN | `scope_conflict` | `I4242` | shares docs/CI.md with I4460; they may not run concurrently |
@@ -116,6 +122,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4242` | shares .ai/repo/automation/inventory.jsonl with I4488; they may not run concurrently |
 | WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I4534; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares docs/CI.md with I4537; they may not run concurrently |
 | WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I4569; they may not run concurrently |
 | WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4242` | shares test/cases/94_ci_plan.sh with I4853; they may not run concurrently |
@@ -126,6 +133,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I5288; they may not run concurrently |
 | WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I4242` | shares .github/workflows/validate.yml with I5381; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares docs/CI.md with I5391; they may not run concurrently |
+| WARN | `scope_conflict` | `I4242` | shares .github/actions/setup-rust/action.yml with I5395; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/ci/gates.yaml with I4357; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/policy.yaml with I4418; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares docs/CI.md with I4460; they may not run concurrently |
@@ -135,6 +144,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/ci/gates.yaml with I4488; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/ci/gates.yaml with I4532; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/ci/gates.yaml with I4534; they may not run concurrently |
+| WARN | `scope_conflict` | `I4349` | shares scripts/ci/summary with I4537; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .github/workflows/validate.yml with I4569; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares apps/majordomus-cli/src/integration/mod.rs with I4597; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares apps/majordomus-cli/src/integration/mod.rs with I4599; they may not run concurrently |
@@ -153,6 +163,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4349` | shares .github/workflows/validate.yml with I5288; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .github/workflows/validate.yml with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I4349` | shares .github/workflows/validate.yml with I5381; they may not run concurrently |
+| WARN | `scope_conflict` | `I4349` | shares docs/CI.md with I5391; they may not run concurrently |
+| WARN | `scope_conflict` | `I4349` | shares .ai/repo/ci/gates.yaml with I5395; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4673; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4674; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/finish.sh with I4681; they may not run concurrently |

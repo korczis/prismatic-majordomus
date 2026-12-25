@@ -32,6 +32,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3218` | shares apps/majordomus-cli/src/monitor with I3810; they may not run concurrently |
 | WARN | `scope_conflict` | `I3218` | shares docs/MONITOR.md with I4306; they may not run concurrently |
 | WARN | `scope_conflict` | `I3218` | shares apps/majordomus-cli/src/monitor with I4466; they may not run concurrently |
+| WARN | `scope_conflict` | `I3218` | shares docs/MONITOR.md with I4537; they may not run concurrently |
 | WARN | `scope_conflict` | `I3218` | shares docs/MONITOR.md with I4587; they may not run concurrently |
 | WARN | `scope_conflict` | `I3218` | shares apps/majordomus-cli/src/monitor with I4633; they may not run concurrently |
 | WARN | `scope_conflict` | `I3218` | shares docs/MONITOR.md with I4892; they may not run concurrently |
@@ -46,6 +47,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3219` | shares docs/MAJORDOMUS_UI.md with I4485; they may not run concurrently |
 | WARN | `scope_conflict` | `I3219` | shares docs/MAJORDOMUS_UI.md with I4494; they may not run concurrently |
 | WARN | `scope_conflict` | `I3219` | shares docs/MAJORDOMUS_UI.md with I4495; they may not run concurrently |
+| WARN | `scope_conflict` | `I3219` | shares apps/majordomus-cli/src/ui/observatory.rs with I4537; they may not run concurrently |
 | WARN | `scope_conflict` | `I3219` | shares docs/MAJORDOMUS_UI.md with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I3219` | shares apps/majordomus-cli/src/ui/observatory.rs with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I3219` | shares docs/MAJORDOMUS_UI.md with I4925; they may not run concurrently |

@@ -47,7 +47,7 @@ get() { curl -s --max-time 60 "$U$1"; }
 # ---------------------------------------------------------------- a claim
 page="$(get '/ui/evidence?claim=alpha-holds')"
 printf '%s' "$page" | grep -q 'id="claim"' \
-  || { echo "    ?claim=alpha-holds opened no inspector:"; printf '%s\n' "$page" | grep -o 'mj-ui-empty">[^<]*' | sed 's/^/    | /'; echo; exit 1; }
+  || { echo "    ?claim=alpha-holds opened no inspector:"; printf '%s\n' "$page" | grep -o 'mj-empty">[^<]*' | sed 's/^/    | /'; echo; exit 1; }
 for want in 'Alpha holds' 'test/cases/901_alpha.sh' 'docs/ALPHA.md' 'href="/ui/evidence?claim=alpha-also#claim"'; do
   printf '%s' "$page" | grep -qF "$want" || { echo "    the inspector has no $want"; exit 1; }
 done

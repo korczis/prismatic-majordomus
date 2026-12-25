@@ -2,7 +2,7 @@
 //! the pages are built from.
 //!
 //! The pages carry no raw utility classes. Every class here is a semantic one the
-//! Cockpit's stylesheet defines (`mj-card`, `mj-table`, `mj-badge--fail`), so the design
+//! Cockpit's stylesheet defines (`mj-panel`, `mj-table`, `mj-badge--fail`), so the design
 //! lives in one file a designer can read and the Rust says what a thing *is* rather than
 //! how it looks. That is also what makes the stylesheet deterministic: it is a function of
 //! its own source and nothing else, and the drift check over it is exact.
@@ -23,6 +23,11 @@ use crate::peers::parse_rfc3339;
 
 use super::html::{el, empty, El, Node};
 use super::nav::{Area, Count, Navigation};
+use crate::web::kit;
+pub use crate::web::kit::{
+    alert, badge, breadcrumbs, empty as nothing, facts, pagination, table, tag, word_badge, Window,
+    PER_PAGE,
+};
 
 /// The banner shown when the distribution has no `share/cockpit/` at all: the pages still
 /// render, and the reader is told why they look like 1993.
@@ -123,15 +128,11 @@ pub fn page(shell: &Shell<'_>, main: El) -> String {
                     .class("mj-main")
                     .when(!shell.assets_present, |m| m.child(alert("warn", NO_ASSETS)))
                     .child(breadcrumbs(&shell.breadcrumbs))
-                    .child(
-                        el("header")
-                            .class("mj-page-head")
-                            .child(el("h1").class("mj-page-title").text(shell.title))
-                            .node(match &shell.subtitle {
-                                Some(s) => Node::Element(el("p").class("mj-page-subtitle").text(s)),
-                                None => empty(),
-                            }),
-                    )
+                    .child(kit::page_head(kit::PageHead {
+                        title: shell.title.to_string(),
+                        sub: shell.subtitle.clone(),
+                        ..Default::default()
+                    }))
                     .child(main),
             ),
         )
@@ -297,20 +298,6 @@ fn footer(shell: &Shell<'_>) -> El {
         .child(link("/cockpit/health", "health"))
 }
 
-fn breadcrumbs(trail: &[(String, Option<String>)]) -> El {
-    if trail.is_empty() {
-        return el("div").class("mj-hidden");
-    }
-    let mut list = el("ol").class("mj-crumbs");
-    for (label, href) in trail {
-        list = list.child(el("li").child(match href {
-            Some(h) => el("a").attr("href", h.clone()).text(label),
-            None => el("span").attr("aria-current", "page").text(label),
-        }));
-    }
-    el("nav").attr("aria-label", "Breadcrumb").child(list)
-}
-
 /// The command palette: an empty shell the script fills from the capability, graph and
 /// object listings. No entry is written here, because every entry is something the
 /// registry or the index already holds.
@@ -370,52 +357,12 @@ pub fn link(href: impl Into<String>, label: impl Into<String>) -> El {
 
 /// A card: the Cockpit's one container.
 pub fn card(title: impl Into<String>, body: El) -> El {
-    el("section")
-        .class("mj-card")
-        .child(el("h2").class("mj-card-title").text(title))
-        .child(body)
+    kit::panel(kit::Panel::new(title, body))
 }
 
 /// A card with something in its header beside the title.
 pub fn card_with(title: impl Into<String>, aside: El, body: El) -> El {
-    el("section")
-        .class("mj-card")
-        .child(
-            el("div")
-                .class("mj-card-head")
-                .child(el("h2").class("mj-card-title").text(title))
-                .child(aside),
-        )
-        .child(body)
-}
-
-/// A key and its value, for a definition list of facts.
-pub fn facts(rows: Vec<(&str, Node)>) -> El {
-    let mut list = el("dl").class("mj-facts");
-    for (key, value) in rows {
-        list = list
-            .child(el("dt").class("mj-facts-key").text(key))
-            .child(el("dd").class("mj-facts-value").node(value));
-    }
-    list
-}
-
-/// A table with a header row.
-pub fn table(headers: &[&str], rows: Vec<El>) -> El {
-    let head = headers.iter().fold(el("tr"), |r, h| {
-        r.child(el("th").attr("scope", "col").text(*h))
-    });
-    // the wrapper scrolls, so it is in the tab order: a scrolling region only a pointer can
-    // reach is the accessibility defect the UI conformance check refuses (WCAG 2.1.1)
-    el("div")
-        .class("mj-table-wrap")
-        .attr("tabindex", "0")
-        .child(
-            el("table")
-                .class("mj-table")
-                .child(el("thead").child(head))
-                .child(el("tbody").children(rows)),
-        )
+    kit::panel(kit::Panel::new(title, body).aside(Some(aside)))
 }
 
 /// A row of cells.
@@ -431,37 +378,6 @@ pub fn cell(content: El) -> El {
 /// A cell of plain text.
 pub fn text_cell(value: impl Into<String>) -> El {
     el("td").text(value)
-}
-
-/// A badge whose modifier is a status word the backend produced. The word is shown as
-/// well as coloured, so the state is never carried by colour alone.
-pub fn badge(status: &str, label: impl Into<String>) -> El {
-    el("span")
-        .class(format!("mj-badge mj-badge--{}", css_word(status)))
-        .child(el("span").class("mj-badge-dot").attr("aria-hidden", "true"))
-        .text(label)
-}
-
-/// A badge for a status word that arrived as *data* — an object's own `status` field, a
-/// graph node's — rather than one this code chose. Filed under a status by the design
-/// declaration, it is a badge and carries that status's colour; filed under nothing, it is
-/// a plain tag, so that an arbitrary word never wears a meaning nobody gave it and the
-/// browser probe's vocabulary check stays exact. The words this code chooses itself go
-/// through [`badge`], where an unfiled word is a defect the probe reports.
-pub fn word_badge(word: &str) -> El {
-    let filed = DesignSystem::compiled()
-        .ok()
-        .is_some_and(|d| d.role_of_state(&css_word(word)).is_some());
-    if filed {
-        badge(word, word)
-    } else {
-        tag(word)
-    }
-}
-
-/// A neutral badge.
-pub fn tag(label: impl Into<String>) -> El {
-    el("span").class("mj-tag").text(label)
 }
 
 /// Monospaced inline text: an id, a path, a route.
@@ -484,12 +400,32 @@ pub fn pre(value: impl Into<String>) -> El {
         .child(el("code").text(value))
 }
 
-/// An alert: `ok`, `warn`, `fail`, `info`.
-pub fn alert(level: &str, message: impl Into<String>) -> El {
-    el("div")
-        .class(format!("mj-alert mj-alert--{}", css_word(level)))
-        .attr("role", if level == "fail" { "alert" } else { "status" })
-        .text(message)
+/// A block of code in a known language, highlighted as the site highlights it: the same
+/// engine, the same classes, the one stylesheet (`crate::highlight`, ADR 0166 §7). `info` is
+/// what a Markdown author would write after the fence (`json`, `yaml`), empty for plain text.
+///
+/// The engine writes the `<pre>`; this adds what [`pre`] adds to its own: the scrolling box
+/// (`mj-pre`) and its place in the keyboard order (`tabindex="0"`).
+pub fn code(info: &str, value: impl AsRef<str>) -> El {
+    let block = crate::highlight::code_block(info, value.as_ref());
+    let block = match block.strip_prefix("<pre class=\"") {
+        Some(rest) => format!("<pre tabindex=\"0\" class=\"mj-pre {rest}"),
+        None => block,
+    };
+    el("div").class("mj-code").raw(block)
+}
+
+/// A file's content, highlighted in the language its name says it is written in.
+pub fn file(path: &str, content: impl AsRef<str>) -> El {
+    code(crate::highlight::language_of(path), content)
+}
+
+/// A value as pretty-printed JSON, highlighted.
+pub fn json(value: &serde_json::Value) -> El {
+    code(
+        "json",
+        serde_json::to_string_pretty(value).unwrap_or_default(),
+    )
 }
 
 /// A statistic with its provenance: the number, what it counts, and what produced it.
@@ -499,11 +435,9 @@ pub fn statistic(
     label: impl Into<String>,
     source: impl Into<String>,
 ) -> El {
-    el("div")
-        .class("mj-stat")
-        .child(el("span").class("mj-stat-value").text(value))
-        .child(el("span").class("mj-stat-label").text(label))
-        .child(el("span").class("mj-stat-source").text(source))
+    el("li")
+        .class("mj-kpi")
+        .child(kit::kpi(kit::Tile::new(label, value, source)))
 }
 
 /// A statistic whose provenance is the capability the page asked and the field it read.
@@ -517,18 +451,14 @@ pub fn asked_statistic(
     capability: &str,
     field: &str,
 ) -> El {
-    el("div")
-        .class("mj-stat")
-        .child(el("span").class("mj-stat-value").text(value))
-        .child(el("span").class("mj-stat-label").text(label))
-        .child(
-            el("a")
-                .class("mj-stat-source mj-link")
-                .attr("href", format!("/cockpit/capabilities/{capability}"))
-                .attr("data-capability", capability)
-                .attr("data-field", field)
-                .text(format!("{capability} · {field}")),
-        )
+    let mut tile = kit::Tile::new(label, value, "");
+    tile.source = el("a")
+        .class("mj-kpi-source mj-link")
+        .attr("href", format!("/cockpit/capabilities/{capability}"))
+        .attr("data-capability", capability)
+        .attr("data-field", field)
+        .text(format!("{capability} · {field}"));
+    el("li").class("mj-kpi").child(kit::kpi(tile))
 }
 
 /// When the state behind what is shown was read, and — past its window — that it is stale.
@@ -587,155 +517,6 @@ pub fn details(summary: impl Into<String>, body: El) -> El {
         .child(body)
 }
 
-/// An empty state: what was looked for and what to try instead.
-pub fn nothing(message: impl Into<String>) -> El {
-    el("p").class("mj-empty").text(message)
-}
-
-// ------------------------------------------------------------------- listings
-
-/// How many rows a listing shows at once before it is paged. A control plane is read a
-/// screenful at a time; a page that renders every one of nine hundred rows is a file
-/// dump with a header on it.
-pub const PER_PAGE: usize = 50;
-
-/// The window a listing is showing of its result set. The page number is a view
-/// parameter and lives in the URL, so a window is a deep link like every other state
-/// the Cockpit holds.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Window {
-    /// The page being shown, 1-based and never past the last one.
-    pub page: usize,
-    /// How many rows a page holds.
-    pub per_page: usize,
-    /// How many rows matched, before the window was taken.
-    pub total: usize,
-}
-
-impl Window {
-    /// The window a request asks for, clamped to what the result set has: page 0 and page
-    /// 900 of a 3-page listing are both a page that exists.
-    pub fn new(page: usize, per_page: usize, total: usize) -> Self {
-        let per_page = per_page.max(1);
-        let pages = total.div_ceil(per_page).max(1);
-        Self {
-            page: page.clamp(1, pages),
-            per_page,
-            total,
-        }
-    }
-
-    /// How many pages the result set has; never zero, because an empty listing still has
-    /// a page to show its empty state on.
-    pub fn pages(&self) -> usize {
-        self.total.div_ceil(self.per_page).max(1)
-    }
-
-    /// The half-open range of rows this window covers, for slicing the matches.
-    pub fn range(&self) -> std::ops::Range<usize> {
-        let start = (self.page - 1) * self.per_page;
-        start..(start + self.per_page).min(self.total)
-    }
-}
-
-/// The page numbers a pagination control offers: the first, the last, the neighbours of
-/// the current one, and a gap marker for what is skipped. Nine hundred pages must not
-/// render nine hundred links.
-fn page_numbers(current: usize, pages: usize) -> Vec<Option<usize>> {
-    let mut wanted: Vec<usize> = [1, pages]
-        .into_iter()
-        .chain(current.saturating_sub(1).max(1)..=(current + 1).min(pages))
-        .filter(|n| *n >= 1 && *n <= pages)
-        .collect();
-    wanted.sort_unstable();
-    wanted.dedup();
-
-    let mut out = Vec::with_capacity(wanted.len() + 2);
-    let mut previous = 0usize;
-    for n in wanted {
-        if previous != 0 && n > previous + 1 {
-            out.push(None);
-        }
-        out.push(Some(n));
-        previous = n;
-    }
-    out
-}
-
-/// Pagination over a listing: what is being shown, and the way to the rest of it.
-///
-/// `href` builds the URL of one page — the caller owns the listing's filters and puts
-/// them back into every link, so paging never drops a filter and a link can be sent to
-/// somebody as it is.
-pub fn pagination(w: Window, href: impl Fn(usize) -> String) -> El {
-    if w.total == 0 {
-        return el("div").class("mj-hidden");
-    }
-    let range = w.range();
-    let summary = el("p").class("mj-pagination-summary").text(format!(
-        "{}–{} of {}",
-        range.start + 1,
-        range.end,
-        w.total
-    ));
-    if w.pages() == 1 {
-        return el("nav").class("mj-pagination").child(summary);
-    }
-
-    let step = |label: &str, to: Option<usize>| {
-        let li = el("li");
-        match to {
-            Some(n) => li.child(
-                el("a")
-                    .class("mj-page-link")
-                    .attr("href", href(n))
-                    .attr("rel", if n < w.page { "prev" } else { "next" })
-                    .text(label),
-            ),
-            None => li.child(
-                el("span")
-                    .class("mj-page-link mj-page-link--disabled")
-                    .attr("aria-disabled", "true")
-                    .text(label),
-            ),
-        }
-    };
-
-    let mut list = el("ul")
-        .class("mj-pagination-list")
-        .child(step("Previous", (w.page > 1).then(|| w.page - 1)));
-    for slot in page_numbers(w.page, w.pages()) {
-        list = list.child(match slot {
-            Some(n) if n == w.page => el("li").child(
-                el("span")
-                    .class("mj-page-link mj-page-link--current")
-                    .attr("aria-current", "page")
-                    .text(n.to_string()),
-            ),
-            Some(n) => el("li").child(
-                el("a")
-                    .class("mj-page-link")
-                    .attr("href", href(n))
-                    .attr("aria-label", format!("Page {n}"))
-                    .text(n.to_string()),
-            ),
-            None => el("li").child(
-                el("span")
-                    .class("mj-page-gap")
-                    .attr("aria-hidden", "true")
-                    .text("…"),
-            ),
-        });
-    }
-    list = list.child(step("Next", (w.page < w.pages()).then(|| w.page + 1)));
-
-    el("nav")
-        .class("mj-pagination")
-        .attr("aria-label", "Pagination")
-        .child(summary)
-        .child(list)
-}
-
 /// A row of filters a reader browses by: a label, where it goes, how many are behind it,
 /// and whether it is the one in force. It is the same catalogue the sidebar shows, put
 /// where the listing is, so a set of nine hundred rows is entered by its parts rather
@@ -776,26 +557,6 @@ pub fn id_cell(href: impl Into<String>, id: impl Into<String>) -> El {
             .attr("title", id.clone())
             .text(id),
     )
-}
-
-/// A class-safe form of a status word: lowercase ASCII letters, digits and dashes, so a
-/// word from data can never build a class name that is not one.
-fn css_word(word: &str) -> String {
-    let cleaned: String = word
-        .chars()
-        .map(|c| {
-            if c.is_ascii_alphanumeric() {
-                c.to_ascii_lowercase()
-            } else {
-                '-'
-            }
-        })
-        .collect();
-    if cleaned.is_empty() {
-        "unknown".into()
-    } else {
-        cleaned
-    }
 }
 
 #[cfg(test)]
@@ -849,51 +610,20 @@ mod tests {
     }
 
     #[test]
-    fn a_status_word_cannot_build_a_class_it_is_not() {
-        assert_eq!(css_word("fail"), "fail");
-        assert_eq!(css_word("not ok"), "not-ok");
-        assert_eq!(css_word("\" onload=x"), "--onload-x");
-        assert_eq!(css_word(""), "unknown");
-    }
-
-    #[test]
-    fn a_badge_shows_the_word_and_not_only_the_colour() {
-        let rendered = badge("fail", "fail").render();
-        assert!(rendered.contains("mj-badge--fail"), "{rendered}");
-        assert!(rendered.contains(">fail<"), "{rendered}");
-    }
-
-    #[test]
-    fn a_window_is_clamped_to_the_pages_that_exist() {
-        // page 0 and page 900 of a three-page listing are both a page there is
-        assert_eq!(Window::new(0, 50, 120).page, 1);
-        assert_eq!(Window::new(900, 50, 120).page, 3);
-        assert_eq!(Window::new(2, 50, 120).range(), 50..100);
-        // the last page is short, and its range stops at what there is
-        assert_eq!(Window::new(3, 50, 120).range(), 100..120);
-        // an empty listing still has a page, and slicing it takes nothing
-        let empty = Window::new(1, 50, 0);
-        assert_eq!(empty.pages(), 1);
-        assert_eq!(empty.range(), 0..0);
-    }
-
-    #[test]
-    fn a_thousand_pages_do_not_render_a_thousand_links() {
-        // the first, the last, the neighbours, and a gap for what is skipped
-        assert_eq!(
-            page_numbers(7, 19),
-            vec![Some(1), None, Some(6), Some(7), Some(8), None, Some(19)]
+    fn code_is_highlighted_scrolls_and_stays_text() {
+        let rendered = code("json", "{\"a\": \"<script>\"}").render();
+        assert!(
+            rendered.starts_with(
+                r#"<div class="mj-code"><pre tabindex="0" class="mj-pre giallo z-code" >"#
+            ),
+            "{rendered}"
         );
-        // no gap marker where nothing is skipped
-        assert_eq!(page_numbers(2, 3), vec![Some(1), Some(2), Some(3)]);
-        assert_eq!(page_numbers(1, 1), vec![Some(1)]);
-    }
-
-    #[test]
-    fn a_listing_of_one_page_offers_no_page_links() {
-        let rendered = pagination(Window::new(1, 50, 12), |n| format!("?page={n}")).render();
-        assert!(rendered.contains("1–12 of 12"), "{rendered}");
-        assert!(!rendered.contains("mj-page-link"), "{rendered}");
+        assert!(rendered.contains(r#"data-lang="json""#), "{rendered}");
+        assert!(!rendered.contains("<script>"), "{rendered}");
+        let yaml = file(".ai/repo/project/issues/I1.yaml", "id: I1\n").render();
+        assert!(yaml.contains(r#"data-lang="yaml""#), "{yaml}");
+        let value = json(&serde_json::json!({"n": 1})).render();
+        assert!(value.contains(r#"data-lang="json""#), "{value}");
     }
 
     #[test]

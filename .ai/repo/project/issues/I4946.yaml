@@ -1,0 +1,31 @@
+id: I4946
+milestone: the-ui-implements-through-the-mesh
+title: "The execution journal is written outside the store's lock, so a slow disk stalls no reader of the store"
+slug: the-journal-is-written-outside-the-stores-lock
+priority: p2
+profile: implementation
+parallel_safe: true
+serves:
+  - "any-work-is-implemented-from-the-ui-through-the-mesh#the-output-is-persisted-and-replayed"
+objective: "Move the journal's file I/O (append, compaction, forget) out from under ExecutionStore's mutex, keeping the order of events per execution, so that one slow write blocks no publish, read or event stream of another execution."
+why: "An independent review of #3290 (I4883) found that execution::durable is written while the store's mutex is held (store.rs, journal_write): every publish, list and event read of every execution waits for a write, a compaction or an fsync of any one, and a disk that stalls stalls the whole server's executions. Recorded by the review-findings builder (fix/ui-mission-review-findings) as a follow-up, deliberately not fixed there."
+current_state: "Read on 5452d88f71a (I4883's head): ExecutionStore::publish_locked calls journal_write under the inner lock; compaction of a damaged file reads and rewrites it under the same lock."
+desired_state: "Journal writes are queued in order per execution and done without the store's lock held; a reader of the store never waits for the disk, and a failed write is still reported on the execution."
+scope:
+  - "apps/majordomus-cli/src/execution/store.rs"
+  - "apps/majordomus-cli/src/execution/durable.rs"
+  - ".ai/repo/project/issues/I4946.yaml"
+non_scope:
+  - "The journal's format and its sync policy (I4885)"
+depends_on:
+  - "I4883"
+acceptance_criteria:
+  - "A journal whose write blocks (a test seam that holds it) does not block a read of another execution's events"
+  - "Events reach the journal in the order they were published, per execution"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib execution::"
+  - "majordomus plan validate"
+evidence_required:
+  - "apps/majordomus-cli/src/execution/store.rs"
+created_at: 2026-12-01
+updated_at: 2026-12-01

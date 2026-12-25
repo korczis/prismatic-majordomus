@@ -5,7 +5,26 @@
 
 The one declaration of how every surface of this tool looks — the semantic roles, the status vocabulary, the type scale, the theme contract — as this executable carries it: its fingerprint, its tokens, what any one of them means, and whether the colours it pairs are readable on one another. The stylesheets the site and the Cockpit load, the tokens the executable's own pages compile in, and the dataset the site's templates read are all projections of it; a page compares its `--mj-design` with this fingerprint to know whether it is wearing the design this executable was built with.
 
-Stability: behaviorally_verified. Capabilities: 7.
+Stability: behaviorally_verified. Capabilities: 8.
+
+## `design.components` — The component kit and what proves it
+
+Every component the UI and the Cockpit are composed of, read from the kit's own source as this executable was built from it: what it is, where it is defined, the tests that call it, the property tests that hold it for generated input, the name its benchmark reports under, and a sample of its markup exactly as a page carries it. The page that draws them is /ui/components.
+
+| | |
+|---|---|
+| kind | query |
+| stability | behaviorally_verified |
+| MCP tool | `majordomus_design_components` |
+| HTTP | `GET /api/v1/design/components` |
+| cache | — |
+| benchmark | required |
+| provenance | builtin majordomus_cli::capability::builtin::design |
+| tags | design, ui, introspection |
+
+Input: none.
+
+Output: `ComponentList`.
 
 ## `design.contrast` — Whether the declared colours can be read
 

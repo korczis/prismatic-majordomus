@@ -6,7 +6,7 @@ summary: 'Paste one line, get a verified binary for this machine, and run majord
 category: adoption
 status: active
 target: guaranteed
-weight: 2
+weight: 1
 actors: [operator, maintainer]
 difficulty: basic
 commands: [version, init, doctor]

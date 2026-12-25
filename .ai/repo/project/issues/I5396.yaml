@@ -1,0 +1,43 @@
+id: I5396
+milestone: repository-automation-is-typed
+title: "A diagram typed as text is found by a typed capability, and the embedded Python that found it is deleted"
+slug: box-art-is-found-in-rust
+priority: p1
+profile: implementation
+objective: "Replace scripts/ci/diagram-check, a shell script around 170 lines of embedded Python, with diagram.check: one capability on CLI, MCP and HTTP, with property tests, and delete the script, its two shell cases and the baseline that reached zero."
+why: "The owner's order of 2026-12-25, verbatim: 'nenavidim python, chci vsude kde to je mozne rhai/rust/wasm + full test bench lean coverage, enforced, always'. inventory.jsonl already names the target: 'belongs in a typed document-analysis capability (Python embedded in bash is a third language)'. The owner's later orders of the same day, verbatim: 'vse musi byt extensible, hackable, easy to use, documented, 100 % test and bench covered, documented, marketed, presented ui/ux/dx'."
+current_state: "The gate starts python3, does not parse under the bash 3.2 of a stock Mac, answers only on the command line, and is measured by two shell cases that skip where python3 does not start."
+desired_state: "The same verdicts on every surface from one Rust function, tested by the crate on every platform."
+scope:
+  - ".ai/repo/automation"
+  - ".ai/repo/ci/gates.yaml"
+  - ".ai/repo/ci/suite-durations.tsv"
+  - ".ai/repo/diagram-baseline.txt"
+  - ".ai/repo/rules/project/a-diagram-is-drawn-not-typed.v2.md"
+  - "apps/majordomus-cli/src/diagram.rs"
+  - "apps/majordomus-cli/src/diagram"
+  - "apps/majordomus-cli/src/capability/builtin/diagram.rs"
+  - "apps/majordomus-cli/src/commands/diagram.rs"
+  - "apps/majordomus-cli/src/cli.rs"
+  - "apps/majordomus-cli/tests/diagram_check.rs"
+  - "docs/DIAGRAMS.md"
+  - "scripts/ci/diagram-check"
+  - "test/cases/272_diagrams_are_drawn.sh"
+  - "test/cases/3106_every_published_tree_draws_its_diagrams.sh"
+depends_on:
+  - "I5395"
+serves:
+  - "repository-automation-is-typed#domain-shell-ratchet"
+acceptance_criteria:
+  - "Every block cases 272 and 3106 planted is judged as they judged it, by the crate's tests"
+  - "The gate diagram-check runs the capability and refuses any drawing, with no baseline"
+  - "No text makes the reader fail, and every line it names exists (property test)"
+  - "python.jsonl and inventory.jsonl no longer name the script or its cases"
+validation:
+  - "bin/majordomus-cli diagram check"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib diagram::drawn"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test diagram_check"
+evidence_required:
+  - "test_diagram_check"
+created_at: 2026-12-25
+updated_at: 2026-12-25

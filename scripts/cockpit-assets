@@ -42,6 +42,8 @@ COPIES="site/nav.js share/ui/nav.js
 site/theme.js share/ui/theme.js
 site/nav.js share/cockpit/nav.js
 site/theme.js share/cockpit/theme.js
+site/diagrams.js share/ui/diagrams.js
+site/diagrams.js share/cockpit/diagrams.js
 share/cockpit/socket.js share/ui/socket.js"
 CHECK=0
 [ "${1:-}" = "--check" ] && CHECK=1
@@ -126,6 +128,11 @@ cp "$ROOT/node_modules/cytoscape/dist/cytoscape.min.js" "$ROOT/share/ui/vendor/c
 # the Observatory's proof scenes (ADR 0160) are drawn with the same pinned p5, loaded only
 # by that screen; a checkout without it says so on the stage and keeps the scenes as rows
 cp "$ROOT/node_modules/p5/lib/p5.min.js" "$ROOT/share/ui/vendor/p5.min.js"
+
+# the site's diagram viewer draws with the pinned Mermaid (ADR 0152, I2656); its largest
+# library, fetched by the viewer and only on a page that holds a diagram; not committed
+cp "$ROOT/node_modules/mermaid/dist/mermaid.min.js" "$OUT/vendor/mermaid.min.js"
+cp "$ROOT/node_modules/mermaid/dist/mermaid.min.js" "$ROOT/share/ui/vendor/mermaid.min.js"
 
 printf '==> cockpit-assets: done\n'
 ls -l "$OUT" "$OUT/vendor" | sed 's/^/    /'

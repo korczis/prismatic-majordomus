@@ -48,6 +48,7 @@ pub(crate) mod deploy;
 pub(crate) mod design;
 pub(crate) mod devcontext;
 pub mod devtask;
+pub(crate) mod diagram;
 pub(crate) mod directories;
 pub(crate) mod distribution;
 pub mod economics;
@@ -81,6 +82,7 @@ pub(crate) mod perf;
 pub mod plan;
 pub(crate) mod proceed;
 pub(crate) mod product;
+pub(crate) mod python;
 pub mod quality;
 pub mod reasoning;
 pub mod recover;
@@ -222,6 +224,8 @@ pub fn modules() -> Vec<ModuleDescriptor> {
         server,
         mcp,
         session_domain,
+        python,
+        diagram,
         shell,
         layout,
         pack,

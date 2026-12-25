@@ -26,9 +26,11 @@
 @import "../../design/theme.css";
 @import "../../design/surface.css";
 @import "../../design/status.css";
+@import "../../design/code.css";
 /* hand-written and shared with the site: the accessible base and the primitives */
 @import "../../design/base.css";
 @import "../../design/primitives.css";
+@import "../../design/figure.css";
 @plugin "flowbite/plugin";
 @source "../../../apps/*/src/ui/navbar.html";
 /* Flowbite's own sources, as its Tailwind 4 setup asks: the classes its components set
@@ -199,35 +201,6 @@
   .mj-main {
     @apply min-w-0 flex-1 py-6;
   }
-  .mj-page-head {
-    @apply mb-5;
-  }
-  /* A heading is an identity here — `document.docs/EXTRACTION_REPORT.md` — and an identity
-     has no spaces to break at. Breaking anywhere is right for a name; wrapping the page
-     sideways is not. */
-  .mj-page-title {
-    @apply text-xl font-semibold tracking-tight [overflow-wrap:anywhere];
-    color: var(--mj-fg);
-  }
-  .mj-page-subtitle {
-    @apply mt-1 max-w-[var(--mj-measure)] [overflow-wrap:anywhere];
-    color: var(--mj-muted);
-  }
-  .mj-crumbs {
-    @apply mb-2 flex min-w-0 flex-wrap items-center gap-1 text-label [overflow-wrap:anywhere];
-    color: var(--mj-muted);
-  }
-  .mj-crumbs li + li::before {
-    content: "/";
-    @apply mr-1 opacity-50;
-  }
-  .mj-crumbs a {
-    @apply no-underline;
-    color: inherit;
-  }
-  .mj-crumbs a:hover {
-    color: var(--mj-fg);
-  }
 
   .mj-footer {
     @apply mx-auto flex w-full max-w-[var(--mj-cockpit)] flex-wrap items-center gap-2 px-4 py-6 text-label;
@@ -242,74 +215,9 @@
 
   /* ---------------------------------------------------------------- statistics */
 
-  .mj-stats {
-    @apply grid min-w-0 gap-px overflow-hidden rounded-lg sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6;
-    background: var(--mj-line);
-    border: 1px solid var(--mj-line);
-  }
-  .mj-stat {
-    @apply flex flex-col gap-0.5 p-3;
-    background: var(--mj-raised);
-  }
-  .mj-stat-value {
-    @apply font-mono text-2xl font-semibold leading-none tracking-tight;
-    color: var(--mj-fg);
-  }
-  .mj-stat-label {
-    @apply text-small;
-  }
-  .mj-stat-source {
-    @apply font-mono text-meta;
-    color: var(--mj-muted);
-  }
 
   /* ---------------------------------------------------------------- pagination */
 
-  .mj-pagination {
-    @apply flex flex-wrap items-center justify-between gap-3 pt-3;
-    border-top: 1px solid var(--mj-line);
-  }
-  .mj-pagination-summary {
-    @apply font-mono text-small;
-    color: var(--mj-muted);
-  }
-  /* Wrapping is what a pager owes a narrow viewport: twenty-four page links do not fit in
-     320 CSS pixels, and a row that cannot wrap makes the whole document scroll sideways
-     (WCAG 2.1 reflow). The rounding below is by first and last child, so it survives. */
-  .mj-pagination-list {
-    @apply inline-flex flex-wrap items-center justify-center -space-x-px;
-  }
-  .mj-page-link {
-    @apply flex h-8 items-center justify-center px-3 text-small leading-tight no-underline;
-    background: var(--mj-raised);
-    border: 1px solid var(--mj-line);
-    color: var(--mj-muted);
-  }
-  .mj-pagination-list li:first-child .mj-page-link {
-    @apply rounded-l-lg;
-  }
-  .mj-pagination-list li:last-child .mj-page-link {
-    @apply rounded-r-lg;
-  }
-  a.mj-page-link:hover {
-    background: var(--mj-sunken);
-    color: var(--mj-fg);
-  }
-  .mj-page-link--current {
-    @apply font-semibold;
-    background: var(--mj-accent-soft);
-    border-color: var(--mj-accent-line);
-    color: var(--mj-accent-strong);
-  }
-  .mj-page-link--disabled {
-    @apply cursor-not-allowed opacity-50;
-  }
-  .mj-page-gap {
-    @apply flex h-8 items-center justify-center px-2 text-small;
-    background: var(--mj-raised);
-    border: 1px solid var(--mj-line);
-    color: var(--mj-muted);
-  }
 
   /* ----------------------------------------------------------------- listings */
 
@@ -650,28 +558,6 @@
   }
   .mj-progress-text {
     @apply relative z-10 w-full text-center font-mono text-meta;
-  }
-  .mj-log {
-    @apply max-h-96 overflow-y-auto rounded-md p-2 font-mono text-label;
-    background: var(--mj-sunken);
-    border: 1px solid var(--mj-line);
-    color: var(--mj-fg);
-  }
-  .mj-log-line {
-    @apply flex flex-wrap items-baseline gap-2 py-0.5;
-  }
-  .mj-log-time {
-    @apply shrink-0 text-meta;
-    color: var(--mj-muted);
-  }
-  /* The stream name carries the status the word is filed under: `stderr` is filed as bad. */
-  .mj-log-stream {
-    @apply shrink-0 rounded-sm px-1 text-meta uppercase tracking-caps;
-    border: 1px solid var(--mj-line);
-    color: var(--mj-status-fg, var(--mj-muted));
-  }
-  .mj-log-text {
-    @apply min-w-0 break-words whitespace-pre-wrap;
   }
   .mj-connection {
     @apply mb-2 flex items-center gap-1.5 text-label;

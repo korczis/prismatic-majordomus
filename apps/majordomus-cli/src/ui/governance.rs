@@ -8,8 +8,8 @@ use crate::cockpit::html::el;
 use super::shell::View;
 use super::source::{ask_all, Source};
 use super::view::{
-    counts, donut, hero, kpi, kpi_count, kpi_state, list, panel, state, table, text, unanswered,
-    wide,
+    counts, donut, fact, fact_tiles, hero, kpi, kpi_count, kpi_state, list, panel, state, table,
+    text, unanswered, wide,
 };
 
 /// The route of the screen.
@@ -52,12 +52,12 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
                             el("a")
                                 .class("mj-ui-row-link")
                                 .attr("href", super::rule::href(&id))
-                                .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
+                                .child(el("span").class("mj-ui-mono mj-muted").text(id.clone()))
                                 .child(super::prose::title(&text(&rule, "title"))),
                         ),
                     )
                     .child(el("td").child(state(r, "state")))
-                    .child(el("td").class("mj-ui-dim").text(text(r, "meaning")))
+                    .child(el("td").class("mj-muted").text(text(r, "meaning")))
             })
             .collect::<Vec<_>>();
         table(
@@ -67,7 +67,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
         )
     });
 
-    let mut grid = el("div").class("mj-ui-grid");
+    let mut grid = el("div").class("mj-panels");
     if let Some(inspector) = inspected {
         grid = grid.child(wide(inspector));
     }
@@ -82,14 +82,11 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
             "Coverage",
             "The rules by class and by what proves them; the classes overlap, so they are listed, not summed.",
             unanswered(rules).unwrap_or_else(|| {
-                el("dl").class("mj-ui-facts").children(
+                fact_tiles(
                     counts(rules, "/coverage")
                         .into_iter()
                         .map(|(name, n)| {
-                            el("div")
-                                .class("mj-ui-fact")
-                                .child(el("dt").text(name.replace('_', " ")))
-                                .child(el("dd").text(n.to_string()))
+                            fact(name.replace('_', " "), el("span").text(n.to_string()))
                         }),
                 )
             }),
@@ -104,7 +101,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
 
     View::new(
         "Governance",
-        el("div").class("mj-ui-stack").child(top).child(grid),
+        el("div").class("mj-blocks").child(top).child(grid),
     )
 }
 

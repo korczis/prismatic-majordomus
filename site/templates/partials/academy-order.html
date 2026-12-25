@@ -1,0 +1,11 @@
+{#- The academy's order, as lesson ids separated by a space: from the first steps to the hard
+    ones, and within a level by the taxonomy's own category order. A lesson is a use case with a
+    recorded run, so one that is only described is not a lesson. The caller sets `cat`
+    (catalogue.json) and captures this with a set block; the academy and every lesson read the
+    same order from here, so a new use case takes its place by being written. -#}
+{%- for level in ["basic", "intermediate", "advanced"] -%}
+{%- for c in cat.categories -%}{%- for uid in c.use_cases -%}
+{%- set u = cat.use_cases[cat.uc_index[uid]] -%}
+{%- if u.evidence and u.status != "draft" and u.difficulty == level %}{{ uid }} {% endif -%}
+{%- endfor -%}{%- endfor -%}
+{%- endfor -%}

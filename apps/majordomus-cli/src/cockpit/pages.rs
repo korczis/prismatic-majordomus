@@ -45,8 +45,9 @@ use crate::capability::builtin::lifecycle::{
 use super::html::{el, empty, El, Node};
 use super::nav::Area;
 use super::view::{
-    alert, badge, card, card_with, cell, chips, details, facts, id_cell, kind_badge, link, mono,
-    nothing, pagination, pre, row, statistic, table, tag, text_cell, word_badge, Window, PER_PAGE,
+    alert, badge, card, card_with, cell, chips, code, details, facts, file, id_cell, json,
+    kind_badge, link, mono, nothing, pagination, pre, row, statistic, table, tag, text_cell,
+    word_badge, Window, PER_PAGE,
 };
 
 /// What a page hands back: the area it belongs to, its title and subtitle, its trail, and
@@ -132,7 +133,7 @@ fn tally_statistics(tallies: &impl serde::Serialize, source: &str) -> El {
 /// [`tally_statistics`], with the fields whose count is not known in this answer: those
 /// render "unknown" rather than a zero that reads as a measurement.
 fn tally_statistics_with(tallies: &impl serde::Serialize, source: &str, unknown: &[&str]) -> El {
-    let mut strip = el("div").class("mj-stats");
+    let mut strip = el("ul").class("mj-kpis");
     if let Ok(Value::Object(fields)) = serde_json::to_value(tallies) {
         for (field, value) in fields {
             let shown = if unknown.contains(&field.as_str()) {
@@ -194,8 +195,8 @@ pub fn overview(ctx: &Context) -> Page {
     };
 
     let counted = &report.capabilities;
-    let statistics = el("div")
-        .class("mj-stats")
+    let statistics = el("ul")
+        .class("mj-kpis")
         .child(super::view::asked_statistic(
             counted.total.to_string(),
             "capabilities",
@@ -462,7 +463,7 @@ fn four_questions(ctx: &Context) -> El {
                 .attr("data-question", q.id.as_str())
                 .child(
                     el("h3")
-                        .class("mj-card-title")
+                        .class("mj-panel-title")
                         .text(&q.title)
                         .text(" ")
                         .child(badge(q.status.as_str(), q.status.as_str())),
@@ -1099,14 +1100,14 @@ pub fn capability(ctx: &Context, id: &str) -> Page {
                     "Input · {}",
                     c.input.name.as_deref().unwrap_or("(anonymous)")
                 ),
-                pre(serde_json::to_string_pretty(&c.input.schema).unwrap_or_default()),
+                json(&c.input.schema),
             ))
             .child(details(
                 format!(
                     "Output · {}",
                     c.output.name.as_deref().unwrap_or("(anonymous)")
                 ),
-                pre(serde_json::to_string_pretty(&c.output.schema).unwrap_or_default()),
+                json(&c.output.schema),
             )),
     );
 
@@ -1136,10 +1137,7 @@ pub fn capability(ctx: &Context, id: &str) -> Page {
                             details(
                                 case.name,
                                 el("div")
-                                    .child(pre(
-                                        serde_json::to_string_pretty(&case.input)
-                                            .unwrap_or_default(),
-                                    ))
+                                    .child(json(&case.input))
                                     .when(c.exposure.http.is_some(), |d| {
                                         d.child(
                                             el("button")
@@ -1718,12 +1716,7 @@ pub fn object(ctx: &Context, uri: &str) -> Page {
     let metadata = value
         .get("metadata")
         .filter(|m| !m.is_null())
-        .map(|m| {
-            card(
-                "Front matter",
-                pre(serde_json::to_string_pretty(m).unwrap_or_default()),
-            )
-        })
+        .map(|m| card("Front matter", json(m)))
         .unwrap_or_else(|| card("Front matter", nothing("This object carries none.")));
 
     Page::new(
@@ -1739,7 +1732,10 @@ pub fn object(ctx: &Context, uri: &str) -> Page {
                 ))
             })
             .child(metadata)
-            .child(card("Content", pre(content))),
+            .child(card("Content", document(ctx, &path, content)))
+            .when(is_document(&path), |d| {
+                d.child(details("The file as it is", file(&path, content)))
+            }),
     )
     .subtitle(if title.is_empty() {
         format!("An object of kind {kind}")
@@ -1751,6 +1747,35 @@ pub fn object(ctx: &Context, uri: &str) -> Page {
         ("Objects", Some("/cockpit/objects")),
         (&identity, None),
     ])
+}
+
+/// Whether the file at `path` is written to be read as a document.
+fn is_document(path: &str) -> bool {
+    crate::highlight::language_of(path) == "markdown"
+}
+
+/// A file of the layer as a reader wants it: a document drawn as a document, with its links
+/// leading to the objects they name, and any other file as highlighted text.
+fn document(ctx: &Context, path: &str, content: &str) -> El {
+    if !is_document(path) {
+        return file(path, content);
+    }
+    let held = ask::<ObjectList>(ctx, "objects.list", json!({})).map_or(Vec::new(), |l| l.objects);
+    let resolve = |to: &str| {
+        let object = held.iter().find(|o| o.path == to)?;
+        Some(format!(
+            "/cockpit/object?uri={}",
+            percent_encode(&object.uri)
+        ))
+    };
+    crate::web::markdown::document(
+        content,
+        &crate::web::markdown::Page {
+            path,
+            top: 3,
+            resolve: &resolve,
+        },
+    )
 }
 
 // --------------------------------------------------------------------- graphs
@@ -1867,11 +1892,11 @@ pub fn graph(ctx: &Context, id: &str, query: &[(String, String)]) -> Page {
     );
 
     let viewer = el("section")
-        .class("mj-card")
+        .class("mj-panel")
         .child(
             el("div")
-                .class("mj-card-head")
-                .child(el("h2").class("mj-card-title").text("Graph"))
+                .class("mj-panel-head")
+                .child(el("h2").class("mj-panel-title").text("Graph"))
                 .child(
                     el("div")
                         .class("mj-graph-controls")
@@ -2111,7 +2136,7 @@ fn record_card(title: &str, r: Option<&Record>, empty_note: &str) -> El {
                 d.child(alert("fail", &r.next_action_withheld))
             })
             .when(!r.next_action.is_empty(), |d| {
-                d.child(el("h3").class("mj-card-title").text("Next action"))
+                d.child(el("h3").class("mj-panel-title").text("Next action"))
                     .child(pre(r.next_action.clone()))
             }),
     )
@@ -2353,7 +2378,7 @@ fn recovery_card(r: &Recovery) -> El {
             r.balance.note.clone(),
         ))
         .when(!r.stranded.is_empty(), |d| {
-            d.child(el("h3").class("mj-card-title").text("Cannot close themselves"))
+            d.child(el("h3").class("mj-panel-title").text("Cannot close themselves"))
                 .child(table(
                     &["Episode", "Why", "Clears it"],
                     r.stranded
@@ -2369,7 +2394,7 @@ fn recovery_card(r: &Recovery) -> El {
                 ))
         })
         .when(!r.orphans.is_empty(), |d| {
-            d.child(el("h3").class("mj-card-title").text("Temporary files left behind"))
+            d.child(el("h3").class("mj-panel-title").text("Temporary files left behind"))
                 .child(table(
                     &["Path", "Bytes"],
                     r.orphans
@@ -2429,7 +2454,7 @@ fn closed_card(c: &ClosedSessions) -> El {
         "Closed episodes",
         badge("info", format!("{} tracked", c.total)),
         el("div")
-            .child(el("div").class("mj-stats").children(vec![
+            .child(el("ul").class("mj-kpis").children(vec![
                 statistic(c.total.to_string(), "closed records", "the session records"),
                 statistic(
                     c.on_this_branch.to_string(),
@@ -2639,7 +2664,7 @@ pub fn continuity(ctx: &Context) -> Page {
                 ),
             ]))
             .child(
-                el("div").class("mj-stats").children(
+                el("ul").class("mj-kpis").children(
                     c.tallies
                         .iter()
                         .map(|(k, n)| {
@@ -2746,8 +2771,8 @@ pub fn directories(ctx: &Context, query: &[(String, String)]) -> Page {
         "Coverage",
         el("div")
             .child(
-                el("div")
-                    .class("mj-stats")
+                el("ul")
+                    .class("mj-kpis")
                     .child(statistic(
                         report.tallies.directories.to_string(),
                         "directories",
@@ -4497,8 +4522,8 @@ pub fn topology(ctx: &Context) -> Page {
             ))
             .child(
                 el("section")
-                    .class("mj-card")
-                    .child(el("h2").class("mj-card-title").text("Constellation"))
+                    .class("mj-panel")
+                    .child(el("h2").class("mj-panel-title").text("Constellation"))
                     .child(
                         el("div")
                             .class("mj-topology")
@@ -4516,7 +4541,7 @@ pub fn topology(ctx: &Context) -> Page {
             .child(card(
                 "The same thing, as text",
                 el("div")
-                    .child(el("div").class("mj-stats")
+                    .child(el("ul").class("mj-kpis")
                         .child(statistic(summary.builtin.to_string(), "builtin capabilities", "the registry"))
                         .child(statistic(summary.mcp_tools.to_string(), "MCP tools", "the registry's MCP exposures"))
                         .child(statistic(summary.http_routes.to_string(), "HTTP routes", "the registry's HTTP exposures"))
@@ -4586,8 +4611,8 @@ pub fn activity(ctx: &Context) -> Page {
             ))
             .child(
                 el("section")
-                    .class("mj-card")
-                    .child(el("h2").class("mj-card-title").text("Executions over time"))
+                    .class("mj-panel")
+                    .child(el("h2").class("mj-panel-title").text("Executions over time"))
                     .child(
                         el("div")
                             .class("mj-activity")
@@ -4916,7 +4941,7 @@ pub fn worktrees(ctx: &Context) -> Page {
                         })
                         .collect(),
                 ))
-                .child(pre(format!(
+                .child(code("bash", format!(
                     "majordomus worktree migrate --plan   # the same plan, from a terminal\nmajordomus worktree migrate          # apply the {} movable step(s), verified\n{}",
                     p.movable,
                     if p.blocked > 0 { "# blocked steps say what to do; nothing is overwritten or forced\n" } else { "" }
@@ -4930,15 +4955,16 @@ pub fn worktrees(ctx: &Context) -> Page {
             .child(el("p").class("mj-prose").text(
                 "The Cockpit reads; the command line changes things. Every command below is the same service this page renders, and none of them takes a path — the path is derived.",
             ))
-            .child(pre(
+            .child(code(
+                "bash",
                 "majordomus worktree                          # where am I, and is that where I belong\nmajordomus worktree create <branch>          # start work: the branch from the trunk, the worktree at its path\ncd \"$(majordomus worktree path <branch>)\"\nmajordomus worktree migrate --plan           # what would move; nothing changes\nmajordomus worktree migrate                  # move, verify, report\nmajordomus worktree repair                   # drop stale registrations; deletes no directory\nmajordomus worktree cleanup                  # merged and clean: what could go, and how; deletes nothing\nmajordomus worktree remove <branch>          # one linked worktree; never dirty work unforced, never a branch",
             )),
     );
 
     let live = el("section")
-        .class("mj-card")
+        .class("mj-panel")
         .attr("data-mj-worktrees", "/api/v1/worktrees")
-        .child(el("h2").class("mj-card-title").text("Live"))
+        .child(el("h2").class("mj-panel-title").text("Live"))
         .child(el("p").class("mj-note").attr("data-mj-worktrees-note", "").text(
             "While this page is visible it asks /api/v1/worktrees every few seconds and reloads when a worktree is created, moved or removed, so what you see is what git holds now.",
         ));
@@ -5004,8 +5030,8 @@ pub fn peers(ctx: &Context) -> Page {
 fn peers_of(b: &Blackboard) -> Page {
     let unread = b.boards.iter().filter(|v| v.reason.is_some()).count();
 
-    let statistics = el("div")
-        .class("mj-stats")
+    let statistics = el("ul")
+        .class("mj-kpis")
         .child(super::view::asked_statistic(
             b.workers.len().to_string(),
             "workers",
@@ -5539,8 +5565,8 @@ fn throughput_card(t: &crate::integration::metrics::IntegrationThroughput) -> El
         Some(s) => format!("{s} s"),
         None => "no merge measured".to_string(),
     };
-    let strip = el("div")
-        .class("mj-stats")
+    let strip = el("ul")
+        .class("mj-kpis")
         .child(statistic(t.merges.to_string(), "merges", SOURCE))
         .child(statistic(
             format!("{:.1}", t.merges_per_day),
@@ -5607,7 +5633,8 @@ pub fn integration(ctx: &Context) -> Page {
             .child(el("p").class("mj-prose").text(
                 "The Cockpit reads; the command line acts, one merge at a time, each against a master observed a moment before, under the base branch's lease. Nothing here reaches the forge.",
             ))
-            .child(pre(
+            .child(code(
+                "bash",
                 "majordomus prs refresh                  # observe the forge now; the one network read\nmajordomus prs status                   # this queue, in rank order\nmajordomus prs explain <n>              # why one pull request is where it is\nmajordomus prs trains                   # the stacked pull requests, in landing order\nmajordomus prs drain --dry-run          # what the executor would do; changes nothing\nmajordomus prs drain --max 1            # merge the next provably safe one, verify, re-plan\nmajordomus prs drain --continuous       # drain, wait, drain again, until Ctrl-C\nmajordomus prs cleanup                  # list what is provably on master; --apply closes",
             )),
     );
@@ -6270,8 +6297,8 @@ pub fn commands(ctx: &Context, query: &[(String, String)]) -> Page {
                 badge("ok", index.fingerprint.clone()),
                 el("div")
                     .child(
-                        el("div")
-                            .class("mj-stats")
+                        el("ul")
+                            .class("mj-kpis")
                             .child(statistic(
                                 index.total.to_string(),
                                 "commands",
@@ -6586,8 +6613,8 @@ pub fn executions(ctx: &Context, query: &[(String, String)]) -> Page {
         Err(e) => return failed(Area::Executions, "Executions", e),
     };
 
-    let counters = el("div")
-        .class("mj-stats")
+    let counters = el("ul")
+        .class("mj-kpis")
         .child(statistic(
             list.remembered.to_string(),
             "remembered",
@@ -6928,7 +6955,7 @@ pub fn execution(ctx: &Context, id: &str) -> Page {
     let output_card = card(
         "Output",
         match (&e.output, &e.error) {
-            (Some(output), _) => pre(serde_json::to_string_pretty(output).unwrap_or_default()),
+            (Some(output), _) => json(output),
             (None, Some(error)) => el("div")
                 .child(alert("fail", format!("{}: {}", error.code, error.message)))
                 .child(match &error.suggestion {
@@ -6963,9 +6990,7 @@ pub fn execution(ctx: &Context, id: &str) -> Page {
     let input_card = card(
         "Input",
         el("div")
-            .child(pre(
-                serde_json::to_string_pretty(&e.input).unwrap_or_default()
-            ))
+            .child(json(&e.input))
             .child(el("p").class("mj-note").text(
                 "As it was stored: every value the capability's input schema marks sensitive was replaced before this was written down.",
             )),
@@ -7213,8 +7238,8 @@ pub fn design(ctx: &Context) -> Page {
                     .text("comparing the stylesheet with the executable"),
                 el("div")
                     .child(
-                        el("div")
-                            .class("mj-stats")
+                        el("ul")
+                            .class("mj-kpis")
                             .child(statistic(t.roles.to_string(), "roles", "the declaration"))
                             .child(statistic(t.statuses.to_string(), "statuses", "the declaration"))
                             .child(statistic(t.states.to_string(), "state words", "the declaration"))
@@ -7536,10 +7561,7 @@ pub fn entity(ctx: &Context, kind: &str, slug: &str) -> Page {
 
     let metadata = match &view.metadata {
         Value::Null => card("Front matter", nothing("This object carries none.")),
-        m => card(
-            "Front matter",
-            pre(serde_json::to_string_pretty(m).unwrap_or_default()),
-        ),
+        m => card("Front matter", json(m)),
     };
 
     // the commits that changed the file, as entity.show read them from git (I3314): a file
@@ -7590,7 +7612,13 @@ pub fn entity(ctx: &Context, kind: &str, slug: &str) -> Page {
             .child(surfaces_card)
             .child(history_card)
             .child(metadata)
-            .child(details("The file as it is", pre(&view.content))),
+            .when(is_document(&view.provenance.path), |d| {
+                d.child(card(
+                    "Content",
+                    document(ctx, &view.provenance.path, &view.content),
+                ))
+            })
+            .child(details("The file as it is", file(&view.provenance.path, &view.content))),
     )
     .subtitle(
         view.title
@@ -7692,11 +7720,7 @@ mod tests {
         let html = tally_statistics_with(&t, "worktree.topology", &["dirty"]).render();
         let fields = serde_json::to_value(&t).unwrap();
         let fields = fields.as_object().unwrap();
-        assert_eq!(
-            html.matches("mj-stat-label").count(),
-            fields.len(),
-            "{html}"
-        );
+        assert_eq!(html.matches("mj-kpi-label").count(), fields.len(), "{html}");
         for label in [
             "missing",
             "locked",

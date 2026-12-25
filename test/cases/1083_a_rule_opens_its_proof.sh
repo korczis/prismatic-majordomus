@@ -31,7 +31,7 @@ id="$(get /api/v1/rules | jq -r '[.rules[].rule | if type == "object" then .id e
 # ---------------------------------------------------------------- a rule
 page="$(get "/ui/governance?rule=$id")"
 printf '%s' "$page" | grep -q 'id="rule"' \
-  || { echo "    ?rule=$id opened no inspector:"; printf '%s\n' "$page" | grep -o 'mj-ui-empty">[^<]*' | sed 's/^/    | /'; echo; exit 1; }
+  || { echo "    ?rule=$id opened no inspector:"; printf '%s\n' "$page" | grep -o 'mj-empty">[^<]*' | sed 's/^/    | /'; echo; exit 1; }
 printf '%s' "$page" | grep -q 'What proves it' || { echo "    the inspector does not say what proves it"; exit 1; }
 
 # ---------------------------------------------------------------- the way in

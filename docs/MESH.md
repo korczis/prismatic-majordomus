@@ -46,7 +46,7 @@ dialable; `mesh doctor`'s `firewall` check names an executable the firewall does
 What it does not do: keep a server alive with nobody working. A session's server ends when its
 last client leaves (ADR 0003), so an enrolled machine is dialable while a session works on it;
 a machine that must be reachable with no session runs a hub (ADR 0199,
-[This repository's mesh](#this-repository-s-mesh)). Enrolling is `majordomus mesh enrol` on the
+[This repository's mesh](#this-repositorys-mesh)). Enrolling is `majordomus mesh enrol` on the
 machine, then committing the declaration ([Trust](#trust)).
 
 ## What it is, and what it is not
@@ -999,6 +999,8 @@ first — and names it on stderr (`asking the server of <checkout> at <url>`). T
 it refuses there is `mesh handover consume` without `--no-materialize`, because the handover
 would be written into the other checkout.
 
+<a id="this-repositorys-mesh"></a>
+
 ## This repository's mesh
 
 This repository runs its own mesh: `.ai/repo/mesh/majordomus.yaml` is committed with
@@ -1283,7 +1285,7 @@ tracked, enabled, `deny_unknown`, allowlists at least as many keys as the trust 
 machines, and names a hub — so adding a machine is a key under `trust.allow` and a node id in
 that row, in one commit — and a disposable repository proves every briefing answer and exit 10
 through the start event. A hub runs as a service that `majordomus mesh hub install` writes
-([The hubs as services](#this-repository-s-mesh)), held by
+([The hubs as services](#this-repositorys-mesh)), held by
 `test/cases/4783_the_hub_service_is_written_by_a_capability.sh`.
 
 ## The sccache client of a node

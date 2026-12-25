@@ -171,6 +171,44 @@ printf '#!/bin/sh\n"$BIN" serve --port 0 --idle 60 > serve.log 2>&1 &\n' > "$W/t
 MJ_ROOT="$W" expect_exit 0 "$W/scripts/ci/backlog-check"
 rm "$W/test/cases/99_probe.sh"
 
+# a merge attribute git could not read is not a rule nobody wrote (I5390). A stub git gives the
+# three answers that are no answer; the third is what git does when it cannot open
+# .gitattributes: it warns, says `unspecified` and exits 0.
+# MUTATION: the stderr of check-attr ignored -> `warns` is a finding, exit 10.
+git init -q "$W"
+printf 'x="$CONTENT_ROOT/use-cases"\n' > "$W/scripts/generate-site-data"
+mkdir -p "$W/site/content/use-cases" "$W/stub"
+cat > "$W/stub/git" <<'STUB'
+#!/bin/sh
+[ "$1" = check-attr ] || exec "$REAL_GIT" "$@"
+case "$ATTR" in
+  fails) echo 'fatal: the stub failed' >&2; exit 128 ;;
+  silent) exit 0 ;;
+  warns) echo "warning: unable to access '.gitattributes': Too many open files" >&2; echo "$4: merge: unspecified" ;;
+  *) exec "$REAL_GIT" "$@" ;;
+esac
+STUB
+chmod +x "$W/stub/git"
+REAL_GIT="$(command -v git)"; export REAL_GIT
+attr_gate() ( export ATTR="$1" MJ_ROOT="$W" PATH="$W/stub:$PATH"; "$W/scripts/ci/backlog-check" )
+expect_exit 0 attr_gate real
+expect_grep 'every site/content tree the generator rewrites is declared merge=derived'
+for how in 'fails:fatal: the stub failed' 'silent:git said nothing' 'warns:Too many open files'; do
+  expect_exit 12 attr_gate "${how%%:*}"
+  expect_grep "CANNOT MEASURE .*site/content/use-cases could not be read .*${how#*:}"
+  expect_no_grep 'does not resolve them on merge|is declared merge=derived|backlog-check: clean'
+done
+# beside a real finding the unread is still said, and the finding decides
+printf 'To land this, click the Merge pull request button on GitHub.\n' > "$W/docs/HOWTO.md"
+expect_exit 10 attr_gate silent
+expect_grep 'CANNOT MEASURE .*site/content/use-cases'
+rm "$W/docs/HOWTO.md"
+# and a rule that is truly absent is still a finding
+grep -v 'site/content/use-cases' "$ROOT/.gitattributes" > "$W/.gitattributes"
+expect_exit 10 attr_gate real
+expect_grep 'does not resolve them on merge: use-cases$'
+cp "$ROOT/.gitattributes" "$W/.gitattributes"; rm -r "$W/scripts/generate-site-data" "$W/site"
+
 # the behavioural case itself going missing
 rm "$W/test/cases/131_backlog_hygiene.sh"
 MJ_ROOT="$W" expect_exit 10 "$W/scripts/ci/backlog-check"

@@ -17,9 +17,9 @@ use crate::cockpit::view::word_badge;
 use super::shell::View;
 use super::source::{ask, ask_all, Answer, Availability, Source};
 use super::view::{
-    counts, day, donut, hero, kpi, kpi_count, kpi_not_observed, kpi_state, kpi_to, list, meter,
-    more, not_observed, nothing, panel_to, shown, state, strip, table, text, timeline, unanswered,
-    value, wide,
+    counts, day, deferred, donut, fact, fact_tiles, hero, kpi, kpi_count, kpi_not_observed,
+    kpi_state, kpi_to, list, meter, more, not_observed, nothing, panel_to, shown, state, strip,
+    table, text, timeline, unanswered, value, wide,
 };
 
 /// The route of the pull-request queue panel.
@@ -102,7 +102,7 @@ pub fn screen(ctx: &Context) -> View {
     );
 
     let grid = el("div")
-        .class("mj-ui-grid")
+        .class("mj-panels")
         .child(plan_panel(a(ROADMAP), a(PLAN)))
         .child(issues_panel(a(PLAN)))
         .child(wide(queue_placeholder()))
@@ -112,7 +112,7 @@ pub fn screen(ctx: &Context) -> View {
 
     View::new(
         "Dashboard",
-        el("div").class("mj-ui-stack").child(top).child(grid),
+        el("div").class("mj-blocks").child(top).child(grid),
     )
 }
 
@@ -191,7 +191,7 @@ pub fn milestone_row(m: &Value) -> El {
                 el("a")
                     .class("mj-ui-row-link")
                     .attr("href", super::milestone::href(&id))
-                    .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
+                    .child(el("span").class("mj-ui-mono mj-muted").text(id.clone()))
                     .child(super::prose::title(&text(m, "title"))),
             ),
         )
@@ -247,7 +247,7 @@ pub fn releases_panel(releases: &Answer, version: &Answer, limit: Option<usize>)
                     text(r, "published_at"),
                     format!("v{}", value(r, "version")),
                     el("span")
-                        .class("mj-ui-dim")
+                        .class("mj-muted")
                         .text(format!(
                             "{} · {}",
                             value(r, "channel"),
@@ -395,34 +395,19 @@ pub fn health_panel(health: &Answer) -> El {
 /// Where the queue panel will be. Without JavaScript it is a link to the panel's own page;
 /// the script replaces it with the panel once the screen has painted.
 fn queue_placeholder() -> El {
-    el("section")
-        .class("mj-ui-panel")
-        .attr("aria-label", "Pull-request queue")
-        .attr("data-panel-src", PULL_REQUESTS_PANEL)
-        .attr("aria-busy", "false")
-        .child(
-            el("header")
-                .class("mj-ui-panel-head")
-                .child(el("h2").class("mj-ui-panel-title").text("Pull-request queue"))
-                .child(el("p").class("mj-ui-panel-sub").text(
-                    "Asked on its own: integration.queue reads every open pull request and its checks, which would hold this screen back.",
-                )),
-        )
-        .child(
-            el("p").class("mj-ui-panel-body").child(
-                el("a")
-                    .class("mj-ui-link")
-                    .attr("href", PULL_REQUESTS_PANEL)
-                    .text("Open the pull-request queue"),
-            ),
-        )
+    deferred(
+        "Pull-request queue",
+        "Asked on its own: integration.queue reads every open pull request and its checks, which would hold this screen back.",
+        PULL_REQUESTS_PANEL,
+        "Open the pull-request queue",
+    )
 }
 
 /// The queue: its tallies, its throughput and the pull requests in rank order.
 pub fn queue_panel(queue: &Answer, selected: Option<u64>) -> El {
     let body = unanswered(queue).unwrap_or_else(|| {
         if queue.read("/observed").state != Availability::Available(Value::Bool(true)) {
-            return el("p").class("mj-ui-empty").text(format!(
+            return el("p").class("mj-empty").text(format!(
                 "The forge was not observed in this checkout: {}",
                 shown(&queue.read("/reason"))
             ));
@@ -486,7 +471,7 @@ pub fn queue_panel(queue: &Answer, selected: Option<u64>) -> El {
                     .child(el("td").text(value(a, "lane")))
                     .child(
                         el("td")
-                            .class("mj-ui-mono mj-ui-dim")
+                            .class("mj-ui-mono mj-muted")
                             .text(first_reasons(&reasons)),
                     )
             })
@@ -510,7 +495,7 @@ pub fn queue_panel(queue: &Answer, selected: Option<u64>) -> El {
                 )
         });
         el("div")
-            .class("mj-ui-stack")
+            .class("mj-blocks")
             .children(detail)
             .child(tallies)
             .child(table(
@@ -591,7 +576,7 @@ fn pull_request_detail(a: &Value) -> El {
             el("tr")
                 .child(el("td").class("mj-ui-mono").text(text(e, "kind")))
                 .child(el("td").child(state(e, "status")))
-                .child(el("td").class("mj-ui-dim").text(text(e, "detail")))
+                .child(el("td").class("mj-muted").text(text(e, "detail")))
         })
         .collect::<Vec<_>>();
     let factors = a
@@ -600,13 +585,13 @@ fn pull_request_detail(a: &Value) -> El {
         .map(|m| {
             m.iter()
                 .map(|(k, v)| {
-                    el("div")
-                        .class("mj-ui-fact")
-                        .child(el("dt").text(k.replace('_', " ")))
-                        .child(el("dd").class("mj-ui-mono").text(match v {
+                    fact(
+                        k.replace('_', " "),
+                        el("span").class("mj-ui-mono").text(match v {
                             Value::String(s) => s.clone(),
                             other => other.to_string(),
-                        }))
+                        }),
+                    )
                 })
                 .collect::<Vec<_>>()
         })
@@ -618,7 +603,7 @@ fn pull_request_detail(a: &Value) -> El {
         .child(
             el("div")
                 .class("mj-ui-detail-head")
-                .child(el("p").class("mj-ui-mono mj-ui-dim").text(format!(
+                .child(el("p").class("mj-ui-mono mj-muted").text(format!(
                     "#{number} · {} · {} → {}",
                     s("author"),
                     s("head_ref"),
@@ -643,19 +628,19 @@ fn pull_request_detail(a: &Value) -> El {
         )))
         .child(
             el("p")
-                .class("mj-ui-mono mj-ui-dim")
+                .class("mj-ui-mono mj-muted")
                 .text(strings("reasons").join(" · ")),
         )
-        .child(el("h4").class("mj-ui-panel-title").text("Gates"))
+        .child(el("h4").class("mj-panel-title").text("Gates"))
         .child(gates)
-        .child(el("h4").class("mj-ui-panel-title").text("Evidence"))
+        .child(el("h4").class("mj-panel-title").text("Evidence"))
         .child(table(
             &["Kind", "Verdict", "What it says"],
             evidence,
             "No evidence was recorded.",
         ))
-        .child(el("h4").class("mj-ui-panel-title").text("Paths it authors"))
-        .child(el("p").class("mj-ui-mono mj-ui-dim").text({
+        .child(el("h4").class("mj-panel-title").text("Paths it authors"))
+        .child(el("p").class("mj-ui-mono mj-muted").text({
             let paths = strings("authored_paths");
             if paths.is_empty() {
                 "none".into()
@@ -665,10 +650,10 @@ fn pull_request_detail(a: &Value) -> El {
         }))
         .child(
             el("h4")
-                .class("mj-ui-panel-title")
+                .class("mj-panel-title")
                 .text("Why it ranks where it does"),
         )
-        .child(el("dl").class("mj-ui-facts").children(factors))
+        .child(fact_tiles(factors))
 }
 
 #[cfg(test)]
@@ -731,7 +716,7 @@ mod tests {
             .expect("the health figure cites the repository's verdict");
         let tile = &html[at..];
         let tile = &tile[..tile
-            .find("mj-ui-kpi-source")
+            .find("mj-kpi-source")
             .expect("the figure's source line")];
         assert!(tile.contains("Repository health"), "{tile}");
         // the word shown is the report's own, over the repository's dimensions alone

@@ -19,8 +19,8 @@ use super::prose::{self, Known};
 use super::shell::View;
 use super::source::{ask_all, Answer, Source};
 use super::view::{
-    graph, hero, kpi, kpi_count, kpi_not_observed, list, not_observed, nothing, panel, table, text,
-    unanswered, wide, GraphNode, Layout,
+    fact, fact_tiles, graph, hero, kpi, kpi_count, kpi_not_observed, list, not_observed, nothing,
+    panel, table, text, unanswered, wide, GraphNode, Layout,
 };
 
 /// The route of the screen.
@@ -269,7 +269,7 @@ fn render(
             )
         });
 
-    let mut grid = el("div").class("mj-ui-grid");
+    let mut grid = el("div").class("mj-panels");
     if let Some(name) = selected {
         grid = grid.child(wide(inspector(name, &machines, peers, events, known)));
     }
@@ -305,10 +305,7 @@ fn render(
             &[peers],
         ));
 
-    View::new(
-        "Mesh",
-        el("div").class("mj-ui-stack").child(top).child(grid),
-    )
+    View::new("Mesh", el("div").class("mj-blocks").child(top).child(grid))
 }
 
 /// One machine as a table row that selects it.
@@ -391,7 +388,7 @@ fn inspector(name: &str, machines: &[Value], peers: &Answer, events: &Answer, kn
                         .text(short(&text(r, "runtime"))),
                 )
                 .child(el("td").child(word_badge(&text(r, "liveness"))))
-                .child(el("td").class("mj-ui-mono mj-ui-dim").text(beat))
+                .child(el("td").class("mj-ui-mono mj-muted").text(beat))
                 .child(el("td").class("mj-ui-mono").text(sessions.to_string()))
         })
         .collect::<Vec<_>>();
@@ -441,36 +438,29 @@ fn inspector(name: &str, machines: &[Value], peers: &Answer, events: &Answer, kn
                 .child(el("td").class("mj-ui-mono").text(claims.to_string()))
                 .child(
                     prose::cell(&intent, known)
-                        .class("mj-ui-dim")
+                        .class("mj-muted")
                         .attr_if("title", (!said.is_empty()).then_some(said)),
                 )
         })
         .collect::<Vec<_>>();
     let body = el("div")
-        .class("mj-ui-stack")
-        .child(
-            el("dl").class("mj-ui-facts").children(
-                [
-                    ("node", node.clone()),
-                    (
-                        "where",
-                        match m.get("local").and_then(Value::as_bool) {
-                            Some(true) => "this machine".into(),
-                            Some(false) => "remote".into(),
-                            None => "unknown".into(),
-                        },
-                    ),
-                    ("runtimes", runtimes.len().to_string()),
-                ]
-                .into_iter()
-                .map(|(k, v)| {
-                    el("div")
-                        .class("mj-ui-fact")
-                        .child(el("dt").text(k))
-                        .child(el("dd").class("mj-ui-mono").text(v))
-                }),
-            ),
-        )
+        .class("mj-blocks")
+        .child(fact_tiles(
+            [
+                ("node", node.clone()),
+                (
+                    "where",
+                    match m.get("local").and_then(Value::as_bool) {
+                        Some(true) => "this machine".into(),
+                        Some(false) => "remote".into(),
+                        None => "unknown".into(),
+                    },
+                ),
+                ("runtimes", runtimes.len().to_string()),
+            ]
+            .into_iter()
+            .map(|(k, v)| fact(k, el("span").class("mj-ui-mono").text(v))),
+        ))
         .child(table(
             &["Runtime", "Liveness", "Last beat", "Active sessions"],
             runtime_rows,
@@ -481,7 +471,7 @@ fn inspector(name: &str, machines: &[Value], peers: &Answer, events: &Answer, kn
             session_rows,
             "No session is open on it.",
         ))
-        .child(el("h3").class("mj-ui-panel-title").text("Its events"))
+        .child(el("h3").class("mj-panel-title").text("Its events"))
         .child(journal(events, Some(&node)));
     panel(
         name,
@@ -520,7 +510,7 @@ fn journal(events: &Answer, node: Option<&str>) -> El {
                     })
                     .unwrap_or_else(|| "unknown".into());
                 el("tr")
-                    .child(el("td").class("mj-ui-mono mj-ui-dim").text(at))
+                    .child(el("td").class("mj-ui-mono mj-muted").text(at))
                     .child(el("td").text(kind))
                     .child(el("td").class("mj-ui-mono").text(short(&text(e, "stream"))))
             })
@@ -567,10 +557,10 @@ fn seat_row(seat: &str, holder: Option<&Value>, scope: &str, known: &Known) -> E
     el("tr")
         .child(el("td").class("mj-ui-cell-title").text(seat))
         .child(el("td").class("mj-ui-mono").text(who))
-        .child(prose::cell(scope, known).class("mj-ui-mono mj-ui-dim"))
+        .child(prose::cell(scope, known).class("mj-ui-mono mj-muted"))
         .child(
             prose::cell(&intent, known)
-                .class("mj-ui-dim")
+                .class("mj-muted")
                 .attr_if("title", title),
         )
 }
@@ -658,7 +648,7 @@ fn refused(peers: &Answer) -> El {
                     .child(el("td").class("mj-ui-mono").text(text(r, "endpoint")))
                     .child(el("td").text(text(r, "direction")))
                     .child(
-                        el("td").class("mj-ui-dim").nodes(prose::label(
+                        el("td").class("mj-muted").nodes(prose::label(
                             r.pointer("/refusal/detail")
                                 .and_then(Value::as_str)
                                 .unwrap_or_default(),
@@ -1230,7 +1220,7 @@ mod tests {
             html.contains(&format!("{}…", "x".repeat(INTENT))),
             "the row shows the cut"
         );
-        assert!(html.contains("<td class=\"mj-ui-dim\">none</td>"), "{html}");
+        assert!(html.contains("<td class=\"mj-muted\">none</td>"), "{html}");
         assert!(html.contains("5 more not shown"), "{html}");
     }
 
@@ -1253,7 +1243,7 @@ mod tests {
         let html = seats(&claims, &Known::default()).render();
         assert!(html.contains("board-q1"), "{html}");
         assert!(
-            html.contains("<td class=\"mj-ui-mono mj-ui-dim\"></td>"),
+            html.contains("<td class=\"mj-ui-mono mj-muted\"></td>"),
             "a claim of no path names none: {html}"
         );
         assert!(html.contains(">none</td>"), "said nothing: {html}");

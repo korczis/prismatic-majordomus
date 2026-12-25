@@ -1,7 +1,7 @@
 +++
 title = "Catch an agent that says it is done when it is not"
 description = "One task, start to finish: a worker strays outside its scope, claims it is finished, hands over, and is accepted only once the repository's own verification passes."
-weight = 2
+weight = 1
 [extra]
 id = "catch-an-agent-that-says-it-is-done"
 source = ".ai/repo/use-cases/catch-an-agent-that-says-it-is-done.md"

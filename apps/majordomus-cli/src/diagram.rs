@@ -44,6 +44,8 @@
 //! order its derivation built it in, and determinism is the derivation's obligation — the
 //! same source text builds the same model, and the same model renders to the same bytes.
 
+pub mod drawn;
+
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 

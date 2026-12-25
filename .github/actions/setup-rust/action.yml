@@ -42,7 +42,9 @@ runs:
       run: |
         dir=$(cargo metadata --format-version 1 --no-deps --manifest-path apps/majordomus-cli/Cargo.toml | jq -r '.build_directory // empty')
         [ -n "$dir" ] || { echo "setup-rust: cargo metadata names no build_directory" >&2; exit 1; }
-        rel=$(python3 -c 'import os, sys; print(os.path.relpath(sys.argv[1], sys.argv[2]))' "$dir" apps/majordomus-cli)
+        # from the workspace to the root, then down to the directory
+        up=$(cd apps/majordomus-cli && pwd -P | sed "s|/[^/]*|../|g")
+        rel=$up${dir#/}
         echo "relative=$rel" >> "$GITHUB_OUTPUT"
     - id: cache
       if: inputs.cache == 'true' && runner.environment != 'self-hosted'
