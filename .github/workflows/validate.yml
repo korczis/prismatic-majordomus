@@ -1282,7 +1282,18 @@ jobs:
   bench:
     needs: plan
     if: needs.plan.outputs.rust_bench == 'true'
-    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        transport: [system, direct, mcp, http]
+      # one at a time, beside three macos parts: see max-parallel there
+      max-parallel: 1
+    # 150. Undivided, the check was cut at 25 minutes on every scheduled run after 2026-09-07
+    # (run 51575364644 had measured 183 targets). In run 51667938015 (2026-12-24) the mcp part
+    # was cut at 75 minutes: 11 of set-up, and 216 of its 272 targets in 64. At that rate the
+    # part takes about 91 minutes, and 150 holds about half as much again. That is an estimate
+    # from a run that was cut: re-derive it from the first part that finishes.
+    timeout-minutes: 150
     runs-on: macos-latest
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
@@ -1298,16 +1309,16 @@ jobs:
       - name: the executable, built for the benchmark
         run: RUSTFLAGS='' cargo build --quiet --locked
       - id: bench
-        run: ../../bin/majordomus-cli bench --profile ci --check --no-write
+        run: ../../bin/majordomus-cli bench --profile ci --check --no-write --transport ${{ matrix.transport }}
       - if: always()
-        run: ../../scripts/ci/summary --job bench --fact "rust cache hit=${{ steps.rust.outputs.cache-hit }}"
+        run: ../../scripts/ci/summary --job bench --fact "transport=${{ matrix.transport }}" --fact "rust cache hit=${{ steps.rust.outputs.cache-hit }}"
       - name: the bench receipt
         if: always()
         run: printf '%s\t%s\tbench\n' "rust-bench" "${{ steps.bench.outcome }}" >> "$MJ_CI_RECEIPTS"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ci-receipts-bench-a${{ github.run_attempt }}
+          name: ci-receipts-bench-${{ matrix.transport }}-a${{ github.run_attempt }}
           path: receipts.tsv
           if-no-files-found: ignore
           retention-days: 14
@@ -2045,7 +2056,19 @@ jobs:
   macos:
     needs: plan
     if: needs.plan.outputs.macos == 'true'
-    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/6, 2/6, 3/6, 4/6, 5/6, 6/6, crate]
+      # GitHub gives up on a macOS job that no runner takes for about an hour ("The job was not
+      # acquired by Runner of type hosted even after multiple attempts"): run 51667938015
+      # queued eleven parts at once, four ran, and seven were cancelled unstarted after 56 to
+      # 87 minutes. A part held here is not queued yet, so it cannot be dropped.
+      max-parallel: 3
+    # 195: in run 51667938015 (2026-12-24) the parts that ran finished in 117 minutes (2/6), 129
+    # (3/6) and 116 (crate), about 25 of a shard's being checkout, rustdoc and the build; the
+    # slowest and half as much again. Undivided, the job had 110 and never finished.
+    timeout-minutes: 195
     runs-on: macos-latest
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
@@ -2063,6 +2086,7 @@ jobs:
         uses: ./.github/actions/setup-rust
       # the cases that build the site need the crate's reference it composes (ADR 0086)
       - name: the crate's Rust API reference
+        if: matrix.part != 'crate'
         uses: ./.github/actions/rustdoc
         with:
           setup: "false"
@@ -2070,33 +2094,47 @@ jobs:
         id: syntax
         run: for f in bin/majordomus lib/*.sh test/run.sh test/lib.sh test/cases/*.sh; do /bin/bash -n "$f"; done
       - name: the executable, built once for every case
+        if: matrix.part != 'crate'
         run: |
           RUSTFLAGS='' cargo build --quiet --locked --manifest-path apps/majordomus-cli/Cargo.toml
           echo "MAJORDOMUS_BIN=$PWD/apps/majordomus-cli/target/debug/majordomus" >> "$GITHUB_ENV"
+      # Linux runner images carry PyYAML and the macOS one does not, so a case that reads a
+      # workflow with it (1097) failed there within a second
+      - name: PyYAML, as the Linux image has it
+        if: matrix.part != 'crate'
+        timeout-minutes: 5
+        run: python3 -c 'import yaml' 2>/dev/null || python3 -m pip install --quiet --user --break-system-packages 'pyyaml==6.0.3'
       - name: behavioural tests
         id: suite
+        if: matrix.part != 'crate'
         env:
           MJ_TEST_JOBS: 3
+          MJ_TEST_SHARD: ${{ matrix.part }}
           MJ_TEST_REPORT: suite.tsv
-        run: bash test/run.sh
+        # a case that runs a gate must not write its receipt among this job's: the suite then
+        # fails on a changed checkout, and the verdict reads a fixture's outcome
+        run: env -u MJ_CI_RECEIPTS bash test/run.sh
       - name: the crate's suites
         id: crate
+        if: matrix.part == 'crate'
         run: RUSTFLAGS='' cargo test --no-fail-fast --manifest-path apps/majordomus-cli/Cargo.toml
       - name: the macos receipt
         if: always()
-        run: printf '%s\t%s\tmacos\n%s\t%s\tmacos\n%s\t%s\tmacos\n' "macos" "${{ steps.syntax.outcome }}" "macos" "${{ steps.suite.outcome }}" "macos" "${{ steps.crate.outcome }}" >> "$MJ_CI_RECEIPTS"
+        run: |
+          case "${{ matrix.part }}" in crate) ran="${{ steps.crate.outcome }}" ;; *) ran="${{ steps.suite.outcome }}" ;; esac
+          printf '%s\t%s\tmacos\n%s\t%s\tmacos\n' "macos" "${{ steps.syntax.outcome }}" "macos" "$ran" >> "$MJ_CI_RECEIPTS"
       - if: always()
-        run: scripts/ci/summary --job macos --report suite.tsv --fact "rust cache hit=${{ steps.rust.outputs.cache-hit }}"
+        run: scripts/ci/summary --job macos --report suite.tsv --fact "part=${{ matrix.part }}" --fact "rust cache hit=${{ steps.rust.outputs.cache-hit }}"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ci-metrics-macos
+          name: ci-metrics-macos-${{ strategy.job-index }}
           path: suite.tsv
           retention-days: 14
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ci-receipts-macos-a${{ github.run_attempt }}
+          name: ci-receipts-macos-${{ strategy.job-index }}-a${{ github.run_attempt }}
           path: receipts.tsv
           if-no-files-found: ignore
           retention-days: 14

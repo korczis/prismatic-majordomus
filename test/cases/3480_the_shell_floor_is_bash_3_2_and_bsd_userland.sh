@@ -51,6 +51,8 @@ floor_findings() {
         print file ":" FNR ": find -printf, which BSD find does not have"
       if (l ~ /(^|[^A-Za-z0-9_.-])cp[ \t]+--parents/)
         print file ":" FNR ": cp --parents, which BSD cp does not have"
+      if (l ~ /^[ \t]*[.][ \t]+"[^|;]*"([ \t]+2>[^ ]+)?[ \t]*[|][|][ \t]*[{]/)
+        print file ":" FNR ": a sourced file with a fallback and no [ -r ] test: bash 3.2 exits under set -e"
     }' "$@"
 }
 
@@ -71,6 +73,7 @@ mkdir -p "$S/fixture"
   printf 'printf x | xargs -%s echo\n' r
   printf 'find . -name x -%s %%p\n' printf
   printf 'cp --%s a b\n' parents
+  printf '. "$L/a.sh" 2>/dev/null %s { a() { :; }; }\n' '||'
 } > "$S/fixture/bad.sh"
 {
   printf '#!/usr/bin/env bash\n'
@@ -80,6 +83,7 @@ mkdir -p "$S/fixture"
   printf 't="$(date -v-2H +%%s 2>/dev/null || date -%s %s +%%s)"\n' d "'2 hours ago'"
   printf 'p="$(readlink -%s f 2>/dev/null || printf %%s f)"\n' f
   printf 'grep -E x f\n'
+  printf '[ -r "$L/a.sh" ] && . "$L/a.sh" || { a() { :; }; }\n'
 } > "$S/fixture/good.sh"
 floor_findings "$S/fixture/bad.sh" > "$S/bad.out"
 want='an associative array
@@ -93,7 +97,8 @@ grep -P, which BSD grep does not have
 sed -r, GNU for sed -E
 xargs -r, which BSD xargs does not have
 find -printf, which BSD find does not have
-cp --parents, which BSD cp does not have'
+cp --parents, which BSD cp does not have
+a sourced file with a fallback and no [ -r ] test: bash 3.2 exits under set -e'
 got="$(sed 's/^[^:]*:[0-9]*: //' "$S/bad.out")"
 [ "$got" = "$want" ] || {
   echo "    the scanner does not find what the fixture carries; it is not trustworthy:"
@@ -133,3 +138,24 @@ awk '/^  - id: shell-lint$/ { g = 1; next } g && /^  - id: / { g = 0 } g && /^  
   "$ROOT/.ai/repo/ci/gates.yaml" \
   || { echo "    the shell-lint gate, which holds shellcheck -x -s bash, is not declared"; exit 1; }
 echo "    shellcheck -x -s bash is the shell-lint gate's, and the gate is declared"
+
+# ---------------------------------------------------------------- the stock bash parses every unit
+# bash 5 accepts what 3.2 refuses to parse, so only a host that has 3.2 can answer: macOS, where
+# the nightly macos job runs this case. Four scripts had carried a heredoc with an odd quote
+# inside "$( )" since 2026-10-11 and no job said so, because the macos job was cut at its bound
+# every night before it could print why a case failed (I5381).
+case "$(/bin/bash -c 'printf %s "${BASH_VERSINFO[0]}"' 2>/dev/null)" in
+  3)
+    printf 'x="$(cat <<%sE%s\nit%ss\nE\n)"\n' "'" "'" "'" > "$S/fixture/heredoc.sh"
+    if /bin/bash -n "$S/fixture/heredoc.sh" 2>/dev/null; then
+      echo "    the stock bash accepts the heredoc this check exists for; it proves nothing"; exit 1
+    fi
+    : > "$S/parse.out"
+    while IFS= read -r u; do /bin/bash -n "$u" 2>> "$S/parse.out" || true; done < "$S/units"
+    if [ -s "$S/parse.out" ]; then
+      echo "    the stock bash cannot parse a shell unit (a heredoc inside \"\$( )\" belongs in a function):"
+      sed "s#^$ROOT/#    | #" "$S/parse.out"; exit 1
+    fi
+    echo "    the stock bash parses every shell unit" ;;
+  *) echo "    /bin/bash is not 3.2 here; the macos job is where every unit is parsed by it" ;;
+esac
