@@ -291,6 +291,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I5379; they may not run concurrently |
+| WARN | `scope_conflict` | `I2826` | shares test/cases with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2826` | shares test/cases with I5383; they may not run concurrently |
 | WARN | `scope_conflict` | `I3177` | shares scripts/ci/mesh-lab-evidence with I3837; they may not run concurrently |

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.6.0",
-  "source_hash": "0ee574706b8594c851ea4727715a694a17dcf3726ba5ddbf15087b8187c0e813",
+  "source_hash": "8a89f57b384ecb127e618c769808f72cb51065125c1fa9fb83d68e943537bf7b",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -1046,6 +1046,7 @@
     "test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
     "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
     "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
+    "test/cases/5381_the_nightly_macos_jobs_can_finish.sh",
     "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
     "test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
     "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
@@ -3202,7 +3203,9 @@
     ".ai/repo/project/issues/I5378.yaml",
     ".ai/repo/project/issues/I5379.yaml",
     ".ai/repo/project/issues/I5380.yaml",
+    ".ai/repo/project/issues/I5381.yaml",
     ".ai/repo/project/issues/I5382.yaml",
-    ".ai/repo/project/issues/I5383.yaml"
+    ".ai/repo/project/issues/I5383.yaml",
+    ".ai/repo/project/issues/I5385.yaml"
   ]
 }

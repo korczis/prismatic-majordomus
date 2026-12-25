@@ -389,6 +389,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I5379; they may not run concurrently |
+| WARN | `scope_conflict` | `I1997` | shares test/cases with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I1997` | shares test/cases with I5383; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I2115; they may not run concurrently |
@@ -596,6 +597,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I5379; they may not run concurrently |
+| WARN | `scope_conflict` | `I2059` | shares test/cases with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2059` | shares test/cases with I5383; they may not run concurrently |
 | WARN | `scope_conflict` | `I2485` | shares test/cases with I3754; they may not run concurrently |
@@ -1000,6 +1002,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I5379; they may not run concurrently |
+| WARN | `scope_conflict` | `I2714` | shares test/cases with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2714` | shares test/cases with I5383; they may not run concurrently |
 | WARN | `scope_conflict` | `I3172` | shares apps/majordomus-cli/src/devcontext with I3251; they may not run concurrently |

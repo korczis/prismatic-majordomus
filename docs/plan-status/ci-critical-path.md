@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 44/81 | 28 | 9 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
+| [ci-critical-path](https://majordomus.dev/plan/ci-critical-path/) | ACTIVE | 44/83 | 29 | 10 | 0 | 0 | 0 | The change-to-verdict path runs p50 under 40 s and p95 under 60 s warm, and merge-to-verified-deploy p50 under 45 s and p95 under 60 s, measured on GitHub with warm, partial and cold reported apart, every skip of a gate explained by the repository's own impact model, and no required test removed, skipped or made advisory to reach the number. |
 
 ## Issues
 
@@ -94,8 +94,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I5341](https://majordomus.dev/plan/i5341/) | READY | 0 | — | The rust lanes run where a variable of their own says |
 | [I5379](https://majordomus.dev/plan/i5379/) | READY | 0 | — | A landing by fast-forward is dated by its push, not by the age of its commits |
 | [I5380](https://majordomus.dev/plan/i5380/) | READY | 2 | I2486 | A screen that says it is current shows the commit the repository is at |
+| [I5381](https://majordomus.dev/plan/i5381/) | READY | 0 | — | The nightly macos and bench jobs finish, so what fails on macOS is read |
 | [I5382](https://majordomus.dev/plan/i5382/) | READY | 0 | — | A case that reaches the executable through another tool says so, and a push without one leaves it to CI |
 | [I5383](https://majordomus.dev/plan/i5383/) | READY | 0 | — | A yielded run that had no job yet is resumed whole, instead of waiting forever |
+| [I5385](https://majordomus.dev/plan/i5385/) | BLOCKED | 1 | I5381 | What the nightly macOS parts show red passes on macOS |
 
 ## Findings
 
@@ -301,6 +303,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5379; they may not run concurrently |
+| WARN | `scope_conflict` | `I2115` | shares test/cases with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2115` | shares test/cases with I5383; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares .ai/repo/ci/gates.yaml with I2374; they may not run concurrently |
@@ -513,6 +516,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5340; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares docs/CI.md with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5379; they may not run concurrently |
+| WARN | `scope_conflict` | `I2350` | shares docs/CI.md with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I2350` | shares test/cases with I5383; they may not run concurrently |
 | WARN | `scope_conflict` | `I3825` | shares test/cases with I3837; they may not run concurrently |
@@ -546,6 +550,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3930` | shares .github/workflows/validate.yml with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I3930` | shares .github/workflows/validate.yml with I5288; they may not run concurrently |
 | WARN | `scope_conflict` | `I3930` | shares .github/workflows/validate.yml with I5341; they may not run concurrently |
+| WARN | `scope_conflict` | `I3930` | shares .github/workflows/validate.yml with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I3937` | shares .ai/repo/ci/gates.yaml with I3973; they may not run concurrently |
 | WARN | `scope_conflict` | `I3937` | shares test/cases/94_ci_plan.sh with I4242; they may not run concurrently |
 | WARN | `scope_conflict` | `I3937` | shares .ai/repo/ci/gates.yaml with I4349; they may not run concurrently |
@@ -581,8 +586,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4532` | shares .github/workflows/validate.yml with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I4532` | shares .github/workflows/validate.yml with I5288; they may not run concurrently |
 | WARN | `scope_conflict` | `I4532` | shares .github/workflows/validate.yml with I5341; they may not run concurrently |
+| WARN | `scope_conflict` | `I4532` | shares .github/workflows/validate.yml with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I4533` | shares .github/workflows/pages.yml with I4569; they may not run concurrently |
 | WARN | `scope_conflict` | `I4533` | shares scripts/pages with I4718; they may not run concurrently |
+| WARN | `scope_conflict` | `I4533` | shares scripts/site-check with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares .github/workflows/validate.yml with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares .github/workflows/validate.yml with I4888; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares .github/workflows/release.yml with I5059; they may not run concurrently |
@@ -590,10 +597,16 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4569` | shares .github/workflows/validate.yml with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares .github/workflows/validate.yml with I5288; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares .github/workflows/validate.yml with I5341; they may not run concurrently |
+| WARN | `scope_conflict` | `I4569` | shares .github/workflows/validate.yml with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I4569` | shares test/cases/3027_the_release_path_goes_first.sh with I5383; they may not run concurrently |
+| WARN | `scope_conflict` | `I5256` | shares scripts/ui with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I5257` | shares .github/workflows/validate.yml with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I5257` | shares .github/workflows/validate.yml with I5288; they may not run concurrently |
 | WARN | `scope_conflict` | `I5257` | shares .github/workflows/validate.yml with I5341; they may not run concurrently |
+| WARN | `scope_conflict` | `I5257` | shares .github/workflows/validate.yml with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I5266` | shares apps/majordomus-cli/src/integration/janitor.rs with I5290; they may not run concurrently |
 | WARN | `scope_conflict` | `I5288` | shares .github/workflows/validate.yml with I5341; they may not run concurrently |
+| WARN | `scope_conflict` | `I5288` | shares .github/workflows/validate.yml with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I5290` | shares scripts/ci/release-path with I5383; they may not run concurrently |
+| WARN | `scope_conflict` | `I5298` | shares scripts/site-probe with I5381; they may not run concurrently |
+| WARN | `scope_conflict` | `I5341` | shares .github/workflows/validate.yml with I5381; they may not run concurrently |

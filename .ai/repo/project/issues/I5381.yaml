@@ -1,0 +1,50 @@
+id: I5381
+milestone: ci-critical-path
+title: "The nightly macos and bench jobs finish, so what fails on macOS is read"
+slug: the-nightly-macos-jobs-finish
+priority: p1
+profile: implementation
+parallel_safe: true
+serves: []
+objective: "Cut the scheduled macos and bench jobs of validate.yml into parts that finish inside a bound derived from a measured run: the behavioural suite as the shards test/run.sh already deals plus the crate's suites, the benchmark check as one job per transport; and repair what the cut jobs never said was failing under the stock macOS shell."
+why: "No scheduled validate since 2026-09-11 has had a verdict from either job. The macos job last ran to its end on 2026-09-07 (run 34105680747, 86 min, red); from run 34581526031 (2026-09-11) to run 51575364644 (2026-12-24) every one was cancelled at its 110-minute bound or before it had a runner. The bench step took 323 s on 2026-09-07 and has been cut at the 25-minute bound since. It is growth, not a hang or a slow runner: in run 51575364644 the runner calibrated at 1414 ms against a reference of 1900, the macos suite had 89 of 732 cases reported when it was cut, and bench had measured 183 of more than 800 targets at about 5 s each. test/run.sh prints why a case failed only after the last case, so the same failures repeated every night unread."
+current_state: "Measured at origin/master 50e0040c980: one macos job runs 732 cases three at a time in 110 minutes, about 60000 recorded case-seconds, then the crate's suites, which it never reaches; one bench job measures every target in 25 minutes. Four scripts do not parse under bash 3.2 (scripts/ci/diagram-check, scripts/ci/nav-check, scripts/site-check, scripts/site-probe), scripts/ci/english-only-check fails in it at run time, and thirteen exit under set -e when the library they fall back from is absent."
+desired_state: "Every part of both jobs finishes inside its bound on a scheduled run, prints its failures, and uploads its own report. Every shell unit parses under the stock bash, and case 3480 says so where that bash is."
+scope:
+  - ".ai/repo/project/issues/I5381.yaml"
+  - ".ai/repo/project/issues/I4579.yaml"
+  - ".github/workflows/validate.yml"
+  - "docs/CI.md"
+  - "scripts/ci/diagram-check"
+  - "scripts/ci/english-only-check"
+  - "scripts/ci/homepage-check"
+  - "scripts/ci/interaction-check"
+  - "scripts/ci/nav-check"
+  - "scripts/ci/run-plan"
+  - "scripts/cockpit-probe"
+  - "scripts/interaction-probe"
+  - "scripts/release-probe"
+  - "scripts/rust-coverage"
+  - "scripts/site-build"
+  - "scripts/site-check"
+  - "scripts/site-probe"
+  - "scripts/ui"
+  - "test/cases/805_a_status_speaks_the_vocabulary_of_its_kind.sh"
+  - "test/cases/3480_the_shell_floor_is_bash_3_2_and_bsd_userland.sh"
+  - "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh"
+  - "test/cases/5381_the_nightly_macos_jobs_can_finish.sh"
+non_scope:
+  - "What release-verdict makes of an on-demand timeout: I4579"
+  - "Running either job on a push"
+  - "The cases and the crate test that the finished parts show red on macOS: I5385"
+acceptance_criteria:
+  - "The macos parts are the shards of the whole suite, each case once, and the crate's suites; the bench parts are every transport the command line takes; case 5381 refuses the undivided jobs, a missing shard, a missing transport and an uncapped matrix"
+  - "Each bound cites the measured duration of a run that finished"
+  - "Case 3480, under bash 3.2, refuses a shell unit that the stock bash cannot parse, and on every host a sourced library with a fallback and no readability test"
+validation:
+  - "bash test/run.sh 5381_the_nightly_macos_jobs_can_finish"
+  - "bash test/run.sh 3480_the_shell_floor_is_bash_3_2_and_bsd_userland"
+evidence_required:
+  - test
+depends_on: []
+created_at: 2026-12-24

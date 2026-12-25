@@ -58,7 +58,7 @@
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; SITE="$ROOT/site"; PUB="$SITE/public"; QUICK=0; SELF=0
 # shellcheck source=../lib/runnable.sh
-. "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" 2>/dev/null || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; mj_zola_ready() { command -v zola >/dev/null 2>&1; }; mj_zola_why() { printf 'zola is not available'; }; mj_node_env() { :; }; }
+[ -r "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" ] && . "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; mj_zola_ready() { command -v zola >/dev/null 2>&1; }; mj_zola_why() { printf 'zola is not available'; }; mj_node_env() { :; }; }
 mj_node_env "$(cd "$(dirname "$0")/.." && pwd)" || true
 usage() { sed -n '2,31p' "$0" | sed 's/^# \{0,1\}//'; }
 # One shard of a route list: the lines whose position, counted from 1, is K modulo N. A stride
@@ -190,7 +190,8 @@ dump_title() {
 # What one iframe is measured by, written once. The route worker below and --self-check both
 # interpolate this, so the fixtures whose answer is known measure the sweep itself and not a
 # copy of it that could drift away from it in either direction.
-MEASURE_JS="$(cat <<'JS'
+# a function, not a heredoc inside $( ): bash 3.2 reads the quotes of one there and refuses the file
+measure_js() { cat <<'JS'
 function measure(f){
   const d=f.contentDocument;
   const vw=d.documentElement.clientWidth,sw=d.body.scrollWidth;
@@ -241,7 +242,8 @@ function measure(f){
   return 'vw='+vw+' sw='+sw+' mermaid='+svg+'/'+pres+' design='+(fp||'none')+' font='+font+' heads='+heads+' wide='+(x.concat(tx.slice(0,2)).join('|')||'none');
 }
 JS
-)"
+}
+MEASURE_JS="$(measure_js)"
 
 # ---------------------------------------------------------------- one route (a worker)
 # The parent spawns `site-probe --route <n> <route>` through xargs; the worker writes its

@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "f131e424f29e56a04ec8c47435037f2c2ea3bb0e4329f4f9bbb4670565b7931c",
+    "fingerprint": "4bd153bcafdd8a60b7d215605286144cc50941a495ad75a9a86d9877e45e6306",
     "summary": {
-      "total": 4501,
+      "total": 4504,
       "builtin": 250,
-      "declarative": 4251,
+      "declarative": 4254,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4251
+        "resource": 4254
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4261
+        "implemented": 4264
       },
       "mcp_tools": 227,
-      "mcp_resources": 4309,
+      "mcp_resources": 4312,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -107287,7 +107287,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1518,
+        "capabilities": 1520,
         "capability_ids": []
       },
       {
@@ -107926,7 +107926,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 771,
+        "capabilities": 772,
         "capability_ids": []
       },
       {
@@ -108034,7 +108034,7 @@
     ]
   },
   "index": {
-    "fingerprint": "d7b92e7795d53a90938baaf1dde2b442f50bc1da44cadcd96304356ada0a8945",
+    "fingerprint": "58c8ee82f5a82187c01acb831d0fcaac688933bd1923a8cf5bb39a547528de0a",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108074,7 +108074,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1518,
+      "issue": 1520,
       "knowledge": 279,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -108088,7 +108088,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 771,
+      "test": 772,
       "use-case": 50,
       "workspace": 1
     },
@@ -115538,7 +115538,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 65494
+        "bytes": 66209
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -115970,7 +115970,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159832
+        "bytes": 159960
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -133932,7 +133932,7 @@
         "path": ".ai/repo/project/issues/I4579.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3376
+        "bytes": 3263
       },
       {
         "uri": "majordomus://issue/I4580",
@@ -136795,6 +136795,17 @@
         "bytes": 2401
       },
       {
+        "uri": "majordomus://issue/I5381",
+        "kind": "issue",
+        "identity": "I5381",
+        "title": "The nightly macos and bench jobs finish, so what fails on macOS is read",
+        "description": "Cut the scheduled macos and bench jobs of validate.yml into parts that finish inside a bound derived from a measured run: the behavioural suite as the shards test/run.sh already deals plus the crate's suites, the benchmark check as one job per transport; and repair what the cut jobs never said was failing under the stock macOS shell.",
+        "path": ".ai/repo/project/issues/I5381.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3791
+      },
+      {
         "uri": "majordomus://issue/I5382",
         "kind": "issue",
         "identity": "I5382",
@@ -136815,6 +136826,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 1985
+      },
+      {
+        "uri": "majordomus://issue/I5385",
+        "kind": "issue",
+        "identity": "I5385",
+        "title": "What the nightly macOS parts show red passes on macOS",
+        "description": "Repair, or bound from a measurement, each case and crate test that fails only on the hosted macOS runner, now that the parts of I5381 finish and print the reasons.",
+        "path": ".ai/repo/project/issues/I5385.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2392
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -150881,7 +150903,7 @@
         "identity": "test/cases/3480_the_shell_floor_is_bash_3_2_and_bsd_userland.sh",
         "path": "test/cases/3480_the_shell_floor_is_bash_3_2_and_bsd_userland.sh",
         "source_class": "case",
-        "bytes": 6861
+        "bytes": 8514
       },
       {
         "uri": "majordomus://test/test/cases/349_a_step_reports_its_own_time.sh",
@@ -152521,7 +152543,7 @@
         "identity": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "path": "test/cases/5057_the_shard_matrices_run_where_a_variable_says.sh",
         "source_class": "case",
-        "bytes": 14739
+        "bytes": 14877
       },
       {
         "uri": "majordomus://test/test/cases/5059_a_checkouts_own_build_names_its_commit.sh",
@@ -152770,6 +152792,14 @@
         "path": "test/cases/5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy.sh",
         "source_class": "case",
         "bytes": 3205
+      },
+      {
+        "uri": "majordomus://test/test/cases/5381_the_nightly_macos_jobs_can_finish.sh",
+        "kind": "test",
+        "identity": "test/cases/5381_the_nightly_macos_jobs_can_finish.sh",
+        "path": "test/cases/5381_the_nightly_macos_jobs_can_finish.sh",
+        "source_class": "case",
+        "bytes": 5877
       },
       {
         "uri": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
@@ -153457,7 +153487,7 @@
         "identity": "test/cases/805_a_status_speaks_the_vocabulary_of_its_kind.sh",
         "path": "test/cases/805_a_status_speaks_the_vocabulary_of_its_kind.sh",
         "source_class": "case",
-        "bytes": 8058
+        "bytes": 8059
       },
       {
         "uri": "majordomus://test/test/cases/80_bench_persistence.sh",
@@ -155065,7 +155095,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1518
+      "objects": 1520
     },
     {
       "name": "knowledge",
@@ -155227,7 +155257,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 771
+      "objects": 772
     },
     {
       "name": "use-case",

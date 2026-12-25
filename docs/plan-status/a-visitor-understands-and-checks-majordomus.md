@@ -45,3 +45,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4896` | shares apps/majordomus-cli/src/ui with I5125; they may not run concurrently |
 | WARN | `scope_conflict` | `I4896` | shares scripts/site-build with I5126; they may not run concurrently |
 | WARN | `scope_conflict` | `I4896` | shares apps/majordomus-cli/src/ui with I5335; they may not run concurrently |
+| WARN | `scope_conflict` | `I4896` | shares scripts/site-build with I5381; they may not run concurrently |
