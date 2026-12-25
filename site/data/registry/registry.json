@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "a7b20bc6f065fcf02da90b6a3bfcf7ddf8fa541301d0ea9106ec8e35ae1328b3",
+    "fingerprint": "f26d703809e471b311fd9be6818829028248b2ff8c443f816243035a35a168c3",
     "summary": {
-      "total": 4504,
+      "total": 4505,
       "builtin": 250,
-      "declarative": 4254,
+      "declarative": 4255,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4254
+        "resource": 4255
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4264
+        "implemented": 4265
       },
       "mcp_tools": 227,
-      "mcp_resources": 4312,
+      "mcp_resources": 4313,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -935,6 +935,35 @@
                     "minimum": 0,
                     "description": "Seconds since its board last heard from it."
                   },
+                  "progress_seconds_ago": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Seconds since it last made an MCP request that is not a ping, or announced (I3990)."
+                  },
+                  "activity_seconds_ago": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Seconds since its client's process tree last showed activity (I5055); absent when it\nwas not observed (another host, no pid, process gone), never 0."
+                  },
+                  "standing": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/PeerStanding"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "`working`, `busy_silent`, `idle` or `unobserved`, from the two signals above; only\n`idle` is stalled. Absent for a mesh session no board peer is joined to."
+                  },
                   "last_beat_ms": {
                     "type": [
                       "integer",
@@ -994,6 +1023,31 @@
                   }
                 ],
                 "description": "Whether a worker is here now."
+              },
+              "PeerStanding": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "working",
+                    "description": "Progress is recent."
+                  },
+                  {
+                    "type": "string",
+                    "const": "busy_silent",
+                    "description": "Progress is stale, but the client's process tree showed activity within the same\nbound: busy, not stalled."
+                  },
+                  {
+                    "type": "string",
+                    "const": "idle",
+                    "description": "Both signals are stale: the only standing a \"stalled\" wording or an escalation may\nkey off."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unobserved",
+                    "description": "The peer's process tree could not be observed (another host, no pid, process gone)."
+                  }
+                ],
+                "description": "What the board concludes about a peer, from both signals.\n\n```\nuse majordomus_cli::peers::Standing;\n// a peer nobody could observe is never assumed busy or idle\nassert_eq!(Standing::default(), Standing::Unobserved);\nassert_eq!(serde_json::to_string(&Standing::BusySilent).unwrap(), \"\\\"busy_silent\\\"\");\n```"
               },
               "BlackboardClaim": {
                 "type": "object",
@@ -73316,6 +73370,20 @@
                 "minimum": 0,
                 "description": "Seconds since it last did real work — a request other than `ping`, or an\nannouncement — or absent when it has done none (I3990). `last_seen_seconds_ago`\ncounts a keep-alive ping as a message, so a session stuck on a permission dialog\nbehind a bridge that pings every 20 s looks seen forever; this is the number its\nmesh claims live by."
               },
+              "activity_seconds_ago": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "uint64",
+                "minimum": 0,
+                "description": "Seconds since the peer's client process tree last showed activity (I5055): CPU time\ngrew or a descendant started between two samples. The second signal beside\n`progress_seconds_ago`, for a client that works through shell loops, a long\n`git push` or subagents and makes no MCP call. Sampled on read, at most every\n`SAMPLE_EVERY` per peer, and only for a peer on this host: absent means *not\nobserved* (another host, no pid, process gone), never zero. A tree sampled once and\nquiet since is counted from that first sample and is not activity: see `standing`."
+              },
+              "standing": {
+                "$ref": "#/$defs/PeerStanding",
+                "description": "What the two signals say: `working` (progress recent), `busy_silent` (progress stale,\nactivity recent), `idle` (both stale) or `unobserved` (no activity reading and\nprogress stale). One stale bound, the mesh's session progress ttl\n(`cooperation.session_ttl_seconds`, 600 s by default). Only `idle` is stalled.",
+                "default": "unobserved"
+              },
               "attached": {
                 "type": "boolean",
                 "description": "Whether the session is still attached. A peer that announced something and then\nwent away is kept and listed with `attached: false`: what it said it was working on\noutlives the connection that said it, because the work does."
@@ -73429,6 +73497,31 @@
                   }
                 ],
                 "description": "How a peer reached the server."
+              },
+              "PeerStanding": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "working",
+                    "description": "Progress is recent."
+                  },
+                  {
+                    "type": "string",
+                    "const": "busy_silent",
+                    "description": "Progress is stale, but the client's process tree showed activity within the same\nbound: busy, not stalled."
+                  },
+                  {
+                    "type": "string",
+                    "const": "idle",
+                    "description": "Both signals are stale: the only standing a \"stalled\" wording or an escalation may\nkey off."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unobserved",
+                    "description": "The peer's process tree could not be observed (another host, no pid, process gone)."
+                  }
+                ],
+                "description": "What the board concludes about a peer, from both signals.\n\n```\nuse majordomus_cli::peers::Standing;\n// a peer nobody could observe is never assumed busy or idle\nassert_eq!(Standing::default(), Standing::Unobserved);\nassert_eq!(serde_json::to_string(&Standing::BusySilent).unwrap(), \"\\\"busy_silent\\\"\");\n```"
               },
               "Announcement": {
                 "type": "object",
@@ -73808,6 +73901,20 @@
                     "minimum": 0,
                     "description": "Seconds since it last did real work — a request other than `ping`, or an\nannouncement — or absent when it has done none (I3990). `last_seen_seconds_ago`\ncounts a keep-alive ping as a message, so a session stuck on a permission dialog\nbehind a bridge that pings every 20 s looks seen forever; this is the number its\nmesh claims live by."
                   },
+                  "activity_seconds_ago": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Seconds since the peer's client process tree last showed activity (I5055): CPU time\ngrew or a descendant started between two samples. The second signal beside\n`progress_seconds_ago`, for a client that works through shell loops, a long\n`git push` or subagents and makes no MCP call. Sampled on read, at most every\n`SAMPLE_EVERY` per peer, and only for a peer on this host: absent means *not\nobserved* (another host, no pid, process gone), never zero. A tree sampled once and\nquiet since is counted from that first sample and is not activity: see `standing`."
+                  },
+                  "standing": {
+                    "$ref": "#/$defs/PeerStanding",
+                    "description": "What the two signals say: `working` (progress recent), `busy_silent` (progress stale,\nactivity recent), `idle` (both stale) or `unobserved` (no activity reading and\nprogress stale). One stale bound, the mesh's session progress ttl\n(`cooperation.session_ttl_seconds`, 600 s by default). Only `idle` is stalled.",
+                    "default": "unobserved"
+                  },
                   "attached": {
                     "type": "boolean",
                     "description": "Whether the session is still attached. A peer that announced something and then\nwent away is kept and listed with `attached: false`: what it said it was working on\noutlives the connection that said it, because the work does."
@@ -73902,6 +74009,31 @@
                   }
                 ],
                 "description": "How a peer reached the server."
+              },
+              "PeerStanding": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "working",
+                    "description": "Progress is recent."
+                  },
+                  {
+                    "type": "string",
+                    "const": "busy_silent",
+                    "description": "Progress is stale, but the client's process tree showed activity within the same\nbound: busy, not stalled."
+                  },
+                  {
+                    "type": "string",
+                    "const": "idle",
+                    "description": "Both signals are stale: the only standing a \"stalled\" wording or an escalation may\nkey off."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unobserved",
+                    "description": "The peer's process tree could not be observed (another host, no pid, process gone)."
+                  }
+                ],
+                "description": "What the board concludes about a peer, from both signals.\n\n```\nuse majordomus_cli::peers::Standing;\n// a peer nobody could observe is never assumed busy or idle\nassert_eq!(Standing::default(), Standing::Unobserved);\nassert_eq!(serde_json::to_string(&Standing::BusySilent).unwrap(), \"\\\"busy_silent\\\"\");\n```"
               },
               "Announcement": {
                 "type": "object",
@@ -107287,7 +107419,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1520,
+        "capabilities": 1521,
         "capability_ids": []
       },
       {
@@ -108034,7 +108166,7 @@
     ]
   },
   "index": {
-    "fingerprint": "aac8ef309221ed46331578c11a00ae364b6c5cdab54889e8001cf34a02159dd7",
+    "fingerprint": "c8902b419cea463422464852edb668edbec660d1a50b8fd22bd90f0effe388dc",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108074,7 +108206,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1520,
+      "issue": 1521,
       "knowledge": 279,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -115493,7 +115625,7 @@
         "title": "The peer blackboard",
         "path": "docs/BLACKBOARD.md",
         "source_class": "document",
-        "bytes": 16760
+        "bytes": 17314
       },
       {
         "uri": "majordomus://document/docs/BRIEF.md",
@@ -115880,7 +116012,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 90740
+        "bytes": 91795
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -115970,7 +116102,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159960
+        "bytes": 160100
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -136069,6 +136201,17 @@
         "bytes": 3128
       },
       {
+        "uri": "majordomus://issue/I5055",
+        "kind": "issue",
+        "identity": "I5055",
+        "title": "A busy peer is not a stalled peer: the board derives activity from the client's process tree",
+        "description": "Give every board peer a second signal, activity_seconds_ago, from the CPU time and descendants of its client process tree on this host, and a standing (working, busy_silent, idle, unobserved), so that only idle is read as stalled.",
+        "path": ".ai/repo/project/issues/I5055.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2010
+      },
+      {
         "uri": "majordomus://issue/I5056",
         "kind": "issue",
         "identity": "I5056",
@@ -155095,7 +155238,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1520
+      "objects": 1521
     },
     {
       "name": "knowledge",

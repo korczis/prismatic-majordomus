@@ -55,4 +55,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4812` | shares scripts/ci with I5383; they may not run concurrently |
 | WARN | `scope_conflict` | `I4813` | shares scripts/github-sync with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I4813` | shares scripts/ci/github-check with I5379; they may not run concurrently |
+| WARN | `scope_conflict` | `I4895` | shares docs/generated with I5055; they may not run concurrently |
 | WARN | `scope_conflict` | `I4895` | shares docs/generated with I5059; they may not run concurrently |
