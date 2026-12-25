@@ -29,8 +29,9 @@ tool() { # <tool> <arguments-json>; isError in $TOOL_ERR, the message in $TOOL_T
     printf '{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
     printf '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"%s","arguments":%s}}\n' "$1" "$2"
   } | "$RB" mcp 2>"$S/mcp.err" > "$S/frames" || { sed 's/^/    | /' "$S/mcp.err"; return 1; }
-  TOOL_ERR="$(tail -n 1 "$S/frames" | jq -r '.result.isError')"
-  TOOL_TEXT="$(tail -n 1 "$S/frames" | jq -r '.result.content[0].text // ""')"
+  mcp_frame "$S/frames" > "$S/answer" || return 1
+  TOOL_ERR="$(jq -r '.result.isError' "$S/answer")"
+  TOOL_TEXT="$(jq -r '.result.content[0].text // ""' "$S/answer")"
 }
 move() { tool majordomus_plan_transition "$(jq -nc --arg i "$1" --arg t "$2" '{issue:$i,transition:$t}')"; }
 

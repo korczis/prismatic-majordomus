@@ -60,9 +60,9 @@ rm_milestone alpha 10
 rm_milestone beta  20 alpha
 rm_milestone gamma 30 beta
 expect_exit 0 "$MJ" plan validate
-accept A1 alpha; record v0.1.0
-accept B1 beta;  record v0.2.0
-accept G1 gamma  # accepted and committed with both records, but none of them carries it: unreleased
+accept A001 alpha; record v0.1.0
+accept B001 beta;  record v0.2.0
+accept G001 gamma  # accepted and committed with both records, but none of them carries it: unreleased
 [ "$("$MJ" plan roadmap --json | jq -r '[.milestones[] | "\(.id)=\(.released_in)"] | join(" ")')" \
   = "alpha=v0.1.0 beta=v0.2.0 gamma=unreleased" ] \
   || { echo "    the releases are not inferred from the records:"; "$MJ" plan roadmap | sed 's/^/    | /'; exit 1; }

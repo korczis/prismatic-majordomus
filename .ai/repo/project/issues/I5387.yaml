@@ -1,0 +1,42 @@
+id: I5387
+milestone: test-evidence
+title: "A case reads a tool's answer by its id, not as the last line"
+slug: a-tool-answer-is-read-by-its-id
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Every case that calls an MCP tool reads the frame that carries its call's id through one shared reader, and shell-lint refuses a new read by position."
+why: "On 2026-12-24 case 99_plan_capabilities failed twice on a macOS 13.7 build host and passed everywhere else. That host's /usr/bin/tail prints two lines for tail -n 1 when the last line is long, so the case read the initialize answer beside the tool's and called two agreeing engines different. Nine more cases read their answers the same way."
+current_state: "Ten cases take the answer with tail -n 1. An empty answer on both sides compares equal."
+desired_state: "test/lib.sh holds mcp_frame and mcp_answer, the ten cases use them, a null, missing or doubled answer fails the case, and the structure job's shell-lint refuses the old form in scripts and cases."
+scope:
+  - "test/lib.sh"
+  - "test/cases/133_plan_transition.sh"
+  - "test/cases/2978_an_intent_is_proposed_by_a_capability.sh"
+  - "test/cases/2980_a_capability_is_invoked_by_name_from_claude_code.sh"
+  - "test/cases/3102_a_milestone_version_is_inferred.sh"
+  - "test/cases/3440_an_id_is_taken_by_one_atomic_claim.sh"
+  - "test/cases/4005_proceed_step_is_one_idempotent_work_order.sh"
+  - "test/cases/581_no_plan_stamp_without_its_event.sh"
+  - "test/cases/582_the_done_guard_holds_in_both_engines.sh"
+  - "test/cases/962_plan_start_asks_the_binding_in_both_engines.sh"
+  - "test/cases/99_plan_capabilities.sh"
+  - "test/cases/5393_a_tool_answer_is_read_by_its_id.sh"
+  - "scripts/ci/shell-lint"
+  - "scripts/lib/positional-answers.awk"
+  - "scripts/lib/positional-answers.fixture"
+  - ".ai/repo/project/issues/I5387.yaml"
+non_scope:
+  - "tail -n 1 on ledgers and logs, whose lines are short"
+depends_on: []
+acceptance_criteria:
+  - "With a tail that prints two lines for the frames file, the ten cases pass; before the change case 99 fails"
+  - "mcp_answer refuses a refusal, a null, a missing, a doubled and an empty answer, and says so"
+  - "shell-lint refuses a tool answer read with tail -n 1 in a case, and its scanner is held to a fixture with a known answer"
+validation:
+  - "bash test/run.sh 5393_a_tool_answer_is_read_by_its_id 99_plan_capabilities"
+  - "scripts/ci/shell-lint"
+evidence_required:
+  - "a_tool_answer_is_read_by_its_id"
+serves: []
+created_at: 2026-12-25

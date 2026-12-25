@@ -68,14 +68,14 @@ git add -A >/dev/null && git commit -qm "base" >/dev/null
 [ "$(released base)" = unreleased ] || { echo "    base reads $(released base) before any record"; exit 1; }
 
 # --- a milestone ships in the first release containing its last accepted issue's merge.
-#     F1 alone makes first DONE, and v0.26.0 carries it; F2 reopens it, and once F2 is
-#     accepted the milestone is DONE again and carried by the release that carries F2.
-accept F1 first
+#     F001 alone makes first DONE, and v0.26.0 carries it; F002 reopens it, and once F002 is
+#     accepted the milestone is DONE again and carried by the release that carries F002.
+accept F001 first
 [ "$(released first)" = unreleased ] || { echo "    a DONE milestone no record contains reads $(released first), expected unreleased"; exit 1; }
 release v0.26.0
 [ "$(released first)" = v0.26.0 ] || { echo "    first reads $(released first), expected v0.26.0"; exit 1; }
 [ "$(released base)" = v0.26.0 ] || { echo "    base reads $(released base), expected v0.26.0 (its evidence's commit)"; exit 1; }
-accept F2 first
+accept F002 first
 [ "$(released first)" = unreleased ] || { echo "    first's last issue is in no record, yet it reads $(released first)"; exit 1; }
 release v0.27.0-rc.1
 [ "$(released first)" = unreleased ] || { echo "    a pre-release record was read as a release: $(released first)"; exit 1; }
@@ -95,7 +95,8 @@ release v0.28.0
   printf '{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
   printf '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"majordomus_plan_roadmap","arguments":{}}}\n'
 } | "$RB" mcp 2>"$T/mcp.err" > "$T/frames" || { echo "    the server failed:"; sed 's/^/    | /' "$T/mcp.err"; exit 1; }
-tail -n 1 "$T/frames" | jq -c '[.result.structuredContent.milestones[] | {id, released_in}]' > "$T/rs"
+mcp_answer "$T/frames" > "$T/answer" || exit 1
+jq -c '[.milestones[] | {id, released_in}]' "$T/answer" > "$T/rs"
 "$MJ" plan roadmap --json | jq -c '[.milestones[] | {id, released_in}]' > "$T/sh"
 cmp -s "$T/sh" "$T/rs" || { echo "    the shell and the executable disagree:"; diff "$T/sh" "$T/rs" | sed 's/^/    | /'; exit 1; }
 grep -q '"released_in":"v0.27.0"' "$T/rs" || { echo "    the executable did not infer v0.27.0: $(cat "$T/rs")"; exit 1; }

@@ -4,7 +4,9 @@
 // it. Which scenes exist, what each requires, whether it is available and why not, what a
 // mark means and how long a scene is shown are the server's; this file turns each scene's
 // model into marks on a canvas, rotates the scenes, and reads the page again for a newer
-// projection. It asks the server for nothing but the page it is on.
+// projection. It asks the server for the page it is on, for the journal's events above its
+// cursor, and for the live channel a scene names, whose frames only say when to read the page
+// again: what a scene draws is always the page's projection, never a frame's own body.
 //
 // A mark is a fact or it is decoration. Every node, ring, bar and stroke below is drawn from
 // a value in a scene's model. The drifting dust, the breathing and the orbital motion are
@@ -19,6 +21,10 @@
   // between those readings from a cursor every STREAM_MS, through observatory.events.
   const POLL_MS = 60000;
   const STREAM_MS = 3000;
+  // A scene that follows a live channel and came back catching up is read again after
+  // CATCH_UP_MS, then twice as long each time, up to CATCH_UP_MAX_MS.
+  const CATCH_UP_MS = 400;
+  const CATCH_UP_MAX_MS = 6400;
   // The events the river holds at most, newest first: the server's bound on one scene.
   const HELD = 200;
   const POLL_MAX_MS = 120000;
@@ -55,7 +61,8 @@
   const tone = (t) => token(`--mj-tone-${t}-fill`, token('--mj-accent-fill', '#8aa'));
   // The tone a state word is drawn in. A word this does not know is drawn as unknown.
   const TONES = {
-    ok: 'cyan', live: 'cyan', active: 'cyan', DONE: 'cyan', answered: 'cyan', held: 'cyan',
+    ok: 'cyan', live: 'cyan', active: 'cyan', attached: 'cyan', DONE: 'cyan', answered: 'cyan',
+    held: 'cyan',
     warn: 'orange', stale: 'orange', BLOCKED: 'orange', VERIFY: 'orange', suspect: 'orange',
     fail: 'rose', failed: 'rose', conflicted: 'rose',
     ACTIVE: 'violet', READY: 'blue', PLANNED: 'blue', open: 'violet',
@@ -300,42 +307,137 @@
       return `${m.count} published release(s) · latest ${last.version} on ${String(last.published_at).slice(0, 10)}${pending}`;
     },
 
+    // The blackboard's workers (I2985): a board peer on the inner ring and a mesh session on
+    // the outer one, each placed by its key, one dancer wherever the blackboard joined a peer
+    // and a session. Every dancer, ribbon, line, thread and spark is a fact of
+    // blackboard.snapshot as the server projected it; the sway of a dancer that is here, the
+    // travel of a spark along its thread and the turning of the sparks at the centre are
+    // decoration.
     coop(c, box, m, t, moving) {
-      const sessions = m.sessions || [];
-      const nodes = [...new Set(sessions.map((s) => s.node))].sort();
-      let active = 0;
-      sessions.forEach((s, i) => {
-        if (s.state === 'active') active += 1;
-        const sector = nodes.indexOf(s.node) / nodes.length;
-        const a = sector * TAU + (i / sessions.length) * (TAU / nodes.length) * 0.9;
-        const sway = moving && s.state === 'active' ? Math.sin(t * 0.5 + i) * box.u * 0.25 : 0;
-        const r = Math.min(box.w, box.h) * 0.32 + sway;
-        const x = box.cx + Math.cos(a) * r * 1.5;
-        const y = box.cy + Math.sin(a) * r;
-        for (let k = 0; k < Math.min(s.claims, 8); k += 1) {
+      // a model that is not the blackboard's is not drawn as nobody working: it is a failure
+      if (!Array.isArray(m.workers)) throw new Error('the cooperation model lists no workers');
+      const workers = m.workers;
+      const byKey = (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+      const rings = [
+        ['board', workers.filter((w) => w.origin === 'board').sort(byKey)],
+        ['mesh', workers.filter((w) => w.origin !== 'board').sort(byKey)],
+      ].filter(([, list]) => list.length);
+      const at = new Map();
+      const isHere = (w) => w.presence === 'attached' || w.presence === 'active';
+      rings.forEach(([origin, list], ring) => {
+        const f = rings.length === 2 ? (ring === 0 ? 0.52 : 0.95) : 0.8;
+        const rx = box.w * 0.44 * f;
+        const ry = box.h * 0.36 * f;
+        const turn = unit(origin, 5) * TAU;
+        list.forEach((w, i) => {
+          const a = turn + (i / list.length) * TAU;
+          const sway = moving && isHere(w) ? 1 + Math.sin(t * 0.5 + i) * 0.015 : 1;
+          at.set(w.key, { x: box.cx + Math.cos(a) * rx * sway, y: box.cy + Math.sin(a) * ry * sway, a, w });
+        });
+        if (rings.length === 2) label(c, box, origin === 'board' ? 'boards' : 'mesh', box.cx, box.cy - ry - box.u * 0.9, 0.5);
+      });
+      // the claims that meet: solid when confirmed, dashed while potential
+      let met = 0;
+      for (const k of m.conflicts || []) {
+        const p = at.get(k.first);
+        const q = at.get(k.second);
+        if (!p || !q) continue;
+        met += 1;
+        const confirmed = k.certainty === 'confirmed';
+        c.save();
+        c.beginPath();
+        c.moveTo(p.x, p.y);
+        c.lineTo(q.x, q.y);
+        c.strokeStyle = withAlpha(tone(confirmed ? 'rose' : 'orange'), confirmed ? 0.95 : 0.75);
+        c.lineWidth = box.u * (confirmed ? 0.16 : 0.09);
+        if (!confirmed) c.setLineDash([box.u * 0.45, box.u * 0.3]);
+        c.stroke();
+        c.restore();
+      }
+      // a review, from the worker who asked to the worker it asks
+      for (const th of m.threads || []) {
+        const p = at.get(th.from);
+        const q = at.get(th.to);
+        if (!p || !q) continue;
+        const mx = (p.x + q.x) / 2 + (box.cx - (p.x + q.x) / 2) * 0.5;
+        const my = (p.y + q.y) / 2 + (box.cy - (p.y + q.y) / 2) * 0.5;
+        c.beginPath();
+        c.moveTo(p.x, p.y);
+        c.quadraticCurveTo(mx, my, q.x, q.y);
+        c.strokeStyle = withAlpha(tone('orange'), 0.45);
+        c.lineWidth = box.u * 0.06;
+        c.stroke();
+        const s = moving ? (t * 0.2 + unit(`${th.from}>${th.to}`, 6)) % 1 : 0.5;
+        c.beginPath();
+        c.arc((1 - s) * (1 - s) * p.x + 2 * (1 - s) * s * mx + s * s * q.x,
+          (1 - s) * (1 - s) * p.y + 2 * (1 - s) * s * my + s * s * q.y, box.u * 0.2, 0, TAU);
+        c.fillStyle = tone('orange');
+        c.fill();
+      }
+      const named = workers.length <= 48;
+      let here = 0;
+      for (const { x, y, a, w } of at.values()) {
+        const present = isHere(w);
+        if (present) here += 1;
+        const claims = w.claims || [];
+        claims.slice(0, 8).forEach((claim, k) => {
           c.beginPath();
-          c.arc(x, y, box.u * (0.6 + k * 0.22), a - 0.9, a + 0.9);
-          c.strokeStyle = withAlpha(tone('violet'), 0.6);
-          c.lineWidth = box.u * 0.07;
+          c.arc(x, y, box.u * (0.9 + k * 0.26), a - 0.9, a + 0.9);
+          c.strokeStyle = claim.conflicted ? tone('rose')
+            : withAlpha(tone(claim.mode === 'exclusive' ? 'blue' : 'violet'), 0.8);
+          c.lineWidth = box.u * (claim.mode === 'exclusive' ? 0.17 : 0.09);
           c.stroke();
+        });
+        if (claims.length > 8) {
+          label(c, box, `+${claims.length - 8}`, x + Math.cos(a) * box.u * 3.4, y + Math.sin(a) * box.u * 3.4, 0.5);
         }
         c.beginPath();
-        c.arc(x, y, box.u * 0.3, 0, TAU);
-        c.fillStyle = colour(s.state);
-        c.globalAlpha = s.state === 'active' ? 1 : 0.4;
+        c.arc(x, y, box.u * 0.55, 0, TAU);
+        c.fillStyle = colour(w.presence);
+        c.globalAlpha = present ? 1 : 0.4;
         c.fill();
         c.globalAlpha = 1;
-        if (s.reviews) {
+        if (w.asked) {
           c.beginPath();
-          c.arc(x, y, box.u * 0.5, 0, TAU);
+          c.arc(x, y, box.u * 0.72, 0, TAU);
           c.strokeStyle = tone('orange');
-          c.lineWidth = box.u * 0.06;
+          c.lineWidth = box.u * 0.08;
           c.stroke();
         }
-      });
-      label(c, box, `${m.claims} claim(s)`, box.cx, box.cy - box.u * 1.2, 0.9);
-      label(c, box, `${m.handovers} handover(s) · ${m.reviews} review(s) · ${m.overlaps} overlap(s)`, box.cx, box.cy + box.u * 0.6, 0.62);
-      return `${sessions.length} session(s) on ${nodes.length} machine(s) · ${active} active`;
+        for (let k = 0; k < Math.min(w.addressed || 0, 5); k += 1) {
+          const b = a + Math.PI + (k - 2) * 0.35;
+          c.beginPath();
+          c.arc(x + Math.cos(b) * box.u * 1.05, y + Math.sin(b) * box.u * 1.05, box.u * 0.14, 0, TAU);
+          c.fillStyle = tone('orange');
+          c.fill();
+        }
+        if (named) {
+          const words = workers.length <= 16 && w.client ? `${w.label} · ${w.client}` : w.label;
+          // written toward the centre and away from the dancer, so neither covers the other
+          const side = Math.cos(a) < -0.3 ? 'left' : Math.cos(a) > 0.3 ? 'right' : 'center';
+          const dx = side === 'center' ? 0 : -Math.cos(a) * box.u * 1.3;
+          const dy = side === 'center' ? -Math.sin(a) * box.u * 2 : box.u * 0.25;
+          label(c, box, words, x + dx, y + dy, 0.55, side);
+        }
+      }
+      // what waits for anyone: untaken handovers, and reviews asked of nobody drawn
+      const handovers = Math.min(m.handovers || 0, 24);
+      const free = Math.min(handovers + (m.unaddressed || 0), 32);
+      for (let i = 0; i < free; i += 1) {
+        const b = (i / free) * TAU + (moving ? t * 0.08 : 0);
+        c.beginPath();
+        c.arc(box.cx + Math.cos(b) * box.u * 4.2, box.cy + Math.sin(b) * box.u * 2.8, box.u * 0.16, 0, TAU);
+        c.fillStyle = tone(i < handovers ? 'violet' : 'orange');
+        c.fill();
+      }
+      const present = typeof m.present === 'number' ? m.present : here;
+      label(c, box, `${workers.length} worker(s) · ${present} here`, box.cx, box.cy - box.u * 0.8, 0.85);
+      label(c, box, `${m.handovers} handover(s) · ${m.unaddressed} review(s) wait for anyone`, box.cx, box.cy + box.u * 0.7, 0.5);
+      const total = typeof m.conflicts_total === 'number' ? m.conflicts_total : met;
+      const drawn = typeof m.known === 'number' && m.known > workers.length ? ` (${workers.length} of ${m.known} drawn)` : '';
+      const unread = (m.unread || []).length ? ` · not read whole: ${m.unread.join(', ')}` : '';
+      const tense = m.replayed ? ' when recorded' : '';
+      return `${workers.length} worker(s)${drawn}, ${present} here${tense} · ${total} claim pair(s) meet · ${m.reviews} review(s) open · ${m.handovers} handover(s) waiting${unread}`;
     },
 
     ambient(c, box, m, t, moving) {
@@ -524,36 +626,75 @@
     // server on a display nobody sees; it is owed, and asked the moment the page is seen
     // again. Until then the reading's age is the display's silence, not the server's.
     let pollOwed = false;
-    async function poll() {
-      timer = null;
+    async function readPage() {
       pollOwed = document.visibilityState !== 'visible';
-      if (!pollOwed) {
-        controller = new AbortController();
-        const give = setTimeout(() => controller.abort(), POLL_MS);
-        try {
-          const search = window.location.search ? `${window.location.search}&` : '?';
-          const response = await fetch(`${window.location.pathname}${search}fragment`, {
-            headers: { Accept: 'text/html' },
-            signal: controller.signal,
-          });
-          if (!response.ok) throw new Error(String(response.status));
-          const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-          const fresh = page.querySelector('[data-observatory]');
-          const next = fresh && read(fresh.dataset.observatory);
-          if (!next) throw new Error('no projection');
-          ingest(next, false);
-          syncCursor();
-          readAt = Date.now();
-          failures = 0;
-        } catch (e) {
-          failures += 1;
-        } finally {
-          clearTimeout(give);
-          controller = null;
-        }
+      if (pollOwed) return;
+      controller = new AbortController();
+      const give = setTimeout(() => controller.abort(), POLL_MS);
+      try {
+        const search = window.location.search ? `${window.location.search}&` : '?';
+        const response = await fetch(`${window.location.pathname}${search}fragment`, {
+          headers: { Accept: 'text/html' },
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const fresh = page.querySelector('[data-observatory]');
+        const next = fresh && read(fresh.dataset.observatory);
+        if (!next) throw new Error('no projection');
+        ingest(next, false);
+        syncCursor();
+        readAt = Date.now();
+        failures = 0;
+      } catch (e) {
+        failures += 1;
+      } finally {
+        clearTimeout(give);
+        controller = null;
       }
-      const wait = Math.min(POLL_MS * 2 ** Math.min(failures, 3), POLL_MAX_MS);
-      timer = setTimeout(poll, wait + Math.random() * 1000);
+    }
+    // One reading at a time, whoever asks for it: the minute, a frame of a live channel, a
+    // resynchronised journal, the page being seen again. One asked while another is in flight
+    // is made once more after it, so a later answer is never overwritten by an earlier one and
+    // a frame that came during a reading is not lost.
+    let reading = null;
+    let readMore = false;
+    let catchUpIn = CATCH_UP_MS;
+    function poll() {
+      if (reading) {
+        readMore = true;
+        return reading;
+      }
+      if (timer) clearTimeout(timer);
+      timer = null;
+      reading = (async () => {
+        do {
+          readMore = false;
+          await readPage();
+        } while (readMore);
+      })().finally(() => {
+        reading = null;
+        plan();
+      });
+      return reading;
+    }
+    // The next reading: soon while a scene that follows a live channel came back catching up
+    // (its source was read before the change that asked, and the frame that asked will not
+    // come twice), after CATCH_UP_MS and twice as long each time up to CATCH_UP_MAX_MS; and
+    // otherwise in a minute, backing off while the server does not answer.
+    function plan() {
+      if (snapshot || gone) return;
+      if (timer) clearTimeout(timer);
+      const behind = !pollOwed && failures === 0 && data.scenes.some((s) => s.follows && s.catching_up);
+      let wait;
+      if (behind) {
+        wait = catchUpIn;
+        catchUpIn = Math.min(catchUpIn * 2, CATCH_UP_MAX_MS);
+      } else {
+        catchUpIn = CATCH_UP_MS;
+        wait = Math.min(POLL_MS * 2 ** Math.min(failures, 3), POLL_MAX_MS) + Math.random() * 1000;
+      }
+      timer = setTimeout(poll, wait);
     }
     if (!snapshot) timer = setTimeout(poll, POLL_MS);
 
@@ -617,6 +758,49 @@
       streamTimer = setTimeout(follow, wait + Math.random() * 500);
     }
     if (!snapshot) streamTimer = setTimeout(follow, STREAM_MS);
+
+    // ------------------------------------------------------------ following a live channel
+    // A scene whose source has a live channel names it (`follows`, from the server's SCENES):
+    // the cooperation scene follows the blackboard's (ADR 0176), as /ui/peers does. Every
+    // snapshot frame reads the page again, a connection's first one too, because a change
+    // between the page being served and the channel opening says so nowhere else; a resync
+    // does the same. The channel is the one socket client the UI names on its body
+    // (`data-socket-lib`), opened only where the page names the live channel (`data-events`)
+    // and never on a snapshot; without it the minute's reading stands. The stage says how the
+    // channel stands (`data-channel`: connecting, live, reconnecting or offline).
+    const channels = [];
+    let channelState = '';
+    async function followChannels() {
+      const body = document.body;
+      const lib = body && body.dataset.socketLib;
+      const paths = [...new Set(data.scenes.map((s) => s.follows).filter(Boolean))];
+      if (snapshot || !lib || !body.dataset.events || !paths.length) return;
+      channelState = 'connecting';
+      holder.dataset.channel = channelState;
+      let socket;
+      try {
+        socket = await import(lib);
+      } catch (e) {
+        channelState = 'offline';
+        holder.dataset.channel = channelState;
+        return;
+      }
+      if (gone) return;
+      for (const path of paths) {
+        channels.push(socket.follow(path, {
+          message(frame) {
+            if (frame.type === 'blackboard.snapshot' && frame.data) poll();
+          },
+          state(name) {
+            channelState = name;
+            holder.dataset.channel = name;
+          },
+          resync() {
+            poll();
+          },
+        }));
+      }
+    }
 
     // ------------------------------------------------------------ the frame
     let width = 0;
@@ -724,10 +908,17 @@
           : 'asking again';
       const when = String(data.observed_at).replace('T', ' ');
       const recordedAt = scene.replay ? String(scene.replay.recorded_at).replace('T', ' ') : '';
+      // a scene that follows a live channel says how it is fed, and nothing more than is true
+      const fed = !scene.follows || !channelState || scene.replay || snapshot ? ''
+        : {
+          live: ' · pushed by the server',
+          connecting: ' · opening its live channel',
+          reconnecting: ' · its live channel is reconnecting',
+        }[channelState] || ' · its live channel is closed, read every minute';
       const text = [
         word,
         scene.replay ? `recorded ${recordedAt}${scene.replay.revision ? ` at ${scene.replay.revision}` : ''} · not live`
-          : snapshot ? `read once at ${data.revision || 'an unknown commit'} · ${when}` : `read ${when}${word === 'STALE' ? ` · ${Math.round(age / 1000)} s ago, ${silence}` : ''}`,
+          : snapshot ? `read once at ${data.revision || 'an unknown commit'} · ${when}` : `read ${when}${word === 'STALE' ? ` · ${Math.round(age / 1000)} s ago, ${silence}` : ''}${fed}`,
         `${String(current + 1).padStart(2, '0')} / ${String(data.scenes.length).padStart(2, '0')}  ${scene.label.toUpperCase()}`,
         line,
         auto && !held ? 'auto' : 'held',
@@ -816,6 +1007,7 @@
     document.addEventListener('pointerdown', onGesture, { once: true });
     document.addEventListener('keydown', onGesture, { once: true });
     holdAwake();
+    followChannels();
     schedule();
 
     return {
@@ -830,6 +1022,7 @@
         if (controller) controller.abort();
         if (streamTimer) clearTimeout(streamTimer);
         if (streamController) streamController.abort();
+        for (const channel of channels) channel.close();
         if (frame !== null) { cancelAnimationFrame(frame); clearTimeout(frame); }
         observer.disconnect();
         document.removeEventListener('keydown', onKey);

@@ -44,6 +44,14 @@
 #     its fix (`cargo fmt`, `majordomus release bump`); a host with no cargo leaves the
 #     formatter to CI and says so.
 #
+# A PUSHED TRAIN TOP is judged by one gate more (I5388): merge-delivery, which a plan leaves out
+# here because it has no recorded duration and which has nothing to judge before a pull request
+# exists. MAJORDOMUS_TRAIN_TOPS, set by the pre-push hook, names the tops as "<branch>=<commit>"
+# words, and each is judged as the merge of a pull request from that branch under a title that
+# names no issue. A top whose own commit subjects name issues moves the delivery its committed
+# projection says, because the projection was observed before those commits existed; on
+# 2026-12-25 CI said so 50 minutes into a run.
+#
 # Every gate left out prints one line naming it and why. The step reports its measured time
 # against MJ_PUSH_BOUND (default 180) seconds. A plan that cannot be computed, or a durations
 # file that is missing, refuses the push (exit 12): what cannot be measured is not passed. A
@@ -70,7 +78,7 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 # shellcheck source=../lib/runnable.sh
-. "$(cd "$(dirname "$0")/../.." && pwd)/lib/runnable.sh" 2>/dev/null || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; mj_zola_ready() { command -v zola >/dev/null 2>&1; }; mj_zola_why() { printf 'zola is not available'; }; mj_node_env() { :; }; }
+[ -r "$(cd "$(dirname "$0")/../.." && pwd)/lib/runnable.sh" ] && . "$(cd "$(dirname "$0")/../.." && pwd)/lib/runnable.sh" || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; mj_zola_ready() { command -v zola >/dev/null 2>&1; }; mj_zola_why() { printf 'zola is not available'; }; mj_node_env() { :; }; }
 mj_node_env "$(cd "$(dirname "$0")/../.." && pwd)" || true
 cd "$ROOT" || exit 2
 
@@ -159,6 +167,8 @@ gate_executable() {
   # shellcheck source=../../lib/rust_bin.sh
   . "$ROOT/lib/rust_bin.sh"
   if [ -n "${MAJORDOMUS_BIN:-}" ] && [ -x "$MAJORDOMUS_BIN" ]; then
+    # a launcher named there is refused before it is run (I4914)
+    mj_rust_bin_guard "$ROOT" 'run-plan: ' || exit 12
     if mj_rust_same_generation "$ROOT" "$MAJORDOMUS_BIN"; then
       printf '  executable: %s is built from %s, whose crate this tree carries unchanged; the gates run it\n' \
         "$MAJORDOMUS_BIN" "$(printf '%.11s' "$MJ_RUST_BUILT")"
@@ -224,7 +234,10 @@ if [ "$before_push" = 1 ]; then
   t_all="$(date +%s)"; failed=""; unjudged=""; chosen=""; spent=0
   printf 'run-plan --before-push: %s — %s\n' "$(jq -r .mode "$plan")" "$(jq -r .reason "$plan")"
   # candidates, cheapest first: "<seconds> <id>", or a line saying why a gate is left out
+  tops="${MAJORDOMUS_TRAIN_TOPS:-}"; unset MAJORDOMUS_TRAIN_TOPS
+  jq -e 'any(.gates[]; .id == "merge-delivery" and .selected)' "$plan" > /dev/null || tops=""
   while read -r id network; do
+    [ -z "$tops" ] || [ "$id" != merge-delivery ] || continue  # judged below, once per top
     secs="$(awk -F'\t' -v g="$id" '$1 == g { print $2 }' "$durations")"
     if [ "$network" = true ]; then printf '  left out %s: it reaches the network; CI runs it\n' "$id"
     elif [ -z "$secs" ]; then printf '  left out %s: no recorded duration in %s; CI runs it\n' "$id" "$durations"
@@ -256,9 +269,19 @@ if [ "$before_push" = 1 ]; then
       failed="$failed $g"; fi
     rm -f "$plan.$g.log"
   }
+  # a pushed train top's delivery, before anything slower. The names travel in the environment
+  # and never through the command, because a ref name may carry what a shell would expand.
+  for top in $tops; do
+    export MJ_MERGE_TITLE="chore: a train top" MJ_MERGE_BRANCH="${top%=*}" MJ_MERGE_AT="${top##*=}"
+    chosen="$chosen merge-delivery"
+    printf '  the train top %s at %.12s, as the merge it will be:\n' "$MJ_MERGE_BRANCH" "$MJ_MERGE_AT"
+    push_gate merge-delivery scripts/ci/merge-delivery-check
+    unset MJ_MERGE_TITLE MJ_MERGE_BRANCH MJ_MERGE_AT
+  done
   # the chosen gates, in the plan's order
   for g in $(jq -r '.gates[] | select((.job == "structure" or .job == "structure-b") and .selected) | .id' "$plan"); do
     case " $chosen " in *" $g "*) ;; *) continue ;; esac
+    [ -z "$tops" ] || [ "$g" != merge-delivery ] || continue
     push_gate "$g" "$(jq -r --arg g "$g" '.gates[] | select(.id == $g) | .runs' "$plan")"
   done
   # The crate's two Rust gates that take seconds, which CI's rust job refuses a push on
@@ -276,6 +299,15 @@ if [ "$before_push" = 1 ]; then
     chosen="$chosen version-surface"
     push_gate version-surface "$(jq -r '.gates[] | select(.id == "version-surface") | .runs' "$plan")" \
       'majordomus release bump'
+  fi
+  # The links of the documents this push can break (I5391). The gate that owns them is
+  # core-check, whose other steps take minutes, so this asks its own check for the changed part:
+  # a link the site refuses was otherwise first named by the site build, in CI.
+  if jq -e '.gates[] | select(.id == "core-check" and .selected)' "$plan" > /dev/null; then
+    chosen="$chosen links"
+    links='scripts/ci/reference-check --links'
+    base="$(git merge-base origin/master HEAD 2> /dev/null)" && links="$links --since $base"
+    push_gate links "$links"
   fi
   # the fast cases, four at a time. Fast is what CI recorded; local is what the case does. A
   # case that starts a server (serve_up, mcp_shared, serve ensure or start, the MCP launcher)

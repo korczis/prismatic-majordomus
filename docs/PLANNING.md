@@ -98,6 +98,22 @@ these is a distinct finding naming the issue that caused it:
 - a cycle, with every issue trapped in or behind it named
 - an issue that is `ACTIVE`, `VERIFY` or `DONE` while a dependency is not `DONE`
 - an issue with no acceptance criteria or no validation command — a placeholder
+- an issue whose id is not a capital letter followed by three or more digits (`id_grammar`)
+
+That last shape is the **record id grammar**, declared once (I2901): the issue schema states it
+as the `pattern` of `id`, `plan::is_record_id` in the executable is the one predicate — a word
+names a record when it has the shape *and* `<word>.yaml` exists under the plan's `issues/` or
+`milestones/`, which also says which kind it is — and `majordomus plan ids` projects it: every
+record file of the tree with its kind, whether its id has the shape and its path (`malformed`
+names the issues `plan validate` refuses), or with `--named-by --title <t> --branch <b>` the
+ids a title and a branch name, the branch read upper-cased, each resolved against the tree,
+and under `unresolved` the words with the shape whose record nobody wrote. This repository's
+`I2901`, an adopter's `V603`, `R022` or `M048` all have the shape; a slug milestone
+(`work-graph-github`) never does and is never a candidate on any surface. The PR Drain, `plan
+delivery`, the changelog, the brief, the shell tool, the forge adapter and the gates all read
+that predicate or that command, and case 2901 refuses a second spelling of the grammar in
+Rust, shell, awk, sed or JavaScript anywhere under `apps/`, `bin/`, `lib/`, `scripts/`,
+`share/ui` or `test/cases/`.
 
 A failing finding makes `majordomus plan validate` and `majordomus doctor` exit non-zero.
 `majordomus watch` reports the same violations as drift. Work in progress is reported and
@@ -257,6 +273,20 @@ and while a blocking finding is open, `executing_with_open_blocker`. Both are fa
 policy's choice (`intent.binding`, under [Binding](#binding-what-a-task-serves-asked-before-it-starts)
 below): where it is `required`, the issue never becomes `ACTIVE`.
 
+A gap or critique file that fails its schema (`majordomus.gap/v1`, `majordomus.critique/v1`)
+never becomes a record — the index refuses it — but it is not thereby absent. `intent validate`
+and the `intents.validate` capability name it as `gap_invalid` or `critique_invalid`, against
+the intent the file declares (its `intent:`, or the file stem when the YAML does not parse),
+with the file and the schema's message:
+
+```text
+FAIL critique_invalid  ui-current: .ai/repo/project/critiques/ui-current.yaml: schema 'majordomus.critique/v1': findings.5.class: ...
+```
+
+An intent whose only critique is invalid is not reported `plan_not_critiqued` or
+`executing_without_critique`: those name an intent with no critique file at all. Where the
+binding is `required`, the start of work serving it is refused naming `critique_invalid`.
+
 **Majordomus judges these records; it does not write them.** A person or a worker — Claude,
 Codex, Gemini — does the observing and the criticising, and the repository refuses the result
 when it does not hold together. Nothing here derives a plan from an intent automatically.
@@ -405,9 +435,11 @@ from there:
 
 - `intent-closes-github-milestones` — the GitHub projection closes a milestone from its derived
   plan status alone and reads no intent.
-- `intent-command-deployment-evidence` — a criterion settled by a `command` or a `deployment`
-  resolves and reads `not_derivable`; the ledger records runs of tests and claims only, so such
-  a criterion is never met.
+- `intent-command-deployment-evidence` — a `command` criterion is judged from the ledger by a
+  receipt of exactly its command at the presented revision ([`EVIDENCE.md`](EVIDENCE.md)); a
+  `deployment` criterion, and a command criterion whose ref is `majordomus intent explain <its
+  own intent>` (a placeholder for a planned proof), still resolve and read `not_derivable`, so
+  such a criterion is never met.
 
 ## Traceability: what realised an issue, and what an issue realised
 
@@ -583,7 +615,9 @@ file only when that read fails, because a re-run replays the original event), an
 move, with its cause: the title or branch (retitle the pull request, then re-run the run,
 since a retitle starts no validate run) or a trunk or head that moved since the projection
 was observed (merge the trunk and run `scripts/derive`). A run that is not a pull request
-into the trunk, or a tree with no projection, has nothing to judge.
+into the trunk, or a tree with no projection, has nothing to judge. A pushed train top is
+judged before there is a pull request: the pre-push hook has the gate read the pushed commit
+as the merge of its branch, under a title that names no issue (I5388).
 
 ### Where the work is now
 
@@ -685,8 +719,12 @@ The two absences are told apart from what both sides already record, so nothing 
 for it. GitHub says when it created each projected record (an issue carrying an identity
 marker, a milestone titled `<id> — `), and the newest of those dates the last apply that
 created anything: an apply creates every record it finds missing, so a record whose file
-reached the trunk before that moment (read from the trunk's first-parent history) was
-created and then deleted. A record that reached the trunk later, a remote with no projected
+reached the trunk before that moment was created and then deleted. A file reached the trunk
+when GitHub says the trunk moved to a commit that holds it (the repository's activity, its
+newest hundred moves): a fast-forward lands commits as old as their wait for CI, so a commit's
+own date would call every record of such a landing deleted. A move GitHub does not list leaves
+the date of the trunk's first-parent commit, and the finding then says that the commit's date
+is all there is. A record that reached the trunk later, a remote with no projected
 record yet (an adopter's first apply) and a record a shallow clone cannot date are
 `never-created`. A record an apply failed to create while later ones were created reads
 `deleted-remotely` and is refused rather than guessed at; naming it creates it.

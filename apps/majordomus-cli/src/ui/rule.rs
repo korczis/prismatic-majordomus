@@ -139,7 +139,7 @@ pub fn inspector(answer: &Answer, id: &str) -> El {
                     .child(
                         el("h3")
                             .class("mj-ui-detail-title")
-                            .text(value(&rule, "title")),
+                            .nodes(super::prose::label(&value(&rule, "title"))),
                     )
                     .child(
                         el("p")

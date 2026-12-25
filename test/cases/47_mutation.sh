@@ -189,16 +189,16 @@ moved "one milestone edge, in the GitHub projection" "$before_gh" "$("$SYNC" --p
 # offered, whatever its own dependencies say — otherwise the only way to stop the graph
 # handing out work behind a closed gate is to chain issues across milestone boundaries by
 # hand, which encodes in data a fact the graph already knows.
-pj_issue W1 LATER
-[ "$(pj_status W1)" = BLOCKED ] \
-  || { echo "    W1 is $(pj_status W1) inside a blocked milestone; the gate does not reach the work"; exit 1; }
+pj_issue W001 LATER
+[ "$(pj_status W001)" = BLOCKED ] \
+  || { echo "    W001 is $(pj_status W001) inside a blocked milestone; the gate does not reach the work"; exit 1; }
 "$MJ" plan blocked | grep -q 'milestone:LATER' \
   || { echo "    the blocker is not named as the milestone"; exit 1; }
 
 # and the refusal holds at the transition, not only in the listing
-expect_exit 15 "$MJ" plan start W1
+expect_exit 15 "$MJ" plan start W001
 expect_grep 'BLOCKED, not READY .waiting on milestone:LATER.'
-expect_exit 15 "$MJ" plan 'done' W1
+expect_exit 15 "$MJ" plan 'done' W001
 expect_grep 'cannot be DONE while milestone:LATER is not DONE'
 expect_exit 0 "$MJ" plan validate
 

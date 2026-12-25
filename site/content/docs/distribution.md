@@ -143,6 +143,15 @@ half-written launcher a stopped run left. `test/cases/4798_an_interrupted_update
 stops the real installer at every stage and before every rename and removal of the swap, with
 SIGKILL and SIGTERM, and races two updates (I3178).
 
+A launcher is never the executable. `MAJORDOMUS_BIN` names the compiled one —
+`<prefix>/versions/<version>/libexec/majordomus-cli`, or a checkout's
+`apps/majordomus-cli/target/debug/majordomus` — and every path that runs it refuses a launcher
+there before running it: the launcher in `~/.local/bin`, the versioned `bin/majordomus` it
+execs, and any script that names either. A wrapper written in other words is stopped by a
+bound instead: each pass a launcher hands to `MAJORDOMUS_BIN` raises `MAJORDOMUS_BIN_DEPTH`,
+and the pass after the eighth is refused (exit 12) with the executable to name instead, where
+it used to run itself without end (I4914, `test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh`).
+
 ## What is protected, and what is trusted
 
 Protected:
@@ -170,6 +179,10 @@ Protected:
   `GLIBC_2.32`) is replaced by the release's statically linked musl build of the same version,
   downloaded and verified like the first, with the loader's error named; when neither starts,
   nothing is installed (I2106, `test/cases/1017_the_installer_installs_what_the_libc_can_load.sh`).
+  Which build is tried first follows the C library the machine's own programs use: the loader
+  `/bin/sh` names, then what `getconf` and `ldd` say, and only then a loader on disk, because a
+  glibc machine with the musl package holds both (I5384,
+  `test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh`).
   No minimum glibc is recorded per build: a hand-written minimum goes stale with the next
   runner image and nothing would measure it, so the host answers by running the build;
 - **the existing installation** — the new tree is unpacked beside the old one and the

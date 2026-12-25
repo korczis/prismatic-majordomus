@@ -193,13 +193,31 @@ remote_at() {
 }
 remote_at 2999-01-01T00:00:00Z
 expect_exit 11 check_fx
-expect_grep 'DRIFT +deleted-remotely +issue I0002 was on GitHub \(on the trunk since [0-9T:-]+Z, before the projection of 2999-01-01T00:00:00Z\)'
+expect_grep 'DRIFT +deleted-remotely +issue I0002 was on GitHub \(on the trunk since [0-9T:-]+Z by its commit.s date alone, before the projection of 2999-01-01T00:00:00Z\)'
 expect_grep 'MJ_GH_RECREATE=I0002'
 expect_no_grep 'never-created +issue I0002'
 remote_at 2000-01-01T00:00:00Z
 expect_exit 11 check_fx
 expect_grep 'DRIFT +never-created +issue I0002 is not on GitHub; --apply creates it'
 expect_no_grep 'deleted-remotely'
+# a fast-forward: the commit is older than the last projection and landed after it, so nobody
+# deleted anything (I5397). The same move before the projection, and a move that brought other
+# commits, leave the record deleted.
+# MUTATION, RUN: drop the call of date_landings_by_push -> the first check reads deleted.
+tip="$(git rev-parse HEAD)"; was="$(git commit-tree -m 'the trunk before' 'HEAD^{tree}')"; FX_L=/tmp/fx_landings.$$
+landed_fx() { MJ_GH_FIXTURE_LANDINGS="$FX_L" MJ_GH_FIXTURE_ISSUES="$FX_I" MJ_GH_FIXTURE_MILESTONES="$FX_M" "$SYNC" --check; }
+remote_at 2999-01-01T00:00:00Z
+printf '2999-01-02T00:00:00Z\t%s\t%s\n' "$was" "$tip" > "$FX_L"
+expect_exit 11 landed_fx
+expect_grep 'DRIFT +never-created +issue I0002 is not on GitHub; --apply creates it'
+expect_no_grep 'deleted-remotely'
+printf '2998-01-01T00:00:00Z\t%s\t%s\n' "$was" "$tip" > "$FX_L"
+expect_exit 11 landed_fx
+expect_grep 'DRIFT +deleted-remotely +issue I0002 was on GitHub \(on the trunk since 2998-01-01T00:00:00Z, before the projection'
+printf '2999-01-02T00:00:00Z\t%s\t%s\n' "$tip" "$tip" > "$FX_L"
+expect_exit 11 landed_fx
+expect_grep 'DRIFT +deleted-remotely +issue I0002'
+rm -f "$FX_L"
 # a projected milestone dates the projection as an issue does
 printf '1\tM000 — Milestone M000\topen\t2999-01-01T00:00:00Z\n' > "$FX_M"; : > "$FX_I"
 expect_exit 11 check_fx

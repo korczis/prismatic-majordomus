@@ -805,11 +805,13 @@ fn an_idle_server_ends_by_itself() {
     let (code, a, err) = ensure(&f.root(), &["--idle", "1"]);
     assert_eq!(code, 0, "{a}\n{err}");
     let url = a["url"].as_str().unwrap().to_string();
+    let pid = a["pid"].as_u64().expect("a pid");
     wait_until("the idle server ends", Duration::from_secs(15), || {
         LeaseFile::read(&lease_path(&f)) == LeaseFile::Absent
     });
-    wait_until("its port closes", Duration::from_secs(5), || {
-        get(&url, "/").is_none()
+    // asked by pid: the freed port may already answer as another test's server (I3099)
+    wait_until_or("its port closes", Duration::from_secs(5), || {
+        still_answers_as(&url, pid).map_or(Ok(()), Err)
     });
     let (code, out, _) = mj(&f.root(), &["serve", "status"]);
     assert_eq!(code, 0);
@@ -834,13 +836,15 @@ fn idle_timeout_declared_test() {
     let (code, a, err) = ensure(&f.root(), &[]);
     assert_eq!(code, 0, "{a}\n{err}");
     let url = a["url"].as_str().unwrap().to_string();
+    let pid = a["pid"].as_u64().expect("a pid");
     wait_until(
         "a server started without --idle ends after the declared idle time",
         Duration::from_secs(20),
         || LeaseFile::read(&lease_path(&f)) == LeaseFile::Absent,
     );
-    wait_until("its port closes", Duration::from_secs(5), || {
-        get(&url, "/").is_none()
+    // asked by pid: the freed port may already answer as another test's server (I3099)
+    wait_until_or("its port closes", Duration::from_secs(5), || {
+        still_answers_as(&url, pid).map_or(Ok(()), Err)
     });
 
     // --idle overrides the declaration

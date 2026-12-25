@@ -78,9 +78,10 @@ done
 IFS=$old_ifs
 [ -n "$real" ] || { echo "fault shim: no real $me on PATH" >&2; exit 127; }
 # HOLD_RULES names a file of lines `cmd|glob|mark|until|after[|nth]`: a call of cmd whose
-# arguments match the glob touches mark, waits (up to 30 s) until the file until exists, runs,
-# and then touches after. With nth, only the nth such call does (counted per rule, beside the
-# rules file). Two installers are put in one order by them.
+# arguments match the glob touches mark, waits until the file until exists (at most HOLD_LIMIT
+# tenths of a second, 300 by default), runs, and then touches after. With nth, only the nth
+# such call does (counted per rule, beside the rules file). Two installers are put in one
+# order by them.
 after=''
 if [ -n "${HOLD_RULES:-}" ]; then
   h_line=0
@@ -95,7 +96,7 @@ if [ -n "${HOLD_RULES:-}" ]; then
     fi
     if [ -n "$h_mark" ]; then : > "$h_mark"; fi
     w=0
-    while [ -n "$h_until" ] && [ ! -e "$h_until" ] && [ "$w" -lt 300 ]; do
+    while [ -n "$h_until" ] && [ ! -e "$h_until" ] && [ "$w" -lt "${HOLD_LIMIT:-300}" ]; do
       sleep 0.1; w=$((w + 1))
     done
     if [ -n "$h_after" ]; then after=$h_after; fi
@@ -276,7 +277,13 @@ every_call new TERM mv "a reinstall terminated before rename" --force
 # --- 6. two updates at once: one winner, no torn prefix ---------------------------------------------
 # Whichever takes the lock stops at its unpack into the staging tree, under the lock, until the
 # other has said that it waits. A fixed pause there was a guess about the runner: on 2026-12-06
-# the two never overlapped and the case failed with no fault in the installer.
+# the two never overlapped and the case failed with no fault in the installer. So was the
+# shim's 30 s bound on that hold: the lock is taken only after the download, both digests and
+# the probe of the unpacked executable, and on 2026-12-14 (master validate 49263950521, a
+# shard running ten cases at once) the other update reached it more than 30 s after the first,
+# the holder went on alone, and again neither waited (I5207). The hold and the watch that ends
+# it are bounded together by RACE_LIMIT, far beyond any runner's stagger and still an end.
+RACE_LIMIT=2400 # tenths of a second
 race() { # <label> [more hold rules for both, with @me and @other for the two sides]
   H="$T/hold-race"; rm -rf "$H"; mkdir -p "$H"
   for side in a b; do
@@ -286,13 +293,14 @@ race() { # <label> [more hold rules for both, with @me and @other for the two si
       | sed -e "s#@me#$H/$side#g" -e "s#@other#$H/$other#g" > "$H/$side.rules"
   done
   ( n=0
-    while [ "$n" -lt 600 ]; do
+    while [ "$n" -lt "$RACE_LIMIT" ]; do
       if grep -q "waiting for another installation" "$T/race.a/out" "$T/race.b/out"; then : > "$H/waits"; break; fi
       sleep 0.1; n=$((n + 1))
     done ) & watch=$!
   LOCK_WAIT=60 inst_env PATH="$SHIM:$PATH" FAULT_SHIM="$SHIM" HOLD_RULES="$H/a.rules" \
-    sh "$ROOT/site/static/install.sh" --force > "$T/race.a/out" 2>&1 & a=$!
+    HOLD_LIMIT="$RACE_LIMIT" sh "$ROOT/site/static/install.sh" --force > "$T/race.a/out" 2>&1 & a=$!
   LOCK_WAIT=60 inst_env PATH="$SHIM:$PATH" FAULT_SHIM="$SHIM" HOLD_RULES="$H/b.rules" \
+    HOLD_LIMIT="$RACE_LIMIT" \
     sh "$ROOT/site/static/install.sh" --force --version "v$OLD" > "$T/race.b/out" 2>&1 & b=$!
   ra=0; wait "$a" || ra=$?
   rb=0; wait "$b" || rb=$?

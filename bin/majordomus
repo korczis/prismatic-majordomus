@@ -42,6 +42,13 @@ export MJ_VERSION MJ_BIN_DIR MJ_LIB_DIR MJ_SELF
 MJ_TMP_ROOT_DEFER=1
 # shellcheck source=../lib/common.sh
 . "$MJ_LIB_DIR/common.sh"
+# A MAJORDOMUS_BIN that is, or leads back to, a launcher is refused before any command runs
+# it: every path of this tool that runs the executable runs MAJORDOMUS_BIN (I4914).
+if [ -n "${MAJORDOMUS_BIN:-}" ]; then
+  # shellcheck source=../lib/rust_bin.sh
+  . "$MJ_LIB_DIR/rust_bin.sh"
+  mj_rust_bin_guard "$MJ_HOME" 'majordomus: ' || exit 12
+fi
 
 usage() {
   cat <<USAGE

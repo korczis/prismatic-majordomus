@@ -48,7 +48,7 @@ use crate::plan::drift::{self, DriftReport};
 use crate::plan::flight::{self, IssueClaim, PlanFlight};
 use crate::plan::{
     Plan, PlanCounts, PlanFinding, PlanIssue, PlanMilestone, PlanProject, PlanVocabulary, PlanWave,
-    Transition, TransitionError,
+    RecordKind, Transition, TransitionError,
 };
 use crate::{capability, module};
 
@@ -522,6 +522,257 @@ fn plan_record(ctx: &Context, input: PlanRecordInput) -> Result<PlanRecord, Capa
     )))
 }
 
+// ---------------------------------------------------------------- plan.ids
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+/// What `plan.ids` is asked: the tree's declared ids (the default), or the ids a title and
+/// a branch name (`named_by`).
+///
+/// ```
+/// use majordomus_cli::capability::builtin::plan::PlanIdsInput;
+///
+/// let declared: PlanIdsInput = serde_json::from_str("{}").unwrap();
+/// assert!(!declared.named_by && declared.title.is_none());
+/// let named: PlanIdsInput = serde_json::from_value(serde_json::json!({
+///     "named_by": true, "title": "feat(studio): V603 pinch zoom", "branch": "chore/plan-done-v603-u001"
+/// })).unwrap();
+/// assert!(named.named_by && named.branch.is_some());
+/// assert!(serde_json::from_str::<PlanIdsInput>(r#"{"text":"x"}"#).is_err());
+/// ```
+pub struct PlanIdsInput {
+    #[serde(default)]
+    /// Answer which ids `title` and `branch` name, by the predicate and the scan every
+    /// surface uses, instead of listing the tree's declared ids.
+    pub named_by: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// With `named_by`: a title, a subject or any text to scan as it is written.
+    pub title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// With `named_by`: a branch name, scanned upper-cased, so `fix/i2420-thing` names
+    /// I2420 and `chore/plan-done-v603-u001` names V603 and U001 when the tree holds them.
+    pub branch: Option<String>,
+}
+
+impl BenchmarkCases for PlanIdsInput {
+    fn benchmark_cases(ctx: &CaseContext<'_>) -> Vec<NamedCase<Self>> {
+        let plan = Plan::build(ctx.index);
+        let issue = plan
+            .issues
+            .first()
+            .map_or_else(|| "I0001".to_string(), |i| i.id.clone());
+        vec![
+            NamedCase::new("declared", PlanIdsInput::default()),
+            NamedCase::new(
+                "named-by",
+                PlanIdsInput {
+                    named_by: true,
+                    title: Some(format!("feat(core): the thing ({issue})")),
+                    branch: Some(format!("feature/{}-the-thing", issue.to_lowercase())),
+                },
+            ),
+        ]
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+/// Which question `plan.ids` answered, so a reader of the answer knows whether `ids` is
+/// the whole tree or only what one text named: the two modes share a shape and differ in
+/// what an absent id means (not declared, or not named).
+///
+/// ```
+/// use majordomus_cli::capability::builtin::plan::PlanIdsMode;
+/// assert_eq!(serde_json::to_value(PlanIdsMode::Declared).unwrap(), "declared");
+/// assert_eq!(serde_json::to_value(PlanIdsMode::NamedBy).unwrap(), "named_by");
+/// ```
+pub enum PlanIdsMode {
+    /// Every record file of the tree, by kind.
+    Declared,
+    /// The ids a title and a branch name.
+    NamedBy,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+/// One record id, as its file names it: the id is the file name, the kind is the
+/// directory, and `shaped` says whether the grammar admits it.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::plan::PlanRecordId;
+/// use majordomus_cli::plan::RecordKind;
+/// let slug = PlanRecordId {
+///     id: "work-graph-github".into(),
+///     kind: RecordKind::Milestone,
+///     shaped: false,
+///     path: ".ai/repo/project/milestones/work-graph-github.yaml".into(),
+/// };
+/// let v = serde_json::to_value(&slug).unwrap();
+/// assert_eq!(v["kind"], "milestone");
+/// assert_eq!(v["shaped"], false, "a slug milestone is legal and never a candidate");
+/// ```
+pub struct PlanRecordId {
+    /// The id: the file's name without `.yaml`.
+    pub id: String,
+    /// `issue` or `milestone`: the directory the file lives in.
+    pub kind: RecordKind,
+    /// Whether the id has the grammar's shape, a capital letter and three or more digits.
+    /// An issue without it is refused by `plan validate`; a milestone without it is a slug
+    /// milestone (`work-graph-github`), which is legal and never a candidate on any surface.
+    pub shaped: bool,
+    /// The record's path, relative to the root.
+    pub path: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+/// The answer of `plan.ids`: the one grammar, and the ids read by it. See [`ids_of`] for
+/// what each mode fills.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::plan::{ids_of, PlanIds, PlanIdsInput, PlanIdsMode};
+/// let root = tempfile::tempdir().unwrap();
+/// let issues = root.path().join(".ai/repo/project/issues");
+/// std::fs::create_dir_all(&issues).unwrap();
+/// std::fs::write(issues.join("V603.yaml"), "id: V603\n").unwrap();
+/// let answer: PlanIds = ids_of(root.path(), PlanIdsInput::default());
+/// assert_eq!(answer.grammar, "^[A-Z][0-9]{3,}$");
+/// assert_eq!(answer.mode, PlanIdsMode::Declared);
+/// assert_eq!(answer.ids.len(), 1);
+/// assert!(answer.unresolved.is_empty() && answer.malformed.is_empty());
+/// ```
+pub struct PlanIds {
+    /// The record id grammar, as the issue schema states it: `^[A-Z][0-9]{3,}$`.
+    pub grammar: String,
+    /// Which question was answered.
+    pub mode: PlanIdsMode,
+    /// The ids: every record of the tree (`declared`, issues then milestones, each in the
+    /// repository's canonical order), or the ids the text names in the order they first
+    /// appear (`named_by`), each once.
+    pub ids: Vec<PlanRecordId>,
+    /// `named_by`: the words with the shape of an id that name no record of the tree, such
+    /// as `I0999` in a title whose record nobody wrote. Always empty for `declared`.
+    pub unresolved: Vec<String>,
+    /// `declared`: the issues whose id does not have the shape — what `plan validate`
+    /// refuses, naming each. Always empty for `named_by`.
+    pub malformed: Vec<String>,
+}
+
+/// The record files of one kind under `root`, by id in canonical order: nothing but the
+/// directory is read, so an id the index refused (a schema violation drops a record) is
+/// still here to be named.
+fn declared_ids(root: &Path, kind: RecordKind) -> Vec<PlanRecordId> {
+    let dir = kind.directory();
+    let mut names: Vec<String> = std::fs::read_dir(root.join(&dir))
+        .map(|entries| {
+            entries
+                .flatten()
+                .filter_map(|e| {
+                    let name = e.file_name().to_string_lossy().into_owned();
+                    let id = name.strip_suffix(".yaml")?;
+                    (!id.is_empty() && e.path().is_file()).then(|| id.to_string())
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    crate::order::canonical_strings(&mut names);
+    names
+        .into_iter()
+        .map(|id| PlanRecordId {
+            shaped: crate::plan::has_record_shape(&id),
+            path: format!("{dir}/{id}.yaml"),
+            id,
+            kind,
+        })
+        .collect()
+}
+
+fn plan_ids(ctx: &Context, input: PlanIdsInput) -> Result<PlanIds, CapabilityError> {
+    Ok(ids_of(Path::new(&ctx.index.repository.root), input))
+}
+
+/// The answer of `plan.ids` for the checkout at `root`: the one function behind the
+/// capability and `majordomus plan ids`. It reads the two record directories and nothing
+/// else — no index, no git — because the shell tool asks it on every `plan validate` and
+/// the forge adapter once per pull request, and two directory listings must not cost an
+/// index of four thousand objects.
+///
+/// ```
+/// use majordomus_cli::capability::builtin::plan::{ids_of, PlanIdsInput};
+/// use majordomus_cli::plan::RecordKind;
+/// let root = tempfile::tempdir().unwrap();
+/// let project = root.path().join(".ai/repo/project");
+/// std::fs::create_dir_all(project.join("issues")).unwrap();
+/// std::fs::create_dir_all(project.join("milestones")).unwrap();
+/// std::fs::write(project.join("issues/V603.yaml"), "id: V603\n").unwrap();
+/// std::fs::write(project.join("issues/i1234.yaml"), "id: i1234\n").unwrap();
+/// std::fs::write(project.join("milestones/M048.yaml"), "id: M048\n").unwrap();
+///
+/// // declared: every record, and the issue the grammar refuses
+/// let declared = ids_of(root.path(), PlanIdsInput::default());
+/// let ids: Vec<&str> = declared.ids.iter().map(|r| r.id.as_str()).collect();
+/// assert_eq!(ids, ["i1234", "V603", "M048"], "issues in canonical order, then milestones");
+/// assert_eq!(declared.malformed, ["i1234"]);
+///
+/// // named_by: the ids a title and a branch name, and the shaped words that name nothing
+/// let named = ids_of(root.path(), PlanIdsInput {
+///     named_by: true,
+///     title: Some("fix(studio): V603 zoom, after V999".into()),
+///     branch: Some("chore/plan-done-m048".into()),
+/// });
+/// let kinds: Vec<(&str, RecordKind)> = named.ids.iter().map(|r| (r.id.as_str(), r.kind)).collect();
+/// assert_eq!(kinds, [("V603", RecordKind::Issue), ("M048", RecordKind::Milestone)]);
+/// assert_eq!(named.unresolved, ["V999"]);
+/// ```
+pub fn ids_of(root: &Path, input: PlanIdsInput) -> PlanIds {
+    let grammar = crate::plan::RECORD_ID_PATTERN.to_string();
+    if !input.named_by {
+        let mut ids = declared_ids(root, RecordKind::Issue);
+        ids.extend(declared_ids(root, RecordKind::Milestone));
+        let malformed = ids
+            .iter()
+            .filter(|r| r.kind == RecordKind::Issue && !r.shaped)
+            .map(|r| r.id.clone())
+            .collect();
+        return PlanIds {
+            grammar,
+            mode: PlanIdsMode::Declared,
+            ids,
+            unresolved: Vec::new(),
+            malformed,
+        };
+    }
+    // the scan `ui::prs::issues_named` runs: the title as written, the branch upper-cased
+    let mut ids: Vec<PlanRecordId> = Vec::new();
+    let mut unresolved: Vec<String> = Vec::new();
+    for text in [
+        input.title.unwrap_or_default(),
+        input.branch.unwrap_or_default().to_uppercase(),
+    ] {
+        let named = crate::plan::records_named(&text, root);
+        for (id, kind) in named.ids {
+            if !ids.iter().any(|r| r.id == id) {
+                ids.push(PlanRecordId {
+                    shaped: true,
+                    path: format!("{}/{id}.yaml", kind.directory()),
+                    id,
+                    kind,
+                });
+            }
+        }
+        for word in named.unresolved {
+            if !unresolved.contains(&word) {
+                unresolved.push(word);
+            }
+        }
+    }
+    PlanIds {
+        grammar,
+        mode: PlanIdsMode::NamedBy,
+        ids,
+        unresolved,
+        malformed: Vec::new(),
+    }
+}
+
 // ---------------------------------------------------------------- the module
 
 /// The `plan` module: the derivations of the milestone and issue model, projected once.
@@ -740,6 +991,22 @@ pub fn module() -> ModuleDescriptor {
                 tags: ["plan", "project", "delivery", "drift", "gate"],
                 cache: CachePolicy::Disabled,
                 handler: plan_drift,
+            },
+            capability! {
+                id: "plan.ids",
+                title: "The record ids, by the one grammar",
+                description: "The record id grammar declared once — a capital letter and three or more digits, the issue schema's pattern — and the ids read by it (I2901). By default every record file of the tree, issues then milestones, each with its kind (the directory it lives in, never its first letter), whether it has the shape, and its path; `malformed` names every issue whose id does not, which is what `plan validate` refuses. With `named_by`, the ids a `title` and a `branch` name, by the predicate and the scan every surface uses (the branch read upper-cased, an id found inside a component), each resolved against the tree's record files — shape alone is never enough, so a word shaped like an id whose record nobody wrote is `unresolved`, never an id. Shell, awk and script callers take their ids from here and spell no pattern of their own.",
+                input: PlanIdsInput,
+                output: PlanIds,
+                stability: Stability::BehaviorallyVerified,
+                exposure: Exposure {
+                    mcp: mcp("majordomus_plan_ids"),
+                    http: get("/api/v1/plan/ids"),
+                    cli: Some(CliExposure { path: vec!["plan".into(), "ids".into()] }),
+                },
+                tags: ["plan", "project", "issues", "milestones", "identity"],
+                cache: CachePolicy::Disabled,
+                handler: plan_ids,
             },
             capability! {
                 id: "plan.allocate",
@@ -1292,6 +1559,38 @@ fn plan_transition(
 mod tests {
     use super::*;
 
+    /// The declared ids are the record files and nothing else in the directories, and the
+    /// issues whose id has not the shape are named; what a text names is answered once, though
+    /// its title and its branch both say it.
+    #[test]
+    fn the_ids_are_the_record_files_and_each_is_named_once() {
+        let dir = tempfile::tempdir().unwrap();
+        for (kind, file) in [
+            (RecordKind::Issue, "V603.yaml"),
+            (RecordKind::Issue, "i1234.yaml"),
+            (RecordKind::Issue, "README.md"),
+            (RecordKind::Milestone, "the-goal.yaml"),
+        ] {
+            let d = dir.path().join(kind.directory());
+            std::fs::create_dir_all(&d).unwrap();
+            std::fs::write(d.join(file), "x: y\n").unwrap();
+        }
+        let declared = ids_of(dir.path(), PlanIdsInput::default());
+        let ids: Vec<&str> = declared.ids.iter().map(|r| r.id.as_str()).collect();
+        assert_eq!(ids, ["i1234", "V603", "the-goal"]);
+        assert_eq!(declared.malformed, ["i1234"], "a slug milestone is none");
+        let named = ids_of(
+            dir.path(),
+            PlanIdsInput {
+                named_by: true,
+                title: Some("fix: V603 after V999".into()),
+                branch: Some("fix/v603-v999".into()),
+            },
+        );
+        assert_eq!(named.ids.len(), 1);
+        assert_eq!(named.unresolved, ["V999"]);
+    }
+
     /// The declaration is the only place these names exist; every projection derives from
     /// it. This is the assertion a refactor that dropped an exposure would fail.
     #[test]
@@ -1343,6 +1642,7 @@ mod tests {
                 "/api/v1/plan/flight",
             ),
             ("plan.drift", "majordomus_plan_drift", "/api/v1/plan/drift"),
+            ("plan.ids", "majordomus_plan_ids", "/api/v1/plan/ids"),
             (
                 "plan.allocate",
                 "majordomus_plan_allocate",

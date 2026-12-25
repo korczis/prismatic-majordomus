@@ -24,21 +24,26 @@
 # "this repository's mesh" is `this-repository-s-mesh`), a repeated slug numbered `-1`, `-2` in
 # order; the projection drops the document's first-line title, so that heading has no anchor.
 # Any other target is the forge's blob, and its anchors are GitHub's (md_slug_github:
-# `this-repositorys-mesh`, `foo_bar`). A fragment of the document itself may take either, since
-# the document is read in both places. An `id` or `name` raw HTML carries is an anchor of both.
+# `this-repositorys-mesh`, `foo_bar`). An `id` or `name` raw HTML carries is an anchor of both.
+#
+# A document the site gives a page is read in both places, so a fragment of one must be an anchor
+# of both: a link to a heading whose two slugs differ works for one reader and lands at the top of
+# the page for the other, whichever form it takes. It is refused naming both slugs (I5391).
+# `<a id="x"></a>` on a line of its own before the heading makes `#x` an anchor of both.
 #
 # Exit 10 when any link does not resolve, 0 otherwise.
 #
 # Rule: project.hand-written-links-resolve; scripts/ci/reference-check runs this.
 
 function add_anchor(path, kind, id,   n) {
-  if (id == "") return
+  if (id == "") return ""
   if ((path SUBSEP kind SUBSEP id) in anchor) {
     n = 1
     while ((path SUBSEP kind SUBSEP id "-" n) in anchor) n++
     id = id "-" n
   }
   anchor[path SUBSEP kind SUBSEP id] = 1
+  return id
 }
 
 # every `id="x"` and `name="x"` the raw HTML of this line carries
@@ -46,20 +51,22 @@ function html_ids(path, line,   tok) {
   while (match(line, /(^|[ \t<])(id|name)="[^"]*"/)) {
     tok = substr(line, RSTART, RLENGTH)
     sub(/^[^"]*"/, "", tok); sub(/"$/, "", tok)
-    anchor[path SUBSEP "site" SUBSEP tok] = 1; anchor[path SUBSEP "github" SUBSEP tok] = 1
+    html[path SUBSEP tok] = 1
     line = substr(line, RSTART + RLENGTH)
   }
 }
 
-# a heading's anchors: its explicit {#id} on the site, else the slug of its text on each
-function heading_anchor(path, text, title,   id, t) {
+# a heading's anchors: its explicit {#id} on the site, else the slug of its text on each; `twin`
+# names, for each of the two, the one the same heading has in the other place
+function heading_anchor(path, text, title,   id, t, s, g) {
   t = text
   if (match(t, /[ \t]*\{#[^}]+\}[ \t]*$/)) {
     id = substr(t, RSTART); sub(/^[ \t]*\{#/, "", id); sub(/\}[ \t]*$/, "", id)
     t = substr(t, 1, RSTART - 1)
-    if (!title) anchor[path SUBSEP "site" SUBSEP id] = 1
-  } else if (!title) add_anchor(path, "site", md_slug_site(md_heading_text(t)))
-  add_anchor(path, "github", md_slug_github(md_heading_text(t)))
+    if (!title) { anchor[path SUBSEP "site" SUBSEP id] = 1; s = id }
+  } else if (!title) s = add_anchor(path, "site", md_slug_site(md_heading_text(t)))
+  g = add_anchor(path, "github", md_slug_github(md_heading_text(text)))  # GitHub shows a {#id} as text
+  twin[path SUBSEP "site" SUBSEP s] = g; twin[path SUBSEP "github" SUBSEP g] = s
 }
 
 # read the anchors of the document at `path` (repository-relative) once
@@ -99,7 +106,7 @@ function report(target, reason) {
   found++
 }
 
-function check(target,   raw, path, r, kind) {
+function check(target,   raw, path, r, s, g) {
   raw = target
   if (!md_target(target)) return
   if (MD_PATH == "") path = doc
@@ -111,14 +118,24 @@ function check(target,   raw, path, r, kind) {
   }
   if (MD_FRAG == "" || path !~ /\.(md|markdown)$/ || (path in isdir)) return
   load_anchors(path)
-  if (path == doc) {
-    if ((path SUBSEP "site" SUBSEP MD_FRAG) in anchor || (path SUBSEP "github" SUBSEP MD_FRAG) in anchor) return
-    report(raw, "no heading of " path " has the anchor #" MD_FRAG)
+  if ((path SUBSEP MD_FRAG) in html) return
+  s = (path SUBSEP "site" SUBSEP MD_FRAG) in anchor
+  g = (path SUBSEP "github" SUBSEP MD_FRAG) in anchor
+  if (!md_routed(path, route)) {
+    # the forge's page; a fragment of the document itself is taken in either form, as before
+    if (g || (s && path == doc)) return
+    report(raw, "no heading of " path " has the anchor #" MD_FRAG (path == doc ? "" : " (GitHub slugifies its headings)"))
     return
   }
-  kind = md_routed(path, route) ? "site" : "github"
-  if (!((path SUBSEP kind SUBSEP MD_FRAG) in anchor))
-    report(raw, "no heading of " path " has the anchor #" MD_FRAG " (" (kind == "site" ? "its page on the site" : "GitHub") " slugifies its headings)")
+  if (s && g) return
+  if (!s && !g) {
+    report(raw, "no heading of " path " has the anchor #" MD_FRAG " (its page on the site slugifies its headings)")
+    return
+  }
+  r = s ? twin[path SUBSEP "site" SUBSEP MD_FRAG] : MD_FRAG
+  s = s ? MD_FRAG : twin[path SUBSEP "github" SUBSEP MD_FRAG]
+  if (s == "") report(raw, "the title of " path " is #" r " on GitHub and has no anchor on its page on the site; link the document without a fragment")
+  else report(raw, "this heading of " path " is #" r " on GitHub and #" s " on its page on the site, so the link breaks on one of them; put <a id=\"" r "\"></a> on a line of its own before the heading and link #" r ", or reword the heading so that both agree")
 }
 
 BEGIN {

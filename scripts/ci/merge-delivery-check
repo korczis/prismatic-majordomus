@@ -38,6 +38,10 @@
 #                                            judge HEAD as the merge of a pull request with
 #                                            that title and branch (a person, and the case
 #                                            that proves this gate: test/cases/4634_*.sh)
+#   MJ_MERGE_AT=<commit>                     with MJ_MERGE_TITLE: judge that commit and the
+#                                            projection it commits, not HEAD and the working
+#                                            tree (run-plan --before-push, for a pushed train
+#                                            top, which need not be the checkout's)
 #   MJ_ROOT=<dir>                            judge another tree with this tool
 #
 # Exit: 0 the merge proves what the projection says, or there is no pull request to judge (a
@@ -57,8 +61,10 @@ PROJECTION="site/data/generated/delivery.json"
 title="${MJ_MERGE_TITLE:-}"
 branch="${MJ_MERGE_BRANCH:-}"
 number="${MJ_MERGE_NUMBER:-}"
+at=HEAD
 if [ -n "$title" ]; then
-  echo "NOTE merge-delivery-check: HEAD is judged as the merge of '$title', because MJ_MERGE_TITLE says so"
+  at="${MJ_MERGE_AT:-HEAD}"
+  echo "NOTE merge-delivery-check: $at is judged as the merge of '$title', because MJ_MERGE_TITLE says so"
 elif [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -r "${GITHUB_EVENT_PATH:-}" ]; then
   trunk="$(sed -n 's/^default_branch: *//p' .ai/repo/project/project.yaml 2>/dev/null | head -1 | tr -d "\"'" || true)"
   trunk="${trunk:-master}"
@@ -84,17 +90,23 @@ else
   echo "NOTE merge-delivery-check: not a pull request (event '${GITHUB_EVENT_NAME:-none}') and no MJ_MERGE_TITLE; there is no merge to judge"
   exit 0
 fi
-if [ ! -f "$PROJECTION" ]; then
+work="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/merge-delivery.XXXXXX")"
+trap 'rm -rf "$work"' EXIT
+committed="$PROJECTION"
+if [ "$at" != HEAD ]; then
+  git cat-file -e "$at^{commit}" 2>/dev/null || { echo "merge-delivery-check: $at is no commit here" >&2; exit 12; }
+  committed="$work/committed.json"
+  git show "$at:$PROJECTION" > "$committed" 2>/dev/null || rm -f "$committed"
+fi
+if [ ! -f "$committed" ]; then
   echo "NOTE merge-delivery-check: this tree commits no $PROJECTION; there is no projection to judge against"
   exit 0
 fi
 
-work="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/merge-delivery.XXXXXX")"
-trap 'rm -rf "$work"' EXIT
-ask() { # <out> <args...>: the executable's answer at HEAD, or exit 12 naming why
+ask() { # <out> <args...>: the executable's answer at the judged commit, or exit 12 naming why
   local out="$1"; shift
-  if ! "$CLI" plan delivery --repo "$ROOT" --at HEAD --format json "$@" > "$out" 2> "$out.err"; then
-    echo "merge-delivery-check: the executable could not read the delivery at HEAD ($(tail -1 "$out.err"))" >&2
+  if ! "$CLI" plan delivery --repo "$ROOT" --at "$at" --format json "$@" > "$out" 2> "$out.err"; then
+    echo "merge-delivery-check: the executable could not read the delivery at $at ($(tail -1 "$out.err"))" >&2
     exit 12
   fi
 }
@@ -105,13 +117,13 @@ merge_args=()
 ask "$work/plain.json"
 # bash 3.2 (macOS) calls an empty array unbound under set -u
 ask "$work/merge.json" ${merge_args[@]+"${merge_args[@]}"}
-jq -e '.tallies and .issues' "$PROJECTION" > /dev/null 2>&1 || {
+jq -e '.tallies and .issues' "$committed" > /dev/null 2>&1 || {
   echo "merge-delivery-check: $PROJECTION has no tallies and issues to compare" >&2
   exit 12
 }
 
 tally() { jq -r '"merged \(.tallies.merged // 0), released \(.tallies.released // 0)"' "$1"; }
-want="$(tally "$PROJECTION")"
+want="$(tally "$committed")"
 got="$(tally "$work/merge.json")"
 if [ "$want" = "$got" ]; then
   echo "OK merge-delivery: the merge of '$title' proves what $PROJECTION says ($got)"
@@ -119,7 +131,7 @@ if [ "$want" = "$got" ]; then
 fi
 
 # every issue whose merged-or-released stage differs, with its cause
-jq -r -n --slurpfile c "$PROJECTION" --slurpfile p "$work/plain.json" --slurpfile m "$work/merge.json" '
+jq -r -n --slurpfile c "$committed" --slurpfile p "$work/plain.json" --slurpfile m "$work/merge.json" '
   def stages(r): r.issues | map({key: .issue, value: (if (.stage == "merged" or .stage == "released") then .stage else "none" end)}) | from_entries;
   (stages($c[0])) as $c | (stages($p[0])) as $p | (stages($m[0])) as $m
   | ($m + $c | keys[]) as $id

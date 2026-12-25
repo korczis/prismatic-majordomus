@@ -145,7 +145,11 @@ pub fn inspector(ctx: &Context, answer: &Answer, id: &str) -> El {
                 el("div")
                     .class("mj-ui-detail-head")
                     .child(el("p").class("mj-ui-mono mj-ui-dim").text(id.to_string()))
-                    .child(el("h3").class("mj-ui-detail-title").text(text(&c, "claim")))
+                    .child(
+                        el("h3")
+                            .class("mj-ui-detail-title")
+                            .nodes(super::prose::label(&text(&c, "claim"))),
+                    )
                     .child(
                         el("p")
                             .class("mj-ui-badges")

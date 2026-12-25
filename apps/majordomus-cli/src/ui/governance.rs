@@ -53,11 +53,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
                                 .class("mj-ui-row-link")
                                 .attr("href", super::rule::href(&id))
                                 .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
-                                .child(
-                                    el("span")
-                                        .class("mj-ui-cell-title")
-                                        .text(text(&rule, "title")),
-                                ),
+                                .child(super::prose::title(&text(&rule, "title"))),
                         ),
                     )
                     .child(el("td").child(state(r, "state")))

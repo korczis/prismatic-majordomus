@@ -20,6 +20,9 @@ REAPER="$ROOT/scripts/reap-orphans"
 expect_file "$REAPER"
 command -v cargo >/dev/null 2>&1 || skip "cargo absent"
 command -v lsof >/dev/null 2>&1 || skip "lsof absent: the reaper refuses without it"
+# the reaper asks `worktree liveness`: without this tree's executable that is a refusal, not a finding, so the case asks for it
+# by name, and a push from a host that has none leaves the case to CI (I5382)
+rust_bin >/dev/null || rust_bin_exit $?
 
 P="$(cd "$T" && pwd -P)"
 FIX="$P/fix"; CRATE="$FIX/apps/majordomus-cli"

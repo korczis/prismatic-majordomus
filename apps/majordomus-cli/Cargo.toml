@@ -1,6 +1,6 @@
 [package]
 name = "majordomus-cli"
-version = "1.5.1"
+version = "1.6.0"
 edition = "2021"
 rust-version = "1.85"
 description = "Majordomus control-plane CLI: a data-driven stdio MCP server over the repository's .ai/ layer"
@@ -126,6 +126,14 @@ harness = false
 
 [profile.release]
 strip = true
+
+# File and line in a backtrace, and no more debug information than that. Every file under tests/
+# links its own copy of this crate, and CI's third rust lane links all but four of them: with
+# full debug information they filled a hosted runner's disk (76.3 GB on 2026-12-25) and the
+# linker died of SIGBUS, which reads as a failed build. One such test is 163 MB with this
+# setting. A debugger that needs variables: CARGO_PROFILE_DEV_DEBUG=2.
+[profile.dev]
+debug = "line-tables-only"
 
 # The dependencies are optimised in the debug build that every derive, hook, case and CI job
 # runs; this crate itself is not, so an edit to it compiles as fast as before. Unoptimised,

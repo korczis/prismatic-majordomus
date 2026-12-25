@@ -47,7 +47,7 @@
 set -eu
 # loaded before the early modes: --memory's memory_keyed asks mj_runs (#1358)
 # shellcheck source=../lib/runnable.sh
-. "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" 2>/dev/null || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; mj_zola_ready() { command -v zola >/dev/null 2>&1; }; mj_zola_why() { printf 'zola is not available'; }; mj_node_env() { :; }; }
+[ -r "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" ] && . "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; mj_zola_ready() { command -v zola >/dev/null 2>&1; }; mj_zola_why() { printf 'zola is not available'; }; mj_node_env() { :; }; }
 SYNC=1
 if [ "${1:-}" = --no-sync ]; then SYNC=0; shift; fi
 SINCE_REPO=""
@@ -441,7 +441,8 @@ fi
 # reader has, and their version strings name past releases on purpose.
 versions_named() { # public-dir build-json site-dir -> findings via bad(), one ok() when clean
   local out rc=0
-  out="$(python3 - "$1" "$2" "$3" <<'PY'
+  # a function, not a heredoc inside $( ): bash 3.2 reads the quotes of one there and refuses the file
+  versions_scan() { python3 - "$1" "$2" "$3" <<'PY'
 import json, os, re, sys
 pub, build_json, site = sys.argv[1:4]
 findings = []
@@ -547,7 +548,8 @@ for f in findings:
     print(f"F\t{f}")
 print(f"N\t{pages}\t{elements}\t{files_read}")
 PY
-)" || rc=$?
+}
+  out="$(versions_scan "$1" "$2" "$3")" || rc=$?
   [ "$rc" = 0 ] || { bad versions "the version scan could not run (python3 exited $rc)"; return; }
   local found n
   found="$(printf '%s\n' "$out" | awk -F'\t' '$1 == "F" { print $2 }')"

@@ -1,7 +1,7 @@
 +++
 title = "Draw the progress report from live answers"
 description = "Draw the owner's progress report at the terminal's width from capability answers read at the moment of drawing — what production serves and whether it was verified there, the landing queue, the runners, the mesh and the task tree — so that no line is typed from memory and nothing unverified reads as done."
-weight = 8
+weight = 9
 [extra]
 id = "progress-report"
 status = "active"

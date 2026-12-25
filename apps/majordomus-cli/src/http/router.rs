@@ -597,6 +597,18 @@ impl Router {
             }
             return Some(follow);
         }
+        // a run this node follows on another node is served from the mirror of it over the
+        // same protocol: every execution named is held there and none here (I4884, ADR 0244)
+        let mirror = ctx.mesh.relays().mirror();
+        let named = events::named(req);
+        let relayed = !named.is_empty()
+            && named
+                .iter()
+                .all(|id| mirror.holds(id) && ctx.executions.store().get(id).is_none());
+        if relayed {
+            let source = Arc::clone(mirror) as Arc<dyn events::EventSource>;
+            return Some(events::accept_from(source, req, &snapshot_route(ctx)));
+        }
         Some(events::accept(
             ctx.executions.store(),
             req,

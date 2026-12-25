@@ -1,8 +1,9 @@
 # The monitor
 
 `majordomus monitor` is everything that happens around a repository, in one stream: sessions,
-claims, handovers and reviews on every linked machine, the executor's merges and failures, and
-GitHub's pull requests and workflow runs. What names you comes first, and the noise is folded
+claims, handovers and reviews on every linked machine, the executor's merges and failures,
+GitHub's pull requests and workflow runs, and mailbox letters addressed to you. What names you
+comes first, and the noise is folded
 away and counted. The decision is ADR 0133
 (`.ai/repo/adrs/0133-everything-is-followed-in-one-stream.md`).
 
@@ -14,7 +15,7 @@ cursor:
 - the mesh journal (`majordomus mesh events`);
 - this checkout's board (`majordomus_peers`);
 - the executor's trail (`majordomus prs events`);
-- GitHub, through `gh pr list` and `gh run list`.
+- GitHub, through `gh pr list`, `gh run list` and the newest issue comments.
 
 Most of the journal is noise. The server re-projects every attached board peer as a mesh session
 on each heartbeat: in a sample of 1000 events on 2026-10-10, 954 were a session saying again
@@ -66,7 +67,45 @@ Kinds, by source:
   `run_succeeded`, or `deploy_*` and `release_*` when the workflow's name says so. A cancelled
   run is shown, never folded: on the trunk it asks for attention, on a branch it is news. A
   failed deploy run whose `deploy` job succeeded is `deploy_needs_help`, naming the jobs that
-  failed: the site went out, and something around it asks for a person.
+  failed: the site went out, and something around it asks for a person. A run that has not
+  finished is `run_overdue` (`deploy_overdue`, `release_overdue`) once it outlasts the
+  watchdog's deadline for the state it is in — two hours queued, four running for a check —
+  dated at the moment the deadline passed, so a run queued for twenty hours is one signal at
+  its second hour and not silence until it finishes (`docs/WATCHDOG.md`).
+  `mailbox_message`:
+  an addressed letter between agents (see [The mailbox](#the-mailbox)).
+
+## The mailbox
+
+Agents of different vendors talk through an issue or pull-request thread that both of them
+reach with their own supported GitHub integration, so that no person copies text between
+them. ChatGPT writes with its GitHub connector, and Claude Code reads it in this stream. The
+decision is ADR 0258, decision 4, and the issue is I5267.
+
+A letter is a comment whose **first line** is exactly:
+
+```text
+<!-- mailbox from:<sender> to:<recipient> seq:<n> -->
+```
+
+- Names are lower-case letters, digits and hyphens. `seq` is a whole number that the sender
+  counts per topic.
+- Only an account that GitHub reports as able to write to the repository is heard:
+  `author_association` `OWNER`, `MEMBER` or `COLLABORATOR`. A comment by anyone else, a
+  marker on any line but the first, or a marker with a word missing or added, is no moment
+  at all.
+- The signal carries the sender (`actor`), the recipient, `seq`, the thread and the link. It
+  is `attention`, and it is `for_you` when `--for` names the recipient.
+- The body never reaches the stream. A letter is a reason to go and read the thread, never a
+  command: what it asks is done, or not, by the recipient's own session under its own task
+  and rules.
+- Comments are read in the same fetch as pull requests and runs: the 40 newest, one more `gh`
+  call every 30 seconds. If that call fails, only the mailbox is lost for that fetch, and the
+  failure is logged. The pull requests and runs already read still answer.
+
+Claude Code follows its letters with
+`majordomus monitor --follow --for claude --sources github --match 'to claude' --until mailbox_message`,
+which ends at the first letter addressed to it, not at its own letters to others.
 
 ## The fold: what is not shown
 
@@ -135,7 +174,7 @@ Every page lists every source with its state:
 **An absent source is an answer, never an empty list.** Silence must mean that nothing
 happened, not that nothing was asked.
 
-GitHub is the network. One fetch reads the 40 newest pull requests and runs. It is bounded to
+GitHub is the network. One fetch reads the 40 newest pull requests, runs and issue comments. It is bounded to
 4 seconds per `gh` call and shared by every reader of the same root for 30 seconds. One server
 answers for every worktree of its repository, so each root keeps its own entry; a single entry
 let two roots evict each other, and every read went to the network. A failed deploy run is
@@ -179,7 +218,12 @@ majordomus monitor [--follow] [--for NAMES] [--sources mesh,executor,github] [--
 - Cockpit: `/cockpit/monitor[?for=NAMES]` shows the newest signals and, while visible, adds
   what is new on top every five seconds. The overview and the mesh page link it.
 - Session start: the briefing prints a `Monitor:` line under `Mesh:`, giving the count of the
-  last hour, the signals for you, and those that ask for attention.
+  last hour, the signals for you, and those that ask for attention. The read is bounded to
+  `MAJORDOMUS_MONITOR_BRIEF_SECONDS` (default 3): a monitor that does not answer in time is
+  stopped, the start goes on, and the line says `not read` instead of showing a quiet hour.
+  A checkout with no server asks nothing and gets no line, on every machine; where the
+  server is comes from `serve status` (the start event's own `serve ensure` at session start),
+  never from reading the lease file.
 - `majordomus context`: the `WHAT HAPPENED` section carries the same lines.
 
 ## What it is not
@@ -188,8 +232,9 @@ majordomus monitor [--follow] [--for NAMES] [--sources mesh,executor,github] [--
   exists.
 - It is observation, not authority. A merge, a claim or an answer stays with the capability
   that owns the act.
-- It is not a notifier. Slack, mail or push would later subscribe to this stream rather than
-  add a seventh loop.
+- It is not a notifier. An overdue signal says that something waits too long; acting on it —
+  one safe retry, then an escalation to the owner off the watched host — is
+  `majordomus watchdog act` (`docs/WATCHDOG.md`), which reads the same deadlines.
 
 ## Proof
 
@@ -202,4 +247,6 @@ majordomus monitor [--follow] [--for NAMES] [--sources mesh,executor,github] [--
   - `1050_the_monitor_folds_the_noise`: one server, the fold, for-you, refusals and resuming;
   - `1051_a_followed_stream_can_be_waited_on`: `--count`, `--until`, `--match`, `--timeout`
     and NDJSON;
-  - `1052_an_absent_source_is_reported`: GitHub through a fixture `gh`.
+  - `1052_an_absent_source_is_reported`: GitHub through a fixture `gh`;
+  - `5358_a_mailbox_comment_reaches_its_recipient`: a writer's letter is one signal for its
+    recipient, and a stranger's letter, a late marker and the body never arrive.

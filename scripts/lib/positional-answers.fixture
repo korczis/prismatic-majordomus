@@ -1,0 +1,26 @@
+# The known answer for scripts/lib/positional-answers.awk is: 5 6 7 9 11 15
+# Lines the scanner must report, and the shapes beside them it must not. Not a script: it is
+# read, never run.
+
+  TOOL_ERR="$(tail -n 1 "$out" | jq -r '.result.isError')"
+tail -1 "$S/frames" | jq '.result.structuredContent'
+last="$(tail -n1 "$T/frames")"
+printf '%s\n' "$request" > "$T/in"
+} | "$RB" mcp 2>"$S/mcp.err" | tail -n 1 | jq . > "$S/status.json" || exit 1
+
+"$RB" mcp < "$T/in" \
+  | tail -n 1 > "$T/answer"
+
+jq -c . "$out"
+tail -n 1 "$out" |
+  jq '.result.structuredContent'
+
+# the answer by its id
+mcp_answer "$out" > "$S/answer"
+# another file's last line
+tail -n 1 "$LEDGER" | grep -q '"plan_done"'
+event="$(jq -c 'select(.event == "x")' "$ledger" | tail -n 1)"
+# more than the last line, and an error log
+tail -n 12 "$T/frames"
+tail -5 "$S/mcp.err"
+# a comment that names the shape: tail -n 1 frames | jq .result

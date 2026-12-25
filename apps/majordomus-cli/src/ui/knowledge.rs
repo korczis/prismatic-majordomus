@@ -354,11 +354,9 @@ fn candidates(queue: &Answer) -> El {
                 .map_or_else(|| "not known in this checkout".to_string(), str::to_string);
             el("tr")
                 .child(
-                    el("td").child(object(&uri, id)).child(
-                        el("span")
-                            .class("mj-ui-cell-title")
-                            .text(text(record, "title")),
-                    ),
+                    el("td")
+                        .child(object(&uri, id))
+                        .child(super::prose::title(&text(record, "title"))),
                 )
                 .child(el("td").class("mj-ui-dim").text(text(record, "class")))
                 .child(el("td").class("mj-ui-dim").text(from))

@@ -119,6 +119,26 @@ expect_no_grep() {
   else grep -qE -- "$pat" "$src" && { printf '    did not expect /%s/ in %s\n' "$pat" "$src"; return 1; }; fi
   return 0
 }
+# The answer to one MCP call, out of the frames a server wrote: from a file, or standard input.
+# Every case sends `initialize` as id 1 and its call as id 2, and the answer is the frame that
+# carries id 2, never the last line: macOS 13's tail can print two lines for `tail -n 1` when
+# the last one is long, so the initialize answer was read beside the tool's (I5387).
+#
+#   mcp_frame [<frames>]    the whole frame, a refusal included; fails, saying so on stderr,
+#                           when there is not exactly one
+#   mcp_answer [<frames>]   its structured content; fails as well on a refusal and on an
+#                           answer that is no document (null), which two empty files would
+#                           otherwise agree on
+mcp_frame() {
+  jq -c -e -s '[.[] | select(.id == 2)] | if length == 1 then .[0] else empty end' "$@" \
+    || { echo "    the server did not answer the call exactly once" >&2; return 1; }
+}
+mcp_answer() {
+  local frame
+  frame="$(mcp_frame "$@")" || return 1
+  printf '%s\n' "$frame" | jq -e 'select(.result.isError == false) | .result.structuredContent | objects' \
+    || { printf '    the call was not answered with a document: %.600s\n' "$frame" >&2; return 1; }
+}
 # Run a command whose output the caller wants but whose noise it does not, and say what it
 # said if it fails.
 #
@@ -200,6 +220,12 @@ rust_bin() {
       . "$ROOT/lib/rust_bin.sh"
       mj_rust_bin_missing "$ROOT" "$MAJORDOMUS_BIN" '    '
       return 1
+    fi
+    # A launcher is a script, so the library is sourced only for a script (I4914).
+    if [ "$(head -c 2 "$MAJORDOMUS_BIN" 2>/dev/null)" = '#!' ]; then
+      # shellcheck source=test/lib/rust_bin.functions.sh # I4381: its names only, see above
+      . "$ROOT/lib/rust_bin.sh"
+      mj_rust_bin_guard "$ROOT" '    ' || return 12
     fi
     printf '%s' "$MAJORDOMUS_BIN"; return 0
   fi

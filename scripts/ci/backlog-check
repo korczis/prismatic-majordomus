@@ -35,7 +35,8 @@
 #   scripts/ci/backlog-check --remote    also measure the landable backlog (needs gh + a token)
 #   MJ_BACKLOG_MAX=8 ... --remote        the threshold (default 10)
 #
-# Exit: 0 clean, 10 findings, 12 unusable.
+# Exit: 0 clean, 10 findings, 12 unusable: also when nothing was found and something could not
+# be read, which is said as CANNOT MEASURE and never as a finding.
 set -eu
 set -o pipefail
 ROOT="${MJ_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
@@ -49,6 +50,8 @@ while [ $# -gt 0 ]; do case "$1" in
 esac; done
 
 findings=0
+unread=0
+cannot() { printf 'CANNOT MEASURE backlog-check  %s\n' "$*"; unread=$((unread+1)); }
 fail() { printf 'FAIL backlog-check  %s\n' "$*"; findings=$((findings+1)); }
 ok()   { printf 'OK   backlog-check  %s\n' "$*"; }
 
@@ -204,17 +207,31 @@ fi
 # owns. Thirteen of fourteen were undeclared when this was first measured. The list is read
 # out of the generator, never kept by hand here — a hand list falls behind the first time a
 # section is added, which is exactly how the omission survived.
+#
+# A missing rule is what git answered, never what it could not read (I5390). Git that cannot
+# open .gitattributes warns, answers `unspecified` and exits 0, so an answer other than
+# `derived` counts only when git said nothing on stderr. On 2026-12-25 a loaded pre-push called
+# site/content/use-cases undeclared, five repeats passed, and the reason had been thrown away.
 GEN='scripts/generate-site-data'
 if [ -f "$GEN" ]; then
-  missing=""
+  missing="" unreadable=0
+  attr_err="$(mktemp "${TMPDIR:-/tmp}/backlog-attr.XXXXXX")"
+  trap 'rm -f "$attr_err"' EXIT
   for d in $(grep -oE '\$CONTENT_ROOT/[a-z-]+' "$GEN" | sed 's#\$CONTENT_ROOT/##' | LC_ALL=C sort -u); do
     [ -d "site/content/$d" ] || continue
-    attr="$(git check-attr merge -- "site/content/$d/probe.md" 2>/dev/null | sed 's/.*merge: //')"
-    [ "$attr" = "derived" ] || missing="$missing $d"
+    attr_rc=0
+    attr="$(git check-attr merge -- "site/content/$d/probe.md" 2> "$attr_err")" || attr_rc=$?
+    case "$attr_rc:$attr" in 0:*": merge: derived") continue ;; esac
+    if [ "$attr_rc" != 0 ] || [ -z "$attr" ] || [ -s "$attr_err" ]; then
+      cannot "the merge attribute of site/content/$d could not be read (git check-attr exited $attr_rc): $(tr '\n' ' ' < "$attr_err" | grep . || echo 'git said nothing')"
+      unreadable=$((unreadable+1))
+    else
+      missing="$missing $d"
+    fi
   done
   if [ -n "$missing" ]; then
     fail "$GEN rewrites these site/content trees but .gitattributes does not resolve them on merge:$missing"
-  else
+  elif [ "$unreadable" -eq 0 ]; then
     ok "every site/content tree the generator rewrites is declared merge=derived"
   fi
 fi
@@ -330,6 +347,10 @@ if [ "$REMOTE" -eq 1 ]; then
 fi
 
 echo
+if [ "$findings" -eq 0 ] && [ "$unread" -gt 0 ]; then
+  echo "backlog-check: nothing found, and $unread thing(s) could not be read"
+  exit 12
+fi
 if [ "$findings" -eq 0 ]; then
   echo "backlog-check: clean"
   exit 0

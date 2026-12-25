@@ -15,6 +15,9 @@
 # <kind>:<path>), and one file reached by two classes of one kind is one fact found twice, so
 # a plant of either shape would test a refusal the graph is right not to make.
 . "$ROOT/test/lib.sh"
+# the gate asks the index: without this tree's executable that is a refusal, not a finding, so the case asks for it
+# by name, and a push from a host that has none leaves the case to CI (I5382)
+rust_bin >/dev/null || rust_bin_exit $?
 G="$ROOT/.ai/repo/ci/gates.yaml"
 
 # ---------------------------------------------------------------- wired into the CI model

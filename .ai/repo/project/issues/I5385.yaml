@@ -1,0 +1,34 @@
+id: I5385
+milestone: ci-critical-path
+title: "What the nightly macOS parts show red passes on macOS"
+slug: the-nightly-macos-reds-are-paid
+priority: p1
+profile: implementation
+parallel_safe: true
+serves: []
+objective: "Repair, or bound from a measurement, each case and crate test that fails only on the hosted macOS runner, now that the parts of I5381 finish and print the reasons."
+why: "Run 51667938015 (2026-12-24) is the first in which any macOS part ran to its end since 2026-09-07. Three parts finished and all were red for reasons no earlier run had printed. Four shards have not been read yet: GitHub gave them no runner."
+current_state: "From run 51667938015, on a hosted three-core M1 runner. Part 2/6: 3247 (timing.sh calls now, which the block it reads out of scripts/derive does not define), 3954 (its loopback store wrote no port in 100 polls), 489 (site-check finds no Czech homepage weight and no docs/index.json in the build). Part 3/6: 12b (killed at 5688 s with its bound at 5300 s; 2224 s recorded on Linux), 349 (there is no timeout(1), so a bounded step runs unbounded), 82 (bash 3.2 has no clock finer than a second, so a sample reads 0 or 1000 ms). Part crate: http_slow_client's past_the_handler_bound_a_request_is_refused_and_the_probe_is_answered (the handlers never all held a slow body)."
+desired_state: "Every part of the scheduled macos job is green, or a case that cannot hold on macOS declines there with its reason."
+scope:
+  - ".ai/repo/project/issues/I5385.yaml"
+  - "test/cases/12b_site_data_transactional.sh"
+  - "test/cases/82_bench_check.sh"
+  - "test/cases/349_a_step_reports_its_own_time.sh"
+  - "test/cases/489_rustdoc_deploy.sh"
+  - "test/cases/3247_a_derive_records_what_each_stage_cost.sh"
+  - "test/cases/3954_a_store_is_offered_in_a_signed_record.sh"
+  - "apps/majordomus-cli/tests/http_slow_client.rs"
+non_scope:
+  - "The parts, their bounds and how many are queued at once: I5381"
+acceptance_criteria:
+  - "The seven failures above are each repaired, bounded from a cited measurement, or declined on macOS with a reason"
+  - "The shards 1/6, 4/6, 5/6 and 6/6 have been read from a run that finished, and what they show red is repaired or recorded"
+  - "A scheduled validate has a green macos job"
+validation:
+  - "gh run list --workflow validate.yml --event schedule"
+evidence_required:
+  - test
+depends_on:
+  - I5381
+created_at: 2026-12-25

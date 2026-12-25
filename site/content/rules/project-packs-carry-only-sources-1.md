@@ -36,7 +36,9 @@ is a claim about a file nobody read back.
   symbolic link, and (the pack) every gitlink. An `include` never re-admits one of these.
 - A profile with `derived: drop` leaves out what `.gitattributes` marks `merge=derived`.
 - The pack refuses to build when a selected file names its own checkout's absolute path or
-  the packing account's home directory, when one file is over the shard budget, when there
+  an account's home directory (`home-path` in `apps/majordomus-cli/src/quality/leak-patterns.tsv`, the same on
+  every host; a fixture path under a scratch variable, a placeholder and a runner's service
+  account are not one), when one file is over the shard budget, when there
   are more files than the profile allows, and when the selection is empty.
 - `pack build` verifies what it wrote, and `pack verify` refuses a pack whose files do not
   carry the digests its manifest records, that holds a file the manifest does not name, or

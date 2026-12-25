@@ -804,3 +804,43 @@ fn with_stdout_gone(f: &Fixture, args: &[&str]) -> (i32, String) {
         String::from_utf8(out.stderr).expect("stderr is UTF-8"),
     )
 }
+
+/// `plan ids` reads the record files of the checkout it is run in or given, as text and as
+/// the capability's own document, and outside a repository it fails rather than answer none.
+#[test]
+fn the_record_ids_are_read_without_an_index() {
+    let (f, _) = fixture();
+    let (code, text, err) = run_in(&f.root(), &["plan", "ids"], "");
+    assert_eq!(code, 0, "{err}");
+    assert!(text.contains("I0002\tissue\tshaped\t"), "{text}");
+
+    let root = f.root().display().to_string();
+    let outside = tempfile::tempdir().unwrap();
+    let args = [
+        "plan",
+        "ids",
+        "--repo",
+        &root,
+        "--named-by",
+        "--title",
+        "fix: I0003 and I0999",
+        "--branch",
+        "fix/i0002",
+        "--format",
+        "json",
+    ];
+    let (code, text, err) = run_in(outside.path(), &args, "");
+    assert_eq!(code, 0, "{err}");
+    let v: Value = serde_json::from_str(&text).unwrap();
+    let ids: Vec<&str> = v["ids"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|r| r["id"].as_str())
+        .collect();
+    assert_eq!(ids, ["I0003", "I0002"], "{v:#}");
+    assert_eq!(v["unresolved"], json!(["I0999"]));
+
+    let (code, _, err) = run_in(outside.path(), &["plan", "ids"], "");
+    assert_ne!(code, 0, "no repository is here: {err}");
+}

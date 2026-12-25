@@ -65,7 +65,8 @@
 #
 #   MJ_GH_FIXTURE_ISSUES=<tsv> MJ_GH_FIXTURE_MILESTONES=<tsv> scripts/github-sync --check
 #     read the remote from files instead of the network, so reconciliation is provable
-#     offline. --apply refuses a fixture.
+#     offline. --apply refuses a fixture. MJ_GH_FIXTURE_LANDINGS=<tsv> says when the trunk
+#     moved (moment, before, after), which the live read asks GitHub.
 #
 # What --apply may project. GitHub is shared and the trunk is the one plan everybody shares,
 # so --apply projects the trunk and nothing else: HEAD must be the tip of the remote's
@@ -410,13 +411,24 @@ if [ "$PRS" = 1 ]; then
     {
       printf '%s\n' "$title"
       [ -z "$mb" ] || gitr log --reverse --format=%s "$mb..$head"
-    } | awk '{ n = split($0, w, /[^A-Za-z0-9]+/)
-               for (i = 1; i <= n; i++) if (w[i] ~ /^I[0-9][0-9][0-9][0-9]+$/) print w[i] }' > "$W/ids.$n"
+    } > "$W/text.$n"
+    # The ids the title and the subjects name, by the plan's one grammar (I2901): the
+    # executable scans the text and resolves each word against the checkout's records; a
+    # word with the shape whose record it does not hold is `unresolved`. Both are candidates
+    # here, because pr_record reads the record at the pull request's head as well as on the
+    # trunk, and says which it found or that neither carries it. No pattern is spelled here.
+    "$MJ_BIN_DIR/majordomus-cli" plan ids --named-by --title "$(cat "$W/text.$n")" --repo "$MJ_ROOT" \
+      > "$W/named.$n" 2>/dev/null \
+      || { echo "github-sync: the ids pr #$n names could not be read (majordomus-cli plan ids failed)" >&2; exit 12; }
+    awk -F'\t' '$3 == "shaped" || $3 == "unresolved" { print $1 }' "$W/named.$n" > "$W/ids.$n"
     : > "$W/files.$n"
     if [ -n "$mb" ]; then
       gitr diff --name-only "$mb" "$head" > "$W/files.$n"
+      # a record the head adds or changes: every `<id>.yaml` directly under the issues
+      # directory is one by the directory's contract, and pr_record refuses a file whose id
+      # is not its name
       awk -v p="$PJ_REL/issues/" 'index($0, p) == 1 { f = substr($0, length(p) + 1)
-          if (f ~ /^I[0-9]+\.yaml$/) { sub(/\.yaml$/, "", f); print f } }' "$W/files.$n" \
+          if (index(f, "/") == 0 && sub(/\.yaml$/, "", f)) print f }' "$W/files.$n" \
         | LC_ALL=C sort >> "$W/ids.$n"
     fi
     for id in $(awk '!seen[$0]++' "$W/ids.$n"); do
@@ -905,9 +917,34 @@ fi
 # projected record: an issue carrying an identity marker, or a milestone titled `<id> — `.
 # LANDED maps each canonical record to when its file first reached the trunk, read from the
 # trunk's first-parent history, so a record merged with its pull request is dated by the merge
-# and not by the branch commit that wrote it. Both are UTC in one format, so they compare as
+# and not by the branch commit that wrote it, and one that was fast-forwarded by GitHub's own
+# record of the move. Both are UTC in one format, so they compare as
 # text. No trunk (a fixture repository with no remote) falls back to HEAD; no history for a
 # record leaves it undated, and an undated record is never-created.
+# A fast-forward lands commits as old as the wait for CI, so a commit's date says when it was
+# written and not when it landed: 22 records of one landing were older than an apply that ran
+# before the landing, and read as deleted by a person (I5397). GitHub keeps the moment of every
+# move of the trunk, with both ends, so a record is dated by the move that brought its commit.
+# The moves GitHub does not list (older than the newest hundred) leave the commit's date, and so
+# does a remote that does not answer, which is said once.
+date_landings_by_push() {
+  local moves dated at before after
+  moves="$(mktemp "${TMPDIR:-/tmp}/mj.moves.XXXXXX")"; dated="$(mktemp "${TMPDIR:-/tmp}/mj.dated.XXXXXX")"
+  if [ "$FIXTURE" = 1 ]; then
+    [ -z "${MJ_GH_FIXTURE_LANDINGS:-}" ] || cat "$MJ_GH_FIXTURE_LANDINGS" > "$moves"
+  elif ! gh api "repos/$REPO/activity?ref=refs/heads/$(mj_pj_default_branch)&per_page=100" \
+      --jq '.[] | [.timestamp, .before, .after] | @tsv' > "$moves" 2>/dev/null; then
+    : > "$moves"
+    echo "github-sync: $REPO does not say when its trunk moved, so a record is dated by its commit" >&2
+  fi
+  while IFS=$'\t' read -r at before after; do
+    git -C "$MJ_ROOT" rev-list "$before..$after" 2>/dev/null | awk -v at="$at" '{ print $1 "\t" at }'
+  done < "$moves" > "$dated"
+  # no move leaves the first file empty, so the two are told apart by a flag and not by NR
+  awk -F'\t' -v OFS='\t' 'moves { if (!($1 in at) || $2 < at[$1]) at[$1] = $2; next }
+    { if ($3 in at) print $1, at[$3], "move"; else print $1, $2, "commit" }' moves=1 "$dated" moves=0 "$LANDED" > "$moves"
+  cat "$moves" > "$LANDED"; rm -f "$moves" "$dated"
+}
 PROJECTED_AT="$(
   { awk -F'\t' '$6 != "" && $7 != "" { print $7 }' "$REMOTE_IS"
     awk -F'\t' '$2 ~ /^[^ ]+ — / && $4 != "" { print $4 }' "$REMOTE_MS"; } | LC_ALL=C sort | tail -n 1
@@ -924,19 +961,23 @@ if [ -z "$landed_ref" ]; then
 fi
 if [ -n "$PROJECTED_AT" ]; then
   TZ=UTC0 git -C "$MJ_ROOT" log --first-parent --diff-merges=first-parent --diff-filter=A --name-only \
-    --format='@%cd' --date=format-local:'%Y-%m-%dT%H:%M:%SZ' "$landed_ref" -- \
+    --format='@%cd %H' --date=format-local:'%Y-%m-%dT%H:%M:%SZ' "$landed_ref" -- \
     "$MJ_PROJECT_DIR/issues" "$MJ_PROJECT_DIR/milestones" 2>/dev/null \
-    | awk '/^@/ { at = substr($0, 2); next }
-           NF   { n = $0; sub(/.*\//, "", n); sub(/\.yaml$/, "", n); first[n] = at }
+    | awk '/^@/ { at = substr($1, 2); sha = $2; next }
+           NF   { n = $0; sub(/.*\//, "", n); sub(/\.yaml$/, "", n); first[n] = at "\t" sha }
            END  { for (n in first) print n "\t" first[n] }' > "$LANDED" || : > "$LANDED"
+  date_landings_by_push
 fi
 
 # never-created or deleted-remotely, for a record GitHub does not serve. The log is newest
 # first, so the last date awk kept for a record is the oldest: its arrival on the trunk.
 absence_of() {
-  local at
-  at="$(awk -F'\t' -v k="$1" '$1 == k { print $2; exit }' "$LANDED")"
+  local at by
+  at="$(awk -F'\t' -v k="$1" '$1 == k { print $2 "\t" $3; exit }' "$LANDED")"
+  by="${at#*$'\t'}"; at="${at%%$'\t'*}"
   if [ -n "$at" ] && [ -n "$PROJECTED_AT" ] && ! [[ "$at" > "$PROJECTED_AT" ]]; then
+    # a commit's date may be older than its landing, so the finding says when it is all there is
+    [ "$by" = move ] || at="$at by its commit's date alone"
     printf 'deleted-remotely\t%s' "$at"
   else
     printf 'never-created\t%s' "$at"
@@ -1215,15 +1256,23 @@ done
 # reported the gate's one and only unmanaged finding against it.
 UNMANAGED="$(mktemp "${TMPDIR:-/tmp}/mj.un.XXXXXX")"
 awk -F'\t' '{ print $1 "\t" ($6 != "" ? "record" : "title") "\t" ($6 != "" ? $6 : $2) }' "$REMOTE_IS" > "$UNMANAGED"
+# A title's claim is the word before ` — `, and it is a claim only when that word has the
+# record id grammar (I2901). The grammar is the executable's: every title's leading word is
+# handed to `plan ids --named-by` once, and a word it calls shaped or unresolved is a claim.
+CLAIMS="$(mktemp "${TMPDIR:-/tmp}/mj.cl.XXXXXX")"
+awk -F'\t' '$2 == "title" && index($3, " — ") > 1 { print substr($3, 1, index($3, " — ") - 1) }' "$UNMANAGED" > "$CLAIMS.words"
+"$MJ_BIN_DIR/majordomus-cli" plan ids --named-by --title "$(cat "$CLAIMS.words")" --repo "$MJ_ROOT" > "$CLAIMS.named" 2>/dev/null \
+  || { echo "github-sync: the ids the remote titles claim could not be read (majordomus-cli plan ids failed)" >&2; exit 12; }
+awk -F'\t' '$3 == "shaped" || $3 == "unresolved" { print $1 }' "$CLAIMS.named" > "$CLAIMS"
 while IFS="$(printf '\t')" read -r n src t; do
   case "$src" in
     record) cid="$t" ;;
-    *)      cid="$(printf '%s' "$t" | sed -n 's/^\([MI][0-9][0-9]*\) — .*/\1/p')" ;;
+    *)      cid="${t%% — *}"; [ "$cid" != "$t" ] && grep -qxF -- "$cid" "$CLAIMS" || cid="" ;;
   esac
   [ -n "$cid" ] || continue
   [ -f "$(mj_pj_flat "$cid")" ] || note DRIFT unmanaged "issue #$n claims to be $cid, which is not in the canonical model"
 done < "$UNMANAGED"
-rm -f "$UNMANAGED"
+rm -f "$UNMANAGED" "$CLAIMS" "$CLAIMS.words" "$CLAIMS.named"
 
 printf '\ngithub-sync %s: %s drift finding(s)\n' "$MODE" "$DRIFT"
 if [ "$FAILED" -gt 0 ]; then

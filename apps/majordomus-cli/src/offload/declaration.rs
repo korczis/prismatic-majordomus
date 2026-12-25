@@ -185,10 +185,15 @@ fn default_target() -> String {
 fn default_spool() -> String {
     "/tmp".into()
 }
+/// The `PATH` prefix a remote derive runs under, relative entries resolved under the remote
+/// home. `~/.cargo/bin` comes before the asdf shims: this repository pins its toolchain in
+/// `rust-toolchain.toml`, which rustup's proxy there honours, while an asdf rust plugin's
+/// `cargo` shim refuses every worktree with "No version is set for command cargo" (lundra,
+/// imac and jetson, 2026-12-04).
 fn default_path() -> Vec<String> {
     [
-        ".asdf/shims",
         ".cargo/bin",
+        ".asdf/shims",
         ".local/bin",
         "/opt/homebrew/bin",
         "/usr/local/bin",
@@ -330,6 +335,16 @@ impl OffloadDeclaration {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_default_path_puts_rustups_cargo_before_the_asdf_shims() {
+        let path = RemoteLayout::default().path;
+        let at = |dir: &str| path.iter().position(|p| p == dir).unwrap();
+        assert!(
+            at(".cargo/bin") < at(".asdf/shims"),
+            "an asdf cargo shim must not shadow rustup's proxy: {path:?}"
+        );
+    }
 
     fn declaration(hosts: serde_json::Value) -> OffloadDeclaration {
         serde_json::from_value(serde_json::json!({

@@ -64,12 +64,13 @@ impl Default for Generation {
 pub(crate) static BLACKBOARD: Generation = Generation::new();
 
 /// The generation a capability's answer follows beyond the repository, when it has one: the
-/// blackboard's for `blackboard.snapshot`, none for any other. A reading of such a source
+/// blackboard's for `blackboard.snapshot` and for `mesh.cooperation`, whose stream and counters
+/// the same journal moves, none for any other. A reading of such a source
 /// taken before the generation moved is not current (`capability::readings`), so a screen
 /// read after a change frame never shows the blackboard from before the change as if it were
 /// now.
 pub(crate) fn generation_of(capability: &str) -> Option<u64> {
-    (capability == "blackboard.snapshot").then(|| BLACKBOARD.current())
+    matches!(capability, "blackboard.snapshot" | "mesh.cooperation").then(|| BLACKBOARD.current())
 }
 
 #[cfg(test)]
@@ -118,14 +119,16 @@ mod tests {
         );
     }
 
-    /// A default generation is a new one, and only the blackboard's capability follows it.
+    /// A default generation is a new one, and only what the journal moves follows the
+    /// blackboard: the blackboard itself and the runtime's own cooperation.
     #[test]
-    fn a_default_generation_starts_at_zero_and_one_capability_follows_the_blackboard() {
+    fn a_default_generation_starts_at_zero_and_only_the_journals_sources_follow_the_blackboard() {
         let g = Generation::default();
         assert_eq!(g.current(), 0);
         g.advance();
         assert_eq!(g.current(), 1);
         assert!(generation_of("blackboard.snapshot").is_some());
+        assert!(generation_of("mesh.cooperation").is_some());
         assert_eq!(generation_of("peers.list"), None);
     }
 }

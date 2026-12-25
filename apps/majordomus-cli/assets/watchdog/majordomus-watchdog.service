@@ -1,0 +1,20 @@
+[Unit]
+Description=Majordomus watchdog: escalate stalled work off GitHub's queue
+Documentation=https://github.com/korczis/prismatic-majordomus/blob/master/docs/WATCHDOG.md
+After=network-online.target
+Wants=network-online.target
+
+# A user unit of the hub (`systemctl --user`), beside the hub's own server. It runs the same
+# command as .github/workflows/watchdog.yml, from a machine that is not GitHub's runner pool, so
+# that a trunk run starving in GitHub's queue is escalated by something that does not wait in
+# that queue. When the hub's server serves the checkout, the command asks it, and so also reads
+# the mesh's suspended claims and escalates into the mesh.
+#
+# The checkout is the hub's primary one; `systemctl --user edit majordomus-watchdog.service`
+# names another with a WorkingDirectory= drop-in. `gh` must be logged in for this user.
+[Service]
+Type=oneshot
+WorkingDirectory=%h/prismatic-majordomus
+ExecStart=/usr/bin/env majordomus watchdog act
+Nice=10
+TimeoutStartSec=10min

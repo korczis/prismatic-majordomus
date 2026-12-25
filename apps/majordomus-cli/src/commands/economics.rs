@@ -602,9 +602,13 @@ fn measure(a: EconomicsMeasureArgs) -> Result<u8> {
     Ok(if errors.is_empty() { 0 } else { EXIT_FINDINGS })
 }
 
+/// Where a suite works when `--work-dir` names no place. The directory carries the user's id:
+/// under one name for everybody, a second user of the machine could not write (I5393).
 fn default_work_dir(suite: &str) -> PathBuf {
+    // SAFETY: getuid takes nothing and always succeeds
+    let user = unsafe { libc::getuid() };
     std::env::temp_dir()
-        .join("majordomus-economics")
+        .join(format!("majordomus-economics-{user}"))
         .join(suite)
 }
 
@@ -690,5 +694,28 @@ fn references(a: EconomicsReferencesArgs) -> Result<u8> {
             }
             Ok(EXIT_FINDINGS)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Two users of one machine each get a directory they can write to (I5393): the one they
+    /// would share carries the user's id, and the suite's name is below it.
+    #[test]
+    fn the_default_work_directory_is_the_users_own() {
+        let dir = default_work_dir("references");
+        assert!(dir.ends_with("references"), "{}", dir.display());
+        // SAFETY: getuid takes nothing and always succeeds
+        let user = unsafe { libc::getuid() };
+        assert_eq!(
+            dir.parent(),
+            Some(
+                std::env::temp_dir()
+                    .join(format!("majordomus-economics-{user}"))
+                    .as_path()
+            )
+        );
     }
 }

@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `observatory` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.1 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Module `observatory` — Observatory
 
 What the Observatory may carry to a place where no mesh runs: the mesh scenes this process has live, pseudonymized for publication, and the recording the repository carries, which the published Observatory replays and labels as a replay.
@@ -9,7 +9,7 @@ Stability: behaviorally_verified. Capabilities: 3.
 
 ## `observatory.capture` — Observatory capture
 
-The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, sessions and events by ordinal, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.
+The mesh scenes of the Observatory as this process has them live, fit for publication: machines, runtimes, workers and events by ordinal, the cooperation scene of the blackboard this caller is attached to, an event by its kind, logical clock and time only. Writes nothing; committing the answer to .ai/repo/observatory/recording.json is what publishes it.
 
 | | |
 |---|---|
@@ -20,7 +20,7 @@ The mesh scenes of the Observatory as this process has them live, fit for public
 | cache | — |
 | benchmark | required |
 | provenance | builtin majordomus_cli::capability::builtin::observatory |
-| tags | observatory, mesh, ui |
+| tags | observatory, mesh, ui, coordination |
 
 Input: none.
 
