@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.6.0",
-  "source_hash": "c2f40323db67ec27312b0a93a881bd8e063b42efb59962d5a000acf62000ff0e",
+  "source_hash": "893c82eb354d5ad1f91333cf9c8ff56fbe38a3ba2a83a87f8fd0522d485305cc",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -167,6 +167,7 @@
     "docs/SCOPE.md",
     "docs/SHELL.md",
     "docs/SITE_REVIEW.md",
+    "docs/STACK.md",
     "docs/SURFACES.md",
     "docs/TWO_FOLDER_CONSOLIDATION.md",
     "docs/UI.md",
@@ -1050,6 +1051,7 @@
     "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
     "test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
     "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
+    "test/cases/5391_new_python_is_refused.sh",
     "test/cases/53_status_vocabulary.sh",
     "test/cases/540_the_cockpit_says_only_what_it_knows.sh",
     "test/cases/543_a_declared_guarantee_is_not_coloured_as_proven.sh",

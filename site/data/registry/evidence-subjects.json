@@ -1189,6 +1189,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:stack.check",
+      "path": "/evidence/capabilities/stack-check/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:trace.commit",
       "path": "/evidence/capabilities/trace-commit/"
     },
@@ -3701,6 +3706,11 @@
       "kind": "command",
       "subject": "command:skills",
       "path": "/evidence/commands/skills/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:stack check",
+      "path": "/evidence/commands/stack-check/"
     },
     {
       "kind": "command",
@@ -7074,6 +7084,18 @@
       "programs": [],
       "members": [
         "command:skills verify"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "capability:stack.check": {
+      "kind": "capability",
+      "id": "stack.check",
+      "page": "/evidence/capabilities/stack-check/",
+      "programs": [],
+      "members": [
+        "command:stack check"
       ],
       "routes": [],
       "mechanisms": [],
@@ -20035,6 +20057,25 @@
       "mechanisms": [],
       "findings": []
     },
+    "command:stack check": {
+      "kind": "command",
+      "id": "stack check",
+      "page": "/evidence/commands/stack-check/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
     "command:start": {
       "kind": "command",
       "id": "start",
@@ -24492,6 +24533,18 @@
       "programs": [],
       "members": [
         "capability:skills.verify"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_stack_check": {
+      "kind": "mcp",
+      "id": "majordomus_stack_check",
+      "alias_of": "capability:stack.check",
+      "programs": [],
+      "members": [
+        "capability:stack.check"
       ],
       "routes": [],
       "mechanisms": [],
@@ -31982,6 +32035,7 @@
     "suite:5381_the_nightly_macos_jobs_can_finish",
     "suite:5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy",
     "suite:5390_a_dirty_build_names_its_sources_and_links_none",
+    "suite:5391_new_python_is_refused",
     "suite:53_status_vocabulary",
     "suite:540_the_cockpit_says_only_what_it_knows",
     "suite:543_a_declared_guarantee_is_not_coloured_as_proven",

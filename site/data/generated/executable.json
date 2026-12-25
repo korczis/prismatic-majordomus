@@ -4064,6 +4064,23 @@
       "tool": "majordomus_skills_verify"
     },
     {
+      "api_anchor": "/docs/api/stack/#op-stack-check",
+      "claims": [],
+      "cli": "majordomus stack check",
+      "id": "stack.check",
+      "kind": "query",
+      "module": "stack",
+      "module_route": "/registry/modules/stack/",
+      "resource": null,
+      "route": "/registry/capabilities/stack-check/",
+      "slug": "stack-check",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/stack.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/stack.rs",
+      "tests": [],
+      "title": "Refuse new Python",
+      "tool": "majordomus_stack_check"
+    },
+    {
       "api_anchor": "/docs/api/trace/#op-trace-commit",
       "claims": [],
       "cli": null,
@@ -5057,9 +5074,9 @@
     ]
   },
   "counts": {
-    "capabilities": 250,
+    "capabilities": 251,
     "claims": 93,
-    "modules": 64
+    "modules": 65
   },
   "generator": "majordomus-cli 1.6.0",
   "modules": [
@@ -6888,6 +6905,22 @@
       "source_path": "apps/majordomus-cli/src/capability/builtin/skills.rs",
       "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/skills.rs",
       "title": "Skills"
+    },
+    {
+      "capabilities": [
+        {
+          "id": "stack.check",
+          "route": "/registry/capabilities/stack-check/",
+          "slug": "stack-check"
+        }
+      ],
+      "claims": [],
+      "id": "stack",
+      "route": "/registry/modules/stack/",
+      "slug": "stack",
+      "source_path": "apps/majordomus-cli/src/capability/builtin/stack.rs",
+      "source_url": "https://github.com/korczis/prismatic-majordomus/blob/master/apps/majordomus-cli/src/capability/builtin/stack.rs",
+      "title": "One stack"
     },
     {
       "capabilities": [

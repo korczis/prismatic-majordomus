@@ -2131,6 +2131,15 @@
         "status": "query"
       },
       {
+        "id": "capability:stack.check",
+        "kind": "capability",
+        "label": "stack.check",
+        "summary": "Refuse new Python",
+        "route": "/cockpit/capabilities/stack.check",
+        "source": "apps/majordomus-cli/src/capability/builtin/stack.rs",
+        "status": "query"
+      },
+      {
         "id": "capability:trace.commit",
         "kind": "capability",
         "label": "trace.commit",
@@ -129835,6 +129844,11 @@
         "label": "skills"
       },
       {
+        "id": "module:stack",
+        "kind": "module",
+        "label": "stack"
+      },
+      {
         "id": "module:trace",
         "kind": "module",
         "label": "trace"
@@ -133799,6 +133813,26 @@
       },
       {
         "source": "capability:skills.verify",
+        "target": "projection:mcp",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:stack.check",
+        "target": "projection:cli",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:stack.check",
+        "target": "projection:cockpit",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:stack.check",
+        "target": "projection:http",
+        "kind": "projects"
+      },
+      {
+        "source": "capability:stack.check",
         "target": "projection:mcp",
         "kind": "projects"
       },
@@ -186023,6 +186057,11 @@
         "kind": "composes"
       },
       {
+        "source": "module:stack",
+        "target": "capability:stack.check",
+        "kind": "composes"
+      },
+      {
         "source": "module:trace",
         "target": "capability:trace.commit",
         "kind": "composes"
@@ -186129,8 +186168,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4994,
-      "edges": 11234,
+      "nodes": 4996,
+      "edges": 11239,
       "acyclic": false,
       "truncated": false
     }
