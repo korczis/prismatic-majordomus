@@ -563,6 +563,13 @@
     {
       "document": "editors/domain",
       "format": "markdown",
+      "path": ".claude/skills/mj-stack/SKILL.md",
+      "schema": null,
+      "source": "module:stack"
+    },
+    {
+      "document": "editors/domain",
+      "format": "markdown",
       "path": ".claude/skills/mj-trace/SKILL.md",
       "schema": null,
       "source": "module:trace"
@@ -1322,6 +1329,13 @@
       "path": "docs/generated/modules/skills.md",
       "schema": null,
       "source": "the `skills` module of the canonical Majordomus capability registry"
+    },
+    {
+      "document": "modules/stack",
+      "format": "markdown",
+      "path": "docs/generated/modules/stack.md",
+      "schema": null,
+      "source": "the `stack` module of the canonical Majordomus capability registry"
     },
     {
       "document": "modules/trace",
@@ -3051,6 +3065,13 @@
       ],
       "id": "modules/skills",
       "source": "the `skills` module of the canonical Majordomus capability registry"
+    },
+    {
+      "formats": [
+        "markdown"
+      ],
+      "id": "modules/stack",
+      "source": "the `stack` module of the canonical Majordomus capability registry"
     },
     {
       "formats": [
