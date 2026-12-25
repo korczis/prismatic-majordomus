@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["MAX_FOLLOWED","MAX_RELAYS_PER_EXECUTION","MIRROR_EVENTS","RELAY_EVENT_BUDGET","RELAY_LEASE","RELAY_PAGE","RELAY_VALUE_BUDGET","RELAY_WAIT"],"enum":["FollowError","Following"],"struct":["FollowAnswer","FollowStanding","RelayOrigin","RelayRequest"]};

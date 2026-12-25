@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["INTENTS_URI"],"fn":["module"],"struct":["IntentBindingInput","IntentList","IntentPreflightInput","IntentProposeInput","IntentRecordInput","IntentValidation"]};
+window.SIDEBAR_ITEMS = {"constant":["INTENTS_URI"],"enum":["ReviewState"],"fn":["module"],"struct":["IntentBindingInput","IntentCritique","IntentGap","IntentInFull","IntentList","IntentPreflightInput","IntentProposeInput","IntentRecordInput","IntentValidation"]};

@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="cs" class="scroll-smooth" data-theme-key="color-theme" data-theme-class="dark" data-design="944a896b2646">
+<html lang="cs" class="scroll-smooth" data-theme-key="color-theme" data-theme-class="dark" data-design="54b077115929">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>devtask.implement — Prismatic Majordomus</title>
-<meta name="description" content="Take one issue as one request (I4003): a key that already started an execution for it answers that execution (deduplicated) and creates nothing; otherwise the issue&#39;s readiness as devtask.issue derives it (refused not_ready with the reason and the blockers), intents.preflight (refused invalid_intent with its refusal), whether the issue&#39;s exclusive mesh claim would be admitted now (refused claim_conflict naming each holder), the worker — the attached MCP peer that asked; with none the answer is pending and nothing is created — then worktree.create on feature/&lt;id&gt;-&lt;slug&gt; and executions.start of devtask.run for the issue under the key (default implement-&lt;issue&gt;), whose execution takes the issue&#39;s claim before it runs (I4004). A refusal creates nothing. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links."><link rel="canonical" href="https://majordomus.dev/cs/registry/capabilities/devtask-implement/"><meta property="og:type" content="website">
+<meta name="description" content="Take one issue as one request (I4003): a key that already started an execution for it answers that execution (deduplicated) and creates nothing; otherwise the issue&#39;s readiness as devtask.issue derives it (refused not_ready with the reason and the blockers), intents.preflight (refused invalid_intent with its refusal), whether the issue&#39;s exclusive mesh claim would be admitted now (refused claim_conflict naming each holder), the worker — the attached MCP peer that asked; with none, one execution of devtask.run is held queued under the key with a diagnostic saying why, no worktree is made and no claim taken, and the answer is queued — then worktree.create on feature/&lt;id&gt;-&lt;slug&gt; and executions.start of devtask.run for the issue under the key (default implement-&lt;issue&gt;), whose execution takes the issue&#39;s claim before it runs (I4004). A refusal creates nothing. Requests under one key are answered one at a time, so two sent at once are one execution. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links."><link rel="canonical" href="https://majordomus.dev/cs/registry/capabilities/devtask-implement/"><meta property="og:type" content="website">
 <meta property="og:site_name" content="Prismatic Majordomus">
 <meta property="og:locale" content="cs_CZ">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="devtask.implement — Prismatic Majordomus">
-<meta property="og:description" content="Take one issue as one request (I4003): a key that already started an execution for it answers that execution (deduplicated) and creates nothing; otherwise the issue&#39;s readiness as devtask.issue derives it (refused not_ready with the reason and the blockers), intents.preflight (refused invalid_intent with its refusal), whether the issue&#39;s exclusive mesh claim would be admitted now (refused claim_conflict naming each holder), the worker — the attached MCP peer that asked; with none the answer is pending and nothing is created — then worktree.create on feature/&lt;id&gt;-&lt;slug&gt; and executions.start of devtask.run for the issue under the key (default implement-&lt;issue&gt;), whose execution takes the issue&#39;s claim before it runs (I4004). A refusal creates nothing. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.">
+<meta property="og:description" content="Take one issue as one request (I4003): a key that already started an execution for it answers that execution (deduplicated) and creates nothing; otherwise the issue&#39;s readiness as devtask.issue derives it (refused not_ready with the reason and the blockers), intents.preflight (refused invalid_intent with its refusal), whether the issue&#39;s exclusive mesh claim would be admitted now (refused claim_conflict naming each holder), the worker — the attached MCP peer that asked; with none, one execution of devtask.run is held queued under the key with a diagnostic saying why, no worktree is made and no claim taken, and the answer is queued — then worktree.create on feature/&lt;id&gt;-&lt;slug&gt; and executions.start of devtask.run for the issue under the key (default implement-&lt;issue&gt;), whose execution takes the issue&#39;s claim before it runs (I4004). A refusal creates nothing. Requests under one key are answered one at a time, so two sent at once are one execution. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.">
 <meta property="og:url" content="https://majordomus.dev/cs/registry/capabilities/devtask-implement/">
 <meta property="og:image" content="https://majordomus.dev/images/social-card.png">
 <meta property="og:image:type" content="image/png">
@@ -18,11 +18,11 @@
 <meta property="og:image:alt" content="Prismatic Majordomus — Your AI agents say the work is done. Majordomus makes them prove it.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="devtask.implement — Prismatic Majordomus">
-<meta name="twitter:description" content="Take one issue as one request (I4003): a key that already started an execution for it answers that execution (deduplicated) and creates nothing; otherwise the issue&#39;s readiness as devtask.issue derives it (refused not_ready with the reason and the blockers), intents.preflight (refused invalid_intent with its refusal), whether the issue&#39;s exclusive mesh claim would be admitted now (refused claim_conflict naming each holder), the worker — the attached MCP peer that asked; with none the answer is pending and nothing is created — then worktree.create on feature/&lt;id&gt;-&lt;slug&gt; and executions.start of devtask.run for the issue under the key (default implement-&lt;issue&gt;), whose execution takes the issue&#39;s claim before it runs (I4004). A refusal creates nothing. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.">
+<meta name="twitter:description" content="Take one issue as one request (I4003): a key that already started an execution for it answers that execution (deduplicated) and creates nothing; otherwise the issue&#39;s readiness as devtask.issue derives it (refused not_ready with the reason and the blockers), intents.preflight (refused invalid_intent with its refusal), whether the issue&#39;s exclusive mesh claim would be admitted now (refused claim_conflict naming each holder), the worker — the attached MCP peer that asked; with none, one execution of devtask.run is held queued under the key with a diagnostic saying why, no worktree is made and no claim taken, and the answer is queued — then worktree.create on feature/&lt;id&gt;-&lt;slug&gt; and executions.start of devtask.run for the issue under the key (default implement-&lt;issue&gt;), whose execution takes the issue&#39;s claim before it runs (I4004). A refusal creates nothing. Requests under one key are answered one at a time, so two sent at once are one execution. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.">
 <meta name="twitter:image" content="https://majordomus.dev/images/social-card.png">
 <meta name="twitter:image:alt" content="Prismatic Majordomus — Your AI agents say the work is done. Majordomus makes them prove it.">
 <link rel="icon" href="https://majordomus.dev/images/logo-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://majordomus.dev/app.css?h=1fb520cc3412e4382058">
+<link rel="stylesheet" href="https://majordomus.dev/app.css?h=acd34f9c5c2dbf4b2e4b">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-light.css">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-dark.css"><script>try{var t=localStorage.getItem('color-theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}</script>
 <script>(function(){try{var K="mj-lang",L=["en","cs"],S="en",B="https://majordomus.dev",d=document.documentElement,k;try{k=localStorage.getItem(K)}catch(e){}
@@ -40,6 +40,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
 
 
+<a href="https://majordomus.dev/cs/changelog/" class="flex min-h-11 items-center justify-center border-b border-default bg-neutral-secondary-soft px-3 text-center font-mono text-xs text-fg-brand hover:underline" data-source-version="1.6.0" data-version-role="source"><span class="sm:hidden"><span>v1.6.0</span> &middot; unreleased</span><span class="hidden sm:inline">This site is built from <span>v1.6.0</span>, not released yet: what changed since the last release</span></a>
 <nav class="sticky top-0 z-20 w-full border-b border-default bg-neutral-primary text-base" aria-label="Hlavní">
   <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-3 sm:p-4">
     <a href="https://majordomus.dev/cs/" class="flex min-w-0 items-center gap-1.5 sm:gap-2.5 rtl:space-x-reverse">
@@ -175,7 +176,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </nav>
 
     <h1 class="mt-4 break-words text-3xl font-bold tracking-tight text-heading sm:text-4xl">devtask.implement</h1>
-    <p class="mt-3 max-w-3xl break-words text-lg text-body">Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue&#39;s readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue&#39;s exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none the answer is `pending` and nothing is created — then `worktree.create` on `feature/&lt;id&gt;-&lt;slug&gt;` and `executions.start` of `devtask.run` for the issue under the key (default `implement-&lt;issue&gt;`), whose execution takes the issue&#39;s claim before it runs (I4004). A refusal creates nothing. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.</p>
+    <p class="mt-3 max-w-3xl break-words text-lg text-body">Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue&#39;s readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue&#39;s exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none, one execution of `devtask.run` is held `queued` under the key with a diagnostic saying why, no worktree is made and no claim taken, and the answer is `queued` — then `worktree.create` on `feature/&lt;id&gt;-&lt;slug&gt;` and `executions.start` of `devtask.run` for the issue under the key (default `implement-&lt;issue&gt;`), whose execution takes the issue&#39;s claim before it runs (I4004). A refusal creates nothing. Requests under one key are answered one at a time, so two sent at once are one execution. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.</p>
   </div>
 </div>
 <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
@@ -193,7 +194,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
 <div class="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
   <div class="min-w-0">
-    <p class="break-words text-lg text-body">Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue&#39;s readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue&#39;s exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none the answer is `pending` and nothing is created — then `worktree.create` on `feature/&lt;id&gt;-&lt;slug&gt;` and `executions.start` of `devtask.run` for the issue under the key (default `implement-&lt;issue&gt;`), whose execution takes the issue&#39;s claim before it runs (I4004). A refusal creates nothing. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.</p>
+    <p class="break-words text-lg text-body">Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue&#39;s readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue&#39;s exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none, one execution of `devtask.run` is held `queued` under the key with a diagnostic saying why, no worktree is made and no claim taken, and the answer is `queued` — then `worktree.create` on `feature/&lt;id&gt;-&lt;slug&gt;` and `executions.start` of `devtask.run` for the issue under the key (default `implement-&lt;issue&gt;`), whose execution takes the issue&#39;s claim before it runs (I4004). A refusal creates nothing. Requests under one key are answered one at a time, so two sent at once are one execution. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.</p>
     <ul class="mt-4 flex flex-wrap gap-2 font-mono text-xs">
       <li><span class="rounded border border-default bg-neutral-secondary-medium px-1.5 py-0.5 text-heading">command</span></li>
       <li><span class="rounded border border-default bg-neutral-primary-soft px-1.5 py-0.5 text-body">experimentální</span></li>
@@ -224,6 +225,15 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     <table class="w-full min-w-[28rem] text-left text-sm" tabindex="0">
       <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">vlastnost</th><th class="px-3 py-2">typ</th><th class="px-3 py-2">povinné</th><th class="px-3 py-2">popis</th></tr></thead>
       <tbody><tr class="border-t border-default align-top">
+        <td class="px-3 py-2 font-mono text-heading">again</td>
+        <td class="px-3 py-2 font-mono text-xs text-body">boolean</td>
+        <td class="px-3 py-2 font-mono text-xs text-body">ne</td>
+        <td class="px-3 py-2 text-body [&_:not(pre)>code]:break-words">Implement it again (I4885): with no key, the request starts under the next attempt's,
+<code>implement-&lt;issue&gt;-attempt-&lt;n&gt;</code>, once the issue's latest run has ended or its outcome
+is not known, so that it is a new execution and never the lost one; a latest run that
+is still going is the answer, as it is without <code>again</code>. Without <code>again</code> and without a
+key, a request is answered the latest attempt's run.</td>
+      </tr><tr class="border-t border-default align-top">
         <td class="px-3 py-2 font-mono text-heading">deadline_minutes</td>
         <td class="px-3 py-2 font-mono text-xs text-body">integer | null</td>
         <td class="px-3 py-2 font-mono text-xs text-body">ne</td>
@@ -250,6 +260,10 @@ new key to start the issue again after its execution ended.</td>
   &quot;additionalProperties&quot;: false,
   &quot;description&quot;: &quot;Which issue to implement, and how a repeated request is recognised.\n\n```\nuse majordomus_cli::capability::builtin::devtask::ImplementInput;\nlet input: ImplementInput = serde_json::from_str(r#\&quot;{\&quot;issue\&quot;:\&quot;I4003\&quot;}\&quot;#).unwrap();\nassert_eq!((input.issue.as_str(), input.idempotency_key), (\&quot;I4003\&quot;, None));\nassert!(serde_json::from_str::&lt;ImplementInput&gt;(r#\&quot;{\&quot;issue\&quot;:\&quot;I1\&quot;,\&quot;worktree\&quot;:\&quot;/x\&quot;}\&quot;#).is_err(),\n    \&quot;the worktree is derived from the issue, never given\&quot;);\n```&quot;,
   &quot;properties&quot;: {
+    &quot;again&quot;: {
+      &quot;description&quot;: &quot;Implement it again (I4885): with no key, the request starts under the next attempt&#39;s,\n`implement-&lt;issue&gt;-attempt-&lt;n&gt;`, once the issue&#39;s latest run has ended or its outcome\nis not known, so that it is a new execution and never the lost one; a latest run that\nis still going is the answer, as it is without `again`. Without `again` and without a\nkey, a request is answered the latest attempt&#39;s run.&quot;,
+      &quot;type&quot;: &quot;boolean&quot;
+    },
     &quot;deadline_minutes&quot;: {
       &quot;description&quot;: &quot;How many minutes the worker&#39;s run may last before it fails on its deadline; 60 when\nabsent, a day at most.&quot;,
       &quot;format&quot;: &quot;uint64&quot;,
@@ -286,15 +300,15 @@ new key to start the issue again after its execution ended.</td>
   <h3 class="font-mono text-sm font-semibold text-heading">output · ImplementAnswer</h3><div class="mt-1 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">The answer of <code>devtask.implement</code>: where the request stands, every step it took, and —
 when it started or found one — the execution with the links to follow it.</p>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};</span></span>
-<span class="giallo-l"><span>let pending = ImplementAnswer {</span></span>
-<span class="giallo-l"><span>    issue: &quot;I4003&quot;.into(), standing: ImplementStanding::Pending,</span></span>
+<span class="giallo-l"><span>let queued = ImplementAnswer {</span></span>
+<span class="giallo-l"><span>    issue: &quot;I4003&quot;.into(), standing: ImplementStanding::Queued,</span></span>
 <span class="giallo-l"><span>    idempotency_key: &quot;implement-I4003&quot;.into(), branch: &quot;feature/I4003-x&quot;.into(),</span></span>
 <span class="giallo-l"><span>    steps: vec![], pending: Some(&quot;no worker is attached&quot;.into()),</span></span>
-<span class="giallo-l"><span>    worker: None, worktree: None, execution: None,</span></span>
+<span class="giallo-l"><span>    worker: None, worktree: None, execution: None, placement: None,</span></span>
 <span class="giallo-l"><span>};</span></span>
-<span class="giallo-l"><span>let json = serde_json::to_value(&amp;pending).unwrap();</span></span>
-<span class="giallo-l"><span>assert_eq!(json[&quot;standing&quot;], &quot;pending&quot;);</span></span>
-<span class="giallo-l"><span>assert!(json.get(&quot;execution&quot;).is_none(), &quot;nothing was started, and nothing says so&quot;);</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
+<span class="giallo-l"><span>let json = serde_json::to_value(&amp;queued).unwrap();</span></span>
+<span class="giallo-l"><span>assert_eq!(json[&quot;standing&quot;], &quot;queued&quot;);</span></span>
+<span class="giallo-l"><span>assert!(json.get(&quot;worktree&quot;).is_none(), &quot;nothing was made, and nothing says so&quot;);</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
     <table class="w-full min-w-[28rem] text-left text-sm" tabindex="0">
       <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">vlastnost</th><th class="px-3 py-2">typ</th><th class="px-3 py-2">povinné</th><th class="px-3 py-2">popis</th></tr></thead>
       <tbody><tr class="border-t border-default align-top">
@@ -321,12 +335,21 @@ when it started or found one — the execution with the links to follow it.</p>
         <td class="px-3 py-2 font-mono text-heading">čeká</td>
         <td class="px-3 py-2 font-mono text-xs text-body">string | null</td>
         <td class="px-3 py-2 font-mono text-xs text-body">ne</td>
-        <td class="px-3 py-2 text-body [&_:not(pre)>code]:break-words">Why the request is pending; absent otherwise.</td>
+        <td class="px-3 py-2 text-body [&_:not(pre)>code]:break-words">Why the run waits rather than runs: since I4880 the run is then held <code>queued</code> under
+the key and this says why (no worker is attached); absent when it started. The name is
+the one this answer has always carried, so a client that read it keeps reading it.</td>
+      </tr><tr class="border-t border-default align-top">
+        <td class="px-3 py-2 font-mono text-heading">placement</td>
+        <td class="px-3 py-2 font-mono text-xs text-body">jedno ze 2</td>
+        <td class="px-3 py-2 font-mono text-xs text-body">ne</td>
+        <td class="px-3 py-2 text-body [&_:not(pre)>code]:break-words">Where the run was placed, or why nowhere (I4881): every candidate asked, the one
+chosen, and each refusal naming the node and the limit it is at.</td>
       </tr><tr class="border-t border-default align-top">
         <td class="px-3 py-2 font-mono text-heading">postavení</td>
         <td class="px-3 py-2 font-mono text-xs text-body">reference</td>
         <td class="px-3 py-2 font-mono text-xs text-body">ano</td>
-        <td class="px-3 py-2 text-body [&_:not(pre)>code]:break-words"><code>started</code>, <code>deduplicated</code> or <code>pending</code>. A refusal is not an answer: it is an error
+        <td class="px-3 py-2 text-body [&_:not(pre)>code]:break-words"><code>started</code>, <code>deduplicated</code> or <code>queued</code> (<code>pending</code> only from a server before I4880). A
+refusal is not an answer: it is an error
 naming its cause (<code>not_ready</code>, <code>invalid_intent</code>, <code>claim_conflict</code>).</td>
       </tr><tr class="border-t border-default align-top">
         <td class="px-3 py-2 font-mono text-heading">kroky</td>
@@ -524,6 +547,17 @@ naming its cause (<code>not_ready</code>, <code>invalid_intent</code>, <code>cla
           &quot;description&quot;: &quot;The retained history: `GET /api/v1/executions/events?id=…`.&quot;,
           &quot;type&quot;: &quot;string&quot;
         },
+        &quot;origin&quot;: {
+          &quot;anyOf&quot;: [
+            {
+              &quot;$ref&quot;: &quot;#/$defs/RelayOrigin&quot;
+            },
+            {
+              &quot;type&quot;: &quot;null&quot;
+            }
+          ],
+          &quot;description&quot;: &quot;The node that runs it, for an execution this node follows on another (I4884, ADR\n0244): this node serves its snapshot, history and live channel read-only, and `cancel`\nis empty, because a stop is asked on the node that runs it. Absent for this node&#39;s own.&quot;
+        },
         &quot;self&quot;: {
           &quot;description&quot;: &quot;The snapshot: `GET /api/v1/executions/get?id=…`.&quot;,
           &quot;type&quot;: &quot;string&quot;
@@ -603,7 +637,7 @@ naming its cause (<code>not_ready</code>, <code>invalid_intent</code>, <code>cla
       ]
     },
     &quot;ImplementStanding&quot;: {
-      &quot;description&quot;: &quot;Where a request to implement an issue stands once it is answered.\n\n```\nuse majordomus_cli::capability::builtin::devtask::ImplementStanding;\nlet words: Vec&lt;String&gt; = [ImplementStanding::Started, ImplementStanding::Deduplicated,\n    ImplementStanding::Pending].iter()\n    .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();\nassert_eq!(words, [\&quot;started\&quot;, \&quot;deduplicated\&quot;, \&quot;pending\&quot;]);\n```&quot;,
+      &quot;description&quot;: &quot;Where a request to implement an issue stands once it is answered.\n\n```\nuse majordomus_cli::capability::builtin::devtask::ImplementStanding;\nlet words: Vec&lt;String&gt; = [ImplementStanding::Started, ImplementStanding::Deduplicated,\n    ImplementStanding::Queued, ImplementStanding::Pending].iter()\n    .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();\nassert_eq!(words, [\&quot;started\&quot;, \&quot;deduplicated\&quot;, \&quot;queued\&quot;, \&quot;pending\&quot;]);\n```&quot;,
       &quot;oneOf&quot;: [
         {
           &quot;const&quot;: &quot;started&quot;,
@@ -616,8 +650,13 @@ naming its cause (<code>not_ready</code>, <code>invalid_intent</code>, <code>cla
           &quot;type&quot;: &quot;string&quot;
         },
         {
+          &quot;const&quot;: &quot;queued&quot;,
+          &quot;description&quot;: &quot;Everything that could be judged was judged and passed, but no worker is attached to\ntake the run: one execution of the run is held `queued` under the key, saying why, with\nno worktree made and no claim taken, until something places it (I4880, I4881).&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
+        {
           &quot;const&quot;: &quot;pending&quot;,
-          &quot;description&quot;: &quot;Everything that could be judged was judged and passed, but no worker is attached to\ntake the run: nothing was created, and the request may be sent again by a worker.&quot;,
+          &quot;description&quot;: &quot;What a request with no worker answered before I4880, when nothing was created. It is no\nlonger answered (such a request is `Self::Queued`); the word stays in the contract so\nthat an answer an older server gave still reads.&quot;,
           &quot;type&quot;: &quot;string&quot;
         }
       ]
@@ -691,6 +730,187 @@ naming its cause (<code>not_ready</code>, <code>invalid_intent</code>, <code>cla
       ],
       &quot;type&quot;: &quot;object&quot;
     },
+    &quot;NodeObservation&quot;: {
+      &quot;description&quot;: &quot;What a node can say about itself now; `None` for a figure it cannot report.\n\n```\nuse majordomus_cli::execution::placement::Observation;\nlet o = Observation { free_mb: Some(1), builders: None, available_mem_mb: None };\nassert_eq!(serde_json::to_value(&amp;o).unwrap()[\&quot;free_mb\&quot;], 1);\n```&quot;,
+      &quot;properties&quot;: {
+        &quot;available_mem_mb&quot;: {
+          &quot;description&quot;: &quot;Available MiB of memory.&quot;,
+          &quot;format&quot;: &quot;uint64&quot;,
+          &quot;minimum&quot;: 0,
+          &quot;type&quot;: [
+            &quot;integer&quot;,
+            &quot;null&quot;
+          ]
+        },
+        &quot;builders&quot;: {
+          &quot;description&quot;: &quot;Builds running on the node.&quot;,
+          &quot;format&quot;: &quot;uint64&quot;,
+          &quot;minimum&quot;: 0,
+          &quot;type&quot;: [
+            &quot;integer&quot;,
+            &quot;null&quot;
+          ]
+        },
+        &quot;free_mb&quot;: {
+          &quot;description&quot;: &quot;Free MiB on the volume the run would build on.&quot;,
+          &quot;format&quot;: &quot;uint64&quot;,
+          &quot;minimum&quot;: 0,
+          &quot;type&quot;: [
+            &quot;integer&quot;,
+            &quot;null&quot;
+          ]
+        }
+      },
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;Placement&quot;: {
+      &quot;description&quot;: &quot;The answer of `place`: the candidate the run goes to with every one passed over before\nit, or, when none has room, every candidate&#39;s refusal naming its node and limit.\n\n```\nuse majordomus_cli::execution::placement::{place, Limits, Placement};\nmatch place(&amp;[], &amp;Limits::defaults(), \&quot;1.0.0\&quot;) {\n    Placement::Refused { refused } =&gt; assert!(refused.is_empty()),\n    other =&gt; panic!(\&quot;{other:?}\&quot;),\n}\n```&quot;,
+      &quot;oneOf&quot;: [
+        {
+          &quot;description&quot;: &quot;The run goes to this candidate; `refused` names every one passed over before it.&quot;,
+          &quot;properties&quot;: {
+            &quot;candidate&quot;: {
+              &quot;$ref&quot;: &quot;#/$defs/PlacementCandidate&quot;,
+              &quot;description&quot;: &quot;The chosen candidate.&quot;
+            },
+            &quot;refused&quot;: {
+              &quot;description&quot;: &quot;The candidates before it, and why each was passed over.&quot;,
+              &quot;items&quot;: {
+                &quot;$ref&quot;: &quot;#/$defs/PlacementRefusal&quot;
+              },
+              &quot;type&quot;: &quot;array&quot;
+            },
+            &quot;standing&quot;: {
+              &quot;const&quot;: &quot;chosen&quot;,
+              &quot;type&quot;: &quot;string&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;standing&quot;,
+            &quot;candidate&quot;,
+            &quot;refused&quot;
+          ],
+          &quot;type&quot;: &quot;object&quot;
+        },
+        {
+          &quot;description&quot;: &quot;No candidate passes; each one&#39;s refusal.&quot;,
+          &quot;properties&quot;: {
+            &quot;refused&quot;: {
+              &quot;description&quot;: &quot;Every candidate&#39;s refusal, in the order they were asked.&quot;,
+              &quot;items&quot;: {
+                &quot;$ref&quot;: &quot;#/$defs/PlacementRefusal&quot;
+              },
+              &quot;type&quot;: &quot;array&quot;
+            },
+            &quot;standing&quot;: {
+              &quot;const&quot;: &quot;refused&quot;,
+              &quot;type&quot;: &quot;string&quot;
+            }
+          },
+          &quot;required&quot;: [
+            &quot;standing&quot;,
+            &quot;refused&quot;
+          ],
+          &quot;type&quot;: &quot;object&quot;
+        }
+      ]
+    },
+    &quot;PlacementCandidate&quot;: {
+      &quot;description&quot;: &quot;One place a run could go.\n\n```\nuse majordomus_cli::execution::placement::{Candidate, Observation};\nlet o = Observation { free_mb: None, builders: None, available_mem_mb: None };\nlet c = Candidate::here(\&quot;n1\&quot;, \&quot;p2\&quot;, \&quot;1.0.0\&quot;, o);\nassert!(c.here &amp;&amp; c.asked &amp;&amp; c.live &amp;&amp; c.conflict.is_none());\n```&quot;,
+      &quot;properties&quot;: {
+        &quot;asked&quot;: {
+          &quot;description&quot;: &quot;Whether it asked for work. A node that did not is never chosen (I4891 is placement\non a node that did not ask).&quot;,
+          &quot;type&quot;: &quot;boolean&quot;
+        },
+        &quot;conflict&quot;: {
+          &quot;description&quot;: &quot;A live claim it holds that conflicts with the issue&#39;s, naming its holder.&quot;,
+          &quot;type&quot;: [
+            &quot;string&quot;,
+            &quot;null&quot;
+          ]
+        },
+        &quot;here&quot;: {
+          &quot;description&quot;: &quot;Whether the node is this one.&quot;,
+          &quot;type&quot;: &quot;boolean&quot;
+        },
+        &quot;live&quot;: {
+          &quot;description&quot;: &quot;Whether the node is live, as `mesh.nodes` sees it.&quot;,
+          &quot;type&quot;: &quot;boolean&quot;
+        },
+        &quot;node&quot;: {
+          &quot;description&quot;: &quot;The node, as the mesh names it (`this node` when it has no mesh identity).&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;observation&quot;: {
+          &quot;anyOf&quot;: [
+            {
+              &quot;$ref&quot;: &quot;#/$defs/NodeObservation&quot;
+            },
+            {
+              &quot;type&quot;: &quot;null&quot;
+            }
+          ],
+          &quot;description&quot;: &quot;What it reports about itself; `None` when nothing does (no outcome record).&quot;
+        },
+        &quot;version&quot;: {
+          &quot;description&quot;: &quot;The executable version it runs, when known.&quot;,
+          &quot;type&quot;: [
+            &quot;string&quot;,
+            &quot;null&quot;
+          ]
+        },
+        &quot;worker&quot;: {
+          &quot;description&quot;: &quot;Who would work there: a peer of the board (`p3`) or an adapter (`adapter:claude-code`).&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        }
+      },
+      &quot;required&quot;: [
+        &quot;node&quot;,
+        &quot;worker&quot;,
+        &quot;here&quot;,
+        &quot;asked&quot;,
+        &quot;live&quot;
+      ],
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;PlacementRefusal&quot;: {
+      &quot;description&quot;: &quot;Why one candidate was not chosen: the node, the limit it is at, what it has, the bound\nand where the bound was read, and all of that in one sentence.\n\n```\nuse majordomus_cli::execution::placement::Refusal;\nlet r = Refusal { node: \&quot;n\&quot;.into(), worker: \&quot;p1\&quot;.into(), limit: \&quot;disk floor\&quot;.into(),\n    observed: \&quot;1 MB free\&quot;.into(), bound: \&quot;5120 MB (x)\&quot;.into(), reason: \&quot;n is at its disk floor\&quot;.into() };\nassert_eq!(serde_json::to_value(&amp;r).unwrap()[\&quot;limit\&quot;], \&quot;disk floor\&quot;);\n```&quot;,
+      &quot;properties&quot;: {
+        &quot;bound&quot;: {
+          &quot;description&quot;: &quot;The bound, with its source.&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;limit&quot;: {
+          &quot;description&quot;: &quot;The limit: `asked`, `liveness`, `version`, `claim`, `report`, `disk floor`,\n`builder limit` or `memory gate`.&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;node&quot;: {
+          &quot;description&quot;: &quot;The node.&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;observed&quot;: {
+          &quot;description&quot;: &quot;What the node has.&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;reason&quot;: {
+          &quot;description&quot;: &quot;The refusal in one sentence, naming the node and the limit.&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;worker&quot;: {
+          &quot;description&quot;: &quot;The worker that would have worked there.&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        }
+      },
+      &quot;required&quot;: [
+        &quot;node&quot;,
+        &quot;worker&quot;,
+        &quot;limit&quot;,
+        &quot;observed&quot;,
+        &quot;bound&quot;,
+        &quot;reason&quot;
+      ],
+      &quot;type&quot;: &quot;object&quot;
+    },
     &quot;ProgressView&quot;: {
       &quot;description&quot;: &quot;How far along an execution is.&quot;,
       &quot;properties&quot;: {
@@ -719,6 +939,29 @@ naming its cause (<code>not_ready</code>, <code>invalid_intent</code>, <code>cla
       },
       &quot;required&quot;: [
         &quot;current&quot;
+      ],
+      &quot;type&quot;: &quot;object&quot;
+    },
+    &quot;RelayOrigin&quot;: {
+      &quot;description&quot;: &quot;The runtime a relayed execution runs on: what a viewer&#39;s links name as the node serving it.\n\n```\nuse majordomus_cli::mesh::relay::RelayOrigin;\nlet origin = RelayOrigin { runtime: \&quot;n-r\&quot;.into(), node: \&quot;n\&quot;.into(), name: \&quot;a\&quot;.into() };\nassert_eq!(serde_json::to_value(&amp;origin).unwrap()[\&quot;runtime\&quot;], \&quot;n-r\&quot;);\n```&quot;,
+      &quot;properties&quot;: {
+        &quot;name&quot;: {
+          &quot;default&quot;: &quot;&quot;,
+          &quot;description&quot;: &quot;The node&#39;s display name.&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;node&quot;: {
+          &quot;description&quot;: &quot;The node: the digest of its key.&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        },
+        &quot;runtime&quot;: {
+          &quot;description&quot;: &quot;`&lt;node&gt;-&lt;runtime&gt;`: the runtime&#39;s durable identity on the mesh.&quot;,
+          &quot;type&quot;: &quot;string&quot;
+        }
+      },
+      &quot;required&quot;: [
+        &quot;runtime&quot;,
+        &quot;node&quot;
       ],
       &quot;type&quot;: &quot;object&quot;
     },
@@ -996,7 +1239,7 @@ naming its cause (<code>not_ready</code>, <code>invalid_intent</code>, <code>cla
       &quot;type&quot;: &quot;object&quot;
     }
   },
-  &quot;description&quot;: &quot;The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet pending = ImplementAnswer {\n    issue: \&quot;I4003\&quot;.into(), standing: ImplementStanding::Pending,\n    idempotency_key: \&quot;implement-I4003\&quot;.into(), branch: \&quot;feature/I4003-x\&quot;.into(),\n    steps: vec![], pending: Some(\&quot;no worker is attached\&quot;.into()),\n    worker: None, worktree: None, execution: None,\n};\nlet json = serde_json::to_value(&amp;pending).unwrap();\nassert_eq!(json[\&quot;standing\&quot;], \&quot;pending\&quot;);\nassert!(json.get(\&quot;execution\&quot;).is_none(), \&quot;nothing was started, and nothing says so\&quot;);\n```&quot;,
+  &quot;description&quot;: &quot;The answer of `devtask.implement`: where the request stands, every step it took, and —\nwhen it started or found one — the execution with the links to follow it.\n\n```\nuse majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};\nlet queued = ImplementAnswer {\n    issue: \&quot;I4003\&quot;.into(), standing: ImplementStanding::Queued,\n    idempotency_key: \&quot;implement-I4003\&quot;.into(), branch: \&quot;feature/I4003-x\&quot;.into(),\n    steps: vec![], pending: Some(\&quot;no worker is attached\&quot;.into()),\n    worker: None, worktree: None, execution: None, placement: None,\n};\nlet json = serde_json::to_value(&amp;queued).unwrap();\nassert_eq!(json[\&quot;standing\&quot;], \&quot;queued\&quot;);\nassert!(json.get(\&quot;worktree\&quot;).is_none(), \&quot;nothing was made, and nothing says so\&quot;);\n```&quot;,
   &quot;properties&quot;: {
     &quot;branch&quot;: {
       &quot;description&quot;: &quot;The branch the work is on: `feature/&lt;id&gt;-&lt;slug&gt;`.&quot;,
@@ -1022,15 +1265,26 @@ naming its cause (<code>not_ready</code>, <code>invalid_intent</code>, <code>cla
       &quot;type&quot;: &quot;string&quot;
     },
     &quot;pending&quot;: {
-      &quot;description&quot;: &quot;Why the request is pending; absent otherwise.&quot;,
+      &quot;description&quot;: &quot;Why the run waits rather than runs: since I4880 the run is then held `queued` under\nthe key and this says why (no worker is attached); absent when it started. The name is\nthe one this answer has always carried, so a client that read it keeps reading it.&quot;,
       &quot;type&quot;: [
         &quot;string&quot;,
         &quot;null&quot;
       ]
     },
+    &quot;placement&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;$ref&quot;: &quot;#/$defs/Placement&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;description&quot;: &quot;Where the run was placed, or why nowhere (I4881): every candidate asked, the one\nchosen, and each refusal naming the node and the limit it is at.&quot;
+    },
     &quot;standing&quot;: {
       &quot;$ref&quot;: &quot;#/$defs/ImplementStanding&quot;,
-      &quot;description&quot;: &quot;`started`, `deduplicated` or `pending`. A refusal is not an answer: it is an error\nnaming its cause (`not_ready`, `invalid_intent`, `claim_conflict`).&quot;
+      &quot;description&quot;: &quot;`started`, `deduplicated` or `queued` (`pending` only from a server before I4880). A\nrefusal is not an answer: it is an error\nnaming its cause (`not_ready`, `invalid_intent`, `claim_conflict`).&quot;
     },
     &quot;steps&quot;: {
       &quot;description&quot;: &quot;The steps, in the order they ran.&quot;,
@@ -1089,12 +1343,12 @@ naming its cause (<code>not_ready</code>, <code>invalid_intent</code>, <code>cla
       <span class="mb-2 block font-mono text-xs uppercase tracking-wide text-body-subtle">provenance</span>
       <dl class="space-y-2">
         <div><dt class="text-body-subtle">id v registru</dt><dd class="min-w-0 break-all font-mono text-heading">devtask.implement</dd></div>
-        <div><dt class="text-body-subtle">složeno v</dt><dd class="min-w-0 break-all"><a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/apps/majordomus-cli/src/capability/builtin/devtask.rs" class="break-all font-mono text-fg-brand hover:underline inline-block py-1">apps/majordomus-cli/src/capability/builtin/devtask.rs</a></dd></div>
+        <div><dt class="text-body-subtle">složeno v</dt><dd class="min-w-0 break-all"><a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/apps/majordomus-cli/src/capability/builtin/devtask.rs" class="break-all font-mono text-fg-brand hover:underline inline-block py-1">apps/majordomus-cli/src/capability/builtin/devtask.rs</a></dd></div>
         <div><dt class="text-body-subtle">modul Rust</dt><dd class="min-w-0 break-all font-mono text-heading">majordomus_cli::capability::builtin::devtask</dd></div>
         <div><dt class="text-body-subtle">typ vstupu</dt><dd class="font-mono text-heading">ImplementInput</dd></div>
         <div><dt class="text-body-subtle">typ výstupu</dt><dd class="font-mono text-heading">ImplementAnswer</dd></div>
-        <div><dt class="text-body-subtle">reference na GitHubu</dt><dd class="min-w-0 break-all"><a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/docs/generated/modules/devtask.md" class="break-all font-mono text-fg-brand hover:underline inline-block py-1">docs/generated/modules/devtask.md</a></dd></div><div><dt class="text-body-subtle">otisk registru</dt><dd class="min-w-0 break-all font-mono text-xs text-heading">00e3bb0f66236c2730499f83e5befe2db04f7c416f1107b50b580aa877582275</dd></div>
-        <div><dt class="text-body-subtle">vygenerováno nástrojem</dt><dd class="font-mono text-heading">majordomus-cli 1.5.1</dd></div>
+        <div><dt class="text-body-subtle">reference na GitHubu</dt><dd class="min-w-0 break-all"><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/docs/generated/modules/devtask.md" class="break-all font-mono text-fg-brand hover:underline inline-block py-1">docs/generated/modules/devtask.md</a></dd></div><div><dt class="text-body-subtle">otisk registru</dt><dd class="min-w-0 break-all font-mono text-xs text-heading">a7b20bc6f065fcf02da90b6a3bfcf7ddf8fa541301d0ea9106ec8e35ae1328b3</dd></div>
+        <div><dt class="text-body-subtle">vygenerováno nástrojem</dt><dd class="font-mono text-heading">majordomus-cli 1.6.0</dd></div>
       </dl>
     </div>
   </aside>
@@ -1149,16 +1403,16 @@ naming its cause (<code>not_ready</code>, <code>invalid_intent</code>, <code>cla
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.1">v1.5.1</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/92b4e5fe038e7d049acf206452f2162fc4698ceb" class="font-mono underline">92b4e5f</a> · inputs <span class="font-mono">6655d9392756</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.6.0">v1.6.0</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a" class="font-mono underline">d523ca7</a> · inputs <span class="font-mono">c2f40323db67</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

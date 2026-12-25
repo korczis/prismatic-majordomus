@@ -354,417 +354,415 @@
 <a href=#354 id=354 data-nosnippet>354</a>                .map_or_else(|| <span class="string">"not known in this checkout"</span>.to_string(), str::to_string);
 <a href=#355 id=355 data-nosnippet>355</a>            el(<span class="string">"tr"</span>)
 <a href=#356 id=356 data-nosnippet>356</a>                .child(
-<a href=#357 id=357 data-nosnippet>357</a>                    el(<span class="string">"td"</span>).child(object(<span class="kw-2">&amp;</span>uri, id)).child(
-<a href=#358 id=358 data-nosnippet>358</a>                        el(<span class="string">"span"</span>)
-<a href=#359 id=359 data-nosnippet>359</a>                            .class(<span class="string">"mj-ui-cell-title"</span>)
-<a href=#360 id=360 data-nosnippet>360</a>                            .text(text(record, <span class="string">"title"</span>)),
-<a href=#361 id=361 data-nosnippet>361</a>                    ),
-<a href=#362 id=362 data-nosnippet>362</a>                )
-<a href=#363 id=363 data-nosnippet>363</a>                .child(el(<span class="string">"td"</span>).class(<span class="string">"mj-ui-dim"</span>).text(text(record, <span class="string">"class"</span>)))
-<a href=#364 id=364 data-nosnippet>364</a>                .child(el(<span class="string">"td"</span>).class(<span class="string">"mj-ui-dim"</span>).text(from))
-<a href=#365 id=365 data-nosnippet>365</a>                .child(
-<a href=#366 id=366 data-nosnippet>366</a>                    el(<span class="string">"td"</span>)
-<a href=#367 id=367 data-nosnippet>367</a>                        .child(state(record, <span class="string">"freshness"</span>))
-<a href=#368 id=368 data-nosnippet>368</a>                        .child(el(<span class="string">"span"</span>).class(<span class="string">"mj-ui-dim"</span>).text(waited(record))),
-<a href=#369 id=369 data-nosnippet>369</a>                )
-<a href=#370 id=370 data-nosnippet>370</a>        })
-<a href=#371 id=371 data-nosnippet>371</a>        .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
-<a href=#372 id=372 data-nosnippet>372</a>    <span class="kw">let </span>shown = rows.len();
-<a href=#373 id=373 data-nosnippet>373</a>    <span class="kw">let </span>body = el(<span class="string">"div"</span>).class(<span class="string">"mj-ui-stack"</span>).child(table(
-<a href=#374 id=374 data-nosnippet>374</a>        <span class="kw-2">&amp;</span>[<span class="string">"Record"</span>, <span class="string">"Class"</span>, <span class="string">"From"</span>, <span class="string">"Waiting"</span>],
-<a href=#375 id=375 data-nosnippet>375</a>        rows,
-<a href=#376 id=376 data-nosnippet>376</a>        <span class="string">"No candidate awaits review."</span>,
-<a href=#377 id=377 data-nosnippet>377</a>    ));
-<a href=#378 id=378 data-nosnippet>378</a>    <span class="kw">match </span>more(shown, all.len(), <span class="prelude-val">None</span>) {
-<a href=#379 id=379 data-nosnippet>379</a>        <span class="prelude-val">Some</span>(line) =&gt; body.child(line),
-<a href=#380 id=380 data-nosnippet>380</a>        <span class="prelude-val">None </span>=&gt; body,
-<a href=#381 id=381 data-nosnippet>381</a>    }
-<a href=#382 id=382 data-nosnippet>382</a>}
-<a href=#383 id=383 data-nosnippet>383</a>
-<a href=#384 id=384 data-nosnippet>384</a><span class="doccomment">/// How long a record has waited, in the largest whole unit: the source measured it in
-<a href=#385 id=385 data-nosnippet>385</a>/// minutes, and says in `freshness_reason` when it could not.
-<a href=#386 id=386 data-nosnippet>386</a></span><span class="kw">fn </span>waited(record: <span class="kw-2">&amp;</span>Value) -&gt; String {
-<a href=#387 id=387 data-nosnippet>387</a>    <span class="kw">match </span>record.get(<span class="string">"age_minutes"</span>).and_then(Value::as_i64) {
-<a href=#388 id=388 data-nosnippet>388</a>        <span class="prelude-val">Some</span>(minutes) <span class="kw">if </span>minutes &gt;= <span class="number">2 </span>* <span class="number">24 </span>* <span class="number">60 </span>=&gt; <span class="macro">format!</span>(<span class="string">" {} d"</span>, minutes / (<span class="number">24 </span>* <span class="number">60</span>)),
-<a href=#389 id=389 data-nosnippet>389</a>        <span class="prelude-val">Some</span>(minutes) <span class="kw">if </span>minutes &gt;= <span class="number">2 </span>* <span class="number">60 </span>=&gt; <span class="macro">format!</span>(<span class="string">" {} h"</span>, minutes / <span class="number">60</span>),
-<a href=#390 id=390 data-nosnippet>390</a>        <span class="prelude-val">Some</span>(minutes) =&gt; <span class="macro">format!</span>(<span class="string">" {minutes} min"</span>),
-<a href=#391 id=391 data-nosnippet>391</a>        <span class="prelude-val">None </span>=&gt; <span class="macro">format!</span>(<span class="string">" {}"</span>, text(record, <span class="string">"freshness_reason"</span>)),
-<a href=#392 id=392 data-nosnippet>392</a>    }
-<a href=#393 id=393 data-nosnippet>393</a>}
-<a href=#394 id=394 data-nosnippet>394</a>
-<a href=#395 id=395 data-nosnippet>395</a><span class="attr">#[cfg(test)]
-<a href=#396 id=396 data-nosnippet>396</a></span><span class="kw">mod </span>tests {
-<a href=#397 id=397 data-nosnippet>397</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#398 id=398 data-nosnippet>398</a>    <span class="kw">use </span><span class="kw">crate</span>::synthetic::SyntheticRepository;
-<a href=#399 id=399 data-nosnippet>399</a>    <span class="kw">use </span><span class="kw">crate</span>::ui::source::Standing;
-<a href=#400 id=400 data-nosnippet>400</a>    <span class="kw">use </span>serde_json::json;
-<a href=#401 id=401 data-nosnippet>401</a>
-<a href=#402 id=402 data-nosnippet>402</a>    <span class="doccomment">/// How many characters a tile's label and value hold before the kit truncates them. The
-<a href=#403 id=403 data-nosnippet>403</a>    /// kit lays tiles out at no less than 9.5rem (`mj-ui-strip`), which is a tile of about
-<a href=#404 id=404 data-nosnippet>404</a>    /// 152 px at a phone's 390 px; measured there in the published kit, a label of 18
-<a href=#405 id=405 data-nosnippet>405</a>    /// characters fits and one of 22 does not, and a value of 9 characters fits and one of 10
-<a href=#406 id=406 data-nosnippet>406</a>    /// does not. A truncated tile reads "not recor…", which says nothing.
-<a href=#407 id=407 data-nosnippet>407</a>    </span><span class="kw">const </span>TILE_LABEL: usize = <span class="number">18</span>;
-<a href=#408 id=408 data-nosnippet>408</a>    <span class="kw">const </span>TILE_VALUE: usize = <span class="number">9</span>;
-<a href=#409 id=409 data-nosnippet>409</a>
-<a href=#410 id=410 data-nosnippet>410</a>    <span class="kw">fn </span>answer(source: Source, value: Value) -&gt; Answer {
-<a href=#411 id=411 data-nosnippet>411</a>        Answer {
-<a href=#412 id=412 data-nosnippet>412</a>            source,
-<a href=#413 id=413 data-nosnippet>413</a>            route: <span class="prelude-val">None</span>,
-<a href=#414 id=414 data-nosnippet>414</a>            exposure: Default::default(),
-<a href=#415 id=415 data-nosnippet>415</a>            value: <span class="prelude-val">Ok</span>(value.into()),
-<a href=#416 id=416 data-nosnippet>416</a>            took: std::time::Duration::ZERO,
-<a href=#417 id=417 data-nosnippet>417</a>            standing: Standing::NOW,
-<a href=#418 id=418 data-nosnippet>418</a>        }
-<a href=#419 id=419 data-nosnippet>419</a>    }
-<a href=#420 id=420 data-nosnippet>420</a>
-<a href=#421 id=421 data-nosnippet>421</a>    <span class="kw">fn </span>candidate(n: usize) -&gt; Value {
-<a href=#422 id=422 data-nosnippet>422</a>        <span class="macro">json!</span>({
-<a href=#423 id=423 data-nosnippet>423</a>            <span class="string">"id"</span>: <span class="macro">format!</span>(<span class="string">"s-20261013{n:06}-aaaa-{n:012x}"</span>),
-<a href=#424 id=424 data-nosnippet>424</a>            <span class="string">"uri"</span>: <span class="macro">format!</span>(<span class="string">"majordomus://knowledge/s-20261013{n:06}-aaaa-{n:012x}"</span>),
-<a href=#425 id=425 data-nosnippet>425</a>            <span class="string">"class"</span>: <span class="string">"lesson"</span>,
-<a href=#426 id=426 data-nosnippet>426</a>            <span class="string">"title"</span>: <span class="macro">format!</span>(<span class="string">"lesson {n}"</span>),
-<a href=#427 id=427 data-nosnippet>427</a>            <span class="string">"branch"</span>: <span class="kw">if </span>n % <span class="number">2 </span>== <span class="number">0 </span>{ <span class="macro">json!</span>(<span class="string">"master"</span>) } <span class="kw">else </span>{ Value::Null },
-<a href=#428 id=428 data-nosnippet>428</a>            <span class="string">"freshness"</span>: <span class="string">"aging"</span>,
-<a href=#429 id=429 data-nosnippet>429</a>            <span class="string">"age_minutes"</span>: <span class="number">90 </span>* n,
-<a href=#430 id=430 data-nosnippet>430</a>            <span class="string">"freshness_reason"</span>: <span class="string">"measured from the derivation"</span>,
-<a href=#431 id=431 data-nosnippet>431</a>        })
-<a href=#432 id=432 data-nosnippet>432</a>    }
-<a href=#433 id=433 data-nosnippet>433</a>
-<a href=#434 id=434 data-nosnippet>434</a>    <span class="doccomment">/// The screen names both sources, draws every panel, and its review is text: no form,
-<a href=#435 id=435 data-nosnippet>435</a>    /// no button and no link that would run a command.
-<a href=#436 id=436 data-nosnippet>436</a>    </span><span class="attr">#[test]
-<a href=#437 id=437 data-nosnippet>437</a>    </span><span class="kw">fn </span>the_screen_reads_two_sources_and_runs_nothing() {
-<a href=#438 id=438 data-nosnippet>438</a>        <span class="kw">let </span>repo = SyntheticRepository::small().expect(<span class="string">"a synthetic repository"</span>);
-<a href=#439 id=439 data-nosnippet>439</a>        <span class="kw">let </span>ctx = repo.context().expect(<span class="string">"a context"</span>);
-<a href=#440 id=440 data-nosnippet>440</a>        <span class="kw">let </span>view = screen(<span class="kw-2">&amp;</span>ctx);
-<a href=#441 id=441 data-nosnippet>441</a>        <span class="macro">assert_eq!</span>(view.title, <span class="string">"Knowledge"</span>);
-<a href=#442 id=442 data-nosnippet>442</a>        <span class="kw">let </span>html = view.main.render();
-<a href=#443 id=443 data-nosnippet>443</a>        <span class="kw">for </span>want <span class="kw">in </span>[
-<a href=#444 id=444 data-nosnippet>444</a>            <span class="string">"Is learning up to date?"</span>,
-<a href=#445 id=445 data-nosnippet>445</a>            <span class="string">"How to review"</span>,
-<a href=#446 id=446 data-nosnippet>446</a>            <span class="string">"Awaiting review"</span>,
-<a href=#447 id=447 data-nosnippet>447</a>            <span class="string">"knowledge_base.status"</span>,
-<a href=#448 id=448 data-nosnippet>448</a>            <span class="string">"knowledge_base.candidates"</span>,
-<a href=#449 id=449 data-nosnippet>449</a>            <span class="string">"majordomus knowledge promote"</span>,
-<a href=#450 id=450 data-nosnippet>450</a>        ] {
-<a href=#451 id=451 data-nosnippet>451</a>            <span class="macro">assert!</span>(html.contains(want), <span class="string">"no {want}: {html}"</span>);
-<a href=#452 id=452 data-nosnippet>452</a>        }
-<a href=#453 id=453 data-nosnippet>453</a>        <span class="kw">for </span>control <span class="kw">in </span>[<span class="string">"&lt;form"</span>, <span class="string">"&lt;button"</span>, <span class="string">"method=\"post\""</span>] {
-<a href=#454 id=454 data-nosnippet>454</a>            <span class="macro">assert!</span>(
-<a href=#455 id=455 data-nosnippet>455</a>                !html.contains(control),
-<a href=#456 id=456 data-nosnippet>456</a>                <span class="string">"the screen carries {control}: {html}"
-<a href=#457 id=457 data-nosnippet>457</a>            </span>);
-<a href=#458 id=458 data-nosnippet>458</a>        }
-<a href=#459 id=459 data-nosnippet>459</a>    }
-<a href=#460 id=460 data-nosnippet>460</a>
-<a href=#461 id=461 data-nosnippet>461</a>    <span class="doccomment">/// The review is an ordered list of steps: each command is code and what it does is a
-<a href=#462 id=462 data-nosnippet>462</a>    /// sentence beside it, never a fact value drawn as a headline.
-<a href=#463 id=463 data-nosnippet>463</a>    </span><span class="attr">#[test]
-<a href=#464 id=464 data-nosnippet>464</a>    </span><span class="kw">fn </span>the_review_is_steps_of_command_and_sentence() {
-<a href=#465 id=465 data-nosnippet>465</a>        <span class="kw">let </span>html = review().render();
-<a href=#466 id=466 data-nosnippet>466</a>        <span class="macro">assert!</span>(
-<a href=#467 id=467 data-nosnippet>467</a>            html.starts_with(<span class="string">"&lt;ol class=\"mj-ui-prose-list\"&gt;"</span>),
-<a href=#468 id=468 data-nosnippet>468</a>            <span class="string">"{html}"
-<a href=#469 id=469 data-nosnippet>469</a>        </span>);
-<a href=#470 id=470 data-nosnippet>470</a>        <span class="macro">assert_eq!</span>(html.matches(<span class="string">"&lt;li&gt;"</span>).count(), REVIEW.len(), <span class="string">"{html}"</span>);
-<a href=#471 id=471 data-nosnippet>471</a>        <span class="macro">assert!</span>(
-<a href=#472 id=472 data-nosnippet>472</a>            html.contains(
-<a href=#473 id=473 data-nosnippet>473</a>                <span class="string">"&lt;li&gt;&lt;code class=\"mj-ui-code\"&gt;majordomus knowledge check&lt;/code&gt;: every \
-<a href=#474 id=474 data-nosnippet>474</a>                 record is valid, evidenced and resolves what it names.&lt;/li&gt;"
-<a href=#475 id=475 data-nosnippet>475</a>            </span>),
-<a href=#476 id=476 data-nosnippet>476</a>            <span class="string">"{html}"
-<a href=#477 id=477 data-nosnippet>477</a>        </span>);
-<a href=#478 id=478 data-nosnippet>478</a>        <span class="macro">assert!</span>(!html.contains(<span class="string">"mj-ui-fact"</span>), <span class="string">"{html}"</span>);
-<a href=#479 id=479 data-nosnippet>479</a>    }
-<a href=#480 id=480 data-nosnippet>480</a>
-<a href=#481 id=481 data-nosnippet>481</a>    <span class="doccomment">/// The screen reads in the order a reviewer works: the queue, how to review it, then
-<a href=#482 id=482 data-nosnippet>482</a>    /// whether it is still being filled; its labels are plain words, and the review leads to
-<a href=#483 id=483 data-nosnippet>483</a>    /// the knowledge manual.
-<a href=#484 id=484 data-nosnippet>484</a>    </span><span class="attr">#[test]
-<a href=#485 id=485 data-nosnippet>485</a>    </span><span class="kw">fn </span>the_screen_reads_in_review_order_with_plain_labels_and_the_manual() {
-<a href=#486 id=486 data-nosnippet>486</a>        <span class="kw">let </span>repo = SyntheticRepository::small().expect(<span class="string">"a synthetic repository"</span>);
-<a href=#487 id=487 data-nosnippet>487</a>        <span class="kw">let </span>ctx = repo.context().expect(<span class="string">"a context"</span>);
-<a href=#488 id=488 data-nosnippet>488</a>        <span class="kw">let </span>html = screen(<span class="kw-2">&amp;</span>ctx).main.render();
-<a href=#489 id=489 data-nosnippet>489</a>        <span class="kw">let </span>at = |what: <span class="kw-2">&amp;</span>str| {
-<a href=#490 id=490 data-nosnippet>490</a>            html.find(what)
-<a href=#491 id=491 data-nosnippet>491</a>                .unwrap_or_else(|| <span class="macro">panic!</span>(<span class="string">"no {what}: {html}"</span>))
-<a href=#492 id=492 data-nosnippet>492</a>        };
-<a href=#493 id=493 data-nosnippet>493</a>        <span class="macro">assert!</span>(at(<span class="string">"Awaiting review&lt;/h2&gt;"</span>) &lt; at(<span class="string">"How to review&lt;/h2&gt;"</span>));
-<a href=#494 id=494 data-nosnippet>494</a>        <span class="macro">assert!</span>(at(<span class="string">"How to review&lt;/h2&gt;"</span>) &lt; at(<span class="string">"Is learning up to date?&lt;/h2&gt;"</span>));
-<a href=#495 id=495 data-nosnippet>495</a>        <span class="kw">for </span>label <span class="kw">in </span>[UNKNOWN_BRANCH, NOT_LEARNED, <span class="string">"Newest session"</span>] {
-<a href=#496 id=496 data-nosnippet>496</a>            at(label);
-<a href=#497 id=497 data-nosnippet>497</a>        }
-<a href=#498 id=498 data-nosnippet>498</a>        <span class="kw">for </span>gone <span class="kw">in </span>[
-<a href=#499 id=499 data-nosnippet>499</a>            <span class="string">"Unattributed"</span>,
-<a href=#500 id=500 data-nosnippet>500</a>            <span class="string">"Closed, underived"</span>,
-<a href=#501 id=501 data-nosnippet>501</a>            <span class="string">"Newest episode"</span>,
-<a href=#502 id=502 data-nosnippet>502</a>            <span class="string">"The deriver&lt;"</span>,
-<a href=#503 id=503 data-nosnippet>503</a>        ] {
-<a href=#504 id=504 data-nosnippet>504</a>            <span class="macro">assert!</span>(!html.contains(gone), <span class="string">"{gone}: {html}"</span>);
-<a href=#505 id=505 data-nosnippet>505</a>        }
-<a href=#506 id=506 data-nosnippet>506</a>        <span class="macro">assert!</span>(
-<a href=#507 id=507 data-nosnippet>507</a>            html.contains(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
-<a href=#508 id=508 data-nosnippet>508</a>                <span class="string">"href=\"{DOCS_MOUNT}{MANUAL}\"&gt;the knowledge manual&lt;/a&gt;"
-<a href=#509 id=509 data-nosnippet>509</a>            </span>)),
-<a href=#510 id=510 data-nosnippet>510</a>            <span class="string">"{html}"
-<a href=#511 id=511 data-nosnippet>511</a>        </span>);
-<a href=#512 id=512 data-nosnippet>512</a>    }
-<a href=#513 id=513 data-nosnippet>513</a>
-<a href=#514 id=514 data-nosnippet>514</a>    <span class="doccomment">/// Every tile the hero draws, and every value the screen writes into one, fits a tile at
-<a href=#515 id=515 data-nosnippet>515</a>    /// a phone's width: what the kit truncates is not read.
-<a href=#516 id=516 data-nosnippet>516</a>    </span><span class="attr">#[test]
-<a href=#517 id=517 data-nosnippet>517</a>    </span><span class="kw">fn </span>every_tile_label_and_written_value_fits_a_phone() {
-<a href=#518 id=518 data-nosnippet>518</a>        <span class="kw">let </span>repo = SyntheticRepository::small().expect(<span class="string">"a synthetic repository"</span>);
-<a href=#519 id=519 data-nosnippet>519</a>        <span class="kw">let </span>ctx = repo.context().expect(<span class="string">"a context"</span>);
-<a href=#520 id=520 data-nosnippet>520</a>        <span class="kw">let </span>html = screen(<span class="kw-2">&amp;</span>ctx).main.render();
-<a href=#521 id=521 data-nosnippet>521</a>        <span class="kw">let </span>labels: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = html
-<a href=#522 id=522 data-nosnippet>522</a>            .split(<span class="string">"&lt;span class=\"mj-ui-kpi-label\"&gt;"</span>)
-<a href=#523 id=523 data-nosnippet>523</a>            .skip(<span class="number">1</span>)
-<a href=#524 id=524 data-nosnippet>524</a>            .filter_map(|rest| rest.split(<span class="string">'&lt;'</span>).next())
-<a href=#525 id=525 data-nosnippet>525</a>            .collect();
-<a href=#526 id=526 data-nosnippet>526</a>        <span class="macro">assert_eq!</span>(labels.len(), <span class="number">5</span>, <span class="string">"{html}"</span>);
-<a href=#527 id=527 data-nosnippet>527</a>        <span class="kw">for </span>label <span class="kw">in </span><span class="kw-2">&amp;</span>labels {
-<a href=#528 id=528 data-nosnippet>528</a>            <span class="macro">assert!</span>(
-<a href=#529 id=529 data-nosnippet>529</a>                label.chars().count() &lt;= TILE_LABEL,
-<a href=#530 id=530 data-nosnippet>530</a>                <span class="string">"{label:?} is truncated at 390 px"
-<a href=#531 id=531 data-nosnippet>531</a>            </span>);
-<a href=#532 id=532 data-nosnippet>532</a>        }
-<a href=#533 id=533 data-nosnippet>533</a>        <span class="macro">assert!</span>(NO_LEDGER.chars().count() &lt;= TILE_VALUE, <span class="string">"{NO_LEDGER:?}"</span>);
-<a href=#534 id=534 data-nosnippet>534</a>        <span class="macro">assert!</span>(!html.contains(<span class="string">"From an unknown branch"</span>), <span class="string">"{html}"</span>);
-<a href=#535 id=535 data-nosnippet>535</a>        <span class="macro">assert!</span>(!html.contains(<span class="string">"Sessions not yet learned from"</span>), <span class="string">"{html}"</span>);
-<a href=#536 id=536 data-nosnippet>536</a>    }
-<a href=#537 id=537 data-nosnippet>537</a>
-<a href=#538 id=538 data-nosnippet>538</a>    <span class="doccomment">/// The manual link names a page the site has, wherever it is served: under the server's
-<a href=#539 id=539 data-nosnippet>539</a>    /// documentation mount it is the site path below that mount, and the published snapshot
-<a href=#540 id=540 data-nosnippet>540</a>    /// rebases the mount onto the site's root (web::report::snapshot), so on Pages the link is
-<a href=#541 id=541 data-nosnippet>541</a>    /// the site path itself, and that path is a page of `site/content`.
-<a href=#542 id=542 data-nosnippet>542</a>    </span><span class="attr">#[test]
-<a href=#543 id=543 data-nosnippet>543</a>    </span><span class="kw">fn </span>the_manual_link_names_a_page_of_the_site_on_either_surface() {
-<a href=#544 id=544 data-nosnippet>544</a>        <span class="kw">let </span>html = manual().render();
-<a href=#545 id=545 data-nosnippet>545</a>        <span class="kw">let </span>href = html
-<a href=#546 id=546 data-nosnippet>546</a>            .split(<span class="string">"href=\""</span>)
-<a href=#547 id=547 data-nosnippet>547</a>            .nth(<span class="number">1</span>)
-<a href=#548 id=548 data-nosnippet>548</a>            .and_then(|rest| rest.split(<span class="string">'"'</span>).next())
-<a href=#549 id=549 data-nosnippet>549</a>            .expect(<span class="string">"the manual is a link"</span>);
-<a href=#550 id=550 data-nosnippet>550</a>        <span class="kw">let </span>published = href
-<a href=#551 id=551 data-nosnippet>551</a>            .strip_prefix(DOCS_MOUNT)
-<a href=#552 id=552 data-nosnippet>552</a>            .expect(<span class="string">"the link is under the documentation mount"</span>);
-<a href=#553 id=553 data-nosnippet>553</a>        <span class="macro">assert_eq!</span>(published, <span class="string">"/docs/knowledge/"</span>, <span class="string">"{html}"</span>);
-<a href=#554 id=554 data-nosnippet>554</a>        <span class="kw">let </span>page = std::path::Path::new(<span class="macro">env!</span>(<span class="string">"CARGO_MANIFEST_DIR"</span>))
-<a href=#555 id=555 data-nosnippet>555</a>            .join(<span class="string">"../../site/content"</span>)
-<a href=#556 id=556 data-nosnippet>556</a>            .join(<span class="macro">format!</span>(<span class="string">"{}.md"</span>, published.trim_matches(<span class="string">'/'</span>)));
-<a href=#557 id=557 data-nosnippet>557</a>        <span class="macro">assert!</span>(page.is_file(), <span class="string">"no site page {}"</span>, page.display());
-<a href=#558 id=558 data-nosnippet>558</a>    }
-<a href=#559 id=559 data-nosnippet>559</a>
-<a href=#560 id=560 data-nosnippet>560</a>    <span class="doccomment">/// A queue longer than the bound is drawn newest first, to the bound, and says how many
-<a href=#561 id=561 data-nosnippet>561</a>    /// it left out; each row leads to its record and says where the record came from.
-<a href=#562 id=562 data-nosnippet>562</a>    </span><span class="attr">#[test]
-<a href=#563 id=563 data-nosnippet>563</a>    </span><span class="kw">fn </span>a_long_queue_is_bounded_newest_first_and_says_what_it_left_out() {
-<a href=#564 id=564 data-nosnippet>564</a>        <span class="kw">let </span>total = SHOWN + <span class="number">7</span>;
-<a href=#565 id=565 data-nosnippet>565</a>        <span class="kw">let </span>queue = answer(
-<a href=#566 id=566 data-nosnippet>566</a>            CANDIDATES,
-<a href=#567 id=567 data-nosnippet>567</a>            <span class="macro">json!</span>({ <span class="string">"total"</span>: total, <span class="string">"candidates"</span>: (<span class="number">0</span>..total).map(candidate).collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;() }),
-<a href=#568 id=568 data-nosnippet>568</a>        );
-<a href=#569 id=569 data-nosnippet>569</a>        <span class="kw">let </span>html = candidates(<span class="kw-2">&amp;</span>queue).render();
-<a href=#570 id=570 data-nosnippet>570</a>        <span class="macro">assert_eq!</span>(html.matches(<span class="string">"&lt;tr&gt;"</span>).count(), SHOWN + <span class="number">1</span>, <span class="string">"{html}"</span>);
-<a href=#571 id=571 data-nosnippet>571</a>        <span class="kw">let </span>newest = <span class="macro">format!</span>(<span class="string">"lesson {}"</span>, total - <span class="number">1</span>);
-<a href=#572 id=572 data-nosnippet>572</a>        <span class="kw">let </span>oldest = <span class="string">"lesson 0&lt;"</span>;
-<a href=#573 id=573 data-nosnippet>573</a>        <span class="macro">assert!</span>(html.contains(<span class="kw-2">&amp;</span>newest), <span class="string">"the newest is drawn: {html}"</span>);
-<a href=#574 id=574 data-nosnippet>574</a>        <span class="macro">assert!</span>(!html.contains(oldest), <span class="string">"the oldest is left out: {html}"</span>);
-<a href=#575 id=575 data-nosnippet>575</a>        <span class="macro">assert!</span>(
-<a href=#576 id=576 data-nosnippet>576</a>            html.contains(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
-<a href=#577 id=577 data-nosnippet>577</a>                <span class="string">"The first {SHOWN} of {total}; 7 more not shown here."
-<a href=#578 id=578 data-nosnippet>578</a>            </span>)),
-<a href=#579 id=579 data-nosnippet>579</a>            <span class="string">"{html}"
-<a href=#580 id=580 data-nosnippet>580</a>        </span>);
-<a href=#581 id=581 data-nosnippet>581</a>        <span class="macro">assert!</span>(html.contains(<span class="string">"not known in this checkout"</span>), <span class="string">"{html}"</span>);
-<a href=#582 id=582 data-nosnippet>582</a>        <span class="macro">assert!</span>(
-<a href=#583 id=583 data-nosnippet>583</a>            html.contains(<span class="kw-2">&amp;</span><span class="kw">crate</span>::ui::view::object_href(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
-<a href=#584 id=584 data-nosnippet>584</a>                <span class="string">"majordomus://knowledge/s-20261013{:06}-aaaa-{:012x}"</span>,
-<a href=#585 id=585 data-nosnippet>585</a>                total - <span class="number">1</span>,
-<a href=#586 id=586 data-nosnippet>586</a>                total - <span class="number">1
-<a href=#587 id=587 data-nosnippet>587</a>            </span>))),
-<a href=#588 id=588 data-nosnippet>588</a>            <span class="string">"{html}"
-<a href=#589 id=589 data-nosnippet>589</a>        </span>);
-<a href=#590 id=590 data-nosnippet>590</a>    }
-<a href=#591 id=591 data-nosnippet>591</a>
-<a href=#592 id=592 data-nosnippet>592</a>    <span class="doccomment">/// An empty queue is an answer, said in words; a wait is told in its largest whole unit.
-<a href=#593 id=593 data-nosnippet>593</a>    </span><span class="attr">#[test]
-<a href=#594 id=594 data-nosnippet>594</a>    </span><span class="kw">fn </span>an_empty_queue_says_so_and_a_wait_is_told_in_whole_units() {
-<a href=#595 id=595 data-nosnippet>595</a>        <span class="kw">let </span>empty = answer(CANDIDATES, <span class="macro">json!</span>({ <span class="string">"total"</span>: <span class="number">0 </span>}));
-<a href=#596 id=596 data-nosnippet>596</a>        <span class="macro">assert!</span>(candidates(<span class="kw-2">&amp;</span>empty)
-<a href=#597 id=597 data-nosnippet>597</a>            .render()
-<a href=#598 id=598 data-nosnippet>598</a>            .contains(<span class="string">"No candidate awaits review."</span>));
-<a href=#599 id=599 data-nosnippet>599</a>        <span class="macro">assert!</span>(subjects(<span class="kw-2">&amp;</span>empty)
-<a href=#600 id=600 data-nosnippet>600</a>            .render()
-<a href=#601 id=601 data-nosnippet>601</a>            .contains(<span class="string">"No record derived from an observation awaits review."</span>));
-<a href=#602 id=602 data-nosnippet>602</a>        <span class="macro">assert_eq!</span>(waited(<span class="kw-2">&amp;</span><span class="macro">json!</span>({ <span class="string">"age_minutes"</span>: <span class="number">45 </span>})), <span class="string">" 45 min"</span>);
-<a href=#603 id=603 data-nosnippet>603</a>        <span class="macro">assert_eq!</span>(waited(<span class="kw-2">&amp;</span><span class="macro">json!</span>({ <span class="string">"age_minutes"</span>: <span class="number">300 </span>})), <span class="string">" 5 h"</span>);
-<a href=#604 id=604 data-nosnippet>604</a>        <span class="macro">assert_eq!</span>(waited(<span class="kw-2">&amp;</span><span class="macro">json!</span>({ <span class="string">"age_minutes"</span>: <span class="number">3 </span>* <span class="number">24 </span>* <span class="number">60 </span>+ <span class="number">5 </span>})), <span class="string">" 3 d"</span>);
-<a href=#605 id=605 data-nosnippet>605</a>        <span class="macro">assert_eq!</span>(
-<a href=#606 id=606 data-nosnippet>606</a>            waited(<span class="kw-2">&amp;</span><span class="macro">json!</span>({ <span class="string">"freshness_reason"</span>: <span class="string">"the record carries no date" </span>})),
-<a href=#607 id=607 data-nosnippet>607</a>            <span class="string">" the record carries no date"
-<a href=#608 id=608 data-nosnippet>608</a>        </span>);
-<a href=#609 id=609 data-nosnippet>609</a>    }
-<a href=#610 id=610 data-nosnippet>610</a>
-<a href=#611 id=611 data-nosnippet>611</a>    <span class="doccomment">/// An empty queue is one panel and one sentence, saying how a record arrives; a queue that
-<a href=#612 id=612 data-nosnippet>612</a>    /// holds records, or did not answer, keeps both panels.
-<a href=#613 id=613 data-nosnippet>613</a>    </span><span class="attr">#[test]
-<a href=#614 id=614 data-nosnippet>614</a>    </span><span class="kw">fn </span>an_empty_queue_is_one_sentence_not_two_empty_tables() {
-<a href=#615 id=615 data-nosnippet>615</a>        <span class="kw">let </span>render = |panels: Vec&lt;El&gt;| panels.iter().map(El::render).collect::&lt;String&gt;();
-<a href=#616 id=616 data-nosnippet>616</a>        <span class="kw">let </span>empty = answer(CANDIDATES, <span class="macro">json!</span>({ <span class="string">"total"</span>: <span class="number">0</span>, <span class="string">"candidates"</span>: [] }));
-<a href=#617 id=617 data-nosnippet>617</a>        <span class="kw">let </span>panels = queue_panels(<span class="kw-2">&amp;</span>empty);
-<a href=#618 id=618 data-nosnippet>618</a>        <span class="macro">assert_eq!</span>(panels.len(), <span class="number">1</span>);
-<a href=#619 id=619 data-nosnippet>619</a>        <span class="kw">let </span>html = render(panels);
-<a href=#620 id=620 data-nosnippet>620</a>        <span class="macro">assert!</span>(html.contains(<span class="string">"Nothing awaits review"</span>), <span class="string">"{html}"</span>);
-<a href=#621 id=621 data-nosnippet>621</a>        <span class="macro">assert!</span>(
-<a href=#622 id=622 data-nosnippet>622</a>            html.contains(<span class="string">"&lt;code class=\"mj-ui-code\"&gt;majordomus knowledge observe&lt;/code&gt;"</span>),
-<a href=#623 id=623 data-nosnippet>623</a>            <span class="string">"{html}"
-<a href=#624 id=624 data-nosnippet>624</a>        </span>);
-<a href=#625 id=625 data-nosnippet>625</a>        <span class="macro">assert!</span>(html.contains(<span class="string">"knowledge_base.candidates"</span>), <span class="string">"{html}"</span>);
-<a href=#626 id=626 data-nosnippet>626</a>        <span class="kw">for </span>gone <span class="kw">in </span>[<span class="string">"By subject"</span>, <span class="string">"&lt;table"</span>, <span class="string">"No candidate awaits review."</span>] {
-<a href=#627 id=627 data-nosnippet>627</a>            <span class="macro">assert!</span>(!html.contains(gone), <span class="string">"{gone}: {html}"</span>);
-<a href=#628 id=628 data-nosnippet>628</a>        }
-<a href=#629 id=629 data-nosnippet>629</a>
-<a href=#630 id=630 data-nosnippet>630</a>        <span class="kw">let </span>held = answer(
-<a href=#631 id=631 data-nosnippet>631</a>            CANDIDATES,
-<a href=#632 id=632 data-nosnippet>632</a>            <span class="macro">json!</span>({ <span class="string">"total"</span>: <span class="number">1</span>, <span class="string">"candidates"</span>: [candidate(<span class="number">1</span>)] }),
-<a href=#633 id=633 data-nosnippet>633</a>        );
-<a href=#634 id=634 data-nosnippet>634</a>        <span class="macro">assert_eq!</span>(queue_panels(<span class="kw-2">&amp;</span>held).len(), <span class="number">2</span>);
-<a href=#635 id=635 data-nosnippet>635</a>        <span class="kw">let </span>failed = Answer {
-<a href=#636 id=636 data-nosnippet>636</a>            value: <span class="prelude-val">Err</span>(<span class="string">"no queue"</span>.to_string()),
-<a href=#637 id=637 data-nosnippet>637</a>            ..answer(CANDIDATES, <span class="macro">json!</span>({}))
-<a href=#638 id=638 data-nosnippet>638</a>        };
-<a href=#639 id=639 data-nosnippet>639</a>        <span class="macro">assert!</span>(!queue_empty(<span class="kw-2">&amp;</span>failed));
-<a href=#640 id=640 data-nosnippet>640</a>        <span class="macro">assert_eq!</span>(queue_panels(<span class="kw-2">&amp;</span>failed).len(), <span class="number">2</span>);
-<a href=#641 id=641 data-nosnippet>641</a>    }
-<a href=#642 id=642 data-nosnippet>642</a>
-<a href=#643 id=643 data-nosnippet>643</a>    <span class="doccomment">/// The deriver's panel says the judgement in words and every finding the status carries;
-<a href=#644 id=644 data-nosnippet>644</a>    /// a checkout where it never ran says never, not an empty cell.
-<a href=#645 id=645 data-nosnippet>645</a>    </span><span class="attr">#[test]
-<a href=#646 id=646 data-nosnippet>646</a>    </span><span class="kw">fn </span>the_deriver_is_judged_in_words_and_its_findings_are_listed() {
-<a href=#647 id=647 data-nosnippet>647</a>        <span class="kw">let </span>stopped = answer(
-<a href=#648 id=648 data-nosnippet>648</a>            STATUS,
-<a href=#649 id=649 data-nosnippet>649</a>            <span class="macro">json!</span>({
-<a href=#650 id=650 data-nosnippet>650</a>                <span class="string">"judged"</span>: <span class="bool-val">true</span>,
-<a href=#651 id=651 data-nosnippet>651</a>                <span class="string">"stopped_writer"</span>: <span class="bool-val">true</span>,
-<a href=#652 id=652 data-nosnippet>652</a>                <span class="string">"last_closed"</span>: { <span class="string">"ts"</span>: <span class="string">"2026-10-13T10:00:00Z"</span>, <span class="string">"episode"</span>: <span class="string">"s-1" </span>},
-<a href=#653 id=653 data-nosnippet>653</a>                <span class="string">"freshness_reason"</span>: <span class="string">"the newest closed episode is 400 min old"</span>,
-<a href=#654 id=654 data-nosnippet>654</a>                <span class="string">"findings"</span>: [<span class="string">"no derivation names s-1"</span>],
-<a href=#655 id=655 data-nosnippet>655</a>            }),
-<a href=#656 id=656 data-nosnippet>656</a>        );
-<a href=#657 id=657 data-nosnippet>657</a>        <span class="kw">let </span>html = deriver(<span class="kw-2">&amp;</span>stopped).render();
-<a href=#658 id=658 data-nosnippet>658</a>        <span class="macro">assert!</span>(
-<a href=#659 id=659 data-nosnippet>659</a>            html.contains(<span class="string">"no: sessions close and nothing was learned from the newest"</span>),
-<a href=#660 id=660 data-nosnippet>660</a>            <span class="string">"{html}"
-<a href=#661 id=661 data-nosnippet>661</a>        </span>);
-<a href=#662 id=662 data-nosnippet>662</a>        <span class="macro">assert!</span>(html.contains(<span class="string">"never, in this checkout"</span>), <span class="string">"{html}"</span>);
-<a href=#663 id=663 data-nosnippet>663</a>        <span class="macro">assert!</span>(html.contains(<span class="string">"2026-10-13T10:00:00Z, session s-1"</span>), <span class="string">"{html}"</span>);
-<a href=#664 id=664 data-nosnippet>664</a>        <span class="macro">assert!</span>(html.contains(<span class="string">"no derivation names s-1"</span>), <span class="string">"{html}"</span>);
-<a href=#665 id=665 data-nosnippet>665</a>        <span class="kw">let </span>unjudged = answer(
-<a href=#666 id=666 data-nosnippet>666</a>            STATUS,
-<a href=#667 id=667 data-nosnippet>667</a>            <span class="macro">json!</span>({
-<a href=#668 id=668 data-nosnippet>668</a>                <span class="string">"judged"</span>: <span class="bool-val">false</span>,
-<a href=#669 id=669 data-nosnippet>669</a>                <span class="string">"stopped_writer"</span>: <span class="bool-val">false</span>,
-<a href=#670 id=670 data-nosnippet>670</a>                <span class="string">"last_closed"</span>: { <span class="string">"ts"</span>: <span class="string">"2026-10-13T10:00:00Z"</span>, <span class="string">"episode"</span>: <span class="string">"s-1" </span>},
-<a href=#671 id=671 data-nosnippet>671</a>            }),
-<a href=#672 id=672 data-nosnippet>672</a>        );
-<a href=#673 id=673 data-nosnippet>673</a>        <span class="macro">assert!</span>(deriver(<span class="kw-2">&amp;</span>unjudged)
-<a href=#674 id=674 data-nosnippet>674</a>            .render()
-<a href=#675 id=675 data-nosnippet>675</a>            .contains(<span class="string">"not judged; the findings say why"</span>));
-<a href=#676 id=676 data-nosnippet>676</a>    }
-<a href=#677 id=677 data-nosnippet>677</a>
-<a href=#678 id=678 data-nosnippet>678</a>    <span class="doccomment">/// A checkout with no session ledger, as the published snapshot is, states no count and
-<a href=#679 id=679 data-nosnippet>679</a>    /// no "never" about the repository: the ledger tiles and the deriver say it is not
-<a href=#680 id=680 data-nosnippet>680</a>    /// recorded here, and where it is judged. A close no derivation names is a ledger line.
-<a href=#681 id=681 data-nosnippet>681</a>    </span><span class="attr">#[test]
-<a href=#682 id=682 data-nosnippet>682</a>    </span><span class="kw">fn </span>a_checkout_without_a_ledger_states_nothing_it_could_not_observe() {
-<a href=#683 id=683 data-nosnippet>683</a>        <span class="kw">let </span>fresh = answer(
-<a href=#684 id=684 data-nosnippet>684</a>            STATUS,
-<a href=#685 id=685 data-nosnippet>685</a>            <span class="macro">json!</span>({
-<a href=#686 id=686 data-nosnippet>686</a>                <span class="string">"present"</span>: <span class="bool-val">false</span>, <span class="string">"judged"</span>: <span class="bool-val">false</span>, <span class="string">"stopped_writer"</span>: <span class="bool-val">false</span>,
-<a href=#687 id=687 data-nosnippet>687</a>                <span class="string">"closed_without_derivation"</span>: <span class="number">0</span>, <span class="string">"freshness"</span>: <span class="string">"unknown"</span>,
-<a href=#688 id=688 data-nosnippet>688</a>                <span class="string">"freshness_reason"</span>: <span class="string">"no episode has closed here"</span>,
-<a href=#689 id=689 data-nosnippet>689</a>                <span class="string">"findings"</span>: [<span class="string">"no episode has closed here; nothing to judge"</span>],
-<a href=#690 id=690 data-nosnippet>690</a>            }),
-<a href=#691 id=691 data-nosnippet>691</a>        );
-<a href=#692 id=692 data-nosnippet>692</a>        <span class="kw">let </span>html = deriver(<span class="kw-2">&amp;</span>fresh).render();
-<a href=#693 id=693 data-nosnippet>693</a>        <span class="macro">assert!</span>(
-<a href=#694 id=694 data-nosnippet>694</a>            html.contains(<span class="string">"No session ledger is recorded in this checkout"</span>),
-<a href=#695 id=695 data-nosnippet>695</a>            <span class="string">"{html}"
-<a href=#696 id=696 data-nosnippet>696</a>        </span>);
-<a href=#697 id=697 data-nosnippet>697</a>        <span class="macro">assert!</span>(
-<a href=#698 id=698 data-nosnippet>698</a>            html.contains(<span class="string">"majordomus knowledge status&lt;/code&gt;"</span>),
-<a href=#699 id=699 data-nosnippet>699</a>            <span class="string">"{html}"
-<a href=#700 id=700 data-nosnippet>700</a>        </span>);
-<a href=#701 id=701 data-nosnippet>701</a>        <span class="macro">assert!</span>(!html.contains(<span class="string">"never"</span>), <span class="string">"{html}"</span>);
-<a href=#702 id=702 data-nosnippet>702</a>        <span class="kw">let </span>tile = ledger_kpi(<span class="string">"Closed, underived"</span>, <span class="kw-2">&amp;</span>fresh, el(<span class="string">"span"</span>).text(<span class="string">"drawn"</span>)).render();
-<a href=#703 id=703 data-nosnippet>703</a>        <span class="macro">assert!</span>(tile.contains(NO_LEDGER), <span class="string">"{tile}"</span>);
-<a href=#704 id=704 data-nosnippet>704</a>        <span class="macro">assert!</span>(!tile.contains(<span class="string">"drawn"</span>), <span class="string">"{tile}"</span>);
-<a href=#705 id=705 data-nosnippet>705</a>        <span class="macro">assert!</span>(
-<a href=#706 id=706 data-nosnippet>706</a>            tile.contains(<span class="string">"knowledge_base.status"</span>),
-<a href=#707 id=707 data-nosnippet>707</a>            <span class="string">"the tile still cites its source: {tile}"
-<a href=#708 id=708 data-nosnippet>708</a>        </span>);
-<a href=#709 id=709 data-nosnippet>709</a>
-<a href=#710 id=710 data-nosnippet>710</a>        <span class="kw">let </span>closed = answer(STATUS, <span class="macro">json!</span>({ <span class="string">"closed_without_derivation"</span>: <span class="number">2 </span>}));
-<a href=#711 id=711 data-nosnippet>711</a>        <span class="macro">assert!</span>(ledger_recorded(closed.ok().expect(<span class="string">"an answer"</span>)));
-<a href=#712 id=712 data-nosnippet>712</a>        <span class="kw">let </span>kept = ledger_kpi(<span class="string">"Closed, underived"</span>, <span class="kw-2">&amp;</span>closed, el(<span class="string">"span"</span>).text(<span class="string">"drawn"</span>)).render();
-<a href=#713 id=713 data-nosnippet>713</a>        <span class="macro">assert!</span>(kept.contains(<span class="string">"drawn"</span>), <span class="string">"{kept}"</span>);
-<a href=#714 id=714 data-nosnippet>714</a>        <span class="kw">let </span>failed = Answer {
-<a href=#715 id=715 data-nosnippet>715</a>            value: <span class="prelude-val">Err</span>(<span class="string">"no status"</span>.to_string()),
-<a href=#716 id=716 data-nosnippet>716</a>            ..answer(STATUS, <span class="macro">json!</span>({}))
-<a href=#717 id=717 data-nosnippet>717</a>        };
-<a href=#718 id=718 data-nosnippet>718</a>        <span class="kw">let </span>shown = ledger_kpi(<span class="string">"Closed, underived"</span>, <span class="kw-2">&amp;</span>failed, el(<span class="string">"span"</span>).text(<span class="string">"drawn"</span>)).render();
-<a href=#719 id=719 data-nosnippet>719</a>        <span class="macro">assert!</span>(
-<a href=#720 id=720 data-nosnippet>720</a>            shown.contains(<span class="string">"drawn"</span>),
-<a href=#721 id=721 data-nosnippet>721</a>            <span class="string">"an unanswered status keeps its own tile: {shown}"
-<a href=#722 id=722 data-nosnippet>722</a>        </span>);
-<a href=#723 id=723 data-nosnippet>723</a>    }
-<a href=#724 id=724 data-nosnippet>724</a>
-<a href=#725 id=725 data-nosnippet>725</a>    <span class="doccomment">/// Each line of the session ledger counts on its own, and a null or a zero is no line:
-<a href=#726 id=726 data-nosnippet>726</a>    /// a close, a derivation and an underived close are each enough to read the ledger.
-<a href=#727 id=727 data-nosnippet>727</a>    </span><span class="attr">#[test]
-<a href=#728 id=728 data-nosnippet>728</a>    </span><span class="kw">fn </span>each_ledger_line_is_read_on_its_own_and_a_null_is_none() {
-<a href=#729 id=729 data-nosnippet>729</a>        <span class="kw">let </span>read = |value: Value| ledger_recorded(<span class="kw-2">&amp;</span>value);
-<a href=#730 id=730 data-nosnippet>730</a>        <span class="macro">assert!</span>(read(<span class="macro">json!</span>({ <span class="string">"last_closed"</span>: { <span class="string">"episode"</span>: <span class="string">"s-1" </span>} })));
-<a href=#731 id=731 data-nosnippet>731</a>        <span class="macro">assert!</span>(read(<span class="macro">json!</span>({ <span class="string">"last_derived"</span>: { <span class="string">"episode"</span>: <span class="string">"s-1" </span>} })));
-<a href=#732 id=732 data-nosnippet>732</a>        <span class="macro">assert!</span>(read(<span class="macro">json!</span>({ <span class="string">"closed_without_derivation"</span>: <span class="number">1 </span>})));
-<a href=#733 id=733 data-nosnippet>733</a>        <span class="macro">assert!</span>(!read(<span class="macro">json!</span>({
-<a href=#734 id=734 data-nosnippet>734</a>            <span class="string">"last_closed"</span>: null, <span class="string">"last_derived"</span>: null, <span class="string">"closed_without_derivation"</span>: <span class="number">0</span>,
-<a href=#735 id=735 data-nosnippet>735</a>        })));
-<a href=#736 id=736 data-nosnippet>736</a>        <span class="macro">assert!</span>(!read(<span class="macro">json!</span>({})));
-<a href=#737 id=737 data-nosnippet>737</a>    }
-<a href=#738 id=738 data-nosnippet>738</a>
-<a href=#739 id=739 data-nosnippet>739</a>    <span class="doccomment">/// Every judgement the status can carry is said in its own words: learned from, stopped,
-<a href=#740 id=740 data-nosnippet>740</a>    /// not judged, and a status that carries no judgement at all.
-<a href=#741 id=741 data-nosnippet>741</a>    </span><span class="attr">#[test]
-<a href=#742 id=742 data-nosnippet>742</a>    </span><span class="kw">fn </span>each_judgement_of_the_deriver_is_said_in_words() {
-<a href=#743 id=743 data-nosnippet>743</a>        <span class="comment">// a ledger line, so the panel judges rather than saying no ledger is recorded here
-<a href=#744 id=744 data-nosnippet>744</a>        </span><span class="kw">let </span>said = |<span class="kw-2">mut </span>value: Value| {
-<a href=#745 id=745 data-nosnippet>745</a>            value[<span class="string">"closed_without_derivation"</span>] = <span class="macro">json!</span>(<span class="number">1</span>);
-<a href=#746 id=746 data-nosnippet>746</a>            deriver(<span class="kw-2">&amp;</span>answer(STATUS, value)).render()
-<a href=#747 id=747 data-nosnippet>747</a>        };
-<a href=#748 id=748 data-nosnippet>748</a>        <span class="kw">let </span>learned = said(<span class="macro">json!</span>({ <span class="string">"judged"</span>: <span class="bool-val">true</span>, <span class="string">"stopped_writer"</span>: <span class="bool-val">false </span>}));
-<a href=#749 id=749 data-nosnippet>749</a>        <span class="macro">assert!</span>(
-<a href=#750 id=750 data-nosnippet>750</a>            learned.contains(<span class="string">"yes: the newest closed session was learned from"</span>),
-<a href=#751 id=751 data-nosnippet>751</a>            <span class="string">"{learned}"
-<a href=#752 id=752 data-nosnippet>752</a>        </span>);
-<a href=#753 id=753 data-nosnippet>753</a>        <span class="kw">let </span>stopped = said(<span class="macro">json!</span>({ <span class="string">"judged"</span>: <span class="bool-val">true</span>, <span class="string">"stopped_writer"</span>: <span class="bool-val">true </span>}));
-<a href=#754 id=754 data-nosnippet>754</a>        <span class="macro">assert!</span>(
-<a href=#755 id=755 data-nosnippet>755</a>            stopped.contains(<span class="string">"no: sessions close and nothing was learned from the newest"</span>),
-<a href=#756 id=756 data-nosnippet>756</a>            <span class="string">"{stopped}"
-<a href=#757 id=757 data-nosnippet>757</a>        </span>);
-<a href=#758 id=758 data-nosnippet>758</a>        <span class="kw">let </span>unjudged = said(<span class="macro">json!</span>({ <span class="string">"judged"</span>: <span class="bool-val">false </span>}));
-<a href=#759 id=759 data-nosnippet>759</a>        <span class="macro">assert!</span>(
-<a href=#760 id=760 data-nosnippet>760</a>            unjudged.contains(<span class="string">"not judged; the findings say why"</span>),
-<a href=#761 id=761 data-nosnippet>761</a>            <span class="string">"{unjudged}"
-<a href=#762 id=762 data-nosnippet>762</a>        </span>);
-<a href=#763 id=763 data-nosnippet>763</a>        <span class="kw">let </span>silent = said(<span class="macro">json!</span>({}));
-<a href=#764 id=764 data-nosnippet>764</a>        <span class="macro">assert!</span>(
-<a href=#765 id=765 data-nosnippet>765</a>            silent.contains(<span class="string">"the status carries no judgement"</span>),
-<a href=#766 id=766 data-nosnippet>766</a>            <span class="string">"{silent}"
-<a href=#767 id=767 data-nosnippet>767</a>        </span>);
-<a href=#768 id=768 data-nosnippet>768</a>    }
-<a href=#769 id=769 data-nosnippet>769</a>}
+<a href=#357 id=357 data-nosnippet>357</a>                    el(<span class="string">"td"</span>)
+<a href=#358 id=358 data-nosnippet>358</a>                        .child(object(<span class="kw-2">&amp;</span>uri, id))
+<a href=#359 id=359 data-nosnippet>359</a>                        .child(<span class="kw">super</span>::prose::title(<span class="kw-2">&amp;</span>text(record, <span class="string">"title"</span>))),
+<a href=#360 id=360 data-nosnippet>360</a>                )
+<a href=#361 id=361 data-nosnippet>361</a>                .child(el(<span class="string">"td"</span>).class(<span class="string">"mj-ui-dim"</span>).text(text(record, <span class="string">"class"</span>)))
+<a href=#362 id=362 data-nosnippet>362</a>                .child(el(<span class="string">"td"</span>).class(<span class="string">"mj-ui-dim"</span>).text(from))
+<a href=#363 id=363 data-nosnippet>363</a>                .child(
+<a href=#364 id=364 data-nosnippet>364</a>                    el(<span class="string">"td"</span>)
+<a href=#365 id=365 data-nosnippet>365</a>                        .child(state(record, <span class="string">"freshness"</span>))
+<a href=#366 id=366 data-nosnippet>366</a>                        .child(el(<span class="string">"span"</span>).class(<span class="string">"mj-ui-dim"</span>).text(waited(record))),
+<a href=#367 id=367 data-nosnippet>367</a>                )
+<a href=#368 id=368 data-nosnippet>368</a>        })
+<a href=#369 id=369 data-nosnippet>369</a>        .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
+<a href=#370 id=370 data-nosnippet>370</a>    <span class="kw">let </span>shown = rows.len();
+<a href=#371 id=371 data-nosnippet>371</a>    <span class="kw">let </span>body = el(<span class="string">"div"</span>).class(<span class="string">"mj-ui-stack"</span>).child(table(
+<a href=#372 id=372 data-nosnippet>372</a>        <span class="kw-2">&amp;</span>[<span class="string">"Record"</span>, <span class="string">"Class"</span>, <span class="string">"From"</span>, <span class="string">"Waiting"</span>],
+<a href=#373 id=373 data-nosnippet>373</a>        rows,
+<a href=#374 id=374 data-nosnippet>374</a>        <span class="string">"No candidate awaits review."</span>,
+<a href=#375 id=375 data-nosnippet>375</a>    ));
+<a href=#376 id=376 data-nosnippet>376</a>    <span class="kw">match </span>more(shown, all.len(), <span class="prelude-val">None</span>) {
+<a href=#377 id=377 data-nosnippet>377</a>        <span class="prelude-val">Some</span>(line) =&gt; body.child(line),
+<a href=#378 id=378 data-nosnippet>378</a>        <span class="prelude-val">None </span>=&gt; body,
+<a href=#379 id=379 data-nosnippet>379</a>    }
+<a href=#380 id=380 data-nosnippet>380</a>}
+<a href=#381 id=381 data-nosnippet>381</a>
+<a href=#382 id=382 data-nosnippet>382</a><span class="doccomment">/// How long a record has waited, in the largest whole unit: the source measured it in
+<a href=#383 id=383 data-nosnippet>383</a>/// minutes, and says in `freshness_reason` when it could not.
+<a href=#384 id=384 data-nosnippet>384</a></span><span class="kw">fn </span>waited(record: <span class="kw-2">&amp;</span>Value) -&gt; String {
+<a href=#385 id=385 data-nosnippet>385</a>    <span class="kw">match </span>record.get(<span class="string">"age_minutes"</span>).and_then(Value::as_i64) {
+<a href=#386 id=386 data-nosnippet>386</a>        <span class="prelude-val">Some</span>(minutes) <span class="kw">if </span>minutes &gt;= <span class="number">2 </span>* <span class="number">24 </span>* <span class="number">60 </span>=&gt; <span class="macro">format!</span>(<span class="string">" {} d"</span>, minutes / (<span class="number">24 </span>* <span class="number">60</span>)),
+<a href=#387 id=387 data-nosnippet>387</a>        <span class="prelude-val">Some</span>(minutes) <span class="kw">if </span>minutes &gt;= <span class="number">2 </span>* <span class="number">60 </span>=&gt; <span class="macro">format!</span>(<span class="string">" {} h"</span>, minutes / <span class="number">60</span>),
+<a href=#388 id=388 data-nosnippet>388</a>        <span class="prelude-val">Some</span>(minutes) =&gt; <span class="macro">format!</span>(<span class="string">" {minutes} min"</span>),
+<a href=#389 id=389 data-nosnippet>389</a>        <span class="prelude-val">None </span>=&gt; <span class="macro">format!</span>(<span class="string">" {}"</span>, text(record, <span class="string">"freshness_reason"</span>)),
+<a href=#390 id=390 data-nosnippet>390</a>    }
+<a href=#391 id=391 data-nosnippet>391</a>}
+<a href=#392 id=392 data-nosnippet>392</a>
+<a href=#393 id=393 data-nosnippet>393</a><span class="attr">#[cfg(test)]
+<a href=#394 id=394 data-nosnippet>394</a></span><span class="kw">mod </span>tests {
+<a href=#395 id=395 data-nosnippet>395</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#396 id=396 data-nosnippet>396</a>    <span class="kw">use </span><span class="kw">crate</span>::synthetic::SyntheticRepository;
+<a href=#397 id=397 data-nosnippet>397</a>    <span class="kw">use </span><span class="kw">crate</span>::ui::source::Standing;
+<a href=#398 id=398 data-nosnippet>398</a>    <span class="kw">use </span>serde_json::json;
+<a href=#399 id=399 data-nosnippet>399</a>
+<a href=#400 id=400 data-nosnippet>400</a>    <span class="doccomment">/// How many characters a tile's label and value hold before the kit truncates them. The
+<a href=#401 id=401 data-nosnippet>401</a>    /// kit lays tiles out at no less than 9.5rem (`mj-ui-strip`), which is a tile of about
+<a href=#402 id=402 data-nosnippet>402</a>    /// 152 px at a phone's 390 px; measured there in the published kit, a label of 18
+<a href=#403 id=403 data-nosnippet>403</a>    /// characters fits and one of 22 does not, and a value of 9 characters fits and one of 10
+<a href=#404 id=404 data-nosnippet>404</a>    /// does not. A truncated tile reads "not recor…", which says nothing.
+<a href=#405 id=405 data-nosnippet>405</a>    </span><span class="kw">const </span>TILE_LABEL: usize = <span class="number">18</span>;
+<a href=#406 id=406 data-nosnippet>406</a>    <span class="kw">const </span>TILE_VALUE: usize = <span class="number">9</span>;
+<a href=#407 id=407 data-nosnippet>407</a>
+<a href=#408 id=408 data-nosnippet>408</a>    <span class="kw">fn </span>answer(source: Source, value: Value) -&gt; Answer {
+<a href=#409 id=409 data-nosnippet>409</a>        Answer {
+<a href=#410 id=410 data-nosnippet>410</a>            source,
+<a href=#411 id=411 data-nosnippet>411</a>            route: <span class="prelude-val">None</span>,
+<a href=#412 id=412 data-nosnippet>412</a>            exposure: Default::default(),
+<a href=#413 id=413 data-nosnippet>413</a>            value: <span class="prelude-val">Ok</span>(value.into()),
+<a href=#414 id=414 data-nosnippet>414</a>            took: std::time::Duration::ZERO,
+<a href=#415 id=415 data-nosnippet>415</a>            standing: Standing::NOW,
+<a href=#416 id=416 data-nosnippet>416</a>        }
+<a href=#417 id=417 data-nosnippet>417</a>    }
+<a href=#418 id=418 data-nosnippet>418</a>
+<a href=#419 id=419 data-nosnippet>419</a>    <span class="kw">fn </span>candidate(n: usize) -&gt; Value {
+<a href=#420 id=420 data-nosnippet>420</a>        <span class="macro">json!</span>({
+<a href=#421 id=421 data-nosnippet>421</a>            <span class="string">"id"</span>: <span class="macro">format!</span>(<span class="string">"s-20261013{n:06}-aaaa-{n:012x}"</span>),
+<a href=#422 id=422 data-nosnippet>422</a>            <span class="string">"uri"</span>: <span class="macro">format!</span>(<span class="string">"majordomus://knowledge/s-20261013{n:06}-aaaa-{n:012x}"</span>),
+<a href=#423 id=423 data-nosnippet>423</a>            <span class="string">"class"</span>: <span class="string">"lesson"</span>,
+<a href=#424 id=424 data-nosnippet>424</a>            <span class="string">"title"</span>: <span class="macro">format!</span>(<span class="string">"lesson {n}"</span>),
+<a href=#425 id=425 data-nosnippet>425</a>            <span class="string">"branch"</span>: <span class="kw">if </span>n % <span class="number">2 </span>== <span class="number">0 </span>{ <span class="macro">json!</span>(<span class="string">"master"</span>) } <span class="kw">else </span>{ Value::Null },
+<a href=#426 id=426 data-nosnippet>426</a>            <span class="string">"freshness"</span>: <span class="string">"aging"</span>,
+<a href=#427 id=427 data-nosnippet>427</a>            <span class="string">"age_minutes"</span>: <span class="number">90 </span>* n,
+<a href=#428 id=428 data-nosnippet>428</a>            <span class="string">"freshness_reason"</span>: <span class="string">"measured from the derivation"</span>,
+<a href=#429 id=429 data-nosnippet>429</a>        })
+<a href=#430 id=430 data-nosnippet>430</a>    }
+<a href=#431 id=431 data-nosnippet>431</a>
+<a href=#432 id=432 data-nosnippet>432</a>    <span class="doccomment">/// The screen names both sources, draws every panel, and its review is text: no form,
+<a href=#433 id=433 data-nosnippet>433</a>    /// no button and no link that would run a command.
+<a href=#434 id=434 data-nosnippet>434</a>    </span><span class="attr">#[test]
+<a href=#435 id=435 data-nosnippet>435</a>    </span><span class="kw">fn </span>the_screen_reads_two_sources_and_runs_nothing() {
+<a href=#436 id=436 data-nosnippet>436</a>        <span class="kw">let </span>repo = SyntheticRepository::small().expect(<span class="string">"a synthetic repository"</span>);
+<a href=#437 id=437 data-nosnippet>437</a>        <span class="kw">let </span>ctx = repo.context().expect(<span class="string">"a context"</span>);
+<a href=#438 id=438 data-nosnippet>438</a>        <span class="kw">let </span>view = screen(<span class="kw-2">&amp;</span>ctx);
+<a href=#439 id=439 data-nosnippet>439</a>        <span class="macro">assert_eq!</span>(view.title, <span class="string">"Knowledge"</span>);
+<a href=#440 id=440 data-nosnippet>440</a>        <span class="kw">let </span>html = view.main.render();
+<a href=#441 id=441 data-nosnippet>441</a>        <span class="kw">for </span>want <span class="kw">in </span>[
+<a href=#442 id=442 data-nosnippet>442</a>            <span class="string">"Is learning up to date?"</span>,
+<a href=#443 id=443 data-nosnippet>443</a>            <span class="string">"How to review"</span>,
+<a href=#444 id=444 data-nosnippet>444</a>            <span class="string">"Awaiting review"</span>,
+<a href=#445 id=445 data-nosnippet>445</a>            <span class="string">"knowledge_base.status"</span>,
+<a href=#446 id=446 data-nosnippet>446</a>            <span class="string">"knowledge_base.candidates"</span>,
+<a href=#447 id=447 data-nosnippet>447</a>            <span class="string">"majordomus knowledge promote"</span>,
+<a href=#448 id=448 data-nosnippet>448</a>        ] {
+<a href=#449 id=449 data-nosnippet>449</a>            <span class="macro">assert!</span>(html.contains(want), <span class="string">"no {want}: {html}"</span>);
+<a href=#450 id=450 data-nosnippet>450</a>        }
+<a href=#451 id=451 data-nosnippet>451</a>        <span class="kw">for </span>control <span class="kw">in </span>[<span class="string">"&lt;form"</span>, <span class="string">"&lt;button"</span>, <span class="string">"method=\"post\""</span>] {
+<a href=#452 id=452 data-nosnippet>452</a>            <span class="macro">assert!</span>(
+<a href=#453 id=453 data-nosnippet>453</a>                !html.contains(control),
+<a href=#454 id=454 data-nosnippet>454</a>                <span class="string">"the screen carries {control}: {html}"
+<a href=#455 id=455 data-nosnippet>455</a>            </span>);
+<a href=#456 id=456 data-nosnippet>456</a>        }
+<a href=#457 id=457 data-nosnippet>457</a>    }
+<a href=#458 id=458 data-nosnippet>458</a>
+<a href=#459 id=459 data-nosnippet>459</a>    <span class="doccomment">/// The review is an ordered list of steps: each command is code and what it does is a
+<a href=#460 id=460 data-nosnippet>460</a>    /// sentence beside it, never a fact value drawn as a headline.
+<a href=#461 id=461 data-nosnippet>461</a>    </span><span class="attr">#[test]
+<a href=#462 id=462 data-nosnippet>462</a>    </span><span class="kw">fn </span>the_review_is_steps_of_command_and_sentence() {
+<a href=#463 id=463 data-nosnippet>463</a>        <span class="kw">let </span>html = review().render();
+<a href=#464 id=464 data-nosnippet>464</a>        <span class="macro">assert!</span>(
+<a href=#465 id=465 data-nosnippet>465</a>            html.starts_with(<span class="string">"&lt;ol class=\"mj-ui-prose-list\"&gt;"</span>),
+<a href=#466 id=466 data-nosnippet>466</a>            <span class="string">"{html}"
+<a href=#467 id=467 data-nosnippet>467</a>        </span>);
+<a href=#468 id=468 data-nosnippet>468</a>        <span class="macro">assert_eq!</span>(html.matches(<span class="string">"&lt;li&gt;"</span>).count(), REVIEW.len(), <span class="string">"{html}"</span>);
+<a href=#469 id=469 data-nosnippet>469</a>        <span class="macro">assert!</span>(
+<a href=#470 id=470 data-nosnippet>470</a>            html.contains(
+<a href=#471 id=471 data-nosnippet>471</a>                <span class="string">"&lt;li&gt;&lt;code class=\"mj-ui-code\"&gt;majordomus knowledge check&lt;/code&gt;: every \
+<a href=#472 id=472 data-nosnippet>472</a>                 record is valid, evidenced and resolves what it names.&lt;/li&gt;"
+<a href=#473 id=473 data-nosnippet>473</a>            </span>),
+<a href=#474 id=474 data-nosnippet>474</a>            <span class="string">"{html}"
+<a href=#475 id=475 data-nosnippet>475</a>        </span>);
+<a href=#476 id=476 data-nosnippet>476</a>        <span class="macro">assert!</span>(!html.contains(<span class="string">"mj-ui-fact"</span>), <span class="string">"{html}"</span>);
+<a href=#477 id=477 data-nosnippet>477</a>    }
+<a href=#478 id=478 data-nosnippet>478</a>
+<a href=#479 id=479 data-nosnippet>479</a>    <span class="doccomment">/// The screen reads in the order a reviewer works: the queue, how to review it, then
+<a href=#480 id=480 data-nosnippet>480</a>    /// whether it is still being filled; its labels are plain words, and the review leads to
+<a href=#481 id=481 data-nosnippet>481</a>    /// the knowledge manual.
+<a href=#482 id=482 data-nosnippet>482</a>    </span><span class="attr">#[test]
+<a href=#483 id=483 data-nosnippet>483</a>    </span><span class="kw">fn </span>the_screen_reads_in_review_order_with_plain_labels_and_the_manual() {
+<a href=#484 id=484 data-nosnippet>484</a>        <span class="kw">let </span>repo = SyntheticRepository::small().expect(<span class="string">"a synthetic repository"</span>);
+<a href=#485 id=485 data-nosnippet>485</a>        <span class="kw">let </span>ctx = repo.context().expect(<span class="string">"a context"</span>);
+<a href=#486 id=486 data-nosnippet>486</a>        <span class="kw">let </span>html = screen(<span class="kw-2">&amp;</span>ctx).main.render();
+<a href=#487 id=487 data-nosnippet>487</a>        <span class="kw">let </span>at = |what: <span class="kw-2">&amp;</span>str| {
+<a href=#488 id=488 data-nosnippet>488</a>            html.find(what)
+<a href=#489 id=489 data-nosnippet>489</a>                .unwrap_or_else(|| <span class="macro">panic!</span>(<span class="string">"no {what}: {html}"</span>))
+<a href=#490 id=490 data-nosnippet>490</a>        };
+<a href=#491 id=491 data-nosnippet>491</a>        <span class="macro">assert!</span>(at(<span class="string">"Awaiting review&lt;/h2&gt;"</span>) &lt; at(<span class="string">"How to review&lt;/h2&gt;"</span>));
+<a href=#492 id=492 data-nosnippet>492</a>        <span class="macro">assert!</span>(at(<span class="string">"How to review&lt;/h2&gt;"</span>) &lt; at(<span class="string">"Is learning up to date?&lt;/h2&gt;"</span>));
+<a href=#493 id=493 data-nosnippet>493</a>        <span class="kw">for </span>label <span class="kw">in </span>[UNKNOWN_BRANCH, NOT_LEARNED, <span class="string">"Newest session"</span>] {
+<a href=#494 id=494 data-nosnippet>494</a>            at(label);
+<a href=#495 id=495 data-nosnippet>495</a>        }
+<a href=#496 id=496 data-nosnippet>496</a>        <span class="kw">for </span>gone <span class="kw">in </span>[
+<a href=#497 id=497 data-nosnippet>497</a>            <span class="string">"Unattributed"</span>,
+<a href=#498 id=498 data-nosnippet>498</a>            <span class="string">"Closed, underived"</span>,
+<a href=#499 id=499 data-nosnippet>499</a>            <span class="string">"Newest episode"</span>,
+<a href=#500 id=500 data-nosnippet>500</a>            <span class="string">"The deriver&lt;"</span>,
+<a href=#501 id=501 data-nosnippet>501</a>        ] {
+<a href=#502 id=502 data-nosnippet>502</a>            <span class="macro">assert!</span>(!html.contains(gone), <span class="string">"{gone}: {html}"</span>);
+<a href=#503 id=503 data-nosnippet>503</a>        }
+<a href=#504 id=504 data-nosnippet>504</a>        <span class="macro">assert!</span>(
+<a href=#505 id=505 data-nosnippet>505</a>            html.contains(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
+<a href=#506 id=506 data-nosnippet>506</a>                <span class="string">"href=\"{DOCS_MOUNT}{MANUAL}\"&gt;the knowledge manual&lt;/a&gt;"
+<a href=#507 id=507 data-nosnippet>507</a>            </span>)),
+<a href=#508 id=508 data-nosnippet>508</a>            <span class="string">"{html}"
+<a href=#509 id=509 data-nosnippet>509</a>        </span>);
+<a href=#510 id=510 data-nosnippet>510</a>    }
+<a href=#511 id=511 data-nosnippet>511</a>
+<a href=#512 id=512 data-nosnippet>512</a>    <span class="doccomment">/// Every tile the hero draws, and every value the screen writes into one, fits a tile at
+<a href=#513 id=513 data-nosnippet>513</a>    /// a phone's width: what the kit truncates is not read.
+<a href=#514 id=514 data-nosnippet>514</a>    </span><span class="attr">#[test]
+<a href=#515 id=515 data-nosnippet>515</a>    </span><span class="kw">fn </span>every_tile_label_and_written_value_fits_a_phone() {
+<a href=#516 id=516 data-nosnippet>516</a>        <span class="kw">let </span>repo = SyntheticRepository::small().expect(<span class="string">"a synthetic repository"</span>);
+<a href=#517 id=517 data-nosnippet>517</a>        <span class="kw">let </span>ctx = repo.context().expect(<span class="string">"a context"</span>);
+<a href=#518 id=518 data-nosnippet>518</a>        <span class="kw">let </span>html = screen(<span class="kw-2">&amp;</span>ctx).main.render();
+<a href=#519 id=519 data-nosnippet>519</a>        <span class="kw">let </span>labels: Vec&lt;<span class="kw-2">&amp;</span>str&gt; = html
+<a href=#520 id=520 data-nosnippet>520</a>            .split(<span class="string">"&lt;span class=\"mj-ui-kpi-label\"&gt;"</span>)
+<a href=#521 id=521 data-nosnippet>521</a>            .skip(<span class="number">1</span>)
+<a href=#522 id=522 data-nosnippet>522</a>            .filter_map(|rest| rest.split(<span class="string">'&lt;'</span>).next())
+<a href=#523 id=523 data-nosnippet>523</a>            .collect();
+<a href=#524 id=524 data-nosnippet>524</a>        <span class="macro">assert_eq!</span>(labels.len(), <span class="number">5</span>, <span class="string">"{html}"</span>);
+<a href=#525 id=525 data-nosnippet>525</a>        <span class="kw">for </span>label <span class="kw">in </span><span class="kw-2">&amp;</span>labels {
+<a href=#526 id=526 data-nosnippet>526</a>            <span class="macro">assert!</span>(
+<a href=#527 id=527 data-nosnippet>527</a>                label.chars().count() &lt;= TILE_LABEL,
+<a href=#528 id=528 data-nosnippet>528</a>                <span class="string">"{label:?} is truncated at 390 px"
+<a href=#529 id=529 data-nosnippet>529</a>            </span>);
+<a href=#530 id=530 data-nosnippet>530</a>        }
+<a href=#531 id=531 data-nosnippet>531</a>        <span class="macro">assert!</span>(NO_LEDGER.chars().count() &lt;= TILE_VALUE, <span class="string">"{NO_LEDGER:?}"</span>);
+<a href=#532 id=532 data-nosnippet>532</a>        <span class="macro">assert!</span>(!html.contains(<span class="string">"From an unknown branch"</span>), <span class="string">"{html}"</span>);
+<a href=#533 id=533 data-nosnippet>533</a>        <span class="macro">assert!</span>(!html.contains(<span class="string">"Sessions not yet learned from"</span>), <span class="string">"{html}"</span>);
+<a href=#534 id=534 data-nosnippet>534</a>    }
+<a href=#535 id=535 data-nosnippet>535</a>
+<a href=#536 id=536 data-nosnippet>536</a>    <span class="doccomment">/// The manual link names a page the site has, wherever it is served: under the server's
+<a href=#537 id=537 data-nosnippet>537</a>    /// documentation mount it is the site path below that mount, and the published snapshot
+<a href=#538 id=538 data-nosnippet>538</a>    /// rebases the mount onto the site's root (web::report::snapshot), so on Pages the link is
+<a href=#539 id=539 data-nosnippet>539</a>    /// the site path itself, and that path is a page of `site/content`.
+<a href=#540 id=540 data-nosnippet>540</a>    </span><span class="attr">#[test]
+<a href=#541 id=541 data-nosnippet>541</a>    </span><span class="kw">fn </span>the_manual_link_names_a_page_of_the_site_on_either_surface() {
+<a href=#542 id=542 data-nosnippet>542</a>        <span class="kw">let </span>html = manual().render();
+<a href=#543 id=543 data-nosnippet>543</a>        <span class="kw">let </span>href = html
+<a href=#544 id=544 data-nosnippet>544</a>            .split(<span class="string">"href=\""</span>)
+<a href=#545 id=545 data-nosnippet>545</a>            .nth(<span class="number">1</span>)
+<a href=#546 id=546 data-nosnippet>546</a>            .and_then(|rest| rest.split(<span class="string">'"'</span>).next())
+<a href=#547 id=547 data-nosnippet>547</a>            .expect(<span class="string">"the manual is a link"</span>);
+<a href=#548 id=548 data-nosnippet>548</a>        <span class="kw">let </span>published = href
+<a href=#549 id=549 data-nosnippet>549</a>            .strip_prefix(DOCS_MOUNT)
+<a href=#550 id=550 data-nosnippet>550</a>            .expect(<span class="string">"the link is under the documentation mount"</span>);
+<a href=#551 id=551 data-nosnippet>551</a>        <span class="macro">assert_eq!</span>(published, <span class="string">"/docs/knowledge/"</span>, <span class="string">"{html}"</span>);
+<a href=#552 id=552 data-nosnippet>552</a>        <span class="kw">let </span>page = std::path::Path::new(<span class="macro">env!</span>(<span class="string">"CARGO_MANIFEST_DIR"</span>))
+<a href=#553 id=553 data-nosnippet>553</a>            .join(<span class="string">"../../site/content"</span>)
+<a href=#554 id=554 data-nosnippet>554</a>            .join(<span class="macro">format!</span>(<span class="string">"{}.md"</span>, published.trim_matches(<span class="string">'/'</span>)));
+<a href=#555 id=555 data-nosnippet>555</a>        <span class="macro">assert!</span>(page.is_file(), <span class="string">"no site page {}"</span>, page.display());
+<a href=#556 id=556 data-nosnippet>556</a>    }
+<a href=#557 id=557 data-nosnippet>557</a>
+<a href=#558 id=558 data-nosnippet>558</a>    <span class="doccomment">/// A queue longer than the bound is drawn newest first, to the bound, and says how many
+<a href=#559 id=559 data-nosnippet>559</a>    /// it left out; each row leads to its record and says where the record came from.
+<a href=#560 id=560 data-nosnippet>560</a>    </span><span class="attr">#[test]
+<a href=#561 id=561 data-nosnippet>561</a>    </span><span class="kw">fn </span>a_long_queue_is_bounded_newest_first_and_says_what_it_left_out() {
+<a href=#562 id=562 data-nosnippet>562</a>        <span class="kw">let </span>total = SHOWN + <span class="number">7</span>;
+<a href=#563 id=563 data-nosnippet>563</a>        <span class="kw">let </span>queue = answer(
+<a href=#564 id=564 data-nosnippet>564</a>            CANDIDATES,
+<a href=#565 id=565 data-nosnippet>565</a>            <span class="macro">json!</span>({ <span class="string">"total"</span>: total, <span class="string">"candidates"</span>: (<span class="number">0</span>..total).map(candidate).collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;() }),
+<a href=#566 id=566 data-nosnippet>566</a>        );
+<a href=#567 id=567 data-nosnippet>567</a>        <span class="kw">let </span>html = candidates(<span class="kw-2">&amp;</span>queue).render();
+<a href=#568 id=568 data-nosnippet>568</a>        <span class="macro">assert_eq!</span>(html.matches(<span class="string">"&lt;tr&gt;"</span>).count(), SHOWN + <span class="number">1</span>, <span class="string">"{html}"</span>);
+<a href=#569 id=569 data-nosnippet>569</a>        <span class="kw">let </span>newest = <span class="macro">format!</span>(<span class="string">"lesson {}"</span>, total - <span class="number">1</span>);
+<a href=#570 id=570 data-nosnippet>570</a>        <span class="kw">let </span>oldest = <span class="string">"lesson 0&lt;"</span>;
+<a href=#571 id=571 data-nosnippet>571</a>        <span class="macro">assert!</span>(html.contains(<span class="kw-2">&amp;</span>newest), <span class="string">"the newest is drawn: {html}"</span>);
+<a href=#572 id=572 data-nosnippet>572</a>        <span class="macro">assert!</span>(!html.contains(oldest), <span class="string">"the oldest is left out: {html}"</span>);
+<a href=#573 id=573 data-nosnippet>573</a>        <span class="macro">assert!</span>(
+<a href=#574 id=574 data-nosnippet>574</a>            html.contains(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
+<a href=#575 id=575 data-nosnippet>575</a>                <span class="string">"The first {SHOWN} of {total}; 7 more not shown here."
+<a href=#576 id=576 data-nosnippet>576</a>            </span>)),
+<a href=#577 id=577 data-nosnippet>577</a>            <span class="string">"{html}"
+<a href=#578 id=578 data-nosnippet>578</a>        </span>);
+<a href=#579 id=579 data-nosnippet>579</a>        <span class="macro">assert!</span>(html.contains(<span class="string">"not known in this checkout"</span>), <span class="string">"{html}"</span>);
+<a href=#580 id=580 data-nosnippet>580</a>        <span class="macro">assert!</span>(
+<a href=#581 id=581 data-nosnippet>581</a>            html.contains(<span class="kw-2">&amp;</span><span class="kw">crate</span>::ui::view::object_href(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
+<a href=#582 id=582 data-nosnippet>582</a>                <span class="string">"majordomus://knowledge/s-20261013{:06}-aaaa-{:012x}"</span>,
+<a href=#583 id=583 data-nosnippet>583</a>                total - <span class="number">1</span>,
+<a href=#584 id=584 data-nosnippet>584</a>                total - <span class="number">1
+<a href=#585 id=585 data-nosnippet>585</a>            </span>))),
+<a href=#586 id=586 data-nosnippet>586</a>            <span class="string">"{html}"
+<a href=#587 id=587 data-nosnippet>587</a>        </span>);
+<a href=#588 id=588 data-nosnippet>588</a>    }
+<a href=#589 id=589 data-nosnippet>589</a>
+<a href=#590 id=590 data-nosnippet>590</a>    <span class="doccomment">/// An empty queue is an answer, said in words; a wait is told in its largest whole unit.
+<a href=#591 id=591 data-nosnippet>591</a>    </span><span class="attr">#[test]
+<a href=#592 id=592 data-nosnippet>592</a>    </span><span class="kw">fn </span>an_empty_queue_says_so_and_a_wait_is_told_in_whole_units() {
+<a href=#593 id=593 data-nosnippet>593</a>        <span class="kw">let </span>empty = answer(CANDIDATES, <span class="macro">json!</span>({ <span class="string">"total"</span>: <span class="number">0 </span>}));
+<a href=#594 id=594 data-nosnippet>594</a>        <span class="macro">assert!</span>(candidates(<span class="kw-2">&amp;</span>empty)
+<a href=#595 id=595 data-nosnippet>595</a>            .render()
+<a href=#596 id=596 data-nosnippet>596</a>            .contains(<span class="string">"No candidate awaits review."</span>));
+<a href=#597 id=597 data-nosnippet>597</a>        <span class="macro">assert!</span>(subjects(<span class="kw-2">&amp;</span>empty)
+<a href=#598 id=598 data-nosnippet>598</a>            .render()
+<a href=#599 id=599 data-nosnippet>599</a>            .contains(<span class="string">"No record derived from an observation awaits review."</span>));
+<a href=#600 id=600 data-nosnippet>600</a>        <span class="macro">assert_eq!</span>(waited(<span class="kw-2">&amp;</span><span class="macro">json!</span>({ <span class="string">"age_minutes"</span>: <span class="number">45 </span>})), <span class="string">" 45 min"</span>);
+<a href=#601 id=601 data-nosnippet>601</a>        <span class="macro">assert_eq!</span>(waited(<span class="kw-2">&amp;</span><span class="macro">json!</span>({ <span class="string">"age_minutes"</span>: <span class="number">300 </span>})), <span class="string">" 5 h"</span>);
+<a href=#602 id=602 data-nosnippet>602</a>        <span class="macro">assert_eq!</span>(waited(<span class="kw-2">&amp;</span><span class="macro">json!</span>({ <span class="string">"age_minutes"</span>: <span class="number">3 </span>* <span class="number">24 </span>* <span class="number">60 </span>+ <span class="number">5 </span>})), <span class="string">" 3 d"</span>);
+<a href=#603 id=603 data-nosnippet>603</a>        <span class="macro">assert_eq!</span>(
+<a href=#604 id=604 data-nosnippet>604</a>            waited(<span class="kw-2">&amp;</span><span class="macro">json!</span>({ <span class="string">"freshness_reason"</span>: <span class="string">"the record carries no date" </span>})),
+<a href=#605 id=605 data-nosnippet>605</a>            <span class="string">" the record carries no date"
+<a href=#606 id=606 data-nosnippet>606</a>        </span>);
+<a href=#607 id=607 data-nosnippet>607</a>    }
+<a href=#608 id=608 data-nosnippet>608</a>
+<a href=#609 id=609 data-nosnippet>609</a>    <span class="doccomment">/// An empty queue is one panel and one sentence, saying how a record arrives; a queue that
+<a href=#610 id=610 data-nosnippet>610</a>    /// holds records, or did not answer, keeps both panels.
+<a href=#611 id=611 data-nosnippet>611</a>    </span><span class="attr">#[test]
+<a href=#612 id=612 data-nosnippet>612</a>    </span><span class="kw">fn </span>an_empty_queue_is_one_sentence_not_two_empty_tables() {
+<a href=#613 id=613 data-nosnippet>613</a>        <span class="kw">let </span>render = |panels: Vec&lt;El&gt;| panels.iter().map(El::render).collect::&lt;String&gt;();
+<a href=#614 id=614 data-nosnippet>614</a>        <span class="kw">let </span>empty = answer(CANDIDATES, <span class="macro">json!</span>({ <span class="string">"total"</span>: <span class="number">0</span>, <span class="string">"candidates"</span>: [] }));
+<a href=#615 id=615 data-nosnippet>615</a>        <span class="kw">let </span>panels = queue_panels(<span class="kw-2">&amp;</span>empty);
+<a href=#616 id=616 data-nosnippet>616</a>        <span class="macro">assert_eq!</span>(panels.len(), <span class="number">1</span>);
+<a href=#617 id=617 data-nosnippet>617</a>        <span class="kw">let </span>html = render(panels);
+<a href=#618 id=618 data-nosnippet>618</a>        <span class="macro">assert!</span>(html.contains(<span class="string">"Nothing awaits review"</span>), <span class="string">"{html}"</span>);
+<a href=#619 id=619 data-nosnippet>619</a>        <span class="macro">assert!</span>(
+<a href=#620 id=620 data-nosnippet>620</a>            html.contains(<span class="string">"&lt;code class=\"mj-ui-code\"&gt;majordomus knowledge observe&lt;/code&gt;"</span>),
+<a href=#621 id=621 data-nosnippet>621</a>            <span class="string">"{html}"
+<a href=#622 id=622 data-nosnippet>622</a>        </span>);
+<a href=#623 id=623 data-nosnippet>623</a>        <span class="macro">assert!</span>(html.contains(<span class="string">"knowledge_base.candidates"</span>), <span class="string">"{html}"</span>);
+<a href=#624 id=624 data-nosnippet>624</a>        <span class="kw">for </span>gone <span class="kw">in </span>[<span class="string">"By subject"</span>, <span class="string">"&lt;table"</span>, <span class="string">"No candidate awaits review."</span>] {
+<a href=#625 id=625 data-nosnippet>625</a>            <span class="macro">assert!</span>(!html.contains(gone), <span class="string">"{gone}: {html}"</span>);
+<a href=#626 id=626 data-nosnippet>626</a>        }
+<a href=#627 id=627 data-nosnippet>627</a>
+<a href=#628 id=628 data-nosnippet>628</a>        <span class="kw">let </span>held = answer(
+<a href=#629 id=629 data-nosnippet>629</a>            CANDIDATES,
+<a href=#630 id=630 data-nosnippet>630</a>            <span class="macro">json!</span>({ <span class="string">"total"</span>: <span class="number">1</span>, <span class="string">"candidates"</span>: [candidate(<span class="number">1</span>)] }),
+<a href=#631 id=631 data-nosnippet>631</a>        );
+<a href=#632 id=632 data-nosnippet>632</a>        <span class="macro">assert_eq!</span>(queue_panels(<span class="kw-2">&amp;</span>held).len(), <span class="number">2</span>);
+<a href=#633 id=633 data-nosnippet>633</a>        <span class="kw">let </span>failed = Answer {
+<a href=#634 id=634 data-nosnippet>634</a>            value: <span class="prelude-val">Err</span>(<span class="string">"no queue"</span>.to_string()),
+<a href=#635 id=635 data-nosnippet>635</a>            ..answer(CANDIDATES, <span class="macro">json!</span>({}))
+<a href=#636 id=636 data-nosnippet>636</a>        };
+<a href=#637 id=637 data-nosnippet>637</a>        <span class="macro">assert!</span>(!queue_empty(<span class="kw-2">&amp;</span>failed));
+<a href=#638 id=638 data-nosnippet>638</a>        <span class="macro">assert_eq!</span>(queue_panels(<span class="kw-2">&amp;</span>failed).len(), <span class="number">2</span>);
+<a href=#639 id=639 data-nosnippet>639</a>    }
+<a href=#640 id=640 data-nosnippet>640</a>
+<a href=#641 id=641 data-nosnippet>641</a>    <span class="doccomment">/// The deriver's panel says the judgement in words and every finding the status carries;
+<a href=#642 id=642 data-nosnippet>642</a>    /// a checkout where it never ran says never, not an empty cell.
+<a href=#643 id=643 data-nosnippet>643</a>    </span><span class="attr">#[test]
+<a href=#644 id=644 data-nosnippet>644</a>    </span><span class="kw">fn </span>the_deriver_is_judged_in_words_and_its_findings_are_listed() {
+<a href=#645 id=645 data-nosnippet>645</a>        <span class="kw">let </span>stopped = answer(
+<a href=#646 id=646 data-nosnippet>646</a>            STATUS,
+<a href=#647 id=647 data-nosnippet>647</a>            <span class="macro">json!</span>({
+<a href=#648 id=648 data-nosnippet>648</a>                <span class="string">"judged"</span>: <span class="bool-val">true</span>,
+<a href=#649 id=649 data-nosnippet>649</a>                <span class="string">"stopped_writer"</span>: <span class="bool-val">true</span>,
+<a href=#650 id=650 data-nosnippet>650</a>                <span class="string">"last_closed"</span>: { <span class="string">"ts"</span>: <span class="string">"2026-10-13T10:00:00Z"</span>, <span class="string">"episode"</span>: <span class="string">"s-1" </span>},
+<a href=#651 id=651 data-nosnippet>651</a>                <span class="string">"freshness_reason"</span>: <span class="string">"the newest closed episode is 400 min old"</span>,
+<a href=#652 id=652 data-nosnippet>652</a>                <span class="string">"findings"</span>: [<span class="string">"no derivation names s-1"</span>],
+<a href=#653 id=653 data-nosnippet>653</a>            }),
+<a href=#654 id=654 data-nosnippet>654</a>        );
+<a href=#655 id=655 data-nosnippet>655</a>        <span class="kw">let </span>html = deriver(<span class="kw-2">&amp;</span>stopped).render();
+<a href=#656 id=656 data-nosnippet>656</a>        <span class="macro">assert!</span>(
+<a href=#657 id=657 data-nosnippet>657</a>            html.contains(<span class="string">"no: sessions close and nothing was learned from the newest"</span>),
+<a href=#658 id=658 data-nosnippet>658</a>            <span class="string">"{html}"
+<a href=#659 id=659 data-nosnippet>659</a>        </span>);
+<a href=#660 id=660 data-nosnippet>660</a>        <span class="macro">assert!</span>(html.contains(<span class="string">"never, in this checkout"</span>), <span class="string">"{html}"</span>);
+<a href=#661 id=661 data-nosnippet>661</a>        <span class="macro">assert!</span>(html.contains(<span class="string">"2026-10-13T10:00:00Z, session s-1"</span>), <span class="string">"{html}"</span>);
+<a href=#662 id=662 data-nosnippet>662</a>        <span class="macro">assert!</span>(html.contains(<span class="string">"no derivation names s-1"</span>), <span class="string">"{html}"</span>);
+<a href=#663 id=663 data-nosnippet>663</a>        <span class="kw">let </span>unjudged = answer(
+<a href=#664 id=664 data-nosnippet>664</a>            STATUS,
+<a href=#665 id=665 data-nosnippet>665</a>            <span class="macro">json!</span>({
+<a href=#666 id=666 data-nosnippet>666</a>                <span class="string">"judged"</span>: <span class="bool-val">false</span>,
+<a href=#667 id=667 data-nosnippet>667</a>                <span class="string">"stopped_writer"</span>: <span class="bool-val">false</span>,
+<a href=#668 id=668 data-nosnippet>668</a>                <span class="string">"last_closed"</span>: { <span class="string">"ts"</span>: <span class="string">"2026-10-13T10:00:00Z"</span>, <span class="string">"episode"</span>: <span class="string">"s-1" </span>},
+<a href=#669 id=669 data-nosnippet>669</a>            }),
+<a href=#670 id=670 data-nosnippet>670</a>        );
+<a href=#671 id=671 data-nosnippet>671</a>        <span class="macro">assert!</span>(deriver(<span class="kw-2">&amp;</span>unjudged)
+<a href=#672 id=672 data-nosnippet>672</a>            .render()
+<a href=#673 id=673 data-nosnippet>673</a>            .contains(<span class="string">"not judged; the findings say why"</span>));
+<a href=#674 id=674 data-nosnippet>674</a>    }
+<a href=#675 id=675 data-nosnippet>675</a>
+<a href=#676 id=676 data-nosnippet>676</a>    <span class="doccomment">/// A checkout with no session ledger, as the published snapshot is, states no count and
+<a href=#677 id=677 data-nosnippet>677</a>    /// no "never" about the repository: the ledger tiles and the deriver say it is not
+<a href=#678 id=678 data-nosnippet>678</a>    /// recorded here, and where it is judged. A close no derivation names is a ledger line.
+<a href=#679 id=679 data-nosnippet>679</a>    </span><span class="attr">#[test]
+<a href=#680 id=680 data-nosnippet>680</a>    </span><span class="kw">fn </span>a_checkout_without_a_ledger_states_nothing_it_could_not_observe() {
+<a href=#681 id=681 data-nosnippet>681</a>        <span class="kw">let </span>fresh = answer(
+<a href=#682 id=682 data-nosnippet>682</a>            STATUS,
+<a href=#683 id=683 data-nosnippet>683</a>            <span class="macro">json!</span>({
+<a href=#684 id=684 data-nosnippet>684</a>                <span class="string">"present"</span>: <span class="bool-val">false</span>, <span class="string">"judged"</span>: <span class="bool-val">false</span>, <span class="string">"stopped_writer"</span>: <span class="bool-val">false</span>,
+<a href=#685 id=685 data-nosnippet>685</a>                <span class="string">"closed_without_derivation"</span>: <span class="number">0</span>, <span class="string">"freshness"</span>: <span class="string">"unknown"</span>,
+<a href=#686 id=686 data-nosnippet>686</a>                <span class="string">"freshness_reason"</span>: <span class="string">"no episode has closed here"</span>,
+<a href=#687 id=687 data-nosnippet>687</a>                <span class="string">"findings"</span>: [<span class="string">"no episode has closed here; nothing to judge"</span>],
+<a href=#688 id=688 data-nosnippet>688</a>            }),
+<a href=#689 id=689 data-nosnippet>689</a>        );
+<a href=#690 id=690 data-nosnippet>690</a>        <span class="kw">let </span>html = deriver(<span class="kw-2">&amp;</span>fresh).render();
+<a href=#691 id=691 data-nosnippet>691</a>        <span class="macro">assert!</span>(
+<a href=#692 id=692 data-nosnippet>692</a>            html.contains(<span class="string">"No session ledger is recorded in this checkout"</span>),
+<a href=#693 id=693 data-nosnippet>693</a>            <span class="string">"{html}"
+<a href=#694 id=694 data-nosnippet>694</a>        </span>);
+<a href=#695 id=695 data-nosnippet>695</a>        <span class="macro">assert!</span>(
+<a href=#696 id=696 data-nosnippet>696</a>            html.contains(<span class="string">"majordomus knowledge status&lt;/code&gt;"</span>),
+<a href=#697 id=697 data-nosnippet>697</a>            <span class="string">"{html}"
+<a href=#698 id=698 data-nosnippet>698</a>        </span>);
+<a href=#699 id=699 data-nosnippet>699</a>        <span class="macro">assert!</span>(!html.contains(<span class="string">"never"</span>), <span class="string">"{html}"</span>);
+<a href=#700 id=700 data-nosnippet>700</a>        <span class="kw">let </span>tile = ledger_kpi(<span class="string">"Closed, underived"</span>, <span class="kw-2">&amp;</span>fresh, el(<span class="string">"span"</span>).text(<span class="string">"drawn"</span>)).render();
+<a href=#701 id=701 data-nosnippet>701</a>        <span class="macro">assert!</span>(tile.contains(NO_LEDGER), <span class="string">"{tile}"</span>);
+<a href=#702 id=702 data-nosnippet>702</a>        <span class="macro">assert!</span>(!tile.contains(<span class="string">"drawn"</span>), <span class="string">"{tile}"</span>);
+<a href=#703 id=703 data-nosnippet>703</a>        <span class="macro">assert!</span>(
+<a href=#704 id=704 data-nosnippet>704</a>            tile.contains(<span class="string">"knowledge_base.status"</span>),
+<a href=#705 id=705 data-nosnippet>705</a>            <span class="string">"the tile still cites its source: {tile}"
+<a href=#706 id=706 data-nosnippet>706</a>        </span>);
+<a href=#707 id=707 data-nosnippet>707</a>
+<a href=#708 id=708 data-nosnippet>708</a>        <span class="kw">let </span>closed = answer(STATUS, <span class="macro">json!</span>({ <span class="string">"closed_without_derivation"</span>: <span class="number">2 </span>}));
+<a href=#709 id=709 data-nosnippet>709</a>        <span class="macro">assert!</span>(ledger_recorded(closed.ok().expect(<span class="string">"an answer"</span>)));
+<a href=#710 id=710 data-nosnippet>710</a>        <span class="kw">let </span>kept = ledger_kpi(<span class="string">"Closed, underived"</span>, <span class="kw-2">&amp;</span>closed, el(<span class="string">"span"</span>).text(<span class="string">"drawn"</span>)).render();
+<a href=#711 id=711 data-nosnippet>711</a>        <span class="macro">assert!</span>(kept.contains(<span class="string">"drawn"</span>), <span class="string">"{kept}"</span>);
+<a href=#712 id=712 data-nosnippet>712</a>        <span class="kw">let </span>failed = Answer {
+<a href=#713 id=713 data-nosnippet>713</a>            value: <span class="prelude-val">Err</span>(<span class="string">"no status"</span>.to_string()),
+<a href=#714 id=714 data-nosnippet>714</a>            ..answer(STATUS, <span class="macro">json!</span>({}))
+<a href=#715 id=715 data-nosnippet>715</a>        };
+<a href=#716 id=716 data-nosnippet>716</a>        <span class="kw">let </span>shown = ledger_kpi(<span class="string">"Closed, underived"</span>, <span class="kw-2">&amp;</span>failed, el(<span class="string">"span"</span>).text(<span class="string">"drawn"</span>)).render();
+<a href=#717 id=717 data-nosnippet>717</a>        <span class="macro">assert!</span>(
+<a href=#718 id=718 data-nosnippet>718</a>            shown.contains(<span class="string">"drawn"</span>),
+<a href=#719 id=719 data-nosnippet>719</a>            <span class="string">"an unanswered status keeps its own tile: {shown}"
+<a href=#720 id=720 data-nosnippet>720</a>        </span>);
+<a href=#721 id=721 data-nosnippet>721</a>    }
+<a href=#722 id=722 data-nosnippet>722</a>
+<a href=#723 id=723 data-nosnippet>723</a>    <span class="doccomment">/// Each line of the session ledger counts on its own, and a null or a zero is no line:
+<a href=#724 id=724 data-nosnippet>724</a>    /// a close, a derivation and an underived close are each enough to read the ledger.
+<a href=#725 id=725 data-nosnippet>725</a>    </span><span class="attr">#[test]
+<a href=#726 id=726 data-nosnippet>726</a>    </span><span class="kw">fn </span>each_ledger_line_is_read_on_its_own_and_a_null_is_none() {
+<a href=#727 id=727 data-nosnippet>727</a>        <span class="kw">let </span>read = |value: Value| ledger_recorded(<span class="kw-2">&amp;</span>value);
+<a href=#728 id=728 data-nosnippet>728</a>        <span class="macro">assert!</span>(read(<span class="macro">json!</span>({ <span class="string">"last_closed"</span>: { <span class="string">"episode"</span>: <span class="string">"s-1" </span>} })));
+<a href=#729 id=729 data-nosnippet>729</a>        <span class="macro">assert!</span>(read(<span class="macro">json!</span>({ <span class="string">"last_derived"</span>: { <span class="string">"episode"</span>: <span class="string">"s-1" </span>} })));
+<a href=#730 id=730 data-nosnippet>730</a>        <span class="macro">assert!</span>(read(<span class="macro">json!</span>({ <span class="string">"closed_without_derivation"</span>: <span class="number">1 </span>})));
+<a href=#731 id=731 data-nosnippet>731</a>        <span class="macro">assert!</span>(!read(<span class="macro">json!</span>({
+<a href=#732 id=732 data-nosnippet>732</a>            <span class="string">"last_closed"</span>: null, <span class="string">"last_derived"</span>: null, <span class="string">"closed_without_derivation"</span>: <span class="number">0</span>,
+<a href=#733 id=733 data-nosnippet>733</a>        })));
+<a href=#734 id=734 data-nosnippet>734</a>        <span class="macro">assert!</span>(!read(<span class="macro">json!</span>({})));
+<a href=#735 id=735 data-nosnippet>735</a>    }
+<a href=#736 id=736 data-nosnippet>736</a>
+<a href=#737 id=737 data-nosnippet>737</a>    <span class="doccomment">/// Every judgement the status can carry is said in its own words: learned from, stopped,
+<a href=#738 id=738 data-nosnippet>738</a>    /// not judged, and a status that carries no judgement at all.
+<a href=#739 id=739 data-nosnippet>739</a>    </span><span class="attr">#[test]
+<a href=#740 id=740 data-nosnippet>740</a>    </span><span class="kw">fn </span>each_judgement_of_the_deriver_is_said_in_words() {
+<a href=#741 id=741 data-nosnippet>741</a>        <span class="comment">// a ledger line, so the panel judges rather than saying no ledger is recorded here
+<a href=#742 id=742 data-nosnippet>742</a>        </span><span class="kw">let </span>said = |<span class="kw-2">mut </span>value: Value| {
+<a href=#743 id=743 data-nosnippet>743</a>            value[<span class="string">"closed_without_derivation"</span>] = <span class="macro">json!</span>(<span class="number">1</span>);
+<a href=#744 id=744 data-nosnippet>744</a>            deriver(<span class="kw-2">&amp;</span>answer(STATUS, value)).render()
+<a href=#745 id=745 data-nosnippet>745</a>        };
+<a href=#746 id=746 data-nosnippet>746</a>        <span class="kw">let </span>learned = said(<span class="macro">json!</span>({ <span class="string">"judged"</span>: <span class="bool-val">true</span>, <span class="string">"stopped_writer"</span>: <span class="bool-val">false </span>}));
+<a href=#747 id=747 data-nosnippet>747</a>        <span class="macro">assert!</span>(
+<a href=#748 id=748 data-nosnippet>748</a>            learned.contains(<span class="string">"yes: the newest closed session was learned from"</span>),
+<a href=#749 id=749 data-nosnippet>749</a>            <span class="string">"{learned}"
+<a href=#750 id=750 data-nosnippet>750</a>        </span>);
+<a href=#751 id=751 data-nosnippet>751</a>        <span class="kw">let </span>stopped = said(<span class="macro">json!</span>({ <span class="string">"judged"</span>: <span class="bool-val">true</span>, <span class="string">"stopped_writer"</span>: <span class="bool-val">true </span>}));
+<a href=#752 id=752 data-nosnippet>752</a>        <span class="macro">assert!</span>(
+<a href=#753 id=753 data-nosnippet>753</a>            stopped.contains(<span class="string">"no: sessions close and nothing was learned from the newest"</span>),
+<a href=#754 id=754 data-nosnippet>754</a>            <span class="string">"{stopped}"
+<a href=#755 id=755 data-nosnippet>755</a>        </span>);
+<a href=#756 id=756 data-nosnippet>756</a>        <span class="kw">let </span>unjudged = said(<span class="macro">json!</span>({ <span class="string">"judged"</span>: <span class="bool-val">false </span>}));
+<a href=#757 id=757 data-nosnippet>757</a>        <span class="macro">assert!</span>(
+<a href=#758 id=758 data-nosnippet>758</a>            unjudged.contains(<span class="string">"not judged; the findings say why"</span>),
+<a href=#759 id=759 data-nosnippet>759</a>            <span class="string">"{unjudged}"
+<a href=#760 id=760 data-nosnippet>760</a>        </span>);
+<a href=#761 id=761 data-nosnippet>761</a>        <span class="kw">let </span>silent = said(<span class="macro">json!</span>({}));
+<a href=#762 id=762 data-nosnippet>762</a>        <span class="macro">assert!</span>(
+<a href=#763 id=763 data-nosnippet>763</a>            silent.contains(<span class="string">"the status carries no judgement"</span>),
+<a href=#764 id=764 data-nosnippet>764</a>            <span class="string">"{silent}"
+<a href=#765 id=765 data-nosnippet>765</a>        </span>);
+<a href=#766 id=766 data-nosnippet>766</a>    }
+<a href=#767 id=767 data-nosnippet>767</a>}
 </code></pre></div></section></main></body></html>

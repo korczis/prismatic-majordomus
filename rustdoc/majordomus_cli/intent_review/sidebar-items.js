@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"constant":["CRITIQUE","GAP"],"enum":["ConditionState","CritiqueClass","ResolutionState"],"fn":["observed_satisfied","review"],"struct":["CritiqueFinding","CritiqueRecord","GapCondition","GapObservation","GapRecord","GapWork"]};
+window.SIDEBAR_ITEMS = {"constant":["CRITIQUE","CRITIQUES_DIR","CRITIQUE_INVALID","GAP","GAPS_DIR","GAP_INVALID"],"enum":["ConditionState","CritiqueClass","ResolutionState"],"fn":["observed_satisfied","review"],"struct":["CritiqueFinding","CritiqueRecord","GapCondition","GapObservation","GapRecord","GapWork","InvalidRecord"]};

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth" data-theme-key="color-theme" data-theme-class="dark" data-design="944a896b2646">
+<html lang="en" class="scroll-smooth" data-theme-key="color-theme" data-theme-class="dark" data-design="54b077115929">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://majordomus.dev/images/social-card.png">
 <meta name="twitter:image:alt" content="Prismatic Majordomus — Your AI agents say the work is done. Majordomus makes them prove it.">
 <link rel="icon" href="https://majordomus.dev/images/logo-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://majordomus.dev/app.css?h=1fb520cc3412e4382058">
+<link rel="stylesheet" href="https://majordomus.dev/app.css?h=acd34f9c5c2dbf4b2e4b">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-light.css">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-dark.css"><script>try{var t=localStorage.getItem('color-theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}</script>
 <script>(function(){try{var K="mj-lang",L=["en","cs"],S="en",B="https://majordomus.dev",d=document.documentElement,k;try{k=localStorage.getItem(K)}catch(e){}
@@ -40,12 +40,13 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
 
 
+<a href="https://majordomus.dev/changelog/" class="flex min-h-11 items-center justify-center border-b border-default bg-neutral-secondary-soft px-3 text-center font-mono text-xs text-fg-brand hover:underline" data-source-version="1.6.0" data-version-role="source"><span class="sm:hidden"><span>v1.6.0</span> &middot; unreleased</span><span class="hidden sm:inline">This site is built from <span>v1.6.0</span>, not released yet: what changed since the last release</span></a>
 <nav class="sticky top-0 z-20 w-full border-b border-default bg-neutral-primary text-base" aria-label="Main">
   <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-3 sm:p-4">
     <a href="https://majordomus.dev/" class="flex min-w-0 items-center gap-1.5 sm:gap-2.5 rtl:space-x-reverse">
       <span class="inline-flex h-6 w-6 shrink-0 text-heading sm:h-7 sm:w-7 [&>svg]:h-full [&>svg]:w-full" aria-hidden="true"><!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: share/design/brand/logo-mark.svg, the canonical mark; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.1 -->
+     Generator: majordomus-cli 1.6.0 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Prismatic Majordomus">
   <title>Prismatic Majordomus</title>
   <g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
@@ -191,12 +192,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </div>
 <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
   <div class="min-w-0">
-  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span>
+  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>DONE</span>
 <span class="text-sm text-body">wave 0 · p1 · implementation profile · parallel safe</span></p>
   <p class="mt-3 text-sm text-body">Part of <a href="https://majordomus.dev/plan/a-bounded-task-is-carried-to-accepted-work/" class="text-fg-brand underline">a-bounded-task-is-carried-to-accepted-work — A bounded task is carried to accepted work: one integration map of the cycle, each break owned by an existing issue and closed by a case</a>.</p>
-  <div class="mt-6 rounded-base border border-default bg-neutral-primary-soft p-4">
-    <p class="text-sm text-body">Ready. Every dependency is done, so <code class="font-mono text-heading">majordomus plan start I4628</code> will be accepted.</p>
-  </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Objective</h2>
   <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">finish --outcome completed compares the tree its verify command ran over (task.finished verify.tree) with HEAD&#39;s tree, and compares HEAD with the head the task started at. When the verified tree is not HEAD&#39;s tree, the change the task verified is not in a commit. The first line finish prints then says so: `finish: &lt;task&gt; completed, NOT COMMITTED: the verified tree &lt;tree&gt; is not HEAD&#39;s &lt;tree&gt;`, followed by the command that commits it. task.finished records `committed: false`. Where the policy says completed means complete (verification.completed_means_complete, the key open pull request #2748 wires for I4433), the same condition refuses as #2748 decides. This record changes only what the shipped policy prints and records, so a session that reads finish&#39;s last line cannot take uncommitted work for finished.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Why</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">On 2026-11-17 a session working on I4627 in prismatic-majordomus (Claude Code session c4d1bd5c, worktree fix/a-merge-does-not-borrow-a-foreign-executable) staged a one-line test change and ran git commit. The pre-commit hook refused it: `pages: site/data/generated is stale — it carries input hash 9bd88eb9c013, this tree hashes to 262aaf314662`. The session then ran `majordomus finish --outcome completed --verify-command \&quot;scripts/ci/order-check &amp;&amp; ... test/run.sh 4627_...\&quot;`, and finish printed `finish: t-20261117025236-1b19 completed`. Its task.finished event shows the gap: head 728afa4302c (the head the task started at, so nothing was committed); verify.tree 63a1e7f88afb, while HEAD&#39;s tree was 5a920893dc73; every contract entry pass, including majordomus.obligation-closure and majordomus.completion-gates. The session found the refused commit only because it read the hook&#39;s log, then reopened the task, derived and committed (2f35f30d717). A session that reads the last line of finish, as an agent does, would have reported finished work that was in no commit. The milestone&#39;s map already names this break as exists-unwired (owners I4433, I3259, I3381, I3986), and #2748 (open since 2026-10-30) refuses it only under verification.completed_means_complete, which the skeleton ships off. Under the shipped policy, the INFO line `obligation:commit — the change implies &#39;commit&#39; and the task does not declare it` is the only trace, and it is printed before the verdict, not in it.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Current state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Measured on 2026-11-17 at origin/master e54bbdb12a with majordomus 1.0.2. lib/gates.sh prints `the done invariant is not yet answered: ... committed=queued ...` as a doctrine skip (INFO). The obligation `commit` is implied but not declared, so obligation-closure passes. task.finished records verify.tree and head but nothing that compares them. verify.tree is mj_worktree_tree_id (lib/common.sh): HEAD read into a scratch index plus `git add -A`, so it covers staged and unstaged changes alike (lib/finish.sh:216). The verdict line is lib/finish.sh:148, `finish: &lt;task&gt; &lt;outcome&gt;`, with no word about the commit. The archived task record carries the working tree as it was at start (lib/start.sh), not at finish.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Desired state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Finish never prints a bare `completed` over a verified tree that no commit holds. The first line and the record say not committed, and the policy key #2748 wires turns the same condition into a refusal.</p>
@@ -206,14 +204,14 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">lib/gates.sh</li><li class="font-mono text-heading break-words">lib/finish.sh</li><li class="font-mono text-heading break-words">test/cases/4628_a_finish_over_uncommitted_work_says_so.sh</li><li class="font-mono text-heading break-words">.ai/repo/project/issues/I4628.yaml</li></ul>
   
 <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Out of scope</h2>
-<ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li>Turning verification.completed_means_complete on, or changing what #2748 refuses</li><li>Committing on the task&#39;s behalf: finish reports, it never commits</li><li>A task whose verify command changes no tracked file and leaves HEAD&#39;s tree as it was</li></ul>
+<ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li>The policy key verification.completed_means_complete and the refusal it would turn on: they came only with #2748, which was closed unmerged on 2026-12-17, so the criterion that named them was removed on 2026-12-24</li><li>Committing on the task&#39;s behalf: finish reports, it never commits</li><li>A task whose verify command changes no tracked file and leaves HEAD&#39;s tree as it was</li></ul>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Dependencies</h2>
   <p class="mt-2 text-sm text-body">None. This issue is a root of the graph.</p>
 
   
 <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Acceptance criteria</h2>
-<ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li>Under the shipped policy, a task that stages a change, has its commit refused by a hook, and finishes completed prints `NOT COMMITTED` in finish&#39;s first line, naming the verified tree and HEAD&#39;s tree, and exits 0</li><li>task.finished for that finish records committed: false; for a finish whose verified tree is HEAD&#39;s tree it records committed: true</li><li>The same task, committed before finish, prints `finish: &lt;task&gt; completed` with no NOT COMMITTED</li><li>An unstaged change and a staged change are both reported, since verify.tree is computed from the working tree</li><li>Under verification.completed_means_complete: true the case&#39;s finish is refused, which is #2748&#39;s behaviour, and this record adds nothing to it</li></ul>
+<ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li>Under the shipped policy, a task that stages a change, has its commit refused by a hook, and finishes completed prints `NOT COMMITTED` in finish&#39;s first line, naming the verified tree and HEAD&#39;s tree, and exits 0</li><li>task.finished for that finish records committed: false; for a finish whose verified tree is HEAD&#39;s tree it records committed: true</li><li>The same task, committed before finish, prints `finish: &lt;task&gt; completed` with no NOT COMMITTED</li><li>An unstaged change and a staged change are both reported, since verify.tree is computed from the working tree</li></ul>
   
 <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Validation</h2>
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">bin/majordomus plan validate</li></ul>
@@ -222,17 +220,22 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">a_finish_over_uncommitted_work_says_so</li></ul>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Evidence</h2>
-  <p class="mt-2 text-sm text-body">None recorded. Every token above needs a command or an artifact behind it before this issue can be completed; narrative is refused.</p>
+  <div class="mt-4 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[34rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-soft text-xs uppercase tracking-wide text-body-subtle"><tr><th scope="col" class="px-4 py-2">covers</th><th scope="col" class="px-4 py-2">type</th><th scope="col" class="px-4 py-2">command</th><th scope="col" class="px-4 py-2">result</th><th scope="col" class="px-4 py-2">at commit</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top"><td class="px-4 py-2 font-mono text-xs text-heading">a_finish_over_uncommitted_work_says_so</td><td class="px-4 py-2 font-mono text-xs text-body">ci</td><td class="px-4 py-2 font-mono text-xs text-body break-words">bash test/run.sh 4628_a_finish_over_uncommitted_work_says_so, as part of suite-shard (3) (validate run 51440116762)</td><td class="px-4 py-2 text-body">ok 4628_a_finish_over_uncommitted_work_says_so (24s)</td><td class="px-4 py-2 font-mono text-xs text-body-subtle"><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/50e0040c980194102c8ca296088ff7e7250ec097" class="underline">50e0040</a></td></tr></tbody>
+    </table>
+  </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Timeline</h2>
   <dl class="mt-3 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">started</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verified</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">completed</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">started</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-23T23:38:15Z</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verified</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-23T23:38:57Z</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">completed</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2026-12-23T23:39:27Z</dd></div>
   </dl>
   <p class="mt-3 max-w-3xl text-sm text-body">Those three fields, the evidence above and the state of the dependencies are all the status is made of. There is no status field to disagree with them.</p>
 
-  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/.ai/repo/project/issues/I4628.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I4628.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I4628</code>.</p>
+  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/.ai/repo/project/issues/I4628.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I4628.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I4628</code>.</p>
 </div>
 
 </div>
@@ -282,16 +285,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.1">v1.5.1</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/92b4e5fe038e7d049acf206452f2162fc4698ceb" class="font-mono underline">92b4e5f</a> · inputs <span class="font-mono">6655d9392756</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.6.0">v1.6.0</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a" class="font-mono underline">d523ca7</a> · inputs <span class="font-mono">c2f40323db67</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

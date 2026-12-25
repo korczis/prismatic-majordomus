@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["LIFETIME"],"struct":["Bound","Confirmations","Issued"]};

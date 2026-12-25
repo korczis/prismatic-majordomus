@@ -666,13 +666,13 @@
 <a href=#666 id=666 data-nosnippet>666</a>    }
 <a href=#667 id=667 data-nosnippet>667</a>}
 <a href=#668 id=668 data-nosnippet>668</a>
-<a href=#669 id=669 data-nosnippet>669</a><span class="doccomment">/// The issue a branch name carries, as `I&lt;digits&gt;` at the start of one of its segments,
-<a href=#670 id=670 data-nosnippet>670</a>/// followed by `-` or nothing.
-<a href=#671 id=671 data-nosnippet>671</a></span><span class="kw">fn </span>issue_of_branch(branch: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;String&gt; {
-<a href=#672 id=672 data-nosnippet>672</a>    branch.split(<span class="string">'/'</span>).find_map(|seg| {
-<a href=#673 id=673 data-nosnippet>673</a>        <span class="kw">let </span>head = seg.split_once(<span class="string">'-'</span>).map_or(seg, |(head, <span class="kw">_</span>)| head);
-<a href=#674 id=674 data-nosnippet>674</a>        <span class="kw">let </span>digits = head.strip_prefix(<span class="string">'I'</span>)<span class="question-mark">?</span>;
-<a href=#675 id=675 data-nosnippet>675</a>        (!digits.is_empty() &amp;&amp; digits.chars().all(|c| c.is_ascii_digit())).then(|| head.to_string())
+<a href=#669 id=669 data-nosnippet>669</a><span class="doccomment">/// The issue a branch name carries: a record id by the plan's one grammar
+<a href=#670 id=670 data-nosnippet>670</a>/// ([`crate::plan::has_record_shape`], I2901) at the start of one of its segments, followed
+<a href=#671 id=671 data-nosnippet>671</a>/// by `-` or nothing.
+<a href=#672 id=672 data-nosnippet>672</a></span><span class="kw">fn </span>issue_of_branch(branch: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Option</span>&lt;String&gt; {
+<a href=#673 id=673 data-nosnippet>673</a>    branch.split(<span class="string">'/'</span>).find_map(|seg| {
+<a href=#674 id=674 data-nosnippet>674</a>        <span class="kw">let </span>head = seg.split_once(<span class="string">'-'</span>).map_or(seg, |(head, <span class="kw">_</span>)| head);
+<a href=#675 id=675 data-nosnippet>675</a>        <span class="kw">crate</span>::plan::has_record_shape(head).then(|| head.to_string())
 <a href=#676 id=676 data-nosnippet>676</a>    })
 <a href=#677 id=677 data-nosnippet>677</a>}
 <a href=#678 id=678 data-nosnippet>678</a>
@@ -2063,580 +2063,585 @@
 <a href=#2063 id=2063 data-nosnippet>2063</a>            issue_of_branch(<span class="string">"feature/I4346-every-x"</span>),
 <a href=#2064 id=2064 data-nosnippet>2064</a>            <span class="prelude-val">Some</span>(<span class="string">"I4346"</span>.into())
 <a href=#2065 id=2065 data-nosnippet>2065</a>        );
-<a href=#2066 id=2066 data-nosnippet>2066</a>        <span class="macro">assert_eq!</span>(issue_of_branch(<span class="string">"I12"</span>), <span class="prelude-val">Some</span>(<span class="string">"I12"</span>.into()));
-<a href=#2067 id=2067 data-nosnippet>2067</a>        <span class="macro">assert_eq!</span>(issue_of_branch(<span class="string">"feature/Ix-y"</span>), <span class="prelude-val">None</span>);
-<a href=#2068 id=2068 data-nosnippet>2068</a>        <span class="macro">assert_eq!</span>(collapse(<span class="string">"/a//b/"</span>), <span class="string">"/a/b"</span>);
-<a href=#2069 id=2069 data-nosnippet>2069</a>        <span class="macro">assert_eq!</span>(collapse(<span class="string">"/"</span>), <span class="string">"/"</span>);
-<a href=#2070 id=2070 data-nosnippet>2070</a>        <span class="macro">assert!</span>(meets(<span class="string">"/a/b"</span>, <span class="string">"/a"</span>) &amp;&amp; meets(<span class="string">"/a"</span>, <span class="string">"/a/b"</span>) &amp;&amp; !meets(<span class="string">"/a/bc"</span>, <span class="string">"/a/b"</span>));
-<a href=#2071 id=2071 data-nosnippet>2071</a>        <span class="macro">assert_eq!</span>(command_word(<span class="string">"/usr/bin/env FOO=1"</span>), <span class="string">"env"</span>);
-<a href=#2072 id=2072 data-nosnippet>2072</a>        <span class="macro">assert_eq!</span>(
-<a href=#2073 id=2073 data-nosnippet>2073</a>            named(<span class="kw-2">&amp;</span>[<span class="string">"a"</span>.into(), <span class="string">"b"</span>.into(), <span class="string">"c"</span>.into(), <span class="string">"d"</span>.into()]),
-<a href=#2074 id=2074 data-nosnippet>2074</a>            <span class="string">"a, b, c and 1 more"
-<a href=#2075 id=2075 data-nosnippet>2075</a>        </span>);
-<a href=#2076 id=2076 data-nosnippet>2076</a>        <span class="macro">assert_eq!</span>(idle_seconds(<span class="prelude-val">None</span>), <span class="prelude-val">Ok</span>(DEFAULT_IDLE_SECONDS));
-<a href=#2077 id=2077 data-nosnippet>2077</a>        <span class="macro">assert_eq!</span>(idle_seconds(<span class="prelude-val">Some</span>(<span class="string">"20m"</span>)), <span class="prelude-val">Ok</span>(<span class="number">1200</span>));
-<a href=#2078 id=2078 data-nosnippet>2078</a>        <span class="macro">assert!</span>(idle_seconds(<span class="prelude-val">Some</span>(<span class="string">"soon"</span>)).is_err());
-<a href=#2079 id=2079 data-nosnippet>2079</a>        <span class="macro">assert_eq!</span>(
-<a href=#2080 id=2080 data-nosnippet>2080</a>            absolute(<span class="kw-2">&amp;</span>[<span class="string">"x"</span>.into(), <span class="string">"/y"</span>.into()], Path::new(<span class="string">"/b"</span>)),
-<a href=#2081 id=2081 data-nosnippet>2081</a>            <span class="macro">vec!</span>[<span class="string">"/b/x"</span>.to_string(), <span class="string">"/y"</span>.to_string()]
-<a href=#2082 id=2082 data-nosnippet>2082</a>        );
-<a href=#2083 id=2083 data-nosnippet>2083</a>        <span class="kw">let </span>tmp = spellings(Path::new(<span class="string">"/tmp/nowhere-at-all"</span>));
-<a href=#2084 id=2084 data-nosnippet>2084</a>        <span class="macro">assert!</span>(
-<a href=#2085 id=2085 data-nosnippet>2085</a>            tmp.contains(<span class="kw-2">&amp;</span><span class="string">"/private/tmp/nowhere-at-all"</span>.to_string()),
-<a href=#2086 id=2086 data-nosnippet>2086</a>            <span class="string">"{tmp:?}"
-<a href=#2087 id=2087 data-nosnippet>2087</a>        </span>);
-<a href=#2088 id=2088 data-nosnippet>2088</a>        <span class="kw">let </span>private = spellings(Path::new(<span class="string">"/private/var/x-nowhere"</span>));
+<a href=#2066 id=2066 data-nosnippet>2066</a>        <span class="macro">assert_eq!</span>(
+<a href=#2067 id=2067 data-nosnippet>2067</a>            issue_of_branch(<span class="string">"I12"</span>),
+<a href=#2068 id=2068 data-nosnippet>2068</a>            <span class="prelude-val">None</span>,
+<a href=#2069 id=2069 data-nosnippet>2069</a>            <span class="string">"fewer than three digits is no id"
+<a href=#2070 id=2070 data-nosnippet>2070</a>        </span>);
+<a href=#2071 id=2071 data-nosnippet>2071</a>        <span class="macro">assert_eq!</span>(issue_of_branch(<span class="string">"fix/V603-zoom"</span>), <span class="prelude-val">Some</span>(<span class="string">"V603"</span>.into()));
+<a href=#2072 id=2072 data-nosnippet>2072</a>        <span class="macro">assert_eq!</span>(issue_of_branch(<span class="string">"feature/Ix-y"</span>), <span class="prelude-val">None</span>);
+<a href=#2073 id=2073 data-nosnippet>2073</a>        <span class="macro">assert_eq!</span>(collapse(<span class="string">"/a//b/"</span>), <span class="string">"/a/b"</span>);
+<a href=#2074 id=2074 data-nosnippet>2074</a>        <span class="macro">assert_eq!</span>(collapse(<span class="string">"/"</span>), <span class="string">"/"</span>);
+<a href=#2075 id=2075 data-nosnippet>2075</a>        <span class="macro">assert!</span>(meets(<span class="string">"/a/b"</span>, <span class="string">"/a"</span>) &amp;&amp; meets(<span class="string">"/a"</span>, <span class="string">"/a/b"</span>) &amp;&amp; !meets(<span class="string">"/a/bc"</span>, <span class="string">"/a/b"</span>));
+<a href=#2076 id=2076 data-nosnippet>2076</a>        <span class="macro">assert_eq!</span>(command_word(<span class="string">"/usr/bin/env FOO=1"</span>), <span class="string">"env"</span>);
+<a href=#2077 id=2077 data-nosnippet>2077</a>        <span class="macro">assert_eq!</span>(
+<a href=#2078 id=2078 data-nosnippet>2078</a>            named(<span class="kw-2">&amp;</span>[<span class="string">"a"</span>.into(), <span class="string">"b"</span>.into(), <span class="string">"c"</span>.into(), <span class="string">"d"</span>.into()]),
+<a href=#2079 id=2079 data-nosnippet>2079</a>            <span class="string">"a, b, c and 1 more"
+<a href=#2080 id=2080 data-nosnippet>2080</a>        </span>);
+<a href=#2081 id=2081 data-nosnippet>2081</a>        <span class="macro">assert_eq!</span>(idle_seconds(<span class="prelude-val">None</span>), <span class="prelude-val">Ok</span>(DEFAULT_IDLE_SECONDS));
+<a href=#2082 id=2082 data-nosnippet>2082</a>        <span class="macro">assert_eq!</span>(idle_seconds(<span class="prelude-val">Some</span>(<span class="string">"20m"</span>)), <span class="prelude-val">Ok</span>(<span class="number">1200</span>));
+<a href=#2083 id=2083 data-nosnippet>2083</a>        <span class="macro">assert!</span>(idle_seconds(<span class="prelude-val">Some</span>(<span class="string">"soon"</span>)).is_err());
+<a href=#2084 id=2084 data-nosnippet>2084</a>        <span class="macro">assert_eq!</span>(
+<a href=#2085 id=2085 data-nosnippet>2085</a>            absolute(<span class="kw-2">&amp;</span>[<span class="string">"x"</span>.into(), <span class="string">"/y"</span>.into()], Path::new(<span class="string">"/b"</span>)),
+<a href=#2086 id=2086 data-nosnippet>2086</a>            <span class="macro">vec!</span>[<span class="string">"/b/x"</span>.to_string(), <span class="string">"/y"</span>.to_string()]
+<a href=#2087 id=2087 data-nosnippet>2087</a>        );
+<a href=#2088 id=2088 data-nosnippet>2088</a>        <span class="kw">let </span>tmp = spellings(Path::new(<span class="string">"/tmp/nowhere-at-all"</span>));
 <a href=#2089 id=2089 data-nosnippet>2089</a>        <span class="macro">assert!</span>(
-<a href=#2090 id=2090 data-nosnippet>2090</a>            private.contains(<span class="kw-2">&amp;</span><span class="string">"/var/x-nowhere"</span>.to_string()),
-<a href=#2091 id=2091 data-nosnippet>2091</a>            <span class="string">"{private:?}"
+<a href=#2090 id=2090 data-nosnippet>2090</a>            tmp.contains(<span class="kw-2">&amp;</span><span class="string">"/private/tmp/nowhere-at-all"</span>.to_string()),
+<a href=#2091 id=2091 data-nosnippet>2091</a>            <span class="string">"{tmp:?}"
 <a href=#2092 id=2092 data-nosnippet>2092</a>        </span>);
-<a href=#2093 id=2093 data-nosnippet>2093</a>        <span class="comment">// this process's own user has a home
-<a href=#2094 id=2094 data-nosnippet>2094</a>        // SAFETY: geteuid has no preconditions.
-<a href=#2095 id=2095 data-nosnippet>2095</a>        </span><span class="macro">assert!</span>(home_of_uid(<span class="kw">unsafe </span>{ libc::geteuid() }).is_some());
-<a href=#2096 id=2096 data-nosnippet>2096</a>        <span class="macro">assert_eq!</span>(LivenessVerdict::Keep.as_str(), <span class="string">"keep"</span>);
-<a href=#2097 id=2097 data-nosnippet>2097</a>        <span class="kw">for </span>s <span class="kw">in </span>[
-<a href=#2098 id=2098 data-nosnippet>2098</a>            LivenessSignal::Task,
-<a href=#2099 id=2099 data-nosnippet>2099</a>            LivenessSignal::MeshClaim,
-<a href=#2100 id=2100 data-nosnippet>2100</a>            LivenessSignal::BoardClaim,
-<a href=#2101 id=2101 data-nosnippet>2101</a>            LivenessSignal::DeriveLock,
-<a href=#2102 id=2102 data-nosnippet>2102</a>            LivenessSignal::QueuePidFile,
-<a href=#2103 id=2103 data-nosnippet>2103</a>            LivenessSignal::RunnerJob,
-<a href=#2104 id=2104 data-nosnippet>2104</a>            LivenessSignal::ProcessEnvironment,
-<a href=#2105 id=2105 data-nosnippet>2105</a>            LivenessSignal::ProcessDirectory,
-<a href=#2106 id=2106 data-nosnippet>2106</a>            LivenessSignal::ProcessArguments,
-<a href=#2107 id=2107 data-nosnippet>2107</a>            LivenessSignal::GitActivity,
-<a href=#2108 id=2108 data-nosnippet>2108</a>            LivenessSignal::Unreadable,
-<a href=#2109 id=2109 data-nosnippet>2109</a>        ] {
-<a href=#2110 id=2110 data-nosnippet>2110</a>            <span class="macro">assert_eq!</span>(
-<a href=#2111 id=2111 data-nosnippet>2111</a>                serde_json::to_value(s).unwrap(),
-<a href=#2112 id=2112 data-nosnippet>2112</a>                Value::String(s.as_str().into())
-<a href=#2113 id=2113 data-nosnippet>2113</a>            );
-<a href=#2114 id=2114 data-nosnippet>2114</a>        }
-<a href=#2115 id=2115 data-nosnippet>2115</a>    }
-<a href=#2116 id=2116 data-nosnippet>2116</a>
-<a href=#2117 id=2117 data-nosnippet>2117</a>    <span class="doccomment">/// Write a lease for `checkout` with the document given, or with the text given.
-<a href=#2118 id=2118 data-nosnippet>2118</a>    </span><span class="kw">fn </span>lease(checkout: <span class="kw-2">&amp;</span>Path, body: <span class="kw-2">&amp;</span>str) {
-<a href=#2119 id=2119 data-nosnippet>2119</a>        <span class="kw">let </span>lease = <span class="kw">crate</span>::lease::lease_file(checkout, <span class="string">".ai/local"</span>);
-<a href=#2120 id=2120 data-nosnippet>2120</a>        std::fs::create_dir_all(lease.parent().unwrap()).unwrap();
-<a href=#2121 id=2121 data-nosnippet>2121</a>        std::fs::write(<span class="kw-2">&amp;</span>lease, body).unwrap();
-<a href=#2122 id=2122 data-nosnippet>2122</a>    }
-<a href=#2123 id=2123 data-nosnippet>2123</a>
-<a href=#2124 id=2124 data-nosnippet>2124</a>    <span class="kw">fn </span>lease_document(checkout: <span class="kw-2">&amp;</span>Path, pid: u32, url: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;) -&gt; String {
-<a href=#2125 id=2125 data-nosnippet>2125</a>        <span class="kw">let </span><span class="kw-2">mut </span>d = <span class="macro">serde_json::json!</span>({
-<a href=#2126 id=2126 data-nosnippet>2126</a>            <span class="string">"schema"</span>: <span class="kw">crate</span>::lease::SCHEMA, <span class="string">"pid"</span>: pid, <span class="string">"token"</span>: <span class="string">"t"</span>, <span class="string">"root"</span>: checkout,
-<a href=#2127 id=2127 data-nosnippet>2127</a>        });
-<a href=#2128 id=2128 data-nosnippet>2128</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(u) = url {
-<a href=#2129 id=2129 data-nosnippet>2129</a>            d[<span class="string">"url"</span>] = Value::String(u.into());
-<a href=#2130 id=2130 data-nosnippet>2130</a>        }
-<a href=#2131 id=2131 data-nosnippet>2131</a>        d.to_string()
-<a href=#2132 id=2132 data-nosnippet>2132</a>    }
-<a href=#2133 id=2133 data-nosnippet>2133</a>
-<a href=#2134 id=2134 data-nosnippet>2134</a>    <span class="doccomment">/// Declare an enabled mesh in the fixture's primary checkout.
-<a href=#2135 id=2135 data-nosnippet>2135</a>    </span><span class="kw">fn </span>declare_mesh(f: <span class="kw-2">&amp;</span>Fixture) -&gt; PathBuf {
-<a href=#2136 id=2136 data-nosnippet>2136</a>        <span class="kw">let </span>repo = f.root.join(<span class="string">"repo"</span>);
-<a href=#2137 id=2137 data-nosnippet>2137</a>        std::fs::create_dir_all(repo.join(<span class="string">".ai/repo/mesh"</span>)).unwrap();
-<a href=#2138 id=2138 data-nosnippet>2138</a>        std::fs::write(
-<a href=#2139 id=2139 data-nosnippet>2139</a>            repo.join(<span class="string">".ai/repo/mesh/m.yaml"</span>),
-<a href=#2140 id=2140 data-nosnippet>2140</a>            <span class="string">"kind: mesh\nenabled: true\n"</span>,
-<a href=#2141 id=2141 data-nosnippet>2141</a>        )
-<a href=#2142 id=2142 data-nosnippet>2142</a>        .unwrap();
-<a href=#2143 id=2143 data-nosnippet>2143</a>        repo
-<a href=#2144 id=2144 data-nosnippet>2144</a>    }
-<a href=#2145 id=2145 data-nosnippet>2145</a>
-<a href=#2146 id=2146 data-nosnippet>2146</a>    <span class="attr">#[test]
-<a href=#2147 id=2147 data-nosnippet>2147</a>    </span><span class="kw">fn </span>a_tool_that_is_missing_or_silent_is_a_blind_reading() {
-<a href=#2148 id=2148 data-nosnippet>2148</a>        <span class="kw">let </span>missing = <span class="string">"/nonexistent/mj-liveness-tool"</span>;
-<a href=#2149 id=2149 data-nosnippet>2149</a>        <span class="kw">let </span>e = list_processes(missing).unwrap_err();
-<a href=#2150 id=2150 data-nosnippet>2150</a>        <span class="macro">assert!</span>(e.contains(<span class="string">"could not be run"</span>), <span class="string">"{e}"</span>);
-<a href=#2151 id=2151 data-nosnippet>2151</a>        <span class="comment">// `true` ignores the arguments and prints nothing: no process is no machine
-<a href=#2152 id=2152 data-nosnippet>2152</a>        </span><span class="macro">assert_eq!</span>(
-<a href=#2153 id=2153 data-nosnippet>2153</a>            list_processes(<span class="string">"true"</span>).unwrap_err(),
-<a href=#2154 id=2154 data-nosnippet>2154</a>            <span class="string">"true listed no process"
-<a href=#2155 id=2155 data-nosnippet>2155</a>        </span>);
-<a href=#2156 id=2156 data-nosnippet>2156</a>        <span class="kw">let </span><span class="kw-2">mut </span>procs = <span class="macro">vec!</span>[other(<span class="number">12</span>)];
-<a href=#2157 id=2157 data-nosnippet>2157</a>        <span class="kw">let </span>e = read_directories(missing, <span class="kw-2">&amp;mut </span>procs).unwrap_err();
-<a href=#2158 id=2158 data-nosnippet>2158</a>        <span class="macro">assert!</span>(e.contains(<span class="string">"could not be run"</span>), <span class="string">"{e}"</span>);
-<a href=#2159 id=2159 data-nosnippet>2159</a>        <span class="macro">assert_eq!</span>(
-<a href=#2160 id=2160 data-nosnippet>2160</a>            read_directories(<span class="string">"true"</span>, <span class="kw-2">&amp;mut </span>procs).unwrap_err(),
-<a href=#2161 id=2161 data-nosnippet>2161</a>            <span class="string">"true read no working directory"
-<a href=#2162 id=2162 data-nosnippet>2162</a>        </span>);
-<a href=#2163 id=2163 data-nosnippet>2163</a>        <span class="macro">assert_eq!</span>(procs[<span class="number">0</span>].cwd, <span class="prelude-val">None</span>);
-<a href=#2164 id=2164 data-nosnippet>2164</a>
-<a href=#2165 id=2165 data-nosnippet>2165</a>        <span class="comment">// a table that could not be listed reads nothing else
-<a href=#2166 id=2166 data-nosnippet>2166</a>        </span><span class="kw">let </span>m = machine_of(<span class="number">1</span>, <span class="prelude-val">Err</span>(<span class="string">"ps listed no process"</span>.into()), <span class="string">"lsof"</span>);
-<a href=#2167 id=2167 data-nosnippet>2167</a>        <span class="macro">assert_eq!</span>(m.askers(), BTreeSet::from([<span class="number">1</span>]));
-<a href=#2168 id=2168 data-nosnippet>2168</a>        <span class="macro">assert_eq!</span>(
-<a href=#2169 id=2169 data-nosnippet>2169</a>            (m.directories, m.environments),
-<a href=#2170 id=2170 data-nosnippet>2170</a>            (
-<a href=#2171 id=2171 data-nosnippet>2171</a>                <span class="prelude-val">Err</span>(<span class="string">"the process table was not read"</span>.to_string()),
-<a href=#2172 id=2172 data-nosnippet>2172</a>                <span class="prelude-val">Err</span>(<span class="string">"the process table was not read"</span>.to_string())
-<a href=#2173 id=2173 data-nosnippet>2173</a>            )
-<a href=#2174 id=2174 data-nosnippet>2174</a>        );
-<a href=#2175 id=2175 data-nosnippet>2175</a>        <span class="comment">// a table that was listed is read further, and a silent lsof is said to be
-<a href=#2176 id=2176 data-nosnippet>2176</a>        </span><span class="kw">let </span>m = machine_of(<span class="number">1</span>, <span class="prelude-val">Ok</span>(<span class="macro">vec!</span>[other(<span class="number">999_999</span>)]), <span class="string">"true"</span>);
-<a href=#2177 id=2177 data-nosnippet>2177</a>        <span class="macro">assert_eq!</span>(
-<a href=#2178 id=2178 data-nosnippet>2178</a>            m.directories,
-<a href=#2179 id=2179 data-nosnippet>2179</a>            <span class="prelude-val">Err</span>(<span class="string">"true read no working directory"</span>.to_string())
-<a href=#2180 id=2180 data-nosnippet>2180</a>        );
-<a href=#2181 id=2181 data-nosnippet>2181</a>    }
-<a href=#2182 id=2182 data-nosnippet>2182</a>
-<a href=#2183 id=2183 data-nosnippet>2183</a>    <span class="attr">#[test]
-<a href=#2184 id=2184 data-nosnippet>2184</a>    </span><span class="kw">fn </span>the_environments_are_read_for_the_processes_this_user_may_read() {
-<a href=#2185 id=2185 data-nosnippet>2185</a>        <span class="kw">let </span>me = std::process::id();
-<a href=#2186 id=2186 data-nosnippet>2186</a>        <span class="kw">let </span>mine = |pid: u32| Process {
-<a href=#2187 id=2187 data-nosnippet>2187</a>            pid,
-<a href=#2188 id=2188 data-nosnippet>2188</a>            uid: <span class="number">501</span>,
-<a href=#2189 id=2189 data-nosnippet>2189</a>            ..Process::default()
-<a href=#2190 id=2190 data-nosnippet>2190</a>        };
-<a href=#2191 id=2191 data-nosnippet>2191</a>        <span class="comment">// a live process of this user whose environment cannot be read: none could be
-<a href=#2192 id=2192 data-nosnippet>2192</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>procs = <span class="macro">vec!</span>[mine(me)];
-<a href=#2193 id=2193 data-nosnippet>2193</a>        <span class="macro">assert_eq!</span>(
-<a href=#2194 id=2194 data-nosnippet>2194</a>            read_environments(<span class="kw-2">&amp;mut </span>procs, <span class="number">1</span>, <span class="number">501</span>, |<span class="kw">_</span>| <span class="prelude-val">None</span>).unwrap_err(),
-<a href=#2195 id=2195 data-nosnippet>2195</a>            <span class="string">"the environment of none of 1 process(es) of this user could be read"
-<a href=#2196 id=2196 data-nosnippet>2196</a>        </span>);
-<a href=#2197 id=2197 data-nosnippet>2197</a>        <span class="comment">// one gone since the table was listed is no failure
-<a href=#2198 id=2198 data-nosnippet>2198</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>procs = <span class="macro">vec!</span>[mine(<span class="number">4_000_000_000</span>)];
-<a href=#2199 id=2199 data-nosnippet>2199</a>        <span class="macro">assert_eq!</span>(read_environments(<span class="kw-2">&amp;mut </span>procs, <span class="number">1</span>, <span class="number">501</span>, |<span class="kw">_</span>| <span class="prelude-val">None</span>), <span class="prelude-val">Ok</span>(()));
-<a href=#2200 id=2200 data-nosnippet>2200</a>        <span class="comment">// the asker itself and another user's processes are not read; the rest keep only
-<a href=#2201 id=2201 data-nosnippet>2201</a>        // the variables a sweep asks about
-<a href=#2202 id=2202 data-nosnippet>2202</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>procs = <span class="macro">vec!</span>[
-<a href=#2203 id=2203 data-nosnippet>2203</a>            mine(me),
-<a href=#2204 id=2204 data-nosnippet>2204</a>            Process {
-<a href=#2205 id=2205 data-nosnippet>2205</a>                pid: <span class="number">7</span>,
-<a href=#2206 id=2206 data-nosnippet>2206</a>                uid: <span class="number">0</span>,
-<a href=#2207 id=2207 data-nosnippet>2207</a>                ..Process::default()
-<a href=#2208 id=2208 data-nosnippet>2208</a>            },
-<a href=#2209 id=2209 data-nosnippet>2209</a>            mine(<span class="number">1</span>),
-<a href=#2210 id=2210 data-nosnippet>2210</a>        ];
-<a href=#2211 id=2211 data-nosnippet>2211</a>        <span class="kw">let </span>read = |pid: u32| {
-<a href=#2212 id=2212 data-nosnippet>2212</a>            <span class="macro">assert_ne!</span>(pid, <span class="number">7</span>, <span class="string">"another user's process is not read"</span>);
-<a href=#2213 id=2213 data-nosnippet>2213</a>            <span class="prelude-val">Some</span>(<span class="macro">vec!</span>[
-<a href=#2214 id=2214 data-nosnippet>2214</a>                <span class="string">"CARGO_TARGET_DIR=/t"</span>.to_string(),
-<a href=#2215 id=2215 data-nosnippet>2215</a>                <span class="string">"PATH=/bin"</span>.to_string(),
-<a href=#2216 id=2216 data-nosnippet>2216</a>            ])
-<a href=#2217 id=2217 data-nosnippet>2217</a>        };
-<a href=#2218 id=2218 data-nosnippet>2218</a>        <span class="macro">assert_eq!</span>(read_environments(<span class="kw-2">&amp;mut </span>procs, <span class="number">1</span>, <span class="number">501</span>, read), <span class="prelude-val">Ok</span>(()));
-<a href=#2219 id=2219 data-nosnippet>2219</a>        <span class="macro">assert_eq!</span>(
-<a href=#2220 id=2220 data-nosnippet>2220</a>            procs[<span class="number">0</span>].env,
-<a href=#2221 id=2221 data-nosnippet>2221</a>            <span class="prelude-val">Some</span>(<span class="macro">vec!</span>[(<span class="string">"CARGO_TARGET_DIR"</span>.to_string(), <span class="string">"/t"</span>.to_string())])
-<a href=#2222 id=2222 data-nosnippet>2222</a>        );
-<a href=#2223 id=2223 data-nosnippet>2223</a>        <span class="macro">assert_eq!</span>((procs[<span class="number">1</span>].env.as_ref(), procs[<span class="number">2</span>].env.as_ref()), (<span class="prelude-val">None</span>, <span class="prelude-val">None</span>));
-<a href=#2224 id=2224 data-nosnippet>2224</a>        <span class="comment">// root reads every user's
-<a href=#2225 id=2225 data-nosnippet>2225</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>procs = <span class="macro">vec!</span>[Process {
-<a href=#2226 id=2226 data-nosnippet>2226</a>            pid: me,
-<a href=#2227 id=2227 data-nosnippet>2227</a>            uid: <span class="number">501</span>,
-<a href=#2228 id=2228 data-nosnippet>2228</a>            ..Process::default()
-<a href=#2229 id=2229 data-nosnippet>2229</a>        }];
-<a href=#2230 id=2230 data-nosnippet>2230</a>        <span class="macro">assert_eq!</span>(
-<a href=#2231 id=2231 data-nosnippet>2231</a>            read_environments(<span class="kw-2">&amp;mut </span>procs, <span class="number">1</span>, <span class="number">0</span>, |<span class="kw">_</span>| <span class="prelude-val">Some</span>(<span class="macro">vec!</span>[<span class="string">"HOME=/h"</span>.into()])),
-<a href=#2232 id=2232 data-nosnippet>2232</a>            <span class="prelude-val">Ok</span>(())
-<a href=#2233 id=2233 data-nosnippet>2233</a>        );
-<a href=#2234 id=2234 data-nosnippet>2234</a>        <span class="macro">assert_eq!</span>(
-<a href=#2235 id=2235 data-nosnippet>2235</a>            procs[<span class="number">0</span>].env,
-<a href=#2236 id=2236 data-nosnippet>2236</a>            <span class="prelude-val">Some</span>(<span class="macro">vec!</span>[(<span class="string">"HOME"</span>.to_string(), <span class="string">"/h"</span>.to_string())])
-<a href=#2237 id=2237 data-nosnippet>2237</a>        );
-<a href=#2238 id=2238 data-nosnippet>2238</a>
-<a href=#2239 id=2239 data-nosnippet>2239</a>        <span class="comment">// the derive lock the environment names, and an empty value that names none
-<a href=#2240 id=2240 data-nosnippet>2240</a>        </span><span class="macro">assert_eq!</span>(derive_lock_at(<span class="prelude-val">None</span>), <span class="prelude-val">None</span>);
-<a href=#2241 id=2241 data-nosnippet>2241</a>        <span class="macro">assert_eq!</span>(derive_lock_at(<span class="prelude-val">Some</span>(<span class="string">""</span>.into())), <span class="prelude-val">None</span>);
-<a href=#2242 id=2242 data-nosnippet>2242</a>        <span class="macro">assert_eq!</span>(
-<a href=#2243 id=2243 data-nosnippet>2243</a>            derive_lock_at(<span class="prelude-val">Some</span>(<span class="string">"/l/.derive.lock"</span>.into())),
-<a href=#2244 id=2244 data-nosnippet>2244</a>            <span class="prelude-val">Some</span>(PathBuf::from(<span class="string">"/l/.derive.lock"</span>))
-<a href=#2245 id=2245 data-nosnippet>2245</a>        );
-<a href=#2246 id=2246 data-nosnippet>2246</a>    }
-<a href=#2247 id=2247 data-nosnippet>2247</a>
-<a href=#2248 id=2248 data-nosnippet>2248</a>    <span class="attr">#[test]
-<a href=#2249 id=2249 data-nosnippet>2249</a>    </span><span class="kw">fn </span>a_reading_cut_short_is_no_process_and_no_environment() {
-<a href=#2250 id=2250 data-nosnippet>2250</a>        <span class="kw">let </span>ps = parse_ps(<span class="string">"\n12\n12 1\n12 x 0 a\n12 1 y a\n  7 1 0\n"</span>);
-<a href=#2251 id=2251 data-nosnippet>2251</a>        <span class="macro">assert_eq!</span>(ps.len(), <span class="number">1</span>, <span class="string">"{ps:?}"</span>);
-<a href=#2252 id=2252 data-nosnippet>2252</a>        <span class="macro">assert_eq!</span>((ps[<span class="number">0</span>].pid, ps[<span class="number">0</span>].ppid, ps[<span class="number">0</span>].uid), (<span class="number">7</span>, <span class="number">1</span>, <span class="number">0</span>));
-<a href=#2253 id=2253 data-nosnippet>2253</a>        <span class="macro">assert_eq!</span>(ps[<span class="number">0</span>].args, <span class="string">""</span>);
-<a href=#2254 id=2254 data-nosnippet>2254</a>        <span class="comment">// a negative argc, an executable path with no end, fewer arguments than argc
-<a href=#2255 id=2255 data-nosnippet>2255</a>        </span><span class="macro">assert_eq!</span>(procargs_environment(<span class="kw-2">&amp;</span>(-<span class="number">1i32</span>).to_ne_bytes()), <span class="prelude-val">None</span>);
-<a href=#2256 id=2256 data-nosnippet>2256</a>        <span class="kw">let </span><span class="kw-2">mut </span>buf = <span class="number">1i32</span>.to_ne_bytes().to_vec();
-<a href=#2257 id=2257 data-nosnippet>2257</a>        buf.extend_from_slice(<span class="string">b"/bin/sleep"</span>);
-<a href=#2258 id=2258 data-nosnippet>2258</a>        <span class="macro">assert_eq!</span>(procargs_environment(<span class="kw-2">&amp;</span>buf), <span class="prelude-val">None</span>);
-<a href=#2259 id=2259 data-nosnippet>2259</a>        <span class="kw">let </span><span class="kw-2">mut </span>buf = <span class="number">3i32</span>.to_ne_bytes().to_vec();
-<a href=#2260 id=2260 data-nosnippet>2260</a>        buf.extend_from_slice(<span class="string">b"/bin/x\0\0a\0"</span>);
-<a href=#2261 id=2261 data-nosnippet>2261</a>        <span class="macro">assert_eq!</span>(procargs_environment(<span class="kw-2">&amp;</span>buf), <span class="prelude-val">None</span>);
-<a href=#2262 id=2262 data-nosnippet>2262</a>        <span class="comment">// a segment without a `-` is the issue as a whole
-<a href=#2263 id=2263 data-nosnippet>2263</a>        </span><span class="macro">assert_eq!</span>(issue_of_branch(<span class="string">"fix/I77"</span>), <span class="prelude-val">Some</span>(<span class="string">"I77"</span>.into()));
-<a href=#2264 id=2264 data-nosnippet>2264</a>        <span class="macro">assert_eq!</span>(Tree::default().issue(), <span class="prelude-val">None</span>);
-<a href=#2265 id=2265 data-nosnippet>2265</a>    }
-<a href=#2266 id=2266 data-nosnippet>2266</a>
-<a href=#2267 id=2267 data-nosnippet>2267</a>    <span class="attr">#[test]
-<a href=#2268 id=2268 data-nosnippet>2268</a>    </span><span class="kw">fn </span>the_tree_of_a_path_reads_its_git_directory_and_its_primary_checkout() {
-<a href=#2269 id=2269 data-nosnippet>2269</a>        <span class="kw">let </span>f = Fixture::new();
-<a href=#2270 id=2270 data-nosnippet>2270</a>        <span class="kw">let </span>repo = f.root.join(<span class="string">"repo"</span>);
-<a href=#2271 id=2271 data-nosnippet>2271</a>        <span class="comment">// the primary checkout is its own primary: it has no commondir
-<a href=#2272 id=2272 data-nosnippet>2272</a>        </span><span class="kw">let </span>t = Tree::of(<span class="kw-2">&amp;</span>repo).unwrap();
-<a href=#2273 id=2273 data-nosnippet>2273</a>        <span class="macro">assert_eq!</span>(t.primary.as_deref(), <span class="prelude-val">Some</span>(repo.as_path()));
-<a href=#2274 id=2274 data-nosnippet>2274</a>        <span class="macro">assert_eq!</span>(t.branch.as_deref(), <span class="prelude-val">Some</span>(<span class="string">"master"</span>));
-<a href=#2275 id=2275 data-nosnippet>2275</a>
-<a href=#2276 id=2276 data-nosnippet>2276</a>        <span class="comment">// a linked tree whose commondir is absolute
-<a href=#2277 id=2277 data-nosnippet>2277</a>        </span><span class="kw">let </span>linked = f.root.join(<span class="string">"linked"</span>);
-<a href=#2278 id=2278 data-nosnippet>2278</a>        <span class="kw">let </span>gitdir = f.root.join(<span class="string">"linked.git"</span>);
-<a href=#2279 id=2279 data-nosnippet>2279</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>linked).unwrap();
-<a href=#2280 id=2280 data-nosnippet>2280</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>gitdir).unwrap();
-<a href=#2281 id=2281 data-nosnippet>2281</a>        std::fs::write(
-<a href=#2282 id=2282 data-nosnippet>2282</a>            linked.join(<span class="string">".git"</span>),
-<a href=#2283 id=2283 data-nosnippet>2283</a>            <span class="macro">format!</span>(<span class="string">"gitdir: {}\n"</span>, gitdir.display()),
-<a href=#2284 id=2284 data-nosnippet>2284</a>        )
-<a href=#2285 id=2285 data-nosnippet>2285</a>        .unwrap();
-<a href=#2286 id=2286 data-nosnippet>2286</a>        std::fs::write(gitdir.join(<span class="string">"HEAD"</span>), <span class="string">"ref: refs/heads/I7-y\n"</span>).unwrap();
-<a href=#2287 id=2287 data-nosnippet>2287</a>        std::fs::write(
-<a href=#2288 id=2288 data-nosnippet>2288</a>            gitdir.join(<span class="string">"commondir"</span>),
-<a href=#2289 id=2289 data-nosnippet>2289</a>            <span class="macro">format!</span>(<span class="string">"{}\n"</span>, repo.join(<span class="string">".git"</span>).display()),
-<a href=#2290 id=2290 data-nosnippet>2290</a>        )
-<a href=#2291 id=2291 data-nosnippet>2291</a>        .unwrap();
-<a href=#2292 id=2292 data-nosnippet>2292</a>        <span class="kw">let </span>t = Tree::of(<span class="kw-2">&amp;</span>linked).unwrap();
-<a href=#2293 id=2293 data-nosnippet>2293</a>        <span class="macro">assert_eq!</span>(t.primary.as_deref(), <span class="prelude-val">Some</span>(repo.as_path()));
-<a href=#2294 id=2294 data-nosnippet>2294</a>        <span class="macro">assert_eq!</span>(t.issue().as_deref(), <span class="prelude-val">Some</span>(<span class="string">"I7"</span>));
-<a href=#2295 id=2295 data-nosnippet>2295</a>
-<a href=#2296 id=2296 data-nosnippet>2296</a>        <span class="comment">// a link to a git directory that is not there: no HEAD, no branch, and not knowing
-<a href=#2297 id=2297 data-nosnippet>2297</a>        // whether git is active keeps it; its primary is `/`, which has no derive lock
-<a href=#2298 id=2298 data-nosnippet>2298</a>        </span><span class="kw">let </span>broken = f.root.join(<span class="string">"broken"</span>);
-<a href=#2299 id=2299 data-nosnippet>2299</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>broken).unwrap();
-<a href=#2300 id=2300 data-nosnippet>2300</a>        std::fs::write(broken.join(<span class="string">".git"</span>), <span class="string">"gitdir: /nonexistent-mj-liveness\n"</span>).unwrap();
-<a href=#2301 id=2301 data-nosnippet>2301</a>        <span class="kw">let </span>t = Tree::of(<span class="kw-2">&amp;</span>broken).unwrap();
-<a href=#2302 id=2302 data-nosnippet>2302</a>        <span class="macro">assert_eq!</span>(
-<a href=#2303 id=2303 data-nosnippet>2303</a>            (t.branch.as_deref(), t.primary.as_deref()),
-<a href=#2304 id=2304 data-nosnippet>2304</a>            (<span class="prelude-val">None</span>, <span class="prelude-val">Some</span>(Path::new(<span class="string">"/"</span>)))
-<a href=#2305 id=2305 data-nosnippet>2305</a>        );
-<a href=#2306 id=2306 data-nosnippet>2306</a>        <span class="kw">let </span>p = judge(
-<a href=#2307 id=2307 data-nosnippet>2307</a>            <span class="kw-2">&amp;</span>[broken.to_string_lossy().into_owned()],
-<a href=#2308 id=2308 data-nosnippet>2308</a>            DEFAULT_IDLE_SECONDS,
-<a href=#2309 id=2309 data-nosnippet>2309</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
-<a href=#2310 id=2310 data-nosnippet>2310</a>            <span class="kw-2">&amp;</span>Nobody,
-<a href=#2311 id=2311 data-nosnippet>2311</a>            <span class="kw-2">&amp;</span>f.places,
-<a href=#2312 id=2312 data-nosnippet>2312</a>            SystemTime::now(),
-<a href=#2313 id=2313 data-nosnippet>2313</a>        )
-<a href=#2314 id=2314 data-nosnippet>2314</a>        .paths
-<a href=#2315 id=2315 data-nosnippet>2315</a>        .remove(<span class="number">0</span>);
-<a href=#2316 id=2316 data-nosnippet>2316</a>        <span class="macro">assert_eq!</span>(signals(<span class="kw-2">&amp;</span>p), <span class="macro">vec!</span>[LivenessSignal::Unreadable], <span class="string">"{p:?}"</span>);
-<a href=#2317 id=2317 data-nosnippet>2317</a>        <span class="macro">assert!</span>(
-<a href=#2318 id=2318 data-nosnippet>2318</a>            p.reasons[<span class="number">0</span>].detail.contains(<span class="string">"HEAD could not be stat'ed"</span>),
-<a href=#2319 id=2319 data-nosnippet>2319</a>            <span class="string">"{p:?}"
-<a href=#2320 id=2320 data-nosnippet>2320</a>        </span>);
-<a href=#2321 id=2321 data-nosnippet>2321</a>
-<a href=#2322 id=2322 data-nosnippet>2322</a>        <span class="comment">// a `.git` that names no git directory at all
-<a href=#2323 id=2323 data-nosnippet>2323</a>        </span><span class="kw">let </span>stray = f.root.join(<span class="string">"stray"</span>);
-<a href=#2324 id=2324 data-nosnippet>2324</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>stray).unwrap();
-<a href=#2325 id=2325 data-nosnippet>2325</a>        std::fs::write(stray.join(<span class="string">".git"</span>), <span class="string">"not a link\n"</span>).unwrap();
-<a href=#2326 id=2326 data-nosnippet>2326</a>        <span class="kw">let </span>p = judge(
-<a href=#2327 id=2327 data-nosnippet>2327</a>            <span class="kw-2">&amp;</span>[stray.to_string_lossy().into_owned()],
-<a href=#2328 id=2328 data-nosnippet>2328</a>            DEFAULT_IDLE_SECONDS,
-<a href=#2329 id=2329 data-nosnippet>2329</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
-<a href=#2330 id=2330 data-nosnippet>2330</a>            <span class="kw-2">&amp;</span>Nobody,
-<a href=#2331 id=2331 data-nosnippet>2331</a>            <span class="kw-2">&amp;</span>f.places,
-<a href=#2332 id=2332 data-nosnippet>2332</a>            SystemTime::now(),
-<a href=#2333 id=2333 data-nosnippet>2333</a>        )
-<a href=#2334 id=2334 data-nosnippet>2334</a>        .paths
-<a href=#2335 id=2335 data-nosnippet>2335</a>        .remove(<span class="number">0</span>);
-<a href=#2336 id=2336 data-nosnippet>2336</a>        <span class="macro">assert_eq!</span>(signals(<span class="kw-2">&amp;</span>p), <span class="macro">vec!</span>[LivenessSignal::Unreadable], <span class="string">"{p:?}"</span>);
-<a href=#2337 id=2337 data-nosnippet>2337</a>        <span class="macro">assert!</span>(p.reasons[<span class="number">0</span>].detail.contains(<span class="string">"git directory of"</span>), <span class="string">"{p:?}"</span>);
-<a href=#2338 id=2338 data-nosnippet>2338</a>        <span class="macro">assert_eq!</span>(p.tree.as_deref(), <span class="prelude-val">Some</span>(stray.to_str().unwrap()));
-<a href=#2339 id=2339 data-nosnippet>2339</a>    }
-<a href=#2340 id=2340 data-nosnippet>2340</a>
-<a href=#2341 id=2341 data-nosnippet>2341</a>    <span class="attr">#[test]
-<a href=#2342 id=2342 data-nosnippet>2342</a>    </span><span class="kw">fn </span>a_missing_index_is_no_activity_and_an_unreadable_task_record_is_not_knowing() {
-<a href=#2343 id=2343 data-nosnippet>2343</a>        <span class="kw">let </span>f = Fixture::new();
-<a href=#2344 id=2344 data-nosnippet>2344</a>        std::fs::remove_file(f.gitdir().join(<span class="string">"index"</span>)).unwrap();
-<a href=#2345 id=2345 data-nosnippet>2345</a>        <span class="kw">let </span>p = f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Nobody);
-<a href=#2346 id=2346 data-nosnippet>2346</a>        <span class="macro">assert_eq!</span>(p.verdict, LivenessVerdict::Reclaim, <span class="string">"{p:?}"</span>);
-<a href=#2347 id=2347 data-nosnippet>2347</a>        <span class="comment">// an empty task record is no task
-<a href=#2348 id=2348 data-nosnippet>2348</a>        </span><span class="kw">let </span>state = f.wt.join(<span class="string">".ai/local/state"</span>);
-<a href=#2349 id=2349 data-nosnippet>2349</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>state).unwrap();
-<a href=#2350 id=2350 data-nosnippet>2350</a>        std::fs::write(state.join(<span class="string">"current.yaml"</span>), <span class="string">"  \n"</span>).unwrap();
-<a href=#2351 id=2351 data-nosnippet>2351</a>        <span class="macro">assert_eq!</span>(
-<a href=#2352 id=2352 data-nosnippet>2352</a>            f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Nobody).verdict,
-<a href=#2353 id=2353 data-nosnippet>2353</a>            LivenessVerdict::Reclaim
-<a href=#2354 id=2354 data-nosnippet>2354</a>        );
-<a href=#2355 id=2355 data-nosnippet>2355</a>        <span class="comment">// one that cannot be read keeps it
-<a href=#2356 id=2356 data-nosnippet>2356</a>        </span>std::fs::remove_file(state.join(<span class="string">"current.yaml"</span>)).unwrap();
-<a href=#2357 id=2357 data-nosnippet>2357</a>        std::fs::create_dir_all(state.join(<span class="string">"current.yaml"</span>)).unwrap();
-<a href=#2358 id=2358 data-nosnippet>2358</a>        <span class="kw">let </span>p = f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Nobody);
-<a href=#2359 id=2359 data-nosnippet>2359</a>        <span class="macro">assert_eq!</span>(signals(<span class="kw-2">&amp;</span>p), <span class="macro">vec!</span>[LivenessSignal::Unreadable]);
-<a href=#2360 id=2360 data-nosnippet>2360</a>        <span class="macro">assert!</span>(p.reasons[<span class="number">0</span>].detail.contains(<span class="string">"could not be read"</span>), <span class="string">"{p:?}"</span>);
-<a href=#2361 id=2361 data-nosnippet>2361</a>    }
-<a href=#2362 id=2362 data-nosnippet>2362</a>
-<a href=#2363 id=2363 data-nosnippet>2363</a>    <span class="attr">#[test]
-<a href=#2364 id=2364 data-nosnippet>2364</a>    </span><span class="kw">fn </span>a_lease_that_cannot_name_a_live_address_is_said_to_be_so() {
-<a href=#2365 id=2365 data-nosnippet>2365</a>        <span class="kw">let </span>f = Fixture::new();
-<a href=#2366 id=2366 data-nosnippet>2366</a>        <span class="macro">assert_eq!</span>(server_of(<span class="kw-2">&amp;</span>f.wt), <span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>));
-<a href=#2367 id=2367 data-nosnippet>2367</a>        lease(<span class="kw-2">&amp;</span>f.wt, <span class="string">""</span>);
-<a href=#2368 id=2368 data-nosnippet>2368</a>        <span class="macro">assert!</span>(server_of(<span class="kw-2">&amp;</span>f.wt).unwrap_err().contains(<span class="string">"is being written"</span>));
-<a href=#2369 id=2369 data-nosnippet>2369</a>        lease(<span class="kw-2">&amp;</span>f.wt, <span class="string">"garbage"</span>);
-<a href=#2370 id=2370 data-nosnippet>2370</a>        <span class="macro">assert!</span>(server_of(<span class="kw-2">&amp;</span>f.wt).unwrap_err().contains(<span class="string">"not JSON"</span>));
-<a href=#2371 id=2371 data-nosnippet>2371</a>        lease(
-<a href=#2372 id=2372 data-nosnippet>2372</a>            <span class="kw-2">&amp;</span>f.wt,
-<a href=#2373 id=2373 data-nosnippet>2373</a>            <span class="kw-2">&amp;</span>lease_document(<span class="kw-2">&amp;</span>f.wt, <span class="number">4_000_000_000</span>, <span class="prelude-val">Some</span>(<span class="string">"http://x"</span>)),
-<a href=#2374 id=2374 data-nosnippet>2374</a>        );
-<a href=#2375 id=2375 data-nosnippet>2375</a>        <span class="macro">assert_eq!</span>(server_of(<span class="kw-2">&amp;</span>f.wt), <span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>), <span class="string">"a dead server is none"</span>);
-<a href=#2376 id=2376 data-nosnippet>2376</a>        lease(<span class="kw-2">&amp;</span>f.wt, <span class="kw-2">&amp;</span>lease_document(<span class="kw-2">&amp;</span>f.wt, std::process::id(), <span class="prelude-val">None</span>));
-<a href=#2377 id=2377 data-nosnippet>2377</a>        <span class="macro">assert!</span>(server_of(<span class="kw-2">&amp;</span>f.wt).unwrap_err().contains(<span class="string">"still binding"</span>));
-<a href=#2378 id=2378 data-nosnippet>2378</a>        <span class="comment">// a board whose server is starting cannot be read, which keeps it
-<a href=#2379 id=2379 data-nosnippet>2379</a>        </span>lease(<span class="kw-2">&amp;</span>f.wt, <span class="string">""</span>);
-<a href=#2380 id=2380 data-nosnippet>2380</a>        <span class="kw">let </span>p = f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Nobody);
-<a href=#2381 id=2381 data-nosnippet>2381</a>        <span class="macro">assert_eq!</span>(signals(<span class="kw-2">&amp;</span>p), <span class="macro">vec!</span>[LivenessSignal::Unreadable]);
-<a href=#2382 id=2382 data-nosnippet>2382</a>        <span class="macro">assert!</span>(
-<a href=#2383 id=2383 data-nosnippet>2383</a>            p.reasons[<span class="number">0</span>].detail.contains(<span class="string">"its board could not be read"</span>),
-<a href=#2384 id=2384 data-nosnippet>2384</a>            <span class="string">"{p:?}"
-<a href=#2385 id=2385 data-nosnippet>2385</a>        </span>);
-<a href=#2386 id=2386 data-nosnippet>2386</a>    }
-<a href=#2387 id=2387 data-nosnippet>2387</a>
-<a href=#2388 id=2388 data-nosnippet>2388</a>    <span class="attr">#[test]
-<a href=#2389 id=2389 data-nosnippet>2389</a>    </span><span class="kw">fn </span>only_a_peer_that_is_attached_or_announced_holds_the_board() {
-<a href=#2390 id=2390 data-nosnippet>2390</a>        <span class="kw">let </span>f = Fixture::new();
-<a href=#2391 id=2391 data-nosnippet>2391</a>        lease(
-<a href=#2392 id=2392 data-nosnippet>2392</a>            <span class="kw-2">&amp;</span>f.wt,
-<a href=#2393 id=2393 data-nosnippet>2393</a>            <span class="kw-2">&amp;</span>lease_document(<span class="kw-2">&amp;</span>f.wt, std::process::id(), <span class="prelude-val">Some</span>(<span class="string">"http://127.0.0.1:9"</span>)),
-<a href=#2394 id=2394 data-nosnippet>2394</a>        );
-<a href=#2395 id=2395 data-nosnippet>2395</a>        <span class="kw">let </span>board = <span class="macro">serde_json::json!</span>({<span class="string">"peers"</span>: [
-<a href=#2396 id=2396 data-nosnippet>2396</a>            {<span class="string">"id"</span>: <span class="string">"p1"</span>, <span class="string">"client"</span>: {<span class="string">"name"</span>: <span class="string">"a"</span>}, <span class="string">"attached"</span>: <span class="bool-val">false</span>, <span class="string">"claims"</span>: [<span class="string">"c"</span>]},
-<a href=#2397 id=2397 data-nosnippet>2397</a>            {<span class="string">"id"</span>: <span class="string">"p2"</span>, <span class="string">"client"</span>: {<span class="string">"name"</span>: <span class="string">"b"</span>}, <span class="string">"attached"</span>: <span class="bool-val">false</span>, <span class="string">"claims"</span>: [],
-<a href=#2398 id=2398 data-nosnippet>2398</a>             <span class="string">"announcement"</span>: {<span class="string">"intent"</span>: <span class="string">"x"</span>}},
-<a href=#2399 id=2399 data-nosnippet>2399</a>            {<span class="string">"id"</span>: <span class="string">"p3"</span>, <span class="string">"client"</span>: {<span class="string">"name"</span>: <span class="string">"c"</span>}, <span class="string">"attached"</span>: <span class="bool-val">false</span>, <span class="string">"claims"</span>: []},
-<a href=#2400 id=2400 data-nosnippet>2400</a>        ]});
-<a href=#2401 id=2401 data-nosnippet>2401</a>        <span class="kw">let </span>p = f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Answering(Value::Null, board));
-<a href=#2402 id=2402 data-nosnippet>2402</a>        <span class="macro">assert_eq!</span>(signals(<span class="kw-2">&amp;</span>p), <span class="macro">vec!</span>[LivenessSignal::BoardClaim]);
-<a href=#2403 id=2403 data-nosnippet>2403</a>        <span class="kw">let </span>d = <span class="kw-2">&amp;</span>p.reasons[<span class="number">0</span>].detail;
-<a href=#2404 id=2404 data-nosnippet>2404</a>        <span class="macro">assert!</span>(
-<a href=#2405 id=2405 data-nosnippet>2405</a>            d.contains(<span class="string">"p1 (a) announced work here"</span>) &amp;&amp; d.contains(<span class="string">"p2 (b) announced work here"</span>),
-<a href=#2406 id=2406 data-nosnippet>2406</a>            <span class="string">"{d}"
-<a href=#2407 id=2407 data-nosnippet>2407</a>        </span>);
-<a href=#2408 id=2408 data-nosnippet>2408</a>        <span class="macro">assert!</span>(!d.contains(<span class="string">"p3"</span>), <span class="string">"{d}"</span>);
-<a href=#2409 id=2409 data-nosnippet>2409</a>        <span class="comment">// a board of peers that only look is no claim
-<a href=#2410 id=2410 data-nosnippet>2410</a>        </span><span class="kw">let </span>idle = <span class="macro">serde_json::json!</span>({<span class="string">"peers"</span>: [
-<a href=#2411 id=2411 data-nosnippet>2411</a>            {<span class="string">"id"</span>: <span class="string">"p3"</span>, <span class="string">"client"</span>: {<span class="string">"name"</span>: <span class="string">"c"</span>}, <span class="string">"attached"</span>: <span class="bool-val">false</span>, <span class="string">"claims"</span>: []},
-<a href=#2412 id=2412 data-nosnippet>2412</a>        ]});
-<a href=#2413 id=2413 data-nosnippet>2413</a>        <span class="macro">assert_eq!</span>(
-<a href=#2414 id=2414 data-nosnippet>2414</a>            f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Answering(Value::Null, idle))
-<a href=#2415 id=2415 data-nosnippet>2415</a>                .verdict,
-<a href=#2416 id=2416 data-nosnippet>2416</a>            LivenessVerdict::Reclaim
-<a href=#2417 id=2417 data-nosnippet>2417</a>        );
-<a href=#2418 id=2418 data-nosnippet>2418</a>    }
-<a href=#2419 id=2419 data-nosnippet>2419</a>
-<a href=#2420 id=2420 data-nosnippet>2420</a>    <span class="attr">#[test]
-<a href=#2421 id=2421 data-nosnippet>2421</a>    </span><span class="kw">fn </span>the_mesh_is_read_once_per_repository_and_only_what_names_the_tree_keeps_it() {
-<a href=#2422 id=2422 data-nosnippet>2422</a>        <span class="kw">let </span>f = Fixture::new();
-<a href=#2423 id=2423 data-nosnippet>2423</a>        <span class="kw">let </span>repo = declare_mesh(<span class="kw-2">&amp;</span>f);
-<a href=#2424 id=2424 data-nosnippet>2424</a>        lease(
-<a href=#2425 id=2425 data-nosnippet>2425</a>            <span class="kw-2">&amp;</span>repo,
-<a href=#2426 id=2426 data-nosnippet>2426</a>            <span class="kw-2">&amp;</span>lease_document(<span class="kw-2">&amp;</span>repo, std::process::id(), <span class="prelude-val">Some</span>(<span class="string">"http://127.0.0.1:9"</span>)),
-<a href=#2427 id=2427 data-nosnippet>2427</a>        );
-<a href=#2428 id=2428 data-nosnippet>2428</a>        <span class="kw">let </span>mesh = <span class="macro">serde_json::json!</span>({<span class="string">"active"</span>: <span class="bool-val">true</span>, <span class="string">"state"</span>: {
-<a href=#2429 id=2429 data-nosnippet>2429</a>            <span class="string">"claims"</span>: [
-<a href=#2430 id=2430 data-nosnippet>2430</a>                {<span class="string">"key"</span>: <span class="string">"s/other"</span>, <span class="string">"issue"</span>: <span class="string">"I1"</span>, <span class="string">"scope"</span>: [<span class="string">"/elsewhere"</span>],
-<a href=#2431 id=2431 data-nosnippet>2431</a>                 <span class="string">"state"</span>: {<span class="string">"state"</span>: <span class="string">"held"</span>}},
-<a href=#2432 id=2432 data-nosnippet>2432</a>            ],
-<a href=#2433 id=2433 data-nosnippet>2433</a>            <span class="string">"sessions"</span>: [
-<a href=#2434 id=2434 data-nosnippet>2434</a>                {<span class="string">"key"</span>: <span class="string">"s/closed"</span>, <span class="string">"state"</span>: <span class="string">"closed"</span>, <span class="string">"info"</span>: {<span class="string">"branch"</span>: <span class="string">"feature/I4346-x"</span>}},
-<a href=#2435 id=2435 data-nosnippet>2435</a>                {<span class="string">"key"</span>: <span class="string">"s/by-issue"</span>, <span class="string">"state"</span>: <span class="string">"active"</span>,
-<a href=#2436 id=2436 data-nosnippet>2436</a>                 <span class="string">"info"</span>: {<span class="string">"branch"</span>: <span class="string">"fix/I4346-y"</span>, <span class="string">"issue"</span>: <span class="string">"I4346"</span>}},
-<a href=#2437 id=2437 data-nosnippet>2437</a>                {<span class="string">"key"</span>: <span class="string">"s/unrelated"</span>, <span class="string">"state"</span>: <span class="string">"active"</span>, <span class="string">"info"</span>: {<span class="string">"branch"</span>: <span class="string">"fix/z"</span>}},
-<a href=#2438 id=2438 data-nosnippet>2438</a>            ],
-<a href=#2439 id=2439 data-nosnippet>2439</a>        }});
-<a href=#2440 id=2440 data-nosnippet>2440</a>        <span class="comment">// two paths of one repository: its mesh is asked once and answers for both
-<a href=#2441 id=2441 data-nosnippet>2441</a>        </span><span class="kw">struct </span>Counting(Value, std::cell::Cell&lt;usize&gt;);
-<a href=#2442 id=2442 data-nosnippet>2442</a>        <span class="kw">impl </span>Servers <span class="kw">for </span>Counting {
-<a href=#2443 id=2443 data-nosnippet>2443</a>            <span class="kw">fn </span>get(<span class="kw-2">&amp;</span><span class="self">self</span>, <span class="kw">_</span>: <span class="kw-2">&amp;</span>str, capability: <span class="kw-2">&amp;</span>str, <span class="kw">_</span>: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;Value, String&gt; {
-<a href=#2444 id=2444 data-nosnippet>2444</a>                <span class="kw">if </span>capability == <span class="string">"mesh.state" </span>{
-<a href=#2445 id=2445 data-nosnippet>2445</a>                    <span class="self">self</span>.<span class="number">1</span>.set(<span class="self">self</span>.<span class="number">1</span>.get() + <span class="number">1</span>);
-<a href=#2446 id=2446 data-nosnippet>2446</a>                    <span class="prelude-val">Ok</span>(<span class="self">self</span>.<span class="number">0</span>.clone())
-<a href=#2447 id=2447 data-nosnippet>2447</a>                } <span class="kw">else </span>{
-<a href=#2448 id=2448 data-nosnippet>2448</a>                    <span class="prelude-val">Ok</span>(Value::Null)
-<a href=#2449 id=2449 data-nosnippet>2449</a>                }
-<a href=#2450 id=2450 data-nosnippet>2450</a>            }
-<a href=#2451 id=2451 data-nosnippet>2451</a>        }
-<a href=#2452 id=2452 data-nosnippet>2452</a>        <span class="kw">let </span>servers = Counting(mesh, std::cell::Cell::new(<span class="number">0</span>));
-<a href=#2453 id=2453 data-nosnippet>2453</a>        <span class="kw">let </span>r = judge(
-<a href=#2454 id=2454 data-nosnippet>2454</a>            <span class="kw-2">&amp;</span>[
-<a href=#2455 id=2455 data-nosnippet>2455</a>                f.target.to_string_lossy().into_owned(),
-<a href=#2456 id=2456 data-nosnippet>2456</a>                f.wt.to_string_lossy().into_owned(),
-<a href=#2457 id=2457 data-nosnippet>2457</a>            ],
-<a href=#2458 id=2458 data-nosnippet>2458</a>            DEFAULT_IDLE_SECONDS,
-<a href=#2459 id=2459 data-nosnippet>2459</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
-<a href=#2460 id=2460 data-nosnippet>2460</a>            <span class="kw-2">&amp;</span>servers,
-<a href=#2461 id=2461 data-nosnippet>2461</a>            <span class="kw-2">&amp;</span>f.places,
-<a href=#2462 id=2462 data-nosnippet>2462</a>            SystemTime::now(),
-<a href=#2463 id=2463 data-nosnippet>2463</a>        );
-<a href=#2464 id=2464 data-nosnippet>2464</a>        <span class="macro">assert!</span>(r.complete, <span class="string">"{:?}"</span>, r.blind);
-<a href=#2465 id=2465 data-nosnippet>2465</a>        <span class="macro">assert_eq!</span>(servers.<span class="number">1</span>.get(), <span class="number">1</span>, <span class="string">"the mesh is read once"</span>);
-<a href=#2466 id=2466 data-nosnippet>2466</a>        <span class="kw">for </span>p <span class="kw">in </span><span class="kw-2">&amp;</span>r.paths {
-<a href=#2467 id=2467 data-nosnippet>2467</a>            <span class="macro">assert_eq!</span>(signals(p), <span class="macro">vec!</span>[LivenessSignal::MeshClaim], <span class="string">"{p:?}"</span>);
-<a href=#2468 id=2468 data-nosnippet>2468</a>            <span class="kw">let </span>d = <span class="kw-2">&amp;</span>p.reasons[<span class="number">0</span>].detail;
-<a href=#2469 id=2469 data-nosnippet>2469</a>            <span class="macro">assert_eq!</span>(d, <span class="string">"session s/by-issue works on I4346"</span>);
-<a href=#2470 id=2470 data-nosnippet>2470</a>        }
-<a href=#2471 id=2471 data-nosnippet>2471</a>
-<a href=#2472 id=2472 data-nosnippet>2472</a>        <span class="comment">// the worktree's own server is starting: that reading fails, and the primary's
-<a href=#2473 id=2473 data-nosnippet>2473</a>        // missing server is said too
-<a href=#2474 id=2474 data-nosnippet>2474</a>        </span>std::fs::remove_file(<span class="kw">crate</span>::lease::lease_file(<span class="kw-2">&amp;</span>repo, <span class="string">".ai/local"</span>)).unwrap();
-<a href=#2475 id=2475 data-nosnippet>2475</a>        lease(<span class="kw-2">&amp;</span>f.wt, <span class="string">""</span>);
-<a href=#2476 id=2476 data-nosnippet>2476</a>        <span class="kw">let </span>r = judge(
-<a href=#2477 id=2477 data-nosnippet>2477</a>            <span class="kw-2">&amp;</span>[f.target.to_string_lossy().into_owned()],
-<a href=#2478 id=2478 data-nosnippet>2478</a>            DEFAULT_IDLE_SECONDS,
-<a href=#2479 id=2479 data-nosnippet>2479</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
-<a href=#2480 id=2480 data-nosnippet>2480</a>            <span class="kw-2">&amp;</span>Nobody,
-<a href=#2481 id=2481 data-nosnippet>2481</a>            <span class="kw-2">&amp;</span>f.places,
-<a href=#2482 id=2482 data-nosnippet>2482</a>            SystemTime::now(),
-<a href=#2483 id=2483 data-nosnippet>2483</a>        );
-<a href=#2484 id=2484 data-nosnippet>2484</a>        <span class="macro">assert!</span>(!r.complete);
-<a href=#2485 id=2485 data-nosnippet>2485</a>        <span class="kw">let </span>blind = r.blind.join(<span class="string">"; "</span>);
-<a href=#2486 id=2486 data-nosnippet>2486</a>        <span class="macro">assert!</span>(
-<a href=#2487 id=2487 data-nosnippet>2487</a>            blind.contains(<span class="string">"is being written"</span>) &amp;&amp; blind.contains(<span class="string">"no server of"</span>),
-<a href=#2488 id=2488 data-nosnippet>2488</a>            <span class="string">"{blind}"
-<a href=#2489 id=2489 data-nosnippet>2489</a>        </span>);
-<a href=#2490 id=2490 data-nosnippet>2490</a>
-<a href=#2491 id=2491 data-nosnippet>2491</a>        <span class="comment">// a mesh switched off in its declaration is not declared
-<a href=#2492 id=2492 data-nosnippet>2492</a>        </span>std::fs::write(
-<a href=#2493 id=2493 data-nosnippet>2493</a>            repo.join(<span class="string">".ai/repo/mesh/m.yaml"</span>),
-<a href=#2494 id=2494 data-nosnippet>2494</a>            <span class="string">"kind: mesh\nenabled: false\n"</span>,
-<a href=#2495 id=2495 data-nosnippet>2495</a>        )
-<a href=#2496 id=2496 data-nosnippet>2496</a>        .unwrap();
-<a href=#2497 id=2497 data-nosnippet>2497</a>        <span class="macro">assert!</span>(!declares_mesh(<span class="kw-2">&amp;</span>repo));
-<a href=#2498 id=2498 data-nosnippet>2498</a>        std::fs::write(
-<a href=#2499 id=2499 data-nosnippet>2499</a>            repo.join(<span class="string">".ai/repo/mesh/m.yaml"</span>),
-<a href=#2500 id=2500 data-nosnippet>2500</a>            <span class="string">"kind: mesh\nenabled: \"true\"\n"</span>,
-<a href=#2501 id=2501 data-nosnippet>2501</a>        )
-<a href=#2502 id=2502 data-nosnippet>2502</a>        .unwrap();
-<a href=#2503 id=2503 data-nosnippet>2503</a>        <span class="macro">assert!</span>(declares_mesh(<span class="kw-2">&amp;</span>repo));
-<a href=#2504 id=2504 data-nosnippet>2504</a>    }
-<a href=#2505 id=2505 data-nosnippet>2505</a>
-<a href=#2506 id=2506 data-nosnippet>2506</a>    <span class="attr">#[test]
-<a href=#2507 id=2507 data-nosnippet>2507</a>    </span><span class="kw">fn </span>a_variable_that_names_no_absolute_directory_names_nothing() {
-<a href=#2508 id=2508 data-nosnippet>2508</a>        <span class="kw">let </span>f = Fixture::new();
-<a href=#2509 id=2509 data-nosnippet>2509</a>        <span class="kw">let </span><span class="kw-2">mut </span>p = other(<span class="number">999_993</span>);
-<a href=#2510 id=2510 data-nosnippet>2510</a>        p.env = <span class="prelude-val">Some</span>(<span class="macro">vec!</span>[
-<a href=#2511 id=2511 data-nosnippet>2511</a>            (
-<a href=#2512 id=2512 data-nosnippet>2512</a>                <span class="string">"CARGO_TARGET_DIR"</span>.into(),
-<a href=#2513 id=2513 data-nosnippet>2513</a>                <span class="string">"apps/majordomus-cli/target"</span>.into(),
-<a href=#2514 id=2514 data-nosnippet>2514</a>            ),
-<a href=#2515 id=2515 data-nosnippet>2515</a>            (MAJORDOMUS_BIN.into(), <span class="string">"/"</span>.into()),
-<a href=#2516 id=2516 data-nosnippet>2516</a>        ]);
-<a href=#2517 id=2517 data-nosnippet>2517</a>        <span class="kw">let </span>answer = f.ask(<span class="kw-2">&amp;</span>machine(<span class="macro">vec!</span>[p]), <span class="kw-2">&amp;</span>Nobody);
-<a href=#2518 id=2518 data-nosnippet>2518</a>        <span class="macro">assert_eq!</span>(answer.verdict, LivenessVerdict::Reclaim, <span class="string">"{answer:?}"</span>);
-<a href=#2519 id=2519 data-nosnippet>2519</a>    }
-<a href=#2520 id=2520 data-nosnippet>2520</a>
-<a href=#2521 id=2521 data-nosnippet>2521</a>    <span class="attr">#[test]
-<a href=#2522 id=2522 data-nosnippet>2522</a>    </span><span class="kw">fn </span>the_offload_queue_keeps_only_what_a_live_run_works_in() {
-<a href=#2523 id=2523 data-nosnippet>2523</a>        <span class="kw">let </span>f = Fixture::new();
-<a href=#2524 id=2524 data-nosnippet>2524</a>        <span class="kw">let </span>me = std::process::id();
-<a href=#2525 id=2525 data-nosnippet>2525</a>        <span class="comment">// a live run elsewhere, a file that is not a run record
-<a href=#2526 id=2526 data-nosnippet>2526</a>        </span>std::fs::create_dir_all(<span class="kw-2">&amp;</span>f.places.offload_runs).unwrap();
-<a href=#2527 id=2527 data-nosnippet>2527</a>        std::fs::write(
-<a href=#2528 id=2528 data-nosnippet>2528</a>            f.places.offload_runs.join(<span class="string">"abc.run"</span>),
-<a href=#2529 id=2529 data-nosnippet>2529</a>            <span class="macro">format!</span>(
-<a href=#2530 id=2530 data-nosnippet>2530</a>                <span class="string">"{}\ntag abc\npid {me}\nhost h\ncwd {}\n"</span>,
-<a href=#2531 id=2531 data-nosnippet>2531</a>                <span class="kw">crate</span>::offload::owner::RUN_SCHEMA,
-<a href=#2532 id=2532 data-nosnippet>2532</a>                f.root.join(<span class="string">"elsewhere"</span>).display()
-<a href=#2533 id=2533 data-nosnippet>2533</a>            ),
-<a href=#2534 id=2534 data-nosnippet>2534</a>        )
-<a href=#2535 id=2535 data-nosnippet>2535</a>        .unwrap();
-<a href=#2536 id=2536 data-nosnippet>2536</a>        std::fs::write(f.places.offload_runs.join(<span class="string">"README"</span>), <span class="string">"not a run\n"</span>).unwrap();
-<a href=#2537 id=2537 data-nosnippet>2537</a>        <span class="comment">// the offload lock: a dead pid, this process (not in the table, then naming the
-<a href=#2538 id=2538 data-nosnippet>2538</a>        // target, then working elsewhere)
-<a href=#2539 id=2539 data-nosnippet>2539</a>        </span>std::fs::create_dir_all(<span class="kw-2">&amp;</span>f.places.offload_lock).unwrap();
-<a href=#2540 id=2540 data-nosnippet>2540</a>        std::fs::write(f.places.offload_lock.join(<span class="string">"4000000000"</span>), <span class="string">""</span>).unwrap();
-<a href=#2541 id=2541 data-nosnippet>2541</a>        std::fs::write(f.places.offload_lock.join(me.to_string()), <span class="string">""</span>).unwrap();
-<a href=#2542 id=2542 data-nosnippet>2542</a>        <span class="kw">let </span>ask = |procs: Vec&lt;Process&gt;| {
-<a href=#2543 id=2543 data-nosnippet>2543</a>            <span class="kw">let </span>m = Machine {
-<a href=#2544 id=2544 data-nosnippet>2544</a>                me: <span class="number">1</span>,
-<a href=#2545 id=2545 data-nosnippet>2545</a>                ..machine(procs)
-<a href=#2546 id=2546 data-nosnippet>2546</a>            };
-<a href=#2547 id=2547 data-nosnippet>2547</a>            f.ask(<span class="kw-2">&amp;</span>m, <span class="kw-2">&amp;</span>Nobody)
-<a href=#2548 id=2548 data-nosnippet>2548</a>        };
-<a href=#2549 id=2549 data-nosnippet>2549</a>        <span class="macro">assert_eq!</span>(ask(Vec::new()).verdict, LivenessVerdict::Reclaim);
-<a href=#2550 id=2550 data-nosnippet>2550</a>        <span class="kw">let </span><span class="kw-2">mut </span>derive = other(me);
-<a href=#2551 id=2551 data-nosnippet>2551</a>        derive.cwd = <span class="prelude-val">Some</span>(f.root.to_string_lossy().into_owned());
-<a href=#2552 id=2552 data-nosnippet>2552</a>        derive.args = <span class="macro">format!</span>(<span class="string">"cargo build --target-dir {}"</span>, f.target.display());
-<a href=#2553 id=2553 data-nosnippet>2553</a>        <span class="kw">let </span>p = ask(<span class="macro">vec!</span>[derive.clone()]);
-<a href=#2554 id=2554 data-nosnippet>2554</a>        <span class="kw">let </span>queued: Vec&lt;<span class="kw">_</span>&gt; = p
-<a href=#2555 id=2555 data-nosnippet>2555</a>            .reasons
-<a href=#2556 id=2556 data-nosnippet>2556</a>            .iter()
-<a href=#2557 id=2557 data-nosnippet>2557</a>            .filter(|r| r.signal == LivenessSignal::QueuePidFile)
-<a href=#2558 id=2558 data-nosnippet>2558</a>            .collect();
-<a href=#2559 id=2559 data-nosnippet>2559</a>        <span class="macro">assert_eq!</span>(queued.len(), <span class="number">1</span>, <span class="string">"{p:?}"</span>);
-<a href=#2560 id=2560 data-nosnippet>2560</a>        <span class="macro">assert!</span>(queued[<span class="number">0</span>].detail.contains(<span class="string">"which works in it"</span>), <span class="string">"{p:?}"</span>);
-<a href=#2561 id=2561 data-nosnippet>2561</a>        derive.args = <span class="string">"cargo build"</span>.into();
-<a href=#2562 id=2562 data-nosnippet>2562</a>        <span class="macro">assert_eq!</span>(ask(<span class="macro">vec!</span>[derive]).verdict, LivenessVerdict::Reclaim);
-<a href=#2563 id=2563 data-nosnippet>2563</a>
-<a href=#2564 id=2564 data-nosnippet>2564</a>        <span class="comment">// a run record that is a directory cannot be read
-<a href=#2565 id=2565 data-nosnippet>2565</a>        </span>std::fs::create_dir_all(f.places.offload_runs.join(<span class="string">"dir.run"</span>)).unwrap();
-<a href=#2566 id=2566 data-nosnippet>2566</a>        <span class="kw">let </span>r = judge(
-<a href=#2567 id=2567 data-nosnippet>2567</a>            <span class="kw-2">&amp;</span>[f.target.to_string_lossy().into_owned()],
-<a href=#2568 id=2568 data-nosnippet>2568</a>            DEFAULT_IDLE_SECONDS,
-<a href=#2569 id=2569 data-nosnippet>2569</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
-<a href=#2570 id=2570 data-nosnippet>2570</a>            <span class="kw-2">&amp;</span>Nobody,
-<a href=#2571 id=2571 data-nosnippet>2571</a>            <span class="kw-2">&amp;</span>f.places,
-<a href=#2572 id=2572 data-nosnippet>2572</a>            SystemTime::now(),
-<a href=#2573 id=2573 data-nosnippet>2573</a>        );
-<a href=#2574 id=2574 data-nosnippet>2574</a>        <span class="macro">assert!</span>(
-<a href=#2575 id=2575 data-nosnippet>2575</a>            !r.complete &amp;&amp; r.blind[<span class="number">0</span>].contains(<span class="string">"dir.run"</span>),
-<a href=#2576 id=2576 data-nosnippet>2576</a>            <span class="string">"{:?}"</span>,
-<a href=#2577 id=2577 data-nosnippet>2577</a>            r.blind
+<a href=#2093 id=2093 data-nosnippet>2093</a>        <span class="kw">let </span>private = spellings(Path::new(<span class="string">"/private/var/x-nowhere"</span>));
+<a href=#2094 id=2094 data-nosnippet>2094</a>        <span class="macro">assert!</span>(
+<a href=#2095 id=2095 data-nosnippet>2095</a>            private.contains(<span class="kw-2">&amp;</span><span class="string">"/var/x-nowhere"</span>.to_string()),
+<a href=#2096 id=2096 data-nosnippet>2096</a>            <span class="string">"{private:?}"
+<a href=#2097 id=2097 data-nosnippet>2097</a>        </span>);
+<a href=#2098 id=2098 data-nosnippet>2098</a>        <span class="comment">// this process's own user has a home
+<a href=#2099 id=2099 data-nosnippet>2099</a>        // SAFETY: geteuid has no preconditions.
+<a href=#2100 id=2100 data-nosnippet>2100</a>        </span><span class="macro">assert!</span>(home_of_uid(<span class="kw">unsafe </span>{ libc::geteuid() }).is_some());
+<a href=#2101 id=2101 data-nosnippet>2101</a>        <span class="macro">assert_eq!</span>(LivenessVerdict::Keep.as_str(), <span class="string">"keep"</span>);
+<a href=#2102 id=2102 data-nosnippet>2102</a>        <span class="kw">for </span>s <span class="kw">in </span>[
+<a href=#2103 id=2103 data-nosnippet>2103</a>            LivenessSignal::Task,
+<a href=#2104 id=2104 data-nosnippet>2104</a>            LivenessSignal::MeshClaim,
+<a href=#2105 id=2105 data-nosnippet>2105</a>            LivenessSignal::BoardClaim,
+<a href=#2106 id=2106 data-nosnippet>2106</a>            LivenessSignal::DeriveLock,
+<a href=#2107 id=2107 data-nosnippet>2107</a>            LivenessSignal::QueuePidFile,
+<a href=#2108 id=2108 data-nosnippet>2108</a>            LivenessSignal::RunnerJob,
+<a href=#2109 id=2109 data-nosnippet>2109</a>            LivenessSignal::ProcessEnvironment,
+<a href=#2110 id=2110 data-nosnippet>2110</a>            LivenessSignal::ProcessDirectory,
+<a href=#2111 id=2111 data-nosnippet>2111</a>            LivenessSignal::ProcessArguments,
+<a href=#2112 id=2112 data-nosnippet>2112</a>            LivenessSignal::GitActivity,
+<a href=#2113 id=2113 data-nosnippet>2113</a>            LivenessSignal::Unreadable,
+<a href=#2114 id=2114 data-nosnippet>2114</a>        ] {
+<a href=#2115 id=2115 data-nosnippet>2115</a>            <span class="macro">assert_eq!</span>(
+<a href=#2116 id=2116 data-nosnippet>2116</a>                serde_json::to_value(s).unwrap(),
+<a href=#2117 id=2117 data-nosnippet>2117</a>                Value::String(s.as_str().into())
+<a href=#2118 id=2118 data-nosnippet>2118</a>            );
+<a href=#2119 id=2119 data-nosnippet>2119</a>        }
+<a href=#2120 id=2120 data-nosnippet>2120</a>    }
+<a href=#2121 id=2121 data-nosnippet>2121</a>
+<a href=#2122 id=2122 data-nosnippet>2122</a>    <span class="doccomment">/// Write a lease for `checkout` with the document given, or with the text given.
+<a href=#2123 id=2123 data-nosnippet>2123</a>    </span><span class="kw">fn </span>lease(checkout: <span class="kw-2">&amp;</span>Path, body: <span class="kw-2">&amp;</span>str) {
+<a href=#2124 id=2124 data-nosnippet>2124</a>        <span class="kw">let </span>lease = <span class="kw">crate</span>::lease::lease_file(checkout, <span class="string">".ai/local"</span>);
+<a href=#2125 id=2125 data-nosnippet>2125</a>        std::fs::create_dir_all(lease.parent().unwrap()).unwrap();
+<a href=#2126 id=2126 data-nosnippet>2126</a>        std::fs::write(<span class="kw-2">&amp;</span>lease, body).unwrap();
+<a href=#2127 id=2127 data-nosnippet>2127</a>    }
+<a href=#2128 id=2128 data-nosnippet>2128</a>
+<a href=#2129 id=2129 data-nosnippet>2129</a>    <span class="kw">fn </span>lease_document(checkout: <span class="kw-2">&amp;</span>Path, pid: u32, url: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;) -&gt; String {
+<a href=#2130 id=2130 data-nosnippet>2130</a>        <span class="kw">let </span><span class="kw-2">mut </span>d = <span class="macro">serde_json::json!</span>({
+<a href=#2131 id=2131 data-nosnippet>2131</a>            <span class="string">"schema"</span>: <span class="kw">crate</span>::lease::SCHEMA, <span class="string">"pid"</span>: pid, <span class="string">"token"</span>: <span class="string">"t"</span>, <span class="string">"root"</span>: checkout,
+<a href=#2132 id=2132 data-nosnippet>2132</a>        });
+<a href=#2133 id=2133 data-nosnippet>2133</a>        <span class="kw">if let </span><span class="prelude-val">Some</span>(u) = url {
+<a href=#2134 id=2134 data-nosnippet>2134</a>            d[<span class="string">"url"</span>] = Value::String(u.into());
+<a href=#2135 id=2135 data-nosnippet>2135</a>        }
+<a href=#2136 id=2136 data-nosnippet>2136</a>        d.to_string()
+<a href=#2137 id=2137 data-nosnippet>2137</a>    }
+<a href=#2138 id=2138 data-nosnippet>2138</a>
+<a href=#2139 id=2139 data-nosnippet>2139</a>    <span class="doccomment">/// Declare an enabled mesh in the fixture's primary checkout.
+<a href=#2140 id=2140 data-nosnippet>2140</a>    </span><span class="kw">fn </span>declare_mesh(f: <span class="kw-2">&amp;</span>Fixture) -&gt; PathBuf {
+<a href=#2141 id=2141 data-nosnippet>2141</a>        <span class="kw">let </span>repo = f.root.join(<span class="string">"repo"</span>);
+<a href=#2142 id=2142 data-nosnippet>2142</a>        std::fs::create_dir_all(repo.join(<span class="string">".ai/repo/mesh"</span>)).unwrap();
+<a href=#2143 id=2143 data-nosnippet>2143</a>        std::fs::write(
+<a href=#2144 id=2144 data-nosnippet>2144</a>            repo.join(<span class="string">".ai/repo/mesh/m.yaml"</span>),
+<a href=#2145 id=2145 data-nosnippet>2145</a>            <span class="string">"kind: mesh\nenabled: true\n"</span>,
+<a href=#2146 id=2146 data-nosnippet>2146</a>        )
+<a href=#2147 id=2147 data-nosnippet>2147</a>        .unwrap();
+<a href=#2148 id=2148 data-nosnippet>2148</a>        repo
+<a href=#2149 id=2149 data-nosnippet>2149</a>    }
+<a href=#2150 id=2150 data-nosnippet>2150</a>
+<a href=#2151 id=2151 data-nosnippet>2151</a>    <span class="attr">#[test]
+<a href=#2152 id=2152 data-nosnippet>2152</a>    </span><span class="kw">fn </span>a_tool_that_is_missing_or_silent_is_a_blind_reading() {
+<a href=#2153 id=2153 data-nosnippet>2153</a>        <span class="kw">let </span>missing = <span class="string">"/nonexistent/mj-liveness-tool"</span>;
+<a href=#2154 id=2154 data-nosnippet>2154</a>        <span class="kw">let </span>e = list_processes(missing).unwrap_err();
+<a href=#2155 id=2155 data-nosnippet>2155</a>        <span class="macro">assert!</span>(e.contains(<span class="string">"could not be run"</span>), <span class="string">"{e}"</span>);
+<a href=#2156 id=2156 data-nosnippet>2156</a>        <span class="comment">// `true` ignores the arguments and prints nothing: no process is no machine
+<a href=#2157 id=2157 data-nosnippet>2157</a>        </span><span class="macro">assert_eq!</span>(
+<a href=#2158 id=2158 data-nosnippet>2158</a>            list_processes(<span class="string">"true"</span>).unwrap_err(),
+<a href=#2159 id=2159 data-nosnippet>2159</a>            <span class="string">"true listed no process"
+<a href=#2160 id=2160 data-nosnippet>2160</a>        </span>);
+<a href=#2161 id=2161 data-nosnippet>2161</a>        <span class="kw">let </span><span class="kw-2">mut </span>procs = <span class="macro">vec!</span>[other(<span class="number">12</span>)];
+<a href=#2162 id=2162 data-nosnippet>2162</a>        <span class="kw">let </span>e = read_directories(missing, <span class="kw-2">&amp;mut </span>procs).unwrap_err();
+<a href=#2163 id=2163 data-nosnippet>2163</a>        <span class="macro">assert!</span>(e.contains(<span class="string">"could not be run"</span>), <span class="string">"{e}"</span>);
+<a href=#2164 id=2164 data-nosnippet>2164</a>        <span class="macro">assert_eq!</span>(
+<a href=#2165 id=2165 data-nosnippet>2165</a>            read_directories(<span class="string">"true"</span>, <span class="kw-2">&amp;mut </span>procs).unwrap_err(),
+<a href=#2166 id=2166 data-nosnippet>2166</a>            <span class="string">"true read no working directory"
+<a href=#2167 id=2167 data-nosnippet>2167</a>        </span>);
+<a href=#2168 id=2168 data-nosnippet>2168</a>        <span class="macro">assert_eq!</span>(procs[<span class="number">0</span>].cwd, <span class="prelude-val">None</span>);
+<a href=#2169 id=2169 data-nosnippet>2169</a>
+<a href=#2170 id=2170 data-nosnippet>2170</a>        <span class="comment">// a table that could not be listed reads nothing else
+<a href=#2171 id=2171 data-nosnippet>2171</a>        </span><span class="kw">let </span>m = machine_of(<span class="number">1</span>, <span class="prelude-val">Err</span>(<span class="string">"ps listed no process"</span>.into()), <span class="string">"lsof"</span>);
+<a href=#2172 id=2172 data-nosnippet>2172</a>        <span class="macro">assert_eq!</span>(m.askers(), BTreeSet::from([<span class="number">1</span>]));
+<a href=#2173 id=2173 data-nosnippet>2173</a>        <span class="macro">assert_eq!</span>(
+<a href=#2174 id=2174 data-nosnippet>2174</a>            (m.directories, m.environments),
+<a href=#2175 id=2175 data-nosnippet>2175</a>            (
+<a href=#2176 id=2176 data-nosnippet>2176</a>                <span class="prelude-val">Err</span>(<span class="string">"the process table was not read"</span>.to_string()),
+<a href=#2177 id=2177 data-nosnippet>2177</a>                <span class="prelude-val">Err</span>(<span class="string">"the process table was not read"</span>.to_string())
+<a href=#2178 id=2178 data-nosnippet>2178</a>            )
+<a href=#2179 id=2179 data-nosnippet>2179</a>        );
+<a href=#2180 id=2180 data-nosnippet>2180</a>        <span class="comment">// a table that was listed is read further, and a silent lsof is said to be
+<a href=#2181 id=2181 data-nosnippet>2181</a>        </span><span class="kw">let </span>m = machine_of(<span class="number">1</span>, <span class="prelude-val">Ok</span>(<span class="macro">vec!</span>[other(<span class="number">999_999</span>)]), <span class="string">"true"</span>);
+<a href=#2182 id=2182 data-nosnippet>2182</a>        <span class="macro">assert_eq!</span>(
+<a href=#2183 id=2183 data-nosnippet>2183</a>            m.directories,
+<a href=#2184 id=2184 data-nosnippet>2184</a>            <span class="prelude-val">Err</span>(<span class="string">"true read no working directory"</span>.to_string())
+<a href=#2185 id=2185 data-nosnippet>2185</a>        );
+<a href=#2186 id=2186 data-nosnippet>2186</a>    }
+<a href=#2187 id=2187 data-nosnippet>2187</a>
+<a href=#2188 id=2188 data-nosnippet>2188</a>    <span class="attr">#[test]
+<a href=#2189 id=2189 data-nosnippet>2189</a>    </span><span class="kw">fn </span>the_environments_are_read_for_the_processes_this_user_may_read() {
+<a href=#2190 id=2190 data-nosnippet>2190</a>        <span class="kw">let </span>me = std::process::id();
+<a href=#2191 id=2191 data-nosnippet>2191</a>        <span class="kw">let </span>mine = |pid: u32| Process {
+<a href=#2192 id=2192 data-nosnippet>2192</a>            pid,
+<a href=#2193 id=2193 data-nosnippet>2193</a>            uid: <span class="number">501</span>,
+<a href=#2194 id=2194 data-nosnippet>2194</a>            ..Process::default()
+<a href=#2195 id=2195 data-nosnippet>2195</a>        };
+<a href=#2196 id=2196 data-nosnippet>2196</a>        <span class="comment">// a live process of this user whose environment cannot be read: none could be
+<a href=#2197 id=2197 data-nosnippet>2197</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>procs = <span class="macro">vec!</span>[mine(me)];
+<a href=#2198 id=2198 data-nosnippet>2198</a>        <span class="macro">assert_eq!</span>(
+<a href=#2199 id=2199 data-nosnippet>2199</a>            read_environments(<span class="kw-2">&amp;mut </span>procs, <span class="number">1</span>, <span class="number">501</span>, |<span class="kw">_</span>| <span class="prelude-val">None</span>).unwrap_err(),
+<a href=#2200 id=2200 data-nosnippet>2200</a>            <span class="string">"the environment of none of 1 process(es) of this user could be read"
+<a href=#2201 id=2201 data-nosnippet>2201</a>        </span>);
+<a href=#2202 id=2202 data-nosnippet>2202</a>        <span class="comment">// one gone since the table was listed is no failure
+<a href=#2203 id=2203 data-nosnippet>2203</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>procs = <span class="macro">vec!</span>[mine(<span class="number">4_000_000_000</span>)];
+<a href=#2204 id=2204 data-nosnippet>2204</a>        <span class="macro">assert_eq!</span>(read_environments(<span class="kw-2">&amp;mut </span>procs, <span class="number">1</span>, <span class="number">501</span>, |<span class="kw">_</span>| <span class="prelude-val">None</span>), <span class="prelude-val">Ok</span>(()));
+<a href=#2205 id=2205 data-nosnippet>2205</a>        <span class="comment">// the asker itself and another user's processes are not read; the rest keep only
+<a href=#2206 id=2206 data-nosnippet>2206</a>        // the variables a sweep asks about
+<a href=#2207 id=2207 data-nosnippet>2207</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>procs = <span class="macro">vec!</span>[
+<a href=#2208 id=2208 data-nosnippet>2208</a>            mine(me),
+<a href=#2209 id=2209 data-nosnippet>2209</a>            Process {
+<a href=#2210 id=2210 data-nosnippet>2210</a>                pid: <span class="number">7</span>,
+<a href=#2211 id=2211 data-nosnippet>2211</a>                uid: <span class="number">0</span>,
+<a href=#2212 id=2212 data-nosnippet>2212</a>                ..Process::default()
+<a href=#2213 id=2213 data-nosnippet>2213</a>            },
+<a href=#2214 id=2214 data-nosnippet>2214</a>            mine(<span class="number">1</span>),
+<a href=#2215 id=2215 data-nosnippet>2215</a>        ];
+<a href=#2216 id=2216 data-nosnippet>2216</a>        <span class="kw">let </span>read = |pid: u32| {
+<a href=#2217 id=2217 data-nosnippet>2217</a>            <span class="macro">assert_ne!</span>(pid, <span class="number">7</span>, <span class="string">"another user's process is not read"</span>);
+<a href=#2218 id=2218 data-nosnippet>2218</a>            <span class="prelude-val">Some</span>(<span class="macro">vec!</span>[
+<a href=#2219 id=2219 data-nosnippet>2219</a>                <span class="string">"CARGO_TARGET_DIR=/t"</span>.to_string(),
+<a href=#2220 id=2220 data-nosnippet>2220</a>                <span class="string">"PATH=/bin"</span>.to_string(),
+<a href=#2221 id=2221 data-nosnippet>2221</a>            ])
+<a href=#2222 id=2222 data-nosnippet>2222</a>        };
+<a href=#2223 id=2223 data-nosnippet>2223</a>        <span class="macro">assert_eq!</span>(read_environments(<span class="kw-2">&amp;mut </span>procs, <span class="number">1</span>, <span class="number">501</span>, read), <span class="prelude-val">Ok</span>(()));
+<a href=#2224 id=2224 data-nosnippet>2224</a>        <span class="macro">assert_eq!</span>(
+<a href=#2225 id=2225 data-nosnippet>2225</a>            procs[<span class="number">0</span>].env,
+<a href=#2226 id=2226 data-nosnippet>2226</a>            <span class="prelude-val">Some</span>(<span class="macro">vec!</span>[(<span class="string">"CARGO_TARGET_DIR"</span>.to_string(), <span class="string">"/t"</span>.to_string())])
+<a href=#2227 id=2227 data-nosnippet>2227</a>        );
+<a href=#2228 id=2228 data-nosnippet>2228</a>        <span class="macro">assert_eq!</span>((procs[<span class="number">1</span>].env.as_ref(), procs[<span class="number">2</span>].env.as_ref()), (<span class="prelude-val">None</span>, <span class="prelude-val">None</span>));
+<a href=#2229 id=2229 data-nosnippet>2229</a>        <span class="comment">// root reads every user's
+<a href=#2230 id=2230 data-nosnippet>2230</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>procs = <span class="macro">vec!</span>[Process {
+<a href=#2231 id=2231 data-nosnippet>2231</a>            pid: me,
+<a href=#2232 id=2232 data-nosnippet>2232</a>            uid: <span class="number">501</span>,
+<a href=#2233 id=2233 data-nosnippet>2233</a>            ..Process::default()
+<a href=#2234 id=2234 data-nosnippet>2234</a>        }];
+<a href=#2235 id=2235 data-nosnippet>2235</a>        <span class="macro">assert_eq!</span>(
+<a href=#2236 id=2236 data-nosnippet>2236</a>            read_environments(<span class="kw-2">&amp;mut </span>procs, <span class="number">1</span>, <span class="number">0</span>, |<span class="kw">_</span>| <span class="prelude-val">Some</span>(<span class="macro">vec!</span>[<span class="string">"HOME=/h"</span>.into()])),
+<a href=#2237 id=2237 data-nosnippet>2237</a>            <span class="prelude-val">Ok</span>(())
+<a href=#2238 id=2238 data-nosnippet>2238</a>        );
+<a href=#2239 id=2239 data-nosnippet>2239</a>        <span class="macro">assert_eq!</span>(
+<a href=#2240 id=2240 data-nosnippet>2240</a>            procs[<span class="number">0</span>].env,
+<a href=#2241 id=2241 data-nosnippet>2241</a>            <span class="prelude-val">Some</span>(<span class="macro">vec!</span>[(<span class="string">"HOME"</span>.to_string(), <span class="string">"/h"</span>.to_string())])
+<a href=#2242 id=2242 data-nosnippet>2242</a>        );
+<a href=#2243 id=2243 data-nosnippet>2243</a>
+<a href=#2244 id=2244 data-nosnippet>2244</a>        <span class="comment">// the derive lock the environment names, and an empty value that names none
+<a href=#2245 id=2245 data-nosnippet>2245</a>        </span><span class="macro">assert_eq!</span>(derive_lock_at(<span class="prelude-val">None</span>), <span class="prelude-val">None</span>);
+<a href=#2246 id=2246 data-nosnippet>2246</a>        <span class="macro">assert_eq!</span>(derive_lock_at(<span class="prelude-val">Some</span>(<span class="string">""</span>.into())), <span class="prelude-val">None</span>);
+<a href=#2247 id=2247 data-nosnippet>2247</a>        <span class="macro">assert_eq!</span>(
+<a href=#2248 id=2248 data-nosnippet>2248</a>            derive_lock_at(<span class="prelude-val">Some</span>(<span class="string">"/l/.derive.lock"</span>.into())),
+<a href=#2249 id=2249 data-nosnippet>2249</a>            <span class="prelude-val">Some</span>(PathBuf::from(<span class="string">"/l/.derive.lock"</span>))
+<a href=#2250 id=2250 data-nosnippet>2250</a>        );
+<a href=#2251 id=2251 data-nosnippet>2251</a>    }
+<a href=#2252 id=2252 data-nosnippet>2252</a>
+<a href=#2253 id=2253 data-nosnippet>2253</a>    <span class="attr">#[test]
+<a href=#2254 id=2254 data-nosnippet>2254</a>    </span><span class="kw">fn </span>a_reading_cut_short_is_no_process_and_no_environment() {
+<a href=#2255 id=2255 data-nosnippet>2255</a>        <span class="kw">let </span>ps = parse_ps(<span class="string">"\n12\n12 1\n12 x 0 a\n12 1 y a\n  7 1 0\n"</span>);
+<a href=#2256 id=2256 data-nosnippet>2256</a>        <span class="macro">assert_eq!</span>(ps.len(), <span class="number">1</span>, <span class="string">"{ps:?}"</span>);
+<a href=#2257 id=2257 data-nosnippet>2257</a>        <span class="macro">assert_eq!</span>((ps[<span class="number">0</span>].pid, ps[<span class="number">0</span>].ppid, ps[<span class="number">0</span>].uid), (<span class="number">7</span>, <span class="number">1</span>, <span class="number">0</span>));
+<a href=#2258 id=2258 data-nosnippet>2258</a>        <span class="macro">assert_eq!</span>(ps[<span class="number">0</span>].args, <span class="string">""</span>);
+<a href=#2259 id=2259 data-nosnippet>2259</a>        <span class="comment">// a negative argc, an executable path with no end, fewer arguments than argc
+<a href=#2260 id=2260 data-nosnippet>2260</a>        </span><span class="macro">assert_eq!</span>(procargs_environment(<span class="kw-2">&amp;</span>(-<span class="number">1i32</span>).to_ne_bytes()), <span class="prelude-val">None</span>);
+<a href=#2261 id=2261 data-nosnippet>2261</a>        <span class="kw">let </span><span class="kw-2">mut </span>buf = <span class="number">1i32</span>.to_ne_bytes().to_vec();
+<a href=#2262 id=2262 data-nosnippet>2262</a>        buf.extend_from_slice(<span class="string">b"/bin/sleep"</span>);
+<a href=#2263 id=2263 data-nosnippet>2263</a>        <span class="macro">assert_eq!</span>(procargs_environment(<span class="kw-2">&amp;</span>buf), <span class="prelude-val">None</span>);
+<a href=#2264 id=2264 data-nosnippet>2264</a>        <span class="kw">let </span><span class="kw-2">mut </span>buf = <span class="number">3i32</span>.to_ne_bytes().to_vec();
+<a href=#2265 id=2265 data-nosnippet>2265</a>        buf.extend_from_slice(<span class="string">b"/bin/x\0\0a\0"</span>);
+<a href=#2266 id=2266 data-nosnippet>2266</a>        <span class="macro">assert_eq!</span>(procargs_environment(<span class="kw-2">&amp;</span>buf), <span class="prelude-val">None</span>);
+<a href=#2267 id=2267 data-nosnippet>2267</a>        <span class="comment">// a segment without a `-` is the issue as a whole
+<a href=#2268 id=2268 data-nosnippet>2268</a>        </span><span class="macro">assert_eq!</span>(issue_of_branch(<span class="string">"fix/I0077"</span>), <span class="prelude-val">Some</span>(<span class="string">"I0077"</span>.into()));
+<a href=#2269 id=2269 data-nosnippet>2269</a>        <span class="macro">assert_eq!</span>(Tree::default().issue(), <span class="prelude-val">None</span>);
+<a href=#2270 id=2270 data-nosnippet>2270</a>    }
+<a href=#2271 id=2271 data-nosnippet>2271</a>
+<a href=#2272 id=2272 data-nosnippet>2272</a>    <span class="attr">#[test]
+<a href=#2273 id=2273 data-nosnippet>2273</a>    </span><span class="kw">fn </span>the_tree_of_a_path_reads_its_git_directory_and_its_primary_checkout() {
+<a href=#2274 id=2274 data-nosnippet>2274</a>        <span class="kw">let </span>f = Fixture::new();
+<a href=#2275 id=2275 data-nosnippet>2275</a>        <span class="kw">let </span>repo = f.root.join(<span class="string">"repo"</span>);
+<a href=#2276 id=2276 data-nosnippet>2276</a>        <span class="comment">// the primary checkout is its own primary: it has no commondir
+<a href=#2277 id=2277 data-nosnippet>2277</a>        </span><span class="kw">let </span>t = Tree::of(<span class="kw-2">&amp;</span>repo).unwrap();
+<a href=#2278 id=2278 data-nosnippet>2278</a>        <span class="macro">assert_eq!</span>(t.primary.as_deref(), <span class="prelude-val">Some</span>(repo.as_path()));
+<a href=#2279 id=2279 data-nosnippet>2279</a>        <span class="macro">assert_eq!</span>(t.branch.as_deref(), <span class="prelude-val">Some</span>(<span class="string">"master"</span>));
+<a href=#2280 id=2280 data-nosnippet>2280</a>
+<a href=#2281 id=2281 data-nosnippet>2281</a>        <span class="comment">// a linked tree whose commondir is absolute
+<a href=#2282 id=2282 data-nosnippet>2282</a>        </span><span class="kw">let </span>linked = f.root.join(<span class="string">"linked"</span>);
+<a href=#2283 id=2283 data-nosnippet>2283</a>        <span class="kw">let </span>gitdir = f.root.join(<span class="string">"linked.git"</span>);
+<a href=#2284 id=2284 data-nosnippet>2284</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>linked).unwrap();
+<a href=#2285 id=2285 data-nosnippet>2285</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>gitdir).unwrap();
+<a href=#2286 id=2286 data-nosnippet>2286</a>        std::fs::write(
+<a href=#2287 id=2287 data-nosnippet>2287</a>            linked.join(<span class="string">".git"</span>),
+<a href=#2288 id=2288 data-nosnippet>2288</a>            <span class="macro">format!</span>(<span class="string">"gitdir: {}\n"</span>, gitdir.display()),
+<a href=#2289 id=2289 data-nosnippet>2289</a>        )
+<a href=#2290 id=2290 data-nosnippet>2290</a>        .unwrap();
+<a href=#2291 id=2291 data-nosnippet>2291</a>        std::fs::write(gitdir.join(<span class="string">"HEAD"</span>), <span class="string">"ref: refs/heads/I0007-y\n"</span>).unwrap();
+<a href=#2292 id=2292 data-nosnippet>2292</a>        std::fs::write(
+<a href=#2293 id=2293 data-nosnippet>2293</a>            gitdir.join(<span class="string">"commondir"</span>),
+<a href=#2294 id=2294 data-nosnippet>2294</a>            <span class="macro">format!</span>(<span class="string">"{}\n"</span>, repo.join(<span class="string">".git"</span>).display()),
+<a href=#2295 id=2295 data-nosnippet>2295</a>        )
+<a href=#2296 id=2296 data-nosnippet>2296</a>        .unwrap();
+<a href=#2297 id=2297 data-nosnippet>2297</a>        <span class="kw">let </span>t = Tree::of(<span class="kw-2">&amp;</span>linked).unwrap();
+<a href=#2298 id=2298 data-nosnippet>2298</a>        <span class="macro">assert_eq!</span>(t.primary.as_deref(), <span class="prelude-val">Some</span>(repo.as_path()));
+<a href=#2299 id=2299 data-nosnippet>2299</a>        <span class="macro">assert_eq!</span>(t.issue().as_deref(), <span class="prelude-val">Some</span>(<span class="string">"I0007"</span>));
+<a href=#2300 id=2300 data-nosnippet>2300</a>
+<a href=#2301 id=2301 data-nosnippet>2301</a>        <span class="comment">// a link to a git directory that is not there: no HEAD, no branch, and not knowing
+<a href=#2302 id=2302 data-nosnippet>2302</a>        // whether git is active keeps it; its primary is `/`, which has no derive lock
+<a href=#2303 id=2303 data-nosnippet>2303</a>        </span><span class="kw">let </span>broken = f.root.join(<span class="string">"broken"</span>);
+<a href=#2304 id=2304 data-nosnippet>2304</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>broken).unwrap();
+<a href=#2305 id=2305 data-nosnippet>2305</a>        std::fs::write(broken.join(<span class="string">".git"</span>), <span class="string">"gitdir: /nonexistent-mj-liveness\n"</span>).unwrap();
+<a href=#2306 id=2306 data-nosnippet>2306</a>        <span class="kw">let </span>t = Tree::of(<span class="kw-2">&amp;</span>broken).unwrap();
+<a href=#2307 id=2307 data-nosnippet>2307</a>        <span class="macro">assert_eq!</span>(
+<a href=#2308 id=2308 data-nosnippet>2308</a>            (t.branch.as_deref(), t.primary.as_deref()),
+<a href=#2309 id=2309 data-nosnippet>2309</a>            (<span class="prelude-val">None</span>, <span class="prelude-val">Some</span>(Path::new(<span class="string">"/"</span>)))
+<a href=#2310 id=2310 data-nosnippet>2310</a>        );
+<a href=#2311 id=2311 data-nosnippet>2311</a>        <span class="kw">let </span>p = judge(
+<a href=#2312 id=2312 data-nosnippet>2312</a>            <span class="kw-2">&amp;</span>[broken.to_string_lossy().into_owned()],
+<a href=#2313 id=2313 data-nosnippet>2313</a>            DEFAULT_IDLE_SECONDS,
+<a href=#2314 id=2314 data-nosnippet>2314</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
+<a href=#2315 id=2315 data-nosnippet>2315</a>            <span class="kw-2">&amp;</span>Nobody,
+<a href=#2316 id=2316 data-nosnippet>2316</a>            <span class="kw-2">&amp;</span>f.places,
+<a href=#2317 id=2317 data-nosnippet>2317</a>            SystemTime::now(),
+<a href=#2318 id=2318 data-nosnippet>2318</a>        )
+<a href=#2319 id=2319 data-nosnippet>2319</a>        .paths
+<a href=#2320 id=2320 data-nosnippet>2320</a>        .remove(<span class="number">0</span>);
+<a href=#2321 id=2321 data-nosnippet>2321</a>        <span class="macro">assert_eq!</span>(signals(<span class="kw-2">&amp;</span>p), <span class="macro">vec!</span>[LivenessSignal::Unreadable], <span class="string">"{p:?}"</span>);
+<a href=#2322 id=2322 data-nosnippet>2322</a>        <span class="macro">assert!</span>(
+<a href=#2323 id=2323 data-nosnippet>2323</a>            p.reasons[<span class="number">0</span>].detail.contains(<span class="string">"HEAD could not be stat'ed"</span>),
+<a href=#2324 id=2324 data-nosnippet>2324</a>            <span class="string">"{p:?}"
+<a href=#2325 id=2325 data-nosnippet>2325</a>        </span>);
+<a href=#2326 id=2326 data-nosnippet>2326</a>
+<a href=#2327 id=2327 data-nosnippet>2327</a>        <span class="comment">// a `.git` that names no git directory at all
+<a href=#2328 id=2328 data-nosnippet>2328</a>        </span><span class="kw">let </span>stray = f.root.join(<span class="string">"stray"</span>);
+<a href=#2329 id=2329 data-nosnippet>2329</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>stray).unwrap();
+<a href=#2330 id=2330 data-nosnippet>2330</a>        std::fs::write(stray.join(<span class="string">".git"</span>), <span class="string">"not a link\n"</span>).unwrap();
+<a href=#2331 id=2331 data-nosnippet>2331</a>        <span class="kw">let </span>p = judge(
+<a href=#2332 id=2332 data-nosnippet>2332</a>            <span class="kw-2">&amp;</span>[stray.to_string_lossy().into_owned()],
+<a href=#2333 id=2333 data-nosnippet>2333</a>            DEFAULT_IDLE_SECONDS,
+<a href=#2334 id=2334 data-nosnippet>2334</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
+<a href=#2335 id=2335 data-nosnippet>2335</a>            <span class="kw-2">&amp;</span>Nobody,
+<a href=#2336 id=2336 data-nosnippet>2336</a>            <span class="kw-2">&amp;</span>f.places,
+<a href=#2337 id=2337 data-nosnippet>2337</a>            SystemTime::now(),
+<a href=#2338 id=2338 data-nosnippet>2338</a>        )
+<a href=#2339 id=2339 data-nosnippet>2339</a>        .paths
+<a href=#2340 id=2340 data-nosnippet>2340</a>        .remove(<span class="number">0</span>);
+<a href=#2341 id=2341 data-nosnippet>2341</a>        <span class="macro">assert_eq!</span>(signals(<span class="kw-2">&amp;</span>p), <span class="macro">vec!</span>[LivenessSignal::Unreadable], <span class="string">"{p:?}"</span>);
+<a href=#2342 id=2342 data-nosnippet>2342</a>        <span class="macro">assert!</span>(p.reasons[<span class="number">0</span>].detail.contains(<span class="string">"git directory of"</span>), <span class="string">"{p:?}"</span>);
+<a href=#2343 id=2343 data-nosnippet>2343</a>        <span class="macro">assert_eq!</span>(p.tree.as_deref(), <span class="prelude-val">Some</span>(stray.to_str().unwrap()));
+<a href=#2344 id=2344 data-nosnippet>2344</a>    }
+<a href=#2345 id=2345 data-nosnippet>2345</a>
+<a href=#2346 id=2346 data-nosnippet>2346</a>    <span class="attr">#[test]
+<a href=#2347 id=2347 data-nosnippet>2347</a>    </span><span class="kw">fn </span>a_missing_index_is_no_activity_and_an_unreadable_task_record_is_not_knowing() {
+<a href=#2348 id=2348 data-nosnippet>2348</a>        <span class="kw">let </span>f = Fixture::new();
+<a href=#2349 id=2349 data-nosnippet>2349</a>        std::fs::remove_file(f.gitdir().join(<span class="string">"index"</span>)).unwrap();
+<a href=#2350 id=2350 data-nosnippet>2350</a>        <span class="kw">let </span>p = f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Nobody);
+<a href=#2351 id=2351 data-nosnippet>2351</a>        <span class="macro">assert_eq!</span>(p.verdict, LivenessVerdict::Reclaim, <span class="string">"{p:?}"</span>);
+<a href=#2352 id=2352 data-nosnippet>2352</a>        <span class="comment">// an empty task record is no task
+<a href=#2353 id=2353 data-nosnippet>2353</a>        </span><span class="kw">let </span>state = f.wt.join(<span class="string">".ai/local/state"</span>);
+<a href=#2354 id=2354 data-nosnippet>2354</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>state).unwrap();
+<a href=#2355 id=2355 data-nosnippet>2355</a>        std::fs::write(state.join(<span class="string">"current.yaml"</span>), <span class="string">"  \n"</span>).unwrap();
+<a href=#2356 id=2356 data-nosnippet>2356</a>        <span class="macro">assert_eq!</span>(
+<a href=#2357 id=2357 data-nosnippet>2357</a>            f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Nobody).verdict,
+<a href=#2358 id=2358 data-nosnippet>2358</a>            LivenessVerdict::Reclaim
+<a href=#2359 id=2359 data-nosnippet>2359</a>        );
+<a href=#2360 id=2360 data-nosnippet>2360</a>        <span class="comment">// one that cannot be read keeps it
+<a href=#2361 id=2361 data-nosnippet>2361</a>        </span>std::fs::remove_file(state.join(<span class="string">"current.yaml"</span>)).unwrap();
+<a href=#2362 id=2362 data-nosnippet>2362</a>        std::fs::create_dir_all(state.join(<span class="string">"current.yaml"</span>)).unwrap();
+<a href=#2363 id=2363 data-nosnippet>2363</a>        <span class="kw">let </span>p = f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Nobody);
+<a href=#2364 id=2364 data-nosnippet>2364</a>        <span class="macro">assert_eq!</span>(signals(<span class="kw-2">&amp;</span>p), <span class="macro">vec!</span>[LivenessSignal::Unreadable]);
+<a href=#2365 id=2365 data-nosnippet>2365</a>        <span class="macro">assert!</span>(p.reasons[<span class="number">0</span>].detail.contains(<span class="string">"could not be read"</span>), <span class="string">"{p:?}"</span>);
+<a href=#2366 id=2366 data-nosnippet>2366</a>    }
+<a href=#2367 id=2367 data-nosnippet>2367</a>
+<a href=#2368 id=2368 data-nosnippet>2368</a>    <span class="attr">#[test]
+<a href=#2369 id=2369 data-nosnippet>2369</a>    </span><span class="kw">fn </span>a_lease_that_cannot_name_a_live_address_is_said_to_be_so() {
+<a href=#2370 id=2370 data-nosnippet>2370</a>        <span class="kw">let </span>f = Fixture::new();
+<a href=#2371 id=2371 data-nosnippet>2371</a>        <span class="macro">assert_eq!</span>(server_of(<span class="kw-2">&amp;</span>f.wt), <span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>));
+<a href=#2372 id=2372 data-nosnippet>2372</a>        lease(<span class="kw-2">&amp;</span>f.wt, <span class="string">""</span>);
+<a href=#2373 id=2373 data-nosnippet>2373</a>        <span class="macro">assert!</span>(server_of(<span class="kw-2">&amp;</span>f.wt).unwrap_err().contains(<span class="string">"is being written"</span>));
+<a href=#2374 id=2374 data-nosnippet>2374</a>        lease(<span class="kw-2">&amp;</span>f.wt, <span class="string">"garbage"</span>);
+<a href=#2375 id=2375 data-nosnippet>2375</a>        <span class="macro">assert!</span>(server_of(<span class="kw-2">&amp;</span>f.wt).unwrap_err().contains(<span class="string">"not JSON"</span>));
+<a href=#2376 id=2376 data-nosnippet>2376</a>        lease(
+<a href=#2377 id=2377 data-nosnippet>2377</a>            <span class="kw-2">&amp;</span>f.wt,
+<a href=#2378 id=2378 data-nosnippet>2378</a>            <span class="kw-2">&amp;</span>lease_document(<span class="kw-2">&amp;</span>f.wt, <span class="number">4_000_000_000</span>, <span class="prelude-val">Some</span>(<span class="string">"http://x"</span>)),
+<a href=#2379 id=2379 data-nosnippet>2379</a>        );
+<a href=#2380 id=2380 data-nosnippet>2380</a>        <span class="macro">assert_eq!</span>(server_of(<span class="kw-2">&amp;</span>f.wt), <span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>), <span class="string">"a dead server is none"</span>);
+<a href=#2381 id=2381 data-nosnippet>2381</a>        lease(<span class="kw-2">&amp;</span>f.wt, <span class="kw-2">&amp;</span>lease_document(<span class="kw-2">&amp;</span>f.wt, std::process::id(), <span class="prelude-val">None</span>));
+<a href=#2382 id=2382 data-nosnippet>2382</a>        <span class="macro">assert!</span>(server_of(<span class="kw-2">&amp;</span>f.wt).unwrap_err().contains(<span class="string">"still binding"</span>));
+<a href=#2383 id=2383 data-nosnippet>2383</a>        <span class="comment">// a board whose server is starting cannot be read, which keeps it
+<a href=#2384 id=2384 data-nosnippet>2384</a>        </span>lease(<span class="kw-2">&amp;</span>f.wt, <span class="string">""</span>);
+<a href=#2385 id=2385 data-nosnippet>2385</a>        <span class="kw">let </span>p = f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Nobody);
+<a href=#2386 id=2386 data-nosnippet>2386</a>        <span class="macro">assert_eq!</span>(signals(<span class="kw-2">&amp;</span>p), <span class="macro">vec!</span>[LivenessSignal::Unreadable]);
+<a href=#2387 id=2387 data-nosnippet>2387</a>        <span class="macro">assert!</span>(
+<a href=#2388 id=2388 data-nosnippet>2388</a>            p.reasons[<span class="number">0</span>].detail.contains(<span class="string">"its board could not be read"</span>),
+<a href=#2389 id=2389 data-nosnippet>2389</a>            <span class="string">"{p:?}"
+<a href=#2390 id=2390 data-nosnippet>2390</a>        </span>);
+<a href=#2391 id=2391 data-nosnippet>2391</a>    }
+<a href=#2392 id=2392 data-nosnippet>2392</a>
+<a href=#2393 id=2393 data-nosnippet>2393</a>    <span class="attr">#[test]
+<a href=#2394 id=2394 data-nosnippet>2394</a>    </span><span class="kw">fn </span>only_a_peer_that_is_attached_or_announced_holds_the_board() {
+<a href=#2395 id=2395 data-nosnippet>2395</a>        <span class="kw">let </span>f = Fixture::new();
+<a href=#2396 id=2396 data-nosnippet>2396</a>        lease(
+<a href=#2397 id=2397 data-nosnippet>2397</a>            <span class="kw-2">&amp;</span>f.wt,
+<a href=#2398 id=2398 data-nosnippet>2398</a>            <span class="kw-2">&amp;</span>lease_document(<span class="kw-2">&amp;</span>f.wt, std::process::id(), <span class="prelude-val">Some</span>(<span class="string">"http://127.0.0.1:9"</span>)),
+<a href=#2399 id=2399 data-nosnippet>2399</a>        );
+<a href=#2400 id=2400 data-nosnippet>2400</a>        <span class="kw">let </span>board = <span class="macro">serde_json::json!</span>({<span class="string">"peers"</span>: [
+<a href=#2401 id=2401 data-nosnippet>2401</a>            {<span class="string">"id"</span>: <span class="string">"p1"</span>, <span class="string">"client"</span>: {<span class="string">"name"</span>: <span class="string">"a"</span>}, <span class="string">"attached"</span>: <span class="bool-val">false</span>, <span class="string">"claims"</span>: [<span class="string">"c"</span>]},
+<a href=#2402 id=2402 data-nosnippet>2402</a>            {<span class="string">"id"</span>: <span class="string">"p2"</span>, <span class="string">"client"</span>: {<span class="string">"name"</span>: <span class="string">"b"</span>}, <span class="string">"attached"</span>: <span class="bool-val">false</span>, <span class="string">"claims"</span>: [],
+<a href=#2403 id=2403 data-nosnippet>2403</a>             <span class="string">"announcement"</span>: {<span class="string">"intent"</span>: <span class="string">"x"</span>}},
+<a href=#2404 id=2404 data-nosnippet>2404</a>            {<span class="string">"id"</span>: <span class="string">"p3"</span>, <span class="string">"client"</span>: {<span class="string">"name"</span>: <span class="string">"c"</span>}, <span class="string">"attached"</span>: <span class="bool-val">false</span>, <span class="string">"claims"</span>: []},
+<a href=#2405 id=2405 data-nosnippet>2405</a>        ]});
+<a href=#2406 id=2406 data-nosnippet>2406</a>        <span class="kw">let </span>p = f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Answering(Value::Null, board));
+<a href=#2407 id=2407 data-nosnippet>2407</a>        <span class="macro">assert_eq!</span>(signals(<span class="kw-2">&amp;</span>p), <span class="macro">vec!</span>[LivenessSignal::BoardClaim]);
+<a href=#2408 id=2408 data-nosnippet>2408</a>        <span class="kw">let </span>d = <span class="kw-2">&amp;</span>p.reasons[<span class="number">0</span>].detail;
+<a href=#2409 id=2409 data-nosnippet>2409</a>        <span class="macro">assert!</span>(
+<a href=#2410 id=2410 data-nosnippet>2410</a>            d.contains(<span class="string">"p1 (a) announced work here"</span>) &amp;&amp; d.contains(<span class="string">"p2 (b) announced work here"</span>),
+<a href=#2411 id=2411 data-nosnippet>2411</a>            <span class="string">"{d}"
+<a href=#2412 id=2412 data-nosnippet>2412</a>        </span>);
+<a href=#2413 id=2413 data-nosnippet>2413</a>        <span class="macro">assert!</span>(!d.contains(<span class="string">"p3"</span>), <span class="string">"{d}"</span>);
+<a href=#2414 id=2414 data-nosnippet>2414</a>        <span class="comment">// a board of peers that only look is no claim
+<a href=#2415 id=2415 data-nosnippet>2415</a>        </span><span class="kw">let </span>idle = <span class="macro">serde_json::json!</span>({<span class="string">"peers"</span>: [
+<a href=#2416 id=2416 data-nosnippet>2416</a>            {<span class="string">"id"</span>: <span class="string">"p3"</span>, <span class="string">"client"</span>: {<span class="string">"name"</span>: <span class="string">"c"</span>}, <span class="string">"attached"</span>: <span class="bool-val">false</span>, <span class="string">"claims"</span>: []},
+<a href=#2417 id=2417 data-nosnippet>2417</a>        ]});
+<a href=#2418 id=2418 data-nosnippet>2418</a>        <span class="macro">assert_eq!</span>(
+<a href=#2419 id=2419 data-nosnippet>2419</a>            f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Answering(Value::Null, idle))
+<a href=#2420 id=2420 data-nosnippet>2420</a>                .verdict,
+<a href=#2421 id=2421 data-nosnippet>2421</a>            LivenessVerdict::Reclaim
+<a href=#2422 id=2422 data-nosnippet>2422</a>        );
+<a href=#2423 id=2423 data-nosnippet>2423</a>    }
+<a href=#2424 id=2424 data-nosnippet>2424</a>
+<a href=#2425 id=2425 data-nosnippet>2425</a>    <span class="attr">#[test]
+<a href=#2426 id=2426 data-nosnippet>2426</a>    </span><span class="kw">fn </span>the_mesh_is_read_once_per_repository_and_only_what_names_the_tree_keeps_it() {
+<a href=#2427 id=2427 data-nosnippet>2427</a>        <span class="kw">let </span>f = Fixture::new();
+<a href=#2428 id=2428 data-nosnippet>2428</a>        <span class="kw">let </span>repo = declare_mesh(<span class="kw-2">&amp;</span>f);
+<a href=#2429 id=2429 data-nosnippet>2429</a>        lease(
+<a href=#2430 id=2430 data-nosnippet>2430</a>            <span class="kw-2">&amp;</span>repo,
+<a href=#2431 id=2431 data-nosnippet>2431</a>            <span class="kw-2">&amp;</span>lease_document(<span class="kw-2">&amp;</span>repo, std::process::id(), <span class="prelude-val">Some</span>(<span class="string">"http://127.0.0.1:9"</span>)),
+<a href=#2432 id=2432 data-nosnippet>2432</a>        );
+<a href=#2433 id=2433 data-nosnippet>2433</a>        <span class="kw">let </span>mesh = <span class="macro">serde_json::json!</span>({<span class="string">"active"</span>: <span class="bool-val">true</span>, <span class="string">"state"</span>: {
+<a href=#2434 id=2434 data-nosnippet>2434</a>            <span class="string">"claims"</span>: [
+<a href=#2435 id=2435 data-nosnippet>2435</a>                {<span class="string">"key"</span>: <span class="string">"s/other"</span>, <span class="string">"issue"</span>: <span class="string">"I1"</span>, <span class="string">"scope"</span>: [<span class="string">"/elsewhere"</span>],
+<a href=#2436 id=2436 data-nosnippet>2436</a>                 <span class="string">"state"</span>: {<span class="string">"state"</span>: <span class="string">"held"</span>}},
+<a href=#2437 id=2437 data-nosnippet>2437</a>            ],
+<a href=#2438 id=2438 data-nosnippet>2438</a>            <span class="string">"sessions"</span>: [
+<a href=#2439 id=2439 data-nosnippet>2439</a>                {<span class="string">"key"</span>: <span class="string">"s/closed"</span>, <span class="string">"state"</span>: <span class="string">"closed"</span>, <span class="string">"info"</span>: {<span class="string">"branch"</span>: <span class="string">"feature/I4346-x"</span>}},
+<a href=#2440 id=2440 data-nosnippet>2440</a>                {<span class="string">"key"</span>: <span class="string">"s/by-issue"</span>, <span class="string">"state"</span>: <span class="string">"active"</span>,
+<a href=#2441 id=2441 data-nosnippet>2441</a>                 <span class="string">"info"</span>: {<span class="string">"branch"</span>: <span class="string">"fix/I4346-y"</span>, <span class="string">"issue"</span>: <span class="string">"I4346"</span>}},
+<a href=#2442 id=2442 data-nosnippet>2442</a>                {<span class="string">"key"</span>: <span class="string">"s/unrelated"</span>, <span class="string">"state"</span>: <span class="string">"active"</span>, <span class="string">"info"</span>: {<span class="string">"branch"</span>: <span class="string">"fix/z"</span>}},
+<a href=#2443 id=2443 data-nosnippet>2443</a>            ],
+<a href=#2444 id=2444 data-nosnippet>2444</a>        }});
+<a href=#2445 id=2445 data-nosnippet>2445</a>        <span class="comment">// two paths of one repository: its mesh is asked once and answers for both
+<a href=#2446 id=2446 data-nosnippet>2446</a>        </span><span class="kw">struct </span>Counting(Value, std::cell::Cell&lt;usize&gt;);
+<a href=#2447 id=2447 data-nosnippet>2447</a>        <span class="kw">impl </span>Servers <span class="kw">for </span>Counting {
+<a href=#2448 id=2448 data-nosnippet>2448</a>            <span class="kw">fn </span>get(<span class="kw-2">&amp;</span><span class="self">self</span>, <span class="kw">_</span>: <span class="kw-2">&amp;</span>str, capability: <span class="kw-2">&amp;</span>str, <span class="kw">_</span>: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;Value, String&gt; {
+<a href=#2449 id=2449 data-nosnippet>2449</a>                <span class="kw">if </span>capability == <span class="string">"mesh.state" </span>{
+<a href=#2450 id=2450 data-nosnippet>2450</a>                    <span class="self">self</span>.<span class="number">1</span>.set(<span class="self">self</span>.<span class="number">1</span>.get() + <span class="number">1</span>);
+<a href=#2451 id=2451 data-nosnippet>2451</a>                    <span class="prelude-val">Ok</span>(<span class="self">self</span>.<span class="number">0</span>.clone())
+<a href=#2452 id=2452 data-nosnippet>2452</a>                } <span class="kw">else </span>{
+<a href=#2453 id=2453 data-nosnippet>2453</a>                    <span class="prelude-val">Ok</span>(Value::Null)
+<a href=#2454 id=2454 data-nosnippet>2454</a>                }
+<a href=#2455 id=2455 data-nosnippet>2455</a>            }
+<a href=#2456 id=2456 data-nosnippet>2456</a>        }
+<a href=#2457 id=2457 data-nosnippet>2457</a>        <span class="kw">let </span>servers = Counting(mesh, std::cell::Cell::new(<span class="number">0</span>));
+<a href=#2458 id=2458 data-nosnippet>2458</a>        <span class="kw">let </span>r = judge(
+<a href=#2459 id=2459 data-nosnippet>2459</a>            <span class="kw-2">&amp;</span>[
+<a href=#2460 id=2460 data-nosnippet>2460</a>                f.target.to_string_lossy().into_owned(),
+<a href=#2461 id=2461 data-nosnippet>2461</a>                f.wt.to_string_lossy().into_owned(),
+<a href=#2462 id=2462 data-nosnippet>2462</a>            ],
+<a href=#2463 id=2463 data-nosnippet>2463</a>            DEFAULT_IDLE_SECONDS,
+<a href=#2464 id=2464 data-nosnippet>2464</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
+<a href=#2465 id=2465 data-nosnippet>2465</a>            <span class="kw-2">&amp;</span>servers,
+<a href=#2466 id=2466 data-nosnippet>2466</a>            <span class="kw-2">&amp;</span>f.places,
+<a href=#2467 id=2467 data-nosnippet>2467</a>            SystemTime::now(),
+<a href=#2468 id=2468 data-nosnippet>2468</a>        );
+<a href=#2469 id=2469 data-nosnippet>2469</a>        <span class="macro">assert!</span>(r.complete, <span class="string">"{:?}"</span>, r.blind);
+<a href=#2470 id=2470 data-nosnippet>2470</a>        <span class="macro">assert_eq!</span>(servers.<span class="number">1</span>.get(), <span class="number">1</span>, <span class="string">"the mesh is read once"</span>);
+<a href=#2471 id=2471 data-nosnippet>2471</a>        <span class="kw">for </span>p <span class="kw">in </span><span class="kw-2">&amp;</span>r.paths {
+<a href=#2472 id=2472 data-nosnippet>2472</a>            <span class="macro">assert_eq!</span>(signals(p), <span class="macro">vec!</span>[LivenessSignal::MeshClaim], <span class="string">"{p:?}"</span>);
+<a href=#2473 id=2473 data-nosnippet>2473</a>            <span class="kw">let </span>d = <span class="kw-2">&amp;</span>p.reasons[<span class="number">0</span>].detail;
+<a href=#2474 id=2474 data-nosnippet>2474</a>            <span class="macro">assert_eq!</span>(d, <span class="string">"session s/by-issue works on I4346"</span>);
+<a href=#2475 id=2475 data-nosnippet>2475</a>        }
+<a href=#2476 id=2476 data-nosnippet>2476</a>
+<a href=#2477 id=2477 data-nosnippet>2477</a>        <span class="comment">// the worktree's own server is starting: that reading fails, and the primary's
+<a href=#2478 id=2478 data-nosnippet>2478</a>        // missing server is said too
+<a href=#2479 id=2479 data-nosnippet>2479</a>        </span>std::fs::remove_file(<span class="kw">crate</span>::lease::lease_file(<span class="kw-2">&amp;</span>repo, <span class="string">".ai/local"</span>)).unwrap();
+<a href=#2480 id=2480 data-nosnippet>2480</a>        lease(<span class="kw-2">&amp;</span>f.wt, <span class="string">""</span>);
+<a href=#2481 id=2481 data-nosnippet>2481</a>        <span class="kw">let </span>r = judge(
+<a href=#2482 id=2482 data-nosnippet>2482</a>            <span class="kw-2">&amp;</span>[f.target.to_string_lossy().into_owned()],
+<a href=#2483 id=2483 data-nosnippet>2483</a>            DEFAULT_IDLE_SECONDS,
+<a href=#2484 id=2484 data-nosnippet>2484</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
+<a href=#2485 id=2485 data-nosnippet>2485</a>            <span class="kw-2">&amp;</span>Nobody,
+<a href=#2486 id=2486 data-nosnippet>2486</a>            <span class="kw-2">&amp;</span>f.places,
+<a href=#2487 id=2487 data-nosnippet>2487</a>            SystemTime::now(),
+<a href=#2488 id=2488 data-nosnippet>2488</a>        );
+<a href=#2489 id=2489 data-nosnippet>2489</a>        <span class="macro">assert!</span>(!r.complete);
+<a href=#2490 id=2490 data-nosnippet>2490</a>        <span class="kw">let </span>blind = r.blind.join(<span class="string">"; "</span>);
+<a href=#2491 id=2491 data-nosnippet>2491</a>        <span class="macro">assert!</span>(
+<a href=#2492 id=2492 data-nosnippet>2492</a>            blind.contains(<span class="string">"is being written"</span>) &amp;&amp; blind.contains(<span class="string">"no server of"</span>),
+<a href=#2493 id=2493 data-nosnippet>2493</a>            <span class="string">"{blind}"
+<a href=#2494 id=2494 data-nosnippet>2494</a>        </span>);
+<a href=#2495 id=2495 data-nosnippet>2495</a>
+<a href=#2496 id=2496 data-nosnippet>2496</a>        <span class="comment">// a mesh switched off in its declaration is not declared
+<a href=#2497 id=2497 data-nosnippet>2497</a>        </span>std::fs::write(
+<a href=#2498 id=2498 data-nosnippet>2498</a>            repo.join(<span class="string">".ai/repo/mesh/m.yaml"</span>),
+<a href=#2499 id=2499 data-nosnippet>2499</a>            <span class="string">"kind: mesh\nenabled: false\n"</span>,
+<a href=#2500 id=2500 data-nosnippet>2500</a>        )
+<a href=#2501 id=2501 data-nosnippet>2501</a>        .unwrap();
+<a href=#2502 id=2502 data-nosnippet>2502</a>        <span class="macro">assert!</span>(!declares_mesh(<span class="kw-2">&amp;</span>repo));
+<a href=#2503 id=2503 data-nosnippet>2503</a>        std::fs::write(
+<a href=#2504 id=2504 data-nosnippet>2504</a>            repo.join(<span class="string">".ai/repo/mesh/m.yaml"</span>),
+<a href=#2505 id=2505 data-nosnippet>2505</a>            <span class="string">"kind: mesh\nenabled: \"true\"\n"</span>,
+<a href=#2506 id=2506 data-nosnippet>2506</a>        )
+<a href=#2507 id=2507 data-nosnippet>2507</a>        .unwrap();
+<a href=#2508 id=2508 data-nosnippet>2508</a>        <span class="macro">assert!</span>(declares_mesh(<span class="kw-2">&amp;</span>repo));
+<a href=#2509 id=2509 data-nosnippet>2509</a>    }
+<a href=#2510 id=2510 data-nosnippet>2510</a>
+<a href=#2511 id=2511 data-nosnippet>2511</a>    <span class="attr">#[test]
+<a href=#2512 id=2512 data-nosnippet>2512</a>    </span><span class="kw">fn </span>a_variable_that_names_no_absolute_directory_names_nothing() {
+<a href=#2513 id=2513 data-nosnippet>2513</a>        <span class="kw">let </span>f = Fixture::new();
+<a href=#2514 id=2514 data-nosnippet>2514</a>        <span class="kw">let </span><span class="kw-2">mut </span>p = other(<span class="number">999_993</span>);
+<a href=#2515 id=2515 data-nosnippet>2515</a>        p.env = <span class="prelude-val">Some</span>(<span class="macro">vec!</span>[
+<a href=#2516 id=2516 data-nosnippet>2516</a>            (
+<a href=#2517 id=2517 data-nosnippet>2517</a>                <span class="string">"CARGO_TARGET_DIR"</span>.into(),
+<a href=#2518 id=2518 data-nosnippet>2518</a>                <span class="string">"apps/majordomus-cli/target"</span>.into(),
+<a href=#2519 id=2519 data-nosnippet>2519</a>            ),
+<a href=#2520 id=2520 data-nosnippet>2520</a>            (MAJORDOMUS_BIN.into(), <span class="string">"/"</span>.into()),
+<a href=#2521 id=2521 data-nosnippet>2521</a>        ]);
+<a href=#2522 id=2522 data-nosnippet>2522</a>        <span class="kw">let </span>answer = f.ask(<span class="kw-2">&amp;</span>machine(<span class="macro">vec!</span>[p]), <span class="kw-2">&amp;</span>Nobody);
+<a href=#2523 id=2523 data-nosnippet>2523</a>        <span class="macro">assert_eq!</span>(answer.verdict, LivenessVerdict::Reclaim, <span class="string">"{answer:?}"</span>);
+<a href=#2524 id=2524 data-nosnippet>2524</a>    }
+<a href=#2525 id=2525 data-nosnippet>2525</a>
+<a href=#2526 id=2526 data-nosnippet>2526</a>    <span class="attr">#[test]
+<a href=#2527 id=2527 data-nosnippet>2527</a>    </span><span class="kw">fn </span>the_offload_queue_keeps_only_what_a_live_run_works_in() {
+<a href=#2528 id=2528 data-nosnippet>2528</a>        <span class="kw">let </span>f = Fixture::new();
+<a href=#2529 id=2529 data-nosnippet>2529</a>        <span class="kw">let </span>me = std::process::id();
+<a href=#2530 id=2530 data-nosnippet>2530</a>        <span class="comment">// a live run elsewhere, a file that is not a run record
+<a href=#2531 id=2531 data-nosnippet>2531</a>        </span>std::fs::create_dir_all(<span class="kw-2">&amp;</span>f.places.offload_runs).unwrap();
+<a href=#2532 id=2532 data-nosnippet>2532</a>        std::fs::write(
+<a href=#2533 id=2533 data-nosnippet>2533</a>            f.places.offload_runs.join(<span class="string">"abc.run"</span>),
+<a href=#2534 id=2534 data-nosnippet>2534</a>            <span class="macro">format!</span>(
+<a href=#2535 id=2535 data-nosnippet>2535</a>                <span class="string">"{}\ntag abc\npid {me}\nhost h\ncwd {}\n"</span>,
+<a href=#2536 id=2536 data-nosnippet>2536</a>                <span class="kw">crate</span>::offload::owner::RUN_SCHEMA,
+<a href=#2537 id=2537 data-nosnippet>2537</a>                f.root.join(<span class="string">"elsewhere"</span>).display()
+<a href=#2538 id=2538 data-nosnippet>2538</a>            ),
+<a href=#2539 id=2539 data-nosnippet>2539</a>        )
+<a href=#2540 id=2540 data-nosnippet>2540</a>        .unwrap();
+<a href=#2541 id=2541 data-nosnippet>2541</a>        std::fs::write(f.places.offload_runs.join(<span class="string">"README"</span>), <span class="string">"not a run\n"</span>).unwrap();
+<a href=#2542 id=2542 data-nosnippet>2542</a>        <span class="comment">// the offload lock: a dead pid, this process (not in the table, then naming the
+<a href=#2543 id=2543 data-nosnippet>2543</a>        // target, then working elsewhere)
+<a href=#2544 id=2544 data-nosnippet>2544</a>        </span>std::fs::create_dir_all(<span class="kw-2">&amp;</span>f.places.offload_lock).unwrap();
+<a href=#2545 id=2545 data-nosnippet>2545</a>        std::fs::write(f.places.offload_lock.join(<span class="string">"4000000000"</span>), <span class="string">""</span>).unwrap();
+<a href=#2546 id=2546 data-nosnippet>2546</a>        std::fs::write(f.places.offload_lock.join(me.to_string()), <span class="string">""</span>).unwrap();
+<a href=#2547 id=2547 data-nosnippet>2547</a>        <span class="kw">let </span>ask = |procs: Vec&lt;Process&gt;| {
+<a href=#2548 id=2548 data-nosnippet>2548</a>            <span class="kw">let </span>m = Machine {
+<a href=#2549 id=2549 data-nosnippet>2549</a>                me: <span class="number">1</span>,
+<a href=#2550 id=2550 data-nosnippet>2550</a>                ..machine(procs)
+<a href=#2551 id=2551 data-nosnippet>2551</a>            };
+<a href=#2552 id=2552 data-nosnippet>2552</a>            f.ask(<span class="kw-2">&amp;</span>m, <span class="kw-2">&amp;</span>Nobody)
+<a href=#2553 id=2553 data-nosnippet>2553</a>        };
+<a href=#2554 id=2554 data-nosnippet>2554</a>        <span class="macro">assert_eq!</span>(ask(Vec::new()).verdict, LivenessVerdict::Reclaim);
+<a href=#2555 id=2555 data-nosnippet>2555</a>        <span class="kw">let </span><span class="kw-2">mut </span>derive = other(me);
+<a href=#2556 id=2556 data-nosnippet>2556</a>        derive.cwd = <span class="prelude-val">Some</span>(f.root.to_string_lossy().into_owned());
+<a href=#2557 id=2557 data-nosnippet>2557</a>        derive.args = <span class="macro">format!</span>(<span class="string">"cargo build --target-dir {}"</span>, f.target.display());
+<a href=#2558 id=2558 data-nosnippet>2558</a>        <span class="kw">let </span>p = ask(<span class="macro">vec!</span>[derive.clone()]);
+<a href=#2559 id=2559 data-nosnippet>2559</a>        <span class="kw">let </span>queued: Vec&lt;<span class="kw">_</span>&gt; = p
+<a href=#2560 id=2560 data-nosnippet>2560</a>            .reasons
+<a href=#2561 id=2561 data-nosnippet>2561</a>            .iter()
+<a href=#2562 id=2562 data-nosnippet>2562</a>            .filter(|r| r.signal == LivenessSignal::QueuePidFile)
+<a href=#2563 id=2563 data-nosnippet>2563</a>            .collect();
+<a href=#2564 id=2564 data-nosnippet>2564</a>        <span class="macro">assert_eq!</span>(queued.len(), <span class="number">1</span>, <span class="string">"{p:?}"</span>);
+<a href=#2565 id=2565 data-nosnippet>2565</a>        <span class="macro">assert!</span>(queued[<span class="number">0</span>].detail.contains(<span class="string">"which works in it"</span>), <span class="string">"{p:?}"</span>);
+<a href=#2566 id=2566 data-nosnippet>2566</a>        derive.args = <span class="string">"cargo build"</span>.into();
+<a href=#2567 id=2567 data-nosnippet>2567</a>        <span class="macro">assert_eq!</span>(ask(<span class="macro">vec!</span>[derive]).verdict, LivenessVerdict::Reclaim);
+<a href=#2568 id=2568 data-nosnippet>2568</a>
+<a href=#2569 id=2569 data-nosnippet>2569</a>        <span class="comment">// a run record that is a directory cannot be read
+<a href=#2570 id=2570 data-nosnippet>2570</a>        </span>std::fs::create_dir_all(f.places.offload_runs.join(<span class="string">"dir.run"</span>)).unwrap();
+<a href=#2571 id=2571 data-nosnippet>2571</a>        <span class="kw">let </span>r = judge(
+<a href=#2572 id=2572 data-nosnippet>2572</a>            <span class="kw-2">&amp;</span>[f.target.to_string_lossy().into_owned()],
+<a href=#2573 id=2573 data-nosnippet>2573</a>            DEFAULT_IDLE_SECONDS,
+<a href=#2574 id=2574 data-nosnippet>2574</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
+<a href=#2575 id=2575 data-nosnippet>2575</a>            <span class="kw-2">&amp;</span>Nobody,
+<a href=#2576 id=2576 data-nosnippet>2576</a>            <span class="kw-2">&amp;</span>f.places,
+<a href=#2577 id=2577 data-nosnippet>2577</a>            SystemTime::now(),
 <a href=#2578 id=2578 data-nosnippet>2578</a>        );
-<a href=#2579 id=2579 data-nosnippet>2579</a>        <span class="comment">// and a records directory that is a file cannot be listed
-<a href=#2580 id=2580 data-nosnippet>2580</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>places = f.places.clone();
-<a href=#2581 id=2581 data-nosnippet>2581</a>        places.offload_runs = f.root.join(<span class="string">"runs-file"</span>);
-<a href=#2582 id=2582 data-nosnippet>2582</a>        std::fs::write(<span class="kw-2">&amp;</span>places.offload_runs, <span class="string">""</span>).unwrap();
-<a href=#2583 id=2583 data-nosnippet>2583</a>        <span class="kw">let </span>r = judge(
-<a href=#2584 id=2584 data-nosnippet>2584</a>            <span class="kw-2">&amp;</span>[f.target.to_string_lossy().into_owned()],
-<a href=#2585 id=2585 data-nosnippet>2585</a>            DEFAULT_IDLE_SECONDS,
-<a href=#2586 id=2586 data-nosnippet>2586</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
-<a href=#2587 id=2587 data-nosnippet>2587</a>            <span class="kw-2">&amp;</span>Nobody,
-<a href=#2588 id=2588 data-nosnippet>2588</a>            <span class="kw-2">&amp;</span>places,
-<a href=#2589 id=2589 data-nosnippet>2589</a>            SystemTime::now(),
-<a href=#2590 id=2590 data-nosnippet>2590</a>        );
-<a href=#2591 id=2591 data-nosnippet>2591</a>        <span class="macro">assert!</span>(
-<a href=#2592 id=2592 data-nosnippet>2592</a>            !r.complete &amp;&amp; r.blind[<span class="number">0</span>].contains(<span class="string">"runs-file"</span>),
-<a href=#2593 id=2593 data-nosnippet>2593</a>            <span class="string">"{:?}"</span>,
-<a href=#2594 id=2594 data-nosnippet>2594</a>            r.blind
+<a href=#2579 id=2579 data-nosnippet>2579</a>        <span class="macro">assert!</span>(
+<a href=#2580 id=2580 data-nosnippet>2580</a>            !r.complete &amp;&amp; r.blind[<span class="number">0</span>].contains(<span class="string">"dir.run"</span>),
+<a href=#2581 id=2581 data-nosnippet>2581</a>            <span class="string">"{:?}"</span>,
+<a href=#2582 id=2582 data-nosnippet>2582</a>            r.blind
+<a href=#2583 id=2583 data-nosnippet>2583</a>        );
+<a href=#2584 id=2584 data-nosnippet>2584</a>        <span class="comment">// and a records directory that is a file cannot be listed
+<a href=#2585 id=2585 data-nosnippet>2585</a>        </span><span class="kw">let </span><span class="kw-2">mut </span>places = f.places.clone();
+<a href=#2586 id=2586 data-nosnippet>2586</a>        places.offload_runs = f.root.join(<span class="string">"runs-file"</span>);
+<a href=#2587 id=2587 data-nosnippet>2587</a>        std::fs::write(<span class="kw-2">&amp;</span>places.offload_runs, <span class="string">""</span>).unwrap();
+<a href=#2588 id=2588 data-nosnippet>2588</a>        <span class="kw">let </span>r = judge(
+<a href=#2589 id=2589 data-nosnippet>2589</a>            <span class="kw-2">&amp;</span>[f.target.to_string_lossy().into_owned()],
+<a href=#2590 id=2590 data-nosnippet>2590</a>            DEFAULT_IDLE_SECONDS,
+<a href=#2591 id=2591 data-nosnippet>2591</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
+<a href=#2592 id=2592 data-nosnippet>2592</a>            <span class="kw-2">&amp;</span>Nobody,
+<a href=#2593 id=2593 data-nosnippet>2593</a>            <span class="kw-2">&amp;</span>places,
+<a href=#2594 id=2594 data-nosnippet>2594</a>            SystemTime::now(),
 <a href=#2595 id=2595 data-nosnippet>2595</a>        );
-<a href=#2596 id=2596 data-nosnippet>2596</a>    }
-<a href=#2597 id=2597 data-nosnippet>2597</a>
-<a href=#2598 id=2598 data-nosnippet>2598</a>    <span class="attr">#[test]
-<a href=#2599 id=2599 data-nosnippet>2599</a>    </span><span class="kw">fn </span>a_path_no_work_tree_holds_is_judged_by_the_machine_alone() {
-<a href=#2600 id=2600 data-nosnippet>2600</a>        <span class="kw">let </span>tmp = tempfile::tempdir().unwrap();
-<a href=#2601 id=2601 data-nosnippet>2601</a>        <span class="kw">let </span>plain = tmp.path().canonicalize().unwrap().join(<span class="string">"loose"</span>);
-<a href=#2602 id=2602 data-nosnippet>2602</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>plain).unwrap();
-<a href=#2603 id=2603 data-nosnippet>2603</a>        <span class="macro">assert!</span>(Tree::of(<span class="kw-2">&amp;</span>plain).is_none());
-<a href=#2604 id=2604 data-nosnippet>2604</a>        <span class="kw">let </span>places = Places {
-<a href=#2605 id=2605 data-nosnippet>2605</a>            offload_runs: plain.join(<span class="string">"runs"</span>),
-<a href=#2606 id=2606 data-nosnippet>2606</a>            offload_lock: plain.join(<span class="string">"lock"</span>),
-<a href=#2607 id=2607 data-nosnippet>2607</a>            derive_lock: <span class="prelude-val">None</span>,
-<a href=#2608 id=2608 data-nosnippet>2608</a>        };
-<a href=#2609 id=2609 data-nosnippet>2609</a>        <span class="kw">let </span>asked = [plain.to_string_lossy().into_owned()];
-<a href=#2610 id=2610 data-nosnippet>2610</a>        <span class="kw">let </span>r = judge(
-<a href=#2611 id=2611 data-nosnippet>2611</a>            <span class="kw-2">&amp;</span>asked,
-<a href=#2612 id=2612 data-nosnippet>2612</a>            DEFAULT_IDLE_SECONDS,
-<a href=#2613 id=2613 data-nosnippet>2613</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
-<a href=#2614 id=2614 data-nosnippet>2614</a>            <span class="kw-2">&amp;</span>Nobody,
-<a href=#2615 id=2615 data-nosnippet>2615</a>            <span class="kw-2">&amp;</span>places,
-<a href=#2616 id=2616 data-nosnippet>2616</a>            SystemTime::now(),
-<a href=#2617 id=2617 data-nosnippet>2617</a>        );
-<a href=#2618 id=2618 data-nosnippet>2618</a>        <span class="macro">assert_eq!</span>(r.paths[<span class="number">0</span>].tree, <span class="prelude-val">None</span>);
-<a href=#2619 id=2619 data-nosnippet>2619</a>        <span class="macro">assert_eq!</span>(r.paths[<span class="number">0</span>].verdict, LivenessVerdict::Reclaim);
-<a href=#2620 id=2620 data-nosnippet>2620</a>        <span class="macro">assert_eq!</span>(r.paths[<span class="number">0</span>].verdict.as_str(), <span class="string">"reclaim"</span>);
-<a href=#2621 id=2621 data-nosnippet>2621</a>        <span class="comment">// a path that is there is judged against this machine as it is now
-<a href=#2622 id=2622 data-nosnippet>2622</a>        </span><span class="kw">let </span>now = answer(<span class="kw-2">&amp;</span>asked, <span class="number">60</span>);
-<a href=#2623 id=2623 data-nosnippet>2623</a>        <span class="macro">assert_eq!</span>((now.idle_seconds, now.paths.len()), (<span class="number">60</span>, <span class="number">1</span>));
-<a href=#2624 id=2624 data-nosnippet>2624</a>        <span class="macro">assert_eq!</span>(now.paths[<span class="number">0</span>].path, asked[<span class="number">0</span>]);
-<a href=#2625 id=2625 data-nosnippet>2625</a>        <span class="comment">// a pid no process can have has no environment to read
-<a href=#2626 id=2626 data-nosnippet>2626</a>        </span><span class="macro">assert_eq!</span>(environment_of(<span class="number">4_000_000_000</span>), <span class="prelude-val">None</span>);
-<a href=#2627 id=2627 data-nosnippet>2627</a>    }
-<a href=#2628 id=2628 data-nosnippet>2628</a>
-<a href=#2629 id=2629 data-nosnippet>2629</a>    <span class="attr">#[test]
-<a href=#2630 id=2630 data-nosnippet>2630</a>    </span><span class="kw">fn </span>a_mesh_that_names_nothing_of_the_tree_does_not_keep_it() {
-<a href=#2631 id=2631 data-nosnippet>2631</a>        <span class="kw">let </span>f = Fixture::new();
-<a href=#2632 id=2632 data-nosnippet>2632</a>        <span class="kw">let </span>repo = declare_mesh(<span class="kw-2">&amp;</span>f);
-<a href=#2633 id=2633 data-nosnippet>2633</a>        lease(
-<a href=#2634 id=2634 data-nosnippet>2634</a>            <span class="kw-2">&amp;</span>repo,
-<a href=#2635 id=2635 data-nosnippet>2635</a>            <span class="kw-2">&amp;</span>lease_document(<span class="kw-2">&amp;</span>repo, std::process::id(), <span class="prelude-val">Some</span>(<span class="string">"http://127.0.0.1:9"</span>)),
-<a href=#2636 id=2636 data-nosnippet>2636</a>        );
-<a href=#2637 id=2637 data-nosnippet>2637</a>        <span class="kw">let </span>quiet = <span class="macro">serde_json::json!</span>({<span class="string">"active"</span>: <span class="bool-val">true</span>, <span class="string">"state"</span>: {<span class="string">"claims"</span>: [], <span class="string">"sessions"</span>: []}});
-<a href=#2638 id=2638 data-nosnippet>2638</a>        <span class="kw">let </span>p = f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Answering(quiet, Value::Null));
-<a href=#2639 id=2639 data-nosnippet>2639</a>        <span class="macro">assert_eq!</span>(p.verdict, LivenessVerdict::Reclaim, <span class="string">"{p:?}"</span>);
-<a href=#2640 id=2640 data-nosnippet>2640</a>    }
-<a href=#2641 id=2641 data-nosnippet>2641</a>}
+<a href=#2596 id=2596 data-nosnippet>2596</a>        <span class="macro">assert!</span>(
+<a href=#2597 id=2597 data-nosnippet>2597</a>            !r.complete &amp;&amp; r.blind[<span class="number">0</span>].contains(<span class="string">"runs-file"</span>),
+<a href=#2598 id=2598 data-nosnippet>2598</a>            <span class="string">"{:?}"</span>,
+<a href=#2599 id=2599 data-nosnippet>2599</a>            r.blind
+<a href=#2600 id=2600 data-nosnippet>2600</a>        );
+<a href=#2601 id=2601 data-nosnippet>2601</a>    }
+<a href=#2602 id=2602 data-nosnippet>2602</a>
+<a href=#2603 id=2603 data-nosnippet>2603</a>    <span class="attr">#[test]
+<a href=#2604 id=2604 data-nosnippet>2604</a>    </span><span class="kw">fn </span>a_path_no_work_tree_holds_is_judged_by_the_machine_alone() {
+<a href=#2605 id=2605 data-nosnippet>2605</a>        <span class="kw">let </span>tmp = tempfile::tempdir().unwrap();
+<a href=#2606 id=2606 data-nosnippet>2606</a>        <span class="kw">let </span>plain = tmp.path().canonicalize().unwrap().join(<span class="string">"loose"</span>);
+<a href=#2607 id=2607 data-nosnippet>2607</a>        std::fs::create_dir_all(<span class="kw-2">&amp;</span>plain).unwrap();
+<a href=#2608 id=2608 data-nosnippet>2608</a>        <span class="macro">assert!</span>(Tree::of(<span class="kw-2">&amp;</span>plain).is_none());
+<a href=#2609 id=2609 data-nosnippet>2609</a>        <span class="kw">let </span>places = Places {
+<a href=#2610 id=2610 data-nosnippet>2610</a>            offload_runs: plain.join(<span class="string">"runs"</span>),
+<a href=#2611 id=2611 data-nosnippet>2611</a>            offload_lock: plain.join(<span class="string">"lock"</span>),
+<a href=#2612 id=2612 data-nosnippet>2612</a>            derive_lock: <span class="prelude-val">None</span>,
+<a href=#2613 id=2613 data-nosnippet>2613</a>        };
+<a href=#2614 id=2614 data-nosnippet>2614</a>        <span class="kw">let </span>asked = [plain.to_string_lossy().into_owned()];
+<a href=#2615 id=2615 data-nosnippet>2615</a>        <span class="kw">let </span>r = judge(
+<a href=#2616 id=2616 data-nosnippet>2616</a>            <span class="kw-2">&amp;</span>asked,
+<a href=#2617 id=2617 data-nosnippet>2617</a>            DEFAULT_IDLE_SECONDS,
+<a href=#2618 id=2618 data-nosnippet>2618</a>            <span class="kw-2">&amp;</span>machine(Vec::new()),
+<a href=#2619 id=2619 data-nosnippet>2619</a>            <span class="kw-2">&amp;</span>Nobody,
+<a href=#2620 id=2620 data-nosnippet>2620</a>            <span class="kw-2">&amp;</span>places,
+<a href=#2621 id=2621 data-nosnippet>2621</a>            SystemTime::now(),
+<a href=#2622 id=2622 data-nosnippet>2622</a>        );
+<a href=#2623 id=2623 data-nosnippet>2623</a>        <span class="macro">assert_eq!</span>(r.paths[<span class="number">0</span>].tree, <span class="prelude-val">None</span>);
+<a href=#2624 id=2624 data-nosnippet>2624</a>        <span class="macro">assert_eq!</span>(r.paths[<span class="number">0</span>].verdict, LivenessVerdict::Reclaim);
+<a href=#2625 id=2625 data-nosnippet>2625</a>        <span class="macro">assert_eq!</span>(r.paths[<span class="number">0</span>].verdict.as_str(), <span class="string">"reclaim"</span>);
+<a href=#2626 id=2626 data-nosnippet>2626</a>        <span class="comment">// a path that is there is judged against this machine as it is now
+<a href=#2627 id=2627 data-nosnippet>2627</a>        </span><span class="kw">let </span>now = answer(<span class="kw-2">&amp;</span>asked, <span class="number">60</span>);
+<a href=#2628 id=2628 data-nosnippet>2628</a>        <span class="macro">assert_eq!</span>((now.idle_seconds, now.paths.len()), (<span class="number">60</span>, <span class="number">1</span>));
+<a href=#2629 id=2629 data-nosnippet>2629</a>        <span class="macro">assert_eq!</span>(now.paths[<span class="number">0</span>].path, asked[<span class="number">0</span>]);
+<a href=#2630 id=2630 data-nosnippet>2630</a>        <span class="comment">// a pid no process can have has no environment to read
+<a href=#2631 id=2631 data-nosnippet>2631</a>        </span><span class="macro">assert_eq!</span>(environment_of(<span class="number">4_000_000_000</span>), <span class="prelude-val">None</span>);
+<a href=#2632 id=2632 data-nosnippet>2632</a>    }
+<a href=#2633 id=2633 data-nosnippet>2633</a>
+<a href=#2634 id=2634 data-nosnippet>2634</a>    <span class="attr">#[test]
+<a href=#2635 id=2635 data-nosnippet>2635</a>    </span><span class="kw">fn </span>a_mesh_that_names_nothing_of_the_tree_does_not_keep_it() {
+<a href=#2636 id=2636 data-nosnippet>2636</a>        <span class="kw">let </span>f = Fixture::new();
+<a href=#2637 id=2637 data-nosnippet>2637</a>        <span class="kw">let </span>repo = declare_mesh(<span class="kw-2">&amp;</span>f);
+<a href=#2638 id=2638 data-nosnippet>2638</a>        lease(
+<a href=#2639 id=2639 data-nosnippet>2639</a>            <span class="kw-2">&amp;</span>repo,
+<a href=#2640 id=2640 data-nosnippet>2640</a>            <span class="kw-2">&amp;</span>lease_document(<span class="kw-2">&amp;</span>repo, std::process::id(), <span class="prelude-val">Some</span>(<span class="string">"http://127.0.0.1:9"</span>)),
+<a href=#2641 id=2641 data-nosnippet>2641</a>        );
+<a href=#2642 id=2642 data-nosnippet>2642</a>        <span class="kw">let </span>quiet = <span class="macro">serde_json::json!</span>({<span class="string">"active"</span>: <span class="bool-val">true</span>, <span class="string">"state"</span>: {<span class="string">"claims"</span>: [], <span class="string">"sessions"</span>: []}});
+<a href=#2643 id=2643 data-nosnippet>2643</a>        <span class="kw">let </span>p = f.ask(<span class="kw-2">&amp;</span>machine(Vec::new()), <span class="kw-2">&amp;</span>Answering(quiet, Value::Null));
+<a href=#2644 id=2644 data-nosnippet>2644</a>        <span class="macro">assert_eq!</span>(p.verdict, LivenessVerdict::Reclaim, <span class="string">"{p:?}"</span>);
+<a href=#2645 id=2645 data-nosnippet>2645</a>    }
+<a href=#2646 id=2646 data-nosnippet>2646</a>}
 </code></pre></div></section></main></body></html>

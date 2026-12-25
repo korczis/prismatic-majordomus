@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs" class="scroll-smooth" data-theme-key="color-theme" data-theme-class="dark" data-design="944a896b2646">
+<html lang="cs" class="scroll-smooth" data-theme-key="color-theme" data-theme-class="dark" data-design="54b077115929">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://majordomus.dev/images/social-card.png">
 <meta name="twitter:image:alt" content="Prismatic Majordomus — Your AI agents say the work is done. Majordomus makes them prove it.">
 <link rel="icon" href="https://majordomus.dev/images/logo-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://majordomus.dev/app.css?h=1fb520cc3412e4382058">
+<link rel="stylesheet" href="https://majordomus.dev/app.css?h=acd34f9c5c2dbf4b2e4b">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-light.css">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-dark.css"><script>try{var t=localStorage.getItem('color-theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}</script>
 <script>(function(){try{var K="mj-lang",L=["en","cs"],S="en",B="https://majordomus.dev",d=document.documentElement,k;try{k=localStorage.getItem(K)}catch(e){}
@@ -40,6 +40,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
 
 
+<a href="https://majordomus.dev/cs/changelog/" class="flex min-h-11 items-center justify-center border-b border-default bg-neutral-secondary-soft px-3 text-center font-mono text-xs text-fg-brand hover:underline" data-source-version="1.6.0" data-version-role="source"><span class="sm:hidden"><span>v1.6.0</span> &middot; unreleased</span><span class="hidden sm:inline">This site is built from <span>v1.6.0</span>, not released yet: what changed since the last release</span></a>
 <nav class="sticky top-0 z-20 w-full border-b border-default bg-neutral-primary text-base" aria-label="Hlavní">
   <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-3 sm:p-4">
     <a href="https://majordomus.dev/cs/" class="flex min-w-0 items-center gap-1.5 sm:gap-2.5 rtl:space-x-reverse">
@@ -183,11 +184,11 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   <nav class="lg:sticky lg:top-24 lg:self-start" aria-label="Sekce API">
     <p class="mb-2"><a href="https://majordomus.dev/cs/docs/api/" class="font-mono text-xs uppercase tracking-wide text-fg-brand hover:underline">Rejstřík HTTP API</a></p>
     <p class="mb-2 font-mono text-xs uppercase tracking-wide text-body-subtle">na této stránce</p>
-    <ul class="flex flex-wrap gap-2 text-sm lg:flex-col lg:gap-1"><li><a href="#op-devtask-implement" class="block truncate rounded px-2 py-1 font-mono text-xs text-body hover:bg-neutral-secondary-medium hover:text-heading">devtask.implement</a></li><li><a href="#op-devtask-issue" class="block truncate rounded px-2 py-1 font-mono text-xs text-body hover:bg-neutral-secondary-medium hover:text-heading">devtask.issue</a></li><li><a href="#op-devtask-milestone" class="block truncate rounded px-2 py-1 font-mono text-xs text-body hover:bg-neutral-secondary-medium hover:text-heading">devtask.milestone</a></li><li><a href="#schemas" class="block rounded px-2 py-1 text-body hover:bg-neutral-secondary-medium hover:text-heading">Schémata</a></li>
+    <ul class="flex flex-wrap gap-2 text-sm lg:flex-col lg:gap-1"><li><a href="#op-devtask-implement" class="block truncate rounded px-2 py-1 font-mono text-xs text-body hover:bg-neutral-secondary-medium hover:text-heading">devtask.implement</a></li><li><a href="#op-devtask-issue" class="block truncate rounded px-2 py-1 font-mono text-xs text-body hover:bg-neutral-secondary-medium hover:text-heading">devtask.issue</a></li><li><a href="#op-devtask-milestone" class="block truncate rounded px-2 py-1 font-mono text-xs text-body hover:bg-neutral-secondary-medium hover:text-heading">devtask.milestone</a></li><li><a href="#op-devtask-start" class="block truncate rounded px-2 py-1 font-mono text-xs text-body hover:bg-neutral-secondary-medium hover:text-heading">devtask.start</a></li><li><a href="#schemas" class="block rounded px-2 py-1 text-body hover:bg-neutral-secondary-medium hover:text-heading">Schémata</a></li>
     </ul>
   </nav>
   <div class="min-w-0">
-    <p class="mb-6 text-sm text-body-subtle">Vykresleno z <a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/docs/generated/openapi.json" class="font-mono underline">docs/generated/openapi.json</a>, který spustitelný soubor generuje ze svého registru schopností a CI jej odmítne, je-li zastaralý. Surový dokument je na <a href="https://majordomus.dev/openapi.json" class="font-mono text-fg-brand underline">/openapi.json</a>; běžící server servíruje stejný dokument na vlastní <code class="font-mono">/openapi.json</code> a Swagger UI na <code class="font-mono">/swagger</code>.</p><section id="tag-devtask" class="scroll-mt-24">
+    <p class="mb-6 text-sm text-body-subtle">Vykresleno z <a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/docs/generated/openapi.json" class="font-mono underline">docs/generated/openapi.json</a>, který spustitelný soubor generuje ze svého registru schopností a CI jej odmítne, je-li zastaralý. Surový dokument je na <a href="https://majordomus.dev/openapi.json" class="font-mono text-fg-brand underline">/openapi.json</a>; běžící server servíruje stejný dokument na vlastní <code class="font-mono">/openapi.json</code> a Swagger UI na <code class="font-mono">/swagger</code>.</p><section id="tag-devtask" class="scroll-mt-24">
       <h2 class="font-mono text-xl font-semibold tracking-tight text-heading">devtask</h2>
       <p class="mt-2 max-w-3xl text-sm text-body">An issue and a milestone read as work to be done rather than as metadata: what a person authored, where the plan graph puts it, what happened to it locally, where its external projection stands, and whether a worker may start it — with the origin of every value on the value. Nothing here is a second project model: the records are the canonical ones, the status and the graph are `plan`&#39;s, the branches and commits are `trace`&#39;s, the readiness vocabulary refines three canonical statuses without replacing any, and the projection onto GitHub stays `scripts/github-sync`&#39;s. The two readers write nothing, which is what makes a user-authored GitHub value safe from them; `devtask.implement` writes only through the capabilities it composes (`worktree.create`, `executions.start`), and `devtask.run` is the run it starts.</p><article id="op-devtask-implement" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
   <div class="flex flex-wrap items-center gap-2">
@@ -196,7 +197,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     <a href="#op-devtask-implement" class="font-mono text-xs text-body-subtle hover:underline">devtask.implement</a>
   </div>
   <h3 class="mt-3 text-lg font-semibold tracking-tight text-heading">Implement an issue: readiness, preflight, claim, worktree and one run</h3>
-  <p class="mt-1 break-words text-sm text-body">Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue&#39;s readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue&#39;s exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none the answer is `pending` and nothing is created — then `worktree.create` on `feature/&lt;id&gt;-&lt;slug&gt;` and `executions.start` of `devtask.run` for the issue under the key (default `implement-&lt;issue&gt;`), whose execution takes the issue&#39;s claim before it runs (I4004). A refusal creates nothing. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.</p>
+  <p class="mt-1 break-words text-sm text-body">Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue&#39;s readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue&#39;s exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none, one execution of `devtask.run` is held `queued` under the key with a diagnostic saying why, no worktree is made and no claim taken, and the answer is `queued` — then `worktree.create` on `feature/&lt;id&gt;-&lt;slug&gt;` and `executions.start` of `devtask.run` for the issue under the key (default `implement-&lt;issue&gt;`), whose execution takes the issue&#39;s claim before it runs (I4004). A refusal creates nothing. Requests under one key are answered one at a time, so two sent at once are one execution. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.</p>
   <ul class="mt-3 flex flex-wrap gap-2 text-xs">
     <li><span class="rounded border border-default bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-heading">command</span></li>
     <li><span class="rounded border border-default bg-neutral-primary-soft px-1.5 py-0.5 font-mono text-body">experimentální</span></li>
@@ -204,7 +205,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     <li><span class="rounded border border-default bg-neutral-primary-soft px-1.5 py-0.5 font-mono text-body" title="politika cache">cache vypnuta</span></li><li><span class="rounded border border-default bg-neutral-primary-soft px-1.5 py-0.5 font-mono text-body break-all">MCP tool majordomus_devtask_implement</span></li></ul><h4 class="mt-5 font-mono text-xs uppercase tracking-wide text-body-subtle">Request body <span class="normal-case">— <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-ImplementInput" class="font-mono text-fg-brand underline">ImplementInput</a>, JSON</span></h4><p class="mt-2 font-mono text-xs text-body-subtle">example <span class="text-heading">an-issue</span></p>
   <div class="mt-1 overflow-x-auto rounded-base border border-default bg-neutral-secondary-medium" tabindex="0"><pre class="m-0 p-3 font-mono text-xs leading-relaxed text-body" tabindex="0">{&quot;issue&quot;:&quot;I0001&quot;}</pre></div><h4 class="mt-5 font-mono text-xs uppercase tracking-wide text-body-subtle">Vyzkoušejte</h4>
   <p class="mt-1 text-xs text-body-subtle">Port je ten, který server zalogoval; 8741 je ten, o který žádá jako první. Hodnoty jsou první příklad operace.</p>
-  <div class="mt-2 overflow-x-auto rounded-base border border-default bg-neutral-secondary-medium" tabindex="0"><pre class="m-0 p-3 font-mono text-xs leading-relaxed text-heading" tabindex="0">curl -s -X POST &quot;http://127.0.0.1:8741/api/v1/devtask/implement&quot; -H &quot;content-type: application/json&quot; -d &#39;{&quot;issue&quot;:&quot;I0001&quot;}&#39;</pre></div><p class="mt-1 text-xs text-body-subtle">Testováno v <a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/apps/majordomus-cli/tests/http_serve.rs" class="break-all font-mono text-fg-brand underline inline-block py-1">apps/majordomus-cli/tests/http_serve.rs</a>, který přehrává routu s těmito hodnotami proti serveru na skutečném socketu.</p>
+  <div class="mt-2 overflow-x-auto rounded-base border border-default bg-neutral-secondary-medium" tabindex="0"><pre class="m-0 p-3 font-mono text-xs leading-relaxed text-heading" tabindex="0">curl -s -X POST &quot;http://127.0.0.1:8741/api/v1/devtask/implement&quot; -H &quot;content-type: application/json&quot; -d &#39;{&quot;issue&quot;:&quot;I0001&quot;}&#39;</pre></div><p class="mt-1 text-xs text-body-subtle">Testováno v <a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/apps/majordomus-cli/tests/http_serve.rs" class="break-all font-mono text-fg-brand underline inline-block py-1">apps/majordomus-cli/tests/http_serve.rs</a>, který přehrává routu s těmito hodnotami proti serveru na skutečném socketu.</p>
 
   <h4 class="mt-5 font-mono text-xs uppercase tracking-wide text-body-subtle">Odpovědi</h4>
   <div class="mt-2 overflow-x-auto rounded-base border border-default" tabindex="0">
@@ -274,7 +275,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     </table>
   </div><h4 class="mt-5 font-mono text-xs uppercase tracking-wide text-body-subtle">Vyzkoušejte</h4>
   <p class="mt-1 text-xs text-body-subtle">Port je ten, který server zalogoval; 8741 je ten, o který žádá jako první. Hodnoty jsou první příklad operace.</p>
-  <div class="mt-2 overflow-x-auto rounded-base border border-default bg-neutral-secondary-medium" tabindex="0"><pre class="m-0 p-3 font-mono text-xs leading-relaxed text-heading" tabindex="0">curl -s &quot;http://127.0.0.1:8741/api/v1/devtask/issue?issue=I0001&amp;git=false&quot;</pre></div><p class="mt-1 text-xs text-body-subtle">Testováno v <a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/apps/majordomus-cli/tests/http_serve.rs" class="break-all font-mono text-fg-brand underline inline-block py-1">apps/majordomus-cli/tests/http_serve.rs</a>, který přehrává routu s těmito hodnotami proti serveru na skutečném socketu.</p>
+  <div class="mt-2 overflow-x-auto rounded-base border border-default bg-neutral-secondary-medium" tabindex="0"><pre class="m-0 p-3 font-mono text-xs leading-relaxed text-heading" tabindex="0">curl -s &quot;http://127.0.0.1:8741/api/v1/devtask/issue?issue=I0001&amp;git=false&quot;</pre></div><p class="mt-1 text-xs text-body-subtle">Testováno v <a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/apps/majordomus-cli/tests/http_serve.rs" class="break-all font-mono text-fg-brand underline inline-block py-1">apps/majordomus-cli/tests/http_serve.rs</a>, který přehrává routu s těmito hodnotami proti serveru na skutečném socketu.</p>
 
   <h4 class="mt-5 font-mono text-xs uppercase tracking-wide text-body-subtle">Odpovědi</h4>
   <div class="mt-2 overflow-x-auto rounded-base border border-default" tabindex="0">
@@ -330,7 +331,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     </table>
   </div><h4 class="mt-5 font-mono text-xs uppercase tracking-wide text-body-subtle">Vyzkoušejte</h4>
   <p class="mt-1 text-xs text-body-subtle">Port je ten, který server zalogoval; 8741 je ten, o který žádá jako první. Hodnoty jsou první příklad operace.</p>
-  <div class="mt-2 overflow-x-auto rounded-base border border-default bg-neutral-secondary-medium" tabindex="0"><pre class="m-0 p-3 font-mono text-xs leading-relaxed text-heading" tabindex="0">curl -s &quot;http://127.0.0.1:8741/api/v1/devtask/milestone?milestone=M000&quot;</pre></div><p class="mt-1 text-xs text-body-subtle">Testováno v <a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/apps/majordomus-cli/tests/http_serve.rs" class="break-all font-mono text-fg-brand underline inline-block py-1">apps/majordomus-cli/tests/http_serve.rs</a>, který přehrává routu s těmito hodnotami proti serveru na skutečném socketu.</p>
+  <div class="mt-2 overflow-x-auto rounded-base border border-default bg-neutral-secondary-medium" tabindex="0"><pre class="m-0 p-3 font-mono text-xs leading-relaxed text-heading" tabindex="0">curl -s &quot;http://127.0.0.1:8741/api/v1/devtask/milestone?milestone=M000&quot;</pre></div><p class="mt-1 text-xs text-body-subtle">Testováno v <a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/apps/majordomus-cli/tests/http_serve.rs" class="break-all font-mono text-fg-brand underline inline-block py-1">apps/majordomus-cli/tests/http_serve.rs</a>, který přehrává routu s těmito hodnotami proti serveru na skutečném socketu.</p>
 
   <h4 class="mt-5 font-mono text-xs uppercase tracking-wide text-body-subtle">Odpovědi</h4>
   <div class="mt-2 overflow-x-auto rounded-base border border-default" tabindex="0">
@@ -360,9 +361,96 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     </table>
   </div>
 </article>
+<article id="op-devtask-start" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="rounded px-2 py-0.5 font-mono text-xs font-bold bg-warning-soft text-fg-warning border border-warning-subtle">POST</span>
+    <code class="break-all font-mono text-base font-semibold text-heading">/api/v1/devtask/start</code>
+    <a href="#op-devtask-start" class="font-mono text-xs text-body-subtle hover:underline">devtask.start</a>
+  </div>
+  <h3 class="mt-3 text-lg font-semibold tracking-tight text-heading">Implement an issue, a milestone or an intent: a preview, the server&#39;s confirmation, then one execution each</h3>
+  <p class="mt-1 break-words text-sm text-body">What a page&#39;s Implement action asks (I4880). Without `confirmation` the answer is a preview and nothing starts: the issues the work admits now — one issue when its readiness allows it; for a milestone the first set of its waves that may run at once, as `devtask.milestone` partitions them; for an intent that, milestone by milestone, with no two admitted issues sharing a scope path — each under the idempotency key it would start with (`implement-&lt;issue&gt;` unless an issue&#39;s request names one), every issue it leaves with why, the effect, and a confirmation this server issued for exactly that subject, those issues and those keys, standing five minutes. Only a request carrying that confirmation starts, through `devtask.implement` for each admitted issue, one execution each; a confirmation this server did not issue, that expired, or that was issued for another subject, issue or key is refused `unconfirmed` with the reason, and nothing starts. A repeated confirmed start, a double click or a second tab, is answered the executions the keys already started. A start writes the repository: no remote caller and no other origin is admitted (ADR 0126).</p>
+  <ul class="mt-3 flex flex-wrap gap-2 text-xs">
+    <li><span class="rounded border border-default bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-heading">command</span></li>
+    <li><span class="rounded border border-default bg-neutral-primary-soft px-1.5 py-0.5 font-mono text-body">experimentální</span></li>
+    <li><span class="rounded border border-default bg-neutral-primary-soft px-1.5 py-0.5 font-mono text-body" title="politika benchmarku">měření výkonu prominuto: transient_state</span></li>
+    <li><span class="rounded border border-default bg-neutral-primary-soft px-1.5 py-0.5 font-mono text-body" title="politika cache">cache vypnuta</span></li><li><span class="rounded border border-default bg-neutral-primary-soft px-1.5 py-0.5 font-mono text-body break-all">MCP tool majordomus_devtask_start</span></li></ul><h4 class="mt-5 font-mono text-xs uppercase tracking-wide text-body-subtle">Request body <span class="normal-case">— <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkStartInput" class="font-mono text-fg-brand underline">WorkStartInput</a>, JSON</span></h4><h4 class="mt-5 font-mono text-xs uppercase tracking-wide text-body-subtle">Vyzkoušejte</h4>
+  <p class="mt-1 text-xs text-body-subtle">Port je ten, který server zalogoval; 8741 je ten, o který žádá jako první. Hodnoty jsou první příklad operace.</p>
+  <div class="mt-2 overflow-x-auto rounded-base border border-default bg-neutral-secondary-medium" tabindex="0"><pre class="m-0 p-3 font-mono text-xs leading-relaxed text-heading" tabindex="0">curl -s -X POST &quot;http://127.0.0.1:8741/api/v1/devtask/start&quot; -H &quot;content-type: application/json&quot; -d &#39;{}&#39;</pre></div><p class="mt-1 text-xs text-body-subtle">Testováno v <a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/apps/majordomus-cli/tests/http_serve.rs" class="break-all font-mono text-fg-brand underline inline-block py-1">apps/majordomus-cli/tests/http_serve.rs</a>, který přehrává routu s těmito hodnotami proti serveru na skutečném socketu.</p>
+
+  <h4 class="mt-5 font-mono text-xs uppercase tracking-wide text-body-subtle">Odpovědi</h4>
+  <div class="mt-2 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[28rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">status</th><th class="px-3 py-2">tělo</th><th class="px-3 py-2">význam</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-fg-success-strong">200</td>
+          <td class="px-3 py-2 font-mono"><a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkStartAnswer" class="text-fg-brand hover:underline">WorkStartAnswer</a></td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each: the result.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">400</td>
+          <td class="px-3 py-2 font-mono"><a href="https://majordomus.dev/cs/docs/api/shared/#schema-ErrorBody" class="text-fg-brand hover:underline">ErrorBody</a></td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto"><code>invalid_input</code>: Vstup neodpovídá schématu: parametr špatného typu, neznámý parametr nebo hodnota, kterou schopnost odmítne.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">404</td>
+          <td class="px-3 py-2 font-mono"><a href="https://majordomus.dev/cs/docs/api/shared/#schema-ErrorBody" class="text-fg-brand hover:underline">ErrorBody</a></td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto"><code>not_found</code>: Vstup pojmenovává něco, co repozitář nemá.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">409</td>
+          <td class="px-3 py-2 font-mono"><a href="https://majordomus.dev/cs/docs/api/shared/#schema-ErrorBody" class="text-fg-brand hover:underline">ErrorBody</a></td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto"><code>conflict</code>: The command contradicts what the server already holds, such as an idempotency key sent again with a different input; the message names what the key already started.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">422</td>
+          <td class="px-3 py-2 font-mono"><a href="https://majordomus.dev/cs/docs/api/shared/#schema-ErrorBody" class="text-fg-brand hover:underline">ErrorBody</a></td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto"><code>refused</code>: Příkaz byl srozumitelný a byl odmítnut z důvodu, který uvádí zpráva.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">500</td>
+          <td class="px-3 py-2 font-mono"><a href="https://majordomus.dev/cs/docs/api/shared/#schema-ErrorBody" class="text-fg-brand hover:underline">ErrorBody</a></td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto"><code>internal</code>: Schopnost selhala z vlastního důvodu; zpráva ho pojmenovává.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">výchozí</td>
+          <td class="px-3 py-2 font-mono"><a href="https://majordomus.dev/cs/docs/api/shared/#schema-ErrorBody" class="text-fg-brand hover:underline">ErrorBody</a></td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Jakékoli jiné selhání, které transport hlásí: 405 <code>method_not_allowed</code> pro jinou metodu na této cestě, 400 <code>invalid_input</code> pro tělo, které není objektem JSON.</div></td>
+        </tr></tbody>
+    </table>
+  </div>
+</article>
 </section><section id="schemas" class="mt-12 scroll-mt-24">
       <h2 class="text-xl font-semibold tracking-tight text-heading">Schémata</h2>
-      <p class="mt-2 text-sm text-body">Komponenty, které používají jen operace tohoto tagu. Každý řádek je pole daného typu, jeho doc komentář je popis; typ vlastněný jinou stránkou na ni odkazuje.</p><article id="schema-AttestationTally" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+      <p class="mt-2 text-sm text-body">Komponenty, které používají jen operace tohoto tagu. Každý řádek je pole daného typu, jeho doc komentář je popis; typ vlastněný jinou stránkou na ni odkazuje.</p><article id="schema-AdmittedIssue" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h3 class="font-mono text-base font-semibold text-heading">AdmittedIssue</h3>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">object</span>
+  </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">One issue the work admits now, under the key it starts with and on the branch its work
+will be on: what a preview shows a person before they confirm.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::capability::builtin::devtask::AdmittedIssue;</span></span>
+<span class="giallo-l"><span>let a = AdmittedIssue { issue: &quot;I1&quot;.into(), title: &quot;T&quot;.into(),</span></span>
+<span class="giallo-l"><span>    idempotency_key: &quot;implement-I1&quot;.into(), branch: &quot;feature/I1-t&quot;.into() };</span></span>
+<span class="giallo-l"><span>assert_eq!(serde_json::to_value(&amp;a).unwrap()[&quot;idempotency_key&quot;], &quot;implement-I1&quot;);</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[32rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">vlastnost</th><th class="px-3 py-2">typ</th><th class="px-3 py-2">povinné</th><th class="px-3 py-2">popis</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">issue</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Úkol.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">název</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Jeho název.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">idempotency_key</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The key its execution is held under.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">větev</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The branch its work is on.</div></td>
+        </tr></tbody>
+    </table>
+  </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkStartAnswer" class="font-mono text-fg-brand underline">WorkStartAnswer</a></p></article>
+<article id="schema-AttestationTally" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
   <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
     <h3 class="font-mono text-base font-semibold text-heading">AttestationTally</h3>
     <span class="min-w-0 break-all font-mono text-xs text-body-subtle">object</span>
@@ -955,15 +1043,15 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
   </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">The answer of <code>devtask.implement</code>: where the request stands, every step it took, and —
 when it started or found one — the execution with the links to follow it.</p>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::capability::builtin::devtask::{ImplementAnswer, ImplementStanding};</span></span>
-<span class="giallo-l"><span>let pending = ImplementAnswer {</span></span>
-<span class="giallo-l"><span>    issue: &quot;I4003&quot;.into(), standing: ImplementStanding::Pending,</span></span>
+<span class="giallo-l"><span>let queued = ImplementAnswer {</span></span>
+<span class="giallo-l"><span>    issue: &quot;I4003&quot;.into(), standing: ImplementStanding::Queued,</span></span>
 <span class="giallo-l"><span>    idempotency_key: &quot;implement-I4003&quot;.into(), branch: &quot;feature/I4003-x&quot;.into(),</span></span>
 <span class="giallo-l"><span>    steps: vec![], pending: Some(&quot;no worker is attached&quot;.into()),</span></span>
-<span class="giallo-l"><span>    worker: None, worktree: None, execution: None,</span></span>
+<span class="giallo-l"><span>    worker: None, worktree: None, execution: None, placement: None,</span></span>
 <span class="giallo-l"><span>};</span></span>
-<span class="giallo-l"><span>let json = serde_json::to_value(&amp;pending).unwrap();</span></span>
-<span class="giallo-l"><span>assert_eq!(json[&quot;standing&quot;], &quot;pending&quot;);</span></span>
-<span class="giallo-l"><span>assert!(json.get(&quot;execution&quot;).is_none(), &quot;nothing was started, and nothing says so&quot;);</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
+<span class="giallo-l"><span>let json = serde_json::to_value(&amp;queued).unwrap();</span></span>
+<span class="giallo-l"><span>assert_eq!(json[&quot;standing&quot;], &quot;queued&quot;);</span></span>
+<span class="giallo-l"><span>assert!(json.get(&quot;worktree&quot;).is_none(), &quot;nothing was made, and nothing says so&quot;);</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
     <table class="w-full min-w-[32rem] text-left text-sm" tabindex="0">
       <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">vlastnost</th><th class="px-3 py-2">typ</th><th class="px-3 py-2">povinné</th><th class="px-3 py-2">popis</th></tr></thead>
       <tbody><tr class="border-t border-default align-top">
@@ -975,7 +1063,8 @@ when it started or found one — the execution with the links to follow it.</p>
           <td class="px-3 py-2 font-mono font-semibold text-heading">postavení</td>
           <td class="px-3 py-2 font-mono text-body">ImplementStanding <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-ImplementStanding" class="text-fg-brand underline">ImplementStanding</a></td>
           <td class="px-3 py-2 font-mono text-body">ano</td>
-          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto"><code>started</code>, <code>deduplicated</code> or <code>pending</code>. A refusal is not an answer: it is an error
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto"><code>started</code>, <code>deduplicated</code> or <code>queued</code> (<code>pending</code> only from a server before I4880). A
+refusal is not an answer: it is an error
 naming its cause (<code>not_ready</code>, <code>invalid_intent</code>, <code>claim_conflict</code>).</div></td>
         </tr><tr class="border-t border-default align-top">
           <td class="px-3 py-2 font-mono font-semibold text-heading">idempotency_key</td>
@@ -996,7 +1085,9 @@ naming its cause (<code>not_ready</code>, <code>invalid_intent</code>, <code>cla
           <td class="px-3 py-2 font-mono font-semibold text-heading">čeká</td>
           <td class="px-3 py-2 font-mono text-body">string | null</td>
           <td class="px-3 py-2 font-mono text-body">ne</td>
-          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Why the request is pending; absent otherwise.</div></td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Why the run waits rather than runs: since I4880 the run is then held <code>queued</code> under
+the key and this says why (no worker is attached); absent when it started. The name is
+the one this answer has always carried, so a client that read it keeps reading it.</div></td>
         </tr><tr class="border-t border-default align-top">
           <td class="px-3 py-2 font-mono font-semibold text-heading">worker</td>
           <td class="px-3 py-2 font-mono text-body">string | null</td>
@@ -1012,9 +1103,15 @@ naming its cause (<code>not_ready</code>, <code>invalid_intent</code>, <code>cla
           <td class="px-3 py-2 font-mono text-body">StartedExecution | null <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/shared/#schema-StartedExecution" class="text-fg-brand underline">StartedExecution</a></td>
           <td class="px-3 py-2 font-mono text-body">ne</td>
           <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The execution: the worker's run, holding the issue's mesh claim.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">placement</td>
+          <td class="px-3 py-2 font-mono text-body">Placement | null <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-Placement" class="text-fg-brand underline">Placement</a></td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Where the run was placed, or why nowhere (I4881): every candidate asked, the one
+chosen, and each refusal naming the node and the limit it is at.</div></td>
         </tr></tbody>
     </table>
-  </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#op-devtask-implement" class="font-mono text-fg-brand hover:underline">devtask.implement</a></p></article>
+  </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#op-devtask-implement" class="font-mono text-fg-brand hover:underline">devtask.implement</a> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkStartAnswer" class="font-mono text-fg-brand underline">WorkStartAnswer</a></p></article>
 <article id="schema-ImplementInput" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
   <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
     <h3 class="font-mono text-base font-semibold text-heading">ImplementInput</h3>
@@ -1046,21 +1143,33 @@ new key to start the issue again after its execution ended.</div></td>
           <td class="px-3 py-2 font-mono text-body">ne</td>
           <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">How many minutes the worker's run may last before it fails on its deadline; 60 when
 absent, a day at most.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">again</td>
+          <td class="px-3 py-2 font-mono text-body">boolean</td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Implement it again (I4885): with no key, the request starts under the next attempt's,
+<code>implement-&lt;issue&gt;-attempt-&lt;n&gt;</code>, once the issue's latest run has ended or its outcome
+is not known, so that it is a new execution and never the lost one; a latest run that
+is still going is the answer, as it is without <code>again</code>. Without <code>again</code> and without a
+key, a request is answered the latest attempt's run.</div></td>
         </tr></tbody>
     </table>
   </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#op-devtask-implement" class="font-mono text-fg-brand hover:underline">devtask.implement</a></p></article>
 <article id="schema-ImplementStanding" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
   <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
     <h3 class="font-mono text-base font-semibold text-heading">ImplementStanding</h3>
-    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">&quot;started&quot; | &quot;deduplicated&quot; | &quot;pending&quot;</span>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">&quot;started&quot; | &quot;deduplicated&quot; | &quot;queued&quot; | &quot;pending&quot;</span>
   </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">Where a request to implement an issue stands once it is answered.</p>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::capability::builtin::devtask::ImplementStanding;</span></span>
 <span class="giallo-l"><span>let words: Vec&lt;String&gt; = [ImplementStanding::Started, ImplementStanding::Deduplicated,</span></span>
-<span class="giallo-l"><span>    ImplementStanding::Pending].iter()</span></span>
+<span class="giallo-l"><span>    ImplementStanding::Queued, ImplementStanding::Pending].iter()</span></span>
 <span class="giallo-l"><span>    .map(|s| serde_json::to_value(s).unwrap().as_str().unwrap().to_string()).collect();</span></span>
-<span class="giallo-l"><span>assert_eq!(words, [&quot;started&quot;, &quot;deduplicated&quot;, &quot;pending&quot;]);</span></span></code></pre></div><ul class="mt-3 space-y-1 text-sm"><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">started</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">This request created the worktree when it was missing and started the execution.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">deduplicated</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">The key had already started an execution for this issue; that execution is the
-answer, as it stands now, and nothing was created.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">pending</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">Everything that could be judged was judged and passed, but no worker is attached to
-take the run: nothing was created, and the request may be sent again by a worker.</span></li></ul><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-ImplementAnswer" class="font-mono text-fg-brand underline">ImplementAnswer</a></p></article>
+<span class="giallo-l"><span>assert_eq!(words, [&quot;started&quot;, &quot;deduplicated&quot;, &quot;queued&quot;, &quot;pending&quot;]);</span></span></code></pre></div><ul class="mt-3 space-y-1 text-sm"><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">started</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">This request created the worktree when it was missing and started the execution.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">deduplicated</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">The key had already started an execution for this issue; that execution is the
+answer, as it stands now, and nothing was created.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">queued</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">Everything that could be judged was judged and passed, but no worker is attached to
+take the run: one execution of the run is held <code>queued</code> under the key, saying why, with
+no worktree made and no claim taken, until something places it (I4880, I4881).</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">pending</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">What a request with no worker answered before I4880, when nothing was created. It is no
+longer answered (such a request is <code>Self::Queued</code>); the word stays in the contract so
+that an answer an older server gave still reads.</span></li></ul><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-ImplementAnswer" class="font-mono text-fg-brand underline">ImplementAnswer</a></p></article>
 <article id="schema-ImplementStep" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
   <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
     <h3 class="font-mono text-base font-semibold text-heading">ImplementStep</h3>
@@ -1090,6 +1199,30 @@ order; a step that was not reached is absent.</div></td>
         </tr></tbody>
     </table>
   </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-ImplementAnswer" class="font-mono text-fg-brand underline">ImplementAnswer</a></p></article>
+<article id="schema-LeftIssue" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h3 class="font-mono text-base font-semibold text-heading">LeftIssue</h3>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">object</span>
+  </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">One issue the work leaves now, and why, in the words of what decided it: the readiness,
+the wave that serialised it, or the refusal <code>devtask.implement</code> gave on the way.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::capability::builtin::devtask::LeftIssue;</span></span>
+<span class="giallo-l"><span>let l = LeftIssue { issue: &quot;I2&quot;.into(), why: &quot;blocked: waits for I1&quot;.into() };</span></span>
+<span class="giallo-l"><span>assert_eq!(serde_json::to_value(&amp;l).unwrap()[&quot;why&quot;], &quot;blocked: waits for I1&quot;);</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[32rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">vlastnost</th><th class="px-3 py-2">typ</th><th class="px-3 py-2">povinné</th><th class="px-3 py-2">popis</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">issue</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Úkol.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">why</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Why it is not started now, in the words of what decided it.</div></td>
+        </tr></tbody>
+    </table>
+  </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkStartAnswer" class="font-mono text-fg-brand underline">WorkStartAnswer</a></p></article>
 <article id="schema-MilestoneCounts" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
   <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
     <h3 class="font-mono text-base font-semibold text-heading">MilestoneCounts</h3>
@@ -1340,6 +1473,34 @@ order; a step that was not reached is absent.</div></td>
         </tr></tbody>
     </table>
   </div><p class="mt-3 text-xs text-body-subtle">Používá <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-MilestoneGraph" class="font-mono text-fg-brand underline">MilestoneGraph</a></p></article>
+<article id="schema-NodeObservation" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h3 class="font-mono text-base font-semibold text-heading">NodeObservation</h3>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">object</span>
+  </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">What a node can say about itself now; <code>None</code> for a figure it cannot report.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::execution::placement::Observation;</span></span>
+<span class="giallo-l"><span>let o = Observation { free_mb: Some(1), builders: None, available_mem_mb: None };</span></span>
+<span class="giallo-l"><span>assert_eq!(serde_json::to_value(&amp;o).unwrap()[&quot;free_mb&quot;], 1);</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[32rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">vlastnost</th><th class="px-3 py-2">typ</th><th class="px-3 py-2">povinné</th><th class="px-3 py-2">popis</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">free_mb</td>
+          <td class="px-3 py-2 font-mono text-body">integer | null</td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Free MiB on the volume the run would build on.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">builders</td>
+          <td class="px-3 py-2 font-mono text-body">integer | null</td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Builds running on the node.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">available_mem_mb</td>
+          <td class="px-3 py-2 font-mono text-body">integer | null</td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Available MiB of memory.</div></td>
+        </tr></tbody>
+    </table>
+  </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-PlacementCandidate" class="font-mono text-fg-brand underline">PlacementCandidate</a></p></article>
 <article id="schema-ParallelSet" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
   <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
     <h3 class="font-mono text-base font-semibold text-heading">ParallelSet</h3>
@@ -1365,6 +1526,128 @@ order; a step that was not reached is absent.</div></td>
         </tr></tbody>
     </table>
   </div><p class="mt-3 text-xs text-body-subtle">Používá <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-MilestoneGraph" class="font-mono text-fg-brand underline">MilestoneGraph</a></p></article>
+<article id="schema-Placement" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h3 class="font-mono text-base font-semibold text-heading">Placement</h3>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">jedna z 2 variant</span>
+  </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">The answer of <code>place</code>: the candidate the run goes to with every one passed over before
+it, or, when none has room, every candidate's refusal naming its node and limit.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::execution::placement::{place, Limits, Placement};</span></span>
+<span class="giallo-l"><span>match place(&amp;[], &amp;Limits::defaults(), &quot;1.0.0&quot;) {</span></span>
+<span class="giallo-l"><span>    Placement::Refused { refused } =&gt; assert!(refused.is_empty()),</span></span>
+<span class="giallo-l"><span>    other =&gt; panic!(&quot;{other:?}&quot;),</span></span>
+<span class="giallo-l"><span>}</span></span></code></pre></div><div class="mt-3 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_p]:m-0"><span class="font-mono text-xs uppercase tracking-wide text-body-subtle">variant</span> The run goes to this candidate; <code>refused</code> names every one passed over before it.</div>
+  <div class="mt-1 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[32rem] text-left text-sm" tabindex="0">
+      <tbody><tr class="border-t border-default align-top first:border-0"><td class="px-3 py-2 font-mono font-semibold text-heading">kandidát</td><td class="px-3 py-2 font-mono text-body">PlacementCandidate <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-PlacementCandidate" class="text-fg-brand underline">PlacementCandidate</a></td><td class="px-3 py-2 font-mono text-body">ano</td><td class="px-3 py-2 text-body [&_:not(pre)>code]:break-words">The chosen candidate.</td></tr><tr class="border-t border-default align-top first:border-0"><td class="px-3 py-2 font-mono font-semibold text-heading">odmítnuto</td><td class="px-3 py-2 font-mono text-body">array of PlacementRefusal <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-PlacementRefusal" class="text-fg-brand underline">PlacementRefusal</a></td><td class="px-3 py-2 font-mono text-body">ano</td><td class="px-3 py-2 text-body [&_:not(pre)>code]:break-words">The candidates before it, and why each was passed over.</td></tr><tr class="border-t border-default align-top first:border-0"><td class="px-3 py-2 font-mono font-semibold text-heading">postavení</td><td class="px-3 py-2 font-mono text-body">&quot;chosen&quot;</td><td class="px-3 py-2 font-mono text-body">ano</td><td class="px-3 py-2 text-body [&_:not(pre)>code]:break-words"></td></tr></tbody>
+    </table>
+  </div><div class="mt-3 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_p]:m-0"><span class="font-mono text-xs uppercase tracking-wide text-body-subtle">variant</span> No candidate passes; each one's refusal.</div>
+  <div class="mt-1 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[32rem] text-left text-sm" tabindex="0">
+      <tbody><tr class="border-t border-default align-top first:border-0"><td class="px-3 py-2 font-mono font-semibold text-heading">odmítnuto</td><td class="px-3 py-2 font-mono text-body">array of PlacementRefusal <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-PlacementRefusal" class="text-fg-brand underline">PlacementRefusal</a></td><td class="px-3 py-2 font-mono text-body">ano</td><td class="px-3 py-2 text-body [&_:not(pre)>code]:break-words">Every candidate's refusal, in the order they were asked.</td></tr><tr class="border-t border-default align-top first:border-0"><td class="px-3 py-2 font-mono font-semibold text-heading">postavení</td><td class="px-3 py-2 font-mono text-body">&quot;refused&quot;</td><td class="px-3 py-2 font-mono text-body">ano</td><td class="px-3 py-2 text-body [&_:not(pre)>code]:break-words"></td></tr></tbody>
+    </table>
+  </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-ImplementAnswer" class="font-mono text-fg-brand underline">ImplementAnswer</a></p></article>
+<article id="schema-PlacementCandidate" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h3 class="font-mono text-base font-semibold text-heading">PlacementCandidate</h3>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">object</span>
+  </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">One place a run could go.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::execution::placement::{Candidate, Observation};</span></span>
+<span class="giallo-l"><span>let o = Observation { free_mb: None, builders: None, available_mem_mb: None };</span></span>
+<span class="giallo-l"><span>let c = Candidate::here(&quot;n1&quot;, &quot;p2&quot;, &quot;1.0.0&quot;, o);</span></span>
+<span class="giallo-l"><span>assert!(c.here &amp;&amp; c.asked &amp;&amp; c.live &amp;&amp; c.conflict.is_none());</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[32rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">vlastnost</th><th class="px-3 py-2">typ</th><th class="px-3 py-2">povinné</th><th class="px-3 py-2">popis</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">uzel</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The node, as the mesh names it (<code>this node</code> when it has no mesh identity).</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">worker</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Who would work there: a peer of the board (<code>p3</code>) or an adapter (<code>adapter:claude-code</code>).</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">here</td>
+          <td class="px-3 py-2 font-mono text-body">boolean</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Whether the node is this one.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">asked</td>
+          <td class="px-3 py-2 font-mono text-body">boolean</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Whether it asked for work. A node that did not is never chosen (I4891 is placement
+on a node that did not ask).</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">živě</td>
+          <td class="px-3 py-2 font-mono text-body">boolean</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Whether the node is live, as <code>mesh.nodes</code> sees it.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">verze</td>
+          <td class="px-3 py-2 font-mono text-body">string | null</td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The executable version it runs, when known.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">conflict</td>
+          <td class="px-3 py-2 font-mono text-body">string | null</td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">A live claim it holds that conflicts with the issue's, naming its holder.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">pozorování</td>
+          <td class="px-3 py-2 font-mono text-body">NodeObservation | null <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-NodeObservation" class="text-fg-brand underline">NodeObservation</a></td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">What it reports about itself; <code>None</code> when nothing does (no outcome record).</div></td>
+        </tr></tbody>
+    </table>
+  </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-Placement" class="font-mono text-fg-brand underline">Placement</a></p></article>
+<article id="schema-PlacementRefusal" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h3 class="font-mono text-base font-semibold text-heading">PlacementRefusal</h3>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">object</span>
+  </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">Why one candidate was not chosen: the node, the limit it is at, what it has, the bound
+and where the bound was read, and all of that in one sentence.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::execution::placement::Refusal;</span></span>
+<span class="giallo-l"><span>let r = Refusal { node: &quot;n&quot;.into(), worker: &quot;p1&quot;.into(), limit: &quot;disk floor&quot;.into(),</span></span>
+<span class="giallo-l"><span>    observed: &quot;1 MB free&quot;.into(), bound: &quot;5120 MB (x)&quot;.into(), reason: &quot;n is at its disk floor&quot;.into() };</span></span>
+<span class="giallo-l"><span>assert_eq!(serde_json::to_value(&amp;r).unwrap()[&quot;limit&quot;], &quot;disk floor&quot;);</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[32rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">vlastnost</th><th class="px-3 py-2">typ</th><th class="px-3 py-2">povinné</th><th class="px-3 py-2">popis</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">uzel</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The node.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">worker</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The worker that would have worked there.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">limit</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The limit: <code>asked</code>, <code>liveness</code>, <code>version</code>, <code>claim</code>, <code>report</code>, <code>disk floor</code>,
+<code>builder limit</code> or <code>memory gate</code>.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">pozorováno</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">What the node has.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">bound</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The bound, with its source.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">důvod</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The refusal in one sentence, naming the node and the limit.</div></td>
+        </tr></tbody>
+    </table>
+  </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-Placement" class="font-mono text-fg-brand underline">Placement</a></p></article>
 <article id="schema-ReadinessVerdict" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
   <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
     <h3 class="font-mono text-base font-semibold text-heading">ReadinessVerdict</h3>
@@ -1430,6 +1713,13 @@ order; a step that was not reached is absent.</div></td>
         </tr></tbody>
     </table>
   </div><p class="mt-3 text-xs text-body-subtle">Používá <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-ParallelSet" class="font-mono text-fg-brand underline">ParallelSet</a></p></article>
+<article id="schema-StartStanding" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h3 class="font-mono text-base font-semibold text-heading">StartStanding</h3>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">&quot;preview&quot; | &quot;started&quot;</span>
+  </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">Whether an answer is a preview or the starts it confirmed.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::capability::builtin::devtask::StartStanding;</span></span>
+<span class="giallo-l"><span>assert_eq!(serde_json::to_value(StartStanding::Preview).unwrap(), &quot;preview&quot;);</span></span></code></pre></div><ul class="mt-3 space-y-1 text-sm"><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">preview</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">Nothing started: this is what would, and the confirmation that starts it.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">started</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">The confirmed starts were made; <code>started</code> holds each answer.</span></li></ul><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkStartAnswer" class="font-mono text-fg-brand underline">WorkStartAnswer</a></p></article>
 <article id="schema-TaskReadiness" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
   <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
     <h3 class="font-mono text-base font-semibold text-heading">TaskReadiness</h3>
@@ -1446,6 +1736,226 @@ order; a step that was not reached is absent.</div></td>
 <span class="giallo-l"></span>
 <span class="giallo-l"><span>// and one state is the absence of a record rather than a status of one</span></span>
 <span class="giallo-l"><span>assert!(TaskReadiness::Undeclared.canonical().is_empty());</span></span></code></pre></div><ul class="mt-3 space-y-1 text-sm"><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">ready</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">Nic ho nezdržuje a nikdo ho nezačal. Kanonický <code>READY</code>.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">blocked</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">Alespoň jeden úkol, na kterém závisí, není <code>DONE</code>. Kanonicky <code>BLOCKED</code>.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">waiting</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">Každá závislost úkolu je splněna; kontrola milníku ho drží. Kanonické <code>BLOCKED</code> a odlišná situace, protože se řeší v jiném milníku.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">in_progress</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">Provádění začalo: záznam nese <code>started_at</code>. Kanonické <code>ACTIVE</code>.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">review</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">Implementace je prohlášena za hotovou a dokončení nebylo zaznamenáno: záznam nese <code>verified_at</code>. Kanonické <code>VERIFY</code>.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">completion_blocked</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">Dokončení <em>bylo</em> zaznamenáno a důkazy, které si záznam sám vyžaduje, tam nejsou všechny, takže plán odmítá označit ho za <code>DONE</code>. Kanonické <code>VERIFY</code> a případ, o němž je nález <code>evidence_missing</code>.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">complete</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">Dokončeno podle vlastních podmínek: nezrušeno, dokončení zaznamenáno, všechny požadované tokeny důkazů přítomny. Kanonický <code>DONE</code>.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">cancelled</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">Staženo. Kanonické <code>CANCELLED</code>.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">undeclared</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">Kanonický model toto id nedeklaruje. Není to stav: je to absence záznamu.</span></li></ul><p class="mt-3 text-xs text-body-subtle">Používá <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-CriticalBlocker" class="font-mono text-fg-brand underline">CriticalBlocker</a> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-MilestoneNode" class="font-mono text-fg-brand underline">MilestoneNode</a> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-ReadinessVerdict" class="font-mono text-fg-brand underline">ReadinessVerdict</a></p></article>
+<article id="schema-WorkBounds" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h3 class="font-mono text-base font-semibold text-heading">WorkBounds</h3>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">object</span>
+  </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">The bounds of a start, as policy data declares them (<code>worker:</code> of <code>.ai/repo/policy.yaml</code>):
+each run's own, the fan-out's together, and what each of the admitted runs is held to,
+which is the smaller of its own and its share of the fan-out's.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::capability::builtin::devtask::WorkBounds;</span></span>
+<span class="giallo-l"><span>use majordomus_cli::policy::WorkerPolicy;</span></span>
+<span class="giallo-l"><span>let p = WorkerPolicy { max_tokens_per_run: Some(100), max_tokens_per_fan_out: Some(150), ..Default::default() };</span></span>
+<span class="giallo-l"><span>let b = WorkBounds::of(&amp;p, 3);</span></span>
+<span class="giallo-l"><span>assert_eq!((b.each.max_tokens, b.runs), (Some(50), 3));</span></span>
+<span class="giallo-l"><span>assert!(b.summary().contains(&quot;50 tokens&quot;));</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[32rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">vlastnost</th><th class="px-3 py-2">typ</th><th class="px-3 py-2">povinné</th><th class="px-3 py-2">popis</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">per_run</td>
+          <td class="px-3 py-2 font-mono text-body">WorkerBounds <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkerBounds" class="text-fg-brand underline">WorkerBounds</a></td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">One run's own bounds.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">per_fan_out</td>
+          <td class="px-3 py-2 font-mono text-body">WorkerBounds <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkerBounds" class="text-fg-brand underline">WorkerBounds</a></td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Every run of the fan-out together.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">runs</td>
+          <td class="px-3 py-2 font-mono text-body">integer (uint)</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">How many runs the start admits.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">each</td>
+          <td class="px-3 py-2 font-mono text-body">WorkerBounds <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkerBounds" class="text-fg-brand underline">WorkerBounds</a></td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">What each run is held to.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">zdroj</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Where the bounds were read.</div></td>
+        </tr></tbody>
+    </table>
+  </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkStartAnswer" class="font-mono text-fg-brand underline">WorkStartAnswer</a></p></article>
+<article id="schema-WorkConfirmation" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h3 class="font-mono text-base font-semibold text-heading">WorkConfirmation</h3>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">object</span>
+  </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">The confirmation a preview hands out, which only this server can admit and only for the
+work the preview named.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::capability::builtin::devtask::WorkConfirmation;</span></span>
+<span class="giallo-l"><span>let c = WorkConfirmation { token: &quot;ab&quot;.into(), expires_in_seconds: 300 };</span></span>
+<span class="giallo-l"><span>assert_eq!(serde_json::to_value(&amp;c).unwrap()[&quot;expires_in_seconds&quot;], 300);</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[32rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">vlastnost</th><th class="px-3 py-2">typ</th><th class="px-3 py-2">povinné</th><th class="px-3 py-2">popis</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">token</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">What the confirmed request sends back as <code>confirmation</code>.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">expires_in_seconds</td>
+          <td class="px-3 py-2 font-mono text-body">integer (uint64)</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">How many seconds it stands from the preview.</div></td>
+        </tr></tbody>
+    </table>
+  </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkStartAnswer" class="font-mono text-fg-brand underline">WorkStartAnswer</a></p></article>
+<article id="schema-WorkKind" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h3 class="font-mono text-base font-semibold text-heading">WorkKind</h3>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">&quot;issue&quot; | &quot;milestone&quot; | &quot;intent&quot;</span>
+  </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">What a page asks to implement: one issue, a milestone or an intent.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::capability::builtin::devtask::WorkKind;</span></span>
+<span class="giallo-l"><span>assert_eq!(WorkKind::Milestone.as_str(), &quot;milestone&quot;);</span></span>
+<span class="giallo-l"><span>assert_eq!(serde_json::to_value(WorkKind::Intent).unwrap(), &quot;intent&quot;);</span></span></code></pre></div><ul class="mt-3 space-y-1 text-sm"><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">issue</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">One issue of the plan.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">milestone</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">A milestone: the issues its waves admit now.</span></li><li class="flex flex-wrap gap-x-3"><code class="break-all font-mono text-heading">intent</code><span class="min-w-0 basis-full break-words text-body [&_:not(pre)>code]:break-words [&_p]:m-0">An intent: the issues the waves of its milestones admit now.</span></li></ul><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkStartAnswer" class="font-mono text-fg-brand underline">WorkStartAnswer</a> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkStartInput" class="font-mono text-fg-brand underline">WorkStartInput</a></p></article>
+<article id="schema-WorkStartAnswer" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h3 class="font-mono text-base font-semibold text-heading">WorkStartAnswer</h3>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">object</span>
+  </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">The answer of <code>devtask.start</code>: on a preview, what would start and the confirmation that
+starts exactly it; on a confirmed start, <code>devtask.implement</code>'s answer for each issue. The
+effect and what a start does travel on both, so a page shows them in the server's words.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::capability::builtin::devtask::{StartStanding, WorkKind, WorkStartAnswer};</span></span>
+<span class="giallo-l"><span>let preview = WorkStartAnswer { kind: WorkKind::Issue, id: &quot;I1&quot;.into(), title: &quot;T&quot;.into(),</span></span>
+<span class="giallo-l"><span>    standing: StartStanding::Preview, effect: &quot;repository_mutation&quot;.into(), does: &quot;…&quot;.into(),</span></span>
+<span class="giallo-l"><span>    admitted: vec![], left: vec![], confirmation: None, started: vec![], bounds: None };</span></span>
+<span class="giallo-l"><span>let json = serde_json::to_value(&amp;preview).unwrap();</span></span>
+<span class="giallo-l"><span>assert_eq!(json[&quot;standing&quot;], &quot;preview&quot;);</span></span>
+<span class="giallo-l"><span>assert!(json.get(&quot;started&quot;).is_none(), &quot;a preview started nothing, and says nothing of it&quot;);</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[32rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">vlastnost</th><th class="px-3 py-2">typ</th><th class="px-3 py-2">povinné</th><th class="px-3 py-2">popis</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">druh</td>
+          <td class="px-3 py-2 font-mono text-body">WorkKind <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkKind" class="text-fg-brand underline">WorkKind</a></td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">O co se žádalo.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">id</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Its id.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">název</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Jeho název.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">postavení</td>
+          <td class="px-3 py-2 font-mono text-body">StartStanding <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-StartStanding" class="text-fg-brand underline">StartStanding</a></td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto"><code>preview</code> nebo <code>started</code>.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">účinek</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The effect of the capability that starts each issue, as its descriptor classifies it.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">dělá</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">What a confirmed start does, in words.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">admitted</td>
+          <td class="px-3 py-2 font-mono text-body">array of AdmittedIssue <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-AdmittedIssue" class="text-fg-brand underline">AdmittedIssue</a></td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The issues it admits now, each under its key.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">left</td>
+          <td class="px-3 py-2 font-mono text-body">array of LeftIssue <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-LeftIssue" class="text-fg-brand underline">LeftIssue</a></td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Every issue it leaves, and why.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">confirmation</td>
+          <td class="px-3 py-2 font-mono text-body">WorkConfirmation | null <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkConfirmation" class="text-fg-brand underline">WorkConfirmation</a></td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">On a preview that admits something: the confirmation that starts exactly it.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">zahájeno</td>
+          <td class="px-3 py-2 font-mono text-body">array of ImplementAnswer <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-ImplementAnswer" class="text-fg-brand underline">ImplementAnswer</a></td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">On a confirmed start: <code>devtask.implement</code>'s answer for each admitted issue, one
+execution each.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">meze</td>
+          <td class="px-3 py-2 font-mono text-body">WorkBounds | null <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkBounds" class="text-fg-brand underline">WorkBounds</a></td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The token and cost bounds each run is held to, shown on the preview before anything
+starts (I4881).</div></td>
+        </tr></tbody>
+    </table>
+  </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#op-devtask-start" class="font-mono text-fg-brand hover:underline">devtask.start</a></p></article>
+<article id="schema-WorkStartInput" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h3 class="font-mono text-base font-semibold text-heading">WorkStartInput</h3>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">object</span>
+  </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">The input of <code>devtask.start</code>: what to implement and, once the server confirmed it, the
+confirmation.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::capability::builtin::devtask::{WorkKind, WorkStartInput};</span></span>
+<span class="giallo-l"><span>let input: WorkStartInput = serde_json::from_str(r#&quot;{&quot;kind&quot;:&quot;issue&quot;,&quot;id&quot;:&quot;I4880&quot;}&quot;#).unwrap();</span></span>
+<span class="giallo-l"><span>assert_eq!((input.kind, input.confirmation), (WorkKind::Issue, None));</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[32rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">vlastnost</th><th class="px-3 py-2">typ</th><th class="px-3 py-2">povinné</th><th class="px-3 py-2">popis</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">druh</td>
+          <td class="px-3 py-2 font-mono text-body">WorkKind <span class="text-body-subtle">→</span> <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkKind" class="text-fg-brand underline">WorkKind</a></td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto"><code>issue</code>, <code>milestone</code> nebo <code>intent</code>.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">id</td>
+          <td class="px-3 py-2 font-mono text-body">string</td>
+          <td class="px-3 py-2 font-mono text-body">ano</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Its id, as the canonical model spells it.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">idempotency_key</td>
+          <td class="px-3 py-2 font-mono text-body">string | null</td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The key an issue starts under; <code>implement-&lt;issue&gt;</code>, <code>devtask.implement</code>'s own default,
+when absent, so that a double click and a second tab are one execution. Only an issue
+takes one: a milestone's and an intent's issues each start under their own default.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">confirmation</td>
+          <td class="px-3 py-2 font-mono text-body">string | null</td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The confirmation a preview of exactly this work handed out. Absent, the answer is the
+preview and nothing starts; present, it must be one this server issued for this
+subject, these issues and these keys, or nothing starts and the reason is given.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">again</td>
+          <td class="px-3 py-2 font-mono text-body">boolean</td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">Implement it again (I4885): each admitted issue whose latest run has ended, or whose
+outcome is not known, is previewed and started under its next attempt's key
+(<code>implement-&lt;issue&gt;-attempt-&lt;n&gt;</code>), never the key of the run before it.</div></td>
+        </tr></tbody>
+    </table>
+  </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#op-devtask-start" class="font-mono text-fg-brand hover:underline">devtask.start</a></p></article>
+<article id="schema-WorkerBounds" class="mt-6 min-w-0 scroll-mt-24 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
+  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h3 class="font-mono text-base font-semibold text-heading">WorkerBounds</h3>
+    <span class="min-w-0 break-all font-mono text-xs text-body-subtle">object</span>
+  </div><div class="mt-2 break-words text-sm text-body [&_:not(pre)>code]:break-words [&_:not(pre)>code]:whitespace-normal [&_pre]:max-w-full [&_pre]:overflow-x-auto">How much one run may spend, as its adapter reports it; <code>None</code> bounds nothing.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>use majordomus_cli::worker::Bounds;</span></span>
+<span class="giallo-l"><span>let b = Bounds { max_tokens: Some(10), max_cost_cents: None };</span></span>
+<span class="giallo-l"><span>assert_eq!(serde_json::to_value(&amp;b).unwrap()[&quot;max_tokens&quot;], 10);</span></span>
+<span class="giallo-l"><span>assert!(Bounds::default().max_tokens.is_none());</span></span></code></pre></div><div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[32rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-medium font-mono text-xs uppercase tracking-wide text-body-subtle"><tr><th class="px-3 py-2">vlastnost</th><th class="px-3 py-2">typ</th><th class="px-3 py-2">povinné</th><th class="px-3 py-2">popis</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">max_tokens</td>
+          <td class="px-3 py-2 font-mono text-body">integer | null</td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The tokens the run may use.</div></td>
+        </tr><tr class="border-t border-default align-top">
+          <td class="px-3 py-2 font-mono font-semibold text-heading">max_cost_cents</td>
+          <td class="px-3 py-2 font-mono text-body">integer | null</td>
+          <td class="px-3 py-2 font-mono text-body">ne</td>
+          <td class="px-3 py-2 text-body"><div class="min-w-0 [&_pre]:max-w-full [&_pre]:overflow-x-auto">The estimated cost the run may reach, in US cents.</div></td>
+        </tr></tbody>
+    </table>
+  </div><p class="mt-3 text-xs text-body-subtle">Used by <a href="https://majordomus.dev/cs/docs/api/devtask/#schema-WorkBounds" class="font-mono text-fg-brand underline">WorkBounds</a></p></article>
 </section>
   </div>
 </div>
@@ -1497,16 +2007,16 @@ order; a step that was not reached is absent.</div></td>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.1">v1.5.1</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/92b4e5fe038e7d049acf206452f2162fc4698ceb" class="font-mono underline">92b4e5f</a> · inputs <span class="font-mono">6655d9392756</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.6.0">v1.6.0</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a" class="font-mono underline">d523ca7</a> · inputs <span class="font-mono">c2f40323db67</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

@@ -133,242 +133,261 @@
 <a href=#133 id=133 data-nosnippet>133</a>        </span>base: String,
 <a href=#134 id=134 data-nosnippet>134</a>    },
 <a href=#135 id=135 data-nosnippet>135</a>
-<a href=#136 id=136 data-nosnippet>136</a>    <span class="doccomment">/// The current worktree is not where its branch belongs.
-<a href=#137 id=137 data-nosnippet>137</a>    </span><span class="attr">#[error(
-<a href=#138 id=138 data-nosnippet>138</a>        <span class="string">"worktree {path} holds branch '{branch}' but that branch belongs at {expected}; \
-<a href=#139 id=139 data-nosnippet>139</a>         feature work happens in the canonical worktree. Run `majordomus worktree migrate --plan` \
-<a href=#140 id=140 data-nosnippet>140</a>         to see the move, `majordomus worktree migrate` to make it, then continue there"
-<a href=#141 id=141 data-nosnippet>141</a>    </span>)]
-<a href=#142 id=142 data-nosnippet>142</a>    </span>Misplaced {
-<a href=#143 id=143 data-nosnippet>143</a>        <span class="doccomment">/// The offending worktree.
-<a href=#144 id=144 data-nosnippet>144</a>        </span>path: PathBuf,
-<a href=#145 id=145 data-nosnippet>145</a>        <span class="doccomment">/// Its branch.
-<a href=#146 id=146 data-nosnippet>146</a>        </span>branch: String,
-<a href=#147 id=147 data-nosnippet>147</a>        <span class="doccomment">/// Where the branch belongs.
-<a href=#148 id=148 data-nosnippet>148</a>        </span>expected: PathBuf,
-<a href=#149 id=149 data-nosnippet>149</a>    },
-<a href=#150 id=150 data-nosnippet>150</a>
-<a href=#151 id=151 data-nosnippet>151</a>    <span class="doccomment">/// The primary checkout holds a branch that is not the trunk.
-<a href=#152 id=152 data-nosnippet>152</a>    </span><span class="attr">#[error(
-<a href=#153 id=153 data-nosnippet>153</a>        <span class="string">"the primary checkout {path} is on branch '{branch}', and the primary checkout hosts the trunk \
-<a href=#154 id=154 data-nosnippet>154</a>         ('{trunk}'); that branch belongs at {expected}. Nothing was changed: switch the primary \
-<a href=#155 id=155 data-nosnippet>155</a>         checkout back to the trunk when it is clean, and work on '{branch}' in its canonical worktree \
-<a href=#156 id=156 data-nosnippet>156</a>         (`majordomus worktree create {branch}`)"
-<a href=#157 id=157 data-nosnippet>157</a>    </span>)]
-<a href=#158 id=158 data-nosnippet>158</a>    </span>PrimaryOnNonTrunk {
-<a href=#159 id=159 data-nosnippet>159</a>        <span class="doccomment">/// The primary checkout.
-<a href=#160 id=160 data-nosnippet>160</a>        </span>path: PathBuf,
-<a href=#161 id=161 data-nosnippet>161</a>        <span class="doccomment">/// The branch it holds.
-<a href=#162 id=162 data-nosnippet>162</a>        </span>branch: String,
-<a href=#163 id=163 data-nosnippet>163</a>        <span class="doccomment">/// The trunk.
-<a href=#164 id=164 data-nosnippet>164</a>        </span>trunk: String,
+<a href=#136 id=136 data-nosnippet>136</a>    <span class="doccomment">/// Several remotes' HEADs name the trunk, their trunks stand at different commits, and
+<a href=#137 id=137 data-nosnippet>137</a>    /// the trunk's configuration does not settle which is its own: the alphabet is no answer.
+<a href=#138 id=138 data-nosnippet>138</a>    </span><span class="attr">#[error(
+<a href=#139 id=139 data-nosnippet>139</a>        <span class="string">"the trunk '{trunk}' is named by the HEADs of {} remotes whose trunks disagree ({}), \
+<a href=#140 id=140 data-nosnippet>140</a>         and branch.{trunk}.remote does not settle which is its own; nothing was created and \
+<a href=#141 id=141 data-nosnippet>141</a>         nothing was fetched. Say which remote the trunk tracks: \
+<a href=#142 id=142 data-nosnippet>142</a>         git config branch.{trunk}.remote &lt;remote&gt;"</span>,
+<a href=#143 id=143 data-nosnippet>143</a>        remotes.len(),
+<a href=#144 id=144 data-nosnippet>144</a>        remotes.join(<span class="string">", "</span>)
+<a href=#145 id=145 data-nosnippet>145</a>    )]
+<a href=#146 id=146 data-nosnippet>146</a>    </span>AmbiguousTrunkRemote {
+<a href=#147 id=147 data-nosnippet>147</a>        <span class="doccomment">/// The trunk branch.
+<a href=#148 id=148 data-nosnippet>148</a>        </span>trunk: String,
+<a href=#149 id=149 data-nosnippet>149</a>        <span class="doccomment">/// Each remote whose HEAD names the trunk, with where its trunk stands, one entry
+<a href=#150 id=150 data-nosnippet>150</a>        /// each (`origin/master at &lt;sha&gt;`).
+<a href=#151 id=151 data-nosnippet>151</a>        </span>remotes: Vec&lt;String&gt;,
+<a href=#152 id=152 data-nosnippet>152</a>    },
+<a href=#153 id=153 data-nosnippet>153</a>
+<a href=#154 id=154 data-nosnippet>154</a>    <span class="doccomment">/// The current worktree is not where its branch belongs.
+<a href=#155 id=155 data-nosnippet>155</a>    </span><span class="attr">#[error(
+<a href=#156 id=156 data-nosnippet>156</a>        <span class="string">"worktree {path} holds branch '{branch}' but that branch belongs at {expected}; \
+<a href=#157 id=157 data-nosnippet>157</a>         feature work happens in the canonical worktree. Run `majordomus worktree migrate --plan` \
+<a href=#158 id=158 data-nosnippet>158</a>         to see the move, `majordomus worktree migrate` to make it, then continue there"
+<a href=#159 id=159 data-nosnippet>159</a>    </span>)]
+<a href=#160 id=160 data-nosnippet>160</a>    </span>Misplaced {
+<a href=#161 id=161 data-nosnippet>161</a>        <span class="doccomment">/// The offending worktree.
+<a href=#162 id=162 data-nosnippet>162</a>        </span>path: PathBuf,
+<a href=#163 id=163 data-nosnippet>163</a>        <span class="doccomment">/// Its branch.
+<a href=#164 id=164 data-nosnippet>164</a>        </span>branch: String,
 <a href=#165 id=165 data-nosnippet>165</a>        <span class="doccomment">/// Where the branch belongs.
 <a href=#166 id=166 data-nosnippet>166</a>        </span>expected: PathBuf,
 <a href=#167 id=167 data-nosnippet>167</a>    },
 <a href=#168 id=168 data-nosnippet>168</a>
-<a href=#169 id=169 data-nosnippet>169</a>    <span class="doccomment">/// The worktree has uncommitted or untracked content and the operation would destroy it.
+<a href=#169 id=169 data-nosnippet>169</a>    <span class="doccomment">/// The primary checkout holds a branch that is not the trunk.
 <a href=#170 id=170 data-nosnippet>170</a>    </span><span class="attr">#[error(
-<a href=#171 id=171 data-nosnippet>171</a>        <span class="string">"worktree {path} is dirty ({summary}); {operation} would lose that work. Commit it there \
-<a href=#172 id=172 data-nosnippet>172</a>         first, or pass --force to say that losing it is intended"
-<a href=#173 id=173 data-nosnippet>173</a>    </span>)]
-<a href=#174 id=174 data-nosnippet>174</a>    </span>DirtyWorktree {
-<a href=#175 id=175 data-nosnippet>175</a>        <span class="doccomment">/// The worktree.
-<a href=#176 id=176 data-nosnippet>176</a>        </span>path: PathBuf,
-<a href=#177 id=177 data-nosnippet>177</a>        <span class="doccomment">/// What is dirty, in words.
-<a href=#178 id=178 data-nosnippet>178</a>        </span>summary: String,
-<a href=#179 id=179 data-nosnippet>179</a>        <span class="doccomment">/// The operation that refused.
-<a href=#180 id=180 data-nosnippet>180</a>        </span>operation: String,
-<a href=#181 id=181 data-nosnippet>181</a>    },
-<a href=#182 id=182 data-nosnippet>182</a>
-<a href=#183 id=183 data-nosnippet>183</a>    <span class="doccomment">/// The worktree is locked; git refuses to move or remove it and so does this.
-<a href=#184 id=184 data-nosnippet>184</a>    </span><span class="attr">#[error(
-<a href=#185 id=185 data-nosnippet>185</a>        <span class="string">"worktree {path} is locked{}; unlock it first (git worktree unlock {path})"</span>,
-<a href=#186 id=186 data-nosnippet>186</a>        reason.as_ref().filter(|r| !r.is_empty()).map(|r| <span class="macro">format!</span>(<span class="string">" ({r})"</span>)).unwrap_or_default()
-<a href=#187 id=187 data-nosnippet>187</a>    )]
-<a href=#188 id=188 data-nosnippet>188</a>    </span>LockedWorktree {
-<a href=#189 id=189 data-nosnippet>189</a>        <span class="doccomment">/// The worktree.
-<a href=#190 id=190 data-nosnippet>190</a>        </span>path: PathBuf,
-<a href=#191 id=191 data-nosnippet>191</a>        <span class="doccomment">/// The reason git recorded, when it recorded one.
-<a href=#192 id=192 data-nosnippet>192</a>        </span>reason: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#193 id=193 data-nosnippet>193</a>    },
-<a href=#194 id=194 data-nosnippet>194</a>
-<a href=#195 id=195 data-nosnippet>195</a>    <span class="doccomment">/// The primary checkout was named to an operation that only linked worktrees accept.
-<a href=#196 id=196 data-nosnippet>196</a>    </span><span class="attr">#[error(
-<a href=#197 id=197 data-nosnippet>197</a>        <span class="string">"{path} is this repository's primary checkout; `worktree {operation}` operates on linked \
-<a href=#198 id=198 data-nosnippet>198</a>         worktrees only and never moves or deletes the primary checkout"
-<a href=#199 id=199 data-nosnippet>199</a>    </span>)]
-<a href=#200 id=200 data-nosnippet>200</a>    </span>PrimaryWorktreeProtected {
-<a href=#201 id=201 data-nosnippet>201</a>        <span class="doccomment">/// The primary checkout.
-<a href=#202 id=202 data-nosnippet>202</a>        </span>path: PathBuf,
-<a href=#203 id=203 data-nosnippet>203</a>        <span class="doccomment">/// The operation that refused.
-<a href=#204 id=204 data-nosnippet>204</a>        </span>operation: String,
-<a href=#205 id=205 data-nosnippet>205</a>    },
-<a href=#206 id=206 data-nosnippet>206</a>
-<a href=#207 id=207 data-nosnippet>207</a>    <span class="doccomment">/// A selector matched nothing.
-<a href=#208 id=208 data-nosnippet>208</a>    </span><span class="attr">#[error(
-<a href=#209 id=209 data-nosnippet>209</a>        <span class="string">"no worktree of this repository matches '{selector}'; a selector is an exact branch name \
-<a href=#210 id=210 data-nosnippet>210</a>         or an exact path. `majordomus worktree list` shows them"
-<a href=#211 id=211 data-nosnippet>211</a>    </span>)]
-<a href=#212 id=212 data-nosnippet>212</a>    </span>NoSuchWorktree {
-<a href=#213 id=213 data-nosnippet>213</a>        <span class="doccomment">/// What was asked for.
-<a href=#214 id=214 data-nosnippet>214</a>        </span>selector: String,
-<a href=#215 id=215 data-nosnippet>215</a>    },
-<a href=#216 id=216 data-nosnippet>216</a>
-<a href=#217 id=217 data-nosnippet>217</a>    <span class="doccomment">/// A path outside every worktree of this repository was named.
-<a href=#218 id=218 data-nosnippet>218</a>    </span><span class="attr">#[error(
-<a href=#219 id=219 data-nosnippet>219</a>        <span class="string">"{path} is not inside a worktree of this repository (git directory {git_common_dir}); \
-<a href=#220 id=220 data-nosnippet>220</a>         the topology answers only about its own repository"
-<a href=#221 id=221 data-nosnippet>221</a>    </span>)]
-<a href=#222 id=222 data-nosnippet>222</a>    </span>NotThisRepository {
-<a href=#223 id=223 data-nosnippet>223</a>        <span class="doccomment">/// The path named.
-<a href=#224 id=224 data-nosnippet>224</a>        </span>path: PathBuf,
-<a href=#225 id=225 data-nosnippet>225</a>        <span class="doccomment">/// This repository's common git directory.
-<a href=#226 id=226 data-nosnippet>226</a>        </span>git_common_dir: PathBuf,
-<a href=#227 id=227 data-nosnippet>227</a>    },
-<a href=#228 id=228 data-nosnippet>228</a>
-<a href=#229 id=229 data-nosnippet>229</a>    <span class="doccomment">/// A migration cannot be carried out safely, with the reason.
-<a href=#230 id=230 data-nosnippet>230</a>    </span><span class="attr">#[error(<span class="string">"cannot migrate {path} safely: {reason}; nothing was moved"</span>)]
-<a href=#231 id=231 data-nosnippet>231</a>    </span>MigrationUnsafe {
-<a href=#232 id=232 data-nosnippet>232</a>        <span class="doccomment">/// The worktree that would have moved.
-<a href=#233 id=233 data-nosnippet>233</a>        </span>path: PathBuf,
-<a href=#234 id=234 data-nosnippet>234</a>        <span class="doccomment">/// Why it was refused.
-<a href=#235 id=235 data-nosnippet>235</a>        </span>reason: String,
-<a href=#236 id=236 data-nosnippet>236</a>    },
-<a href=#237 id=237 data-nosnippet>237</a>
-<a href=#238 id=238 data-nosnippet>238</a>    <span class="doccomment">/// The fingerprint after a move differs from the one before it.
-<a href=#239 id=239 data-nosnippet>239</a>    </span><span class="attr">#[error(
-<a href=#240 id=240 data-nosnippet>240</a>        <span class="string">"migration of {path} could not be verified: {}. The worktree is registered at {path}; \
-<a href=#241 id=241 data-nosnippet>241</a>         inspect it before touching anything else (majordomus worktree status --repo {path})"</span>,
-<a href=#242 id=242 data-nosnippet>242</a>        differences.join(<span class="string">"; "</span>)
-<a href=#243 id=243 data-nosnippet>243</a>    )]
-<a href=#244 id=244 data-nosnippet>244</a>    </span>VerificationFailed {
-<a href=#245 id=245 data-nosnippet>245</a>        <span class="doccomment">/// Where the worktree is now.
-<a href=#246 id=246 data-nosnippet>246</a>        </span>path: PathBuf,
-<a href=#247 id=247 data-nosnippet>247</a>        <span class="doccomment">/// What differs, one line each.
-<a href=#248 id=248 data-nosnippet>248</a>        </span>differences: Vec&lt;String&gt;,
-<a href=#249 id=249 data-nosnippet>249</a>    },
-<a href=#250 id=250 data-nosnippet>250</a>
-<a href=#251 id=251 data-nosnippet>251</a>    <span class="doccomment">/// The repository-scoped lock could not be taken.
-<a href=#252 id=252 data-nosnippet>252</a>    </span><span class="attr">#[error(
-<a href=#253 id=253 data-nosnippet>253</a>        <span class="string">"another process is changing this repository's worktrees (lock {path}{}); \
-<a href=#254 id=254 data-nosnippet>254</a>         nothing was changed. Retry when it finishes"</span>,
-<a href=#255 id=255 data-nosnippet>255</a>        holder.as_ref().map(|h| <span class="macro">format!</span>(<span class="string">", held by {h}"</span>)).unwrap_or_default()
-<a href=#256 id=256 data-nosnippet>256</a>    )]
-<a href=#257 id=257 data-nosnippet>257</a>    </span>LockUnavailable {
-<a href=#258 id=258 data-nosnippet>258</a>        <span class="doccomment">/// The lock file.
-<a href=#259 id=259 data-nosnippet>259</a>        </span>path: PathBuf,
-<a href=#260 id=260 data-nosnippet>260</a>        <span class="doccomment">/// What the lock file says holds it, when it says.
-<a href=#261 id=261 data-nosnippet>261</a>        </span>holder: <span class="prelude-ty">Option</span>&lt;String&gt;,
-<a href=#262 id=262 data-nosnippet>262</a>    },
-<a href=#263 id=263 data-nosnippet>263</a>
-<a href=#264 id=264 data-nosnippet>264</a>    <span class="doccomment">/// The topology is invalid: an error-level diagnostic stands.
-<a href=#265 id=265 data-nosnippet>265</a>    </span><span class="attr">#[error(<span class="string">"the worktree topology has {count} error(s); `majordomus worktree doctor` lists them"</span>)]
-<a href=#266 id=266 data-nosnippet>266</a>    </span>TopologyInvalid {
-<a href=#267 id=267 data-nosnippet>267</a>        <span class="doccomment">/// How many error-level diagnostics.
-<a href=#268 id=268 data-nosnippet>268</a>        </span>count: usize,
-<a href=#269 id=269 data-nosnippet>269</a>    },
-<a href=#270 id=270 data-nosnippet>270</a>
-<a href=#271 id=271 data-nosnippet>271</a>    <span class="doccomment">/// A git command failed; its own words are carried through.
-<a href=#272 id=272 data-nosnippet>272</a>    </span><span class="attr">#[error(<span class="string">"git {command} failed ({status}): {stderr}"</span>)]
-<a href=#273 id=273 data-nosnippet>273</a>    </span>GitCommandFailed {
-<a href=#274 id=274 data-nosnippet>274</a>        <span class="doccomment">/// The arguments, joined for reading.
-<a href=#275 id=275 data-nosnippet>275</a>        </span>command: String,
-<a href=#276 id=276 data-nosnippet>276</a>        <span class="doccomment">/// How it exited.
-<a href=#277 id=277 data-nosnippet>277</a>        </span>status: String,
-<a href=#278 id=278 data-nosnippet>278</a>        <span class="doccomment">/// What it said on standard error.
-<a href=#279 id=279 data-nosnippet>279</a>        </span>stderr: String,
+<a href=#171 id=171 data-nosnippet>171</a>        <span class="string">"the primary checkout {path} is on branch '{branch}', and the primary checkout hosts the trunk \
+<a href=#172 id=172 data-nosnippet>172</a>         ('{trunk}'); that branch belongs at {expected}. Nothing was changed: switch the primary \
+<a href=#173 id=173 data-nosnippet>173</a>         checkout back to the trunk when it is clean, and work on '{branch}' in its canonical worktree \
+<a href=#174 id=174 data-nosnippet>174</a>         (`majordomus worktree create {branch}`)"
+<a href=#175 id=175 data-nosnippet>175</a>    </span>)]
+<a href=#176 id=176 data-nosnippet>176</a>    </span>PrimaryOnNonTrunk {
+<a href=#177 id=177 data-nosnippet>177</a>        <span class="doccomment">/// The primary checkout.
+<a href=#178 id=178 data-nosnippet>178</a>        </span>path: PathBuf,
+<a href=#179 id=179 data-nosnippet>179</a>        <span class="doccomment">/// The branch it holds.
+<a href=#180 id=180 data-nosnippet>180</a>        </span>branch: String,
+<a href=#181 id=181 data-nosnippet>181</a>        <span class="doccomment">/// The trunk.
+<a href=#182 id=182 data-nosnippet>182</a>        </span>trunk: String,
+<a href=#183 id=183 data-nosnippet>183</a>        <span class="doccomment">/// Where the branch belongs.
+<a href=#184 id=184 data-nosnippet>184</a>        </span>expected: PathBuf,
+<a href=#185 id=185 data-nosnippet>185</a>    },
+<a href=#186 id=186 data-nosnippet>186</a>
+<a href=#187 id=187 data-nosnippet>187</a>    <span class="doccomment">/// The worktree has uncommitted or untracked content and the operation would destroy it.
+<a href=#188 id=188 data-nosnippet>188</a>    </span><span class="attr">#[error(
+<a href=#189 id=189 data-nosnippet>189</a>        <span class="string">"worktree {path} is dirty ({summary}); {operation} would lose that work. Commit it there \
+<a href=#190 id=190 data-nosnippet>190</a>         first, or pass --force to say that losing it is intended"
+<a href=#191 id=191 data-nosnippet>191</a>    </span>)]
+<a href=#192 id=192 data-nosnippet>192</a>    </span>DirtyWorktree {
+<a href=#193 id=193 data-nosnippet>193</a>        <span class="doccomment">/// The worktree.
+<a href=#194 id=194 data-nosnippet>194</a>        </span>path: PathBuf,
+<a href=#195 id=195 data-nosnippet>195</a>        <span class="doccomment">/// What is dirty, in words.
+<a href=#196 id=196 data-nosnippet>196</a>        </span>summary: String,
+<a href=#197 id=197 data-nosnippet>197</a>        <span class="doccomment">/// The operation that refused.
+<a href=#198 id=198 data-nosnippet>198</a>        </span>operation: String,
+<a href=#199 id=199 data-nosnippet>199</a>    },
+<a href=#200 id=200 data-nosnippet>200</a>
+<a href=#201 id=201 data-nosnippet>201</a>    <span class="doccomment">/// The worktree is locked; git refuses to move or remove it and so does this.
+<a href=#202 id=202 data-nosnippet>202</a>    </span><span class="attr">#[error(
+<a href=#203 id=203 data-nosnippet>203</a>        <span class="string">"worktree {path} is locked{}; unlock it first (git worktree unlock {path})"</span>,
+<a href=#204 id=204 data-nosnippet>204</a>        reason.as_ref().filter(|r| !r.is_empty()).map(|r| <span class="macro">format!</span>(<span class="string">" ({r})"</span>)).unwrap_or_default()
+<a href=#205 id=205 data-nosnippet>205</a>    )]
+<a href=#206 id=206 data-nosnippet>206</a>    </span>LockedWorktree {
+<a href=#207 id=207 data-nosnippet>207</a>        <span class="doccomment">/// The worktree.
+<a href=#208 id=208 data-nosnippet>208</a>        </span>path: PathBuf,
+<a href=#209 id=209 data-nosnippet>209</a>        <span class="doccomment">/// The reason git recorded, when it recorded one.
+<a href=#210 id=210 data-nosnippet>210</a>        </span>reason: <span class="prelude-ty">Option</span>&lt;String&gt;,
+<a href=#211 id=211 data-nosnippet>211</a>    },
+<a href=#212 id=212 data-nosnippet>212</a>
+<a href=#213 id=213 data-nosnippet>213</a>    <span class="doccomment">/// The primary checkout was named to an operation that only linked worktrees accept.
+<a href=#214 id=214 data-nosnippet>214</a>    </span><span class="attr">#[error(
+<a href=#215 id=215 data-nosnippet>215</a>        <span class="string">"{path} is this repository's primary checkout; `worktree {operation}` operates on linked \
+<a href=#216 id=216 data-nosnippet>216</a>         worktrees only and never moves or deletes the primary checkout"
+<a href=#217 id=217 data-nosnippet>217</a>    </span>)]
+<a href=#218 id=218 data-nosnippet>218</a>    </span>PrimaryWorktreeProtected {
+<a href=#219 id=219 data-nosnippet>219</a>        <span class="doccomment">/// The primary checkout.
+<a href=#220 id=220 data-nosnippet>220</a>        </span>path: PathBuf,
+<a href=#221 id=221 data-nosnippet>221</a>        <span class="doccomment">/// The operation that refused.
+<a href=#222 id=222 data-nosnippet>222</a>        </span>operation: String,
+<a href=#223 id=223 data-nosnippet>223</a>    },
+<a href=#224 id=224 data-nosnippet>224</a>
+<a href=#225 id=225 data-nosnippet>225</a>    <span class="doccomment">/// A selector matched nothing.
+<a href=#226 id=226 data-nosnippet>226</a>    </span><span class="attr">#[error(
+<a href=#227 id=227 data-nosnippet>227</a>        <span class="string">"no worktree of this repository matches '{selector}'; a selector is an exact branch name \
+<a href=#228 id=228 data-nosnippet>228</a>         or an exact path. `majordomus worktree list` shows them"
+<a href=#229 id=229 data-nosnippet>229</a>    </span>)]
+<a href=#230 id=230 data-nosnippet>230</a>    </span>NoSuchWorktree {
+<a href=#231 id=231 data-nosnippet>231</a>        <span class="doccomment">/// What was asked for.
+<a href=#232 id=232 data-nosnippet>232</a>        </span>selector: String,
+<a href=#233 id=233 data-nosnippet>233</a>    },
+<a href=#234 id=234 data-nosnippet>234</a>
+<a href=#235 id=235 data-nosnippet>235</a>    <span class="doccomment">/// A path outside every worktree of this repository was named.
+<a href=#236 id=236 data-nosnippet>236</a>    </span><span class="attr">#[error(
+<a href=#237 id=237 data-nosnippet>237</a>        <span class="string">"{path} is not inside a worktree of this repository (git directory {git_common_dir}); \
+<a href=#238 id=238 data-nosnippet>238</a>         the topology answers only about its own repository"
+<a href=#239 id=239 data-nosnippet>239</a>    </span>)]
+<a href=#240 id=240 data-nosnippet>240</a>    </span>NotThisRepository {
+<a href=#241 id=241 data-nosnippet>241</a>        <span class="doccomment">/// The path named.
+<a href=#242 id=242 data-nosnippet>242</a>        </span>path: PathBuf,
+<a href=#243 id=243 data-nosnippet>243</a>        <span class="doccomment">/// This repository's common git directory.
+<a href=#244 id=244 data-nosnippet>244</a>        </span>git_common_dir: PathBuf,
+<a href=#245 id=245 data-nosnippet>245</a>    },
+<a href=#246 id=246 data-nosnippet>246</a>
+<a href=#247 id=247 data-nosnippet>247</a>    <span class="doccomment">/// A migration cannot be carried out safely, with the reason.
+<a href=#248 id=248 data-nosnippet>248</a>    </span><span class="attr">#[error(<span class="string">"cannot migrate {path} safely: {reason}; nothing was moved"</span>)]
+<a href=#249 id=249 data-nosnippet>249</a>    </span>MigrationUnsafe {
+<a href=#250 id=250 data-nosnippet>250</a>        <span class="doccomment">/// The worktree that would have moved.
+<a href=#251 id=251 data-nosnippet>251</a>        </span>path: PathBuf,
+<a href=#252 id=252 data-nosnippet>252</a>        <span class="doccomment">/// Why it was refused.
+<a href=#253 id=253 data-nosnippet>253</a>        </span>reason: String,
+<a href=#254 id=254 data-nosnippet>254</a>    },
+<a href=#255 id=255 data-nosnippet>255</a>
+<a href=#256 id=256 data-nosnippet>256</a>    <span class="doccomment">/// The fingerprint after a move differs from the one before it.
+<a href=#257 id=257 data-nosnippet>257</a>    </span><span class="attr">#[error(
+<a href=#258 id=258 data-nosnippet>258</a>        <span class="string">"migration of {path} could not be verified: {}. The worktree is registered at {path}; \
+<a href=#259 id=259 data-nosnippet>259</a>         inspect it before touching anything else (majordomus worktree status --repo {path})"</span>,
+<a href=#260 id=260 data-nosnippet>260</a>        differences.join(<span class="string">"; "</span>)
+<a href=#261 id=261 data-nosnippet>261</a>    )]
+<a href=#262 id=262 data-nosnippet>262</a>    </span>VerificationFailed {
+<a href=#263 id=263 data-nosnippet>263</a>        <span class="doccomment">/// Where the worktree is now.
+<a href=#264 id=264 data-nosnippet>264</a>        </span>path: PathBuf,
+<a href=#265 id=265 data-nosnippet>265</a>        <span class="doccomment">/// What differs, one line each.
+<a href=#266 id=266 data-nosnippet>266</a>        </span>differences: Vec&lt;String&gt;,
+<a href=#267 id=267 data-nosnippet>267</a>    },
+<a href=#268 id=268 data-nosnippet>268</a>
+<a href=#269 id=269 data-nosnippet>269</a>    <span class="doccomment">/// The repository-scoped lock could not be taken.
+<a href=#270 id=270 data-nosnippet>270</a>    </span><span class="attr">#[error(
+<a href=#271 id=271 data-nosnippet>271</a>        <span class="string">"another process is changing this repository's worktrees (lock {path}{}); \
+<a href=#272 id=272 data-nosnippet>272</a>         nothing was changed. Retry when it finishes"</span>,
+<a href=#273 id=273 data-nosnippet>273</a>        holder.as_ref().map(|h| <span class="macro">format!</span>(<span class="string">", held by {h}"</span>)).unwrap_or_default()
+<a href=#274 id=274 data-nosnippet>274</a>    )]
+<a href=#275 id=275 data-nosnippet>275</a>    </span>LockUnavailable {
+<a href=#276 id=276 data-nosnippet>276</a>        <span class="doccomment">/// The lock file.
+<a href=#277 id=277 data-nosnippet>277</a>        </span>path: PathBuf,
+<a href=#278 id=278 data-nosnippet>278</a>        <span class="doccomment">/// What the lock file says holds it, when it says.
+<a href=#279 id=279 data-nosnippet>279</a>        </span>holder: <span class="prelude-ty">Option</span>&lt;String&gt;,
 <a href=#280 id=280 data-nosnippet>280</a>    },
 <a href=#281 id=281 data-nosnippet>281</a>
-<a href=#282 id=282 data-nosnippet>282</a>    <span class="doccomment">/// `git` could not be run at all.
-<a href=#283 id=283 data-nosnippet>283</a>    </span><span class="attr">#[error(<span class="string">"cannot run git: {reason}"</span>)]
-<a href=#284 id=284 data-nosnippet>284</a>    </span>GitUnavailable {
-<a href=#285 id=285 data-nosnippet>285</a>        <span class="doccomment">/// Why not.
-<a href=#286 id=286 data-nosnippet>286</a>        </span>reason: String,
+<a href=#282 id=282 data-nosnippet>282</a>    <span class="doccomment">/// The topology is invalid: an error-level diagnostic stands.
+<a href=#283 id=283 data-nosnippet>283</a>    </span><span class="attr">#[error(<span class="string">"the worktree topology has {count} error(s); `majordomus worktree doctor` lists them"</span>)]
+<a href=#284 id=284 data-nosnippet>284</a>    </span>TopologyInvalid {
+<a href=#285 id=285 data-nosnippet>285</a>        <span class="doccomment">/// How many error-level diagnostics.
+<a href=#286 id=286 data-nosnippet>286</a>        </span>count: usize,
 <a href=#287 id=287 data-nosnippet>287</a>    },
 <a href=#288 id=288 data-nosnippet>288</a>
-<a href=#289 id=289 data-nosnippet>289</a>    <span class="doccomment">/// A file or directory could not be read or written.
-<a href=#290 id=290 data-nosnippet>290</a>    </span><span class="attr">#[error(<span class="string">"{path}: {reason}"</span>)]
-<a href=#291 id=291 data-nosnippet>291</a>    </span>Io {
-<a href=#292 id=292 data-nosnippet>292</a>        <span class="doccomment">/// The path.
-<a href=#293 id=293 data-nosnippet>293</a>        </span>path: PathBuf,
-<a href=#294 id=294 data-nosnippet>294</a>        <span class="doccomment">/// What the operating system said.
-<a href=#295 id=295 data-nosnippet>295</a>        </span>reason: String,
-<a href=#296 id=296 data-nosnippet>296</a>    },
-<a href=#297 id=297 data-nosnippet>297</a>}
-<a href=#298 id=298 data-nosnippet>298</a>
-<a href=#299 id=299 data-nosnippet>299</a><span class="kw">impl </span>WorktreeError {
-<a href=#300 id=300 data-nosnippet>300</a>    <span class="doccomment">/// The exit code this error leaves the process with.
-<a href=#301 id=301 data-nosnippet>301</a>    ///
-<a href=#302 id=302 data-nosnippet>302</a>    /// ```
-<a href=#303 id=303 data-nosnippet>303</a>    /// use majordomus_cli::worktree::WorktreeError;
-<a href=#304 id=304 data-nosnippet>304</a>    /// use std::path::PathBuf;
-<a href=#305 id=305 data-nosnippet>305</a>    /// let e = WorktreeError::NoSuchWorktree { selector: "nope".into() };
-<a href=#306 id=306 data-nosnippet>306</a>    /// assert_eq!(e.exit_code(), 12);
-<a href=#307 id=307 data-nosnippet>307</a>    /// let e = WorktreeError::DirtyWorktree {
-<a href=#308 id=308 data-nosnippet>308</a>    ///     path: PathBuf::from("/a"), summary: "1 change".into(), operation: "remove".into(),
-<a href=#309 id=309 data-nosnippet>309</a>    /// };
-<a href=#310 id=310 data-nosnippet>310</a>    /// assert_eq!(e.exit_code(), 10);
-<a href=#311 id=311 data-nosnippet>311</a>    /// ```
-<a href=#312 id=312 data-nosnippet>312</a>    </span><span class="kw">pub fn </span>exit_code(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; u8 {
-<a href=#313 id=313 data-nosnippet>313</a>        <span class="kw">use </span>WorktreeError::<span class="kw-2">*</span>;
-<a href=#314 id=314 data-nosnippet>314</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#315 id=315 data-nosnippet>315</a>            NoSuchWorktree { .. } | BaseDoesNotExist { .. } =&gt; EXIT_MISSING,
-<a href=#316 id=316 data-nosnippet>316</a>            GitCommandFailed { .. } | GitUnavailable { .. } | Io { .. } =&gt; EXIT_INTERNAL,
-<a href=#317 id=317 data-nosnippet>317</a>            <span class="kw">_ </span>=&gt; EXIT_REFUSED,
-<a href=#318 id=318 data-nosnippet>318</a>        }
-<a href=#319 id=319 data-nosnippet>319</a>    }
-<a href=#320 id=320 data-nosnippet>320</a>
-<a href=#321 id=321 data-nosnippet>321</a>    <span class="doccomment">/// The stable machine name of this refusal: what a script or a test matches on, so that
-<a href=#322 id=322 data-nosnippet>322</a>    /// neither has to match the prose. It is the variant's own name.
-<a href=#323 id=323 data-nosnippet>323</a>    ///
-<a href=#324 id=324 data-nosnippet>324</a>    /// ```
-<a href=#325 id=325 data-nosnippet>325</a>    /// use majordomus_cli::worktree::WorktreeError;
-<a href=#326 id=326 data-nosnippet>326</a>    /// use std::path::PathBuf;
-<a href=#327 id=327 data-nosnippet>327</a>    /// let e = WorktreeError::Misplaced {
-<a href=#328 id=328 data-nosnippet>328</a>    ///     path: PathBuf::from("/tmp/x"), branch: "feature/x".into(), expected: PathBuf::from("/a/foo-wt/feature/x"),
-<a href=#329 id=329 data-nosnippet>329</a>    /// };
-<a href=#330 id=330 data-nosnippet>330</a>    /// assert_eq!(e.code(), "Misplaced");
-<a href=#331 id=331 data-nosnippet>331</a>    /// ```
-<a href=#332 id=332 data-nosnippet>332</a>    </span><span class="kw">pub fn </span>code(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str {
-<a href=#333 id=333 data-nosnippet>333</a>        <span class="kw">use </span>WorktreeError::<span class="kw-2">*</span>;
-<a href=#334 id=334 data-nosnippet>334</a>        <span class="kw">match </span><span class="self">self </span>{
-<a href=#335 id=335 data-nosnippet>335</a>            NotInGitRepository { .. } =&gt; <span class="string">"NotInGitRepository"</span>,
-<a href=#336 id=336 data-nosnippet>336</a>            BareRepositoryUnsupported { .. } =&gt; <span class="string">"BareRepositoryUnsupported"</span>,
-<a href=#337 id=337 data-nosnippet>337</a>            CannotDeterminePrimaryWorktree { .. } =&gt; <span class="string">"CannotDeterminePrimaryWorktree"</span>,
-<a href=#338 id=338 data-nosnippet>338</a>            NoParentDirectory { .. } =&gt; <span class="string">"NoParentDirectory"</span>,
-<a href=#339 id=339 data-nosnippet>339</a>            InvalidBranchName { .. } =&gt; <span class="string">"InvalidBranchName"</span>,
-<a href=#340 id=340 data-nosnippet>340</a>            PathEscape { .. } =&gt; <span class="string">"PathEscape"</span>,
-<a href=#341 id=341 data-nosnippet>341</a>            ContainerNotADirectory { .. } =&gt; <span class="string">"ContainerNotADirectory"</span>,
-<a href=#342 id=342 data-nosnippet>342</a>            WorktreeAlreadyExists { .. } =&gt; <span class="string">"WorktreeAlreadyExists"</span>,
-<a href=#343 id=343 data-nosnippet>343</a>            BranchAlreadyCheckedOut { .. } =&gt; <span class="string">"BranchAlreadyCheckedOut"</span>,
-<a href=#344 id=344 data-nosnippet>344</a>            DestinationConflict { .. } =&gt; <span class="string">"DestinationConflict"</span>,
-<a href=#345 id=345 data-nosnippet>345</a>            BaseDoesNotExist { .. } =&gt; <span class="string">"BaseDoesNotExist"</span>,
-<a href=#346 id=346 data-nosnippet>346</a>            Misplaced { .. } =&gt; <span class="string">"Misplaced"</span>,
-<a href=#347 id=347 data-nosnippet>347</a>            PrimaryOnNonTrunk { .. } =&gt; <span class="string">"PrimaryOnNonTrunk"</span>,
-<a href=#348 id=348 data-nosnippet>348</a>            DirtyWorktree { .. } =&gt; <span class="string">"DirtyWorktree"</span>,
-<a href=#349 id=349 data-nosnippet>349</a>            LockedWorktree { .. } =&gt; <span class="string">"LockedWorktree"</span>,
-<a href=#350 id=350 data-nosnippet>350</a>            PrimaryWorktreeProtected { .. } =&gt; <span class="string">"PrimaryWorktreeProtected"</span>,
-<a href=#351 id=351 data-nosnippet>351</a>            NoSuchWorktree { .. } =&gt; <span class="string">"NoSuchWorktree"</span>,
-<a href=#352 id=352 data-nosnippet>352</a>            NotThisRepository { .. } =&gt; <span class="string">"NotThisRepository"</span>,
-<a href=#353 id=353 data-nosnippet>353</a>            MigrationUnsafe { .. } =&gt; <span class="string">"MigrationUnsafe"</span>,
-<a href=#354 id=354 data-nosnippet>354</a>            VerificationFailed { .. } =&gt; <span class="string">"VerificationFailed"</span>,
-<a href=#355 id=355 data-nosnippet>355</a>            LockUnavailable { .. } =&gt; <span class="string">"LockUnavailable"</span>,
-<a href=#356 id=356 data-nosnippet>356</a>            TopologyInvalid { .. } =&gt; <span class="string">"TopologyInvalid"</span>,
-<a href=#357 id=357 data-nosnippet>357</a>            GitCommandFailed { .. } =&gt; <span class="string">"GitCommandFailed"</span>,
-<a href=#358 id=358 data-nosnippet>358</a>            GitUnavailable { .. } =&gt; <span class="string">"GitUnavailable"</span>,
-<a href=#359 id=359 data-nosnippet>359</a>            Io { .. } =&gt; <span class="string">"Io"</span>,
-<a href=#360 id=360 data-nosnippet>360</a>        }
-<a href=#361 id=361 data-nosnippet>361</a>    }
-<a href=#362 id=362 data-nosnippet>362</a>
-<a href=#363 id=363 data-nosnippet>363</a>    <span class="doccomment">/// An IO failure against a path.
-<a href=#364 id=364 data-nosnippet>364</a>    </span><span class="kw">pub fn </span>io(path: <span class="kw">impl </span>Into&lt;PathBuf&gt;, e: <span class="kw-2">&amp;</span>std::io::Error) -&gt; <span class="self">Self </span>{
-<a href=#365 id=365 data-nosnippet>365</a>        WorktreeError::Io {
-<a href=#366 id=366 data-nosnippet>366</a>            path: path.into(),
-<a href=#367 id=367 data-nosnippet>367</a>            reason: e.to_string(),
-<a href=#368 id=368 data-nosnippet>368</a>        }
-<a href=#369 id=369 data-nosnippet>369</a>    }
-<a href=#370 id=370 data-nosnippet>370</a>}
-<a href=#371 id=371 data-nosnippet>371</a>
-<a href=#372 id=372 data-nosnippet>372</a><span class="doccomment">/// The result of every worktree operation.
-<a href=#373 id=373 data-nosnippet>373</a></span><span class="kw">pub type </span><span class="prelude-ty">Result</span>&lt;T&gt; = std::result::Result&lt;T, WorktreeError&gt;;
+<a href=#289 id=289 data-nosnippet>289</a>    <span class="doccomment">/// A git command failed; its own words are carried through.
+<a href=#290 id=290 data-nosnippet>290</a>    </span><span class="attr">#[error(<span class="string">"git {command} failed ({status}): {stderr}"</span>)]
+<a href=#291 id=291 data-nosnippet>291</a>    </span>GitCommandFailed {
+<a href=#292 id=292 data-nosnippet>292</a>        <span class="doccomment">/// The arguments, joined for reading.
+<a href=#293 id=293 data-nosnippet>293</a>        </span>command: String,
+<a href=#294 id=294 data-nosnippet>294</a>        <span class="doccomment">/// How it exited.
+<a href=#295 id=295 data-nosnippet>295</a>        </span>status: String,
+<a href=#296 id=296 data-nosnippet>296</a>        <span class="doccomment">/// What it said on standard error.
+<a href=#297 id=297 data-nosnippet>297</a>        </span>stderr: String,
+<a href=#298 id=298 data-nosnippet>298</a>    },
+<a href=#299 id=299 data-nosnippet>299</a>
+<a href=#300 id=300 data-nosnippet>300</a>    <span class="doccomment">/// `git` could not be run at all.
+<a href=#301 id=301 data-nosnippet>301</a>    </span><span class="attr">#[error(<span class="string">"cannot run git: {reason}"</span>)]
+<a href=#302 id=302 data-nosnippet>302</a>    </span>GitUnavailable {
+<a href=#303 id=303 data-nosnippet>303</a>        <span class="doccomment">/// Why not.
+<a href=#304 id=304 data-nosnippet>304</a>        </span>reason: String,
+<a href=#305 id=305 data-nosnippet>305</a>    },
+<a href=#306 id=306 data-nosnippet>306</a>
+<a href=#307 id=307 data-nosnippet>307</a>    <span class="doccomment">/// A file or directory could not be read or written.
+<a href=#308 id=308 data-nosnippet>308</a>    </span><span class="attr">#[error(<span class="string">"{path}: {reason}"</span>)]
+<a href=#309 id=309 data-nosnippet>309</a>    </span>Io {
+<a href=#310 id=310 data-nosnippet>310</a>        <span class="doccomment">/// The path.
+<a href=#311 id=311 data-nosnippet>311</a>        </span>path: PathBuf,
+<a href=#312 id=312 data-nosnippet>312</a>        <span class="doccomment">/// What the operating system said.
+<a href=#313 id=313 data-nosnippet>313</a>        </span>reason: String,
+<a href=#314 id=314 data-nosnippet>314</a>    },
+<a href=#315 id=315 data-nosnippet>315</a>}
+<a href=#316 id=316 data-nosnippet>316</a>
+<a href=#317 id=317 data-nosnippet>317</a><span class="kw">impl </span>WorktreeError {
+<a href=#318 id=318 data-nosnippet>318</a>    <span class="doccomment">/// The exit code this error leaves the process with.
+<a href=#319 id=319 data-nosnippet>319</a>    ///
+<a href=#320 id=320 data-nosnippet>320</a>    /// ```
+<a href=#321 id=321 data-nosnippet>321</a>    /// use majordomus_cli::worktree::WorktreeError;
+<a href=#322 id=322 data-nosnippet>322</a>    /// use std::path::PathBuf;
+<a href=#323 id=323 data-nosnippet>323</a>    /// let e = WorktreeError::NoSuchWorktree { selector: "nope".into() };
+<a href=#324 id=324 data-nosnippet>324</a>    /// assert_eq!(e.exit_code(), 12);
+<a href=#325 id=325 data-nosnippet>325</a>    /// let e = WorktreeError::DirtyWorktree {
+<a href=#326 id=326 data-nosnippet>326</a>    ///     path: PathBuf::from("/a"), summary: "1 change".into(), operation: "remove".into(),
+<a href=#327 id=327 data-nosnippet>327</a>    /// };
+<a href=#328 id=328 data-nosnippet>328</a>    /// assert_eq!(e.exit_code(), 10);
+<a href=#329 id=329 data-nosnippet>329</a>    /// ```
+<a href=#330 id=330 data-nosnippet>330</a>    </span><span class="kw">pub fn </span>exit_code(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; u8 {
+<a href=#331 id=331 data-nosnippet>331</a>        <span class="kw">use </span>WorktreeError::<span class="kw-2">*</span>;
+<a href=#332 id=332 data-nosnippet>332</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#333 id=333 data-nosnippet>333</a>            NoSuchWorktree { .. } | BaseDoesNotExist { .. } =&gt; EXIT_MISSING,
+<a href=#334 id=334 data-nosnippet>334</a>            GitCommandFailed { .. } | GitUnavailable { .. } | Io { .. } =&gt; EXIT_INTERNAL,
+<a href=#335 id=335 data-nosnippet>335</a>            <span class="kw">_ </span>=&gt; EXIT_REFUSED,
+<a href=#336 id=336 data-nosnippet>336</a>        }
+<a href=#337 id=337 data-nosnippet>337</a>    }
+<a href=#338 id=338 data-nosnippet>338</a>
+<a href=#339 id=339 data-nosnippet>339</a>    <span class="doccomment">/// The stable machine name of this refusal: what a script or a test matches on, so that
+<a href=#340 id=340 data-nosnippet>340</a>    /// neither has to match the prose. It is the variant's own name.
+<a href=#341 id=341 data-nosnippet>341</a>    ///
+<a href=#342 id=342 data-nosnippet>342</a>    /// ```
+<a href=#343 id=343 data-nosnippet>343</a>    /// use majordomus_cli::worktree::WorktreeError;
+<a href=#344 id=344 data-nosnippet>344</a>    /// use std::path::PathBuf;
+<a href=#345 id=345 data-nosnippet>345</a>    /// let e = WorktreeError::Misplaced {
+<a href=#346 id=346 data-nosnippet>346</a>    ///     path: PathBuf::from("/tmp/x"), branch: "feature/x".into(), expected: PathBuf::from("/a/foo-wt/feature/x"),
+<a href=#347 id=347 data-nosnippet>347</a>    /// };
+<a href=#348 id=348 data-nosnippet>348</a>    /// assert_eq!(e.code(), "Misplaced");
+<a href=#349 id=349 data-nosnippet>349</a>    /// ```
+<a href=#350 id=350 data-nosnippet>350</a>    </span><span class="kw">pub fn </span>code(<span class="kw-2">&amp;</span><span class="self">self</span>) -&gt; <span class="kw-2">&amp;</span><span class="lifetime">'static </span>str {
+<a href=#351 id=351 data-nosnippet>351</a>        <span class="kw">use </span>WorktreeError::<span class="kw-2">*</span>;
+<a href=#352 id=352 data-nosnippet>352</a>        <span class="kw">match </span><span class="self">self </span>{
+<a href=#353 id=353 data-nosnippet>353</a>            NotInGitRepository { .. } =&gt; <span class="string">"NotInGitRepository"</span>,
+<a href=#354 id=354 data-nosnippet>354</a>            BareRepositoryUnsupported { .. } =&gt; <span class="string">"BareRepositoryUnsupported"</span>,
+<a href=#355 id=355 data-nosnippet>355</a>            CannotDeterminePrimaryWorktree { .. } =&gt; <span class="string">"CannotDeterminePrimaryWorktree"</span>,
+<a href=#356 id=356 data-nosnippet>356</a>            NoParentDirectory { .. } =&gt; <span class="string">"NoParentDirectory"</span>,
+<a href=#357 id=357 data-nosnippet>357</a>            InvalidBranchName { .. } =&gt; <span class="string">"InvalidBranchName"</span>,
+<a href=#358 id=358 data-nosnippet>358</a>            PathEscape { .. } =&gt; <span class="string">"PathEscape"</span>,
+<a href=#359 id=359 data-nosnippet>359</a>            ContainerNotADirectory { .. } =&gt; <span class="string">"ContainerNotADirectory"</span>,
+<a href=#360 id=360 data-nosnippet>360</a>            WorktreeAlreadyExists { .. } =&gt; <span class="string">"WorktreeAlreadyExists"</span>,
+<a href=#361 id=361 data-nosnippet>361</a>            BranchAlreadyCheckedOut { .. } =&gt; <span class="string">"BranchAlreadyCheckedOut"</span>,
+<a href=#362 id=362 data-nosnippet>362</a>            DestinationConflict { .. } =&gt; <span class="string">"DestinationConflict"</span>,
+<a href=#363 id=363 data-nosnippet>363</a>            BaseDoesNotExist { .. } =&gt; <span class="string">"BaseDoesNotExist"</span>,
+<a href=#364 id=364 data-nosnippet>364</a>            AmbiguousTrunkRemote { .. } =&gt; <span class="string">"AmbiguousTrunkRemote"</span>,
+<a href=#365 id=365 data-nosnippet>365</a>            Misplaced { .. } =&gt; <span class="string">"Misplaced"</span>,
+<a href=#366 id=366 data-nosnippet>366</a>            PrimaryOnNonTrunk { .. } =&gt; <span class="string">"PrimaryOnNonTrunk"</span>,
+<a href=#367 id=367 data-nosnippet>367</a>            DirtyWorktree { .. } =&gt; <span class="string">"DirtyWorktree"</span>,
+<a href=#368 id=368 data-nosnippet>368</a>            LockedWorktree { .. } =&gt; <span class="string">"LockedWorktree"</span>,
+<a href=#369 id=369 data-nosnippet>369</a>            PrimaryWorktreeProtected { .. } =&gt; <span class="string">"PrimaryWorktreeProtected"</span>,
+<a href=#370 id=370 data-nosnippet>370</a>            NoSuchWorktree { .. } =&gt; <span class="string">"NoSuchWorktree"</span>,
+<a href=#371 id=371 data-nosnippet>371</a>            NotThisRepository { .. } =&gt; <span class="string">"NotThisRepository"</span>,
+<a href=#372 id=372 data-nosnippet>372</a>            MigrationUnsafe { .. } =&gt; <span class="string">"MigrationUnsafe"</span>,
+<a href=#373 id=373 data-nosnippet>373</a>            VerificationFailed { .. } =&gt; <span class="string">"VerificationFailed"</span>,
+<a href=#374 id=374 data-nosnippet>374</a>            LockUnavailable { .. } =&gt; <span class="string">"LockUnavailable"</span>,
+<a href=#375 id=375 data-nosnippet>375</a>            TopologyInvalid { .. } =&gt; <span class="string">"TopologyInvalid"</span>,
+<a href=#376 id=376 data-nosnippet>376</a>            GitCommandFailed { .. } =&gt; <span class="string">"GitCommandFailed"</span>,
+<a href=#377 id=377 data-nosnippet>377</a>            GitUnavailable { .. } =&gt; <span class="string">"GitUnavailable"</span>,
+<a href=#378 id=378 data-nosnippet>378</a>            Io { .. } =&gt; <span class="string">"Io"</span>,
+<a href=#379 id=379 data-nosnippet>379</a>        }
+<a href=#380 id=380 data-nosnippet>380</a>    }
+<a href=#381 id=381 data-nosnippet>381</a>
+<a href=#382 id=382 data-nosnippet>382</a>    <span class="doccomment">/// An IO failure against a path.
+<a href=#383 id=383 data-nosnippet>383</a>    </span><span class="kw">pub fn </span>io(path: <span class="kw">impl </span>Into&lt;PathBuf&gt;, e: <span class="kw-2">&amp;</span>std::io::Error) -&gt; <span class="self">Self </span>{
+<a href=#384 id=384 data-nosnippet>384</a>        WorktreeError::Io {
+<a href=#385 id=385 data-nosnippet>385</a>            path: path.into(),
+<a href=#386 id=386 data-nosnippet>386</a>            reason: e.to_string(),
+<a href=#387 id=387 data-nosnippet>387</a>        }
+<a href=#388 id=388 data-nosnippet>388</a>    }
+<a href=#389 id=389 data-nosnippet>389</a>}
+<a href=#390 id=390 data-nosnippet>390</a>
+<a href=#391 id=391 data-nosnippet>391</a><span class="doccomment">/// The result of every worktree operation.
+<a href=#392 id=392 data-nosnippet>392</a></span><span class="kw">pub type </span><span class="prelude-ty">Result</span>&lt;T&gt; = std::result::Result&lt;T, WorktreeError&gt;;
 </code></pre></div></section></main></body></html>

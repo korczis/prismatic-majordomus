@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs" class="scroll-smooth" data-theme-key="color-theme" data-theme-class="dark" data-design="944a896b2646">
+<html lang="cs" class="scroll-smooth" data-theme-key="color-theme" data-theme-class="dark" data-design="54b077115929">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://majordomus.dev/images/social-card.png">
 <meta name="twitter:image:alt" content="Prismatic Majordomus — Your AI agents say the work is done. Majordomus makes them prove it.">
 <link rel="icon" href="https://majordomus.dev/images/logo-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://majordomus.dev/app.css?h=1fb520cc3412e4382058">
+<link rel="stylesheet" href="https://majordomus.dev/app.css?h=acd34f9c5c2dbf4b2e4b">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-light.css">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-dark.css"><script>try{var t=localStorage.getItem('color-theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}</script>
 <script>(function(){try{var K="mj-lang",L=["en","cs"],S="en",B="https://majordomus.dev",d=document.documentElement,k;try{k=localStorage.getItem(K)}catch(e){}
@@ -40,6 +40,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
 
 
+<a href="https://majordomus.dev/cs/changelog/" class="flex min-h-11 items-center justify-center border-b border-default bg-neutral-secondary-soft px-3 text-center font-mono text-xs text-fg-brand hover:underline" data-source-version="1.6.0" data-version-role="source"><span class="sm:hidden"><span>v1.6.0</span> &middot; unreleased</span><span class="hidden sm:inline">This site is built from <span>v1.6.0</span>, not released yet: what changed since the last release</span></a>
 <nav class="sticky top-0 z-20 w-full border-b border-default bg-neutral-primary text-base" aria-label="Hlavní">
   <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-3 sm:p-4">
     <a href="https://majordomus.dev/cs/" class="flex min-w-0 items-center gap-1.5 sm:gap-2.5 rtl:space-x-reverse">
@@ -178,16 +179,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </div></div>
 <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><div class="rounded-base border border-default bg-neutral-primary-soft p-4">
-      <p class="text-2xl font-semibold tracking-tight text-heading">273</p>
+      <p class="text-2xl font-semibold tracking-tight text-heading">279</p>
       <p class="mt-1 text-sm text-body-subtle">commands</p>
     </div><div class="rounded-base border border-default bg-neutral-primary-soft p-4">
-      <p class="text-2xl font-semibold tracking-tight text-heading">237</p>
+      <p class="text-2xl font-semibold tracking-tight text-heading">242</p>
       <p class="mt-1 text-sm text-body-subtle">z nich můžete spustit</p>
     </div><div class="rounded-base border border-default bg-neutral-primary-soft p-4">
-      <p class="text-2xl font-semibold tracking-tight text-heading">1894</p>
+      <p class="text-2xl font-semibold tracking-tight text-heading">1946</p>
       <p class="mt-1 text-sm text-body-subtle">zdokumentované argumenty</p>
     </div><div class="rounded-base border border-default bg-neutral-primary-soft p-4">
-      <p class="text-2xl font-semibold tracking-tight text-heading">271</p>
+      <p class="text-2xl font-semibold tracking-tight text-heading">277</p>
       <p class="mt-1 text-sm text-body-subtle">spuštěné příklady</p>
     </div></div>
 
@@ -687,6 +688,10 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <span class="break-words font-mono text-sm text-heading">majordomus plan delivery</span> <span class="break-words text-sm text-body sm:flex-1">Nejvzdálenější dodací stupeň každého úkolu, s objektem, který jej prokázal, a jeho deklarovaným stavem vedle</span> <span class="font-mono text-xs text-body-subtle">2 příklady</span>
     </a></li><li><a href="https://majordomus.dev/cs/docs/cli/plan/drift/" class="flex flex-col gap-1 px-4 py-3 sm:pl-8 hover:bg-neutral-secondary-medium sm:flex-row sm:items-baseline sm:gap-4">
       <span class="break-words font-mono text-sm text-heading">majordomus plan drift</span> <span class="break-words text-sm text-body sm:flex-1">Každý rozpor mezi deklarovaným stavem úkolu a jeho doručením — merged_not_recorded, active_without_work, done_without_trace — každý s důkazem; s --gate posuzováno proti oknu, které deklaruje .ai/repo/ci/plan.yaml</span> <span class="font-mono text-xs text-body-subtle">2 příklady</span>
+    </a></li><li><a href="https://majordomus.dev/cs/docs/cli/plan/ids/" class="flex flex-col gap-1 px-4 py-3 sm:pl-8 hover:bg-neutral-secondary-medium sm:flex-row sm:items-baseline sm:gap-4">
+      <span class="break-words font-mono text-sm text-heading">majordomus plan ids</span>
+      <span class="break-words text-sm text-body sm:flex-1">The record ids of the tree by the plan&#39;s one grammar (a capital letter and three or more digits): every issue and milestone file with its kind, whether it has the shape and its path, and the malformed issues `plan validate` refuses; with --named-by, the ids --title and --branch name, resolved against the tree, and the words shaped like an id that name nothing (I2901)</span>
+      <span class="font-mono text-xs text-body-subtle">2 examples</span>
     </a></li><li><a href="https://majordomus.dev/cs/docs/cli/economics/" class="flex flex-col gap-1 px-4 py-3  hover:bg-neutral-secondary-medium sm:flex-row sm:items-baseline sm:gap-4">
       <span class="break-words font-mono text-sm text-heading">majordomus economics</span> <span class="break-words text-sm text-body sm:flex-1">Ekonomika tokenů, změřená: spárované běhy s Majordomem a bez něj, každá metrika s třídou měření a velikostí vzorku, tvrzení, které důkazy dovolují, a kontrola, která odmítne nepodložené tvrzení o úsporách</span> <span class="font-mono text-xs text-body-subtle">skupina</span>
     </a></li><li><a href="https://majordomus.dev/cs/docs/cli/economics/summary/" class="flex flex-col gap-1 px-4 py-3 sm:pl-8 hover:bg-neutral-secondary-medium sm:flex-row sm:items-baseline sm:gap-4">
@@ -717,6 +722,26 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <span class="break-words font-mono text-sm text-heading">majordomus shell</span> <span class="break-words text-sm text-body sm:flex-1">Shell automatizace repozitáře proti sledovanému inventáři migrace: každá shell jednotka deklarovaná s výjimkou a každá výjimka jmenující jednotku, kterou strom stále má</span> <span class="font-mono text-xs text-body-subtle">skupina</span>
     </a></li><li><a href="https://majordomus.dev/cs/docs/cli/shell/check/" class="flex flex-col gap-1 px-4 py-3 sm:pl-8 hover:bg-neutral-secondary-medium sm:flex-row sm:items-baseline sm:gap-4">
       <span class="break-words font-mono text-sm text-heading">majordomus shell check</span> <span class="break-words text-sm text-body sm:flex-1">Odmítne každou shell jednotku, kterou inventář nedeklaruje, a každou deklaraci, jejíž jednotka zmizela; exit 10 při nálezu, 12 když strom nelze změřit</span> <span class="font-mono text-xs text-body-subtle">1 příklad</span>
+    </a></li><li><a href="https://majordomus.dev/cs/docs/cli/watchdog/" class="flex flex-col gap-1 px-4 py-3  hover:bg-neutral-secondary-medium sm:flex-row sm:items-baseline sm:gap-4">
+      <span class="break-words font-mono text-sm text-heading">majordomus watchdog</span>
+      <span class="break-words text-sm text-body sm:flex-1">Which waiting work is stalled — a run on master, a release or landing carrier, a mesh claim, an unreleased landing — each against its own deadline, and the bounded response: one rerun of a failed trunk check, then escalation on GitHub and the mesh</span>
+      <span class="font-mono text-xs text-body-subtle">group</span>
+    </a></li><li><a href="https://majordomus.dev/cs/docs/cli/watchdog/status/" class="flex flex-col gap-1 px-4 py-3 sm:pl-8 hover:bg-neutral-secondary-medium sm:flex-row sm:items-baseline sm:gap-4">
+      <span class="break-words font-mono text-sm text-heading">majordomus watchdog status</span>
+      <span class="break-words text-sm text-body sm:flex-1">Which waiting work is stalled, each against its own deadline; exit 10 when something is, 12 when a source could not be read</span>
+      <span class="font-mono text-xs text-body-subtle">1 example</span>
+    </a></li><li><a href="https://majordomus.dev/cs/docs/cli/watchdog/act/" class="flex flex-col gap-1 px-4 py-3 sm:pl-8 hover:bg-neutral-secondary-medium sm:flex-row sm:items-baseline sm:gap-4">
+      <span class="break-words font-mono text-sm text-heading">majordomus watchdog act</span>
+      <span class="break-words text-sm text-body sm:flex-1">Rerun a failed trunk check once and escalate the rest, once per state; exit 10 when an action could not be delivered</span>
+      <span class="font-mono text-xs text-body-subtle">1 example</span>
+    </a></li><li><a href="https://majordomus.dev/cs/docs/cli/watchdog/carrier/" class="flex flex-col gap-1 px-4 py-3 sm:pl-8 hover:bg-neutral-secondary-medium sm:flex-row sm:items-baseline sm:gap-4">
+      <span class="break-words font-mono text-sm text-heading">majordomus watchdog carrier</span>
+      <span class="break-words text-sm text-body sm:flex-1">Record the state a release or landing carrier is in; a repeated state keeps when it was entered</span>
+      <span class="font-mono text-xs text-body-subtle">1 example</span>
+    </a></li><li><a href="https://majordomus.dev/cs/docs/cli/watchdog/carry/" class="flex flex-col gap-1 px-4 py-3 sm:pl-8 hover:bg-neutral-secondary-medium sm:flex-row sm:items-baseline sm:gap-4">
+      <span class="break-words font-mono text-sm text-heading">majordomus watchdog carry</span>
+      <span class="break-words text-sm text-body sm:flex-1">Run one state of a carrier under the watchdog: record it, hold the mesh claim, beat while it runs, escalate when it outlasts its deadline or fails; exits with the command&#39;s code</span>
+      <span class="font-mono text-xs text-body-subtle">1 example</span>
     </a></li><li><a href="https://majordomus.dev/cs/docs/cli/layout/" class="flex flex-col gap-1 px-4 py-3  hover:bg-neutral-secondary-medium sm:flex-row sm:items-baseline sm:gap-4">
       <span class="break-words font-mono text-sm text-heading">majordomus layout</span>
       <span class="break-words text-sm text-body sm:flex-1">The boundary between the layer&#39;s tracked and local halves, checked against the layouts their contracts declare: every path a contract excludes, named with the contract</span>
@@ -814,7 +839,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
     </a></li></ul>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Co z toho činí pravdu</h2>
-  <p class="mt-2 max-w-3xl break-words text-sm text-body">Každý příkaz výše je deklarován jednou, v <a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/apps/majordomus-cli/src/cli.rs" class="break-all font-mono text-fg-brand underline inline-block py-1">apps/majordomus-cli/src/cli.rs</a>, spolu s jeho příklady. Spustitelný soubor tu deklaraci převede do <a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/docs/generated/cli.json" class="break-all font-mono text-fg-brand underline inline-block py-1">docs/generated/cli.json</a> a vykreslují ji tyto stránky, <code class="font-mono">--help</code> a <a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/docs/generated/cli.md" class="break-all font-mono text-fg-brand underline inline-block py-1">docs/generated/cli.md</a>. Příkaz, který člověk může spustit, nemůže existovat bez příkladu: vlastní validátor spustitelného souboru jej odmítne a příklady zde ukázané jsou vektory argumentů, které testy příkladů crate spouštějí proti sestavené binárce.</p>
+  <p class="mt-2 max-w-3xl break-words text-sm text-body">Každý příkaz výše je deklarován jednou, v <a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/apps/majordomus-cli/src/cli.rs" class="break-all font-mono text-fg-brand underline inline-block py-1">apps/majordomus-cli/src/cli.rs</a>, spolu s jeho příklady. Spustitelný soubor tu deklaraci převede do <a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/docs/generated/cli.json" class="break-all font-mono text-fg-brand underline inline-block py-1">docs/generated/cli.json</a> a vykreslují ji tyto stránky, <code class="font-mono">--help</code> a <a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/docs/generated/cli.md" class="break-all font-mono text-fg-brand underline inline-block py-1">docs/generated/cli.md</a>. Příkaz, který člověk může spustit, nemůže existovat bez příkladu: vlastní validátor spustitelného souboru jej odmítne a příklady zde ukázané jsou vektory argumentů, které testy příkladů crate spouštějí proti sestavené binárce.</p>
   <p class="mt-3 max-w-3xl text-sm text-body">Celá příkazová řádka na jedné stránce: <a href="https://majordomus.dev/cs/registry/cli/" class="text-fg-brand underline">stránka příkazové řádky registru</a>. Životní cyklus úlohy (<code class="font-mono">init</code>, <code class="font-mono">start</code>, <code class="font-mono">check</code>, <code class="font-mono">finish</code>, <code class="font-mono">doctor</code>, ...) patří <em>shellovému</em> nástroji <code class="font-mono">bin/majordomus</code>, což je jiný program: viz <a href="https://majordomus.dev/cs/commands/" class="text-fg-brand underline">Příkazy</a> a jeho <a href="https://majordomus.dev/cs/docs/cli-specification/" class="text-fg-brand underline">specifikace</a>.</p>
 </div>
 
@@ -863,16 +888,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/92b4e5fe038e7d049acf206452f2162fc4698ceb/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.5.1">v1.5.1</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/92b4e5fe038e7d049acf206452f2162fc4698ceb" class="font-mono underline">92b4e5f</a> · inputs <span class="font-mono">6655d9392756</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.6.0">v1.6.0</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a" class="font-mono underline">d523ca7</a> · inputs <span class="font-mono">c2f40323db67</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_MAX_BUILDERS","DEFAULT_MIN_AVAILABLE_MEM_GIB","DEFAULT_MIN_FREE_MB"],"enum":["Placement"],"fn":["place"],"struct":["Candidate","Limits","Observation","Refusal"]};
