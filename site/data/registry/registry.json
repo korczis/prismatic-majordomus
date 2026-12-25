@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "00e3bb0f66236c2730499f83e5befe2db04f7c416f1107b50b580aa877582275",
+    "fingerprint": "195d66a8c14fddebd7e8c0d344bd87db2691894797e99b74ce09206822b6f0dd",
     "summary": {
-      "total": 4446,
+      "total": 4447,
       "builtin": 241,
-      "declarative": 4205,
+      "declarative": 4206,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4205
+        "resource": 4206
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4215
+        "implemented": 4216
       },
       "mcp_tools": 220,
-      "mcp_resources": 4263,
+      "mcp_resources": 4264,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102268,7 +102268,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 274,
+        "capabilities": 275,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "57e5b2466bef048c996458c4c04f01861500872cb5f2276b6ea2b0e127f67064",
+    "fingerprint": "4efa9efa2328df59322b88d3013ae600f72ee325a7eeeb9d5d1dab630fc708c1",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103032,7 +103032,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1497,
-      "knowledge": 274,
+      "knowledge": 275,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -110829,7 +110829,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 118594
+        "bytes": 118657
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -132070,6 +132070,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/mc-slave-joins-the-mesh",
+        "kind": "knowledge",
+        "identity": "mc-slave-joins-the-mesh",
+        "title": "Owner decision 2026-12-25: mc-slave, the owner's Mac (Darwin x86_64), is trusted on the mesh (9da25e2c) and is not a hub",
+        "description": "When a session asks what mc-slave is, why its key is in trust.allow, why it has no rendezvous endpoint, or why proceed answered a provisional wait there before it was listed",
+        "path": ".ai/repo/knowledge/curated/mc-slave-joins-the-mesh.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2168,
+        "tags": [
+          "decision",
+          "mesh",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/naive-fan-out-burns-tokens",
         "kind": "knowledge",
         "identity": "naive-fan-out-burns-tokens",
@@ -135667,7 +135683,7 @@
         "identity": "majordomus",
         "path": ".ai/repo/mesh/majordomus.yaml",
         "source_class": "mesh-declaration",
-        "bytes": 6195
+        "bytes": 6373
       },
       {
         "uri": "majordomus://milestone/M000",
@@ -149543,7 +149559,7 @@
       "identity": [
         "id"
       ],
-      "objects": 274
+      "objects": 275
     },
     {
       "name": "mesh-declaration",
