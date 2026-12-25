@@ -447,8 +447,7 @@ mj_uc_cmd_validate() {
 # flattened `owner=` a record dump shows, and the JSON member.
 #
 # A derived checkpoint or handover states the commit it describes in prose — "On main at
-# 813a294", "the task opened at 813a294; git    -e 's/, shellcheck present//' \
- has moved to e655a41 since" — and a scenario
+# 813a294", "the task opened at 813a294; git has moved to e655a41 since" — and a scenario
 # that records one therefore records a hash that is different in every checkout. The rules
 # above mask a short head where a command prints it in a column or after the word `head`;
 # these are the shapes prose puts it in. The blockquote is one of them: a handover quotes
@@ -535,6 +534,7 @@ mj_uc_normalise() { # repo-path
     -e 's/\([0-9]+[mhd] ago/(<age> ago/g' \
     -e 's/ [0-9]+[mhd] ago/ <age> ago/g' \
     -e 's/(bash|git|jq|shellcheck) [0-9][0-9.]*/\1 <version>/g' \
+    -e 's/, shellcheck present//' \
     -e 's/\(([0-9]+) (KB|MB)\)$/(<size> \2)/' \
     -e 's/-20[0-9]{6}([.-])/-<date>\1/g' \
     -e 's/^(owner +).*$/\1<owner>/' \
