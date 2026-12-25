@@ -1,27 +1,34 @@
 id: I4578
 milestone: a-second-adopter-is-served
-title: "A fixture path under a case's scratch variable is not a pack leak of the packing account's home"
+title: "A pack recognises an account's home directory by the text, so every host gives one verdict"
 slug: a-fixture-home-path-is-not-a-pack-leak
 priority: p2
 profile: implementation
 parallel_safe: true
-objective: "pack plan's `pack.leak` scan (`names_machine`, apps/majordomus-cli/src/pack/mod.rs) does not report a line where the packing account's home directory appears only as the tail of a fixture path rooted at a scratch variable (`$S/`, `$T/`, `${S}/`), or the case that met it writes its fixture under a neutral user name; a literal absolute path naming this machine is still reported."
-why: "The release-bump pre-push of pull request #3007 on the Linux build host (2026-11-11), whose packing account's home is the very path the case's fixture spells under its scratch directory, reported `pack.leak` on test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh line 67, a `mkdir -p` of the account's .cargo directory inside a fake host tree under the case's scratch directory `$S/host`, which names no machine. The same tree packed on a host whose home is another path reports nothing, so the finding depends on who packs, not on what the tree holds."
+objective: "pack plan's `pack.leak` scan (`names_machine`, apps/majordomus-cli/src/pack/mod.rs) recognises an account's home directory by the text alone and never compares a file with the packing account's `$HOME`, so the same commit is refused on every host or on none; a fixture path rooted at a scratch variable, a placeholder and a runner's service account are not findings, and neither case 3956 nor the build-host-observe unit names an account's home."
+why: "The release-bump pre-push of pull request #3007 on the Linux build host (2026-11-11), whose packing account's home is the very path the case's fixture spells under its scratch directory, reported `pack.leak` on test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh line 67, a `mkdir -p` of the account's .cargo directory inside a fake host tree under the case's scratch directory `$S/host`, which names no machine. The same tree packed on a host whose home is another path reports nothing, so the finding depends on who packs, not on what the tree holds. On 2026-12-24 the same comparison refused a push from that host for the same case and for line 8 of assets/mesh-cache-provider/build-host-observe.service, a literal path into the account's home, which CI and macOS had accepted."
 current_state: "At origin/master d34f159439f: `machine_paths_for` takes the checkout's path and the account's home (except a hosted runner's home) and `names_machine` reports the first line that contains either, wherever it stands in the line."
-desired_state: "Packing the same commit on any host gives the same findings for case 3956; a literal absolute path to the packing account's home outside a fixture prefix is still a finding."
+desired_state: "Packing the same commit gives the same home-directory findings on any host. A literal path into an account's home (a hidden directory or a checkout under a Linux home, anything under a macOS one) is a finding whoever packs. The checkout's own path is still read from the host."
 scope:
   - ".ai/repo/project/issues/I4578.yaml"
   - "apps/majordomus-cli/src/pack/mod.rs"
   - "apps/majordomus-cli/src/pack/tests.rs"
   - "test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh"
-  - "test/cases/4578_a_fixture_home_path_is_not_a_pack_leak.sh"
+  - "apps/majordomus-cli/src/pack/shard.rs"
+  - "apps/majordomus-cli/src/quality/leak-patterns.tsv"
+  - "apps/majordomus-cli/src/quality/leaks.rs"
+  - "test/cases/871_pack_for_chatgpt.sh"
+  - "docs/ARCHIVE.md"
+  - ".ai/repo/rules/project/packs-carry-only-sources.v1.md"
 non_scope:
-  - "Widening the hosted-runner exemption (is_runner_home)"
+  - "Widening what scripts/ci/no-machine-paths refuses in every tracked file"
+  - "The account and home the mesh-cache-provider policy declares, which installed hosts read"
 depends_on: []
 acceptance_criteria:
-  - "A case packs a fixture tree whose file spells the packing account's home only after `$S/host` and reads no pack.leak, and a file holding the literal home path and reads one"
+  - "Case 871 packs one tree under three values of HOME and reads the same verdict: a finding on the file with a literal path into an account's home, none on the file that spells it after `$S/host`"
+  - "`pack plan chatgpt` on this repository has no pack.leak on a host whose account is the one the policy declares"
 validation:
-  - "bash test/run.sh 4578_a_fixture_home_path_is_not_a_pack_leak"
+  - "bash test/run.sh 871_pack_for_chatgpt 3956_a_node_is_provisioned_as_a_cache_provider"
 evidence_required:
   - test
 serves: []

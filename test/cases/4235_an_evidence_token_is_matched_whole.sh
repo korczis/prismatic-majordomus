@@ -5,6 +5,9 @@
 # declaring "anthropic api adapter: request normalisation, credential, usage" could never be
 # done. `plan evidence` wrote the token unquoted, and a ": " inside it is no plain YAML scalar.
 . "$ROOT/test/lib.sh"
+# `plan done` is the executable's: without this tree's executable that is a refusal, not a finding, so the case asks for it
+# by name, and a push from a host that has none leaves the case to CI (I5382)
+rust_bin >/dev/null || rust_bin_exit $?
 "$MJ" init >/dev/null
 git add .gitignore >/dev/null 2>&1; git commit -qm "ignore local ai state" >/dev/null 2>&1 || true
 

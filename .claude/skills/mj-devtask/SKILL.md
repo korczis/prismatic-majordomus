@@ -1,6 +1,6 @@
 ---
 name: mj-devtask
-description: "Majordomus devtask: Implement an issue: readiness, preflight, claim, worktree and one run; One issue as an executable development task; One milestone as an executable dependency graph."
+description: "Majordomus devtask: Implement an issue: readiness, preflight, claim, worktree and one run; One issue as an executable development task; One milestone as an executable dependency graph; Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each."
 argument-hint: "[request]"
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
@@ -18,6 +18,7 @@ $ARGUMENTS
 | `devtask.implement` | Implement an issue: readiness, preflight, claim, worktree and one run | `majordomus_devtask_implement` | — | changes |
 | `devtask.issue` | One issue as an executable development task | `majordomus_devtask` | `majordomus devtask issue` | reads |
 | `devtask.milestone` | One milestone as an executable dependency graph | `majordomus_devtask_milestone` | `majordomus devtask milestone` | reads |
+| `devtask.start` | Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each | `majordomus_devtask_start` | — | changes |
 
 A capability that *changes* something runs only when the person asked for that change: call it once, and if it is refused or its outcome is not known, report that as it is and do not try again by another way. One that *reads* may be called whenever the request needs it.
 

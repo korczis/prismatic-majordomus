@@ -113,6 +113,9 @@ expect_no_grep 'Compiling p '
 # where the checkout declares one, so a fixture with no declaration has nothing to lose.
 # Which directory that is, cargo says for the checkout's crate (case 3125), so the fixture
 # carries one, with the repository's toolchain pin beside it.
+# the reaper asks `worktree liveness`: without this tree's executable that is a refusal, not a finding, so the case asks for it
+# by name, and a push from a host that has none leaves the case to CI (I5382)
+rust_bin >/dev/null || rust_bin_exit $?
 REAPER="$ROOT/scripts/reap-orphans"
 expect_file "$REAPER"
 FIX="$T/fix"; SHARED="$T/shared-build"

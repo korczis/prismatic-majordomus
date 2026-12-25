@@ -666,13 +666,13 @@ impl Tree {
     }
 }
 
-/// The issue a branch name carries, as `I<digits>` at the start of one of its segments,
-/// followed by `-` or nothing.
+/// The issue a branch name carries: a record id by the plan's one grammar
+/// ([`crate::plan::has_record_shape`], I2901) at the start of one of its segments, followed
+/// by `-` or nothing.
 fn issue_of_branch(branch: &str) -> Option<String> {
     branch.split('/').find_map(|seg| {
         let head = seg.split_once('-').map_or(seg, |(head, _)| head);
-        let digits = head.strip_prefix('I')?;
-        (!digits.is_empty() && digits.chars().all(|c| c.is_ascii_digit())).then(|| head.to_string())
+        crate::plan::has_record_shape(head).then(|| head.to_string())
     })
 }
 
@@ -2063,7 +2063,12 @@ mod tests {
             issue_of_branch("feature/I4346-every-x"),
             Some("I4346".into())
         );
-        assert_eq!(issue_of_branch("I12"), Some("I12".into()));
+        assert_eq!(
+            issue_of_branch("I12"),
+            None,
+            "fewer than three digits is no id"
+        );
+        assert_eq!(issue_of_branch("fix/V603-zoom"), Some("V603".into()));
         assert_eq!(issue_of_branch("feature/Ix-y"), None);
         assert_eq!(collapse("/a//b/"), "/a/b");
         assert_eq!(collapse("/"), "/");
@@ -2260,7 +2265,7 @@ mod tests {
         buf.extend_from_slice(b"/bin/x\0\0a\0");
         assert_eq!(procargs_environment(&buf), None);
         // a segment without a `-` is the issue as a whole
-        assert_eq!(issue_of_branch("fix/I77"), Some("I77".into()));
+        assert_eq!(issue_of_branch("fix/I0077"), Some("I0077".into()));
         assert_eq!(Tree::default().issue(), None);
     }
 
@@ -2283,7 +2288,7 @@ mod tests {
             format!("gitdir: {}\n", gitdir.display()),
         )
         .unwrap();
-        std::fs::write(gitdir.join("HEAD"), "ref: refs/heads/I7-y\n").unwrap();
+        std::fs::write(gitdir.join("HEAD"), "ref: refs/heads/I0007-y\n").unwrap();
         std::fs::write(
             gitdir.join("commondir"),
             format!("{}\n", repo.join(".git").display()),
@@ -2291,7 +2296,7 @@ mod tests {
         .unwrap();
         let t = Tree::of(&linked).unwrap();
         assert_eq!(t.primary.as_deref(), Some(repo.as_path()));
-        assert_eq!(t.issue().as_deref(), Some("I7"));
+        assert_eq!(t.issue().as_deref(), Some("I0007"));
 
         // a link to a git directory that is not there: no HEAD, no branch, and not knowing
         // whether git is active keeps it; its primary is `/`, which has no derive lock

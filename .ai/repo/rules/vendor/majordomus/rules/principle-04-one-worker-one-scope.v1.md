@@ -19,6 +19,18 @@ Two workers editing one file, and forty worktrees producing thousands of concurr
 
 Claim the paths a task needs when it starts; if the fix is elsewhere, stop and record it rather than widening the scope silently.
 
+A delegated worker's scope is written into its brief, together with what the scope implies:
+
+- the blocking rules of the repository it works in;
+- the disk and memory floors of the host it runs on;
+- the verbs it may not perform;
+- its own scratch subfolder, the only one it deletes;
+- the one route its report takes.
+
+A tool that mutates files never reads an empty path list as "everything". It refuses the empty list and unknown options, requires an explicit `--all`, and prints the length of a generated list before it runs.
+
+Another worker's CI run lies outside every scope but that worker's. No session reruns, cancels or re-triggers it, and no unattended loop reruns any run.
+
 # Failure behaviour
 
 Nothing decides this rule directly, so a violation is reported by nobody; it is the rules that depend on it that decide what a machine can decide and stop or warn accordingly.

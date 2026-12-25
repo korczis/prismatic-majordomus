@@ -10,8 +10,9 @@
 //!   stream is alive (its beat rose within the expiry on this runtime's clock). A dead
 //!   runtime's claims therefore end on their own; nobody releases them for it.
 //! - Two live **exclusive** claims of different sessions whose scopes meet are a
-//!   **conflict**. The claim with the lower `(lamport, stream, seq)` of its acquisition
-//!   wins; the other is `conflicted` and names the winner. Admission refuses such a claim
+//!   **conflict**. The claim with the higher fencing epoch wins, and between equal ones the
+//!   lower `(lamport, stream, seq)` of acquisition; the other is `conflicted` and names the
+//!   winner, or `superseded` for good when its epoch was lower. Admission refuses such a claim
 //!   up front, so a conflict can only arise from genuinely concurrent claims — two sides
 //!   of a partition, or two runtimes in the same round — and then every runtime names the
 //!   same winner. Never "last packet wins".
@@ -27,7 +28,7 @@
 //! let j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), "0000000000000001",
 //!     "repo".into(), None).unwrap();
 //! j.append_own(EventBody::ClaimAcquired { claim: "c1".into(), session: "s1".into(),
-//!     scope: vec!["apps".into()], intent: None, mode: ClaimMode::Exclusive, issue: None }).unwrap();
+//!     scope: vec!["apps".into()], intent: None, mode: ClaimMode::Exclusive, issue: None, epoch: 0 }).unwrap();
 //! let state = fold(&j.events(), &|_| StreamLiveness::Own);
 //! assert_eq!(state.claims[0].state, ClaimState::Held);
 //! ```
@@ -147,9 +148,14 @@ pub enum ClaimState {
     /// Exclusive, unreleased and of an open session on a beating runtime, but its holder
     /// stopped making progress: no session beat within its ttl (I3990). It refuses nobody
     /// while it reads so, and holds again the moment its session beats. Suspension only
-    /// stops the refusal and says so — nobody takes the scope over and nothing is fenced;
-    /// that waits for an epoch a resumed holder can be told it lost (I3174).
+    /// stops the refusal and says so; what takes the scope over is another session's claim
+    /// under a higher epoch, and then this one reads superseded.
     Suspended(String),
+    /// Exclusive, unreleased, and over: another session was admitted to its scope under a
+    /// higher fencing epoch, by the claim whose key this names. Unlike a conflicted claim it
+    /// never holds again, not even when that claim ends — its holder claims anew and gets an
+    /// epoch above both (I3174).
+    Superseded(String),
 }
 
 impl ClaimState {
@@ -167,6 +173,7 @@ impl ClaimState {
     /// assert!(!ClaimState::Released.is_live());
     /// assert!(!ClaimState::Expired("its runtime stopped beating".into()).is_live());
     /// assert!(!ClaimState::Suspended("its holder stopped making progress".into()).is_live());
+    /// assert!(!ClaimState::Superseded("s/c2".into()).is_live(), "its right has passed on");
     /// ```
     pub fn is_live(&self) -> bool {
         matches!(self, ClaimState::Held | ClaimState::Conflicted(_))
@@ -189,7 +196,7 @@ impl ClaimState {
 ///     "repo".into(), None).unwrap();
 /// j.append_own(EventBody::ClaimAcquired { claim: "c1".into(), session: "s1".into(),
 ///     scope: vec!["apps/majordomus-cli".into()], intent: Some("document the mesh".into()),
-///     mode: ClaimMode::Exclusive, issue: Some("#184".into()) }).unwrap();
+///     mode: ClaimMode::Exclusive, issue: Some("#184".into()), epoch: 0 }).unwrap();
 ///
 /// let state = fold(&j.events(), &|_| StreamLiveness::Own);
 /// let claim: &ClaimView = &state.claims[0];
@@ -222,15 +229,32 @@ pub struct ClaimView {
     /// The sequence of the acquisition within its stream: with the stamp and the stream,
     /// the total order in which exclusivity is decided.
     pub acquired_seq: u64,
+    /// The fencing epoch of an exclusive claim, 1 or more: the higher one holds a scope two
+    /// claims meet on, whatever order their events arrived in (I3174). A claim of a runtime
+    /// older than epochs reads the highest epoch acquired before it over its scope. 0, and
+    /// absent from the JSON, for an advisory claim.
+    #[serde(default, skip_serializing_if = "no_epoch")]
+    pub epoch: u64,
     /// Its standing.
     pub state: ClaimState,
 }
 
+/// Whether a claim carries no epoch: what keeps 0 out of the JSON.
+fn no_epoch(epoch: &u64) -> bool {
+    *epoch == 0
+}
+
 impl ClaimView {
-    /// Where the claim stands in the one order exclusivity is decided by: the Lamport stamp
-    /// of its acquisition, then its stream, then its sequence. Owned, because a collection
-    /// keys a map by it rather than sorting itself with a comparator of its own.
-    fn order_key(&self) -> (u64, StreamId, u64) {
+    /// Where the claim stands in the one order exclusivity is decided by: the higher epoch
+    /// first, then the Lamport stamp of its acquisition, its stream and its sequence. Owned,
+    /// because a collection keys a map by it rather than sorting itself with a comparator of
+    /// its own.
+    fn order_key(&self) -> (std::cmp::Reverse<u64>, (u64, StreamId, u64)) {
+        (std::cmp::Reverse(self.epoch), self.acquired_key())
+    }
+
+    /// When the claim was acquired, in the total order every runtime agrees on.
+    fn acquired_key(&self) -> (u64, StreamId, u64) {
         (
             self.acquired_lamport,
             self.stream.clone(),
@@ -260,7 +284,7 @@ impl ClaimView {
 ///     ("c2", "s2", ClaimMode::Advisory),
 /// ] {
 ///     j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: session.into(),
-///         scope: vec!["apps".into()], intent: None, mode, issue: None }).unwrap();
+///         scope: vec!["apps".into()], intent: None, mode, issue: None, epoch: 0 }).unwrap();
 /// }
 ///
 /// let state = fold(&j.events(), &|_| StreamLiveness::Own);
@@ -553,7 +577,7 @@ pub struct CooperationState {
 /// let j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), "0000000000000001",
 ///     "repo".into(), None).unwrap();
 /// j.append_own(EventBody::ClaimAcquired { claim: "c1".into(), session: "s1".into(),
-///     scope: vec!["apps".into()], intent: None, mode: ClaimMode::Exclusive, issue: None })
+///     scope: vec!["apps".into()], intent: None, mode: ClaimMode::Exclusive, issue: None, epoch: 0 })
 ///     .unwrap();
 ///
 /// // read where the writer is alive, the claim holds
@@ -590,7 +614,7 @@ pub fn fold(
 /// let j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), "0000000000000001",
 ///     "repo".into(), None).unwrap();
 /// j.append_own(EventBody::ClaimAcquired { claim: "c1".into(), session: "s1".into(),
-///     scope: vec!["apps".into()], intent: None, mode: ClaimMode::Exclusive, issue: None })
+///     scope: vec!["apps".into()], intent: None, mode: ClaimMode::Exclusive, issue: None, epoch: 0 })
 ///     .unwrap();
 ///
 /// let silent = |_: &str| SessionProgress::Silent { ttl_seconds: 600, age: Duration::from_secs(700) };
@@ -666,8 +690,17 @@ pub fn fold_with(
                 intent,
                 mode,
                 issue,
+                epoch,
             } => {
                 let k = key(&claim);
+                let epoch = match (mode, epoch) {
+                    (ClaimMode::Advisory, _) => 0,
+                    // A runtime older than epochs admitted this one. It neither saw nor
+                    // raised an epoch, so it stands level with what came before it, and the
+                    // Lamport order decides between them as that runtime decides it.
+                    (ClaimMode::Exclusive, 0) => highest_epoch(claims.values(), &scope).max(1),
+                    (ClaimMode::Exclusive, issued) => issued,
+                };
                 claims.insert(
                     k.clone(),
                     ClaimView {
@@ -681,6 +714,7 @@ pub fn fold_with(
                         issue,
                         acquired_lamport: event.lamport,
                         acquired_seq: event.seq,
+                        epoch,
                         state: ClaimState::Held,
                     },
                 );
@@ -838,9 +872,38 @@ pub fn fold_with(
         }
     }
 
-    // Exclusivity: live exclusive claims in acquisition order; the first to a scope wins.
-    // The map is what orders them — the same `(lamport, stream, seq)` on every runtime, so
-    // every runtime names the same winner.
+    // Fencing: a claim another session was admitted over under a higher epoch is over, and
+    // stays over when that claim ends (I3174). An ended claim fences only what was acquired
+    // before it; a live one outranks a lower epoch in any case.
+    let fenced: Vec<(String, String)> = claims
+        .values()
+        .filter(|c| {
+            c.mode == ClaimMode::Exclusive
+                && matches!(c.state, ClaimState::Held | ClaimState::Suspended(_))
+        })
+        .filter_map(|c| {
+            claims
+                .values()
+                .filter(|o| {
+                    o.epoch > c.epoch
+                        && o.session != c.session
+                        && (o.state.is_live() || o.acquired_lamport > c.acquired_lamport)
+                        && scopes_meet(&o.scope, &c.scope)
+                })
+                .min_by_key(|o| o.order_key())
+                .map(|o| (c.key.clone(), o.key.clone()))
+        })
+        .collect();
+    for (key, by) in fenced {
+        claims
+            .get_mut(&key)
+            .into_iter()
+            .for_each(|claim| claim.state = ClaimState::Superseded(by.clone()));
+    }
+
+    // Exclusivity: live exclusive claims, the higher epoch first and then in acquisition
+    // order; the first to a scope wins. The map is what orders them — the same key on every
+    // runtime, so every runtime names the same winner whatever order the events came in.
     let exclusive: Vec<String> = claims
         .values()
         .filter(|c| c.state.is_live() && c.mode == ClaimMode::Exclusive)
@@ -873,7 +936,7 @@ pub fn fold_with(
     let live: Vec<&ClaimView> = claims
         .values()
         .filter(|c| c.state.is_live())
-        .map(|c| (c.order_key(), c))
+        .map(|c| (c.acquired_key(), c))
         .collect::<BTreeMap<_, _>>()
         .into_values()
         .collect();
@@ -934,9 +997,35 @@ pub fn judge_record_leases(state: &mut CooperationState, now: u64) {
 
 fn digest(state: &CooperationState) -> String {
     use sha2::{Digest, Sha256};
-    let value = serde_json::to_value(state).unwrap_or_default();
+    let mut value = serde_json::to_value(state).unwrap_or_default();
+    // The epoch is a fact of the events both sides hold, and what it decides is in the
+    // states; left out, a runtime older than the field digests the same claims the same.
+    value["claims"]
+        .as_array_mut()
+        .into_iter()
+        .flatten()
+        .filter_map(|claim| claim.as_object_mut())
+        .for_each(|claim| {
+            claim.remove("epoch");
+        });
     let hash = Sha256::digest(canonical_json(&value));
     hash.iter().take(16).map(|b| format!("{b:02x}")).collect()
+}
+
+/// The highest fencing epoch among the exclusive claims that meet `scope`, 0 when none does.
+/// Ended claims count: an epoch is never issued twice over one scope.
+fn highest_epoch<'a>(claims: impl Iterator<Item = &'a ClaimView>, scope: &[String]) -> u64 {
+    claims
+        .filter(|c| c.epoch > 0 && scopes_meet(&c.scope, scope))
+        .map(|c| c.epoch)
+        .max()
+        .unwrap_or(0)
+}
+
+/// The epoch a claim of `scope` is admitted under: one above every exclusive claim this
+/// runtime knows over it, and above `floor`, the highest its journal compacted away.
+pub(crate) fn next_epoch(state: &CooperationState, scope: &[String], floor: u64) -> u64 {
+    highest_epoch(state.claims.iter(), scope).max(floor) + 1
 }
 
 /// Whether any path of one scope meets any path of the other. Paths meet by
@@ -986,7 +1075,7 @@ fn meeting_paths(a: &[String], b: &[String]) -> Vec<(String, String)> {
 /// let j = Journal::open(Arc::new(NodeIdentity::ephemeral().unwrap()), "0000000000000001",
 ///     "repo".into(), None).unwrap();
 /// j.append_own(EventBody::ClaimAcquired { claim: "c1".into(), session: "s1".into(),
-///     scope: vec!["apps".into()], intent: None, mode: ClaimMode::Exclusive, issue: None })
+///     scope: vec!["apps".into()], intent: None, mode: ClaimMode::Exclusive, issue: None, epoch: 0 })
 ///     .unwrap();
 /// let state = fold(&j.events(), &|_| StreamLiveness::Own);
 /// let held = &state.claims[0];
@@ -1048,8 +1137,122 @@ mod tests {
             intent: None,
             mode,
             issue: Some("#184".into()),
+            epoch: 0,
         })
         .unwrap();
+    }
+
+    /// An exclusive claim over `apps`, admitted by `j`'s runtime as it knows the claims now.
+    fn admitted(j: &Journal, claim: &str, session: &str) -> u64 {
+        let epoch = next_epoch(&fold(&j.events(), &all_live), &["apps".into()], 0);
+        j.append_own(EventBody::ClaimAcquired {
+            claim: claim.into(),
+            session: session.into(),
+            scope: vec!["apps".into()],
+            intent: None,
+            mode: ClaimMode::Exclusive,
+            issue: None,
+            epoch,
+        })
+        .unwrap();
+        epoch
+    }
+
+    /// Two runtimes that both heard epoch n and race for the scope both issue n+1, and one
+    /// of them holds it: the epoch is equal, so the acquisition order names the winner (I3174).
+    #[test]
+    fn two_runtimes_racing_one_scope_end_with_one_holder_at_the_next_epoch() {
+        let a = journal("0000000000000001");
+        let b = journal("0000000000000002");
+        assert_eq!(admitted(&a, "c0", "s0"), 1);
+        a.append_own(EventBody::ClaimReleased {
+            claim: "c0".into(),
+            reason: None,
+        })
+        .unwrap();
+        sync(&a, &b);
+        assert_eq!(admitted(&a, "c1", "s1"), 2);
+        assert_eq!(admitted(&b, "c2", "s2"), 2);
+        sync(&a, &b);
+        sync(&b, &a);
+        let (on_a, on_b) = (fold(&a.events(), &all_live), fold(&b.events(), &all_live));
+        assert_eq!(on_a.digest, on_b.digest, "both name the same winner");
+        let live: Vec<&ClaimView> = on_a.claims.iter().filter(|c| c.state.is_live()).collect();
+        assert_eq!(live.len(), 2);
+        assert!(live.iter().all(|c| c.epoch == 2));
+        let held = live.iter().filter(|c| c.state == ClaimState::Held).count();
+        assert_eq!(held, 1, "{live:?}");
+    }
+
+    /// A is cut off, B reads its claim expired and is admitted over it. When A is heard again
+    /// its earlier claim does not win the scope back, in whatever order the events are read,
+    /// and not after B has released either; claiming anew gets an epoch above both (I3174).
+    #[test]
+    fn after_a_partition_the_lower_epoch_never_wins() {
+        let a = journal("0000000000000001");
+        let b = journal("0000000000000002");
+        assert_eq!(admitted(&a, "c1", "s1"), 1);
+        sync(&a, &b);
+        let cut = fold(&b.events(), &|_| StreamLiveness::Expired);
+        assert!(admission_conflicts(&cut, "s2", &["apps".into()], ClaimMode::Exclusive).is_empty());
+        assert_eq!(admitted(&b, "c2", "s2"), 2);
+
+        let one_way: Vec<MeshEvent> = a.events().into_iter().chain(b.events()).collect();
+        let other_way: Vec<MeshEvent> = b.events().into_iter().chain(a.events()).collect();
+        for events in [&one_way, &other_way] {
+            let healed = fold(events, &all_live);
+            let winner = claim_named(&healed, "c2");
+            assert_eq!(winner.state, ClaimState::Held);
+            assert_eq!(
+                claim_named(&healed, "c1").state,
+                ClaimState::Superseded(winner.key.clone())
+            );
+        }
+
+        b.append_own(EventBody::ClaimReleased {
+            claim: "c2".into(),
+            reason: None,
+        })
+        .unwrap();
+        sync(&b, &a);
+        let after = fold(&a.events(), &all_live);
+        assert!(
+            matches!(claim_named(&after, "c1").state, ClaimState::Superseded(_)),
+            "an ended winner does not give the old right back"
+        );
+        assert_eq!(admitted(&a, "c3", "s1"), 3);
+        let anew = fold(&a.events(), &all_live);
+        assert_eq!(claim_named(&anew, "c3").state, ClaimState::Held);
+    }
+
+    /// A claim of a runtime older than epochs stands level with what was acquired before it,
+    /// so the Lamport order decides as that runtime decides it; a claim issued over it does
+    /// fence it, and an advisory claim has no epoch (I3174).
+    #[test]
+    fn a_claim_without_an_epoch_stands_level_with_what_came_before() {
+        let a = journal("0000000000000001");
+        assert_eq!(admitted(&a, "c1", "s1"), 1);
+        claim(&a, "old", "s2", &["apps"], ClaimMode::Exclusive);
+        claim(&a, "told", "s3", &["apps"], ClaimMode::Advisory);
+        let level = fold(&a.events(), &all_live);
+        assert_eq!(claim_named(&level, "old").epoch, 1);
+        assert_eq!(claim_named(&level, "told").epoch, 0);
+        assert_eq!(claim_named(&level, "c1").state, ClaimState::Held);
+        assert!(matches!(
+            claim_named(&level, "old").state,
+            ClaimState::Conflicted(_)
+        ));
+        assert_eq!(admitted(&a, "c2", "s4"), 2);
+        let over = fold(&a.events(), &all_live);
+        for lost in ["c1", "old"] {
+            assert!(matches!(
+                claim_named(&over, lost).state,
+                ClaimState::Superseded(_)
+            ));
+        }
+        assert_eq!(claim_named(&over, "told").state, ClaimState::Held);
+        assert_eq!(next_epoch(&over, &["docs".into()], 0), 1, "another scope");
+        assert_eq!(next_epoch(&over, &["apps".into()], 9), 10, "past the floor");
     }
 
     fn sync(from: &Journal, to: &Journal) {

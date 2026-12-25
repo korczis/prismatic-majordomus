@@ -5,7 +5,7 @@ vendor: majordomus
 package: majordomus-standard-rules
 version: 1
 format: ai-rules/v1
-source_revision: 1.0.2
+source_revision: 1.5.0
 rules:
   - id: majordomus.adr-integrity
     version: 1
@@ -134,11 +134,11 @@ rules:
   - id: majordomus.externalise-decisions
     version: 1
     file: rules/principle-03-externalise-decisions.v1.md
-    sha256: c02aa47f226cc5ab319cd1e097d9d1c4bc1d657e6c9516e3f85fddf060dc4c3d
+    sha256: cdc6a2df1895376ad4f95b664549ccc6099a4df7e16b536507be443592f94db3
   - id: majordomus.one-worker-one-scope
     version: 1
     file: rules/principle-04-one-worker-one-scope.v1.md
-    sha256: fb8aff3c398477bd199be5441ae759bf7981d80fa886b205b2309615d4fe7acf
+    sha256: 4a7e8cdea60794c9aa6597d498879a4c02f38670e9f5ed427188a5af037c77c4
   - id: majordomus.justified-escalation
     version: 1
     file: rules/principle-05-justified-escalation.v1.md
@@ -150,19 +150,19 @@ rules:
   - id: majordomus.define-done-first
     version: 1
     file: rules/principle-07-define-done-first.v1.md
-    sha256: a843319fda374310323f34adad70f87355db1e4c93755fe33688f3d5b09c3ae6
+    sha256: b6e311d2b8bd925c73f6475d5ae1bcde5f91a7ed7d3308a66a4fda0890f72525
   - id: majordomus.verify-outcomes
     version: 1
     file: rules/principle-08-verify-outcomes.v1.md
-    sha256: 5e279e50ec6b32ba6660b84f4eaa9feaf05549f46828c0c8151fc3987c9a901b
+    sha256: 01966263cc4a33064a6ec62e0147c0e116c84cead84207c59acbcdaa46f605fd
   - id: majordomus.isolated-parallelism
     version: 1
     file: rules/principle-09-isolated-parallelism.v1.md
-    sha256: 5eae52cc5589fa819fb31088deb7cbd568477c3f4570e91c27572c10024585aa
+    sha256: 02ddd71c4e8f87747e7177bef20573996787072620267850bda8f4988a2f1bed
   - id: majordomus.handovers-carry-state
     version: 1
     file: rules/principle-10-handovers-carry-state.v1.md
-    sha256: c7307cc9d91943200bd1d49ce1de15f9421f6878e337a86cea4c3df5e21d1fad
+    sha256: 54b2f6d0d5d7a203743b9abe2cc754ef89c002147cb0d78e1b02b0aea2af1ff6
   - id: majordomus.profile-requirements
     version: 1
     file: rules/profile-requirements.v1.md

@@ -244,9 +244,7 @@ pub fn inspector(roadmap: &Answer, issues: &Answer, id: &str) -> El {
                                     .child(
                                         el("span").class("mj-ui-mono mj-ui-dim").text(iid.clone()),
                                     )
-                                    .child(
-                                        el("span").class("mj-ui-cell-title").text(text(i, "title")),
-                                    ),
+                                    .child(super::prose::title(&text(i, "title"))),
                             ),
                         )
                         .child(el("td").child(state(i, "status")))
@@ -287,7 +285,11 @@ pub fn inspector(roadmap: &Answer, issues: &Answer, id: &str) -> El {
                             m.get("order").map(Value::to_string).unwrap_or_else(|| "?".into()),
                             text(&m, "priority")
                         )))
-                        .child(el("h3").class("mj-ui-detail-title").text(text(&m, "title")))
+                        .child(
+                            el("h3")
+                                .class("mj-ui-detail-title")
+                                .nodes(super::prose::label(&text(&m, "title"))),
+                        )
                         .child(
                             el("p")
                                 .class("mj-ui-badges")

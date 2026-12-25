@@ -96,6 +96,7 @@ row suite:01_holds | jq -e '(has("run") | not) and .origin == "ci"' >/dev/null \
 mkdir -p "$T/scripts/ci" "$T/apps/majordomus-cli/src" "$T/apps/majordomus-cli/tests" "$T/docs"
 cp "$ROOT/scripts/ci/evidence-collect" "$T/scripts/ci/evidence-collect"
 cp "$ROOT/scripts/rust-coverage" "$T/scripts/rust-coverage"
+mkdir -p "$T/lib"; cp "$ROOT/lib/rust_bin.sh" "$T/lib/rust_bin.sh"   # the launcher refusal (I4914)
 cp "$ROOT/test/fixtures/coverage/sample.rs" "$T/apps/majordomus-cli/src/sample.rs"
 chmod +x "$T/scripts/ci/evidence-collect" "$T/scripts/rust-coverage"
 printf '#[test]\nfn holds() {}\n' > "$T/apps/majordomus-cli/tests/holds.rs"

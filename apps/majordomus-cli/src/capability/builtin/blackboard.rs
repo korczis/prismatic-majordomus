@@ -1160,6 +1160,7 @@ mod tests {
             issue: None,
             acquired_lamport: 1,
             acquired_seq: 1,
+            epoch: 0,
             state: ClaimState::Held,
         }
     }

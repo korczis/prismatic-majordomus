@@ -10,6 +10,13 @@
     {
       "document": "editors/skill",
       "format": "markdown",
+      "path": ".agents/skills/decompose-a-brief/SKILL.md",
+      "schema": null,
+      "source": ".ai/repo/skills/decompose-a-brief/SKILL.md"
+    },
+    {
+      "document": "editors/skill",
+      "format": "markdown",
       "path": ".agents/skills/deploy-site/SKILL.md",
       "schema": null,
       "source": ".ai/repo/skills/deploy-site/SKILL.md"
@@ -104,6 +111,13 @@
       "path": ".claude/skills/assess-before-deleting/SKILL.md",
       "schema": null,
       "source": ".ai/repo/skills/assess-before-deleting/SKILL.md"
+    },
+    {
+      "document": "editors/skill",
+      "format": "markdown",
+      "path": ".claude/skills/decompose-a-brief/SKILL.md",
+      "schema": null,
+      "source": ".ai/repo/skills/decompose-a-brief/SKILL.md"
     },
     {
       "document": "editors/skill",
@@ -552,6 +566,13 @@
       "path": ".claude/skills/mj-trace/SKILL.md",
       "schema": null,
       "source": "module:trace"
+    },
+    {
+      "document": "editors/domain",
+      "format": "markdown",
+      "path": ".claude/skills/mj-watchdog/SKILL.md",
+      "schema": null,
+      "source": "module:watchdog"
     },
     {
       "document": "editors/domain",
@@ -1308,6 +1329,13 @@
       "path": "docs/generated/modules/trace.md",
       "schema": null,
       "source": "the `trace` module of the canonical Majordomus capability registry"
+    },
+    {
+      "document": "modules/watchdog",
+      "format": "markdown",
+      "path": "docs/generated/modules/watchdog.md",
+      "schema": null,
+      "source": "the `watchdog` module of the canonical Majordomus capability registry"
     },
     {
       "document": "modules/web",
@@ -3030,6 +3058,13 @@
       ],
       "id": "modules/trace",
       "source": "the `trace` module of the canonical Majordomus capability registry"
+    },
+    {
+      "formats": [
+        "markdown"
+      ],
+      "id": "modules/watchdog",
+      "source": "the `watchdog` module of the canonical Majordomus capability registry"
     },
     {
       "formats": [

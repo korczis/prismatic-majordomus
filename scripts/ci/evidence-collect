@@ -109,6 +109,10 @@ fi
 # ---------------------------------------------------------------- gather
 [ -n "$OUT" ] || { echo "evidence-collect: --out is required" >&2; exit 2; }
 BIN="${MAJORDOMUS_BIN:-}"
+# a launcher named there is refused before it is run (I4914)
+# shellcheck source=../../lib/rust_bin.sh
+. "$ROOT/lib/rust_bin.sh"
+mj_rust_bin_guard "$ROOT" 'evidence-collect: ' || exit 12
 abs() { case "$1" in /*) printf '%s' "$1" ;; *) printf '%s/%s' "$PWD" "$1" ;; esac; }
 present() { [ -n "$1" ] && [ -s "$1" ]; }
 

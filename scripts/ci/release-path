@@ -234,11 +234,12 @@ read_pulls() { # <file>
   done
 }
 
-# The jobs of a run in progress, as a JSON array of {status, created_at}; [] when unreadable,
-# which reads as "not known to hold no runner" and so yields nothing.
+# The jobs of a run in progress, as a JSON array of {status, created_at, conclusion}; [] when
+# unreadable, which reads as "not known to hold no runner" and so yields nothing. The
+# conclusion tells the janitor a trunk run whose verdict is already red (I5290).
 run_jobs() { # <run id>
   api "repos/$SLUG/actions/runs/$1/jobs?filter=latest&per_page=100" 2>/dev/null \
-    | jq -c '[(.jobs // [])[] | {status, created_at: (.created_at // .started_at // "")}]' 2>/dev/null || echo '[]'
+    | jq -c '[(.jobs // [])[] | {status, created_at: (.created_at // .started_at // ""), conclusion: (.conclusion // "")}]' 2>/dev/null || echo '[]'
 }
 
 # An executable that answers `prs janitor`, into JANITOR_BIN; 1 with JANITOR_WHY when none.
@@ -250,6 +251,11 @@ JANITOR_BIN=""; JANITOR_WHY=""
 find_janitor() {
   local dir id out tag asset
   if [ -n "$BIN" ]; then
+    # a launcher is no built executable, and is refused before it is asked (I4914)
+    # shellcheck source=../../lib/rust_bin.sh
+    . "$(cd "$(dirname "$0")/../.." && pwd)/lib/rust_bin.sh"
+    MAJORDOMUS_BIN="$BIN" mj_rust_bin_guard "$ROOT" 'release-path: ' \
+      || { JANITOR_WHY="$BIN is a Majordomus launcher, not the executable"; return 1; }
     answers "$BIN" && { JANITOR_BIN="$BIN"; return 0; }
     JANITOR_WHY="$BIN does not answer \`prs janitor\`"; return 1
   fi
@@ -444,6 +450,12 @@ resume)
       # verdict, and a yield followed by a resume costs nothing that was done (I5270)
       if out="$(api -X POST "repos/$SLUG/actions/runs/$rid/rerun-failed-jobs" 2>&1)"; then
         say "rerun  #$pr: validate run $rid of ${sha:0:12} runs again, its passed jobs kept"
+      # a run cancelled before it had a job has no failed job to run again: GitHub answers
+      # "cannot be retried" to that request every time, and takes the request for the whole run.
+      # Until 2026-12-24 two pull requests (#3733, #3767) waited on it with idle runners
+      elif case "$out" in *"cannot be retried"*) true ;; *) false ;; esac \
+           && out="$(api -X POST "repos/$SLUG/actions/runs/$rid/rerun" 2>&1)"; then
+        say "rerun  #$pr: validate run $rid of ${sha:0:12} runs again whole, it had no job to keep"
       else
         warn "#$pr: validate run $rid could not be re-requested ($(printf '%s' "$out" | head -n 1)); it keeps $LABEL"
         continue

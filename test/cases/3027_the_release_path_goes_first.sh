@@ -45,6 +45,10 @@ printf '%s\n' "$*" >> "$GH_STUB_LOG"
 [ "$1" = api ] || { echo "stub gh: only api" >&2; exit 1; }
 shift
 case "$*" in
+  "-X POST "*"/rerun-failed-jobs")
+    id="${*%/rerun-failed-jobs}"; id="${id##*/}"
+    [ ! -f "$GH_STUB_FX/refused-$id" ] || { cat "$GH_STUB_FX/refused-$id" >&2; exit 1; }
+    echo '{}' ;;
   "-X POST "*) echo '{}' ;;
   "-X DELETE "*) echo '[]' ;;
   *"/actions/runs?status="*)
@@ -208,6 +212,26 @@ for pr in 7 8; do
 done
 grep -q 'issues/3/' "$LOG" && { echo "    an issue that is not a pull request was touched"; exit 1; }
 expect_grep '^drop   #8: its newest validate run 206 is in_progress' || { echo "    #8 was not said to need nothing"; exit 1; }
+
+# A run cancelled before it had a job refuses its failed jobs for ever; the whole run is asked
+# for instead. Any other refusal is not answered by a second request: the label stays.
+one_yielded() { # <what GitHub refuses the failed jobs of run 201 with>
+  reset
+  printf '[{"number":7,"pull_request":{}}]' > "$FX/issues.json"
+  printf '{"head":{"sha":"aaa111"}}' > "$FX/pull-7.json"
+  printf '{"workflow_runs":[{"id":201,"status":"completed","conclusion":"cancelled","created_at":"2026-10-14T11:00:00Z"}]}' > "$FX/vruns-aaa111.json"
+  printf '%s\n' "$1" > "$FX/refused-201"
+  expect_exit 0 rp resume --self 900
+}
+one_yielded 'gh: This workflow run cannot be retried (HTTP 403)' || exit 1
+[ "$(wrote '^api -X POST repos/o/r/actions/runs/201/rerun$')" = 1 ] \
+  || { echo "    a run whose failed jobs cannot be retried was not re-requested whole:"; cat "$LOG"; exit 1; }
+expect_grep '^rerun  #7: validate run 201 of aaa111 runs again whole' || { echo "    resume did not say the run runs whole"; exit 1; }
+[ "$(wrote '^api -X DELETE repos/o/r/issues/7/labels/ci%3Ayielded$')" = 1 ] || { echo "    #7 kept its label after its run was re-requested"; exit 1; }
+one_yielded 'gh: HTTP 502' || exit 1
+[ "$(wrote '/rerun$')" = 0 ] || { echo "    a refusal that says nothing about retrying was answered with a whole run"; exit 1; }
+expect_grep 'could not be re-requested' || { echo "    a refused re-request was not said"; exit 1; }
+[ "$(wrote '^api -X DELETE')" = 0 ] || { echo "    #7 lost its label though nothing runs"; exit 1; }
 
 # ---------------------------------------------------------------- 6. an unreadable forge decides nothing
 reset; runs in_progress "$(run 101 release.yml push v9.9.9 in_progress)"; : > "$FX/down"

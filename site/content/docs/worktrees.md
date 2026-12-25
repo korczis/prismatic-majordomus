@@ -203,7 +203,7 @@ majordomus worktree liveness ../my-repo-wt/feature/x   # keep or reclaim, with e
 | `worktree root` | the container, one path | |
 | `worktree path <branch>` | the canonical path of a branch, one path; the branch need not exist | the name is invalid |
 | `worktree inspect <branch>` | canonical path, whether the branch exists, what occupies the path, what stands in the way | |
-| `worktree create <branch> [--base REF] [--issue ID]` | the canonical worktree; a branch the trunk's remote has is taken up and tracks it, a new one starts at the remote's trunk fetched now, and the line names the exact commit | occupied, checked out elsewhere, invalid |
+| `worktree create <branch> [--base REF] [--issue ID]` | the canonical worktree; a branch the trunk's remote has is taken up and tracks it, a new one starts at the remote's trunk fetched now, and the line names the exact commit | occupied, checked out elsewhere, invalid, remotes disagreeing on the trunk |
 | `worktree ensure <branch>` | the same, answering an existing canonical worktree instead of refusing | checked out elsewhere |
 | `worktree migrate [--plan] [--only B]… [--allow-copy] [--include-ephemeral]` | bring misplaced worktrees home, fingerprint-verified | a step was blocked or failed |
 | `worktree validate` / `worktree doctor` | the errors, or every diagnostic | an error stands |
@@ -284,9 +284,18 @@ the new worktree to `origin/master` by hand. A branch that existed only on the r
 worse: it was started again from that stale `master` rather than taken up.
 
 So `create` and `ensure`, for a branch that does not exist here, ask the trunk's remote —
-the remote whose HEAD names the trunk, else the one `branch.<trunk>.remote` names — with two
-quiet, bounded fetches (`--no-tags`, no prompt, killed after 60 seconds) of the trunk and of
-the branch into their remote-tracking refs. The local trunk is never moved.
+the one `branch.<trunk>.remote` names when its trunk has been fetched, else the remote whose
+HEAD names the trunk, else the configured one never fetched — with two quiet, bounded
+fetches (`--no-tags`, no prompt, killed after 60 seconds) of the trunk and of the branch
+into their remote-tracking refs. The local trunk is never moved.
+
+Several remotes can name the trunk: a forge and its mirror (`gitlab` and `origin`, both
+`main`). Taking the first in `git remote` order took the alphabet's answer, and a lagging
+`gitlab` mirror became the start of every new branch (I4684). Their trunks are compared as
+last fetched: at one commit they are one answer and the first listed is taken; at different
+commits, with no configuration to decide, the create is refused (`AmbiguousTrunkRemote`,
+exit 10) naming each remote and where its trunk stands, before anything is fetched or made.
+`git config branch.<trunk>.remote <remote>` settles it.
 
 <div class="overflow-x-auto" tabindex="0">
 
@@ -466,7 +475,9 @@ says where to `cd`.
 | a fingerprint mismatch | `worktree.migration_verification_failed`, the differences listed | inspect the worktree where git registers it before touching anything; a rename cannot lose content, so something wrote to it during the move |
 | a built executable that was there a minute ago | `MAJORDOMUS_BIN is not an executable`, or a test failing on a branch that was green | an environment event, not a defect in the branch under test: another worker reclaimed the build directory. Rebuild in **your own** worktree and re-measure. `project.reclaim-only-what-you-own` says whose it was |
 | a borrowed executable from another worktree | artifacts reported stale on a tree that is current; a derivation that removes thousands of lines | establish it matches before using it — `majordomus generate --check` must say `in sync` — and read `git diff --stat -- docs/generated site/data` before committing. `project.a-tool-that-cannot-match-the-tree-refuses` |
+| `MAJORDOMUS_BIN` naming a launcher | `MAJORDOMUS_BIN names <path>, a Majordomus launcher, not the executable`, or `… has been handed to it 8 times` for a wrapper that leads back to one; exit 12 before anything runs | name the built executable (`apps/majordomus-cli/target/debug/majordomus`, or an installed `<prefix>/versions/<v>/libexec/majordomus-cli`), or unset it |
 | borrowing another checkout's build below the floor | `scripts/derive` prints `not borrowing MAJORDOMUS_BIN=… (the commit it was built from is unknown …)` and then runs cargo build | the commit of `<checkout>/apps/majordomus-cli/target/<profile>/majordomus` is that checkout's HEAD when the executable is not older than its sources and the checkout's crate holds nothing uncommitted or untracked: `mj_rust_built_commit` infers it, as `mj_rust_sibling` does for a worktree (I5076, case 5059). Any other executable needs `MAJORDOMUS_BIN_COMMIT=<full sha>` beside `MAJORDOMUS_BIN`; read a `not borrowing` line as a stop, not as a note, because the build that follows is the one the floor exists to prevent |
+| a shell that entered another worktree first | `MAJORDOMUS_SHARE names …/share, the share of <worktree> — another worktree of this repository` from `generate` or the pre-commit hook, exit 15, nothing written | `env -u MAJORDOMUS_SHARE`, or set it to this worktree's own `share/`; a share passed with `--share`, or one of an installed release, is left alone |
 
 </div>
 
@@ -738,6 +749,43 @@ Under `MAJORDOMUS_DOCTOR_CONTEXT=commit` only the committing checkout is read, a
 `test/cases/4595_doctor_names_an_install_behind_its_lockfile.sh` holds both directions, the
 fix, the commit context, the checkout with no lockfile and the mix reading, and that none of
 it writes.
+
+## A test that writes into the repository of its hook
+
+Inside a hook git exports variables that name the repository: in a linked worktree an absolute
+`GIT_DIR`, in a commit hook of any checkout an absolute `GIT_INDEX_FILE`. `git init` and `git -C
+<tmp> commit` obey them before any path they are given. So a test that builds a scratch repository
+passes from a shell, and from a worktree's `pre-push` it writes into the real repository:
+`core.bare = true` in the shared configuration, its commits on the branch being pushed, its
+branches beside yours (I4602). Every worktree shares that configuration, so every session on the
+clone is hit at once.
+
+`majordomus doctor` reads both ends:
+
+<div class="overflow-x-auto" tabindex="0">
+
+| line | says | remedy |
+|---|---|---|
+| `WARN clone scratch` | which tracked scripts run `git init` and keep the variables, by file and line | in shell, `unset $(git rev-parse --local-env-vars)` before the first git; elsewhere, run git with an environment that has no `GIT_` variable |
+| `WARN clone bare` | which configuration file says `core.bare = true` although the repository has a checkout; `status`, `add` and `commit` then fail there, and Majordomus run there says why | `git config --file <that file> core.bare false` |
+
+</div>
+
+
+Files with a shell, JavaScript, TypeScript, Python or Ruby suffix are read, when they are tests or
+make a temporary directory. Tests of a compiled language and scripts without a suffix are not.
+The variables need dropping once, and all of them: `GIT_DIR` without `GIT_INDEX_FILE` still
+writes into the real index. These count for a test: a helper it sources or imports, a file that runs
+it by name or runs its directory, a `conftest.py` above it, and the tracked hooks themselves when
+every one of them drops the variables. A guarded test does not count for the test beside it. With
+every script in order the reading prints nothing.
+
+It reads text, so a script that takes another way (a list of names deleted in a loop elsewhere, a
+runner's configuration file) can be named although it is safe; the line is a warning.
+
+`test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh` holds both directions and
+shows the damage itself: the same test, run by a linked worktree's `pre-push`, makes the
+repository bare without the guard and leaves it untouched with it.
 
 ## A build behind another worktree's lock
 

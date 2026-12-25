@@ -63,14 +63,18 @@ cat "$S"/host/etc/majordomus/mesh-build-cache/*/credentials > "$S/creds.cat"
   || fail "a second apply rewrote a credential"
 
 # ---------------------------------------------------------------- 4. drift and the cargo wrapper
+# The home the policy declares, read from it: a case never spells a home directory of its
+# own, so that the pack planner, which refuses a file naming this machine, has nothing to find.
+H="$(jq -r .home "$ROOT/apps/majordomus-cli/assets/mesh-cache-provider/policy.json")"
+[ -n "$H" ] && [ "$H" != null ] || fail "the policy declares no home"
 printf '{}' > "$S/host/etc/docker/daemon.json"
-mkdir -p "$S/host/home/korczis/.cargo"
-printf '[build]\nrustc-wrapper = "/home/korczis/.cargo/bin/sccache"\n' > "$S/host/home/korczis/.cargo/config.toml"
+mkdir -p "$S/host$H/.cargo"
+printf '[build]\nrustc-wrapper = "%s/.cargo/bin/sccache"\n' "$H" > "$S/host$H/.cargo/config.toml"
 prov --dry-run --root "$S/host" > "$S/drift.json" 2> "$S/err" || fail "the drift plan failed" "$S/err"
 jq -e '.plan.changes == 2' "$S/drift.json" >/dev/null || fail "drift and the wrapper edit are not both owed" "$S/drift.json"
 prov --apply --root "$S/host" > "$S/apply3.json" 2> "$S/err" || fail "the repair failed" "$S/err" "$S/apply3.json"
-grep -q 'sccache-mesh' "$S/host/home/korczis/.cargo/config.toml" || fail "the wrapper line was not rewritten"
-! grep -q '\.cargo/bin/sccache"' "$S/host/home/korczis/.cargo/config.toml" || fail "the old wrapper line remains"
+grep -q 'sccache-mesh' "$S/host$H/.cargo/config.toml" || fail "the wrapper line was not rewritten"
+! grep -q '\.cargo/bin/sccache"' "$S/host$H/.cargo/config.toml" || fail "the old wrapper line remains"
 cmp -s "$S/host/etc/docker/daemon.json" "$ROOT/apps/majordomus-cli/assets/mesh-cache-provider/daemon.json" || fail "daemon.json was not put back"
 prov --apply --root "$S/host" > "$S/apply4.json" 2> "$S/err" || fail "a fourth apply failed" "$S/err"
 jq -e '(.apply.written | length) == 0' "$S/apply4.json" >/dev/null || fail "the repair is not idempotent" "$S/apply4.json"

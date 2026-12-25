@@ -4,7 +4,7 @@ version: 1
 kind: rule
 title: A pack that leaves the machine carries only committed sources
 description: A snapshot handed to a model or a reader outside the repository is read from the git index and carries no binary, gitlink or worktree, symbolic link, build output or generated projection, never names the machine it was packed on, and is verified against its manifest after it is written and before it is sent.
-statement: The source pack (`majordomus pack`) and the archive (`majordomus archive`) select from the git index through one profile declaration in share/archive.yaml; with `binary`, `artifacts` and `derived` set to drop, neither carries a file that is not text, a path on the distribution's artifact list, a gitlink or a link; the pack refuses a file naming its own checkout or the packing account's home directory; and a pack is sent only after `pack verify` finds every file it names with its digest, nothing else, and every file within the profile's token budget.
+statement: The source pack (`majordomus pack`) and the archive (`majordomus archive`) select from the git index through one profile declaration in share/archive.yaml; with `binary`, `artifacts` and `derived` set to drop, neither carries a file that is not text, a path on the distribution's artifact list, a gitlink or a link; the pack refuses a file naming its own checkout or an account's home directory, and recognises that directory by the text alone, never by the home of whoever packs; and a pack is sent only after `pack verify` finds every file it names with its digest, nothing else, and every file within the profile's token budget.
 status: active
 class: blocking
 depends_on: [project.derived-once@1, project.no-machine-paths@1]
@@ -39,7 +39,9 @@ is a claim about a file nobody read back.
   symbolic link, and (the pack) every gitlink. An `include` never re-admits one of these.
 - A profile with `derived: drop` leaves out what `.gitattributes` marks `merge=derived`.
 - The pack refuses to build when a selected file names its own checkout's absolute path or
-  the packing account's home directory, when one file is over the shard budget, when there
+  an account's home directory (`home-path` in `apps/majordomus-cli/src/quality/leak-patterns.tsv`, the same on
+  every host; a fixture path under a scratch variable, a placeholder and a runner's service
+  account are not one), when one file is over the shard budget, when there
   are more files than the profile allows, and when the selection is empty.
 - `pack build` verifies what it wrote, and `pack verify` refuses a pack whose files do not
   carry the digests its manifest records, that holds a file the manifest does not name, or

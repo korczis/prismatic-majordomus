@@ -186,6 +186,18 @@ change frame never shows the blackboard from before it. Its state line says live
 reconnecting or closed, and while the channel is not live the UI's minute refresh reads it
 instead. The UI's published snapshot withholds it (`docs/MAJORDOMUS_UI.md`).
 
+On `/ui/peers` an operator acts on what waits, through the capability that owns each record
+(I2999). An open review is answered through `mesh.review.answer` and an untaken handover taken
+through `mesh.handover.consume`. A claim of this runtime's current run is released through
+`mesh.release`, which refuses any other claim as `not_own`. Each is a form that `share/ui/ui.js`
+posts to the capability's own HTTP route, naming the record. It is offered only where the
+capability's execution policy admits the reader, so a reader on another host is told why
+instead (ADR 0126). A refusal is shown with the capability's reason. An accepted action changes
+nothing on the page: the row stays, marked waiting, until the next frame's reading no longer
+holds the record. `test/cases/5076_blackboard_actions_go_through_capabilities.sh` proves it in a
+real browser, with the frames held back. How the page does it is in `docs/MAJORDOMUS_UI.md`,
+"Acting on the blackboard".
+
 `/cockpit/peers` renders the same answer, asked as the channel's followers ask it (every
 checkout, no signals). It shows every worker with where it was found, whether it is here, its
 client, its intent and its claims, then the claims that meet, what waits, the typed relations,
@@ -198,6 +210,18 @@ again, so a reading made after a change frame is never from before it. The state
 live, reconnecting or offline, and says so when the last reading failed. The page does not
 poll: while its channel is not live it is the reading it last made. The Cockpit's published
 snapshot carries no script, so there the page is the reading it was rendered from.
+
+The Observatory's cooperation scene (`/ui/observatory?scene=coop`, and `/ui/kiosk` on a wall)
+draws the same answer as a picture (I2985). It asks `blackboard.snapshot` exactly as `/ui/peers`
+asks it and joins nothing of its own, follows the same `frames=snapshot` channel through the
+same client, and reads its page again on every snapshot frame, a connection's first one too,
+again shortly while the reading is still catching up with the change. A dancer is a worker; its
+ribbons are the claims it holds, conflicted ones marked; a line joins two workers whose claims
+meet, as the blackboard's conflicts; a thread carries a review between the two workers it joins,
+and what waits for anyone (an untaken handover, a review asked of nobody found) sparks at the
+centre. The scene carries a worker's key, a short name, origin, presence, client and the kind of
+each claim, and never an intent, a scope, a path, a worktree, a branch or a machine. How it is
+drawn is `docs/MAJORDOMUS_UI.md`, "The Observatory"; case 5074 shows it in a real browser.
 
 ## On the published site
 
@@ -218,19 +242,14 @@ one to each other and finds nothing on the page that is live or says it is.
 ## Not yet
 
 These are planned and are not built. The first is planned in milestone
-`the-ui-runs-and-explains`, after I3138, the mesh page; the others in milestone
+`the-ui-runs-and-explains`, after I3138, the mesh page; the second in milestone
 `peer-blackboard`:
 
 - a panel on the `/ui` home, the Dashboard, that says who works on what from the blackboard
   beside what is blocked and the next move; the Dashboard reads `mesh.peers` for its machines
   today and nothing of the blackboard (I3230);
 - the blackboard's public-safe published snapshot, and with it `/ui/peers` on the published
-  site (I2984);
-- the Observatory's cooperation scene drawn from the blackboard's workers, conflicts, reviews
-  and handovers instead of its own join of `mesh.state` (I2985);
-- acting from `/ui/peers` on what waits: answering a review, taking a handover, releasing
-  one's own claim, each through its capability and shown only when the blackboard shows it
-  (I2999).
+  site (I2984).
 
 Until they exist, nothing on this page claims them.
 
