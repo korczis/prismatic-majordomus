@@ -646,7 +646,7 @@ probe refuses a published first screen with an undecided figure, and
 
 - Of the work a person can want to start, the UI starts issues: Implement on an issue, a
   milestone or an intent previews and then starts them
-  ([`EXECUTIONS.md`](EXECUTIONS.md#implementing-from-a-page-devtaskstart)). Launching any other
+  ([`EXECUTIONS.md`](EXECUTIONS.md), "Implementing from a page"). Launching any other
   capability, and an action on a mesh node, wait for the executor (V5); the inspector says so.
 - There is no Settings screen: no capability holds a reader's settings.
 - CI timings are what the open pull requests' latest runs took, measured from the recorded
