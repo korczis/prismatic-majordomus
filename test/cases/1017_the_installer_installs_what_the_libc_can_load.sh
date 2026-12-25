@@ -64,9 +64,6 @@ serve_with_native() { # <root> <triple> <script body for libexec/majordomus-cli>
   root=$1 triple=$2 body=$3
   rm -rf "$T/repack"; mkdir -p "$T/repack"
   tar -xzf "$FIX/$root.tar.gz" -C "$T/repack"
-  # the fixture packs this machine's target and copies it under every other name, so the
-  # tree inside is named for this machine; a real archive's tree is named for its target
-  inner="$(ls "$T/repack")"; [ "$inner" = "$root" ] || mv "$T/repack/$inner" "$T/repack/$root"
   printf '#!/bin/sh\n%s\n' "$body" > "$T/repack/$root/libexec/majordomus-cli"
   chmod 0755 "$T/repack/$root/libexec/majordomus-cli"
   ( cd "$T/repack" && tar -czf "$FIX/$root.tar.gz" "$root" )

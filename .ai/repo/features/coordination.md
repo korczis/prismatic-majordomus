@@ -12,10 +12,10 @@ domain: coordination
 featured: true
 areas: [coordination]
 audiences: [ai-native-team, platform-team]
-modules: [peers, server, worktree, integration, guard, monitor]
+modules: [peers, blackboard, server, worktree, integration, guard, monitor]
 commands: [start, check, finish]
 rules: [majordomus.scope-integrity, majordomus.isolated-parallelism, majordomus.one-worker-one-scope, project.worktree-topology, project.shared-server-resilience]
-docs: [docs/WORKTREES.md, docs/MCP.md, docs/ADOPTION.md, docs/INTEGRATION.md]
+docs: [docs/WORKTREES.md, docs/BLACKBOARD.md, docs/MCP.md, docs/ADOPTION.md, docs/INTEGRATION.md]
 adrs: [adr-0003, adr-0021]
 claims: [scoped-task, scope-enforcement, overlap-report, mcp-peers, worktree-ownership]
 use_cases: [run-several-workers-at-once, work-on-a-branch-in-its-canonical-worktree]

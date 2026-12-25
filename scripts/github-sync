@@ -65,7 +65,8 @@
 #
 #   MJ_GH_FIXTURE_ISSUES=<tsv> MJ_GH_FIXTURE_MILESTONES=<tsv> scripts/github-sync --check
 #     read the remote from files instead of the network, so reconciliation is provable
-#     offline. --apply refuses a fixture.
+#     offline. --apply refuses a fixture. MJ_GH_FIXTURE_LANDINGS=<tsv> says when the trunk
+#     moved (moment, before, after), which the live read asks GitHub.
 #
 # What --apply may project. GitHub is shared and the trunk is the one plan everybody shares,
 # so --apply projects the trunk and nothing else: HEAD must be the tip of the remote's
@@ -916,9 +917,34 @@ fi
 # projected record: an issue carrying an identity marker, or a milestone titled `<id> — `.
 # LANDED maps each canonical record to when its file first reached the trunk, read from the
 # trunk's first-parent history, so a record merged with its pull request is dated by the merge
-# and not by the branch commit that wrote it. Both are UTC in one format, so they compare as
+# and not by the branch commit that wrote it, and one that was fast-forwarded by GitHub's own
+# record of the move. Both are UTC in one format, so they compare as
 # text. No trunk (a fixture repository with no remote) falls back to HEAD; no history for a
 # record leaves it undated, and an undated record is never-created.
+# A fast-forward lands commits as old as the wait for CI, so a commit's date says when it was
+# written and not when it landed: 22 records of one landing were older than an apply that ran
+# before the landing, and read as deleted by a person (I5397). GitHub keeps the moment of every
+# move of the trunk, with both ends, so a record is dated by the move that brought its commit.
+# The moves GitHub does not list (older than the newest hundred) leave the commit's date, and so
+# does a remote that does not answer, which is said once.
+date_landings_by_push() {
+  local moves dated at before after
+  moves="$(mktemp "${TMPDIR:-/tmp}/mj.moves.XXXXXX")"; dated="$(mktemp "${TMPDIR:-/tmp}/mj.dated.XXXXXX")"
+  if [ "$FIXTURE" = 1 ]; then
+    [ -z "${MJ_GH_FIXTURE_LANDINGS:-}" ] || cat "$MJ_GH_FIXTURE_LANDINGS" > "$moves"
+  elif ! gh api "repos/$REPO/activity?ref=refs/heads/$(mj_pj_default_branch)&per_page=100" \
+      --jq '.[] | [.timestamp, .before, .after] | @tsv' > "$moves" 2>/dev/null; then
+    : > "$moves"
+    echo "github-sync: $REPO does not say when its trunk moved, so a record is dated by its commit" >&2
+  fi
+  while IFS=$'\t' read -r at before after; do
+    git -C "$MJ_ROOT" rev-list "$before..$after" 2>/dev/null | awk -v at="$at" '{ print $1 "\t" at }'
+  done < "$moves" > "$dated"
+  # no move leaves the first file empty, so the two are told apart by a flag and not by NR
+  awk -F'\t' -v OFS='\t' 'moves { if (!($1 in at) || $2 < at[$1]) at[$1] = $2; next }
+    { if ($3 in at) print $1, at[$3], "move"; else print $1, $2, "commit" }' moves=1 "$dated" moves=0 "$LANDED" > "$moves"
+  cat "$moves" > "$LANDED"; rm -f "$moves" "$dated"
+}
 PROJECTED_AT="$(
   { awk -F'\t' '$6 != "" && $7 != "" { print $7 }' "$REMOTE_IS"
     awk -F'\t' '$2 ~ /^[^ ]+ — / && $4 != "" { print $4 }' "$REMOTE_MS"; } | LC_ALL=C sort | tail -n 1
@@ -935,19 +961,23 @@ if [ -z "$landed_ref" ]; then
 fi
 if [ -n "$PROJECTED_AT" ]; then
   TZ=UTC0 git -C "$MJ_ROOT" log --first-parent --diff-merges=first-parent --diff-filter=A --name-only \
-    --format='@%cd' --date=format-local:'%Y-%m-%dT%H:%M:%SZ' "$landed_ref" -- \
+    --format='@%cd %H' --date=format-local:'%Y-%m-%dT%H:%M:%SZ' "$landed_ref" -- \
     "$MJ_PROJECT_DIR/issues" "$MJ_PROJECT_DIR/milestones" 2>/dev/null \
-    | awk '/^@/ { at = substr($0, 2); next }
-           NF   { n = $0; sub(/.*\//, "", n); sub(/\.yaml$/, "", n); first[n] = at }
+    | awk '/^@/ { at = substr($1, 2); sha = $2; next }
+           NF   { n = $0; sub(/.*\//, "", n); sub(/\.yaml$/, "", n); first[n] = at "\t" sha }
            END  { for (n in first) print n "\t" first[n] }' > "$LANDED" || : > "$LANDED"
+  date_landings_by_push
 fi
 
 # never-created or deleted-remotely, for a record GitHub does not serve. The log is newest
 # first, so the last date awk kept for a record is the oldest: its arrival on the trunk.
 absence_of() {
-  local at
-  at="$(awk -F'\t' -v k="$1" '$1 == k { print $2; exit }' "$LANDED")"
+  local at by
+  at="$(awk -F'\t' -v k="$1" '$1 == k { print $2 "\t" $3; exit }' "$LANDED")"
+  by="${at#*$'\t'}"; at="${at%%$'\t'*}"
   if [ -n "$at" ] && [ -n "$PROJECTED_AT" ] && ! [[ "$at" > "$PROJECTED_AT" ]]; then
+    # a commit's date may be older than its landing, so the finding says when it is all there is
+    [ "$by" = move ] || at="$at by its commit's date alone"
     printf 'deleted-remotely\t%s' "$at"
   else
     printf 'never-created\t%s' "$at"

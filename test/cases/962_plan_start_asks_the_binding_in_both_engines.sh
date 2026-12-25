@@ -134,8 +134,9 @@ tool() { # <tool name> <arguments json>: sets TOOL_ERR and TOOL_TEXT
     printf '{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
     printf '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"%s","arguments":%s}}\n' "$name" "$args"
   } | "$RB" mcp 2>"$T/mcp.err" > "$out" || { echo "    the server failed on $name:"; sed 's/^/    | /' "$T/mcp.err"; exit 1; }
-  TOOL_ERR="$(tail -n 1 "$out" | jq -r '.result.isError')"
-  TOOL_TEXT="$(tail -n 1 "$out" | jq -r '.result.content[0].text // ""')"
+  mcp_frame "$out" > "$out.answer" || exit 1
+  TOOL_ERR="$(jq -r '.result.isError' "$out.answer")"
+  TOOL_TEXT="$(jq -r '.result.content[0].text // ""' "$out.answer")"
 }
 move() { tool majordomus_plan_transition "$(jq -nc --arg i "$1" '{issue:$i,transition:"start"}')"; }
 same() { [ "$2" = "$3" ] || { echo "    $1: expected $2, got $3"; exit 1; }; }

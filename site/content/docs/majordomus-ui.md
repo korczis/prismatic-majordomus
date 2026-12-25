@@ -708,9 +708,10 @@ probe refuses a published first screen with an undecided figure, and
 
 ## What it does not do yet
 
-- Nothing on the UI starts work yet: launching a capability, an issue or a milestone through
-  the executor and following its run live is the execution control plane of the V4 pack.
-  An action on a mesh node is the same, behind the executor (V5); the inspector says so.
+- Of the work a person can want to start, the UI starts issues: Implement on an issue, a
+  milestone or an intent previews and then starts them
+  ([`EXECUTIONS.md`](@/docs/executions.md), "Implementing from a page"). Launching any other
+  capability, and an action on a mesh node, wait for the executor (V5); the inspector says so.
 - There is no Settings screen: no capability holds a reader's settings.
 - CI timings are what the open pull requests' latest runs took, measured from the recorded
   forge observation (`integration.timings`); there is no history of runs yet, so no trend is

@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "a7b20bc6f065fcf02da90b6a3bfcf7ddf8fa541301d0ea9106ec8e35ae1328b3",
+    "fingerprint": "badcef957ec831ab60cf410d5eb2c167ed608cdf89e33b6741bc6a095666992a",
     "summary": {
-      "total": 4504,
+      "total": 4519,
       "builtin": 250,
-      "declarative": 4254,
+      "declarative": 4269,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4254
+        "resource": 4269
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4264
+        "implemented": 4279
       },
       "mcp_tools": 227,
-      "mcp_resources": 4312,
+      "mcp_resources": 4327,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -56180,7 +56180,7 @@
                   "endpoint",
                   "bucket"
                 ],
-                "description": "The store the second level is.\n\n# Example\n\n```\nuse majordomus_cli::mesh::build_cache::env::Store;\nlet s = Store { node: \"n1\".into(), provider: \"minio\".into(),\n    endpoint: \"http://192.168.100.30:9000\".into(), bucket: \"b\".into() };\nassert_eq!(s.provider, \"minio\");\n```"
+                "description": "The store the second level is.\n\n# Example\n\n```\nuse majordomus_cli::mesh::build_cache::env::Store;\nlet s = Store { node: \"n1\".into(), provider: \"minio\".into(),\n    endpoint: \"http://192.168.0.30:9000\".into(), bucket: \"b\".into() };\nassert_eq!(s.provider, \"minio\");\n```"
               },
               "BuildCacheEnvVar": {
                 "type": "object",
@@ -68766,7 +68766,7 @@
                   "health",
                   "age_seconds"
                 ],
-                "description": "One node's offer. Carries no credential and no secret of any kind.\n\n# Example\n\n```\nuse majordomus_cli::mesh::build_cache::{Health, Offer, Scope};\nlet offer = Offer {\n    node: \"n1\".into(), protocol: \"s3\".into(), provider: \"minio\".into(),\n    scope: Scope::Lan, endpoint: \"http://192.168.100.30:9000\".into(),\n    bucket: \"majordomus-build-cache\".into(), priority: 0, headroom_gib: Some(200),\n    health: Health::Healthy, age_seconds: 3, rtt_ms: None,\n};\nassert_eq!(offer.node, \"n1\");\nassert!(!serde_json::to_string(&offer).unwrap().contains(\"secret\"));\n```"
+                "description": "One node's offer. Carries no credential and no secret of any kind.\n\n# Example\n\n```\nuse majordomus_cli::mesh::build_cache::{Health, Offer, Scope};\nlet offer = Offer {\n    node: \"n1\".into(), protocol: \"s3\".into(), provider: \"minio\".into(),\n    scope: Scope::Lan, endpoint: \"http://192.168.0.30:9000\".into(),\n    bucket: \"majordomus-build-cache\".into(), priority: 0, headroom_gib: Some(200),\n    health: Health::Healthy, age_seconds: 3, rtt_ms: None,\n};\nassert_eq!(offer.node, \"n1\");\nassert!(!serde_json::to_string(&offer).unwrap().contains(\"secret\"));\n```"
               },
               "BuildCacheScope": {
                 "oneOf": [
@@ -107287,7 +107287,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1520,
+        "capabilities": 1529,
         "capability_ids": []
       },
       {
@@ -107295,7 +107295,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 279,
+        "capabilities": 280,
         "capability_ids": []
       },
       {
@@ -107764,7 +107764,7 @@
         "title": "rule",
         "description": "Declarative objects of kind 'rule' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 195,
+        "capabilities": 196,
         "capability_ids": []
       },
       {
@@ -107926,7 +107926,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 772,
+        "capabilities": 776,
         "capability_ids": []
       },
       {
@@ -108034,7 +108034,7 @@
     ]
   },
   "index": {
-    "fingerprint": "aac8ef309221ed46331578c11a00ae364b6c5cdab54889e8001cf34a02159dd7",
+    "fingerprint": "68aa32f75b63186b87977c6088e656fd0d41222f2d4b169739c3af6c1f85b261",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108074,8 +108074,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1520,
-      "knowledge": 279,
+      "issue": 1529,
+      "knowledge": 280,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -108083,12 +108083,12 @@
       "profile": 4,
       "prompt": 5,
       "release-record": 48,
-      "rule": 195,
+      "rule": 196,
       "scope": 1,
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 772,
+      "test": 776,
       "use-case": 50,
       "workspace": 1
     },
@@ -115126,7 +115126,7 @@
         "description": "The cluster machines that derive a branch for a session, and the limits each must meet.",
         "path": ".ai/repo/offload/derive.yaml",
         "source_class": "derive-offload",
-        "bytes": 3316
+        "bytes": 3552
       },
       {
         "uri": "majordomus://distribution-model/share/distribution.yaml",
@@ -115439,7 +115439,7 @@
         "title": "Prismatic Majordomus",
         "path": "README.md",
         "source_class": "readme",
-        "bytes": 52603
+        "bytes": 52711
       },
       {
         "uri": "majordomus://document/SECURITY.md",
@@ -115538,7 +115538,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 66209
+        "bytes": 66901
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -115673,7 +115673,7 @@
         "title": "Distribution",
         "path": "docs/DISTRIBUTION.md",
         "source_class": "document",
-        "bytes": 51878
+        "bytes": 52201
       },
       {
         "uri": "majordomus://document/docs/DOCTRINE.md",
@@ -115763,7 +115763,7 @@
         "title": "Executions — watching a capability call happen",
         "path": "docs/EXECUTIONS.md",
         "source_class": "document",
-        "bytes": 67180
+        "bytes": 67253
       },
       {
         "uri": "majordomus://document/docs/EXTRACTION_REPORT.md",
@@ -115781,7 +115781,7 @@
         "title": "GitHub Pages architecture",
         "path": "docs/GITHUB_PAGES_ARCHITECTURE.md",
         "source_class": "document",
-        "bytes": 69965
+        "bytes": 70202
       },
       {
         "uri": "majordomus://document/docs/GITHUB_PAGES_PERFORMANCE.md",
@@ -115835,7 +115835,7 @@
         "title": "Pull-request integration",
         "path": "docs/INTEGRATION.md",
         "source_class": "document",
-        "bytes": 90208
+        "bytes": 90619
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION_ROLLOUT.md",
@@ -115871,7 +115871,7 @@
         "title": "`majordomus ui` — the product",
         "path": "docs/MAJORDOMUS_UI.md",
         "source_class": "document",
-        "bytes": 51531
+        "bytes": 51585
       },
       {
         "uri": "majordomus://document/docs/MCP.md",
@@ -115880,7 +115880,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 90740
+        "bytes": 90904
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -115889,7 +115889,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 126032
+        "bytes": 126062
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -115916,7 +115916,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 21876
+        "bytes": 22341
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -115961,7 +115961,7 @@
         "title": "Planning — milestones, issues, and the graph between them",
         "path": "docs/PLANNING.md",
         "source_class": "document",
-        "bytes": 54258
+        "bytes": 54816
       },
       {
         "uri": "majordomus://document/docs/PLAN_STATUS.md",
@@ -115970,7 +115970,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159960
+        "bytes": 160970
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -117446,7 +117446,7 @@
         "title": "A runtime that stops beating — crashed, killed or partitioned — expires on its peers within the declared expiry, its claims stop excluding, and its restart reconnects as the same runtime without a duplicate",
         "path": "docs/claims/mesh-liveness-expiry.md",
         "source_class": "claim_page",
-        "bytes": 4056
+        "bytes": 4161
       },
       {
         "uri": "majordomus://document/docs/claims/mesh-network-acceptance.md",
@@ -118707,7 +118707,7 @@
         "path": ".ai/repo/features/coordination.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 2564,
+        "bytes": 2596,
         "tags": [
           "agents",
           "parallelism",
@@ -118882,7 +118882,7 @@
         "path": ".ai/repo/features/mesh.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 11060,
+        "bytes": 11059,
         "tags": [
           "mesh",
           "discovery",
@@ -118917,7 +118917,7 @@
         "path": ".ai/repo/features/observatory.md",
         "section": "features",
         "source_class": "feature",
-        "bytes": 3486,
+        "bytes": 3590,
         "tags": [
           "ui",
           "interface",
@@ -123229,7 +123229,7 @@
         "path": ".ai/repo/project/issues/I2123.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4822
+        "bytes": 4833
       },
       {
         "uri": "majordomus://issue/I2124",
@@ -131545,7 +131545,7 @@
         "path": ".ai/repo/project/issues/I4013.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2291
+        "bytes": 2301
       },
       {
         "uri": "majordomus://issue/I4154",
@@ -136374,7 +136374,7 @@
         "path": ".ai/repo/project/issues/I5125.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3370
+        "bytes": 3368
       },
       {
         "uri": "majordomus://issue/I5126",
@@ -136496,6 +136496,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4328
+      },
+      {
+        "uri": "majordomus://issue/I5213",
+        "kind": "issue",
+        "identity": "I5213",
+        "title": "The public repository names no fleet address",
+        "description": "No tracked file of this public repository names an address of the owner's private fleet (a tailnet host, a MagicDNS name, a home LAN address), in dotted or octet form, and a gate refuses one that does.",
+        "path": ".ai/repo/project/issues/I5213.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4622
       },
       {
         "uri": "majordomus://issue/I5244",
@@ -136828,6 +136839,17 @@
         "bytes": 1985
       },
       {
+        "uri": "majordomus://issue/I5384",
+        "kind": "issue",
+        "identity": "I5384",
+        "title": "The installer asks which C library the machine uses, and a fixture archive carries its own root",
+        "description": "detect_libc answers the C library the machine's own programs are loaded by, whatever other loaders are on disk; every archive scripts/release-fixture writes has the root directory of its own artifact; and case 85 prints what the installer said when an install that has to succeed is refused.",
+        "path": ".ai/repo/project/issues/I5384.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2698
+      },
+      {
         "uri": "majordomus://issue/I5385",
         "kind": "issue",
         "identity": "I5385",
@@ -136837,6 +136859,83 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 2392
+      },
+      {
+        "uri": "majordomus://issue/I5386",
+        "kind": "issue",
+        "identity": "I5386",
+        "title": "A port another server answers on is taken, whichever interface it listens on",
+        "description": "http::server::bind and bind_declared refuse a port on which a caller of that address is already answered, so that bind_or_fallback takes a free one, on macOS as on Linux.",
+        "path": ".ai/repo/project/issues/I5386.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2114
+      },
+      {
+        "uri": "majordomus://issue/I5387",
+        "kind": "issue",
+        "identity": "I5387",
+        "title": "A case reads a tool's answer by its id, not as the last line",
+        "description": "Every case that calls an MCP tool reads the frame that carries its call's id through one shared reader, and shell-lint refuses a new read by position.",
+        "path": ".ai/repo/project/issues/I5387.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2511
+      },
+      {
+        "uri": "majordomus://issue/I5388",
+        "kind": "issue",
+        "identity": "I5388",
+        "title": "A pushed train top is judged by the delivery its merge would prove, before CI is",
+        "description": "When a push carries a train top, scripts/ci/run-plan --before-push runs the gate merge-delivery on the pushed commit, as the merge of a pull request from that branch under a title that names no issue, and the pre-push hook refuses the push on its refusal, with the gate's own remedy.",
+        "path": ".ai/repo/project/issues/I5388.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2916
+      },
+      {
+        "uri": "majordomus://issue/I5390",
+        "kind": "issue",
+        "identity": "I5390",
+        "title": "A merge attribute git could not read is said to be unread, never a missing rule",
+        "description": "scripts/ci/backlog-check reports a merge attribute it could not read as CANNOT MEASURE with git's own message, and exits 12 when nothing else was found.",
+        "path": ".ai/repo/project/issues/I5390.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1733
+      },
+      {
+        "uri": "majordomus://issue/I5391",
+        "kind": "issue",
+        "identity": "I5391",
+        "title": "A link to a heading GitHub and the site name differently is refused before the push",
+        "description": "scripts/ci/reference-check refuses a link to a heading of a published document whose GitHub and Zola slugs differ, names both slugs, and is asked before a push for the documents the push can break.",
+        "path": ".ai/repo/project/issues/I5391.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2162
+      },
+      {
+        "uri": "majordomus://issue/I5393",
+        "kind": "issue",
+        "identity": "I5393",
+        "title": "Two users of one machine can both run the crate's tests",
+        "description": "A temporary directory the crate reuses between runs belongs to the user who runs it: the integration tests' and the economics suites' default work directory carry the user's id.",
+        "path": ".ai/repo/project/issues/I5393.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 1890
+      },
+      {
+        "uri": "majordomus://issue/I5397",
+        "kind": "issue",
+        "identity": "I5397",
+        "title": "A record that landed by fast-forward is created on GitHub, not read as deleted there",
+        "description": "The projection creates the records of a fast-forwarded landing: scripts/github-sync dates a record by the moment GitHub says the trunk moved to it, not by the date of its commit.",
+        "path": ".ai/repo/project/issues/I5397.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2525
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -137552,6 +137651,22 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/owner-answers-2026-12-25-the-i5077-collision-of-train-bc-is-accepted",
+        "kind": "knowledge",
+        "identity": "owner-answers-2026-12-25-the-i5077-collision-of-train-bc-is-accepted",
+        "title": "Owner answer 2026-12-25: the I5077 collision of train BC is accepted, the newer record wins and the parked branch stays",
+        "description": "When a session revives the parked branch of closed pull request 3490, meets two versions of the issue record I5077, or asks who accepted the collision of integration/train-20261224-bc",
+        "path": ".ai/repo/knowledge/curated/owner-answers-2026-12-25-the-i5077-collision-of-train-bc-is-accepted.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2591,
+        "tags": [
+          "decision",
+          "ci",
+          "owner-answer"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/owner-disk-answers-of-the-mothership-session",
         "kind": "knowledge",
         "identity": "owner-disk-answers-of-the-mothership-session",
@@ -137607,7 +137722,7 @@
         "path": ".ai/repo/knowledge/curated/proton-joins-the-mesh-as-the-owners-server.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 3064,
+        "bytes": 3037,
         "tags": [
           "decision",
           "mesh",
@@ -140398,7 +140513,7 @@
         "path": ".ai/repo/knowledge/curated/s-20261129095652-996e-a7c937bdbf9a.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2715,
+        "bytes": 2712,
         "tags": [
           "derived",
           "observation"
@@ -145545,7 +145660,7 @@
         "path": ".ai/repo/rules/project/hand-written-links-resolve.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 6838,
+        "bytes": 7708,
         "tags": [
           "documentation",
           "links",
@@ -145810,6 +145925,24 @@
         "bytes": 1178,
         "tags": [
           "documentation"
+        ]
+      },
+      {
+        "uri": "majordomus://rule/project.no-fleet-address@1",
+        "kind": "rule",
+        "identity": "project.no-fleet-address@1",
+        "title": "This public repository names no address of the owner's private fleet",
+        "description": "No committed file records a private fleet address — a tailnet or LAN address, a Tailscale MagicDNS name, the real tailnet domain, a home LAN subnet — whether a person wrote it or the generator did; a machine is named by its id, which names its page, and the two files a running machine still reads an address from are listed as pending in the gate and only leave that list.",
+        "path": ".ai/repo/rules/project/no-fleet-address.v1.md",
+        "section": "rules",
+        "source_class": "rule",
+        "bytes": 6795,
+        "tags": [
+          "legal",
+          "privacy",
+          "mesh",
+          "content",
+          "enforcement"
         ]
       },
       {
@@ -148303,7 +148436,7 @@
         "identity": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
         "path": "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
         "source_class": "case",
-        "bytes": 10122
+        "bytes": 9849
       },
       {
         "uri": "majordomus://test/test/cases/1018_one_derive_at_a_time_and_no_orphans.sh",
@@ -148335,7 +148468,7 @@
         "identity": "test/cases/1021_a_push_runs_what_ci_would_find_first.sh",
         "path": "test/cases/1021_a_push_runs_what_ci_would_find_first.sh",
         "source_class": "case",
-        "bytes": 11357
+        "bytes": 12990
       },
       {
         "uri": "majordomus://test/test/cases/1022_worktrees_share_build_intermediates.sh",
@@ -148991,7 +149124,7 @@
         "identity": "test/cases/131_backlog_hygiene.sh",
         "path": "test/cases/131_backlog_hygiene.sh",
         "source_class": "case",
-        "bytes": 10107
+        "bytes": 12098
       },
       {
         "uri": "majordomus://test/test/cases/131_completion_gates.sh",
@@ -149047,7 +149180,7 @@
         "identity": "test/cases/133_plan_transition.sh",
         "path": "test/cases/133_plan_transition.sh",
         "source_class": "case",
-        "bytes": 11100
+        "bytes": 11132
       },
       {
         "uri": "majordomus://test/test/cases/133_rule_graph.sh",
@@ -149583,7 +149716,7 @@
         "identity": "test/cases/2978_an_intent_is_proposed_by_a_capability.sh",
         "path": "test/cases/2978_an_intent_is_proposed_by_a_capability.sh",
         "source_class": "case",
-        "bytes": 7564
+        "bytes": 7596
       },
       {
         "uri": "majordomus://test/test/cases/2979_a_personal_layer_changes_nothing_shared.sh",
@@ -149599,7 +149732,7 @@
         "identity": "test/cases/2980_a_capability_is_invoked_by_name_from_claude_code.sh",
         "path": "test/cases/2980_a_capability_is_invoked_by_name_from_claude_code.sh",
         "source_class": "case",
-        "bytes": 7902
+        "bytes": 7870
       },
       {
         "uri": "majordomus://test/test/cases/2981_the_cockpit_snapshot_holds_its_routes.sh",
@@ -150183,7 +150316,7 @@
         "identity": "test/cases/3102_a_milestone_version_is_inferred.sh",
         "path": "test/cases/3102_a_milestone_version_is_inferred.sh",
         "source_class": "case",
-        "bytes": 6680
+        "bytes": 6690
       },
       {
         "uri": "majordomus://test/test/cases/3103_the_roadmap_draws_every_milestone.sh",
@@ -150855,7 +150988,7 @@
         "identity": "test/cases/3440_an_id_is_taken_by_one_atomic_claim.sh",
         "path": "test/cases/3440_an_id_is_taken_by_one_atomic_claim.sh",
         "source_class": "case",
-        "bytes": 7158
+        "bytes": 7126
       },
       {
         "uri": "majordomus://test/test/cases/3441_the_choice_ranks_by_what_it_unblocks.sh",
@@ -150991,7 +151124,7 @@
         "identity": "test/cases/3590_the_site_is_derived_in_every_language.sh",
         "path": "test/cases/3590_the_site_is_derived_in_every_language.sh",
         "source_class": "case",
-        "bytes": 9342
+        "bytes": 11195
       },
       {
         "uri": "majordomus://test/test/cases/359_live_scenarios.sh",
@@ -151255,7 +151388,7 @@
         "identity": "test/cases/3823_the_mesh_client_speaks_tls.sh",
         "path": "test/cases/3823_the_mesh_client_speaks_tls.sh",
         "source_class": "case",
-        "bytes": 7136
+        "bytes": 7128
       },
       {
         "uri": "majordomus://test/test/cases/3824_the_bootstrap_says_what_the_cooperation_rule_says.sh",
@@ -151551,7 +151684,7 @@
         "identity": "test/cases/3957_every_process_is_traced_to_its_session.sh",
         "path": "test/cases/3957_every_process_is_traced_to_its_session.sh",
         "source_class": "case",
-        "bytes": 27974
+        "bytes": 27978
       },
       {
         "uri": "majordomus://test/test/cases/3958_no_entry_path_or_gate_builds.sh",
@@ -151671,7 +151804,7 @@
         "identity": "test/cases/4005_proceed_step_is_one_idempotent_work_order.sh",
         "path": "test/cases/4005_proceed_step_is_one_idempotent_work_order.sh",
         "source_class": "case",
-        "bytes": 14997
+        "bytes": 14965
       },
       {
         "uri": "majordomus://test/test/cases/4007_an_idle_server_leaves_by_itself.sh",
@@ -152159,7 +152292,7 @@
         "identity": "test/cases/45_github_projection.sh",
         "path": "test/cases/45_github_projection.sh",
         "source_class": "case",
-        "bytes": 15204
+        "bytes": 16401
       },
       {
         "uri": "majordomus://test/test/cases/4600_evidence_record_names_its_suite_coverage.sh",
@@ -152303,7 +152436,7 @@
         "identity": "test/cases/4832_hand_written_links_resolve.sh",
         "path": "test/cases/4832_hand_written_links_resolve.sh",
         "source_class": "case",
-        "bytes": 11383
+        "bytes": 14228
       },
       {
         "uri": "majordomus://test/test/cases/484_the_version_is_authored_once.sh",
@@ -152711,7 +152844,15 @@
         "identity": "test/cases/5343_proton_is_an_offload_host.sh",
         "path": "test/cases/5343_proton_is_an_offload_host.sh",
         "source_class": "case",
-        "bytes": 3112
+        "bytes": 2914
+      },
+      {
+        "uri": "majordomus://test/test/cases/5347_the_public_repo_names_no_fleet_address.sh",
+        "kind": "test",
+        "identity": "test/cases/5347_the_public_repo_names_no_fleet_address.sh",
+        "path": "test/cases/5347_the_public_repo_names_no_fleet_address.sh",
+        "source_class": "case",
+        "bytes": 6750
       },
       {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
@@ -152824,6 +152965,30 @@
         "path": "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
         "source_class": "case",
         "bytes": 2633
+      },
+      {
+        "uri": "majordomus://test/test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh",
+        "kind": "test",
+        "identity": "test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh",
+        "path": "test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh",
+        "source_class": "case",
+        "bytes": 2953
+      },
+      {
+        "uri": "majordomus://test/test/cases/5392_a_train_tops_delivery_is_judged_before_its_push.sh",
+        "kind": "test",
+        "identity": "test/cases/5392_a_train_tops_delivery_is_judged_before_its_push.sh",
+        "path": "test/cases/5392_a_train_tops_delivery_is_judged_before_its_push.sh",
+        "source_class": "case",
+        "bytes": 7051
+      },
+      {
+        "uri": "majordomus://test/test/cases/5393_a_tool_answer_is_read_by_its_id.sh",
+        "kind": "test",
+        "identity": "test/cases/5393_a_tool_answer_is_read_by_its_id.sh",
+        "path": "test/cases/5393_a_tool_answer_is_read_by_its_id.sh",
+        "source_class": "case",
+        "bytes": 4386
       },
       {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
@@ -152999,7 +153164,7 @@
         "identity": "test/cases/581_no_plan_stamp_without_its_event.sh",
         "path": "test/cases/581_no_plan_stamp_without_its_event.sh",
         "source_class": "case",
-        "bytes": 8279
+        "bytes": 8305
       },
       {
         "uri": "majordomus://test/test/cases/582_the_done_guard_holds_in_both_engines.sh",
@@ -153007,7 +153172,7 @@
         "identity": "test/cases/582_the_done_guard_holds_in_both_engines.sh",
         "path": "test/cases/582_the_done_guard_holds_in_both_engines.sh",
         "source_class": "case",
-        "bytes": 12732
+        "bytes": 12758
       },
       {
         "uri": "majordomus://test/test/cases/58_home_path_gate.sh",
@@ -153695,7 +153860,7 @@
         "identity": "test/cases/85_installer.sh",
         "path": "test/cases/85_installer.sh",
         "source_class": "case",
-        "bytes": 23804
+        "bytes": 24417
       },
       {
         "uri": "majordomus://test/test/cases/85_ui_conformance.sh",
@@ -154135,7 +154300,7 @@
         "identity": "test/cases/962_plan_start_asks_the_binding_in_both_engines.sh",
         "path": "test/cases/962_plan_start_asks_the_binding_in_both_engines.sh",
         "source_class": "case",
-        "bytes": 7968
+        "bytes": 8003
       },
       {
         "uri": "majordomus://test/test/cases/96_rust_public_api_quality.sh",
@@ -154351,7 +154516,7 @@
         "identity": "test/cases/99_plan_capabilities.sh",
         "path": "test/cases/99_plan_capabilities.sh",
         "source_class": "case",
-        "bytes": 18903
+        "bytes": 19582
       },
       {
         "uri": "majordomus://test/test/cases/99_work_graph_chain.sh",
@@ -155095,7 +155260,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1520
+      "objects": 1529
     },
     {
       "name": "knowledge",
@@ -155105,7 +155270,7 @@
       "identity": [
         "id"
       ],
-      "objects": 279
+      "objects": 280
     },
     {
       "name": "mesh-declaration",
@@ -155192,7 +155357,7 @@
         "id",
         "version"
       ],
-      "objects": 195
+      "objects": 196
     },
     {
       "name": "scope",
@@ -155257,7 +155422,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 772
+      "objects": 776
     },
     {
       "name": "use-case",

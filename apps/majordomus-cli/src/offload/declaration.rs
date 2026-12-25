@@ -356,14 +356,14 @@ mod tests {
     #[test]
     fn a_complete_declaration_is_accepted_and_keeps_its_order() {
         let d = declaration(serde_json::json!([
-            { "id": "lundra", "address": "korczis@100.65.22.118" },
-            { "id": "macbook", "address": "korczis@100.108.237.68",
+            { "id": "lundra", "address": "korczis@100.64.0.12" },
+            { "id": "macbook", "address": "korczis@100.64.0.13",
               "identity_file": "~/.ssh/cluster_ed25519", "min_free_gib": 20 }
         ]));
         d.validate().unwrap();
         assert_eq!(d.hosts[0].id, "lundra");
         assert_eq!(d.hosts[1].min_free_gib(&d), 20);
-        assert_eq!(d.host("korczis@100.108.237.68").unwrap().id, "macbook");
+        assert_eq!(d.host("korczis@100.64.0.13").unwrap().id, "macbook");
         assert_eq!(
             d.min_free_gib, 10,
             "the default minimum is the one the v2 script used"

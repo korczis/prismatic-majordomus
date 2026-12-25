@@ -65,8 +65,8 @@ check_of() { jq -c --arg c "$2" '.checks[] | select(.check == $c)' "$T/$1.json";
 # ---------------------------------------------------------------- 1. https and private http are held
 declare_mesh "https://hub.example
 https://203.0.113.5:8443
-http://192.168.100.30:8791
-http://100.92.246.32:8791
+http://192.168.0.30:8791
+http://100.64.0.11:8791
 http://127.0.0.1:8791" "https://seed.example:8742
 http://10.0.0.12:8741"
 doctor held
@@ -81,7 +81,7 @@ jq -e '[.checks[].check] | index("transport") == index("declaration") + 1' "$T/h
   || { echo "    the transport check does not follow the declaration it judges: $(jq -c '[.checks[].check]' "$T/held.json")"; exit 1; }
 
 # ---------------------------------------------------------------- 2. public cleartext is refused
-declare_mesh "http://192.168.100.30:8791
+declare_mesh "http://192.168.0.30:8791
 http://203.0.113.5:8791
 https://hub.example" "http://198.51.100.7:8742"
 doctor public
@@ -99,7 +99,7 @@ for named in \
   printf '%s' "$transport" | jq -e --arg n "$named" '.detail | contains($n)' >/dev/null \
     || { echo "    the refusal does not say '$named': $transport"; exit 1; }
 done
-printf '%s' "$transport" | jq -e '(.detail | contains("192.168.100.30") | not) and (.detail | contains("hub.example") | not)' >/dev/null \
+printf '%s' "$transport" | jq -e '(.detail | contains("192.168.0.30") | not) and (.detail | contains("hub.example") | not)' >/dev/null \
   || { echo "    the refusal names an endpoint the client would dial: $transport"; exit 1; }
 printf '%s' "$transport" | jq -e '(.remediation | contains("https://")) and (.impact | length > 0)' >/dev/null \
   || { echo "    the refusal carries no impact or no correction: $transport"; exit 1; }

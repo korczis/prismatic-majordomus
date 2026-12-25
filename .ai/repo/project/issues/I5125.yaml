@@ -19,7 +19,7 @@ non_scope:
   - "The axum stack's hub (I5063-I5067)"
 acceptance_criteria:
   - "A /ui page requested without a peer address or from a loopback address names data-events=\"/events\""
-  - "A /ui page requested from another host (10.0.0.2, 100.92.246.32, ::ffff:192.168.1.7) names no data-events and still names its socket library"
+  - "A /ui page requested from another host (10.0.0.2, 100.64.0.32, ::ffff:192.168.1.7) names no data-events and still names its socket library"
   - "After deploy, a Playwright run against the hosted deployment's /ui/idd sees no refused WebSocket and no 'executions reconnecting'"
 validation:
   - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib ui::tests::the_live_channel_is_named_only_to_a_caller_who_may_open_it"

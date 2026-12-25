@@ -35,7 +35,7 @@ use majordomus_cli::mesh::relay::{RelayRequest, MAX_RELAYS_PER_EXECUTION};
 
 const HEARTBEAT: u64 = 1;
 const EXPIRY: u64 = 4;
-const LAN: &str = "192.168.100.30";
+const LAN: &str = "192.0.2.30";
 
 /// One node: a checkout, a state directory holding its key, and its public key.
 struct Node {

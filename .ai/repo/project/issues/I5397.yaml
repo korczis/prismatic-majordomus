@@ -1,0 +1,30 @@
+id: I5397
+milestone: ci-critical-path
+title: "A record that landed by fast-forward is created on GitHub, not read as deleted there"
+slug: a-fast-forwarded-record-is-not-read-as-deleted
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "The projection creates the records of a fast-forwarded landing: scripts/github-sync dates a record by the moment GitHub says the trunk moved to it, not by the date of its commit."
+why: "On 2026-12-25 the github-projection run 51781871874 on d523ca7568f2 ended with exit 15: it refused 23 records as deleted-remotely. I5380 was one of them, 'on the trunk since 2026-12-24T23:46:56Z, before the projection of 2026-12-25T03:47:55Z'. The trunk moved to it at 2026-12-25T12:01:42Z, 8 hours after that projection, and a search of GitHub found no issue of it, open or closed. The date was the commit's. Every fast-forwarded landing whose head waited for CI across another landing's projection loses its new records this way, and the projection of master stays red."
+current_state: "LANDED maps a record to the committer date of the first-parent commit that added its file. That is the landing when each landing is a merge commit made at the landing, and the time of writing when the trunk is fast-forwarded."
+desired_state: "LANDED is corrected by the repository's activity on the trunk: each move says its moment and both ends, and a record takes the moment of the move that brought its commit. A move GitHub does not list, or a remote that does not answer, leaves the commit's date; the finding then says so, and a remote that does not answer is also named on stderr."
+scope:
+  - "scripts/github-sync"
+  - "test/cases/45_github_projection.sh"
+  - "docs/PLANNING.md"
+  - ".ai/repo/project/issues/I5397.yaml"
+non_scope:
+  - "Creating a refused record again without a person: MJ_GH_RECREATE stays the only way once a later projection has created other records"
+  - "scripts/ci/github-check, which I5379 corrected for the same cause"
+depends_on: []
+acceptance_criteria:
+  - "A record whose commit is older than the last projection and whose landing is younger reads never-created"
+  - "The same record whose landing is older than the last projection reads deleted-remotely, with the landing's moment named"
+  - "A record dated by its commit alone says so in the finding"
+  - "A move that brought other commits does not change a record's date"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 45_github_projection"
+evidence_required:
+  - "github_projection"
+created_at: 2026-12-25

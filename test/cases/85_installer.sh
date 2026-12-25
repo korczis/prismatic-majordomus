@@ -24,6 +24,12 @@ REAL_VERSION="$("$ROOT/scripts/release-version")"; VERSION="${REAL_VERSION%%-*}"
 MAJORDOMUS_DIST_BIN="$MJB" "$ROOT/scripts/release-fixture" --out "$FIX" --base-url "$HTTP_BASE" > "$T/fixture.log" 2>&1 \
   || { rc=$?; echo "    the fixture release could not be built (exit $rc, base=$HTTP_BASE, bin=$MJB)"; grep -v '^2026' "$T/fixture.log" | tail -20 | sed 's/^/      /'; exit 1; }
 expect_file "$FIX/releases/latest.json"
+# every archive's tree is named for its own artifact, as a published one's is (I5384)
+for archive in "$FIX"/*.tar.gz; do
+  roots="$(tar -tzf "$archive" | cut -d/ -f1 | sort -u)"
+  [ "$roots" = "$(basename "$archive" .tar.gz)" ] \
+    || { echo "    the fixture's $(basename "$archive") carries the root $roots"; exit 1; }
+done
 
 HOMEDIR="$T/home"; mkdir -p "$HOMEDIR"
 BIN="$HOMEDIR/.local/bin"
@@ -31,6 +37,12 @@ install_run() {
   env HOME="$HOMEDIR" \
       MAJORDOMUS_RELEASE_BASE_URL="$HTTP_BASE" MAJORDOMUS_INSECURE_BASE_URL=1 \
       sh "$ROOT/site/static/install.sh" "$@" 2>&1
+}
+# An install that has to succeed, its output in $out. A refusal is printed: under `set -e` an
+# assignment that fails ends the case before anything reads what the installer said (I5384).
+install_ok() {
+  out="$(install_run "$@")" && return 0
+  echo "    the installer refused (install.sh $*):"; printf '%s\n' "$out" | sed 's/^/      /'; exit 1
 }
 
 # --- the artifact this machine will download is what the model says it is ----------------
@@ -52,13 +64,13 @@ MAJORDOMUS_DIST_BIN="$MJB" "$ROOT/scripts/release-verify" \
 name="$("$MJB" distribution --repo "$ROOT" artifact --target "$host" --tag "v$VERSION" --format text 2>/dev/null | sed -n 1p)"
 
 # --- dry run changes nothing --------------------------------------------------------------
-out="$(install_run --dry-run)"
+install_ok --dry-run
 printf '%s\n' "$out" | grep -q "resolved release    v$VERSION" || { echo "    dry run resolved nothing: $out"; exit 1; }
 printf '%s\n' "$out" | grep -q "already installed   none" || { echo "    dry run misreported the installation"; exit 1; }
 [ -e "$BIN/majordomus" ] && { echo "    a dry run installed something"; exit 1; }
 
 # --- the first install ---------------------------------------------------------------------
-out="$(install_run)"
+install_ok
 printf '%s\n' "$out" | grep -q "installed successfully" || { echo "    the install did not report success: $out"; exit 1; }
 expect_file "$BIN/majordomus"
 expect_file "$BIN/majordomus-mcp"
@@ -79,7 +91,7 @@ printf '' | env HOME="$HOMEDIR" MAJORDOMUS_NO_BUILD=1 "$BIN/majordomus-mcp" --st
 
 # --- installing again says so and changes nothing --------------------------------------------
 before="$(ls -la "$BIN/majordomus")"
-out="$(install_run)"
+install_ok
 printf '%s\n' "$out" | grep -q "is already installed" || { echo "    a second install did not say so: $out"; exit 1; }
 [ "$(ls -la "$BIN/majordomus")" = "$before" ] || { echo "    a second install rewrote the launcher"; exit 1; }
 
@@ -202,7 +214,7 @@ printf '%s\n' "$out" | grep -q "reports another version" || { echo "    a mismat
 # --- restore, then the pinned form ---------------------------------------------------------------
 cp "$T/$name.good" "$FIX/$name"
 cp "$T/latest.good" "$FIX/releases/latest.json"
-out="$(install_run --version "v$VERSION")"
+install_ok --version "v$VERSION"
 printf '%s\n' "$out" | grep -q "is already installed" || { echo "    a pinned install of the installed version did not say so: $out"; exit 1; }
 out="$(install_run --version "v0.0.1" || true)"
 printf '%s\n' "$out" | grep -q "no release v0.0.1 is published" || { echo "    a version that was never published was not named: $out"; exit 1; }
@@ -215,7 +227,7 @@ older="0.0.9"
 MAJORDOMUS_DIST_BIN="$MJB" "$ROOT/scripts/release-fixture" --out "$FIX" --base-url "$HTTP_BASE" --version "$older" >/dev/null 2>&1 \
   || { echo "    an older fixture release could not be built"; exit 1; }
 # latest.json now points at the older release: the installer must refuse to move backwards
-out="$(install_run)"
+install_ok
 printf '%s\n' "$out" | grep -q "newer than the latest stable release" \
   || { echo "    the installer offered a downgrade: $out"; exit 1; }
 [ "$("$BIN/majordomus" version)" = "majordomus $VERSION" ] || { echo "    a refused downgrade changed the installation"; exit 1; }
@@ -230,7 +242,7 @@ printf '#!/bin/sh\nsleep 300\n' > "$old_tree/libexec/holder"; chmod 755 "$old_tr
 "$old_tree/libexec/holder" & holder=$!
 trap 'kill $holder 2>/dev/null; stop_http' EXIT INT TERM HUP
 cp "$T/latest.good" "$FIX/releases/latest.json"
-out="$(install_run)"
+install_ok
 printf '%s\n' "$out" | grep -q "installed successfully" || { echo "    the upgrade did not run: $out"; exit 1; }
 [ "$("$BIN/majordomus" version)" = "majordomus $VERSION" ] || { echo "    the upgrade did not take"; exit 1; }
 [ -d "$old_tree/share" ] || { echo "    the upgrade removed a tree a running process uses"; exit 1; }

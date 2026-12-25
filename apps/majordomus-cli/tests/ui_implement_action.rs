@@ -272,7 +272,7 @@ fn another_machine_or_another_origin_is_refused_before_anything_runs() {
     let confirmation = token(&preview);
     let start = json!({ "kind": "issue", "id": "I0001", "confirmation": confirmation });
 
-    for address in ["192.168.100.30", "100.92.246.32", "::ffff:10.0.0.2"] {
+    for address in ["192.0.2.30", "100.64.0.32", "::ffff:10.0.0.2"] {
         for body in [json!({ "kind": "issue", "id": "I0001" }), start.clone()] {
             let (status, refused) = post_from(&router, address, &[], body);
             assert_eq!(status, 403, "{address}: {refused}");

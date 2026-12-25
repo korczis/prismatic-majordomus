@@ -597,7 +597,7 @@ mod tests {
         }
         // from another host (a hosted deployment's router, a tailnet peer) it names none, so
         // the script opens no socket the router would refuse
-        for remote in ["10.0.0.2", "100.92.246.32", "::ffff:192.168.1.7"] {
+        for remote in ["10.0.0.2", "100.64.0.32", "::ffff:192.168.1.7"] {
             let body = page(Some(remote));
             assert!(
                 !body.contains("data-events"),

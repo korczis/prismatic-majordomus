@@ -36,8 +36,9 @@ mesh beat --phase "waiting on CI"` from a long-running process — its runtime w
 every runtime ages the newest one on its own clock, and an exclusive claim whose session has
 not beaten within the ttl (plus the expiry, on a runtime other than the holder's) reads
 `suspended`: it refuses nobody until its session beats again. Nothing is closed and nothing is
-taken over — the session and its advisory claims are untouched, and fencing a resumed holder
-waits for an epoch (I3174). A session that never beat — a command-line claim, a runtime older
+taken over — the session and its advisory claims are untouched. When another session was
+admitted to the scope meanwhile, it holds a higher epoch, and the resumed holder's writes
+through the mesh are refused as `stale_epoch`. A session that never beat — a command-line claim, a runtime older
 than the rule — keeps the stream rule alone.
 
 ## How to see it

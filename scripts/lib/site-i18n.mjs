@@ -665,6 +665,9 @@ export function build({ publicDir, i18nDir, base, missingOut, exclude = [] }) {
     .map((p) => routeOf(relative(publicDir, p))));
   const report = { schema: 'site-i18n/v1', source: config.source, languages: {} };
   const missingAll = {};
+  // A route a language declares complete (languages.json "complete", I3753) carries no English
+  // segment: its missing segments are returned apart, and the command exits 10 on any of them.
+  const incomplete = {};
   // every key the English pages carry, with the pages it is on (I3092): what a memory entry
   // can reach. The pages are the same for every language, so the first one counts them.
   const reach = new Map();
@@ -721,6 +724,9 @@ export function build({ publicDir, i18nDir, base, missingOut, exclude = [] }) {
       }
       total += result.total;
       done += result.done;
+      if ((config.complete?.[lang] ?? []).includes(englishRoute)) {
+        for (const s of result.missing) (incomplete[lang] ??= []).push({ route: englishRoute, en: s.source });
+      }
       for (const s of result.missing) {
         const m = missing.get(s.key) ?? { k: s.key, en: s.source, pages: 0, routes: [] };
         m.pages += 1;
@@ -759,7 +765,7 @@ export function build({ publicDir, i18nDir, base, missingOut, exclude = [] }) {
       schema: 'site-i18n-reach/v1', keys: Object.fromEntries([...reach].sort((a, b) =>
         (a[0] < b[0] ? -1 : 1)).map(([k, r]) => [k, { pages: r.pages, routes: r.routes.sort() }])) })}\n`);
   }
-  return report;
+  return { ...report, incomplete };
 }
 
 /** The keys of `after` whose entry is new or differs from `before` in its English or in `lang`,
@@ -837,5 +843,11 @@ if (import.meta.url === `file://${process.argv[1]}` && process.argv[2] === 'reac
     exclude: (exclude || '').split(',').filter(Boolean) });
   for (const [lang, r] of Object.entries(report.languages)) {
     console.log(`  /${lang}/: ${r.pages} page(s), ${r.translated} of ${r.segments} segment(s) translated (${r.coverage}%), ${r.unique_missing} distinct segment(s) missing`);
+  }
+  const gaps = Object.entries(report.incomplete).flatMap(([lang, rows]) => rows.map((r) =>
+    `  /${lang}${r.route} is declared complete and still shows in English: "${r.en}"`));
+  if (gaps.length) {
+    process.stderr.write(`${gaps.join('\n')}\nsite-i18n: ${gaps.length} segment(s) of a complete route untranslated; add them with scripts/site-translate import\n`);
+    process.exit(10);
   }
 }

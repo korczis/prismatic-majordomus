@@ -1388,6 +1388,7 @@ fn leak_findings(
             LeakClass::MachinePath,
             LeakClass::RunnerPath,
             LeakClass::PrivateHost,
+            LeakClass::FleetAddress,
             LeakClass::Credential,
         ],
     ) {
@@ -1400,6 +1401,14 @@ fn leak_findings(
                 RustdocFindingKind::Secret,
                 format!(
                     "line {} has the shape of a credential ({}); the value is not repeated here",
+                    leak.line,
+                    super::leaks::SOURCE
+                ),
+            ),
+            LeakClass::FleetAddress => (
+                RustdocFindingKind::MachinePath,
+                format!(
+                    "line {} names an address of the owner's private fleet ({}); the value is not repeated here",
                     leak.line,
                     super::leaks::SOURCE
                 ),
@@ -3058,6 +3067,28 @@ pub struct Renamed;
             "the value is never repeated"
         );
         assert!(report.findings[1].message.contains("line 2"));
+    }
+
+    #[test]
+    fn a_fleet_address_in_any_file_is_a_finding_that_never_repeats_it() {
+        let dir = fixture();
+        let tree = clean_tree(&expected_of(dir.path()));
+        // assembled at run time, so neither this source nor the gate's own scan sees an address
+        let address = ["100", "66", "7", "9"].join(".");
+        put(
+            tree.path(),
+            "search.index/data.js",
+            &format!("x\nendpoint = \"http://{address}:8791\"\n"),
+        );
+        let report = judged(dir.path(), tree.path());
+        assert_eq!(
+            kinds(&report),
+            vec![(RustdocFindingKind::MachinePath, "tailnet-cgnat-host".into())]
+        );
+        let message = &report.findings[0].message;
+        assert!(message.contains("private fleet"), "{message}");
+        assert!(message.contains("line 2"), "{message}");
+        assert!(!message.contains(&address), "the value is never repeated");
     }
 
     #[test]

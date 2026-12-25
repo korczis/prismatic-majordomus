@@ -450,8 +450,9 @@ heartbeat and fold it into the same state, so a claim taken on one machine is se
 other, a handover published on one is consumed on another, and the claims of a runtime
 that stops beating expire everywhere. Exclusivity is admission on the runtime that takes the
 claim plus a deterministic naming of the winner when two claims meet, not a lock across
-machines: there is no fencing yet, and an expired claim can return when its runtime beats
-again (milestone `mesh-journal-converges`). The whole subsystem is **off until the
+machines. Every exclusive claim carries a fencing epoch: a claim that expired returns when its
+runtime beats again only if nobody took its scope since, and a holder that was overtaken has
+its writes through the mesh refused as `stale_epoch`. The whole subsystem is **off until the
 repository commits an enabled `mesh` declaration** with the keys to trust, so the default
 posture — nothing leaves the machine — holds until a person decides otherwise. This
 repository's declaration also lists one public hub over TLS: the server on Gigalixir at

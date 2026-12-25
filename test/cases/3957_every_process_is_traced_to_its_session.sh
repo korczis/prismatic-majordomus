@@ -449,7 +449,7 @@ for c in \
   "ssh -tt h0 \"nice -n 10 ~/.cargo/bin/cargo test\"" \
   "ssh h0 rustc main.rs" \
   "ssh h0 'cd dev/p && scripts/derive'" \
-  "ssh h0.tailnet.ts.net ./scripts/rust-check --doc" \
+  "ssh h0.tailnet.ts.example ./scripts/rust-check --doc" \
   "ssh h0 \"bash -lc 'cargo test'\"" \
   "bash -c 'ssh h0 cargo test 2>&1 | tail -5'"
 do

@@ -92,11 +92,58 @@ pub struct Bound {
     address: String,
 }
 
+/// How long [`answered_at`] waits for an address to answer.
+const TAKEN_PROBE: std::time::Duration = std::time::Duration::from_millis(500);
+
+/// Listen on `host:port`, a port nobody else answers on.
+///
+/// The bind alone does not say so everywhere: macOS lets a socket on 127.0.0.1 share the port
+/// of one on every interface, and the other way round. Loopback callers of the first server
+/// then reached the second, another repository's, on the address the first had published
+/// (I5386). Linux refuses that bind itself. Two servers that start in the same instant can
+/// both pass the question; the kernel's own refusal is what is left for them.
+fn listen(host: &str, port: u16) -> Result<Arc<Server>> {
+    let refused = |why: String| Error::Http {
+        reason: format!("cannot bind {host}:{port}: {why}"),
+    };
+    if let Some(at) = answered_at(host, port) {
+        return Err(refused(format!("another server answers at {at}")));
+    }
+    Server::http((host, port))
+        .map(Arc::new)
+        .map_err(|e| refused(e.to_string()))
+}
+
+/// Where a caller of `host:port` is already answered, if anywhere; a wildcard host is asked on
+/// its loopback address. An address that does not resolve or does not answer in time is left
+/// to the bind to judge.
+fn answered_at(host: &str, port: u16) -> Option<std::net::SocketAddr> {
+    use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, TcpStream, ToSocketAddrs};
+    if port == 0 {
+        return None;
+    }
+    (host, port)
+        .to_socket_addrs()
+        .into_iter()
+        .flatten()
+        .map(|mut at| {
+            match at.ip() {
+                IpAddr::V4(ip) if ip.is_unspecified() => at.set_ip(Ipv4Addr::LOCALHOST.into()),
+                IpAddr::V6(ip) if ip.is_unspecified() => at.set_ip(Ipv6Addr::LOCALHOST.into()),
+                _ => {}
+            }
+            at
+        })
+        .find(|at| {
+            // a socket that reached itself (the kernel gave it this very port) found nobody
+            TcpStream::connect_timeout(at, TAKEN_PROBE)
+                .is_ok_and(|s| s.local_addr().ok() != s.peer_addr().ok())
+        })
+}
+
 /// Bind `host:port`; `0` picks a free port. The error names the address when it fails.
 pub fn bind(host: &str, port: u16) -> Result<Bound> {
-    let server = Arc::new(Server::http((host, port)).map_err(|e| Error::Http {
-        reason: format!("cannot bind {host}:{port}: {e}"),
-    })?);
+    let server = listen(host, port)?;
     let address = server
         .server_addr()
         .to_ip()
@@ -120,9 +167,7 @@ pub fn bind(host: &str, port: u16) -> Result<Bound> {
 /// which file decided the address. A hosted process that bound loopback would be
 /// unreachable inside its own machine, which is why this path exists at all.
 pub fn bind_declared(host: &str, port: u16, source: &str) -> Result<Bound> {
-    let server = Arc::new(Server::http((host, port)).map_err(|e| Error::Http {
-        reason: format!("cannot bind {host}:{port}: {e}"),
-    })?);
+    let server = listen(host, port)?;
     let address = server
         .server_addr()
         .to_ip()

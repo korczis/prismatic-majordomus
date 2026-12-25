@@ -343,8 +343,9 @@ given back — released and its session closed — before the final event is pub
 every final state, and by the worker's guard when the worker unwinds instead. An
 `unknown_outcome` keeps it: whether the work happened is still to be read, and the scope is
 not free until it has been. A kept claim, or the claim of a process that died, ends when its
-runtime stops beating, as every mesh claim does; fencing a holder that returns after its
-claim expired is I3174's, not this. With no mesh cooperation in the serving process the
+runtime stops beating, as every mesh claim does; a holder that returns after its
+claim expired and was taken by another is refused by the claim's epoch
+([`MESH.md`](@/docs/mesh.md), Fencing), not by this. With no mesh cooperation in the serving process the
 execution runs without a claim and says so, never failing for it. Each step is the event
 `execution.issue_claim`, carrying `issue`, `standing` (`wanted` at the start, then `held`,
 `unclaimed` or `refused`, then `released` or `kept`), `scope`, `key`, `session` and a

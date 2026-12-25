@@ -139,3 +139,30 @@ saveMemory(dir, m);
 JS
 node "$PASS" reach "$PWD/reach.json" "$PWD/memory-after" "$PWD/memory-before" cs >/dev/null \
   || { echo "    an edit whose every key reaches a page was refused"; exit 1; }
+
+# A route a language declares complete carries no English (I3753): the Czech homepage went
+# stale for weeks because a missing segment only lowered a coverage figure. Declared complete,
+# the guide's untranslated sentence refuses the pass (exit 10, naming route and segment); the
+# home route, whose segments the memory holds but for the same sentence, is refused too, and a
+# declaration over a route whose every segment is known passes.
+jq '.complete = {"cs": ["/guide/"]}' "$SITE/i18n/languages.json" > "$PWD/langs.json" \
+  && mv "$PWD/langs.json" "$SITE/i18n/languages.json"
+rm -rf "$SITE/public/cs"
+rc=0; out="$(node "$PASS" build "$SITE/public" "$SITE/i18n" https://example.test "$PWD/missing.json" 2>&1)" || rc=$?
+[ "$rc" = 10 ] || { echo "    a complete route with an English segment exited $rc, not 10: $out"; exit 1; }
+printf '%s\n' "$out" | grep -q '/cs/guide/ is declared complete and still shows in English: "An untranslated sentence."' \
+  || { echo "    the refusal does not name the route and its segment: $out"; exit 1; }
+printf '%s\n' "$out" | grep -q '/cs/ is declared' \
+  && { echo "    a route not declared complete was refused: $out"; exit 1; }
+# the same declaration once the memory knows the sentence (placeholders kept) passes
+node --input-type=module - "$PASS" "$SITE/i18n/cs/memory" <<'JS' || exit 1
+const [pass, dir] = process.argv.slice(2);
+const { keyOf, loadMemory, saveMemory } = await import(pass);
+const m = loadMemory(dir);
+m.set(keyOf('An untranslated sentence.'), { k: keyOf('An untranslated sentence.'),
+  en: 'An untranslated sentence.', cs: 'Nepřeložená věta.' });
+saveMemory(dir, m);
+JS
+rm -rf "$SITE/public/cs"
+node "$PASS" build "$SITE/public" "$SITE/i18n" https://example.test "$PWD/missing.json" >/dev/null 2>&1 \
+  || { echo "    a complete route whose every segment is known was refused"; exit 1; }

@@ -95,7 +95,8 @@ release v0.28.0
   printf '{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
   printf '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"majordomus_plan_roadmap","arguments":{}}}\n'
 } | "$RB" mcp 2>"$T/mcp.err" > "$T/frames" || { echo "    the server failed:"; sed 's/^/    | /' "$T/mcp.err"; exit 1; }
-tail -n 1 "$T/frames" | jq -c '[.result.structuredContent.milestones[] | {id, released_in}]' > "$T/rs"
+mcp_answer "$T/frames" > "$T/answer" || exit 1
+jq -c '[.milestones[] | {id, released_in}]' "$T/answer" > "$T/rs"
 "$MJ" plan roadmap --json | jq -c '[.milestones[] | {id, released_in}]' > "$T/sh"
 cmp -s "$T/sh" "$T/rs" || { echo "    the shell and the executable disagree:"; diff "$T/sh" "$T/rs" | sed 's/^/    | /'; exit 1; }
 grep -q '"released_in":"v0.27.0"' "$T/rs" || { echo "    the executable did not infer v0.27.0: $(cat "$T/rs")"; exit 1; }

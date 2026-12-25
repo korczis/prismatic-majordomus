@@ -680,7 +680,9 @@ file only when that read fails, because a re-run replays the original event), an
 move, with its cause: the title or branch (retitle the pull request, then re-run the run,
 since a retitle starts no validate run) or a trunk or head that moved since the projection
 was observed (merge the trunk and run `scripts/derive`). A run that is not a pull request
-into the trunk, or a tree with no projection, has nothing to judge.
+into the trunk, or a tree with no projection, has nothing to judge. A pushed train top is
+judged before there is a pull request: the pre-push hook has the gate read the pushed commit
+as the merge of its branch, under a title that names no issue (I5388).
 
 ### Where the work is now
 
@@ -797,8 +799,12 @@ The two absences are told apart from what both sides already record, so nothing 
 for it. GitHub says when it created each projected record (an issue carrying an identity
 marker, a milestone titled `<id> — `), and the newest of those dates the last apply that
 created anything: an apply creates every record it finds missing, so a record whose file
-reached the trunk before that moment (read from the trunk's first-parent history) was
-created and then deleted. A record that reached the trunk later, a remote with no projected
+reached the trunk before that moment was created and then deleted. A file reached the trunk
+when GitHub says the trunk moved to a commit that holds it (the repository's activity, its
+newest hundred moves): a fast-forward lands commits as old as their wait for CI, so a commit's
+own date would call every record of such a landing deleted. A move GitHub does not list leaves
+the date of the trunk's first-parent commit, and the finding then says that the commit's date
+is all there is. A record that reached the trunk later, a remote with no projected
 record yet (an adopter's first apply) and a record a shallow clone cannot date are
 `never-created`. A record an apply failed to create while later ones were created reads
 `deleted-remotely` and is refused rather than guessed at; naming it creates it.

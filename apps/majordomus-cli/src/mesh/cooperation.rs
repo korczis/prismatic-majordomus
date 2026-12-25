@@ -7766,7 +7766,7 @@ mod tests {
             })
             .collect();
         let mut hub = record(1, "ffffffffffffffff", Presence::Present, "trusted");
-        hub.endpoints = vec!["192.168.100.100:8791".into(), "127.0.0.1:8791".into()];
+        hub.endpoints = vec!["192.168.0.100:8791".into(), "127.0.0.1:8791".into()];
         records.push(hub);
         let mut sibling = record(0, "0000000000000002", Presence::Present, "trusted");
         sibling.endpoints = vec!["127.0.0.1:9454".into()];
