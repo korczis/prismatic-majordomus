@@ -273,6 +273,21 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['pho
   await context.close();
 }
 
+// a page whose client of the API cannot be loaded offers no button it could not honour
+{
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  let refusedLib = 0;
+  await page.route(/\\/api\\.js/, (r) => { refusedLib += 1; return r.fulfill({ status: 404, body: 'gone' }); });
+  await page.goto(url + '/ui/peers', { waitUntil: 'load' });
+  for (let i = 0; i < 100 && refusedLib === 0; i += 1) await page.waitForTimeout(100);
+  await page.waitForTimeout(500);
+  const buttons = await page.evaluate(() => Array.from(document.querySelectorAll('form[data-mj-act] button'), (b) => b.disabled));
+  say(refusedLib >= 1 && buttons.length >= 1 && buttons.every(Boolean),
+    'without its client every button stays disabled (' + buttons.length + ' button(s))');
+  await context.close();
+}
+
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const page = await context.newPage();
 await page.goto(remoteUrl + '/ui/peers', { waitUntil: 'load' });
@@ -297,7 +312,8 @@ for line in 'desktop live' 'desktop offered' 'desktop declined' 'desktop unnamed
             'desktop released:' 'desktop released leaves' 'desktop never reloaded' 'desktop no horizontal scroll' \
             'desktop no error' 'phone live' 'phone offered' 'phone answered:' 'phone answered leaves' \
             'phone taken:' 'phone taken leaves' 'phone released:' 'phone released leaves' 'phone never reloaded' \
-            'phone no horizontal scroll' 'phone no error' 'remote offered nothing'; do
+            'phone no horizontal scroll' 'phone no error' 'without its client every button stays disabled' \
+            'remote offered nothing'; do
   grep -q "^ok $line" "$S/probe.out" || { echo "    not shown: $line"; sed 's/^/    | /' "$S/probe.out"; exit 1; }
 done
 echo "    /ui/peers answers a review, takes a handover and releases a claim through each capability's route, shows each only when the blackboard does, and offers nothing to another host"

@@ -24,6 +24,8 @@
 #              quarantined; a model that is not the blackboard's is quarantined
 #   fed        a channel that resyncs and drops is followed by a reading and said to be
 #              reconnecting; a page whose socket client cannot load says it reads every minute
+#   readings   one asked while another is in flight is made after it, a refused one is outlived,
+#              and a display taken down closes its channel
 #   errors     no console error, no uncaught exception, no quarantined scene
 #
 # The screenshots of the drawn scene are left in $CASE_5074_SHOTS when it names a directory.
@@ -240,6 +242,56 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['pho
   'no socket client is read every minute');
   await context.close();
 }
+// one reading at a time: one asked while another is in flight is made once more after it, a
+// refused reading is outlived by the next, and a display taken down closes its live channel
+{
+  let refuse = null;
+  let arrived = null;
+  let channel = null;
+  const { context, page, seen } = await open({ width: 1280, height: 900 }, async (p) => {
+    await p.routeWebSocket(/follow=blackboard/, (ws) => {
+      const server = ws.connectToServer();
+      ws.onMessage((m) => server.send(m));
+      server.onMessage((m) => ws.send(m));
+      channel = ws;
+    });
+    await p.route(/fragment/, async (r) => {
+      if (refuse === null) { await r.continue(); return; }
+      const held = refuse;
+      refuse = null;
+      arrived();
+      await held;
+      await r.fulfill({ status: 503, body: 'case 5074' });
+    });
+  });
+  const live = await until(page, () => window.__stage()?.dataset.channel === 'live', null, 30000);
+  await page.waitForTimeout(1500); // the readings the channel's opening asked for are answered
+  let letGo;
+  const inFlight = new Promise((done) => { arrived = done; });
+  refuse = new Promise((done) => { letGo = done; });
+  const before = seen.readings;
+  // what the server sends when the blackboard changed, twice while one reading is in flight
+  const ask = () => channel.send(JSON.stringify({ type: 'blackboard.snapshot', data: {} }));
+  ask();
+  const held = await Promise.race([inFlight.then(() => true), page.waitForTimeout(10000).then(() => false)]);
+  ask();
+  await page.waitForTimeout(500);
+  const during = seen.readings - before;
+  letGo();
+  for (let i = 0; i < 100 && seen.readings < before + 2; i += 1) await page.waitForTimeout(100);
+  say(live && held && during === 1 && seen.readings >= before + 2,
+    'a reading asked during another is made after it (' + during + ' in flight, ' + (seen.readings - before) + ' in all)');
+  const closed = await page.evaluate(async () => {
+    const close = WebSocket.prototype.close;
+    let n = 0;
+    WebSocket.prototype.close = function (...args) { n += 1; return close.apply(this, args); };
+    window.__stage().observatory.dispose();
+    WebSocket.prototype.close = close;
+    return n;
+  });
+  say(closed >= 1, 'a display taken down closes its live channel (' + closed + ')');
+  await context.close();
+}
 await browser.close();
 process.exit(failed ? 1 : 0);
 JS
@@ -253,7 +305,9 @@ for line in 'desktop live' 'desktop nobody' 'desktop worker drawn' 'desktop conf
             'desktop a model that is not the blackboard is quarantined' \
             'phone live' 'phone worker drawn' 'phone conflict drawn' 'phone nothing private carried' \
             'phone said' 'phone no horizontal scroll' 'phone no error' \
-            'resync and reconnecting' 'no socket client is read every minute'; do
+            'resync and reconnecting' 'no socket client is read every minute' \
+            'a reading asked during another is made after it' \
+            'a display taken down closes its live channel'; do
   grep -q "^ok $line" "$T/probe.out" || { echo "    not shown: $line"; sed 's/^/    | /' "$T/probe.out"; exit 1; }
 done
 echo "    the cooperation scene draws the blackboard's workers and conflicts as they announce, without a reload, at desktop and phone width"

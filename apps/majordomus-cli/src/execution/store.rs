@@ -3684,15 +3684,18 @@ mod tests {
         let id = start(&store);
         let accepted = syncs();
         assert!(accepted >= 2, "the file and the directory that names it");
+        let began = Instant::now();
         store.publish(&id, EventPayload::Started);
         assert_eq!(syncs(), accepted + 1, "a transition");
         for n in 0..100 {
             store.publish(&id, log(n));
         }
+        // a slow host spreads the burst over several intervals, and each of them earns one sync
+        let intervals = began.elapsed().as_secs() / SYNC_INTERVAL.as_secs();
+        let synced = syncs() - accepted;
         assert!(
-            syncs() <= accepted + 2,
-            "a hundred lines are not a hundred syncs: {}",
-            syncs() - accepted
+            synced <= 1 + intervals,
+            "a hundred lines are not a hundred syncs: {synced} in {intervals} interval(s)"
         );
         let burst = syncs();
         std::thread::sleep(SYNC_INTERVAL);

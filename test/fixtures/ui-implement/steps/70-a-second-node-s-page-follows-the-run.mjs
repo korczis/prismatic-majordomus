@@ -162,6 +162,6 @@ export async function walk(w) {
       s.child.stdin.end();
       s.child.kill('SIGTERM');
     }
-    rmSync(home, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 }

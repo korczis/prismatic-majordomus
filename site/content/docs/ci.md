@@ -427,7 +427,7 @@ evidence, site-probe, interactions, ui, cockpit, mesh-lab, pages and ci (which a
 instead point at `MJ_AGGREGATE_RUNNER`). The rust, suite, site-probe, interaction-probe and ui
 shards, and ui-checks with them, run where `MJ_SHARD_RUNNER` points, and the plan job where
 `MJ_PLAN_RUNNER` points (owner order 2026-12-10). The rust lanes read `MJ_RUST_RUNNER` before
-the shards' variable ([the crate's tests in lanes](#the-crates-tests-in-lanes)), and the unions
+the shards' variable ("The crate's tests in lanes", above), and the unions
 suite, evidence, site-probe, interactions and ui read `MJ_FANIN_RUNNER` before the planned
 runner (I5288). Each is behind the fork guard, and each is GitHub-hosted while its variables are
 unset: three runners of one machine serialise a full run's

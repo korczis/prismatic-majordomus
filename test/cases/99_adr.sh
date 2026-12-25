@@ -180,8 +180,9 @@ expect_grep 'no decision with id'
 
 # ---------------------------------------------------------------- the doctrine, finding by finding
 # Start from a clean doctor so an unrelated wiring failure cannot supply exit 10.
-printf '#!/bin/sh\nmajordomus doctor\n' > .git/hooks/pre-commit
-printf '#!/bin/sh\nmajordomus finish --check\n' > .git/hooks/pre-push
+# The hooks name the executable by its path: a runner has no majordomus on PATH.
+printf '#!/bin/sh\n%s doctor\n' "$MJ" > .git/hooks/pre-commit
+printf '#!/bin/sh\n%s finish --check\n' "$MJ" > .git/hooks/pre-push
 chmod +x .git/hooks/pre-commit .git/hooks/pre-push
 expect_exit 0 "$MJ" doctor
 
