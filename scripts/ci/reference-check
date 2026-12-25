@@ -13,8 +13,9 @@
 #   links        every link a hand-written Markdown document carries resolves: a relative
 #                `[text](target)`, `![alt](target)`, `[label]: target` or `<a href>` names
 #                a tracked file or directory against the document's own directory, and a
-#                fragment names an anchor of the page it lands on: Zola's slug on a page the
-#                site routes, GitHub's on a file the forge shows (scripts/lib/markdown-links.awk
+#                fragment names an anchor of the page it lands on: GitHub's slug on a file the
+#                forge shows, and both GitHub's and Zola's on a document the site gives a page,
+#                which is read in both places (scripts/lib/markdown-links.awk
 #                says exactly what it decides, over scripts/lib/markdown-scan.awk, which the
 #                site projection reads links with too).
 #                The `references` check below reads path-shaped tokens written from the
@@ -53,9 +54,27 @@
 # `scripts/ci/campaigns-check`, which decides their bytes against the manifest in both
 # directions.
 #
-#   scripts/ci/reference-check [ROOT]     ROOT defaults to this checkout
+#   scripts/ci/reference-check [--links [--since REV]] [ROOT]
+#
+#   --links        the links check alone
+#   --since REV    of the documents, those whose links the tree's changes since REV can break:
+#                  a changed document, one that links to a heading of a changed document, and one
+#                  that names a file since deleted or moved. About a second, so that the push asks
+#                  it (scripts/ci/run-plan --before-push); the whole check is CI's, in core-check.
+#                  A changed list of routes or a change to this check asks every document again.
+#   ROOT           defaults to this checkout
 set -eu
 SELF="$(cd "$(dirname "$0")/../.." && pwd)"   # the checkout this gate's own library is in
+only_links=0; since=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --links) only_links=1; shift ;;
+    --since) since="${2:-}"; [ -n "$since" ] || { echo "reference-check: --since names no commit" >&2; exit 2; }; shift 2 ;;
+    -*) echo "reference-check: unknown option $1 (usage: reference-check [--links [--since REV]] [ROOT])" >&2; exit 2 ;;
+    *) break ;;
+  esac
+done
+[ -z "$since" ] || [ "$only_links" = 1 ] || { echo "reference-check: --since narrows the links check and needs --links" >&2; exit 2; }
 ROOT="${1:-$SELF}"
 cd "$ROOT"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/mj-refcheck.XXXXXX")"
@@ -101,6 +120,23 @@ is_link_exempt() {
 while IFS= read -r f; do
   is_link_exempt "$f" || [ ! -f "$f" ] || printf '%s\n' "$f" >> "$TMP/linkdocs"
 done < <(git ls-files '*.md' '*.markdown')
+if [ -n "$since" ]; then
+  git diff --name-status --no-renames "$since" -- > "$TMP/changed" \
+    || { echo "reference-check: what changed since $since cannot be read, so its links cannot be judged" >&2; exit 12; }
+  if ! cut -f2 "$TMP/changed" | grep -cE '^(site/data/generated/docs\.json|scripts/ci/reference-check|scripts/lib/markdown-(scan|links)\.awk)$' > /dev/null; then
+    # what a link that may have broken is written with: `<name>#` for a document whose headings
+    # may have moved, `<name>` for a path that is gone
+    awk -F'\t' '{ n = $2; sub(/^.*\//, "", n) }
+      $1 == "D" { print n; next } n ~ /\.(md|markdown)$/ { print n "#" }' "$TMP/changed" > "$TMP/names"
+    cut -f2 "$TMP/changed" > "$TMP/asked"
+    if [ -s "$TMP/names" ]; then
+      git grep -lF -f "$TMP/names" -- '*.md' '*.markdown' >> "$TMP/asked" || [ $? = 1 ] \
+        || { echo "reference-check: the documents that link to what changed cannot be read" >&2; exit 12; }
+    fi
+    awk 'FILENAME == ARGV[1] { asked[$0]; next } $0 in asked' "$TMP/asked" "$TMP/linkdocs" > "$TMP/linkdocs.since"
+    mv "$TMP/linkdocs.since" "$TMP/linkdocs"
+  fi
+fi
 # The documents the site gives a page, whose fragments are judged by the site's anchors rather
 # than GitHub's: the docs index's routes as the generator published them (scripts/generate-site-data
 # --check, in core-check, holds that file current). Without jq there is no reading them, and a
@@ -132,10 +168,15 @@ fi
 if [ -s "$TMP/links" ]; then
   echo "a link in a hand-written document does not resolve; correct the path against the" >&2
   echo "document's own directory, or the fragment against the headings of the page it lands on" >&2
-  echo "(a page the site routes: Zola's slug, every run of other characters one hyphen; any other" >&2
-  echo "file: GitHub's, an apostrophe dropped and an underscore kept):" >&2
+  echo "(GitHub drops an apostrophe and keeps an underscore; the site's Zola makes every run of" >&2
+  echo "other characters one hyphen, and a document it gives a page is read in both places):" >&2
   sed 's/^/  /' "$TMP/links" >&2
   rc=1
+fi
+
+if [ "$only_links" = 1 ]; then
+  [ "$rc" = 0 ] && printf 'reference-check: every link of %s document(s) resolves\n' "$(wc -l < "$TMP/linkdocs" | tr -d ' ')"
+  exit "$rc"
 fi
 
 # ---------------------------------------------------------------- references in prose

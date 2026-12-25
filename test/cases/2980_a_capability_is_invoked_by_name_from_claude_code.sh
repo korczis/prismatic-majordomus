@@ -79,7 +79,7 @@ cp "$S/skill.orig" "$SKILL"
 { printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"case2980","version":"0"}}}\n'
   printf '{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
   printf '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"majordomus_editors","arguments":{}}}\n'
-} | "$RB" mcp 2>"$S/mcp.err" | tail -n 1 | jq '.result.structuredContent' > "$S/status.json" \
+} | "$RB" mcp 2>"$S/mcp.err" | mcp_answer > "$S/status.json" \
   || note "editors.status could not be asked over MCP"
 jq -e '[.adapters[] | select(.id == "claude-code")] | length == 1' "$S/status.json" >/dev/null \
   || note "editors.status reports no claude-code adapter"

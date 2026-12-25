@@ -18,7 +18,7 @@
 # The commits the push publishes from this checkout's branch are collected as well, for the
 # finish contract: it compares their tree with the tree the branch's last finished task
 # verified (I4610), and a push of other refs alone publishes nothing that task verified.
-any=0 carries=0 heads="" tops="" mine=""
+any=0 carries=0 heads="" tops="" judged="" mine=""
 branch_ref="$(git symbolic-ref -q HEAD 2>/dev/null)" || branch_ref=""
 while read -r local_ref local_sha remote_ref _remote_sha; do
   any=1
@@ -28,7 +28,8 @@ while read -r local_ref local_sha remote_ref _remote_sha; do
       carries=1; heads="$heads $local_sha"
       [ -n "$branch_ref" ] && [ "$local_ref" = "$branch_ref" ] && mine="$mine $local_sha"
       case "$remote_ref" in
-        refs/heads/integration/train-*) tops="$tops ${remote_ref#refs/heads/}" ;;
+        refs/heads/integration/train-*)
+          tops="$tops ${remote_ref#refs/heads/}"; judged="$judged ${remote_ref#refs/heads/}=$local_sha" ;;
       esac
       ;;
   esac
@@ -87,6 +88,10 @@ done
 # exit 12 is the launcher's refusal (`run: just build`) while no executable of this tree's
 # generation exists is not judged here: run-plan names it NOT JUDGED and does not count it, and
 # CI judges it. A gate that exits 12 for a reason of its own is a failure like any other.
+# MAJORDOMUS_TRAIN_TOPS names each pushed top and its commit, so that the step also judges the
+# delivery the top's merge would prove, which CI's merge-delivery judges only once a pull
+# request exists (I5388); empty for any other push, which is judged as before.
+MAJORDOMUS_TRAIN_TOPS="${judged# }"; export MAJORDOMUS_TRAIN_TOPS
 scripts/ci/run-plan --before-push
 mj_rc=$?
 case "$mj_rc" in

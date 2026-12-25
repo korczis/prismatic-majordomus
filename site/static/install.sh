@@ -182,17 +182,19 @@ detect_arch() {
   esac
 }
 
-# The C library, on Linux only, from whichever evidence answers first. No single command
-# is trusted: musl's ldd exits non-zero, Alpine has no getconf, and a container may have
-# neither. The loader on disk is the most direct evidence there is, so it is asked first.
+# The C library this machine's own programs use, on Linux only, from whichever evidence
+# answers first. A loader on disk is not that: a glibc machine with the musl package holds
+# both (I5384). So /bin/sh is asked first, for the loader its own header names (`tr` splits
+# the binary at its NULs, because not every grep reads past one), then the C library's tools.
+# No single one is trusted: a static /bin/sh names no loader, musl's ldd exits non-zero, and
+# a container may have neither tool. The loaders are last, and musl's before glibc's: with
+# nothing else to go by, the static build runs on either.
 detect_libc() {
   [ "$MJ_OS" = linux ] || { echo none; return; }
-  for loader in /lib/ld-musl-*.so.1 /lib/ld-musl-*; do
-    [ -e "$loader" ] && { echo musl; return; }
-  done
-  for loader in /lib*/ld-linux*.so.* /lib/*-linux-gnu/ld-linux*.so.*; do
-    [ -e "$loader" ] && { echo gnu; return; }
-  done
+  case "$(LC_ALL=C tr '\000' '\n' < /bin/sh 2>/dev/null | LC_ALL=C grep '^/[^ ]*/ld-[^ ]*\.so' 2>/dev/null | head -n 1)" in
+    */ld-musl-*) echo musl; return ;;
+    */ld-linux*) echo gnu; return ;;
+  esac
   if command -v getconf >/dev/null 2>&1 && getconf GNU_LIBC_VERSION >/dev/null 2>&1; then
     echo gnu; return
   fi
@@ -202,6 +204,12 @@ detect_libc() {
       *GNU*|*GLIBC*|*glibc*) echo gnu; return ;;
     esac
   fi
+  for loader in /lib/ld-musl-*.so.1 /lib/ld-musl-*; do
+    [ -e "$loader" ] && { echo musl; return; }
+  done
+  for loader in /lib*/ld-linux*.so.* /lib/*-linux-gnu/ld-linux*.so.*; do
+    [ -e "$loader" ] && { echo gnu; return; }
+  done
   echo unknown
 }
 

@@ -116,7 +116,7 @@ register with it.
 answer, an older release, or no update in two hours. A hub others register with that lists
 nobody is a firewall that drops port 8791.
 
-Procedure: [This repository's mesh](@/docs/mesh.md#this-repository-s-mesh).
+Procedure: [This repository's mesh](@/docs/mesh.md#this-repositorys-mesh).
 Tests (not a passing run):
 [install on launchd writes, loads, and a second install does nothing](https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/apps/majordomus-cli/src/mesh/hub_service/tests.rs#L269),
 [status checks units, hub versions, update and fleet](https://github.com/korczis/prismatic-majordomus/blob/ee6581a1e02b11011d2f6f7e400c110eef6a09ae/apps/majordomus-cli/src/mesh/hub_service/tests.rs#L948),

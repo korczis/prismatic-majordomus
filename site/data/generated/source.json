@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.6.0",
-  "source_hash": "c2f40323db67ec27312b0a93a881bd8e063b42efb59962d5a000acf62000ff0e",
+  "source_hash": "b921ce4592d484a9af4d4912a7aa6902a6a6b8d120565b7151a200f51f16e22c",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -1050,6 +1050,9 @@
     "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
     "test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
     "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
+    "test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh",
+    "test/cases/5392_a_train_tops_delivery_is_judged_before_its_push.sh",
+    "test/cases/5393_a_tool_answer_is_read_by_its_id.sh",
     "test/cases/53_status_vocabulary.sh",
     "test/cases/540_the_cockpit_says_only_what_it_knows.sh",
     "test/cases/543_a_declared_guarantee_is_not_coloured_as_proven.sh",
@@ -1433,6 +1436,7 @@
     "scripts/lib/markdown-links.awk",
     "scripts/lib/markdown-scan.awk",
     "scripts/lib/pipeline-counts.awk",
+    "scripts/lib/positional-answers.awk",
     "scripts/lib/pre-coverage.awk",
     "scripts/lib/project-links.awk",
     "scripts/lib/project-markdown.awk",
@@ -3206,6 +3210,13 @@
     ".ai/repo/project/issues/I5381.yaml",
     ".ai/repo/project/issues/I5382.yaml",
     ".ai/repo/project/issues/I5383.yaml",
-    ".ai/repo/project/issues/I5385.yaml"
+    ".ai/repo/project/issues/I5384.yaml",
+    ".ai/repo/project/issues/I5385.yaml",
+    ".ai/repo/project/issues/I5386.yaml",
+    ".ai/repo/project/issues/I5387.yaml",
+    ".ai/repo/project/issues/I5388.yaml",
+    ".ai/repo/project/issues/I5390.yaml",
+    ".ai/repo/project/issues/I5391.yaml",
+    ".ai/repo/project/issues/I5393.yaml"
   ]
 }

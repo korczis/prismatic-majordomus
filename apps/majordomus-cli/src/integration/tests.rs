@@ -667,28 +667,41 @@ fn unique_temp(prefix: &str) -> std::path::PathBuf {
     d
 }
 
-/// This test process's directory, `<temp>/mj-integration-tests/<pid>`, made on first use. A
-/// test process cannot clean up after itself (the harness has no teardown), so the next one
+/// This test process's directory, `<temp>/mj-integration-tests-<uid>/<pid>`, made on first use.
+/// A test process cannot clean up after itself (the harness has no teardown), so the next one
 /// does: the directory of every process that is no longer running is removed before this one
 /// is made, and what is left behind is bounded by the test processes alive at once.
 fn process_temp() -> &'static std::path::Path {
     static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
-    DIR.get_or_init(|| {
-        let parent = std::env::temp_dir().join("mj-integration-tests");
-        std::fs::create_dir_all(&parent).unwrap_or_else(|e| panic!("{}: {e}", parent.display()));
-        for entry in std::fs::read_dir(&parent).into_iter().flatten().flatten() {
-            let pid = entry
-                .file_name()
-                .to_str()
-                .and_then(|n| n.parse::<i32>().ok());
-            if pid.is_some_and(|pid| !running(pid)) {
-                let _ = std::fs::remove_dir_all(entry.path());
-            }
+    DIR.get_or_init(|| process_temp_under(&std::env::temp_dir()))
+}
+
+/// The directory every test process of this user shares under `temp`. It carries the user's id:
+/// one name for everybody belonged to whoever ran first, and every other user's tests failed
+/// with a permission error (I5393).
+fn user_temp(temp: &std::path::Path) -> std::path::PathBuf {
+    // SAFETY: getuid takes nothing and always succeeds
+    temp.join(format!("mj-integration-tests-{}", unsafe {
+        libc::getuid()
+    }))
+}
+
+/// Sweep this user's directory under `temp` of the processes that ended, and make this one's.
+fn process_temp_under(temp: &std::path::Path) -> std::path::PathBuf {
+    let parent = user_temp(temp);
+    std::fs::create_dir_all(&parent).unwrap_or_else(|e| panic!("{}: {e}", parent.display()));
+    for entry in std::fs::read_dir(&parent).into_iter().flatten().flatten() {
+        let pid = entry
+            .file_name()
+            .to_str()
+            .and_then(|n| n.parse::<i32>().ok());
+        if pid.is_some_and(|pid| !running(pid)) {
+            let _ = std::fs::remove_dir_all(entry.path());
         }
-        let mine = parent.join(std::process::id().to_string());
-        std::fs::create_dir_all(&mine).unwrap_or_else(|e| panic!("{}: {e}", mine.display()));
-        mine
-    })
+    }
+    let mine = parent.join(std::process::id().to_string());
+    std::fs::create_dir_all(&mine).unwrap_or_else(|e| panic!("{}: {e}", mine.display()));
+    mine
 }
 
 /// Whether a process with this id runs: signal 0 checks without sending, and a process this
@@ -701,7 +714,7 @@ fn running(pid: i32) -> bool {
 
 #[test]
 fn a_test_directory_lives_under_its_process_and_a_dead_process_leaves_none() {
-    let parent = std::env::temp_dir().join("mj-integration-tests");
+    let parent = user_temp(&std::env::temp_dir());
     let d = unique_temp("mj-integration-placed");
     assert_eq!(
         d.parent(),
@@ -710,6 +723,32 @@ fn a_test_directory_lives_under_its_process_and_a_dead_process_leaves_none() {
     assert!(running(std::process::id() as i32));
     // a pid beyond any the system hands out is never running
     assert!(!running(i32::MAX));
+}
+
+/// Two users of one machine run these tests: the first one's directory, which the second may
+/// not write to, is left alone, and the second sweeps and uses its own (I5393).
+#[test]
+fn another_users_test_directory_is_neither_needed_nor_touched() {
+    use std::os::unix::fs::PermissionsExt;
+    let temp = tempfile::tempdir().unwrap();
+    // the name every user shared, and the one another user has now, neither writable here
+    let theirs = ["mj-integration-tests", "mj-integration-tests-other"].map(|n| {
+        let d = temp.path().join(n);
+        std::fs::create_dir_all(d.join(i32::MAX.to_string())).unwrap();
+        std::fs::set_permissions(&d, std::fs::Permissions::from_mode(0o555)).unwrap();
+        d
+    });
+    let ended = user_temp(temp.path()).join(i32::MAX.to_string());
+    std::fs::create_dir_all(&ended).unwrap();
+
+    let mine = process_temp_under(temp.path());
+
+    assert!(mine.is_dir() && mine.starts_with(user_temp(temp.path())));
+    assert!(!ended.exists(), "an ended process of this user left none");
+    for d in theirs {
+        assert!(d.join(i32::MAX.to_string()).exists(), "{}", d.display());
+        std::fs::set_permissions(&d, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
 }
 
 /// A scratch repository: the audit trail is the repository's, under its common git

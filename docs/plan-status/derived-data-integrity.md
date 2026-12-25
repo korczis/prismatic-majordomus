@@ -38,6 +38,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares .githooks/pre-commit with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I5381; they may not run concurrently |
+| WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I5388; they may not run concurrently |
+| WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I5391; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/project.awk with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4682; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4702; they may not run concurrently |
@@ -48,3 +50,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I5381; they may not run concurrently |
+| WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I5388; they may not run concurrently |
+| WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I5391; they may not run concurrently |

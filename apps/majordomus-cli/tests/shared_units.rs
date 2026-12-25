@@ -442,6 +442,107 @@ fn a_router_without_an_endpoint_has_no_mcp_route() {
     assert!(fallback.url().starts_with("http://127.0.0.1:"));
 }
 
+/// A port another server answers on is taken whichever interface either of them names: macOS
+/// lets a loopback socket and a wildcard one share a port, and the loopback one then answers
+/// for both (I5386). The refusal names who answers, on every system.
+#[test]
+fn a_port_answered_on_another_interface_is_taken() {
+    for (theirs, ours) in [
+        ("0.0.0.0", "127.0.0.1"),
+        ("127.0.0.1", "0.0.0.0"),
+        ("127.0.0.1", "127.0.0.1"),
+    ] {
+        let other = TcpListener::bind((theirs, 0)).unwrap();
+        let port = other.local_addr().unwrap().port();
+        for refused in [
+            server::bind(ours, port),
+            server::bind_declared(ours, port, "a deployment"),
+        ] {
+            let why = match refused {
+                Err(e) => e.to_string(),
+                Ok(b) => panic!("{} was bound beside {theirs}:{port}", b.address()),
+            };
+            assert!(
+                why.contains(&format!(
+                    "cannot bind {ours}:{port}: another server answers at 127.0.0.1:{port}"
+                )),
+                "{why}"
+            );
+        }
+        let moved = server::bind_or_fallback(ours, port).unwrap();
+        assert!(!moved.address().ends_with(&format!(":{port}")));
+        // once nobody answers there, the port is the asker's: a restart keeps its address
+        drop(other);
+        let kept = server::bind(ours, port).unwrap();
+        assert_eq!(kept.address(), format!("{ours}:{port}"));
+    }
+}
+
+/// Two repositories' servers on one machine, one on every interface and one on loopback, asked
+/// for the same port: each published address answers for its own repository. On macOS both
+/// took the port and the first one's address answered with the second one's repository, which
+/// is how a client reached a server it was never given (I5386).
+#[test]
+fn two_servers_asked_for_one_port_each_answer_at_their_own_address() {
+    let answers_for = |address: &str| -> String {
+        let mut stream = std::net::TcpStream::connect(address).unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(60)))
+            .unwrap();
+        write!(
+            stream,
+            "GET /api/v1/server HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n"
+        )
+        .unwrap();
+        let mut answer = String::new();
+        std::io::Read::read_to_string(&mut stream, &mut answer).unwrap();
+        answer
+    };
+    let (first, second) = (Fixture::new(), Fixture::new());
+    let serve = |f: &Fixture, b: server::Bound| {
+        b.start(Router::new(common::load_app(f).context.clone(), "test"))
+    };
+    let one = serve(&first, server::bind("0.0.0.0", 0).unwrap());
+    let port = one.address().rsplit(':').next().unwrap().to_string();
+    let two = serve(
+        &second,
+        server::bind_or_fallback("127.0.0.1", port.parse().unwrap()).unwrap(),
+    );
+    let (at_one, at_two) = (
+        answers_for(&format!("127.0.0.1:{port}")),
+        answers_for(two.address()),
+    );
+    let name = |f: &Fixture| f.root().display().to_string();
+    assert!(
+        at_one.contains(&name(&first)) && !at_one.contains(&name(&second)),
+        "the first server's address answers: {at_one}"
+    );
+    assert!(at_two.contains(&name(&second)), "{at_two}");
+    two.stop();
+    one.stop();
+}
+
+/// The same question of an IPv6 wildcard, where the machine has IPv6; a name that does not
+/// resolve is refused by the bind, in its words.
+#[test]
+fn a_port_answered_over_ipv6_is_taken_and_an_unknown_host_is_refused() {
+    if let Ok(other) = TcpListener::bind("[::1]:0") {
+        let port = other.local_addr().unwrap().port();
+        let why = server::bind("::", port).err().unwrap().to_string();
+        assert!(
+            why.contains(&format!("another server answers at [::1]:{port}")),
+            "{why}"
+        );
+    }
+    let why = server::bind("no-such-host.invalid", 9).err().unwrap();
+    assert!(
+        why.to_string()
+            .contains("cannot bind no-such-host.invalid:9: ")
+            && !why.to_string().contains("another server"),
+        "{why}"
+    );
+}
+
 #[test]
 fn a_session_can_be_resumed_by_another_server() {
     let f = Fixture::new();

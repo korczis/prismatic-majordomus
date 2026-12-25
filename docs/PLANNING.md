@@ -615,7 +615,9 @@ file only when that read fails, because a re-run replays the original event), an
 move, with its cause: the title or branch (retitle the pull request, then re-run the run,
 since a retitle starts no validate run) or a trunk or head that moved since the projection
 was observed (merge the trunk and run `scripts/derive`). A run that is not a pull request
-into the trunk, or a tree with no projection, has nothing to judge.
+into the trunk, or a tree with no projection, has nothing to judge. A pushed train top is
+judged before there is a pull request: the pre-push hook has the gate read the pushed commit
+as the merge of its branch, under a title that names no issue (I5388).
 
 ### Where the work is now
 

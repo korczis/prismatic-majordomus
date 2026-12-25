@@ -171,6 +171,10 @@ Protected:
   `GLIBC_2.32`) is replaced by the release's statically linked musl build of the same version,
   downloaded and verified like the first, with the loader's error named; when neither starts,
   nothing is installed (I2106, `test/cases/1017_the_installer_installs_what_the_libc_can_load.sh`).
+  Which build is tried first follows the C library the machine's own programs use: the loader
+  `/bin/sh` names, then what `getconf` and `ldd` say, and only then a loader on disk, because a
+  glibc machine with the musl package holds both (I5384,
+  `test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh`).
   No minimum glibc is recorded per build: a hand-written minimum goes stale with the next
   runner image and nothing would measure it, so the host answers by running the build;
 - **the existing installation** — the new tree is unpacked beside the old one and the

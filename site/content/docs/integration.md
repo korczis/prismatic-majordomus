@@ -744,6 +744,12 @@ The procedure:
    repository has, and every member waits on it. The composer finds the member the failure
    belongs to and applies step 4.
 
+   A pushed top is also judged by `merge-delivery`, which a push of any other branch leaves to
+   CI (I5388). A top whose own commit subjects name issues moves the delivery that its
+   `delivery.json` was observed at, so derive once more after the last such commit and commit
+   the result under a subject that names no issue. The title the pull request will have is not
+   known yet, so CI still judges that.
+
    The hook's `--before-push` is a budget, not step 2's plan: it keeps the structure gates CI
    recorded at 15 s or less while their sum stays within 120 s, so core-check and
    knowledge-nodes, and adr-collision once cheaper gates fill the sum, are first met in CI. A

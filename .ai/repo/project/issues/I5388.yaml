@@ -1,0 +1,35 @@
+id: I5388
+milestone: ci-critical-path
+title: "A pushed train top is judged by the delivery its merge would prove, before CI is"
+slug: a-train-tops-delivery-is-judged-before-its-push
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "When a push carries a train top, scripts/ci/run-plan --before-push runs the gate merge-delivery on the pushed commit, as the merge of a pull request from that branch under a title that names no issue, and the pre-push hook refuses the push on its refusal, with the gate's own remedy."
+why: "On 2026-12-25 merge-delivery refused a train 50 minutes into its CI run. The train's own commit subjects named issues, and site/data/generated/delivery.json had been observed before those commits existed, so the merge would have proved more than the projection says. Nothing said so at the push: the before-push plan leaves the gate out because it has no recorded duration, and with no pull request yet the gate has nothing to judge. Every member of a train waits on that run."
+current_state: "run-plan --before-push prints 'left out merge-delivery: no recorded duration'. merge-delivery-check judges HEAD and the working tree's projection, and only under MJ_MERGE_TITLE or a pull request's event."
+desired_state: "The hook hands run-plan each pushed top and its commit. Each is judged before the slower gates, whatever is checked out. A feature branch is judged as before, and a host with no executable of the tree's generation leaves the gate to CI by name."
+scope:
+  - ".githooks/pre-push"
+  - "scripts/ci/run-plan"
+  - "scripts/ci/merge-delivery-check"
+  - "docs/INTEGRATION.md"
+  - "docs/PLANNING.md"
+  - "test/cases/5392_a_train_tops_delivery_is_judged_before_its_push.sh"
+  - ".ai/repo/project/issues/I5388.yaml"
+non_scope:
+  - "The title the pull request will have: a title that names an issue its head does not prove is still CI's to refuse"
+  - "A trunk that moves after the push, which CI's test merge judges"
+  - "A feature branch, whose CI run is its own"
+depends_on: []
+acceptance_criteria:
+  - "A pushed integration/train-* commit whose subject names an issue its committed projection lacks is refused, naming the issue and scripts/derive; after a new derive it goes on"
+  - "The same commit pushed to a feature branch goes on, and the executable is not asked"
+  - "The pushed commit and the projection it commits are judged when another commit is checked out, and each of several tops is judged"
+  - "With no executable of the tree's generation the gate is NOT JUDGED; an executable that fails for another reason refuses the top"
+validation:
+  - "bash test/run.sh 5392_a_train_tops_delivery_is_judged_before_its_push 3948_a_local_gate_reports_and_ci_decides 1021_a_push_runs_what_ci_would_find_first 4634_a_merge_does_not_move_the_committed_delivery"
+evidence_required:
+  - "a_train_tops_delivery_is_judged_before_its_push"
+serves: []
+created_at: 2026-12-25
