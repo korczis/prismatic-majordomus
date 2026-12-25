@@ -8,7 +8,7 @@ This page is the index. Each milestone's issues, and the findings about them, ar
 its own under [`plan-status/`](plan-status/), named by the milestone, so the plan grows by pages
 and no one page grows with it.
 
-Generated from canonical inputs `c2f40323db67`.
+Generated from canonical inputs `725b4952d054`.
 
 ## Milestones
 
@@ -100,6 +100,7 @@ Generated from canonical inputs `c2f40323db67`.
 | [mesh-peers-execute-assigned-work](https://majordomus.dev/plan/mesh-peers-execute-assigned-work/) | BLOCKED | 0/2 | 0 | 2 | 0 | 0 | 0 | An assignment is offered, accepted or refused by a peer whose declared capabilities and execution profile satisfy it, and an accepted one runs through the execution plane under the same authorisation as a local call. | [`plan-status/mesh-peers-execute-assigned-work.md`](plan-status/mesh-peers-execute-assigned-work.md) |
 | [one-frame-one-kit-one-library-per-job](https://majordomus.dev/plan/one-frame-one-kit-one-library-per-job/) | PLANNED | 0/14 | 1 | 13 | 0 | 0 | 0 | A reader meets one frame, one kit and one behaviour on /ui, /cockpit and majordomus.dev: the Flowbite Pro shell, one component per kind in both renderers, Flowbite JS for every interactive control, ECharts for charts and graphs, D3 for bespoke layouts and force physics, p5 for the kiosk's generative scenes, Alpine CSP components for behaviour, every visual a maximisable, deep-linked model whose state is in the URL, one advanced table on every list, every id and every mark a link, and every page with a JSON alternate and an llms.txt beside it. The gates land first, as ratchets over a baseline that only shrinks (I4534, slice S0, for design kit and the frame, kit and library case; I4828 for project.viz-ergonomics and project.everything-interlinked), and I4546 holds them at zero last. The plan is the 14 slices I4534 to I4546 and I4828, taken in dependency order; each is one pull request except I4535, which lands its deletion order one step per pull request. | [`plan-status/one-frame-one-kit-one-library-per-job.md`](plan-status/one-frame-one-kit-one-library-per-job.md) |
 | [one-kit-on-every-surface](https://majordomus.dev/plan/one-kit-on-every-surface/) | ACTIVE | 2/11 | 3 | 6 | 0 | 0 | 0 | A reader meets one code block, one chart, one copy control, one tab control and one shell block, whichever surface they are on: the site, /ui, the Cockpit or the docs. Each is declared once in the design book with its tokens, and a gate fails the change that renders one another way, so the kit stays one as the surfaces grow. | [`plan-status/one-kit-on-every-surface.md`](plan-status/one-kit-on-every-surface.md) |
+| [one-stack-no-python](https://majordomus.dev/plan/one-stack-no-python/) | PLANNED | 0/0 | 0 | 0 | 0 | 0 | 0 | Every check, probe, builder and parser the repository runs is Rust, Rhai or WASM: the CI checks written as Python heredocs are typed capabilities with tests and benches, the handbook is built by the executable, the probes serve and read through the executable and jq, and lib/doctor.sh parses JSON without an interpreter. A gate refuses a tracked .py file or a python3 call outside the one declared fixture, and the count only shrinks. The coverage gate refuses rather than reports, on every change, and every capability has a bench. | [`plan-status/one-stack-no-python.md`](plan-status/one-stack-no-python.md) |
 | [operation-convergence](https://majordomus.dev/plan/operation-convergence/) | BLOCKED | 0/1 | 0 | 1 | 0 | 0 | 0 | Intent-to-verified-done, interventions, replans, governance time and rework are derived per intent from git history and the evidence ledger, and the with/without comparison is read from matched benchmark runs behind ADR 0082's rule. | [`plan-status/operation-convergence.md`](plan-status/operation-convergence.md) |
 | [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | ACTIVE | 3/5 | 2 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. | [`plan-status/ordinary-commands-never-build.md`](plan-status/ordinary-commands-never-build.md) |
 | [peer-blackboard](https://majordomus.dev/plan/peer-blackboard/) | ACTIVE | 7/11 | 3 | 0 | 1 | 0 | 0 | One capability computes the blackboard from the records that exist; a change of the board or the journal is pushed over one WebSocket to every page that follows it, with the monitor's cursor for resume; /ui, /cockpit and the home page read the same frames; the published site carries a public-safe snapshot labelled as one. | [`plan-status/peer-blackboard.md`](plan-status/peer-blackboard.md) |
@@ -596,7 +597,7 @@ Generated from canonical inputs `c2f40323db67`.
 
 ## Findings
 
-12538 finding(s), each on the page of the milestone its subject is or belongs to:
+12539 finding(s), each on the page of the milestone its subject is or belongs to:
 
 | milestone | findings |
 |---|---|
@@ -654,6 +655,7 @@ Generated from canonical inputs `c2f40323db67`.
 | [`mesh-journal-converges`](plan-status/mesh-journal-converges.md) | 253 |
 | [`one-frame-one-kit-one-library-per-job`](plan-status/one-frame-one-kit-one-library-per-job.md) | 17 |
 | [`one-kit-on-every-surface`](plan-status/one-kit-on-every-surface.md) | 8 |
+| [`one-stack-no-python`](plan-status/one-stack-no-python.md) | 1 |
 | [`ordinary-commands-never-build`](plan-status/ordinary-commands-never-build.md) | 2 |
 | [`peer-blackboard`](plan-status/peer-blackboard.md) | 3 |
 | [`prismatic-lumen`](plan-status/prismatic-lumen.md) | 12 |

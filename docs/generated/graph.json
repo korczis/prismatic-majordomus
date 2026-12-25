@@ -24138,6 +24138,32 @@
         }
       },
       {
+        "id": "majordomus://intent/one-stack-no-python-full-coverage",
+        "kind": "intent",
+        "label": "one-stack-no-python-full-coverage",
+        "summary": "One stack: Rust, Rhai and WASM, no Python, with full test and bench coverage enforced",
+        "route": "/cockpit/objects/intent/one-stack-no-python-full-coverage",
+        "source": ".ai/repo/project/intents/one-stack-no-python-full-coverage.yaml",
+        "facts": {
+          "created_at": "2026-12-25",
+          "invariants": [
+            "No new Python: a change that adds a .py file or a python3 call outside the declared fixture is refused, and the count of either only shrinks against the merge base",
+            "A replacement proves parity with its predecessor on the same tree before the predecessor is deleted (the rule of repository-automation-is-typed)",
+            "Coverage is enforced by a gate that refuses, never by one that reports; a threshold is lowered only by a recorded decision",
+            "Progress is measured by Python removed and by checks that refuse, never by files renamed"
+          ],
+          "milestones": [
+            "one-stack-no-python"
+          ],
+          "non_goals": [
+            "Replacing test/fixtures/economics, the foreign Python project the economics acceptance tests exercise as their subject: the one declared exception",
+            "A new scripting language beside Rhai, or a second coverage tool beside cargo llvm-cov",
+            "Transliterating a Python heredoc into shell"
+          ],
+          "updated_at": "2026-12-25"
+        }
+      },
+      {
         "id": "majordomus://intent/operation-convergence",
         "kind": "intent",
         "label": "operation-convergence",
@@ -105336,6 +105362,64 @@
         }
       },
       {
+        "id": "majordomus://milestone/one-stack-no-python",
+        "kind": "milestone",
+        "label": "one-stack-no-python",
+        "summary": "The repository runs on Rust, Rhai and WASM alone: Python leaves, and the coverage gate refuses",
+        "route": "/cockpit/objects/milestone/one-stack-no-python",
+        "source": ".ai/repo/project/milestones/one-stack-no-python.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "No tracked .py file and no python3 invocation exists outside test/fixtures/economics, and a gate refuses a new one naming the file and the line",
+            "Every scripts/ci check that was a Python heredoc is a Rust capability with a unit test, a case and a bench, and its predecessor was deleted only after a recorded parity pass",
+            "The handbook's editions are built by the executable, byte-identical to the Python build on the same tree, before handbook/*.py is deleted",
+            "lib/doctor.sh, the probes and site-serve need no interpreter: JSON goes through the executable or jq, and the site is served by the executable",
+            "The coverage gate refuses below its thresholds on every pull request, and a capability without a bench is a finding the gate names"
+          ],
+          "created_at": "2026-12-25",
+          "current_state": "Measured on 2026-12-25 as the problem states: 32 .py files, 15 python3 callers, no refusing gate for either, coverage thresholds 83 and 95.",
+          "depends_on": [],
+          "evidence_required": [],
+          "non_scope": [
+            "test/fixtures/economics: a foreign Python project the economics acceptance tests exercise as their subject; it is the one declared exception, and replacing the subject is its own decision",
+            "A new scripting language beside Rhai, or a second coverage tool beside cargo llvm-cov",
+            "Transliterating a Python heredoc line by line into shell"
+          ],
+          "order": 585,
+          "priority": "p1",
+          "risks": [
+            "Deleting a Python check before its Rust successor proves parity on the same tree leaves a gate that reads green over nothing: parity before deletion is the rule, not the hope",
+            "lib/doctor.sh falls back to python3 where jq is absent; removing the fallback without making jq or the executable the one parser makes doctor silent on a machine without jq"
+          ],
+          "scope": [
+            "handbook",
+            "lib/doctor.sh",
+            "scripts/ci",
+            "scripts/rust-coverage",
+            "scripts/shell-coverage",
+            "scripts/site-check",
+            "scripts/site-probe",
+            "scripts/site-serve",
+            "scripts/cockpit-probe",
+            "scripts/development-semantics-check",
+            ".github/actions/setup-rust",
+            ".github/workflows/validate.yml",
+            "apps/majordomus-cli/src",
+            "apps/majordomus-cli/benches",
+            ".ai/repo/ci",
+            "test/cases"
+          ],
+          "slug": "one-stack-no-python",
+          "updated_at": "2026-12-25",
+          "validation": [
+            "majordomus plan validate",
+            "majordomus intent validate",
+            "git ls-files | grep -E '\\\\.py$' | grep -v '^test/fixtures/economics/'",
+            "git grep -lE 'python3?\\\\b' -- scripts lib bin .githooks .github justfile .just"
+          ]
+        }
+      },
+      {
         "id": "majordomus://milestone/operation-convergence",
         "kind": "milestone",
         "label": "operation-convergence",
@@ -151048,6 +151132,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://intent/one-stack-no-python-full-coverage",
+        "target": "kind:intent",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://intent/operation-convergence",
         "target": "kind:intent",
         "kind": "is_a"
@@ -174258,6 +174347,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://milestone/one-stack-no-python",
+        "target": "kind:milestone",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://milestone/operation-convergence",
         "target": "kind:milestone",
         "kind": "is_a"
@@ -186129,8 +186223,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4994,
-      "edges": 11234,
+      "nodes": 4996,
+      "edges": 11236,
       "acyclic": false,
       "truncated": false
     }
