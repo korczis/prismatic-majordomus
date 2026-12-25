@@ -116,7 +116,7 @@
       "title": "Evolve the repository's know-how",
       "description": "Turn what sessions observed into reviewed knowledge and into the rule, skill, document or test each lesson belongs in, then deliver the change and tell every peer what moved.",
       "status": "active",
-      "version": 8,
+      "version": 9,
       "tags": [
         "knowledge",
         "review",
@@ -139,7 +139,7 @@
         "a delivered change, and an announcement and a handover that name what moved"
       ],
       "path": ".ai/repo/skills/evolve/SKILL.md",
-      "sha256": "d9f6359ebbd45c26480c467660fc2a0a46f3784a44351472e5b52b6eca845794",
+      "sha256": "4ee3b0bb7e3322c153360fb377843b94dff3bd8ed1f196d04f9cde9b921755b4",
       "examples": [
         {
           "path": ".ai/repo/skills/evolve/examples/after-an-incident.md",
@@ -156,7 +156,7 @@
       "title": "Implement a change",
       "description": "Carry a requested change through the repository evidence-first, from the invariant it must keep to a verified, reconciled, documented and committed tree, without widening its scope.",
       "status": "active",
-      "version": 3,
+      "version": 4,
       "tags": [
         "implementation",
         "evidence",
@@ -178,7 +178,7 @@
         "an implementation record naming the invariant, the evidence, what was reconciled and what remains unsupported"
       ],
       "path": ".ai/repo/skills/implement/SKILL.md",
-      "sha256": "eeecfa56471c16ac04d67736f5531c90e213c4f63774ab2db50b96760a3de23b",
+      "sha256": "d494fcbd4c1f185a89fc6fdd4953a29c10dbb3f846bc1560e249ea419922d913",
       "examples": [
         {
           "path": ".ai/repo/skills/implement/examples/add-a-catalogue-item.md",
@@ -215,7 +215,7 @@
       "title": "Take finished work to a verified master",
       "description": "Carry a finished change from an open pull request to master and beyond through the one integration engine and the one landing seat, answering at each stage why it is not there yet and stopping only at a landing verified on master, a release, or a named blocker with its next act.",
       "status": "active",
-      "version": 9,
+      "version": 10,
       "tags": [
         "integration",
         "landing",
@@ -241,7 +241,7 @@
         "the measurements of the attempt (wait, check time, retries), read from the engine, never estimated"
       ],
       "path": ".ai/repo/skills/integrator/SKILL.md",
-      "sha256": "6728bcecaca0933fc4123b0f6b3cb724e755c66b11b678607ee5ff8898efd6af",
+      "sha256": "f5e923af51018cce741047fbda067f29ddda3b0034e3fb8dd8c46311d6f3bcfa",
       "examples": [
         {
           "path": ".ai/repo/skills/integrator/examples/finished-but-not-on-master.md",
@@ -467,7 +467,7 @@
       "title": "Repository review",
       "description": "An evidence-driven review of the actual state of the repository, or of one change to it, before meaningful engineering work is recommended or done.",
       "status": "active",
-      "version": 1,
+      "version": 2,
       "tags": [
         "review",
         "evidence",
@@ -485,7 +485,7 @@
         "the list of what was checked, including the areas where nothing was found"
       ],
       "path": ".ai/repo/skills/repo-review/SKILL.md",
-      "sha256": "6300cad27089e2bb72860d7db2c692199e849ddaaf7b3b522bd80a2ad614e5db",
+      "sha256": "99b7f204220465f4285dbda9ea11faa0737448fab9063ce76e0c2de9063f5d4a",
       "examples": [
         {
           "path": ".ai/repo/skills/repo-review/examples/review-a-subsystem.md",

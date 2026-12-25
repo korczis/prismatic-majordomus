@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [builds-reuse-the-mesh-cache](https://majordomus.dev/plan/builds-reuse-the-mesh-cache/) | BLOCKED | 0/9 | 0 | 9 | 0 | 0 | 0 | Majordomus derives a key for every dependency install and compilation from the repository and the machine, restores it from the local level and then a trusted node's store before the work, saves it after, and is invisible when the store is absent; every local build path of the repository goes through it, and a gate refuses a new bypass. |
+| [builds-reuse-the-mesh-cache](https://majordomus.dev/plan/builds-reuse-the-mesh-cache/) | BLOCKED | 0/10 | 0 | 10 | 0 | 0 | 0 | Majordomus derives a key for every dependency install and compilation from the repository and the machine, restores it from the local level and then a trusted node's store before the work, saves it after, and is invisible when the store is absent; every local build path of the repository goes through it, and a gate refuses a new bypass. |
 
 ## Issues
 
@@ -24,6 +24,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3996](https://majordomus.dev/plan/i3996/) | BLOCKED | 2 | I2674 | A node's provisioning secret is read on mc's standard input, never from a command line |
 | [I4225](https://majordomus.dev/plan/i4225/) | BLOCKED | 2 | I2671 | A withdrawal whose probe could not say is refined to the verdict that follows it |
 | [I4857](https://majordomus.dev/plan/i4857/) | BLOCKED | 0 | — | The mesh-cache branches of 2026-10-24/25 (I3997, I3998, I4224) land or are retired |
+| [I4926](https://majordomus.dev/plan/i4926/) | BLOCKED | 0 | — | A build carried to a declared host on ssh's standard input is refused like one in its arguments |
 
 ## Findings
 

@@ -90758,6 +90758,46 @@
         }
       },
       {
+        "id": "majordomus://issue/I4926",
+        "kind": "issue",
+        "label": "I4926",
+        "summary": "A build carried to a declared host on ssh's standard input is refused like one in its arguments",
+        "route": "/cockpit/objects/issue/i4926",
+        "source": ".ai/repo/project/issues/I4926.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "`ssh lundra bash -s <<'EOF'` with a body naming `cargo test` is refused, naming the host and cargo; the same with `<<-EOF`, an unquoted delimiter, `sh -s` and `zsh -s`",
+            "`printf 'cargo build\\\\n' | ssh lundra bash` and `ssh lundra bash <<< 'cargo test'` are refused",
+            "A heredoc to a declared host whose body only reads (`df -h`, `ps`, `grep cargo`) and one to an undeclared host are let through"
+          ],
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "a_build_on_sshs_standard_input_is_refused"
+          ],
+          "milestone": "builds-reuse-the-mesh-cache",
+          "non_scope": [
+            "A script copied to the host and run there by name (`scp x.sh host:` then `ssh host bash x.sh`): its body is on another machine and stays named in docs/OFFLOAD.md as not allowed"
+          ],
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/guard/remote_build.rs",
+            "docs/OFFLOAD.md",
+            ".ai/repo/project/issues/I4926.yaml"
+          ],
+          "serves": [
+            "a-build-reuses-what-the-mesh-already-built#every-build-path-goes-through-it"
+          ],
+          "slug": "a-build-on-sshs-standard-input-is-refused",
+          "updated_at": "2026-12-25",
+          "validation": [
+            "cargo test --lib -- guard::remote_build"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I4927",
         "kind": "issue",
         "label": "I4927",
@@ -93833,6 +93873,57 @@
           ],
           "verified_at": "2026-12-11T19:23:22Z",
           "verified_event": "sha256:8149438d3ab89131e5973360bd4c39749f9c68d5c4266217654eb7d85bedd1ab"
+        }
+      },
+      {
+        "id": "majordomus://issue/I5118",
+        "kind": "issue",
+        "label": "I5118",
+        "summary": "A push from a public tree is refused when its net diff, a commit message or its branch name holds a term of the owner's private-names denylist, kept outside the tree, with the term redacted",
+        "route": "/cockpit/objects/issue/i5118",
+        "source": ".ai/repo/project/issues/I5118.yaml",
+        "facts": {
+          "created_at": "2026-12-08",
+          "depends_on": [],
+          "evidence_required": [
+            "case_a_public_push_never_names_a_private_one"
+          ],
+          "milestone": "a-second-adopter-is-served",
+          "non_scope": [
+            "Rewriting history already pushed, or any remediation that force-pushes; the gate prevents, it does not repair",
+            "A denylist shipped, generated or committed by the tool, and any default list of names: the list is the owner's and lives outside every tree",
+            "Fetching visibility from a forge: it stays declared (ui.visibility), as the licence gate reads it",
+            "Credential detection, which stays redaction.rs's redact_secrets; this gate looks for names, not secret shapes",
+            "Scanning files the range does not change, or the whole history; only what this push publishes is judged",
+            "This repository's own Pages gates (scripts/ci/local-never-published, scripts/ci/prompt-privacy)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5118.yaml",
+            "apps/majordomus-cli/src/private_names.rs",
+            "apps/majordomus-cli/src/lib.rs",
+            "apps/majordomus-cli/src/cli.rs",
+            "apps/majordomus-cli/src/capability/builtin/publication.rs",
+            "apps/majordomus-cli/src/capability/builtin/mod.rs",
+            "apps/majordomus-cli/src/design/licence.rs",
+            "apps/majordomus-cli/src/redaction.rs",
+            "share/schemas/majordomus/policy/policy.v1.schema.json",
+            "lib/init.sh",
+            "docs/ADOPTION.md",
+            "test/cases/5118_a_public_push_never_names_a_private_one.sh"
+          ],
+          "serves": [
+            "a-change-reconciles-what-it-affects#nothing-private-is-published"
+          ],
+          "slug": "a-public-push-never-names-a-private-one",
+          "updated_at": "2026-12-25",
+          "validation": [
+            "bash test/run.sh 5118_a_public_push_never_names_a_private_one",
+            "majordomus plan validate",
+            "majordomus intent validate"
+          ]
         }
       },
       {
@@ -100302,6 +100393,106 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261201091800-7927-0977d7b929c6",
+        "kind": "knowledge",
+        "label": "s-20261201091800-7927-0977d7b929c6",
+        "summary": "gh api repos/<repo>/actions/jobs/<id>/logs prints nothing on stdout when the log holds terminal escape codes ('the response contains terminal escape sequences; pass --allow-escape-sequences'), so a grep for FAILED over it finds nothing and reads as a job with no failing test; pass --allow-escape-sequences and strip the codes, and treat an empty read as unread",
+        "route": "/cockpit/objects/knowledge/s-20261201091800-7927-0977d7b929c6",
+        "source": ".ai/repo/knowledge/curated/s-20261201091800-7927-0977d7b929c6.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/integrator/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-01",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261201091800-7927-20cbd5cb4c25",
+        "kind": "knowledge",
+        "label": "s-20261201091800-7927-20cbd5cb4c25",
+        "summary": "an exclusion proved only by what it keeps out over-excludes unseen: the first cut of pull request 3288 made every view of /ui/prs volatile, its tests asserted only that no /ui/prs view was a page, and they passed while the drain's inspector of an issue (/ui/prs?issue=, read from plan.issues and linked from seven screens) left every snapshot and left_out hid it; an independent read-only review found it. A test of an exclusion asserts in the same run that a page of the commit's on the excluded route is still held",
+        "route": "/cockpit/objects/knowledge/s-20261201091800-7927-20cbd5cb4c25",
+        "source": ".ai/repo/knowledge/curated/s-20261201091800-7927-20cbd5cb4c25.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/web/report/snapshot.rs",
+          "class": "lesson",
+          "date": "2026-12-01",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261201091800-7927-226f94796f60",
+        "kind": "knowledge",
+        "label": "s-20261201091800-7927-226f94796f60",
+        "summary": "the Cockpit snapshot's seeds were read from the UI snapshot's links into the Cockpit, and a UI read after an earlier Cockpit snapshot had led those links to that snapshot's pages, so a second reading of one commit took fewer seeds: case 4923 against the 1.4.0 release lost every /cockpit/capabilities/* seed on its second round. A reading that reads files an earlier run wrote must read them as either history would have left them, and two readings of one input are the test (the fix in pull request 3288 never merged)",
+        "route": "/cockpit/objects/knowledge/s-20261201091800-7927-226f94796f60",
+        "source": ".ai/repo/knowledge/curated/s-20261201091800-7927-226f94796f60.md",
+        "status": "verified",
+        "facts": {
+          "about": "apps/majordomus-cli/src/web/report/snapshot.rs",
+          "class": "lesson",
+          "date": "2026-12-01",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261201091800-7927-2e1c10cd12a2",
+        "kind": "knowledge",
+        "label": "s-20261201091800-7927-2e1c10cd12a2",
+        "summary": "ssh joins its arguments into one command line that the remote login shell parses again: a multi-line script passed as arguments after 'ssh <host> bash -s --' reached the Linux build host's zsh split at its newlines, so its cd and cp ran in zsh, failed, and the run still exited 0. Ship a command to another host as a file (scp, then bash <file>) or on stdin, never as ssh arguments",
+        "route": "/cockpit/objects/knowledge/s-20261201091800-7927-2e1c10cd12a2",
+        "source": ".ai/repo/knowledge/curated/s-20261201091800-7927-2e1c10cd12a2.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/OFFLOAD.md",
+          "class": "lesson",
+          "date": "2026-12-01",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261201091800-7927-5daef2c10775",
+        "kind": "knowledge",
+        "label": "s-20261201091800-7927-5daef2c10775",
+        "summary": "a train job that reads failure may be a stopped runner, not a test: on 2026-12-01 train 28f2 (pull request 3286, run 46603176635) showed rust (2) and coverage failed, and the rust job's log ended with 'The runner has received a shutdown signal' and exit code 143 two minutes in, before any test ran; read the job's last lines before calling a top red or blaming a member",
+        "route": "/cockpit/objects/knowledge/s-20261201091800-7927-5daef2c10775",
+        "source": ".ai/repo/knowledge/curated/s-20261201091800-7927-5daef2c10775.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/integrator/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-01",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/s-20261205031629-0d42-1494f4d56091",
         "kind": "knowledge",
         "label": "s-20261205031629-0d42-1494f4d56091",
@@ -100555,6 +100746,86 @@
           "date": "2026-12-05",
           "epistemics": "observed",
           "route": "platform",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261208135920-76b1-40e6656cfabd",
+        "kind": "knowledge",
+        "label": "s-20261208135920-76b1-40e6656cfabd",
+        "summary": "a digest recorded on one CPU architecture over floating-point transcendental output differed on another and turned an adopter's trunk red; the branch's own CI had failed the same tests before the merge and nobody read it",
+        "route": "/cockpit/objects/knowledge/s-20261208135920-76b1-40e6656cfabd",
+        "source": ".ai/repo/knowledge/curated/s-20261208135920-76b1-40e6656cfabd.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/repo-review/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-08",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261208135920-76b1-5365465c1604",
+        "kind": "knowledge",
+        "label": "s-20261208135920-76b1-5365465c1604",
+        "summary": "an adopter's lessons about the tool (its rules, repair commits, provider memory and briefing) had no step in this procedure, so a gap an adopter worked around for weeks reached no record here until a run went and read the adopter",
+        "route": "/cockpit/objects/knowledge/s-20261208135920-76b1-5365465c1604",
+        "source": ".ai/repo/knowledge/curated/s-20261208135920-76b1-5365465c1604.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/evolve/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-08",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261208135920-76b1-833398bfee1f",
+        "kind": "knowledge",
+        "label": "s-20261208135920-76b1-833398bfee1f",
+        "summary": "an adopter's browser gate checked only one outcome of a rule with two, and the first inputs that took the other branch failed it although the page was right",
+        "route": "/cockpit/objects/knowledge/s-20261208135920-76b1-833398bfee1f",
+        "source": ".ai/repo/knowledge/curated/s-20261208135920-76b1-833398bfee1f.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/repo-review/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-08",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261208135920-76b1-e69daee81e75",
+        "kind": "knowledge",
+        "label": "s-20261208135920-76b1-e69daee81e75",
+        "summary": "an adopter's performance budget was read with every range at its maximum; at a range's minimum the work exceeded the budget, and hosted CI hit its job limit repeatedly before that corner was read",
+        "route": "/cockpit/objects/knowledge/s-20261208135920-76b1-e69daee81e75",
+        "source": ".ai/repo/knowledge/curated/s-20261208135920-76b1-e69daee81e75.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/repo-review/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-08",
+          "epistemics": "observed",
+          "route": "project",
           "tags": [
             "derived",
             "observation"
@@ -100875,6 +101146,86 @@
           "date": "2026-12-17",
           "epistemics": "observed",
           "route": "enforcement",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261217234148-80ba-6b00d892447e",
+        "kind": "knowledge",
+        "label": "s-20261217234148-80ba-6b00d892447e",
+        "summary": "a browser suite with a fixed server port collides when two worktrees verify at once: the second run fails at startup because the address is in use, and that reads as a failed gate. The port comes from one environment variable that the suite's config reads for both its server and its base URL; a collision is rerun on another port, never answered by stopping the other run",
+        "route": "/cockpit/objects/knowledge/s-20261217234148-80ba-6b00d892447e",
+        "source": ".ai/repo/knowledge/curated/s-20261217234148-80ba-6b00d892447e.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/GITHUB_PAGES_ARCHITECTURE.md",
+          "class": "lesson",
+          "date": "2026-12-17",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261217234148-80ba-873df99c5c52",
+        "kind": "knowledge",
+        "label": "s-20261217234148-80ba-873df99c5c52",
+        "summary": "a log that only grows (a changelog, a table of decisions) takes merge=union in .gitattributes: every small parallel branch adds lines at the same place, so each merge after the first conflicts on those lines, and the union driver keeps both sides. The attribute acts only once it is on the trunk, so the branch that introduces it still conflicts once",
+        "route": "/cockpit/objects/knowledge/s-20261217234148-80ba-873df99c5c52",
+        "source": ".ai/repo/knowledge/curated/s-20261217234148-80ba-873df99c5c52.md",
+        "status": "verified",
+        "facts": {
+          "about": ".gitattributes",
+          "class": "lesson",
+          "date": "2026-12-17",
+          "epistemics": "observed",
+          "route": "generator",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261217234148-80ba-d66f6c789533",
+        "kind": "knowledge",
+        "label": "s-20261217234148-80ba-d66f6c789533",
+        "summary": "with one Pages concurrency group and cancel-in-progress false, a newer push replaces the older pending run by itself, so publishing the newest trunk is how a stale queued run is retired; a run that already holds a runner is not cancelled to speed a deploy, because that gives the runner back and the next run waits again",
+        "route": "/cockpit/objects/knowledge/s-20261217234148-80ba-d66f6c789533",
+        "source": ".ai/repo/knowledge/curated/s-20261217234148-80ba-d66f6c789533.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/pages.yml",
+          "class": "lesson",
+          "date": "2026-12-17",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261225075137-3f8f-35f6d3c4ba5a",
+        "kind": "knowledge",
+        "label": "s-20261225075137-3f8f-35f6d3c4ba5a",
+        "summary": "a rehearsal passed because its stand-in had been made through the same wrong relative path as the code under test, and the first real run failed on a target that had never existed; the tool also dropped the other program's error text, so that run named no cause. A stand-in is made and read back by a route the code does not share, one read-only call shows that the real target resolves before a person is asked for anything, and a failure carries the other program's words",
+        "route": "/cockpit/objects/knowledge/s-20261225075137-3f8f-35f6d3c4ba5a",
+        "source": ".ai/repo/knowledge/curated/s-20261225075137-3f8f-35f6d3c4ba5a.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/repo-review/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-25",
+          "epistemics": "observed",
+          "route": "project",
           "tags": [
             "derived",
             "observation"
@@ -125873,6 +126224,13 @@
         "label": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh",
         "route": "/cockpit/objects/test/test-cases-506-a-crate-binary-that-ran-nothing-is-not-a-pass-sh",
         "source": "test/cases/506_a_crate_binary_that_ran_nothing_is_not_a_pass.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5071_repo_review_names_the_checks_a_merge_paid_for.sh",
+        "kind": "test",
+        "label": "test/cases/5071_repo_review_names_the_checks_a_merge_paid_for.sh",
+        "route": "/cockpit/objects/test/test-cases-5071-repo-review-names-the-checks-a-merge-paid-for-sh",
+        "source": "test/cases/5071_repo_review_names_the_checks_a_merge_paid_for.sh"
       },
       {
         "id": "majordomus://test/test/cases/5074_the_observatory_draws_the_blackboard.sh",
@@ -170908,6 +171266,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4926",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4926",
+        "target": "majordomus://milestone/builds-reuse-the-mesh-cache",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4927",
         "target": "kind:issue",
         "kind": "is_a"
@@ -171825,6 +172193,16 @@
       {
         "source": "majordomus://issue/I5100",
         "target": "majordomus://milestone/a-change-is-judged-in-minutes",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5118",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5118",
+        "target": "majordomus://milestone/a-second-adopter-is-served",
         "kind": "belongs_to"
       },
       {
@@ -173473,6 +173851,31 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261201091800-7927-0977d7b929c6",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261201091800-7927-20cbd5cb4c25",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261201091800-7927-226f94796f60",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261201091800-7927-2e1c10cd12a2",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261201091800-7927-5daef2c10775",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/s-20261205031629-0d42-1494f4d56091",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -173534,6 +173937,26 @@
       },
       {
         "source": "majordomus://knowledge/s-20261205192831-2e72-e5b8921347ce",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261208135920-76b1-40e6656cfabd",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261208135920-76b1-5365465c1604",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261208135920-76b1-833398bfee1f",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261208135920-76b1-e69daee81e75",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -173614,6 +174037,26 @@
       },
       {
         "source": "majordomus://knowledge/s-20261217205303-3081-e2a17da15ce1",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261217234148-80ba-6b00d892447e",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261217234148-80ba-873df99c5c52",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261217234148-80ba-d66f6c789533",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261225075137-3f8f-35f6d3c4ba5a",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -180888,6 +181331,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5071_repo_review_names_the_checks_a_merge_paid_for.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/5074_the_observatory_draws_the_blackboard.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -186129,8 +186577,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4994,
-      "edges": 11234,
+      "nodes": 5010,
+      "edges": 11252,
       "acyclic": false,
       "truncated": false
     }

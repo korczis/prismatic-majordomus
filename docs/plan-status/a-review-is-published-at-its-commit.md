@@ -107,6 +107,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4306` | shares docs/PLANNING.md with I5049; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MCP.md with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5090; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/ADOPTION.md with I5118; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MONITOR.md with I5267; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PERFORMANCE.md with I5335; they may not run concurrently |

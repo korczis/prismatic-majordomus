@@ -80,4 +80,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I4864; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/skeleton with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I5022; they may not run concurrently |
+| WARN | `scope_conflict` | `I1201` | shares share/schemas with I5118; they may not run concurrently |
 | WARN | `scope_conflict` | `I1201` | shares share/schemas with I5208; they may not run concurrently |

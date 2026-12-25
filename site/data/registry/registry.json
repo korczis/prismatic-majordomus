@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "a7b20bc6f065fcf02da90b6a3bfcf7ddf8fa541301d0ea9106ec8e35ae1328b3",
+    "fingerprint": "734b373cbc3c2d901c4a85532ce537daafffd2a851cdb17697b84da0390459b1",
     "summary": {
-      "total": 4504,
+      "total": 4520,
       "builtin": 250,
-      "declarative": 4254,
+      "declarative": 4270,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4254
+        "resource": 4270
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4264
+        "implemented": 4280
       },
       "mcp_tools": 227,
-      "mcp_resources": 4312,
+      "mcp_resources": 4328,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -107287,7 +107287,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1520,
+        "capabilities": 1522,
         "capability_ids": []
       },
       {
@@ -107295,7 +107295,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 279,
+        "capabilities": 292,
         "capability_ids": []
       },
       {
@@ -107926,7 +107926,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 772,
+        "capabilities": 773,
         "capability_ids": []
       },
       {
@@ -108034,7 +108034,7 @@
     ]
   },
   "index": {
-    "fingerprint": "aac8ef309221ed46331578c11a00ae364b6c5cdab54889e8001cf34a02159dd7",
+    "fingerprint": "867bce971b890226611fd63ab2aad55f7c352c531d61ab29650ae0277a85747c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108074,8 +108074,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1520,
-      "knowledge": 279,
+      "issue": 1522,
+      "knowledge": 292,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -108088,7 +108088,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 772,
+      "test": 773,
       "use-case": 50,
       "workspace": 1
     },
@@ -115835,7 +115835,7 @@
         "title": "Pull-request integration",
         "path": "docs/INTEGRATION.md",
         "source_class": "document",
-        "bytes": 90208
+        "bytes": 90815
       },
       {
         "uri": "majordomus://document/docs/INTEGRATION_ROLLOUT.md",
@@ -115853,7 +115853,7 @@
         "title": "Knowledge — what an episode learned, derived at its boundary and promoted by a person",
         "path": "docs/KNOWLEDGE.md",
         "source_class": "document",
-        "bytes": 29046
+        "bytes": 31444
       },
       {
         "uri": "majordomus://document/docs/LAUNCH.md",
@@ -115916,7 +115916,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 21876
+        "bytes": 23189
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -115970,7 +115970,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159960
+        "bytes": 160217
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -135640,6 +135640,17 @@
         "bytes": 2761
       },
       {
+        "uri": "majordomus://issue/I4926",
+        "kind": "issue",
+        "identity": "I4926",
+        "title": "A build carried to a declared host on ssh's standard input is refused like one in its arguments",
+        "description": "The pre-tool guard refuses `ssh <declared host> bash -s <<'EOF' … cargo … EOF` (and `sh -s`, `zsh -s`, a here-string or a pipe into `ssh <host> bash`) as it refuses `ssh <host> 'cargo test'`, naming project.a-derive-offload-waits-its-turn and `majordomus offload derive`.",
+        "path": ".ai/repo/project/issues/I4926.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3023
+      },
+      {
         "uri": "majordomus://issue/I4927",
         "kind": "issue",
         "identity": "I4927",
@@ -136364,6 +136375,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4302
+      },
+      {
+        "uri": "majordomus://issue/I5118",
+        "kind": "issue",
+        "identity": "I5118",
+        "title": "A push from a public tree is refused when its net diff, a commit message or its branch name holds a term of the owner's private-names denylist, kept outside the tree, with the term redacted",
+        "description": "Before a push from a tree whose policy declares it public leaves the machine, scan the pushed range for the owner's private names: the added lines of the range's net diff (remote tip, or the merge base with the trunk for a new ref, to the local tip), the message of every commit the remote does not hold, and the name of every pushed ref. The names come from a denylist that is never in a repository: one term per line, read from an owner-level path (default `~/.config/majordomus/private-names`, or the policy's `~`-relative entries), the way the licence gate reads `ui.evidence`. A match refuses the push with EXIT_REFUSED and names where it is (file and line, commit, or ref) and which denylist line matched, never the term itself. A public tree with no readable denylist is reported as not judged and refused, never skipped. A private tree is not scanned. One `majordomus` command answers it, the pre-push hook runs it through an enforcement entry that doctor proves wired, and the same answer is a capability over the command line and MCP.",
+        "path": ".ai/repo/project/issues/I5118.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 7888
       },
       {
         "uri": "majordomus://issue/I5125",
@@ -139228,7 +139250,7 @@
         "path": ".ai/repo/knowledge/curated/s-20261105133225-40b8-1c1a781f4634.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2182,
+        "bytes": 2501,
         "tags": [
           "derived",
           "observation"
@@ -140420,6 +140442,81 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-0977d7b929c6",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-0977d7b929c6",
+        "title": "gh api repos/<repo>/actions/jobs/<id>/logs prints nothing on stdout when the log holds terminal escape codes ('the response contains terminal escape sequences; pass --allow-escape-sequences'), so a grep for FAILED over it finds nothing and reads as a job with no failing test; pass --allow-escape-sequences and strip the codes, and treat an empty read as unread",
+        "description": "Observed as friction about .ai/repo/skills/integrator/SKILL.md in episode s-20261201091800-7927.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-0977d7b929c6.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1971,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-20cbd5cb4c25",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-20cbd5cb4c25",
+        "title": "an exclusion proved only by what it keeps out over-excludes unseen: the first cut of pull request 3288 made every view of /ui/prs volatile, its tests asserted only that no /ui/prs view was a page, and they passed while the drain's inspector of an issue (/ui/prs?issue=, read from plan.issues and linked from seven screens) left every snapshot and left_out hid it; an independent read-only review found it. A test of an exclusion asserts in the same run that a page of the commit's on the excluded route is still held",
+        "description": "Observed as defect about apps/majordomus-cli/src/web/report/snapshot.rs in episode s-20261201091800-7927.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-20cbd5cb4c25.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2732,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-226f94796f60",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-226f94796f60",
+        "title": "the Cockpit snapshot's seeds were read from the UI snapshot's links into the Cockpit, and a UI read after an earlier Cockpit snapshot had led those links to that snapshot's pages, so a second reading of one commit took fewer seeds: case 4923 against the 1.4.0 release lost every /cockpit/capabilities/* seed on its second round. A reading that reads files an earlier run wrote must read them as either history would have left them, and two readings of one input are the test (the fix in pull request 3288 never merged)",
+        "description": "Observed as defect about apps/majordomus-cli/src/web/report/snapshot.rs in episode s-20261201091800-7927.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-226f94796f60.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2911,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-2e1c10cd12a2",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-2e1c10cd12a2",
+        "title": "ssh joins its arguments into one command line that the remote login shell parses again: a multi-line script passed as arguments after 'ssh <host> bash -s --' reached the Linux build host's zsh split at its newlines, so its cd and cp ran in zsh, failed, and the run still exited 0. Ship a command to another host as a file (scp, then bash <file>) or on stdin, never as ssh arguments",
+        "description": "Observed as friction about docs/OFFLOAD.md (and the workspace note on long-running shells on this machine) on 2026-12-01.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-2e1c10cd12a2.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2498,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261201091800-7927-5daef2c10775",
+        "kind": "knowledge",
+        "identity": "s-20261201091800-7927-5daef2c10775",
+        "title": "a train job that reads failure may be a stopped runner, not a test: on 2026-12-01 train 28f2 (pull request 3286, run 46603176635) showed rust (2) and coverage failed, and the rust job's log ended with 'The runner has received a shutdown signal' and exit code 143 two minutes in, before any test ran; read the job's last lines before calling a top red or blaming a member",
+        "description": "Observed as friction about .ai/repo/skills/integrator/SKILL.md in episode s-20261201091800-7927.",
+        "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-5daef2c10775.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2075,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/s-20261205031629-0d42-1494f4d56091",
         "kind": "knowledge",
         "identity": "s-20261205031629-0d42-1494f4d56091",
@@ -140609,6 +140706,66 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 1921,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261208135920-76b1-40e6656cfabd",
+        "kind": "knowledge",
+        "identity": "s-20261208135920-76b1-40e6656cfabd",
+        "title": "a digest recorded on one CPU architecture over floating-point transcendental output differed on another and turned an adopter's trunk red; the branch's own CI had failed the same tests before the merge and nobody read it",
+        "description": "Observed as defect about .ai/repo/skills/repo-review/SKILL.md in episode s-20261208135920-76b1.",
+        "path": ".ai/repo/knowledge/curated/s-20261208135920-76b1-40e6656cfabd.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1511,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261208135920-76b1-5365465c1604",
+        "kind": "knowledge",
+        "identity": "s-20261208135920-76b1-5365465c1604",
+        "title": "an adopter's lessons about the tool (its rules, repair commits, provider memory and briefing) had no step in this procedure, so a gap an adopter worked around for weeks reached no record here until a run went and read the adopter",
+        "description": "Observed as friction about .ai/repo/skills/evolve/SKILL.md in episode s-20261208135920-76b1.",
+        "path": ".ai/repo/knowledge/curated/s-20261208135920-76b1-5365465c1604.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1802,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261208135920-76b1-833398bfee1f",
+        "kind": "knowledge",
+        "identity": "s-20261208135920-76b1-833398bfee1f",
+        "title": "an adopter's browser gate checked only one outcome of a rule with two, and the first inputs that took the other branch failed it although the page was right",
+        "description": "Observed as defect about .ai/repo/skills/repo-review/SKILL.md in episode s-20261208135920-76b1.",
+        "path": ".ai/repo/knowledge/curated/s-20261208135920-76b1-833398bfee1f.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1397,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261208135920-76b1-e69daee81e75",
+        "kind": "knowledge",
+        "identity": "s-20261208135920-76b1-e69daee81e75",
+        "title": "an adopter's performance budget was read with every range at its maximum; at a range's minimum the work exceeded the budget, and hosted CI hit its job limit repeatedly before that corner was read",
+        "description": "Observed as defect about .ai/repo/skills/repo-review/SKILL.md in episode s-20261208135920-76b1.",
+        "path": ".ai/repo/knowledge/curated/s-20261208135920-76b1-e69daee81e75.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1528,
         "tags": [
           "derived",
           "observation"
@@ -140849,6 +141006,66 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 3136,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217234148-80ba-6b00d892447e",
+        "kind": "knowledge",
+        "identity": "s-20261217234148-80ba-6b00d892447e",
+        "title": "a browser suite with a fixed server port collides when two worktrees verify at once: the second run fails at startup because the address is in use, and that reads as a failed gate. The port comes from one environment variable that the suite's config reads for both its server and its base URL; a collision is rerun on another port, never answered by stopping the other run",
+        "description": "Observed as friction about docs/GITHUB_PAGES_ARCHITECTURE.md in episode s-20261217234148-80ba.",
+        "path": ".ai/repo/knowledge/curated/s-20261217234148-80ba-6b00d892447e.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1626,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217234148-80ba-873df99c5c52",
+        "kind": "knowledge",
+        "identity": "s-20261217234148-80ba-873df99c5c52",
+        "title": "a log that only grows (a changelog, a table of decisions) takes merge=union in .gitattributes: every small parallel branch adds lines at the same place, so each merge after the first conflicts on those lines, and the union driver keeps both sides. The attribute acts only once it is on the trunk, so the branch that introduces it still conflicts once",
+        "description": "Observed as repetition about .gitattributes in episode s-20261217234148-80ba.",
+        "path": ".ai/repo/knowledge/curated/s-20261217234148-80ba-873df99c5c52.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1505,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261217234148-80ba-d66f6c789533",
+        "kind": "knowledge",
+        "identity": "s-20261217234148-80ba-d66f6c789533",
+        "title": "with one Pages concurrency group and cancel-in-progress false, a newer push replaces the older pending run by itself, so publishing the newest trunk is how a stale queued run is retired; a run that already holds a runner is not cancelled to speed a deploy, because that gives the runner back and the next run waits again",
+        "description": "Observed as repetition about .github/workflows/pages.yml in episode s-20261217234148-80ba.",
+        "path": ".ai/repo/knowledge/curated/s-20261217234148-80ba-d66f6c789533.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1411,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261225075137-3f8f-35f6d3c4ba5a",
+        "kind": "knowledge",
+        "identity": "s-20261225075137-3f8f-35f6d3c4ba5a",
+        "title": "a rehearsal passed because its stand-in had been made through the same wrong relative path as the code under test, and the first real run failed on a target that had never existed; the tool also dropped the other program's error text, so that run named no cause. A stand-in is made and read back by a route the code does not share, one read-only call shows that the real target resolves before a person is asked for anything, and a failure carries the other program's words",
+        "description": "Observed as defect about .ai/repo/skills/repo-review/SKILL.md in episode s-20261225075137-3f8f.",
+        "path": ".ai/repo/knowledge/curated/s-20261225075137-3f8f-35f6d3c4ba5a.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 2581,
         "tags": [
           "derived",
           "observation"
@@ -147912,7 +148129,7 @@
         "path": ".ai/repo/skills/evolve/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 18525,
+        "bytes": 21432,
         "tags": [
           "knowledge",
           "review",
@@ -147929,7 +148146,7 @@
         "path": ".ai/repo/skills/implement/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 15449,
+        "bytes": 16009,
         "tags": [
           "implementation",
           "evidence",
@@ -147946,7 +148163,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 17731,
+        "bytes": 19350,
         "tags": [
           "integration",
           "landing",
@@ -148051,7 +148268,7 @@
         "path": ".ai/repo/skills/repo-review/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 6783,
+        "bytes": 8070,
         "tags": [
           "review",
           "evidence",
@@ -149695,7 +149912,7 @@
         "identity": "test/cases/3004_evolve_is_a_procedure_of_existing_commands.sh",
         "path": "test/cases/3004_evolve_is_a_procedure_of_existing_commands.sh",
         "source_class": "case",
-        "bytes": 8310
+        "bytes": 10574
       },
       {
         "uri": "majordomus://test/test/cases/3006_diagrams_are_interactive_and_linkable.sh",
@@ -152586,6 +152803,14 @@
         "bytes": 12807
       },
       {
+        "uri": "majordomus://test/test/cases/5071_repo_review_names_the_checks_a_merge_paid_for.sh",
+        "kind": "test",
+        "identity": "test/cases/5071_repo_review_names_the_checks_a_merge_paid_for.sh",
+        "path": "test/cases/5071_repo_review_names_the_checks_a_merge_paid_for.sh",
+        "source_class": "case",
+        "bytes": 2791
+      },
+      {
         "uri": "majordomus://test/test/cases/5074_the_observatory_draws_the_blackboard.sh",
         "kind": "test",
         "identity": "test/cases/5074_the_observatory_draws_the_blackboard.sh",
@@ -155095,7 +155320,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1520
+      "objects": 1522
     },
     {
       "name": "knowledge",
@@ -155105,7 +155330,7 @@
       "identity": [
         "id"
       ],
-      "objects": 279
+      "objects": 292
     },
     {
       "name": "mesh-declaration",
@@ -155257,7 +155482,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 772
+      "objects": 773
     },
     {
       "name": "use-case",
