@@ -94,6 +94,7 @@ pub mod server;
 pub mod session_domain;
 pub(crate) mod shell;
 pub mod skills;
+pub(crate) mod stack;
 pub mod trace;
 mod views;
 pub(crate) mod watchdog;
@@ -223,6 +224,7 @@ pub fn modules() -> Vec<ModuleDescriptor> {
         mcp,
         session_domain,
         shell,
+        stack,
         layout,
         pack,
         perf,
