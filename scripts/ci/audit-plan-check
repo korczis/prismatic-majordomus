@@ -30,6 +30,10 @@ set -o pipefail
 
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
 ROOT="${MJ_ROOT:-$HERE}"
+# a launcher named in MAJORDOMUS_BIN is refused at once, before anything is checked (I4914)
+# shellcheck source=../../lib/rust_bin.sh
+. "$HERE/lib/rust_bin.sh"
+mj_rust_bin_guard "$HERE" 'audit-plan-check: ' || exit 12
 CLI="${MAJORDOMUS_BIN:-$HERE/bin/majordomus-cli}"
 cd "$ROOT"
 [ $# -eq 0 ] || { echo "audit-plan-check: unknown option $1" >&2; exit 2; }

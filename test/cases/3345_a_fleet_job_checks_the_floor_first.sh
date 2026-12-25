@@ -24,7 +24,8 @@ W="$ROOT/.github/workflows/validate.yml"
 R="$ROOT/.ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md"
 [ -f "$W" ] || { echo "    .github/workflows/validate.yml is missing"; exit 1; }
 [ -f "$R" ] || { echo "    the cooperation rule is missing"; exit 1; }
-EXPR="\${{ fromJSON(needs.plan.outputs.runner || '\"ubuntu-latest\"') }}"
+# where every such expression ends: a fork guard or a variable of its own may be read before it
+EXPR="fromJSON(needs.plan.outputs.runner || '\"ubuntu-latest\"') }}"
 TEST=" suite coverage cockpit mesh-lab "
 fail=0
 
