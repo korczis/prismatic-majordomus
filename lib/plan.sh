@@ -34,6 +34,10 @@ READ
                        active_without_work, done_without_trace, each with its proof;
                        answered by the executable (plan.drift); --gate head|trunk judges
                        it against .ai/repo/ci/plan.yaml's window (read-only)
+  ids                  every record id of the tree by the one id grammar, with its kind
+                       and whether it has the shape; --named-by --title <t> --branch <b>
+                       answers which ids a text names; answered by the executable
+                       (plan.ids) (read-only)
 
 WRITE (one lifecycle marker each, into the issue's own file)
   start <id>           record that execution began
@@ -66,7 +70,7 @@ mj_cmd_plan() {
     # Inferred from git, the forge cache and the published release pointer, which is the
     # executable's work (ADR 0166): no awk derivation of it exists to disagree with. Handed
     # over with its arguments unchanged, and with the global options this launcher took.
-    delivery|drift)
+    delivery|drift|ids)
       sub="$1"; shift
       local -a fwd=()
       [ -z "${MJ_REPO:-}" ] || fwd+=(--repo "$MJ_REPO")
@@ -204,6 +208,22 @@ mj_plan_validate() {
       esac
       mj_fail schema "$rec" "unknown keys: $keys" "majordomus plan validate"
     done
+    fails=1
+  fi
+  # The id grammar is declared once (I2901): the executable lists every record file with
+  # its kind and whether its id has the shape, and an issue without it is refused here by
+  # name. No pattern is spelled in this file; an unreadable answer is a failure, never a pass.
+  local ids rec_id
+  if ids="$("$MJ_BIN_DIR/majordomus-cli" plan ids --repo "$MJ_ROOT" 2>/dev/null)"; then
+    while IFS= read -r rec_id; do
+      [ -n "$rec_id" ] || continue
+      mj_fail id_grammar "$rec_id" "the id is not a capital letter followed by three or more digits (the issue schema's id pattern; majordomus plan ids lists every id)" "majordomus plan ids"
+      fails=1
+    done <<EOF
+$(printf '%s\n' "$ids" | awk -F'\t' '$2 == "issue" && $3 == "unshaped" { print $1 }')
+EOF
+  else
+    mj_fail id_grammar "$(mj_rel "$MJ_PROJECT_DIR")" "the record ids could not be read (majordomus plan ids failed), so the id grammar was not checked" "majordomus plan ids"
     fails=1
   fi
   mj_pj_findings | while IFS="$MJ_TAB" read -r _ lvl code subj msg; do

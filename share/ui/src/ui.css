@@ -261,9 +261,11 @@
     @apply text-lg font-medium;
     color: var(--mj-fg);
   }
+  /* a screen's opening paragraph is prose, read at the measure and in the colour of prose;
+     muted grey is for what stands beside it (I3003) */
   .mj-ui-lead {
-    @apply max-w-3xl text-sm;
-    color: var(--mj-muted);
+    @apply max-w-prose text-base leading-relaxed;
+    color: var(--mj-body);
     overflow-wrap: anywhere;
   }
   /* the brand mark, large and lit, behind the hero: decoration, hidden from assistive
@@ -326,6 +328,33 @@
   .mj-ui-span {
     @apply min-w-0 xl:col-span-2;
   }
+  /* master and detail (I2911): a list and the one entry chosen from it. From the lg
+     breakpoint (1024 px) they stand side by side, the list on the left and the entry on the
+     right, so that at 1280 px both are in the first viewport; below that width they are one
+     column, the list first. The list stays in view beneath the site's bar while the entry is
+     read (the bar's height is --ui-bar, as for the sidebar), and scrolls on its own when it
+     is taller than the window, so no row of it is out of reach while it is stuck. */
+  .mj-ui-split {
+    @apply grid min-w-0 gap-6 lg:items-start;
+    @variant lg {
+      grid-template-columns: minmax(16rem, 1fr) minmax(0, 3fr);
+    }
+  }
+  .mj-ui-split-master {
+    @apply flex min-w-0 flex-col lg:sticky;
+    @variant lg {
+      top: calc(var(--ui-bar, 0rem) + 1.5rem);
+    }
+  }
+  .mj-ui-split-master > .mj-ui-panel {
+    @variant lg {
+      max-height: calc(100vh - var(--ui-bar, 0rem) - 3rem);
+      overflow-y: auto;
+    }
+  }
+  .mj-ui-split-detail {
+    @apply flex min-w-0 flex-col gap-6;
+  }
   .mj-ui-panel {
     @apply flex min-w-0 flex-col gap-4 rounded-2xl p-5;
     background: var(--mj-raised);
@@ -363,8 +392,24 @@
   .mj-ui-panel-body {
     @apply min-w-0 flex-1;
   }
+  /* A screen's sources are one disclosure at its foot (I2912): closed, one line saying how
+     many capabilities the screen read; open, one line per capability with its time, the other
+     ways to ask it and its technical view. No panel carries a footer of its own. */
   .mj-ui-sources {
-    @apply grid gap-1.5 border-t pt-3;
+    @apply rounded-2xl px-5 py-4 text-sm;
+    background: var(--mj-raised);
+    border: 1px solid var(--mj-line);
+    color: var(--mj-muted);
+  }
+  .mj-ui-sources-summary {
+    @apply cursor-pointer select-none text-base font-semibold;
+    color: var(--mj-body);
+  }
+  .mj-ui-sources-summary > .mj-ui-dim {
+    @apply text-sm font-normal;
+  }
+  .mj-ui-source-list {
+    @apply mt-4 grid gap-1.5 border-t pt-4;
     border-color: var(--mj-line);
   }
   .mj-ui-source {

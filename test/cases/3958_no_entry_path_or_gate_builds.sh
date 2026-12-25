@@ -120,7 +120,8 @@ done
 # ---------------------------------------------------------------- 4. the git hooks, in a fixture
 F="$T/hooks"
 mkdir -p "$F/bin" "$F/lib" "$F/scripts/ci" "$F/apps/majordomus-cli/src" "$F/.githooks"
-cp "$ROOT/bin/majordomus-cli" "$F/bin/"; cp "$ROOT/lib/rust_bin.sh" "$F/lib/"
+# lib/common.sh is the pre-commit's first question, whose share this is (I4965)
+cp "$ROOT/bin/majordomus-cli" "$F/bin/"; cp "$ROOT/lib/rust_bin.sh" "$ROOT/lib/common.sh" "$F/lib/"
 cp "$ROOT"/.githooks/pre-commit "$ROOT"/.githooks/commit-msg "$ROOT"/.githooks/pre-push "$F/.githooks/"
 printf '[package]\nname = "fixture"\n' > "$F/apps/majordomus-cli/Cargo.toml"
 : > "$F/apps/majordomus-cli/src/main.rs"

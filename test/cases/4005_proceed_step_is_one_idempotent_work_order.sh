@@ -11,7 +11,8 @@
 #   1. repeating the step at the same state answers the same order, byte for byte, with the
 #      other free parallel-safe issue fanned out beside the one ordered; a later
 #      moment moves only next_due_at, never the key; a changed state is another order;
-#   2. an intent orders only the issues serving its unmet criteria, and once its realisation is
+#   2. an intent orders only the issues serving its unmet criteria, and acting on that order
+#      where no worker asked holds one run queued under its key (I4880); once its realisation is
 #      met (a clean recorded pass of its criterion) the step is done and schedules nothing;
 #   3. /proceed is generated from the declaration for every provider that reads skills, and a
 #      hand edit of either fails `generate editors --check`; this repository holds no second
@@ -132,6 +133,22 @@ jq -e '.outcome == "implement" and .do.issue == "I0002"
   and .intent.met == 0 and .intent.criteria == 1 and .next_due_at != null
   and .fan_out == []' "$W/out" >/dev/null \
   || { note "the intent's order is not the issue serving its unmet criterion:"; cat "$W/out"; }
+# acting on the intent's order where no worker asked holds one run queued under the order's own
+# key and says why, rather than creating nothing: the order always has one execution to be
+# answered (I4880). The intent's plan is critiqued first, as intents.preflight asks before its
+# work starts; `run` is its own process with no peer attached, and nothing is made in the
+# repository.
+mkdir -p .ai/repo/project/critiques
+printf 'intent: probe\nreviewed_at: HEAD\nreviewed_by: the case\nfindings:\n  - id: thin\n    class: insufficient_work\n    subject: probe#a\n    finding: The work is thin.\n    blocking: true\n    resolution:\n      state: planned\n      issue: I0002\n' \
+  > .ai/repo/project/critiques/probe.yaml
+commit "the intent's plan is critiqued"
+"$RB" run "$(q .do.capability)" --input "$(jq -c .do.input "$W/out")" --format json > "$W/act.json" 2> "$W/act.err" \
+  || note "acting on the order failed: $(grep -v 'no server is serving' "$W/act.err")"
+jq -e '.state == "succeeded" and .output.standing == "queued"
+  and .output.idempotency_key == "implement-I0002" and .output.execution.state == "queued"
+  and .output.execution.capability == "devtask.run"
+  and (.output.pending | startswith("no worker is attached"))' "$W/act.json" >/dev/null \
+  || { note "acting on the order did not hold one queued run under its key:"; cat "$W/act.json"; }
 # a clean, recorded pass of the criterion's case: the runner's own report, stamped and recorded
 bash test/cases/01_a.sh || { echo "    the fixture's case does not pass"; exit 1; }
 printf '01_a\tok\t0\tserial\n' > "$W/report.tsv"

@@ -289,7 +289,7 @@ fn newest<T>(items: Vec<T>, limit: Option<usize>, stamp: impl Fn(&T) -> u64) -> 
 /// for (claim, path) in [("c1", "apps/a"), ("c2", "apps/b")] {
 ///     j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: "s1".into(),
 ///         scope: vec![path.into()], intent: Some("work".into()), mode: ClaimMode::Exclusive,
-///         issue: Some("#1".into()) }).unwrap();
+///         issue: Some("#1".into()), epoch: 0 }).unwrap();
 /// }
 /// j.append_own(EventBody::ClaimReleased { claim: "c1".into(), reason: None }).unwrap();
 /// let state = fold(&j.events(), &|_| StreamLiveness::Own);
@@ -516,6 +516,9 @@ pub struct ClaimCounts {
     /// Exclusive, its holder silent past its progress ttl: refusing nobody until it beats.
     #[serde(default)]
     pub suspended: usize,
+    /// Exclusive, and over: another session was admitted under a higher epoch (I3174).
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub superseded: usize,
 }
 
 impl ClaimCounts {
@@ -526,6 +529,7 @@ impl ClaimCounts {
             ClaimState::Released => self.released += 1,
             ClaimState::Expired(_) => self.expired += 1,
             ClaimState::Suspended(_) => self.suspended += 1,
+            ClaimState::Superseded(_) => self.superseded += 1,
         }
     }
 }
@@ -546,7 +550,7 @@ impl ClaimCounts {
 /// for (claim, path) in [("c1", "apps/a"), ("c2", "apps/b")] {
 ///     j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: "s1".into(),
 ///         scope: vec![path.into()], intent: Some("work".into()), mode: ClaimMode::Exclusive,
-///         issue: Some("#1".into()) }).unwrap();
+///         issue: Some("#1".into()), epoch: 0 }).unwrap();
 /// }
 /// j.append_own(EventBody::ClaimReleased { claim: "c1".into(), reason: None }).unwrap();
 /// let state = fold(&j.events(), &|_| StreamLiveness::Own);
@@ -593,7 +597,7 @@ pub struct ClaimBrief {
 /// for (claim, path) in [("c1", "apps/a"), ("c2", "apps/b")] {
 ///     j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: "s1".into(),
 ///         scope: vec![path.into()], intent: Some("work".into()), mode: ClaimMode::Exclusive,
-///         issue: Some("#1".into()) }).unwrap();
+///         issue: Some("#1".into()), epoch: 0 }).unwrap();
 /// }
 /// j.append_own(EventBody::ClaimReleased { claim: "c1".into(), reason: None }).unwrap();
 /// let state = fold(&j.events(), &|_| StreamLiveness::Own);
@@ -690,7 +694,7 @@ pub struct HandoverBrief {
 /// for (claim, path) in [("c1", "apps/a"), ("c2", "apps/b")] {
 ///     j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: "s1".into(),
 ///         scope: vec![path.into()], intent: Some("work".into()), mode: ClaimMode::Exclusive,
-///         issue: Some("#1".into()) }).unwrap();
+///         issue: Some("#1".into()), epoch: 0 }).unwrap();
 /// }
 /// j.append_own(EventBody::ClaimReleased { claim: "c1".into(), reason: None }).unwrap();
 /// let state = fold(&j.events(), &|_| StreamLiveness::Own);
@@ -763,7 +767,7 @@ fn rank(liveness: StreamLiveness) -> u8 {
 /// for (claim, path) in [("c1", "apps/a"), ("c2", "apps/b")] {
 ///     j.append_own(EventBody::ClaimAcquired { claim: claim.into(), session: "s1".into(),
 ///         scope: vec![path.into()], intent: Some("work".into()), mode: ClaimMode::Exclusive,
-///         issue: Some("#1".into()) }).unwrap();
+///         issue: Some("#1".into()), epoch: 0 }).unwrap();
 /// }
 /// j.append_own(EventBody::ClaimReleased { claim: "c1".into(), reason: None }).unwrap();
 /// let state = fold(&j.events(), &|_| StreamLiveness::Own);
@@ -907,6 +911,7 @@ mod tests {
             intent: Some(intent.into()),
             mode: ClaimMode::Exclusive,
             issue: Some(format!("#{claim}")),
+            epoch: 0,
         })
         .unwrap();
     }
@@ -1024,6 +1029,39 @@ mod tests {
         assert_eq!(summary.runtimes[0].claims, suspended);
     }
 
+    /// I3174: an exclusive claim another session was admitted over under a higher epoch is
+    /// counted as superseded, and the claim that holds the scope as held.
+    #[test]
+    fn a_superseded_claim_is_counted_as_superseded() {
+        let j = journal();
+        j.append_own(EventBody::SessionOpened {
+            info: SessionInfo::named("s1", "claude-code"),
+        })
+        .unwrap();
+        for (claim, session, epoch) in [("c1", "s1", 1), ("c2", "s2", 2)] {
+            j.append_own(EventBody::ClaimAcquired {
+                claim: claim.into(),
+                session: session.into(),
+                scope: vec!["apps".into()],
+                intent: None,
+                mode: ClaimMode::Exclusive,
+                issue: None,
+                epoch,
+            })
+            .unwrap();
+        }
+        let state = fold(&j.events(), &|_| StreamLiveness::Own);
+        let summary = summarize(&state, &streams(&state));
+        assert_eq!(
+            summary.claims,
+            ClaimCounts {
+                held: 1,
+                superseded: 1,
+                ..ClaimCounts::default()
+            }
+        );
+    }
+
     /// Claims with no session: an advisory one, an exclusive one it overlaps, and an
     /// exclusive one the second beats to its scope; and a review with a scope.
     fn overlapping() -> CooperationState {
@@ -1040,6 +1078,7 @@ mod tests {
                 intent: None,
                 mode,
                 issue: None,
+                epoch: 0,
             })
             .unwrap();
         }

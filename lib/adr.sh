@@ -1103,9 +1103,11 @@ mj_adr_examine() {
     sb="$(mj_adr_un "$sb")"; sup="$(mj_adr_un "$sup")"; reasons="$(mj_adr_un "$reasons")"
     [ -n "$reasons" ] || continue
     local one
-    printf '%s\n' "$reasons" | tr ';' '\n' | while IFS= read -r one; do
+    # The reporter updates doctor's failure count. A pipeline would lose it
+    # when the subshell running the loop exits.
+    while IFS= read -r one; do
       [ -n "$one" ] && "$report" "$f" "$one"
-    done
+    done < <(printf '%s\n' "$reasons" | tr ';' '\n')
     MJ_ADR_FINDINGS=$((MJ_ADR_FINDINGS + 1)); rc=1
   done < "$MJ_ADR_ROWS"
   # identities are unique. This is the check that was missing when two worktrees each

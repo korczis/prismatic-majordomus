@@ -1,0 +1,29 @@
+id: I5380
+milestone: ci-critical-path
+title: "A screen that says it is current shows the commit the repository is at"
+slug: a-current-screen-shows-the-current-commit
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "The dashboard never carries the previous commit without marking itself as catching up, and case 1096 no longer fails on an unchanged tree."
+why: "On 2026-12-24 master's validate run 51462215418 on 50e0040c9801 failed case 1096 in suite-shard (2): 'once caught up, the dashboard does not show the commit the repository moved to'. The same commit passed it in the pull request's run 51440116762. The case failed 2 times in 36 runs and 0 times in 48 on an idle Mac, with release 1.5.1. The wrong pages were kept: the lead line names the old commit, no element carries data-catching-up, and the next read, 0.3 s later, is right."
+current_state: "In a probe that started a server, read /ui, made one commit and read /ui until nothing was catching up, 2 of about 340 starts gave such a page; in both, the first page after the commit was marked and the second was not. 382 commits under servers that kept running gave none, so the first change after a start is the suspect. The lead line is repository.info's answer. The cause is not proven. Where to look first: capability/readings.rs read_shared, which takes a cached answer as current for the new world, and live.rs reload, which publishes a generation under the stamp taken before the load."
+desired_state: "An answer read before the repository moved is never landed as current for the generation after it."
+scope:
+  - "apps/majordomus-cli/src/capability/readings.rs"
+  - "apps/majordomus-cli/src/capability/executor.rs"
+  - "apps/majordomus-cli/src/live.rs"
+  - "test/cases/1096_no_screen_waits_for_a_source.sh"
+  - ".ai/repo/project/issues/I5380.yaml"
+non_scope:
+  - "Reading the page again in case 1096 until it is right: that would hide the defect the case found"
+depends_on:
+  - "I2486"
+acceptance_criteria:
+  - "A unit test drives the order of events that lands an old answer as current, fails before the change and passes after it"
+  - "300 starts of a server, each followed by one commit, give no unmarked page with the previous commit"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 1096_no_screen_waits_for_a_source"
+evidence_required:
+  - "a_current_screen_shows_the_current_commit"
+created_at: 2026-12-24

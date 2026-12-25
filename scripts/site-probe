@@ -75,6 +75,29 @@ shard_ok() {
   case "${1#*/}" in ''|*[!0-9]*|0) return 1 ;; esac
   [ "${1%/*}" -le "${1#*/}" ]
 }
+# The first port of 8791-8796 this process can bind on every interface, which is what
+# `python3 -m http.server` binds. lsof was asked before, and lsof sees only the sockets of the
+# user it runs as: on lundra the mesh hubs of another user listen on 8791-8793, so the runner's
+# user was told 8791 was free, its server failed to bind behind a /dev/null, and the probe
+# measured the hub, which answers /index.html 404 (I5298). No SO_REUSEADDR: with it, BSD lets a
+# loopback bind succeed beside another socket's wildcard one.
+probe_port() {
+  for c in 8791 8792 8793 8794 8795 8796; do
+    python3 -c 'import socket, sys
+s = socket.socket()
+s.bind(("", int(sys.argv[1])))
+s.close()' "$c" 2>/dev/null && { echo "$c"; return 0; }
+  done
+  return 1
+}
+# The server just started on $PORT is still running. One that could not bind exits, and
+# whatever holds the port answers in its place; a server slower to fail than the first answer
+# is still caught by the index.html guard below, with a less precise reason.
+probe_server_alive() {
+  kill -0 "$SRV" 2>/dev/null && return 0
+  echo "site-probe: the local server on port $PORT exited; another process holds the port (set SITE_PROBE_PORT)" >&2
+  exit 12
+}
 # An unknown flag used to fall through to the full sweep, so a person asking --help waited out
 # every route to be told nothing. `--route` is the worker the pool spawns, not a public flag.
 case "${1:-}" in
@@ -294,7 +317,7 @@ fi
 #                renders, with no label. Not named: its name is its text.
 if [ "$SELF" = 1 ]; then
   PORT="${SITE_PROBE_PORT:-}"
-  if [ -z "$PORT" ]; then for c in 8791 8792 8793 8794 8795 8796; do lsof -ti ":$c" >/dev/null 2>&1 || { PORT=$c; break; }; done; fi
+  [ -n "$PORT" ] || PORT="$(probe_port)" || PORT=""
   [ -n "$PORT" ] || { echo "site-probe: no free port in 8791-8796 (set SITE_PROBE_PORT)" >&2; exit 12; }
   WORK="$(mktemp -d "${TMPDIR:-/tmp}/mj-probe-self.XXXXXX")"
   trap 'rm -rf "$WORK"; [ -n "${SRV:-}" ] && kill "$SRV" 2>/dev/null || true' EXIT
@@ -347,6 +370,7 @@ F.forEach((n,i)=>document.getElementById('f'+i).addEventListener('load',()=>{loa
 HTML
   ( cd "$WORK/srv" && exec python3 -m http.server "$PORT" >/dev/null 2>&1 ) & SRV=$!
   for _ in 1 2 3 4 5 6 7 8 9 10; do curl -s -o /dev/null "http://127.0.0.1:$PORT/run.html" && break; sleep 0.5; done
+  probe_server_alive
   t="$(dump_title "http://127.0.0.1:$PORT/run.html" 1400)"
   [ "$t" = "$TIMED_OUT" ] && { echo "site-probe: the browser did not answer the self-check within ${SITE_PROBE_TIMEOUT}s" >&2; exit 10; }
   fails=0
@@ -376,7 +400,7 @@ fi
 # ---------------------------------------------------------------- the run
 PREFIX="$(sed -n 's/^base_url = "\(.*\)"/\1/p' "$SITE/config.toml" | sed -E 's#^[a-z]+://[^/]+##; s#/$##')"
 PORT="${SITE_PROBE_PORT:-}"
-if [ -z "$PORT" ]; then for c in 8791 8792 8793 8794 8795 8796; do lsof -ti ":$c" >/dev/null 2>&1 || { PORT=$c; break; }; done; fi
+[ -n "$PORT" ] || PORT="$(probe_port)" || PORT=""
 [ -n "$PORT" ] || { echo "site-probe: no free port in 8791-8796 (set SITE_PROBE_PORT)" >&2; exit 12; }
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/mj-probe.XXXXXX")"; trap 'rm -rf "$WORK"; [ -n "${SRV:-}" ] && kill "$SRV" 2>/dev/null || true' EXIT
 # build a copy served under the production prefix, with base_url pointing at this server
@@ -394,6 +418,7 @@ if [ -n "$PREFIX" ]; then mkdir -p "$WORK/srv"; ln -s "$WORK/out" "$WORK/srv$PRE
 else ln -s "$WORK/out" "$WORK/srv"; fi
 ( cd "$WORK/srv" && exec python3 -m http.server "$PORT" >/dev/null 2>&1 ) & SRV=$!
 for _ in 1 2 3 4 5 6 7 8 9 10; do curl -s -o /dev/null "http://127.0.0.1:$PORT$PREFIX/" && break; sleep 0.5; done
+probe_server_alive
 # The guard asks for the *file*, never the directory. `python3 -m http.server` renders a
 # directory listing for a directory with no index.html and answers it 200, so a root that
 # holds no site at all satisfied a request for "/" — while the mount above was wrong every

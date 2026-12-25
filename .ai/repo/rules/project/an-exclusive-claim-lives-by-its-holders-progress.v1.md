@@ -30,8 +30,8 @@ announcement, a claim, or a `mesh beat` naming the phase a long-running process 
 `session_beat` carrying a ttl written for it; every runtime ages the newest one on its own
 clock; and an exclusive claim whose session's beat is older than its ttl (plus the expiry, on
 any runtime but the holder's) is suspended: it refuses nobody until the session beats again.
-Nothing is closed and nothing is taken over — suspension stops the refusal and says so, and
-fencing a resumed holder waits for an epoch (I3174). A session that never beat keeps the
+Nothing is closed and nothing is taken over — suspension stops the refusal and says so; a
+resumed holder is fenced by the higher epoch of the claim admitted meanwhile (I3174). A session that never beat keeps the
 authentication rule's liveness, so a command-line claim and a claim of an older runtime are
 judged exactly as before.
 

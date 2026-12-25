@@ -13,9 +13,13 @@ current_state: "/ui/peers is read-only. The mesh capabilities that change review
 desired_state: "An operator on this machine acts on a review, a handover or their own claim from /ui/peers, and sees the result only when the blackboard shows it."
 scope:
   - "apps/majordomus-cli/src/ui/peers.rs"
+  - "apps/majordomus-cli/src/ui/mod.rs"
   - "share/ui/ui.js"
   - "docs/BLACKBOARD.md"
   - "docs/MAJORDOMUS_UI.md"
+  - "site/data/homepage.toml"
+  - "test/cases/5076_blackboard_actions_go_through_capabilities.sh"
+  - ".ai/repo/project/intents/the-peer-blackboard-is-one-reality.yaml"
 depends_on:
   - "I2983"
 acceptance_criteria:
@@ -24,6 +28,7 @@ acceptance_criteria:
   - "No action on the page changes what it shows before the blackboard shows it"
 validation:
   - "majordomus plan validate"
+  - "bash test/run.sh 5076_blackboard_actions_go_through_capabilities"
 evidence_required:
   - "case_blackboard_actions_go_through_capabilities"
 created_at: 2026-10-19

@@ -14,15 +14,27 @@
 # statuses are evidence claims, not plan claims, and are not read; nor is any table outside
 # the gap matrix's section. It does not judge whether the named issue is still open.
 #
+# Which words of a row are ids is the plan's one grammar (I2901), answered by the executable:
+# `majordomus plan ids --named-by --title <row>` resolves every word shaped like a record id
+# against the tree, and a word with the shape and no record is `unresolved`. No pattern is
+# spelled here, so an adopter's V603 is read as this repository's I2901 is.
+#
 #   scripts/ci/audit-plan-check     report and refuse
 #
-# MJ_ROOT points it at another tree, which is how case 194 drives it over a fixture.
+# MJ_ROOT points it at another tree, which is how case 194 drives it over a fixture; the
+# executable is this tree's (MAJORDOMUS_BIN, else bin/majordomus-cli beside this script).
 # Exit: 0 every planned row names an issue that exists, 10 a finding, 12 the audit, its gap
-# matrix or the plan's issues directory is missing, 2 usage.
+# matrix or the plan's issues directory is missing or the ids could not be read, 2 usage.
 set -eu
 set -o pipefail
 
-ROOT="${MJ_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
+HERE="$(cd "$(dirname "$0")/../.." && pwd)"
+ROOT="${MJ_ROOT:-$HERE}"
+# a launcher named in MAJORDOMUS_BIN is refused at once, before anything is checked (I4914)
+# shellcheck source=../../lib/rust_bin.sh
+. "$HERE/lib/rust_bin.sh"
+mj_rust_bin_guard "$HERE" 'audit-plan-check: ' || exit 12
+CLI="${MAJORDOMUS_BIN:-$HERE/bin/majordomus-cli}"
 cd "$ROOT"
 [ $# -eq 0 ] || { echo "audit-plan-check: unknown option $1" >&2; exit 2; }
 
@@ -31,9 +43,10 @@ ISSUES=".ai/repo/project/issues"
 [ -f "$AUDIT" ] || { echo "audit-plan-check: $AUDIT is missing; it is where the gap matrix is" >&2; exit 12; }
 [ -d "$ISSUES" ] || { echo "audit-plan-check: $ISSUES is missing; it is the plan a planned row names" >&2; exit 12; }
 
-# One line per row of a matrix table: "<line>\t<section>\t<capability>\t<planned 0|1>\t<ids>".
+# One line per row of a matrix table: "<line>\t<section>\t<capability>\t<planned 0|1>".
 # The matrix is the `## ... Gap matrix` section up to the next `## ` heading, fences excluded;
 # a table counts when its header has a `status` column. Exit 3 when the section is not there.
+# Which ids a planned row names is asked of the executable afterwards, by the row's line.
 rows_of_the_matrix() {
   awk '
     function cells(line, arr,   t, n, i) {
@@ -50,20 +63,6 @@ rows_of_the_matrix() {
       for (i = 1; i <= n; i++) if (a[i] !~ /^:?-+:?$/) return 0
       return n > 0
     }
-    # every issue id in the row once: I and four or more digits, not inside a longer word
-    function ids(line,   t, out, seen, id, before, after) {
-      t = line; out = ""
-      while (match(t, /I[0-9][0-9][0-9][0-9]+/)) {
-        id = substr(t, RSTART, RLENGTH)
-        before = RSTART > 1 ? substr(t, RSTART - 1, 1) : ""
-        after = substr(t, RSTART + RLENGTH, 1)
-        if (before !~ /[A-Za-z0-9_]/ && after !~ /[A-Za-z0-9_]/ && !(id in seen)) {
-          seen[id] = 1; out = out (out == "" ? "" : " ") id
-        }
-        t = substr(t, RSTART + RLENGTH)
-      }
-      return out
-    }
     /^[[:space:]]*(```|~~~)/ { fence = !fence; next }
     fence { next }
     /^## / { insec = (tolower($0) ~ /gap matrix/); if (insec) found = 1; section = "-"; scol = 0; prev = ""; next }
@@ -79,7 +78,7 @@ rows_of_the_matrix() {
       cells($0, c)
       s = tolower(c[scol]); gsub(/[*_`]/, "", s); sub(/^[[:space:]]+/, "", s)
       cap = c[1]; if (cap == "") cap = "-"
-      printf "%d\t%s\t%s\t%d\t%s\n", NR, section, cap, (s ~ /^planned([^a-z]|$)/), ids($0)
+      printf "%d\t%s\t%s\t%d\n", NR, section, cap, (s ~ /^planned([^a-z]|$)/)
       next
     }
     { scol = 0; prev = "" }
@@ -99,23 +98,36 @@ if [ -z "$rows" ]; then
   exit 12
 fi
 
+# ids_of <line>: the words of that row of the audit that are, or are shaped like, a record id —
+# "<word>\t<issue|milestone|unresolved>" per line — as the executable reads them against $ROOT.
+ids_of() {
+  local row
+  row="$(sed -n "${1}p" "$AUDIT")"
+  "$CLI" plan ids --named-by --title "$row" --repo "$ROOT" 2>/dev/null \
+    | awk -F'\t' '$3 == "shaped" { print $1 "\t" $2 } $3 == "unresolved" { print $1 "\tunresolved" }'
+}
+
 findings=""; n_rows=0; n_planned=0
 tab="$(printf '\t')"
-while IFS="$tab" read -r line section cap planned ids; do
+while IFS="$tab" read -r line section cap planned; do
   n_rows=$((n_rows + 1))
   [ "$planned" = 1 ] || continue
   n_planned=$((n_planned + 1))
   where="$AUDIT:$line row '$cap' ($section)"
+  ids="$(ids_of "$line")" || { echo "audit-plan-check: the ids of $where could not be read ($CLI plan ids failed)" >&2; exit 12; }
   if [ -z "$ids" ]; then
     findings="$findings  UNPLANNED  $where is planned and names no issue
 "
     continue
   fi
-  for id in $ids; do
-    [ -f "$ISSUES/$id.yaml" ] \
+  while IFS="$tab" read -r id kind; do
+    [ -n "$id" ] || continue
+    [ "$kind" = issue ] \
       || findings="$findings  MISSING    $where is planned as $id, which no $ISSUES/$id.yaml declares
 "
-  done
+  done <<EOF
+$ids
+EOF
 done <<EOF
 $rows
 EOF

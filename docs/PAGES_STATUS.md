@@ -5,7 +5,11 @@ baselines under `.ai/repo/benchmarks/pages/`. Do not edit; measure with
 `scripts/pages benchmark --write-baseline` and regenerate. The architecture behind these
 numbers is [`GITHUB_PAGES_PERFORMANCE.md`](GITHUB_PAGES_PERFORMANCE.md).
 
+<<<<<<< HEAD
 Generated from canonical inputs `05a1c9bb492e`.
+=======
+Generated from canonical inputs `c2f40323db67`.
+>>>>>>> origin/master
 
 ## Controlled budget
 

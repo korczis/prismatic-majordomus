@@ -145,12 +145,58 @@ fn intent_href(id: &str) -> String {
 
 // ---------------------------------------------------------------- the list
 
+/// What the plan holds of the intents' milestones: which each intent names, and how many
+/// issues of each are done. An answer either capability cannot give says nothing here; the
+/// page's other numbers are not the plan's and stay.
+struct Plan {
+    intents: serde_json::Value,
+    roadmap: serde_json::Value,
+}
+
+impl Plan {
+    fn ask(ctx: &Context) -> Self {
+        Self {
+            intents: ask(ctx, "intents.list", json!({})).unwrap_or_default(),
+            roadmap: ask(ctx, "plan.roadmap", json!({})).unwrap_or_default(),
+        }
+    }
+
+    /// The sentence of an intent whose criteria are met and whose milestones hold open
+    /// issues, the one `/ui` says too (I2904).
+    fn still_open(&self, intent: &str, met: usize, criteria: usize) -> Option<String> {
+        let milestones: Vec<String> = self.intents["intents"]
+            .as_array()?
+            .iter()
+            .find(|i| i["id"] == intent)?["milestones"]
+            .as_array()?
+            .iter()
+            .filter_map(|m| m["id"].as_str().map(str::to_string))
+            .collect();
+        let roadmap = self.roadmap["milestones"].as_array()?;
+        crate::ui::intent::still_open(met, criteria, &milestones, roadmap)
+    }
+}
+
+/// The criteria met of all, with what is still open beside them when something is.
+fn met_of(met: usize, criteria: usize, open: Option<String>) -> String {
+    match open {
+        Some(open) => format!("{met}/{criteria} · {open}"),
+        None => format!("{met}/{criteria}"),
+    }
+}
+
+/// What is still open, as the sentence of the intent's own page.
+fn still_open_line(open: String) -> El {
+    el("p").class("mj-prose").text(open)
+}
+
 /// Every intent with how far reality is from it and who is realising it.
 pub fn list(ctx: &Context) -> Page {
     let r: IntentRealization = match ask(ctx, "intent_realization.work", json!({})) {
         Ok(r) => r,
         Err(e) => return failed(Area::Intents, "Intents", e),
     };
+    let roadmap = Plan::ask(ctx);
     let met: usize = r.intents.iter().map(|i| i.met).sum();
     let criteria: usize = r.intents.iter().map(|i| i.criteria).sum();
     let rows: Vec<El> = r
@@ -160,7 +206,11 @@ pub fn list(ctx: &Context) -> Page {
             row(vec![
                 id_cell(intent_href(&i.intent), i.intent.clone()),
                 cell(stage_badge(i.stage)),
-                text_cell(format!("{}/{}", i.met, i.criteria)),
+                text_cell(met_of(
+                    i.met,
+                    i.criteria,
+                    roadmap.still_open(&i.intent, i.met, i.criteria),
+                )),
                 text_cell(i.work.len().to_string()),
                 text_cell(if i.providers.is_empty() {
                     "—".to_string()
@@ -320,6 +370,11 @@ pub fn intent(ctx: &Context, id: &str) -> Page {
                     )),
             )
             .child(criteria_bar(i.met, total))
+            .children(
+                Plan::ask(ctx)
+                    .still_open(&i.id, i.met, total)
+                    .map(still_open_line),
+            )
             .child(facts(vec![
                 ("Stage", Node::Element(stage_badge(i.stage))),
                 ("Verdict", Node::Element(verdict_badge(i.verdict.state))),
@@ -642,6 +697,31 @@ mod tests {
             html.contains(&provenance_badge(IntentLinkProvenance::Declared).render()),
             "{html}"
         );
+    }
+
+    /// An intent whose criteria are met says what its milestones still hold open, on the list
+    /// and on its page; an answer the plan cannot give says nothing (I2904).
+    #[test]
+    fn an_intent_met_with_open_issues_says_how_many() {
+        let intents = json!({ "intents": [
+            { "id": "a-goal", "milestones": [{ "id": "m1" }] }, { "id": "bare" } ] });
+        let roadmap = json!({ "milestones": [
+            { "id": "m1", "counts": { "required": 3, "by_status": { "DONE": 1 } } } ] });
+        let plan = |intents: &serde_json::Value, roadmap: &serde_json::Value| Plan {
+            intents: intents.clone(),
+            roadmap: roadmap.clone(),
+        };
+        let known = plan(&intents, &roadmap);
+        let open = known.still_open("a-goal", 2, 2).expect("two are open");
+        assert!(open.contains("2 issue(s) still open"), "{open}");
+        assert!(met_of(2, 2, Some(open.clone())).starts_with("2/2 · criteria met"));
+        assert!(still_open_line(open).render().contains("still open"));
+        assert_eq!(met_of(1, 2, known.still_open("a-goal", 1, 2)), "1/2");
+        assert_eq!(known.still_open("absent", 1, 1), None);
+        assert_eq!(known.still_open("bare", 1, 1), None);
+        let nothing = json!(null);
+        assert_eq!(plan(&nothing, &roadmap).still_open("a-goal", 1, 1), None);
+        assert_eq!(plan(&intents, &nothing).still_open("a-goal", 1, 1), None);
     }
 
     #[test]

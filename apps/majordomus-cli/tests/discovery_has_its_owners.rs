@@ -44,6 +44,11 @@ const OWNERS: &[(&str, usize, &str)] = &[
         "completion reads the command graph without the layer",
     ),
     (
+        "src/commands/plan.rs",
+        1,
+        "plan ids reads two record directories without the index App::load builds (I2901)",
+    ),
+    (
         "src/worktree/trunk.rs",
         1,
         "the trunk thresholds a checkout given by its path declares",

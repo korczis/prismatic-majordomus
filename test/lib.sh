@@ -201,6 +201,12 @@ rust_bin() {
       mj_rust_bin_missing "$ROOT" "$MAJORDOMUS_BIN" '    '
       return 1
     fi
+    # A launcher is a script, so the library is sourced only for a script (I4914).
+    if [ "$(head -c 2 "$MAJORDOMUS_BIN" 2>/dev/null)" = '#!' ]; then
+      # shellcheck source=test/lib/rust_bin.functions.sh # I4381: its names only, see above
+      . "$ROOT/lib/rust_bin.sh"
+      mj_rust_bin_guard "$ROOT" '    ' || return 12
+    fi
     printf '%s' "$MAJORDOMUS_BIN"; return 0
   fi
   local rb

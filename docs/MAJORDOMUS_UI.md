@@ -45,7 +45,8 @@ The shared server of a checkout serves two surfaces a person reads.
 The UI is where a person is sent first, and it is not a view of the registry: its navigation
 is its screens, its words are the delivery's. It refers to the Cockpit only as the technical
 view of what a screen read (ADR 0135), and in the frame:
-- the "technical view" link on each source line, to the Cockpit's page for that capability;
+- the "technical view" link on each line of a screen's Sources disclosure, to the Cockpit's
+  page for that capability;
 - the technical view of an object a screen names and the UI has no screen of its own for (a
   document, a test, a declaring file, a feature's or a deployment's record), to the Cockpit's
   page for that object;
@@ -63,14 +64,14 @@ lists it), declared beside the Cockpit in `apps/majordomus-cli/src/web/discover.
 |---|---|---|
 | Dashboard | `/ui` | `repository.info`, `health.report`, `release.version`, `distribution.releases`, `plan.status`, `plan.roadmap`, `mesh.peers`; the queue on its own route |
 | Command | `/ui/command` | `commands.list` (its `origin` filter is the screen's tabs), `executions.list`; `capabilities.list` for the capability a command is |
-| Intent workspace | `/ui/idd` | `intents.list`, `plan.roadmap`, `plan.issues`, `plan.waves`, `plan.next`: one intent (`?intent=`, else the first `intents.list` reports executing, then verifying, planned, declared — the rule is printed) with its inspector, the milestones it names in the roadmap's order with what each waits for, every issue of those milestones or naming the intent by wave with its status, priority, blockers and the move its status allows; `?issue=` opens that issue's move panel on the screen itself, the form the Cockpit's issue page renders, wired by the one module both surfaces load (`share/cockpit/moves.js`, named by the page as `data-moves-lib`) and made by `plan.transition` as an execution, which refuses a move the plan does not allow and names why, the waves those issues occupy with the scope conflicts that serialise them, and their dependency graph over a table of the same edges. Why the intent stands where it stands is asked on its own route (`/ui/panels/standing?intent=`, `intent_realization.explain`, which takes seconds): the sentences its stage and verdict rest on, each unmet criterion with its evidence state, the command that reproduces it and the issues serving it, the work realising the intent with each link's provenance, and its drift. `executions.list` gives every `plan.transition` this server ran on the intent's issues, newest first, each leading to its execution on the Cockpit. The screen reads itself again when an execution of its server ends on `/events`, and says what that channel is doing (below). It decides no status, wave or membership of its own |
+| Intent workspace | `/ui/idd` | `intents.list`, `intents.record` (the chosen intent in full, with the gap and the critique recorded for it, or that none is), `plan.roadmap`, `plan.issues`, `plan.waves`, `plan.next`: the list of intents and the one chosen from it as master and detail — from 1024 px side by side, the list on the left and kept in view while the intent is read, so that at 1280 px both are in the first viewport; one column below that width, the list first (I2911, measured by case 3220), each row with its progress, the criteria met of all from `intents.list` and the issues done of all that serve it from `plan.issues` (I2913) — one intent (`?intent=`, else the first `intents.list` reports executing, then verifying, planned, declared — the rule is printed) with its inspector, the milestones it names in the roadmap's order with what each waits for, every issue of those milestones or naming the intent by wave with its status, priority, blockers and the move its status allows (`plan::Transition`'s own rule, the one `plan.transition` refuses by, I2902), narrowed to one status by `?status=` (I2918) — an intent whose criteria are met while its milestones hold open issues says how many (I2904), and the list is walked with the arrow keys (I2919); `?issue=` opens that issue's move panel on the screen itself, the form the Cockpit's issue page renders, wired by the one module both surfaces load (`share/cockpit/moves.js`, named by the page as `data-moves-lib`) and made by `plan.transition` as an execution, which refuses a move the plan does not allow and names why, the waves those issues occupy with the scope conflicts that serialise them, and their dependency graph over a table of the same edges. Why the intent stands where it stands is asked on its own route (`/ui/panels/standing?intent=`, `intent_realization.explain`, which takes seconds): the sentences its stage and verdict rest on, each unmet criterion with its evidence state, the command that reproduces it and the issues serving it, the work realising the intent with each link's provenance, and its drift. `executions.list` gives every `plan.transition` this server ran on the intent's issues, newest first, each leading to its execution on the Cockpit. The screen reads itself again when an execution of its server ends on `/events`, and says what that channel is doing (below). It decides no status, wave or membership of its own |
 | Roadmap | `/ui/roadmap` | `plan.roadmap`, `plan.status`, `intents.list`; one milestone (`?milestone=`) in the inspector, with `plan.issues`: its issues, what can start, its critical path and its neighbours; one intent (`?intent=`) in its inspector: its statement, invariants and criteria with their evidence, and the milestones and issues that serve it |
 | Issues & PRs | `/ui/work` | `plan.status`, `plan.issues`; the queue on its own route, one pull request (`?pr=`) in its detail |
-| Issues | `/ui/issues` | `plan.issues`, `plan.status`, `plan.roadmap`: every issue, narrowed by `?status=` (the plan's own statuses as tabs), `?milestone=`, `?priority=` and `?q=`, each leading to its inspector |
+| Issues | `/ui/issues` | `plan.issues`, `plan.status`, `plan.roadmap`: every issue, narrowed by `?status=` (the plan's own statuses as tabs), `?milestone=`, `?priority=` and `?q=`, fifty at a time (`?page=`), each leading to its inspector |
 | PR Drain | `/ui/prs` | `plan.issues` (one issue, `?issue=`); `integration.queue` (one count per lane it counted) and `integration.events` on its own route (`/ui/panels/drain`), narrowed by `?disposition=`, `?lane=` and `?q=`, one pull request (`?pr=`) in the inspector with what the executor did to it, the lane's recent activity, and its merges per day over the fortnight the trail ends on |
 | Capabilities | `/ui/capabilities` | `repository.info`, `capabilities.list` by kind; one capability (`?id=`) from `capabilities.describe` |
 | Mesh | `/ui/mesh` | `mesh.peers`, `mesh.events`, `mesh.state` (live claims); one machine (`?node=`) in the inspector, and who holds each seat of [rule `project.the-cooperation-model-is-the-owners-word`](../.ai/repo/rules/project/the-cooperation-model-is-the-owners-word.v2.md) read from the claims |
-| Peers | `/ui/peers` | `blackboard.snapshot`, read through the live channel's shared read: every worker of every board and linked machine with its intent and claims, the claims that meet, the reviews and handovers that wait, the typed relations and every source; read again when the channel says the blackboard changed ([Followed live](#followed-live)) |
+| Peers | `/ui/peers` | `blackboard.snapshot`, read through the live channel's shared read: every worker of every board and linked machine with its intent and claims, the claims that meet, the reviews and handovers that wait, the typed relations and every source; read again when the channel says the blackboard changed ([Followed live](#followed-live)). A review is answered, a handover taken and a claim of this runtime's current run released from it, each through its capability; which claims are of that run is `mesh.cooperation`'s to say ([Acting on the blackboard](#acting-on-the-blackboard)) |
 | CI/CD & Releases | `/ui/delivery` | `distribution.releases`, `release.version`, `release.currency` (whether the work landed since the last release is released: current, owed or overdue, how many commits wait and since when, the release it is measured from and the version required next), `deploy.list`, `gates.model`, `integration.timings` (each check's median, 90th percentile and longest run, and the open heads that waited longest, each leading to its pull request) |
 | Deployments | `/ui/deployments` | `deploy.list` (what the layer declares); `deploy.observed` (what the forge recorded: where each environment stands, every deployment to every environment — GitHub Pages among them — and every release, each commit, ref, environment, run and release a link); `delivery.report` on its own route |
 | Trends | `/ui/trends` | `delivery.trends`: the series `scripts/pages trends` wrote to `site/data/trends.json` (schema `trends/v1`, never committed, never derived), read from the checkout when the screen is asked. Coverage as percentage lines (lines, functions, regions: covered over total) and wall and queued minutes per run as inline SVG, the slowest job medians in a table and every run's figures as text. A run that measured no coverage is a gap in the line, never zero. A checkout with no such file, or a file of another schema, answers `no trends recorded in this checkout: the series is written by the pages publication`; the screen writes nothing |
@@ -78,7 +79,7 @@ lists it), declared beside the Cockpit in `apps/majordomus-cli/src/web/discover.
 | Knowledge | `/ui/knowledge` | `knowledge_base.status`, `knowledge_base.candidates`: the candidates awaiting review, newest first and bounded with what is left out counted, the subjects they are about, and whether the deriver is still writing. The review's commands are named as text; the screen promotes and rejects nothing |
 | Documentation | `/ui/docs` | `objects.list` (features, documents), `web.surfaces` |
 | Governance | `/ui/governance` | `rules.report`, each rule named and leading to its inspector; one rule (`?rule=`) from `rules.show`: what it states, how it is enforced, the tests that prove it, what is missing, and the rules around it |
-| Observatory | `/ui/observatory`, and `/ui/kiosk` as its preset | `mesh.peers`, `mesh.events`, `mesh.state`, `plan.roadmap`, `distribution.releases`, `release.version`, `health.report`, `economics.runs`, `repository.info`, `rules.report`, `evidence.report`, `quality.report`, `plan.waves`, `distribution.status`, `capabilities.list`: fifteen scenes, each drawn from what its sources answered or named as unavailable with the source's reason ([The Observatory](#the-observatory)) |
+| Observatory | `/ui/observatory`, and `/ui/kiosk` as its preset | `mesh.peers`, `mesh.events`, `blackboard.snapshot`, `plan.roadmap`, `distribution.releases`, `release.version`, `health.report`, `economics.runs`, `repository.info`, `rules.report`, `evidence.report`, `quality.report`, `plan.waves`, `distribution.status`, `capabilities.list`: fifteen scenes, each drawn from what its sources answered or named as unavailable with the source's reason ([The Observatory](#the-observatory)) |
 
 The navigation is `SCREENS` in `apps/majordomus-cli/src/ui/mod.rs` and nothing else. A test
 compares it with the dispatcher's arms, so a screen without a route, or a route without a
@@ -88,7 +89,8 @@ navigation: a link to nothing is a dead end.
 Every screen has the same shape:
 - a hero band, with the screen's glyph, title, tagline and lead, the brand mark lit behind
   them, and a row of KPI tiles;
-- a grid of panels;
+- a grid of panels — or, on the Intent workspace, a list and the entry chosen from it side
+  by side (master and detail, `mj-ui-split`);
 - the frame around both: at the top the site's navbar ([below](#the-navbar-comes-from-the-site)),
   beneath it the sidebar of screens with the version card at its foot, and the tool bar with
   the search, the time the screen was read, and the other surfaces (documentation, API,
@@ -182,9 +184,13 @@ factors of its rank. A number the queue did not observe is said to be unobserved
 
 Every value is a reading: the value at an RFC 6901 pointer into one capability's answer
 (`apps/majordomus-cli/src/ui/source.rs`). A tile shows its capability and pointer under its
-value. A panel closes with its sources. Each source is named with how long it took, and with
-every other way to ask the same question, as the capability declares them through
-`capabilities.describe`:
+value. A screen closes with its sources: one "Sources" disclosure at its foot, closed until it
+is opened, naming every capability the screen's panels read, once, with how long it took
+(I2912). Each panel declares its sources in place and the frame gathers the lines
+(`view::disclose_sources`), so no panel carries a footer of its own; a panel fetched into the
+screen after it painted (below) hands its lines to the same disclosure, and a source two panels
+read from is named one time. Each source is named with how long it took, and with every other
+way to ask the same question, as the capability declares them through `capabilities.describe`:
 - **API**: the route, linked, so a browser opens the same answer as JSON;
 - **CLI**: the command a person types, `majordomus <path>`;
 - **MCP**: the tool an agent calls;
@@ -324,6 +330,33 @@ refresh runs as on every other screen.
 `/ui/peers` is the first such screen. The published snapshot withholds it (I2984): it names
 every worker's intent, worktree and machine as they are now.
 
+### Acting on the blackboard
+
+`/ui/peers` puts the actions the blackboard's records already have beside the records (I2999).
+An open review carries the form of `mesh.review.answer` (a verdict and a note), an untaken
+handover the form of `mesh.handover.consume`, and a claim of this runtime's current run the
+form of `mesh.release`, the only claims that capability lets go of. Each form names the
+capability (`data-mj-act`), its route, the input field that names the record and the record.
+`ui.js` posts it as JSON to the capability's own route, through the Cockpit's JSON client
+(`api.js`). What the server sends back is what any HTTP client gets. The page has no session of
+its own, so the operator names the session to answer or take as once, above the table.
+
+Everything about an action is read from `capabilities.describe`: the route, the title, and the
+execution policy. The policy decides whether this reader is offered the action
+(`ExecutionPolicy::admits_remote`, the router's own test) and whether the page asks before it
+runs (`needs_confirmation`). A reader on another host is offered no form, and each panel says
+why in the words the route would answer (ADR 0126). Buttons are rendered disabled and enabled by
+the script, so a page without it offers nothing it cannot do.
+
+A refusal is shown with the capability's own code and reason, and the row stays. An answer the
+capability accepted changes nothing on the page. The form says it waits, and the row leaves
+only when a reading of the screen no longer holds the record, which the blackboard's next frame
+brings. The line marked `data-mj-acted` then says it is done. Nothing is decided on a timer.
+What an operator typed in a form survives the screen being read again on every frame.
+`test/cases/5076_blackboard_actions_go_through_capabilities.sh` proves it in a real browser at
+desktop and phone width. It holds the frames back to show that the row waits for the blackboard,
+then reads the page from another host and finds no action offered.
+
 ## Relationship graphs
 
 A relationship the source records is drawn as a graph: the dependencies between
@@ -366,7 +399,7 @@ the same facts as rows, how long it stays, and its character:
 | `tokens` | Token Spectrum | `economics.runs` | Evidence |
 | `heartbeat` | System Pulse | `health.report` | Dashboard |
 | `delivery` | Delivery Tree | `distribution.releases` | CI/CD & Releases |
-| `coop` | Cooperation Choreography | `mesh.state` | Mesh |
+| `coop` | Cooperation Choreography | `blackboard.snapshot` | Peers |
 | `proof` | Proof Lattice | `rules.report` | Governance |
 | `claims` | Claim Ledger | `evidence.report` | Evidence |
 | `surface` | Surface Atlas | `quality.report` | Capabilities |
@@ -378,6 +411,31 @@ the same facts as rows, how long it stays, and its character:
 
 The table is a reading aid; the list in the module is what the page, the script and case 3011
 read, and the page prints each scene's own `requires`.
+
+The cooperation scene (`coop`) is the blackboard's (I2985, ADR 0176). It asks
+`blackboard.snapshot` exactly as `/ui/peers` asks it and joins no journal of its own, so the
+wall display shows the workers that screen shows: a board peer with no mesh session is a dancer,
+and a peer and a session are one dancer only where the blackboard joined them. Board peers stand
+on the inner ring and mesh sessions on the outer one, bright while they are here. A ribbon is a
+claim, thick when exclusive and rose when the mesh marked it conflicted; a line joins two workers
+whose claims meet, solid when the conflict is confirmed and dashed while it is potential; a
+thread carries a review from the worker who asked to the worker it asks; the sparks at the
+centre are the untaken handovers and the reviews asked of nobody the blackboard found, because
+the journal names no recipient for a handover. The scene carries each worker's key, a short name
+(its board position or its session's own name), where it was found, whether it is here, its
+client and the kind of each claim, and never an intent, a scope, a path, a worktree, a branch or
+a machine; a source the blackboard could not read is named with its state, not its reason. Those
+are `/ui/peers`'s to show, and the scene links to it.
+
+The scene declares the channel it follows (`follows` in `SCENES`): the blackboard's,
+`/events?follow=blackboard&frames=snapshot`. The script opens it through the UI's one socket
+client, where the page names the live channel, and reads its page again on every snapshot frame,
+a connection's first one included, one reading at a time. A reading whose blackboard was read
+before the change that asked comes back `catching_up`, and the page is read again after 400 ms,
+doubling to 6.4 s, until it is current. The status says how the scene is fed: pushed by the
+server, opening or reconnecting its channel, or read every minute once the channel is closed;
+the stage carries the same word in `data-channel`. Case 5074 holds it in a real browser: an
+announcement made after the page loaded is drawn without a reload, at desktop and phone width.
 
 The last seven (`proof` to `ladder`, ADR 0160) read what the repository proves and need no
 mesh, so they are drawn on the public site too. They are counted, never estimated: a mark is a
@@ -433,17 +491,21 @@ The display's own state is readable for an inspector or an evidence run: the sec
 and `trace()` (the last 24 choices of the rotation with their reasons). The evidence of the
 gates is taken through it by `scripts/lib/ui-observatory.mjs`.
 
-On the public site the process that takes the snapshot runs no mesh. There `mesh`, `activity`
-and `coop` draw the recording the repository carries (`.ai/repo/observatory/recording.json`,
-read by `observatory.replay`), and the status says `REPLAY` with the time it was recorded and
-`not live`. A scene the recording does not carry is unavailable and says why; a recording that
-cannot be read is a failed source, never a scene. `tokens` is unavailable while no run is
-recorded.
+On the public site the process that takes the snapshot runs no mesh and no server, so the
+blackboard it reads holds no worker. There `mesh`, `activity` and `coop` draw the recording the
+repository carries (`.ai/repo/observatory/recording.json`, read by `observatory.replay`), and
+the status says `REPLAY` with the time it was recorded and `not live`. A scene the recording
+does not carry is unavailable and says why; a recording that cannot be read is a failed source,
+never a scene. The cooperation scene replays only a recording of the blackboard's model: the
+recording committed on 2026-10-14 predates it, so the scene says that its recording is of an
+earlier model and is not drawn until it is captured again. `tokens` is unavailable while no run
+is recorded.
 
 The recording is the answer of `observatory.capture` on a server that runs the mesh, saved as
 it came and committed. It names nothing by its identity: machines are `machine 1`, `machine 2`
-in the order the mesh listed them, runtimes and sessions are ordinals, and an event keeps its
-kind, its logical clock and its time. Its manifest names the capabilities it was read from,
+in the order the mesh listed them, runtimes are ordinals, the blackboard's workers are
+`worker 1`, `worker 2` in the order it listed them (a conflict's sides and a review's thread
+name those ordinals), and an event keeps its kind, its logical clock and its time. Its manifest names the capabilities it was read from,
 the window of events it holds (first and last time and logical clock) and what was removed
 and why; `observatory.replay` refuses a recording with an event that lacks its kind, clock or
 time, naming the event. A recording is a moment; it is replaced by capturing again. What is still open is in [What it does not do yet](#what-it-does-not-do-yet).
@@ -452,7 +514,8 @@ time, naming the event. A recording is a moment; it is replaced by capturing aga
 
 Every screen is complete HTML, and the menu of a narrow screen opens with a checkbox and its
 label. `share/ui/ui.js` is the only script of the UI's own: it pulls in slow panels, refreshes
-the screen, draws graphs, loads `live.js` on a screen that follows the live channel, reveals
+the screen, draws graphs, loads `live.js` on a screen that follows the live channel, wires the
+actions `/ui/peers` offers ([Acting on the blackboard](#acting-on-the-blackboard)), reveals
 the bar's search button and keeps the sidebar beneath the bar. The bar's menus and theme toggle run on the site's own two scripts. The one inline script is the theme
 statement the policy allows by its digest, the same one the Cockpit ships. A served test
 asserts that the UI and the Cockpit carry one identical policy.
@@ -487,8 +550,11 @@ issue. Every control is a link or a GET form to the same screen with the choice 
 so a view can be bookmarked, shared and reloaded, the back button undoes a choice, and the
 screen needs no script to be used. A value a link carries is read as the source's own
 vocabulary or dropped: a disposition or lane is a word of the queue (lower case, digits,
-underscores), an issue is `I` and four digits, a pull request is a number; anything else is
-not echoed. On the PR Drain the choices travel to the deferred panel's route, so the slow
+underscores), an issue is a word with the plan's one record id grammar (a capital letter and
+three or more digits, as `majordomus plan ids` reads it; I2901), a pull request is a number;
+anything else is not echoed. The issues a pull request names, in its title or its branch, are
+the words of that grammar whose record the tree holds — `V603` when `V603.yaml` is under the
+plan's issues, never a word with the shape and no record. On the PR Drain the choices travel to the deferred panel's route, so the slow
 part of the screen answers the same question as the rest of it.
 
 ## Adding a screen
@@ -529,6 +595,7 @@ they cost. It renders nothing itself. What it changes is only what a file cannot
 | a link into the served documentation (`/docs/…`) | the same page of the published site |
 | the script reads the screen again every minute and follows the executions of its server | it does neither: the body carries `data-snapshot` |
 | a slow panel is a placeholder (`data-panel-src`) the script fills once the screen has painted | the panel itself, already read: the snapshot asks every page with the `X-Majordomus-Snapshot` header and the UI puts each panel where its placeholder stood |
+| a move (`data-live-move`): the workspace's primary action, a move in the table of an intent's work | a disabled control naming the same move, with "live only" beside it leading to the move's route, which the snapshot relinks to its page about the live UI (I2910) |
 | "Read at" in the tool bar | also a notice on every page: the commit, the time, the executable, and a link to the live UI |
 
 A snapshot knows what the UI could read where it was taken. A Pages runner has no mesh, no
@@ -586,7 +653,8 @@ probe refuses a published first screen with an undecided figure, and
   drawn.
 - Milestones carry no dates, so the roadmap is a sequence and a graph, never a calendar.
 - The Observatory's replay on the public site is as old as the last capture that was
-  committed; nothing captures one on a schedule. Between readings of its page it follows the
-  journal by asking for the events above its cursor; nothing is pushed to it. Its gates and
+  committed; nothing captures one on a schedule. Between readings of its page the river
+  follows the journal by asking for the events above its cursor, and only the cooperation
+  scene is pushed (the blackboard's channel). Its gates and
   the measurements behind them are in `.ai/repo/benchmarks/observatory/manifest.json`; a
   frame rate there is headless Chromium's on the machine it names, not a panel's.

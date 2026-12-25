@@ -406,6 +406,10 @@ majordomus doctor                 # verify the whole chain
 
 Counts are derived on every invocation. None is written down anywhere, here included.
 
+## A rule charges the record that can fix it
+
+A rule's finding names the record whose change removes it. When the cheapest edit that passes a rule deletes a link, a citation, a test or a check, the rule is wrong: it charges the debt to the wrong side. A gate that charged a page for linking to a thin target got its links removed instead of its targets written. The test of such a rule seeds both sides, and shows that the correct edit passes and that removing the evidence does not.
+
 ## What was rejected
 
 The design input for this layer was a large platform's enforcement system. Most of it does

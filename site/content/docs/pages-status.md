@@ -1,7 +1,7 @@
 +++
 title = "GitHub Pages performance status"
 description = "the current numbers behind that document: the controlled budgets, the paths that start a publication, and the last measured build-and-check path per platform. Generated from `.ai/repo/ci/pages.yaml` and `.ai/repo/benchmarks/pages/`; never edited"
-weight = 84
+weight = 85
 [extra]
 source = "docs/PAGES_STATUS.md"
 +++
@@ -13,7 +13,11 @@ baselines under `.ai/repo/benchmarks/pages/`. Do not edit; measure with
 `scripts/pages benchmark --write-baseline` and regenerate. The architecture behind these
 numbers is [`GITHUB_PAGES_PERFORMANCE.md`](@/docs/github-pages-performance.md).
 
+<<<<<<< HEAD
 Generated from canonical inputs `05a1c9bb492e`.
+=======
+Generated from canonical inputs `c2f40323db67`.
+>>>>>>> origin/master
 
 ## Controlled budget
 

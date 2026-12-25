@@ -534,7 +534,9 @@ Nothing registers a path: git is the registry, and adding a branch edits nothing
 worktree somewhere else is a typed diagnostic on every surface — the command line, MCP,
 `/api/v1/worktrees`, the Cockpit — and `worktree migrate` brings it home with its
 uncommitted work, fingerprinted before and after. The pre-commit hook refuses a feature
-branch committed from anywhere but its canonical worktree. Details:
+branch committed from anywhere but its canonical worktree, and `generate` and the same hook
+refuse a `MAJORDOMUS_SHARE` carried in from another worktree, naming this worktree's own
+`share/` and writing nothing. Details:
 [`docs/WORKTREES.md`](docs/WORKTREES.md); the decision: ADR 21.
 
 ## From a pull request to master
@@ -601,7 +603,10 @@ Unknown keys anywhere are errors, so a typo fails loudly.
 - It measures tokens only in matched runs with and without it, and states a saving only
   once its publication rule is met. It measures no money: cost is the harness's own
   projection, not a bill. [`docs/ECONOMICS.md`](docs/ECONOMICS.md) says what else is not
-  measured.
+  measured. A proof test's trial is a typed record that counts only when it carries its
+  protocol's digest and postdates its registration; under publication basis `none` it is
+  refused if it names the repository it ran in, gives a raw commit id or a path there, or
+  carries free text.
 - Scope overlap between worktrees is reported, never blocked. Where a repository opts
   into the mesh, an exclusive claim refuses an overlapping one on every linked machine;
   that is a lease, not a lock, and during a network split both sides can claim.
@@ -631,6 +636,11 @@ Each step is gated by the previous one being real, and that is an invariant rath
 promise: a milestone whose dependencies are not accepted is blocked, and finishing every
 issue inside it does not release it. [`docs/ROADMAP.md`](docs/ROADMAP.md) explains how the
 ordering, the gate and the claim linkage are derived.
+
+The plan of an intent is held to the gap a worker observed and the critique of the plan before
+its work starts (`majordomus intent validate`); a gap or critique file that fails its schema is
+named as `gap_invalid` or `critique_invalid`, never read as no critique
+([`docs/PLANNING.md`](docs/PLANNING.md)).
 
 ## Interfaces
 
@@ -790,7 +800,9 @@ value came from: [`docs/WEB.md`](docs/WEB.md),
 [`.gemini/settings.json`](.gemini/settings.json) (Gemini CLI) and
 [`.codex/config.toml`](.codex/config.toml) (Codex) name [`bin/majordomus-mcp`](bin/majordomus-mcp),
 which runs `majordomus mcp` from the tree's executable and never builds it (`just build` does;
-a release of the tree's generation stands in, ADR 0224). Open the repository in
+a release of the tree's generation stands in, ADR 0224). A `MAJORDOMUS_BIN` that names a
+launcher, or a wrapper that leads back to one, is refused before anything runs it, naming the
+executable to use instead. Open the repository in
 any of them and the server is there; open it in two and they share one. Which tools the
 distribution has an adapter for, what each reads and where each keeps its scratch
 checkouts is one generated table, [`docs/generated/providers.md`](docs/generated/providers.md),

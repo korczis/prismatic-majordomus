@@ -71,6 +71,11 @@ pub struct Frame<'a> {
     /// The Cockpit's one WebSocket client (`socket.js`), with its digest: loaded by the script
     /// only on a screen that follows the executions this server runs (I2783).
     pub socket_lib: String,
+    /// Whether the page names the live channel (`data-events`): only to a caller on this
+    /// machine, because the router refuses the channel to every other one (ADR 0220 decision 4,
+    /// I3842). A page that named it to a remote caller would open a socket bound to be refused,
+    /// log the refusal on every screen and say "reconnecting" for as long as it is open (I5125).
+    pub events: bool,
     /// Whether the distribution has the UI's asset directory at all.
     pub assets_present: bool,
     /// The executable's version.
@@ -125,7 +130,10 @@ pub fn page(ctx: &Context, frame: &Frame<'_>, view: View) -> String {
         .attr("data-graph-lib", frame.graph_lib.clone())
         .attr("data-moves-lib", frame.moves_lib.clone())
         .attr("data-socket-lib", frame.socket_lib.clone())
-        .attr("data-events", crate::http::events::PATH)
+        .attr_if(
+            "data-events",
+            frame.events.then_some(crate::http::events::PATH),
+        )
         .child(
             el("a")
                 .class("mj-skip")
@@ -355,6 +363,7 @@ mod tests {
             graph_lib: "/ui/assets/vendor/cytoscape.min.js?v=1".into(),
             moves_lib: "/cockpit/assets/moves.js?v=1".into(),
             socket_lib: "/cockpit/assets/socket.js?v=1".into(),
+            events: true,
             assets_present: true,
             version: "0.0.0",
         }

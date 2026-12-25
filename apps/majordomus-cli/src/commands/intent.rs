@@ -402,6 +402,24 @@ fn show_text(v: &Value) -> String {
     for g in v["governance"].as_array().into_iter().flatten() {
         out.push(format!("  governance  {}", g.as_str().unwrap_or("")));
     }
+    for (label, key, list) in [
+        ("gap        ", "gap", "conditions"),
+        ("critique   ", "critique", "findings"),
+    ] {
+        let review = &v[key];
+        let record = &review["record"];
+        out.push(match record[list].as_array() {
+            Some(entries) => format!(
+                "  {label} {} {list}  {}",
+                entries.len(),
+                s(record, "source")
+            ),
+            None => format!("  {label} {}", s(review, "state")),
+        });
+        for m in review["messages"].as_array().into_iter().flatten() {
+            out.push(format!("  {label} {}", m.as_str().unwrap_or("")));
+        }
+    }
     out.join("\n")
 }
 
@@ -813,6 +831,20 @@ mod tests {
             }
             other => panic!("a preflight of nothing answered: {other:?}"),
         }
+    }
+
+    #[test]
+    fn show_says_what_is_recorded_of_the_gap_and_the_critique() {
+        let shown = show_text(&json!({
+            "gap": { "state": "recorded", "record": { "source": "g.yaml", "conditions": [{}, {}] } },
+            "critique": { "state": "invalid", "messages": ["c.yaml: not in enum"] },
+        }));
+        assert!(
+            shown.contains("gap         2 conditions  g.yaml"),
+            "{shown}"
+        );
+        assert!(shown.contains("critique    invalid"), "{shown}");
+        assert!(shown.contains("c.yaml: not in enum"), "{shown}");
     }
 
     #[test]

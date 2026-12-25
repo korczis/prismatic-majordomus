@@ -43,6 +43,8 @@ fields:
   EventBody.ClaimAcquired.intent: clear
   EventBody.ClaimAcquired.mode: clear
   EventBody.ClaimAcquired.issue: clear
+  # a counter the admitting runtime issues (I3174)
+  EventBody.ClaimAcquired.epoch: clear
   EventBody.ClaimReleased.claim: clear
   # a fixed sentence its own runtime writes when it releases an overtaken suspended claim (I3990)
   EventBody.ClaimReleased.reason: clear

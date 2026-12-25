@@ -29,4 +29,18 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-10-30
-updated_at: 2026-12-23
+updated_at: 2026-12-23T23:33:26Z
+started_at: 2026-12-23T23:24:24Z
+started_event: sha256:e8d4f7b40637828e5ac45828a929e5e09b438c7aeff23711e13252407be2554c
+verified_at: 2026-12-23T23:32:56Z
+verified_event: sha256:c2c7949f7285894d6bbef3e9ed8f20dc833ee0a89fc137e5a08f59b9dc54dbb0
+completed_at: 2026-12-23T23:33:26Z
+completed_event: sha256:bd249167d7182e906de0dea8d83283bd23a1aa009f0fd76f3106451d0d6c3e98
+evidence:
+  - covers: "test"
+    type: ci
+    command: "bash test/run.sh 5386_a_scenario_is_recorded_without_the_fleet_pack, as part of suite-shard (2) (validate run 51440116762)"
+    result: "ok 5386_a_scenario_is_recorded_without_the_fleet_pack (31s)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51440116762/job/158957657332"
+    commit: 50e0040c980194102c8ca296088ff7e7250ec097
+    recorded_at: 2026-12-23T23:26:44Z

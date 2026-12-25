@@ -45,7 +45,7 @@ export GH_LOG FX_I FX_M
 # else's, because the suite itself runs inside a pull request's or a push's environment.
 #   gate_as [NAME=value ...]
 gate_as() {
-  env -u GITHUB_EVENT_NAME -u GITHUB_BASE_REF -u GITHUB_HEAD_REF -u GITHUB_REF -u MJ_GH_BASE \
+  env -u GITHUB_EVENT_NAME -u GITHUB_BASE_REF -u GITHUB_HEAD_REF -u GITHUB_REF -u GITHUB_EVENT_PATH -u MJ_GH_BASE \
     -u MJ_GH_REMOTE -u MJ_GH_FIXTURE_ISSUES -u MJ_GH_FIXTURE_MILESTONES \
     PATH="$FORGE:$PATH" MJ_ROOT="$PWD" MJ_GH_BASELINE="$BASE" "$@" "$GATE"
 }
@@ -204,6 +204,33 @@ expect_grep 'PENDING github-check  3 record\(s\) behind, landed on master less t
 expect_no_grep 'FAIL'
 [ "$(PATH="$FORGE:$PATH" date +%s)" -ge "$(($(/bin/date +%s) + 590))" ] || fail 'the scripted clock did not move, so this proved nothing'
 rm "$FORGE/date"
+
+# ---------------------------------------------------------------- 4c. a fast-forward lands old commits now
+# The trunk is moved onto the head CI judged, with no commit of its own: its commits are weeks
+# old and the push is a minute old. master was refused for this on 2026-12-24 (run 51462215418,
+# seven records, 4 min after the push that landed them). The push event dates the landing.
+# MUTATION, RUN: drop the call of pushed_landing -> the gate exits 10 at the first of these.
+# MUTATION, RUN: drop its age test (`[ "$at" -gt "$1" ]`) -> the gate exits 0 at the second.
+# MUTATION, RUN: drop its comparison of `after` with HEAD -> the gate exits 0 at the third.
+event() { # <before> <after> <pushed seconds ago>
+  printf '{"before":"%s","after":"%s","repository":{"pushed_at":%s}}\n' "$1" "$2" "$((now - $3))" > "$T/event.json"
+}
+fast_forwarded() { gate_as GITHUB_EVENT_NAME=push GITHUB_REF=refs/heads/master GITHUB_EVENT_PATH="$T/event.json"; }
+git checkout -q -b landed-by-fast-forward the-pull-request
+event "$base" "$(git rev-parse HEAD)" 60
+expect_exit 0 fast_forwarded
+expect_grep 'PENDING github-check  3 record\(s\) behind, landed on master less than 1800s ago'
+expect_no_grep 'FAIL'
+# the same push, rerun two hours later, is past the window
+event "$base" "$(git rev-parse HEAD)" 7200
+expect_exit 10 fast_forwarded
+expect_grep 'FAIL github-check  3 record\(s\) behind'
+# an event about another head says nothing about this one, and neither does a missing one
+event "$base" "$base" 60
+expect_exit 10 fast_forwarded
+rm "$T/event.json"
+expect_exit 10 fast_forwarded
+expect_grep 'FAIL github-check  3 record\(s\) behind'
 
 # ---------------------------------------------------------------- 5. the trunk, past the window
 # The same landing, two hours old, and nobody applied. Refused, and the refusal names what
