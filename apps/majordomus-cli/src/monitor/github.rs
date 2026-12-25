@@ -812,6 +812,7 @@ mod tests {
             "<!-- mailbox from:a_b to:c seq:1 -->",
             "<!-- mailbox from:a to:B seq:1 -->",
             "<!-- mailbox from:a to:b seq:x -->",
+            "<!-- mailbox from:a to:b nr:1 -->",
             "<!-- mailbox from:a to:b seq:1",
             "<!-- letter from:a to:b seq:1 -->",
         ] {

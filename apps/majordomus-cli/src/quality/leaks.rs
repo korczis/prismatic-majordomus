@@ -300,6 +300,9 @@ mod tests {
             format!("src{mac}List/index.ts"),
             format!("{linux}me/.local/bin"),
             format!("{mac}x/.cargo/bin/cargo"),
+            // a word in capitals says "write yours here" (the watchdog's LaunchAgent)
+            format!("<string>{mac}REPLACE_ME/prismatic-majordomus</string>"),
+            format!("cd {linux}YOUR_NAME/dev/repo"),
             format!("{linux}linuxbrew/.linuxbrew/bin"),
             format!("{linux}ghrunner/.cargo"),
             format!("{linux}gitlab-runner/.cargo"),

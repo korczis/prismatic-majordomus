@@ -219,12 +219,12 @@ impl Stamp {
         let text = std::fs::read_to_string(&self.head).ok()?;
         let name = text.strip_prefix("ref: ")?.trim();
         let plain = Path::new(name);
-        if name.is_empty()
-            || plain.is_absolute()
-            || plain
-                .components()
-                .any(|c| !matches!(c, std::path::Component::Normal(_)))
-        {
+        for part in plain.components() {
+            let std::path::Component::Normal(_) = part else {
+                return None;
+            };
+        }
+        if name.is_empty() {
             return None;
         }
         Some(self.common.join(plain).to_string_lossy().into_owned())
@@ -1347,6 +1347,22 @@ mod tests {
             watch.take(),
             "detaching rewrites HEAD, which is watched"
         );
+    }
+
+    #[test]
+    fn a_head_that_names_no_plain_relative_ref_watches_no_branch() {
+        let dir = repo();
+        let head = dir.path().join(".git").join("HEAD");
+        let watch = Stamp::watching(dir.path()).expect("a work tree");
+        for text in ["ref: \n", "ref: /etc/hosts\n", "ref: ../outside\n"] {
+            std::fs::write(&head, text).expect("HEAD");
+            assert_eq!(watch.branch_ref(), None, "{text:?}");
+        }
+        std::fs::write(&head, "ref: refs/heads/other\n").expect("HEAD");
+        let named = watch.branch_ref().expect("a plain ref name is watched");
+        assert!(named.ends_with("refs/heads/other"), "{named}");
+        std::fs::remove_file(&head).expect("HEAD");
+        assert_eq!(watch.branch_ref(), None, "no HEAD names no branch");
     }
 
     #[test]

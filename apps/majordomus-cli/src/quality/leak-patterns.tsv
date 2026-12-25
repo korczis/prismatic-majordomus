@@ -42,7 +42,7 @@ machine-path	linux-developer-checkout	/home/[a-z]+/dev/
 home-path	macos-account	[A-Za-z0-9_.~%{}$\\/-]*/Users/[A-Za-z][A-Za-z0-9._-]*/
 home-path	linux-account	[A-Za-z0-9_.~%{}$\\/-]*/home/[A-Za-z][A-Za-z0-9._-]*/(\.[a-z]|dev/)
 not-home-path	fixture-root	^([A-Za-z0-9_.~%][^/\\]*/|[^/]*[$}])
-not-home-path	placeholder	^[^/]*/(Users|home)/([a-z]|me|you|user|username|name|someone|somebody|example|dev|app)/
+not-home-path	placeholder	^[^/]*/(Users|home)/([a-z]|me|you|user|username|name|someone|somebody|example|dev|app|[A-Z][A-Z0-9_]+)/
 not-home-path	image-account	^[^/]*/(Users|home)/(Shared|ubuntu|node|vscode|linuxbrew|circleci)/
 not-home-path	runner-account	^[^/]*/(Users|home)/[a-z-]*runner/
 runner-path	hosted-runner-home	/home/runner/
