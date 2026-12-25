@@ -888,6 +888,15 @@
       "summary": "The server runs on tokio and axum: every route derived from the registry, every live stream on one WebSocket hub, reached in small delivered slices"
     },
     {
+      "id": "one-stack-no-python",
+      "kind": "milestone",
+      "label": "one-stack-no-python",
+      "status": "PLANNED",
+      "route": "/plan/one-stack-no-python/",
+      "external": false,
+      "summary": "The repository runs on Rust, Rhai and WASM alone: Python leaves, and the coverage gate refuses"
+    },
+    {
       "id": "runtime-adapters",
       "kind": "milestone",
       "label": "runtime-adapters",

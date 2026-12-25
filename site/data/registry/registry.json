@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "a7b20bc6f065fcf02da90b6a3bfcf7ddf8fa541301d0ea9106ec8e35ae1328b3",
+    "fingerprint": "7dac5c0dc69246414ed25d4b82d863d4f0a5c79688322649b905673b5673e5f8",
     "summary": {
-      "total": 4504,
+      "total": 4506,
       "builtin": 250,
-      "declarative": 4254,
+      "declarative": 4256,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4254
+        "resource": 4256
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4264
+        "implemented": 4266
       },
       "mcp_tools": 227,
-      "mcp_resources": 4312,
+      "mcp_resources": 4314,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -107238,7 +107238,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 50,
+        "capabilities": 51,
         "capability_ids": []
       },
       {
@@ -107434,7 +107434,7 @@
         "title": "milestone",
         "description": "Declarative objects of kind 'milestone' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 124,
+        "capabilities": 125,
         "capability_ids": []
       },
       {
@@ -108034,7 +108034,7 @@
     ]
   },
   "index": {
-    "fingerprint": "aac8ef309221ed46331578c11a00ae364b6c5cdab54889e8001cf34a02159dd7",
+    "fingerprint": "7665f75c5a9b304d355ce92856cd7136ac9d73e48f36cd16dde86fbb0a33f9ce",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108073,11 +108073,11 @@
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 50,
+      "intent": 51,
       "issue": 1520,
       "knowledge": 279,
       "mesh-declaration": 1,
-      "milestone": 124,
+      "milestone": 125,
       "moment": 38,
       "policy": 1,
       "profile": 4,
@@ -115970,7 +115970,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159960
+        "bytes": 160753
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -119974,6 +119974,17 @@
         "section": "project",
         "source_class": "intent",
         "bytes": 9751
+      },
+      {
+        "uri": "majordomus://intent/one-stack-no-python-full-coverage",
+        "kind": "intent",
+        "identity": "one-stack-no-python-full-coverage",
+        "title": "One stack: Rust, Rhai and WASM, no Python, with full test and bench coverage enforced",
+        "description": "Wherever it is possible, the repository's code is Rust (the executable), Rhai (scripted capabilities, ADR 0069) or WASM (the browser), and no Python: no tracked .py file, no python3 in a script, hook, workflow, library or test case, except a fixture whose subject is a foreign Python project; every unit of that code has tests and benches, the coverage gate is lean and refuses rather than reports, and it is enforced on every change, always. The owner's order of 2026-12-25, verbatim: 'nenavidim python, chci vsude kde to je mozne rhai/rust/wasm + full test bench lean coverage, enforced, always'.",
+        "path": ".ai/repo/project/intents/one-stack-no-python-full-coverage.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 3516
       },
       {
         "uri": "majordomus://intent/operation-convergence",
@@ -142015,6 +142026,17 @@
         "bytes": 3711
       },
       {
+        "uri": "majordomus://milestone/one-stack-no-python",
+        "kind": "milestone",
+        "identity": "one-stack-no-python",
+        "title": "The repository runs on Rust, Rhai and WASM alone: Python leaves, and the coverage gate refuses",
+        "description": "Every check, probe, builder and parser the repository runs is Rust, Rhai or WASM: the CI checks written as Python heredocs are typed capabilities with tests and benches, the handbook is built by the executable, the probes serve and read through the executable and jq, and lib/doctor.sh parses JSON without an interpreter. A gate refuses a tracked .py file or a python3 call outside the one declared fixture, and the count only shrinks. The coverage gate refuses rather than reports, on every change, and every capability has a bench.",
+        "path": ".ai/repo/project/milestones/one-stack-no-python.yaml",
+        "section": "project",
+        "source_class": "milestone",
+        "bytes": 4550
+      },
+      {
         "uri": "majordomus://milestone/operation-convergence",
         "kind": "milestone",
         "identity": "operation-convergence",
@@ -155085,7 +155107,7 @@
       "identity": [
         "id"
       ],
-      "objects": 50
+      "objects": 51
     },
     {
       "name": "issue",
@@ -155125,7 +155147,7 @@
       "identity": [
         "id"
       ],
-      "objects": 124
+      "objects": 125
     },
     {
       "name": "moment",

@@ -1,0 +1,37 @@
+id: one-stack-no-python-full-coverage
+title: "One stack: Rust, Rhai and WASM, no Python, with full test and bench coverage enforced"
+statement: "Wherever it is possible, the repository's code is Rust (the executable), Rhai (scripted capabilities, ADR 0069) or WASM (the browser), and no Python: no tracked .py file, no python3 in a script, hook, workflow, library or test case, except a fixture whose subject is a foreign Python project; every unit of that code has tests and benches, the coverage gate is lean and refuses rather than reports, and it is enforced on every change, always. The owner's order of 2026-12-25, verbatim: 'nenavidim python, chci vsude kde to je mozne rhai/rust/wasm + full test bench lean coverage, enforced, always'."
+invariants:
+  - "No new Python: a change that adds a .py file or a python3 call outside the declared fixture is refused, and the count of either only shrinks against the merge base"
+  - "A replacement proves parity with its predecessor on the same tree before the predecessor is deleted (the rule of repository-automation-is-typed)"
+  - "Coverage is enforced by a gate that refuses, never by one that reports; a threshold is lowered only by a recorded decision"
+  - "Progress is measured by Python removed and by checks that refuse, never by files renamed"
+non_goals:
+  - "Replacing test/fixtures/economics, the foreign Python project the economics acceptance tests exercise as their subject: the one declared exception"
+  - "A new scripting language beside Rhai, or a second coverage tool beside cargo llvm-cov"
+  - "Transliterating a Python heredoc into shell"
+milestones:
+  - "one-stack-no-python"
+satisfaction:
+  - id: no-python-outside-the-fixture
+    criterion: "git ls-files names no .py outside test/fixtures/economics, git grep finds no python3 in scripts, lib, bin, hooks, workflows or test cases, and a gate refuses a new one naming the file and line (planned proof: a case the first issue of one-stack-no-python writes)"
+    evidence: command
+    ref: "majordomus intent explain one-stack-no-python-full-coverage"
+  - id: ci-checks-are-typed-capabilities
+    criterion: "Every scripts/ci check that was a Python heredoc (link-check, nav-check, homepage-check, diagram-check, providers-check, development-semantics-check, shell-coverage) is a Rust capability with a unit test, a case and a bench, deleted from scripts/ci only after a recorded parity pass"
+    evidence: command
+    ref: "majordomus intent explain one-stack-no-python-full-coverage"
+  - id: the-handbook-builds-in-rust
+    criterion: "The handbook's editions are built by the executable, byte-identical to the Python build on the same tree, and handbook/*.py is gone"
+    evidence: command
+    ref: "majordomus intent explain one-stack-no-python-full-coverage"
+  - id: no-interpreter-in-doctor-or-probes
+    criterion: "lib/doctor.sh, scripts/rust-coverage, the probes and site-serve parse JSON through the executable or jq and serve the site through the executable; python3 appears in none of them"
+    evidence: command
+    ref: "majordomus intent explain one-stack-no-python-full-coverage"
+  - id: coverage-refuses-and-every-capability-has-a-bench
+    criterion: "The coverage gate refuses below scripts/rust-coverage-threshold and scripts/session-coverage-threshold on every pull request, and a capability without a bench is a finding the gate names"
+    evidence: command
+    ref: "majordomus intent explain one-stack-no-python-full-coverage"
+created_at: 2026-12-25
+updated_at: 2026-12-25

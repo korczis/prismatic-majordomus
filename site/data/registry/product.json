@@ -5,7 +5,7 @@
     "id": "majordomus-cli",
     "version": "1.6.0"
   },
-  "fingerprint": "1781562f34af7c45ab7d6ca42e3e7ad2419f2ce4c58e959b99bc41cb28993ef5",
+  "fingerprint": "a39b92cad95bf535bb14299411da4ab3d4d4d7adaaf955511ca0d0d48d94c7c2",
   "route": "/features/",
   "domain_route": "/domains/",
   "counts": {
@@ -13911,7 +13911,7 @@
       "kind_refs": [
         {
           "name": "milestone",
-          "objects": 124
+          "objects": 125
         },
         {
           "name": "issue",
@@ -13919,7 +13919,7 @@
         },
         {
           "name": "intent",
-          "objects": 50
+          "objects": 51
         },
         {
           "name": "gap",
@@ -14125,11 +14125,11 @@
       "counts": {
         "capabilities": 33,
         "mcp_tools": 31,
-        "mcp_resources": 1749,
+        "mcp_resources": 1751,
         "http_routes": 31,
         "cli_paths": 15,
         "commands": 1,
-        "objects": 1746,
+        "objects": 1748,
         "rules": 3,
         "enforced_rules": 3,
         "docs": 2,
@@ -18085,7 +18085,7 @@
       },
       {
         "id": "intent",
-        "title": "intent (50)",
+        "title": "intent (51)",
         "features": [
           "planning"
         ]
@@ -18113,7 +18113,7 @@
       },
       {
         "id": "milestone",
-        "title": "milestone (124)",
+        "title": "milestone (125)",
         "features": [
           "planning"
         ]
@@ -19152,17 +19152,17 @@
     }
   ],
   "telemetry": {
-    "capabilities": 4504,
+    "capabilities": 4506,
     "builtin": 250,
-    "declarative": 4254,
+    "declarative": 4256,
     "modules": 64,
     "mcp_tools": 227,
-    "mcp_resources": 4312,
+    "mcp_resources": 4314,
     "http_routes": 232,
     "cli_commands": 242,
     "shell_commands": 31,
     "kinds": 34,
-    "objects": 4254,
+    "objects": 4256,
     "by_kind": {
       "adr": 177,
       "application": 5,
@@ -19180,11 +19180,11 @@
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 50,
+      "intent": 51,
       "issue": 1520,
       "knowledge": 279,
       "mesh-declaration": 1,
-      "milestone": 124,
+      "milestone": 125,
       "moment": 38,
       "policy": 1,
       "profile": 4,
