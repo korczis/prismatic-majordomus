@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "01db57839ecde9e8da339b2fa6bf2af706ca4fd954f1b725dd553ec56fb7dc85",
+    "fingerprint": "0f411035523d23e531c985a033350ae01417055de05b34a21d86f556cdbc72b6",
     "summary": {
-      "total": 4505,
+      "total": 4507,
       "builtin": 251,
-      "declarative": 4254,
+      "declarative": 4256,
       "by_kind": {
         "command": 53,
         "query": 198,
-        "resource": 4254
+        "resource": 4256
       },
       "by_stability": {
         "behaviorally_verified": 159,
         "experimental": 82,
-        "implemented": 4264
+        "implemented": 4266
       },
       "mcp_tools": 228,
-      "mcp_resources": 4312,
+      "mcp_resources": 4314,
       "http_routes": 233,
       "cli_commands": 141,
       "modules": 99,
@@ -107179,7 +107179,7 @@
         "title": "document",
         "description": "Declarative objects of kind 'document' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 372,
+        "capabilities": 373,
         "capability_ids": []
       },
       {
@@ -108133,7 +108133,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 772,
+        "capabilities": 773,
         "capability_ids": []
       },
       {
@@ -108241,7 +108241,7 @@
     ]
   },
   "index": {
-    "fingerprint": "865628a3010d9a2fc082ec19a9368413291fa346c285e94f0b1d049f52dac054",
+    "fingerprint": "1be2c45f94da5df7e7ae8c863d34b3711600ed93e9c62dbaa2ec1aa731cfaaee",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108275,7 +108275,7 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 372,
+      "document": 373,
       "domain": 6,
       "feature": 29,
       "gap": 6,
@@ -108295,7 +108295,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 772,
+      "test": 773,
       "use-case": 50,
       "workspace": 1
     },
@@ -116313,6 +116313,15 @@
         "path": "docs/SITE_REVIEW.md",
         "source_class": "document",
         "bytes": 7305
+      },
+      {
+        "uri": "majordomus://document/docs/STACK.md",
+        "kind": "document",
+        "identity": "docs/STACK.md",
+        "title": "One stack",
+        "path": "docs/STACK.md",
+        "source_class": "document",
+        "bytes": 4485
       },
       {
         "uri": "majordomus://document/docs/SURFACES.md",
@@ -153033,6 +153042,14 @@
         "bytes": 2633
       },
       {
+        "uri": "majordomus://test/test/cases/5391_new_python_is_refused.sh",
+        "kind": "test",
+        "identity": "test/cases/5391_new_python_is_refused.sh",
+        "path": "test/cases/5391_new_python_is_refused.sh",
+        "source_class": "case",
+        "bytes": 4515
+      },
+      {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "kind": "test",
         "identity": "test/cases/53_status_vocabulary.sh",
@@ -155245,7 +155262,7 @@
       "front_matter": "optional",
       "schema": "majordomus.document/v1",
       "identity": [],
-      "objects": 372
+      "objects": 373
     },
     {
       "name": "domain",
@@ -155464,7 +155481,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 772
+      "objects": 773
     },
     {
       "name": "use-case",

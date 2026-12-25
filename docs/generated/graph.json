@@ -18572,6 +18572,14 @@
         "source": "docs/SITE_REVIEW.md"
       },
       {
+        "id": "majordomus://document/docs/STACK.md",
+        "kind": "document",
+        "label": "docs/STACK.md",
+        "summary": "One stack",
+        "route": "/cockpit/objects/document/docs-stack-md",
+        "source": "docs/STACK.md"
+      },
+      {
         "id": "majordomus://document/docs/SURFACES.md",
         "kind": "document",
         "label": "docs/SURFACES.md",
@@ -126094,6 +126102,13 @@
         "source": "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5391_new_python_is_refused.sh",
+        "kind": "test",
+        "label": "test/cases/5391_new_python_is_refused.sh",
+        "route": "/cockpit/objects/test/test-cases-5391-new-python-is-refused-sh",
+        "source": "test/cases/5391_new_python_is_refused.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "kind": "test",
         "label": "test/cases/53_status_vocabulary.sh",
@@ -149078,6 +149093,11 @@
       },
       {
         "source": "majordomus://document/docs/SITE_REVIEW.md",
+        "target": "kind:document",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://document/docs/STACK.md",
         "target": "kind:document",
         "kind": "is_a"
       },
@@ -181072,6 +181092,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5391_new_python_is_refused.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -186168,8 +186193,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4996,
-      "edges": 11239,
+      "nodes": 4998,
+      "edges": 11241,
       "acyclic": false,
       "truncated": false
     }

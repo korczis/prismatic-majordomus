@@ -1101,6 +1101,13 @@
       "description": "Majordomus skills: One skill, with everything derived about it; Every skill, with its derived standing; What the skills owe and do not have."
     },
     {
+      "name": "mj-stack",
+      "path": ".claude/skills/mj-stack/SKILL.md",
+      "kind": "domain",
+      "source": "module:stack",
+      "description": "Majordomus stack: Refuse new Python."
+    },
+    {
       "name": "mj-trace",
       "path": ".claude/skills/mj-trace/SKILL.md",
       "kind": "domain",
@@ -1222,7 +1229,7 @@
   ],
   "claude_by_kind": {
     "command": 2,
-    "domain": 63,
+    "domain": 64,
     "skill": 12
   }
 }
