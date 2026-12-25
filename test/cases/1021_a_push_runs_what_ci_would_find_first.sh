@@ -112,7 +112,9 @@ expect_grep 'the plan could not be computed .* so the push is refused'
 # only deleted remote refs into the full plan. A copy of run-plan and ci-plan, with this
 # repository's model, runs in a small repository whose one commit changes a classified path
 # and whose working tree holds such a temporary, untracked and not ignored.
-mkdir -p planned/scripts/ci planned/lib planned/bin planned/.ai/repo/ci planned/docs
+mkdir -p planned/scripts/ci planned/scripts/lib planned/lib planned/bin planned/.ai/repo/ci planned/docs
+cp "$ROOT/scripts/ci/reference-check" planned/scripts/ci/
+cp "$ROOT/scripts/lib/markdown-scan.awk" "$ROOT/scripts/lib/markdown-links.awk" planned/scripts/lib/
 cp "$ROOT/scripts/ci/run-plan" planned/scripts/ci/ && cp "$ROOT/scripts/ci-plan" planned/scripts/
 cp "$ROOT/lib/common.sh" "$ROOT/lib/sha256.sh" "$ROOT/lib/rust_bin.sh" planned/lib/ && cp "$ROOT/.ai/repo/ci/gates.yaml" planned/.ai/repo/ci/
 printf 'base\n' > planned/docs/README.md
@@ -136,6 +138,30 @@ expect_no_grep '^run-plan --before-push: full'
 # a caller that names its own head keeps it: a head that names no commit is refused, not replaced
 MJ_PUSH_DURATIONS="$T/empty.tsv" MJ_PUSH_CASES="$T/empty.tsv" expect_exit 12 planned/scripts/ci/run-plan --before-push --head no-such-head
 expect_grep 'the plan could not be computed .* so the push is refused'
+
+# ---------------------------------------------------------------- the links a push breaks
+# core-check owns the links and costs minutes, so a push asked nothing about them and the site
+# build, in CI, was the first to name one (I5391). The step asks that check for the documents the
+# push can break: a broken link is a failure of its own, and a document it did not touch is not
+# judged. With no trunk to compare with, every document is.
+in_planned() { git -C planned -c user.email=case@example.invalid -c user.name=case "$@"; }
+push_links() { MJ_PUSH_DURATIONS="$T/empty.tsv" MJ_PUSH_CASES="$T/empty.tsv" planned/scripts/ci/run-plan --before-push; }
+rm -f planned/.merge_file_AbC123
+expect_exit 0 push_links
+expect_grep '^  ok     links \('
+printf '# Old\n\n[gone](OLD-GONE.md)\n' > planned/docs/OLD.md
+in_planned add docs && in_planned commit -qm 'an old broken link'
+expect_exit 1 push_links
+expect_grep 'FAILED links .*: scripts/ci/reference-check --links$'
+expect_grep 'docs/OLD\.md:3 OLD-GONE\.md — git tracks no file'
+trunk="$(git -C planned rev-parse HEAD)"
+in_planned update-ref refs/remotes/origin/master "$trunk"
+printf '# New\n\n[gone](NEW-GONE.md)\n' > planned/docs/NEW.md
+in_planned add docs && in_planned commit -qm 'a new broken link'
+expect_exit 1 push_links
+expect_grep "FAILED links .*: scripts/ci/reference-check --links --since $trunk$"
+expect_grep 'docs/NEW\.md:3 NEW-GONE\.md — git tracks no file'
+expect_no_grep 'OLD-GONE'
 
 # ---------------------------------------------------------------- the model and the wiring
 # exit 1 is reported and anything else refuses; case 3948 drives the hook through both

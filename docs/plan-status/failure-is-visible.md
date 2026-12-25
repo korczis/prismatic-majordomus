@@ -93,6 +93,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4914; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares lib/common.sh with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I4323` | shares docs/MCP.md with I5089; they may not run concurrently |
+| WARN | `scope_conflict` | `I4323` | shares docs/MCP.md with I5386; they may not run concurrently |
 | WARN | `scope_conflict` | `I5272` | shares .github/workflows/validate.yml with I5288; they may not run concurrently |
 | WARN | `scope_conflict` | `I5272` | shares .github/workflows/validate.yml with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I5272` | shares .github/workflows/validate.yml with I5381; they may not run concurrently |

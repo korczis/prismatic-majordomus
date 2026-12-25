@@ -40,12 +40,21 @@ every tracked Markdown document that is not exempt, and refuses each link that d
   "on"` slugifies it (lower case, every run of other characters one hyphen, none at either end, so "this
   repository's mesh" is `this-repository-s-mesh`), a repeated slug numbered `-1`, `-2` in order, and no
   anchor for the first-line title the projection drops. Any other target lands on its forge blob, whose
-  anchors are GitHub's (`this-repositorys-mesh`, `snake_case`). A fragment of the document itself may take
-  either, since the document is read in both places. An `id` or `name` raw HTML carries is an anchor of both.
+  anchors are GitHub's (`this-repositorys-mesh`, `snake_case`). An `id` or `name` raw HTML carries is an
+  anchor of both.
+- A document the site gives a page is read on GitHub too, so a link to one of its headings whose two slugs
+  differ breaks for one of the readers whichever form it takes. It is refused, within the document and from
+  another, and the refusal names both slugs (I5391). `<a id="this-repositorys-mesh"></a>` on a line of its own
+  before the heading makes that anchor one of both pages; rewording the heading does too.
 - What a reader is shown rather than follows is not a link: a fenced block (closed only by a fence of the
   same character at least as long), a code span (on one line or across several), an indented code block, an
   escaped bracket, an HTML comment, front matter, a footnote. An absolute URL, a root-relative site route and
   a Zola `@/` path are decided in the build by `scripts/ci/link-check`.
+
+**A push is asked about what it can break.** `scripts/ci/run-plan --before-push` runs
+`reference-check --links --since <merge base>`: the changed documents, those that link to a heading of a
+changed document, and those that name a file since deleted. A failure is reported, or refused on a train top,
+as `project.a-push-runs-what-ci-would-find-first` says of every gate of that step.
 
 **The gate and the projection read links alike.** What a link is, where a fence ends, which text is shown,
 how a target is read (its query dropped, `%XX` decoded) and which documents the site routes are defined once,
@@ -80,9 +89,10 @@ checked like any other document; a broken link in one is fixed in its template (
 ## Proof
 
 `test/cases/4832_hand_written_links_resolve.sh` builds a repository whose links all resolve and proves the gate
-passes it, then refuses a broken relative link, a broken fragment, a routed page's fragment in GitHub's form and
-a forge file's in Zola's, the title a routed page's projection drops, a broken href, a link out of the repository
-and a link only an untracked file satisfies; that the projection, run on the same document, refuses nothing the
+passes it, then refuses a broken relative link, a broken fragment, a link to a routed page's heading whose two
+slugs differ (either form, naming both), a forge file's fragment in Zola's form, the title a routed page's
+projection drops, a broken href, a link out of the repository and a link only an untracked file satisfies; that
+`--since` judges what a change can break and nothing else (case 1021 drives it through the push's step); that the projection, run on the same document, refuses nothing the
 gate passes and the link the gate refuses, and keeps a record's broken link as text; and that the site
 generator refuses such a link with exit 10 and publishes nothing. `test/cases/59_reference_integrity.sh` holds
 the gate's other checks and its wiring into `scripts/ci/core-check`.

@@ -1,0 +1,29 @@
+id: I5393
+milestone: ci-critical-path
+title: "Two users of one machine can both run the crate's tests"
+slug: two-users-run-the-tests
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "A temporary directory the crate reuses between runs belongs to the user who runs it: the integration tests' and the economics suites' default work directory carry the user's id."
+why: "On 2026-12-24, 154 tests of the integration module failed with a permission error for the second user of a build host: <temp>/mj-integration-tests belonged to the CI runner's user, who had run them first. With a private TMPDIR all 532 tests of the filter passed. The economics commands default to <temp>/majordomus-economics/<suite>, the same pattern in the product."
+current_state: "One fixed name under the system temporary directory for every user, owned by whoever came first."
+desired_state: "One directory per user, swept of ended processes as before; another user's is neither needed nor touched."
+scope:
+  - "apps/majordomus-cli/src/integration/tests.rs"
+  - "apps/majordomus-cli/src/commands/economics.rs"
+  - ".ai/repo/project/issues/I5393.yaml"
+non_scope:
+  - "The offload queue's /tmp paths, which are a declaration shared by a host on purpose"
+  - "Removing the old shared directory, which its owner may do"
+depends_on: []
+acceptance_criteria:
+  - "process_temp_under works beside a directory of the old shared name that the user may not write to, removes its own user's ended processes and leaves the others alone"
+  - "The default economics work directory carries the user's id"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::tests"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib commands::economics"
+evidence_required:
+  - "another_users_test_directory_is_neither_needed_nor_touched"
+serves: []
+created_at: 2026-12-24

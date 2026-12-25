@@ -1,0 +1,38 @@
+id: I5391
+milestone: ci-critical-path
+title: "A link to a heading GitHub and the site name differently is refused before the push"
+slug: a-link-works-on-github-and-on-the-site
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "scripts/ci/reference-check refuses a link to a heading of a published document whose GitHub and Zola slugs differ, names both slugs, and is asked before a push for the documents the push can break."
+why: "On 2026-12-25 a train's site build refused docs/CI.md's link to #the-crates-tests-in-lanes. GitHub makes that of the heading, Zola makes the-crate-s-tests-in-lanes, and nothing said so before CI."
+current_state: "The links check takes either form inside one document, so it passed the link. It runs only in core-check, whose recorded seconds are over what a push spends on one gate, so a push asks nothing about links."
+desired_state: "A link to a published heading works for a reader of GitHub and of the site, or the push names it with both slugs and the remedy."
+scope:
+  - "scripts/ci/reference-check"
+  - "scripts/lib/markdown-links.awk"
+  - "scripts/ci/run-plan"
+  - "test/cases/4832_hand_written_links_resolve.sh"
+  - "test/cases/1021_a_push_runs_what_ci_would_find_first.sh"
+  - "docs/CI.md"
+  - "docs/MESH.md"
+  - ".ai/repo/features/mesh.md"
+  - ".ai/repo/rules/project/hand-written-links-resolve.v1.md"
+  - ".ai/repo/project/issues/I5391.yaml"
+non_scope:
+  - "A second link gate"
+  - "Headings whose slugs differ and that nothing links to"
+  - "The fragments of a document only GitHub shows"
+depends_on: []
+acceptance_criteria:
+  - "A link to a heading of a published document whose two slugs differ is refused in either form, within the document and from another, naming both slugs"
+  - "An anchor in raw HTML before the heading makes the link resolve"
+  - "run-plan --before-push asks the check for the documents the push can break, and leaves the others to core-check"
+validation:
+  - "bash test/run.sh 4832_hand_written_links_resolve"
+  - "bash test/run.sh 1021_a_push_runs_what_ci_would_find_first"
+evidence_required:
+  - "a_link_works_on_github_and_on_the_site"
+serves: []
+created_at: 2026-12-25

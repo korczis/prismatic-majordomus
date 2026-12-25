@@ -230,6 +230,14 @@ hand-written document names, and every relative link and fragment it carries, re
 showing it as plain text, so `scripts/ci/link-check`, which decides the built site, is never
 handed a link that was silently dropped.
 
+A document the site gives a page is read in two places, and GitHub and Zola do not make the same
+anchor of every heading: "The crate's tests" is `#the-crates-tests` on GitHub and
+`#the-crate-s-tests` on the site. A link to such a heading breaks for one of the two readers, so
+the check refuses it in either form and names both slugs. `<a id="the-crates-tests"></a>` on a line
+of its own before the heading makes one link work in both; rewording the heading does too.
+`scripts/ci/run-plan --before-push` asks the check for the documents a push can break
+(`reference-check --links --since <merge base>`), in about a second (I5391).
+
 ## The suite in parallel
 
 `test/run.sh` runs the cases through a bounded pool when `MJ_TEST_JOBS` is set: that many
@@ -255,6 +263,8 @@ every retried case) and in the totals — never `FAIL`, because nothing in the c
 wrong, and never a pass, so the run stays red. `scripts/ci/summary` counts slow-runner apart from
 the failures and lists those cases; the remedy it names is a rerun of the shard. Case 5011
 holds it.
+
+<a id="the-crates-tests-in-lanes"></a>
 
 ## The crate's tests in lanes
 
@@ -417,7 +427,7 @@ evidence, site-probe, interactions, ui, cockpit, mesh-lab, pages and ci (which a
 instead point at `MJ_AGGREGATE_RUNNER`). The rust, suite, site-probe, interaction-probe and ui
 shards, and ui-checks with them, run where `MJ_SHARD_RUNNER` points, and the plan job where
 `MJ_PLAN_RUNNER` points (owner order 2026-12-10). The rust lanes read `MJ_RUST_RUNNER` before
-the shards' variable ("The crate's tests in lanes", above), and the unions
+the shards' variable ([the crate's tests in lanes](#the-crates-tests-in-lanes)), and the unions
 suite, evidence, site-probe, interactions and ui read `MJ_FANIN_RUNNER` before the planned
 runner (I5288). Each is behind the fork guard, and each is GitHub-hosted while its variables are
 unset: three runners of one machine serialise a full run's

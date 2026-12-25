@@ -35,9 +35,10 @@ tool() { # <tool> <arguments-json> -> structuredContent on stdout, isError in $T
     printf '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"%s","arguments":%s}}\n' "$name" "$args"
   } | "$RB" mcp 2>"$S/mcp.err" > "$out" || {
     printf '    the server failed on %s:\n' "$name" >&2; sed 's/^/    | /' "$S/mcp.err" >&2; return 1; }
-  TOOL_ERR="$(tail -n 1 "$out" | jq -r '.result.isError')"
-  TOOL_TEXT="$(tail -n 1 "$out" | jq -r '.result.content[0].text // ""')"
-  tail -n 1 "$out" | jq '.result.structuredContent'
+  mcp_frame "$out" > "$out.answer" || return 1
+  TOOL_ERR="$(jq -r '.result.isError' "$out.answer")"
+  TOOL_TEXT="$(jq -r '.result.content[0].text // ""' "$out.answer")"
+  jq '.result.structuredContent' "$out.answer"
 }
 
 fail=0

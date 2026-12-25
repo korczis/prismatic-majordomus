@@ -36,8 +36,9 @@ tool() { # <tool> <arguments-json> -> structuredContent; isError in $TOOL_ERR
     printf '{"jsonrpc":"2.0","method":"notifications/initialized"}\n'
     printf '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"%s","arguments":%s}}\n' "$1" "$2"
   } | "$RB" mcp 2>"$S/mcp.err" > "$S/frames" || { sed 's/^/    | /' "$S/mcp.err"; return 1; }
-  TOOL_ERR="$(tail -n 1 "$S/frames" | jq -r '.result.isError')"
-  tail -n 1 "$S/frames" | jq '.result.structuredContent'
+  mcp_frame "$S/frames" > "$S/answer" || return 1
+  TOOL_ERR="$(jq -r '.result.isError' "$S/answer")"
+  jq '.result.structuredContent' "$S/answer"
 }
 
 "$MJ" init >/dev/null 2>&1

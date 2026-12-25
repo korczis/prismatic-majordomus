@@ -108,6 +108,22 @@ for f in $scripts; do
   [ -z "$out" ] || { printf 'shell-lint: %s\n' "$out"; sw_hits=1; }
 done
 [ "$sw_hits" = 0 ] || { echo "shell-lint: say that the remote could not be read and stop (\`|| { echo ...; exit 12; }\`), or keep the answer in a variable and test it where it is set"; exit 1; }
+# A tool's answer is the frame that carries the call's id, not the last line of the file: macOS
+# 13's tail can print two lines for `tail -n 1`, and case 99 then read the initialize answer as
+# the tool's (I5387). Every script and every case is read for an answer taken by its place. The
+# scanner is held to a fixture whose answer is known first, as the ones above are.
+echo "==> no tool answer read by its place in the frames"
+pa_awk=scripts/lib/positional-answers.awk; pa_fixture=scripts/lib/positional-answers.fixture
+pa_want="$(sed -n 's/^# The known answer for scripts\/lib\/positional-answers.awk is: //p' "$pa_fixture")"
+pa_got="$(LC_ALL=C awk -f "$pa_awk" "$pa_fixture" | sed -E 's#^[^:]*:([0-9]+):.*#\1#' | tr '\n' ' ' | sed 's/ $//')"
+[ -n "$pa_want" ] && [ "$pa_got" = "$pa_want" ] || { echo "shell-lint: $pa_awk found lines [$pa_got] in $pa_fixture, whose answer is [$pa_want]; the scanner is not trustworthy"; exit 1; }
+pa_hits=0
+for f in $scripts test/cases/*.sh; do
+  rc=0; out="$(LC_ALL=C awk -f "$pa_awk" "$f")" || rc=$?
+  [ "$rc" = 0 ] || { echo "shell-lint: $pa_awk could not read $f to the end"; exit 1; }
+  [ -z "$out" ] || { printf 'shell-lint: %s\n' "$out"; pa_hits=1; }
+done
+[ "$pa_hits" = 0 ] || exit 1
 # The installer is POSIX shell, not bash, and is generated: it is linted as what it is, and
 # as what is actually published rather than as its template.
 if [ -f site/static/install.sh ]; then

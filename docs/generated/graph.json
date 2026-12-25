@@ -95626,6 +95626,50 @@
         }
       },
       {
+        "id": "majordomus://issue/I5384",
+        "kind": "issue",
+        "label": "I5384",
+        "summary": "The installer asks which C library the machine uses, and a fixture archive carries its own root",
+        "route": "/cockpit/objects/issue/i5384",
+        "source": ".ai/repo/project/issues/I5384.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 5391 passes, and fails on the installer before this change with a glibc machine that also has the musl package read as musl",
+            "Case 85 passes on a glibc machine that also has the musl package, and names every fixture archive whose root is another artifact's",
+            "Case 1017 passes without renaming a fixture archive's root"
+          ],
+          "created_at": "2026-12-24",
+          "current_state": "The musl loader on disk decides before anything else is asked. release-fixture copies one archive under every other target's name, and case 1017 renamed the root by hand to work around it.",
+          "depends_on": [],
+          "evidence_required": [
+            "case_5391_the_installer_asks_which_c_library_the_system_uses"
+          ],
+          "milestone": "adopter-upgrades",
+          "non_scope": [
+            "The probe that replaces a glibc build this machine cannot load (I2106)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "share/install/install.sh.in",
+            "site/static/install.sh",
+            "scripts/release-fixture",
+            "docs/DISTRIBUTION.md",
+            "test/cases/85_installer.sh",
+            "test/cases/1017_the_installer_installs_what_the_libc_can_load.sh",
+            "test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh",
+            ".ai/repo/project/issues/I5384.yaml"
+          ],
+          "serves": [],
+          "slug": "the-installer-asks-which-libc-the-machine-uses",
+          "validation": [
+            "bash test/run.sh 5391_the_installer_asks_which_c_library_the_system_uses 86_installer_platform",
+            "bash test/run.sh 85_installer 1017_the_installer_installs_what_the_libc_can_load"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5385",
         "kind": "issue",
         "label": "I5385",
@@ -95668,6 +95712,274 @@
           "slug": "the-nightly-macos-reds-are-paid",
           "validation": [
             "gh run list --workflow validate.yml --event schedule"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5386",
+        "kind": "issue",
+        "label": "I5386",
+        "summary": "A port another server answers on is taken, whichever interface it listens on",
+        "route": "/cockpit/objects/issue/i5386",
+        "source": ".ai/repo/project/issues/I5386.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "With a listener on 0.0.0.0, a bind of 127.0.0.1 on the same port is refused naming who answers, and the fallback takes another port; the same the other way round",
+            "After that listener is gone the port is bound again",
+            "Case 108 passes on a Mac with a standing server on *:8741"
+          ],
+          "created_at": "2026-12-24",
+          "current_state": "The bind is the only question asked, and Linux alone refuses it.",
+          "depends_on": [],
+          "evidence_required": [
+            "a_port_answered_on_another_interface_is_taken"
+          ],
+          "milestone": "runtime-lifecycle",
+          "non_scope": [
+            "Two servers that start in the same instant: both can ask before either listens",
+            "A server that listens only on another interface's own address while this one takes every interface"
+          ],
+          "objective": "http::server::bind and bind_declared refuse a port on which a caller of that address is already answered, so that bind_or_fallback takes a free one, on macOS as on Linux.",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/http/server.rs",
+            "apps/majordomus-cli/tests/shared_units.rs",
+            "docs/MCP.md",
+            ".ai/repo/project/issues/I5386.yaml"
+          ],
+          "serves": [],
+          "slug": "an-answered-port-is-taken",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test shared_units",
+            "bash test/run.sh 108_entry_converges_on_a_server"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5387",
+        "kind": "issue",
+        "label": "I5387",
+        "summary": "A case reads a tool's answer by its id, not as the last line",
+        "route": "/cockpit/objects/issue/i5387",
+        "source": ".ai/repo/project/issues/I5387.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "With a tail that prints two lines for the frames file, the ten cases pass; before the change case 99 fails",
+            "mcp_answer refuses a refusal, a null, a missing, a doubled and an empty answer, and says so",
+            "shell-lint refuses a tool answer read with tail -n 1 in a case, and its scanner is held to a fixture with a known answer"
+          ],
+          "created_at": "2026-12-25",
+          "current_state": "Ten cases take the answer with tail -n 1. An empty answer on both sides compares equal.",
+          "depends_on": [],
+          "desired_state": "test/lib.sh holds mcp_frame and mcp_answer, the ten cases use them, a null, missing or doubled answer fails the case, and the structure job's shell-lint refuses the old form in scripts and cases.",
+          "evidence_required": [
+            "a_tool_answer_is_read_by_its_id"
+          ],
+          "milestone": "test-evidence",
+          "non_scope": [
+            "tail -n 1 on ledgers and logs, whose lines are short"
+          ],
+          "objective": "Every case that calls an MCP tool reads the frame that carries its call's id through one shared reader, and shell-lint refuses a new read by position.",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "test/lib.sh",
+            "test/cases/133_plan_transition.sh",
+            "test/cases/2978_an_intent_is_proposed_by_a_capability.sh",
+            "test/cases/2980_a_capability_is_invoked_by_name_from_claude_code.sh",
+            "test/cases/3102_a_milestone_version_is_inferred.sh",
+            "test/cases/3440_an_id_is_taken_by_one_atomic_claim.sh",
+            "test/cases/4005_proceed_step_is_one_idempotent_work_order.sh",
+            "test/cases/581_no_plan_stamp_without_its_event.sh",
+            "test/cases/582_the_done_guard_holds_in_both_engines.sh",
+            "test/cases/962_plan_start_asks_the_binding_in_both_engines.sh",
+            "test/cases/99_plan_capabilities.sh",
+            "test/cases/5393_a_tool_answer_is_read_by_its_id.sh",
+            "scripts/ci/shell-lint",
+            "scripts/lib/positional-answers.awk",
+            "scripts/lib/positional-answers.fixture",
+            ".ai/repo/project/issues/I5387.yaml"
+          ],
+          "serves": [],
+          "slug": "a-tool-answer-is-read-by-its-id",
+          "validation": [
+            "bash test/run.sh 5393_a_tool_answer_is_read_by_its_id 99_plan_capabilities",
+            "scripts/ci/shell-lint"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5388",
+        "kind": "issue",
+        "label": "I5388",
+        "summary": "A pushed train top is judged by the delivery its merge would prove, before CI is",
+        "route": "/cockpit/objects/issue/i5388",
+        "source": ".ai/repo/project/issues/I5388.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A pushed integration/train-* commit whose subject names an issue its committed projection lacks is refused, naming the issue and scripts/derive; after a new derive it goes on",
+            "The same commit pushed to a feature branch goes on, and the executable is not asked",
+            "The pushed commit and the projection it commits are judged when another commit is checked out, and each of several tops is judged",
+            "With no executable of the tree's generation the gate is NOT JUDGED; an executable that fails for another reason refuses the top"
+          ],
+          "created_at": "2026-12-25",
+          "depends_on": [],
+          "evidence_required": [
+            "a_train_tops_delivery_is_judged_before_its_push"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The title the pull request will have: a title that names an issue its head does not prove is still CI's to refuse",
+            "A trunk that moves after the push, which CI's test merge judges",
+            "A feature branch, whose CI run is its own"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".githooks/pre-push",
+            "scripts/ci/run-plan",
+            "scripts/ci/merge-delivery-check",
+            "docs/INTEGRATION.md",
+            "docs/PLANNING.md",
+            "test/cases/5392_a_train_tops_delivery_is_judged_before_its_push.sh",
+            ".ai/repo/project/issues/I5388.yaml"
+          ],
+          "serves": [],
+          "slug": "a-train-tops-delivery-is-judged-before-its-push"
+        }
+      },
+      {
+        "id": "majordomus://issue/I5390",
+        "kind": "issue",
+        "label": "I5390",
+        "summary": "A merge attribute git could not read is said to be unread, never a missing rule",
+        "route": "/cockpit/objects/issue/i5390",
+        "source": ".ai/repo/project/issues/I5390.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A git that fails, answers nothing, or warns and answers `unspecified` gives CANNOT MEASURE with its message and exit 12",
+            "A rule that is absent is still a finding, exit 10, and a finding beside an unread attribute exits 10 and names both"
+          ],
+          "created_at": "2026-12-25",
+          "current_state": "The answer is compared with `derived` and everything else is a missing rule. A git that exits non-zero ends the script under pipefail without a word.",
+          "depends_on": [],
+          "desired_state": "An answer other than `derived` is a finding only when git exited 0, answered and said nothing on stderr.",
+          "evidence_required": [
+            "an_unread_attribute_is_not_a_missing_rule"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The other readers of git check-attr, which ask other questions",
+            "Retrying the read"
+          ],
+          "objective": "scripts/ci/backlog-check reports a merge attribute it could not read as CANNOT MEASURE with git's own message, and exits 12 when nothing else was found.",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ci/backlog-check",
+            "test/cases/131_backlog_hygiene.sh",
+            ".ai/repo/project/issues/I5390.yaml"
+          ],
+          "serves": [],
+          "slug": "an-unread-attribute-is-not-a-missing-rule",
+          "validation": [
+            "bash test/run.sh 131_backlog_hygiene"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5391",
+        "kind": "issue",
+        "label": "I5391",
+        "summary": "A link to a heading GitHub and the site name differently is refused before the push",
+        "route": "/cockpit/objects/issue/i5391",
+        "source": ".ai/repo/project/issues/I5391.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A link to a heading of a published document whose two slugs differ is refused in either form, within the document and from another, naming both slugs",
+            "An anchor in raw HTML before the heading makes the link resolve",
+            "run-plan --before-push asks the check for the documents the push can break, and leaves the others to core-check"
+          ],
+          "created_at": "2026-12-25",
+          "depends_on": [],
+          "desired_state": "A link to a published heading works for a reader of GitHub and of the site, or the push names it with both slugs and the remedy.",
+          "evidence_required": [
+            "a_link_works_on_github_and_on_the_site"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "A second link gate",
+            "Headings whose slugs differ and that nothing links to",
+            "The fragments of a document only GitHub shows"
+          ],
+          "objective": "scripts/ci/reference-check refuses a link to a heading of a published document whose GitHub and Zola slugs differ, names both slugs, and is asked before a push for the documents the push can break.",
+          "parallel_safe": true,
+          "priority": "p2",
+          "profile": "implementation",
+          "scope": [
+            "scripts/ci/reference-check",
+            "scripts/lib/markdown-links.awk",
+            "scripts/ci/run-plan",
+            "test/cases/4832_hand_written_links_resolve.sh",
+            "test/cases/1021_a_push_runs_what_ci_would_find_first.sh",
+            "docs/CI.md",
+            "docs/MESH.md",
+            ".ai/repo/features/mesh.md",
+            ".ai/repo/rules/project/hand-written-links-resolve.v1.md",
+            ".ai/repo/project/issues/I5391.yaml"
+          ],
+          "serves": [],
+          "slug": "a-link-works-on-github-and-on-the-site",
+          "validation": [
+            "bash test/run.sh 4832_hand_written_links_resolve",
+            "bash test/run.sh 1021_a_push_runs_what_ci_would_find_first"
+          ],
+          "why": "On 2026-12-25 a train's site build refused docs/CI.md's link to #the-crates-tests-in-lanes. GitHub makes that of the heading, Zola makes the-crate-s-tests-in-lanes, and nothing said so before CI."
+        }
+      },
+      {
+        "id": "majordomus://issue/I5393",
+        "kind": "issue",
+        "label": "I5393",
+        "summary": "Two users of one machine can both run the crate's tests",
+        "route": "/cockpit/objects/issue/i5393",
+        "source": ".ai/repo/project/issues/I5393.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "process_temp_under works beside a directory of the old shared name that the user may not write to, removes its own user's ended processes and leaves the others alone",
+            "The default economics work directory carries the user's id"
+          ],
+          "created_at": "2026-12-24",
+          "current_state": "One fixed name under the system temporary directory for every user, owned by whoever came first.",
+          "depends_on": [],
+          "desired_state": "One directory per user, swept of ended processes as before; another user's is neither needed nor touched.",
+          "evidence_required": [
+            "another_users_test_directory_is_neither_needed_nor_touched"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The offload queue's /tmp paths, which are a declaration shared by a host on purpose",
+            "Removing the old shared directory, which its owner may do"
+          ],
+          "objective": "A temporary directory the crate reuses between runs belongs to the user who runs it: the integration tests' and the economics suites' default work directory carry the user's id.",
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/integration/tests.rs",
+            "apps/majordomus-cli/src/commands/economics.rs",
+            ".ai/repo/project/issues/I5393.yaml"
+          ],
+          "serves": [],
+          "slug": "two-users-run-the-tests",
+          "validation": [
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::tests",
+            "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib commands::economics"
           ]
         }
       },
@@ -96514,6 +96826,25 @@
         "facts": {
           "class": "fact",
           "date": "2026-12-22",
+          "epistemics": "decided",
+          "tags": [
+            "decision",
+            "ci",
+            "owner-answer"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/owner-answers-2026-12-25-the-i5077-collision-of-train-bc-is-accepted",
+        "kind": "knowledge",
+        "label": "owner-answers-2026-12-25-the-i5077-collision-of-train-bc-is-accepted",
+        "summary": "Owner answer 2026-12-25: the I5077 collision of train BC is accepted, the newer record wins and the parked branch stays",
+        "route": "/cockpit/objects/knowledge/owner-answers-2026-12-25-the-i5077-collision-of-train-bc-is-accepted",
+        "source": ".ai/repo/knowledge/curated/owner-answers-2026-12-25-the-i5077-collision-of-train-bc-is-accepted.md",
+        "status": "verified",
+        "facts": {
+          "class": "fact",
+          "date": "2026-12-25",
           "epistemics": "decided",
           "tags": [
             "decision",
@@ -126083,6 +126414,27 @@
         "label": "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh",
         "route": "/cockpit/objects/test/test-cases-5390-a-dirty-build-names-its-sources-and-links-none-sh",
         "source": "test/cases/5390_a_dirty_build_names_its_sources_and_links_none.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh",
+        "kind": "test",
+        "label": "test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh",
+        "route": "/cockpit/objects/test/test-cases-5391-the-installer-asks-which-c-library-the-system-uses-sh",
+        "source": "test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5392_a_train_tops_delivery_is_judged_before_its_push.sh",
+        "kind": "test",
+        "label": "test/cases/5392_a_train_tops_delivery_is_judged_before_its_push.sh",
+        "route": "/cockpit/objects/test/test-cases-5392-a-train-tops-delivery-is-judged-before-its-push-sh",
+        "source": "test/cases/5392_a_train_tops_delivery_is_judged_before_its_push.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5393_a_tool_answer_is_read_by_its_id.sh",
+        "kind": "test",
+        "label": "test/cases/5393_a_tool_answer_is_read_by_its_id.sh",
+        "route": "/cockpit/objects/test/test-cases-5393-a-tool-answer-is-read-by-its-id-sh",
+        "source": "test/cases/5393_a_tool_answer_is_read_by_its_id.sh"
       },
       {
         "id": "majordomus://test/test/cases/53_status_vocabulary.sh",
@@ -172273,6 +172625,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5384",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5384",
+        "target": "majordomus://milestone/adopter-upgrades",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5385",
         "target": "kind:issue",
         "kind": "is_a"
@@ -172284,6 +172646,66 @@
       },
       {
         "source": "majordomus://issue/I5385",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5386",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5386",
+        "target": "majordomus://milestone/runtime-lifecycle",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5387",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5387",
+        "target": "majordomus://milestone/test-evidence",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5388",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5388",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5390",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5390",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5391",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5391",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5393",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5393",
         "target": "majordomus://milestone/ci-critical-path",
         "kind": "belongs_to"
       },
@@ -172514,6 +172936,11 @@
       },
       {
         "source": "majordomus://knowledge/owner-answers-2026-12-22-i4242-lands-alone-and-proves-lundra-once",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/owner-answers-2026-12-25-the-i5077-collision-of-train-bc-is-accepted",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -181038,6 +181465,21 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5391_the_installer_asks_which_c_library_the_system_uses.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5392_a_train_tops_delivery_is_judged_before_its_push.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5393_a_tool_answer_is_read_by_its_id.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -186129,8 +186571,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4994,
-      "edges": 11234,
+      "nodes": 5005,
+      "edges": 11252,
       "acyclic": false,
       "truncated": false
     }
