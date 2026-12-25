@@ -471,11 +471,33 @@ fn a_port_answered_on_another_interface_is_taken() {
         }
         let moved = server::bind_or_fallback(ours, port).unwrap();
         assert!(!moved.address().ends_with(&format!(":{port}")));
-        // once nobody answers there, the port is the asker's: a restart keeps its address
-        drop(other);
-        let kept = server::bind(ours, port).unwrap();
-        assert_eq!(kept.address(), format!("{ours}:{port}"));
     }
+}
+
+/// A port nobody answers on is bound as it was asked for. The number comes from UDP, so no TCP
+/// socket of this process ever held it: a listener dropped here can stay open in a process
+/// another test forked. That a restarted server keeps its address is `serve_lifecycle`'s.
+#[test]
+fn a_port_nobody_answers_is_the_askers() {
+    for ours in ["127.0.0.1", "0.0.0.0"] {
+        let bound = (0..50).find_map(|_| {
+            let number = std::net::UdpSocket::bind((ours, 0)).unwrap();
+            let port = number.local_addr().unwrap().port();
+            let bound = server::bind(ours, port).ok()?;
+            assert_eq!(bound.address(), format!("{ours}:{port}"));
+            Some(bound)
+        });
+        assert!(bound.is_some(), "50 free ports of {ours} were refused");
+    }
+}
+
+/// The address a deployment declares is bound and published as any other is.
+#[test]
+fn a_declared_address_is_bound_and_names_its_port() {
+    let bound = server::bind_declared("127.0.0.1", 0, "a deployment").unwrap();
+    let at: std::net::SocketAddr = bound.address().parse().unwrap();
+    assert!(at.ip().is_loopback() && at.port() != 0, "{at}");
+    std::net::TcpStream::connect(at).expect("the declared address answers");
 }
 
 /// Two repositories' servers on one machine, one on every interface and one on loopback, asked
