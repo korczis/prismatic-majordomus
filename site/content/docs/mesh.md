@@ -1058,12 +1058,12 @@ is committed (ADR 0137; the guarantee `mesh-off-by-default`).
 | rendezvous hubs | jetson (`192.168.100.30`, tailnet `100.92.246.32`), lundra (`192.168.100.10`, tailnet `100.65.22.118`), the owner's two MacBook Pros (tailnet `100.120.245.51` and `100.108.237.68`), rpi4 (tailnet `100.122.140.61`) and proton (tailnet `100.111.146.102`), port 8791; every 30 s. The hosted hub is revoked (2026-12-12) |
 | seeds | none |
 | cooperation | the defaults: heartbeat 5 s, expiry 30 s |
-| trust | `deny_unknown` with seven keys: `641bdb94` (the owner's MacBook Pro), `5d81b5c9` (the owner's second MacBook Pro), `aaba18ea` (the owner's iMac), `9d652b2c` (jetson), `25c9758f` (lundra), `9bf817d5` (rpi4, the owner's Raspberry Pi 4) and `320fa1cb` (proton, the owner's server). The hosted hub's key `99ccc362…ff3e` is revoked |
+| trust | `deny_unknown` with eight keys: `641bdb94` (the owner's MacBook Pro), `5d81b5c9` (the owner's second MacBook Pro), `aaba18ea` (the owner's iMac), `9d652b2c` (jetson), `25c9758f` (lundra), `9bf817d5` (rpi4, the owner's Raspberry Pi 4), `320fa1cb` (proton, the owner's server) and `9da25e2c` (mc-slave, the owner's Mac, trusted but not a hub). The hosted hub's key `99ccc362…ff3e` is revoked |
 
 </div>
 
 
-**Who is trusted.** The owner's seven machines, and nothing else. The hosted hub's key, minted
+**Who is trusted.** The owner's eight machines, and nothing else. The hosted hub's key, minted
 on 2026-12-01 (`.ai/repo/knowledge/curated/the-hosted-hub-key-is-provisioned-and-trusted.md`),
 was revoked on 2026-12-12 after its public surface was found answering unauthenticated callers
 (`.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md`); case 491
