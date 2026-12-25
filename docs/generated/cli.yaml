@@ -24823,6 +24823,171 @@ cli:
           subcommands: []
     - path:
         - majordomus
+        - stack
+      route: /docs/cli/stack/
+      executable: false
+      usage: "majordomus stack [OPTIONS] <COMMAND>"
+      about: "The repository's one stack against the Python it still carries: every .py outside the declared fixture and every governed file that invokes python must be recorded in .ai/repo/python-baseline.txt, and the baseline only shrinks"
+      args:
+        - name: repo
+          long: repo
+          positional: false
+          help: "Start the search for the repository root here (default: the current directory)"
+          value_name: PATH
+          takes_value: true
+          required: false
+          global: true
+          possible_values: []
+          defaults: []
+        - name: discovery
+          long: discovery
+          positional: false
+          help: How declarative files are enumerated
+          value_name: DISCOVERY
+          takes_value: true
+          required: false
+          global: true
+          possible_values:
+            - name: vcs
+              help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+            - name: filesystem
+              help: A walk of the work tree with the same glob semantics; untracked files included
+          defaults:
+            - vcs
+        - name: strict
+          long: strict
+          positional: false
+          help: Refuse to proceed when any file of the layer carries an error diagnostic
+          value_name: STRICT
+          takes_value: false
+          required: false
+          global: true
+          possible_values: []
+          defaults:
+            - "false"
+        - name: share
+          long: share
+          positional: false
+          help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+          value_name: DIR
+          takes_value: true
+          required: false
+          global: true
+          possible_values: []
+          defaults: []
+        - name: format
+          long: format
+          positional: false
+          help: Output shape
+          value_name: FORMAT
+          takes_value: true
+          required: false
+          global: true
+          possible_values:
+            - name: text
+              help: Lines for a person
+            - name: json
+              help: "One JSON document, deterministic"
+          defaults:
+            - text
+      examples: []
+      subcommands:
+        - path:
+            - majordomus
+            - stack
+            - check
+          route: /docs/cli/stack/check/
+          executable: true
+          usage: "majordomus stack check [OPTIONS]"
+          about: "Refuse every Python file and python invocation the baseline does not record, and every record whose file no longer carries Python; exit 10 on a finding, 12 when the tree cannot be measured"
+          args:
+            - name: write_baseline
+              long: write-baseline
+              positional: false
+              help: "Record today's set in .ai/repo/python-baseline.txt before checking: the deliberate act of accepting what the tree carries"
+              value_name: WRITE_BASELINE
+              takes_value: false
+              required: false
+              global: false
+              possible_values: []
+              defaults:
+                - "false"
+            - name: repo
+              long: repo
+              positional: false
+              help: "Start the search for the repository root here (default: the current directory)"
+              value_name: PATH
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: discovery
+              long: discovery
+              positional: false
+              help: How declarative files are enumerated
+              value_name: DISCOVERY
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: vcs
+                  help: "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                - name: filesystem
+                  help: A walk of the work tree with the same glob semantics; untracked files included
+              defaults:
+                - vcs
+            - name: strict
+              long: strict
+              positional: false
+              help: Refuse to proceed when any file of the layer carries an error diagnostic
+              value_name: STRICT
+              takes_value: false
+              required: false
+              global: true
+              possible_values: []
+              defaults:
+                - "false"
+            - name: share
+              long: share
+              positional: false
+              help: "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable"
+              value_name: DIR
+              takes_value: true
+              required: false
+              global: true
+              possible_values: []
+              defaults: []
+            - name: format
+              long: format
+              positional: false
+              help: Output shape
+              value_name: FORMAT
+              takes_value: true
+              required: false
+              global: true
+              possible_values:
+                - name: text
+                  help: Lines for a person
+                - name: json
+                  help: "One JSON document, deterministic"
+              defaults:
+                - text
+          examples:
+            - id: stack-check-json
+              title: "The Python the tree carries, against the baseline"
+              description: "Every `.py` outside the economics fixture and every governed file that invokes python, each with whether `.ai/repo/python-baseline.txt` records it, as `/units`; the fixture's count apart; and every finding with its remedy as `/findings` — `python.new` for a unit the baseline does not record, `python.stale` for a line whose file no longer carries Python. A disposable repository carries none, so `/passes` is true and the exit is 0; on a finding the exit is 10, and 12 when the tree cannot be measured."
+              argv:
+                - stack
+                - check
+                - "--format"
+                - json
+              command: majordomus stack check --format json
+              setup: []
+              expectation: "exits 0; prints one JSON document carrying /units, /findings, /passes, /baseline, /fixture_files"
+          subcommands: []
+    - path:
+        - majordomus
         - watchdog
       route: /docs/cli/watchdog/
       executable: false

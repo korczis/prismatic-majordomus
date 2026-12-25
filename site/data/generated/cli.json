@@ -258,6 +258,12 @@
           "route": "/docs/cli/shell/"
         },
         {
+          "about": "The repository's one stack against the Python it still carries: every .py outside the declared fixture and every governed file that invokes python must be recorded in .ai/repo/python-baseline.txt, and the baseline only shrinks",
+          "command": "majordomus stack",
+          "name": "stack",
+          "route": "/docs/cli/stack/"
+        },
+        {
           "about": "Which waiting work is stalled — a run on master, a release or landing carrier, a mesh claim, an unreleased landing — each against its own deadline, and the bounded response: one rerun of a failed trunk check, then escalation on GitHub and the mesh",
           "command": "majordomus watchdog",
           "name": "watchdog",
@@ -38773,6 +38779,268 @@
       "usage": "majordomus shell check [OPTIONS]"
     },
     {
+      "about": "The repository's one stack against the Python it still carries: every .py outside the declared fixture and every governed file that invokes python must be recorded in .ai/repo/python-baseline.txt, and the baseline only shrinks",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "text"
+          ],
+          "global": true,
+          "help": "Output shape",
+          "long": "format",
+          "name": "format",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Lines for a person",
+              "name": "text"
+            },
+            {
+              "help": "One JSON document, deterministic",
+              "name": "json"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FORMAT"
+        }
+      ],
+      "children": [
+        {
+          "about": "Refuse every Python file and python invocation the baseline does not record, and every record whose file no longer carries Python; exit 10 on a finding, 12 when the tree cannot be measured",
+          "command": "majordomus stack check",
+          "name": "check",
+          "route": "/docs/cli/stack/check/"
+        }
+      ],
+      "command": "majordomus stack",
+      "depth": 1,
+      "examples": [],
+      "executable": false,
+      "long_about": null,
+      "name": "stack",
+      "parent_route": "/docs/cli/",
+      "path": [
+        "majordomus",
+        "stack"
+      ],
+      "route": "/docs/cli/stack/",
+      "usage": "majordomus stack [OPTIONS] <COMMAND>"
+    },
+    {
+      "about": "Refuse every Python file and python invocation the baseline does not record, and every record whose file no longer carries Python; exit 10 on a finding, 12 when the tree cannot be measured",
+      "ancestors": [
+        {
+          "command": "majordomus",
+          "name": "majordomus",
+          "route": "/docs/cli/"
+        },
+        {
+          "command": "majordomus stack",
+          "name": "stack",
+          "route": "/docs/cli/stack/"
+        }
+      ],
+      "args": [
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": false,
+          "help": "Record today's set in .ai/repo/python-baseline.txt before checking: the deliberate act of accepting what the tree carries",
+          "long": "write-baseline",
+          "name": "write_baseline",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "WRITE_BASELINE"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "Start the search for the repository root here (default: the current directory)",
+          "long": "repo",
+          "name": "repo",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "PATH"
+        },
+        {
+          "defaults": [
+            "vcs"
+          ],
+          "global": true,
+          "help": "How declarative files are enumerated",
+          "long": "discovery",
+          "name": "discovery",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree",
+              "name": "vcs"
+            },
+            {
+              "help": "A walk of the work tree with the same glob semantics; untracked files included",
+              "name": "filesystem"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DISCOVERY"
+        },
+        {
+          "defaults": [
+            "false"
+          ],
+          "global": true,
+          "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+          "long": "strict",
+          "name": "strict",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": false,
+          "value_name": "STRICT"
+        },
+        {
+          "defaults": [],
+          "global": true,
+          "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+          "long": "share",
+          "name": "share",
+          "positional": false,
+          "possible_values": [],
+          "required": false,
+          "takes_value": true,
+          "value_name": "DIR"
+        },
+        {
+          "defaults": [
+            "text"
+          ],
+          "global": true,
+          "help": "Output shape",
+          "long": "format",
+          "name": "format",
+          "positional": false,
+          "possible_values": [
+            {
+              "help": "Lines for a person",
+              "name": "text"
+            },
+            {
+              "help": "One JSON document, deterministic",
+              "name": "json"
+            }
+          ],
+          "required": false,
+          "takes_value": true,
+          "value_name": "FORMAT"
+        }
+      ],
+      "children": [],
+      "command": "majordomus stack check",
+      "depth": 2,
+      "examples": [
+        {
+          "argv": [
+            "stack",
+            "check",
+            "--format",
+            "json"
+          ],
+          "command": "majordomus stack check --format json",
+          "description": "Every `.py` outside the economics fixture and every governed file that invokes python, each with whether `.ai/repo/python-baseline.txt` records it, as `/units`; the fixture's count apart; and every finding with its remedy as `/findings` — `python.new` for a unit the baseline does not record, `python.stale` for a line whose file no longer carries Python. A disposable repository carries none, so `/passes` is true and the exit is 0; on a finding the exit is 10, and 12 when the tree cannot be measured.",
+          "expectation": "exits 0; prints one JSON document carrying /units, /findings, /passes, /baseline, /fixture_files",
+          "id": "stack-check-json",
+          "setup": [],
+          "title": "The Python the tree carries, against the baseline"
+        }
+      ],
+      "executable": true,
+      "long_about": null,
+      "name": "check",
+      "parent_route": "/docs/cli/stack/",
+      "path": [
+        "majordomus",
+        "stack",
+        "check"
+      ],
+      "route": "/docs/cli/stack/check/",
+      "usage": "majordomus stack check [OPTIONS]"
+    },
+    {
       "about": "Which waiting work is stalled — a run on master, a release or landing carrier, a mesh claim, an unreleased landing — each against its own deadline, and the bounded response: one rerun of a failed trunk check, then escalation on GitHub and the mesh",
       "ancestors": [
         {
@@ -44669,10 +44937,10 @@
     }
   ],
   "counts": {
-    "arguments": 1946,
-    "commands": 279,
-    "examples": 277,
-    "runnable": 242
+    "arguments": 1957,
+    "commands": 281,
+    "examples": 278,
+    "runnable": 243
   },
   "declaration": "apps/majordomus-cli/src/cli.rs",
   "generator_version": "1.6.0",

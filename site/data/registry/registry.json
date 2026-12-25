@@ -6,27 +6,27 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "a7b20bc6f065fcf02da90b6a3bfcf7ddf8fa541301d0ea9106ec8e35ae1328b3",
+    "fingerprint": "0f411035523d23e531c985a033350ae01417055de05b34a21d86f556cdbc72b6",
     "summary": {
-      "total": 4504,
-      "builtin": 250,
-      "declarative": 4254,
+      "total": 4507,
+      "builtin": 251,
+      "declarative": 4256,
       "by_kind": {
         "command": 53,
-        "query": 197,
-        "resource": 4254
+        "query": 198,
+        "resource": 4256
       },
       "by_stability": {
-        "behaviorally_verified": 158,
+        "behaviorally_verified": 159,
         "experimental": 82,
-        "implemented": 4264
+        "implemented": 4266
       },
-      "mcp_tools": 227,
-      "mcp_resources": 4312,
-      "http_routes": 232,
-      "cli_commands": 140,
-      "modules": 98,
-      "benchmark_required": 191,
+      "mcp_tools": 228,
+      "mcp_resources": 4314,
+      "http_routes": 233,
+      "cli_commands": 141,
+      "modules": 99,
+      "benchmark_required": 192,
       "benchmark_waived": 59,
       "cached": 55
     },
@@ -98204,6 +98204,201 @@
         "source_path": "apps/majordomus-cli/src/capability/builtin/skills.rs"
       },
       {
+        "id": "stack.check",
+        "module": "stack",
+        "kind": "query",
+        "title": "Refuse new Python",
+        "description": "Every .py file outside test/fixtures/economics, and every file under bin/, lib/, scripts/, share/, .githooks/, .github/, .claude/hooks/, test/cases/, handbook/, the justfile and .just/ that invokes python or python3 — as git would commit the tree — must be recorded in .ai/repo/python-baseline.txt, and every record there must still carry Python: a new unit is refused (python.new), a record whose file lost its Python is refused until the line goes (python.stale), so the set only shrinks and every removal is a deliberate act the diff shows. The fixture is counted, never refused. Reads the work tree and git; writes nothing.",
+        "input": {
+          "name": "Empty",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "No input.",
+            "title": "Empty"
+          }
+        },
+        "output": {
+          "name": "PythonReport",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "measured": {
+                "type": "boolean",
+                "description": "Whether the tree could be measured at all. `false` is not a pass."
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why the tree could not be measured, when it could not."
+              },
+              "baseline": {
+                "type": "string",
+                "description": "The baseline read, relative to the repository root."
+              },
+              "baseline_present": {
+                "type": "boolean",
+                "description": "Whether the baseline exists; absent, every unit is new."
+              },
+              "governed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The directories whose text is read for an invocation."
+              },
+              "fixtures": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The declared exception."
+              },
+              "units": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/PythonUnit"
+                },
+                "description": "Every file that carries Python outside the fixture, in canonical order."
+              },
+              "fixture_files": {
+                "type": "integer",
+                "format": "uint",
+                "minimum": 0,
+                "description": "How many `.py` files the fixture holds; context, never a finding."
+              },
+              "findings": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/PythonFinding"
+                },
+                "description": "Every finding, in canonical order. Empty is the passing answer."
+              },
+              "passes": {
+                "type": "boolean",
+                "description": "`true` when the tree was measured and nothing was found."
+              }
+            },
+            "required": [
+              "measured",
+              "baseline",
+              "baseline_present",
+              "governed",
+              "fixtures",
+              "units",
+              "fixture_files",
+              "findings",
+              "passes"
+            ],
+            "description": "The verdict of one check of the tree.",
+            "title": "PythonReport",
+            "$defs": {
+              "PythonUnit": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "The file, relative to the repository root."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "description": "`file` for a `.py` file, `invocation` for a governed file that runs Python."
+                  },
+                  "recorded": {
+                    "type": "boolean",
+                    "description": "Whether the baseline records it."
+                  }
+                },
+                "required": [
+                  "path",
+                  "kind",
+                  "recorded"
+                ],
+                "description": "One file that carries Python."
+              },
+              "PythonFinding": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "`python.new` (a unit the baseline does not record), `python.stale` (a record whose\nfile no longer carries Python), `python.fixture` (a record under the fixture, which\nneeds none) or `python.malformed` (a baseline line that is not a path)."
+                  },
+                  "path": {
+                    "type": "string",
+                    "description": "The file the finding is about: the unit, or the baseline itself."
+                  },
+                  "line": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint",
+                    "minimum": 0,
+                    "description": "The baseline line the finding is about, when it is about one."
+                  },
+                  "message": {
+                    "type": "string",
+                    "description": "What is wrong, in a sentence."
+                  },
+                  "remedy": {
+                    "type": "string",
+                    "description": "What to do about it."
+                  }
+                },
+                "required": [
+                  "code",
+                  "path",
+                  "message",
+                  "remedy"
+                ],
+                "description": "One thing the check refuses, with what to do about it."
+              }
+            }
+          }
+        },
+        "provenance": {
+          "source": "builtin",
+          "module": "majordomus_cli::capability::builtin::stack"
+        },
+        "exposure": {
+          "mcp": {
+            "tool": "majordomus_stack_check"
+          },
+          "http": {
+            "method": "GET",
+            "path": "/api/v1/stack/check"
+          },
+          "cli": {
+            "path": [
+              "stack",
+              "check"
+            ]
+          }
+        },
+        "availability": "runtime",
+        "visibility": "public",
+        "stability": "behaviorally_verified",
+        "tags": [
+          "stack",
+          "governance",
+          "migration"
+        ],
+        "benchmark": {
+          "policy": "required"
+        },
+        "cache": {
+          "policy": "disabled"
+        },
+        "execution": {
+          "effect": "read",
+          "cancellable": false,
+          "concurrency": "unrestricted"
+        },
+        "source_path": "apps/majordomus-cli/src/capability/builtin/stack.rs"
+      },
+      {
         "id": "trace.commit",
         "module": "trace",
         "kind": "query",
@@ -106984,7 +107179,7 @@
         "title": "document",
         "description": "Declarative objects of kind 'document' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 372,
+        "capabilities": 373,
         "capability_ids": []
       },
       {
@@ -107914,6 +108109,18 @@
         }
       },
       {
+        "id": "stack",
+        "title": "One stack",
+        "description": "The repository's one stack — Rust, Rhai and WASM — measured against the Python it still carries: a baseline of the files that carry it today, which only shrinks (the intent one-stack-no-python-full-coverage, the owner's order of 2026-12-25).",
+        "stability": "behaviorally_verified",
+        "source": "builtin",
+        "capabilities": 1,
+        "capability_ids": [
+          "stack.check"
+        ],
+        "source_path": "apps/majordomus-cli/src/capability/builtin/stack.rs"
+      },
+      {
         "id": "taxonomy",
         "title": "taxonomy",
         "description": "Declarative objects of kind 'taxonomy' from the repository's AI layer.",
@@ -107926,7 +108133,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 772,
+        "capabilities": 773,
         "capability_ids": []
       },
       {
@@ -108034,7 +108241,7 @@
     ]
   },
   "index": {
-    "fingerprint": "aac8ef309221ed46331578c11a00ae364b6c5cdab54889e8001cf34a02159dd7",
+    "fingerprint": "1be2c45f94da5df7e7ae8c863d34b3711600ed93e9c62dbaa2ec1aa731cfaaee",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108068,7 +108275,7 @@
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
-      "document": 372,
+      "document": 373,
       "domain": 6,
       "feature": 29,
       "gap": 6,
@@ -108088,7 +108295,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 772,
+      "test": 773,
       "use-case": 50,
       "workspace": 1
     },
@@ -116024,7 +116231,7 @@
         "title": "Documentation index",
         "path": "docs/README.md",
         "source_class": "document",
-        "bytes": 27956
+        "bytes": 28189
       },
       {
         "uri": "majordomus://document/docs/REASONING.md",
@@ -116087,7 +116294,7 @@
         "title": "Shell automation",
         "path": "docs/SHELL.md",
         "source_class": "document",
-        "bytes": 5529
+        "bytes": 5710
       },
       {
         "uri": "majordomus://document/docs/SITE_CLAIMS.md",
@@ -116106,6 +116313,15 @@
         "path": "docs/SITE_REVIEW.md",
         "source_class": "document",
         "bytes": 7305
+      },
+      {
+        "uri": "majordomus://document/docs/STACK.md",
+        "kind": "document",
+        "identity": "docs/STACK.md",
+        "title": "One stack",
+        "path": "docs/STACK.md",
+        "source_class": "document",
+        "bytes": 4485
       },
       {
         "uri": "majordomus://document/docs/SURFACES.md",
@@ -152826,6 +153042,14 @@
         "bytes": 2633
       },
       {
+        "uri": "majordomus://test/test/cases/5391_new_python_is_refused.sh",
+        "kind": "test",
+        "identity": "test/cases/5391_new_python_is_refused.sh",
+        "path": "test/cases/5391_new_python_is_refused.sh",
+        "source_class": "case",
+        "bytes": 4515
+      },
+      {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "kind": "test",
         "identity": "test/cases/53_status_vocabulary.sh",
@@ -155038,7 +155262,7 @@
       "front_matter": "optional",
       "schema": "majordomus.document/v1",
       "identity": [],
-      "objects": 372
+      "objects": 373
     },
     {
       "name": "domain",
@@ -155257,7 +155481,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 772
+      "objects": 773
     },
     {
       "name": "use-case",
@@ -188639,6 +188863,233 @@
       {
         "path": [
           "majordomus",
+          "stack"
+        ],
+        "route": "/docs/cli/stack/",
+        "executable": false,
+        "usage": "majordomus stack [OPTIONS] <COMMAND>",
+        "about": "The repository's one stack against the Python it still carries: every .py outside the declared fixture and every governed file that invokes python must be recorded in .ai/repo/python-baseline.txt, and the baseline only shrinks",
+        "args": [
+          {
+            "name": "repo",
+            "long": "repo",
+            "positional": false,
+            "help": "Start the search for the repository root here (default: the current directory)",
+            "value_name": "PATH",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [],
+            "defaults": []
+          },
+          {
+            "name": "discovery",
+            "long": "discovery",
+            "positional": false,
+            "help": "How declarative files are enumerated",
+            "value_name": "DISCOVERY",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [
+              {
+                "name": "vcs",
+                "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+              },
+              {
+                "name": "filesystem",
+                "help": "A walk of the work tree with the same glob semantics; untracked files included"
+              }
+            ],
+            "defaults": [
+              "vcs"
+            ]
+          },
+          {
+            "name": "strict",
+            "long": "strict",
+            "positional": false,
+            "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+            "value_name": "STRICT",
+            "takes_value": false,
+            "required": false,
+            "global": true,
+            "possible_values": [],
+            "defaults": [
+              "false"
+            ]
+          },
+          {
+            "name": "share",
+            "long": "share",
+            "positional": false,
+            "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+            "value_name": "DIR",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [],
+            "defaults": []
+          },
+          {
+            "name": "format",
+            "long": "format",
+            "positional": false,
+            "help": "Output shape",
+            "value_name": "FORMAT",
+            "takes_value": true,
+            "required": false,
+            "global": true,
+            "possible_values": [
+              {
+                "name": "text",
+                "help": "Lines for a person"
+              },
+              {
+                "name": "json",
+                "help": "One JSON document, deterministic"
+              }
+            ],
+            "defaults": [
+              "text"
+            ]
+          }
+        ],
+        "examples": [],
+        "subcommands": [
+          {
+            "path": [
+              "majordomus",
+              "stack",
+              "check"
+            ],
+            "route": "/docs/cli/stack/check/",
+            "executable": true,
+            "usage": "majordomus stack check [OPTIONS]",
+            "about": "Refuse every Python file and python invocation the baseline does not record, and every record whose file no longer carries Python; exit 10 on a finding, 12 when the tree cannot be measured",
+            "args": [
+              {
+                "name": "write_baseline",
+                "long": "write-baseline",
+                "positional": false,
+                "help": "Record today's set in .ai/repo/python-baseline.txt before checking: the deliberate act of accepting what the tree carries",
+                "value_name": "WRITE_BASELINE",
+                "takes_value": false,
+                "required": false,
+                "global": false,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "repo",
+                "long": "repo",
+                "positional": false,
+                "help": "Start the search for the repository root here (default: the current directory)",
+                "value_name": "PATH",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "discovery",
+                "long": "discovery",
+                "positional": false,
+                "help": "How declarative files are enumerated",
+                "value_name": "DISCOVERY",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "vcs",
+                    "help": "Tracked files, through the version-control index (the layer's contract); a layer none of which is tracked is read from the work tree"
+                  },
+                  {
+                    "name": "filesystem",
+                    "help": "A walk of the work tree with the same glob semantics; untracked files included"
+                  }
+                ],
+                "defaults": [
+                  "vcs"
+                ]
+              },
+              {
+                "name": "strict",
+                "long": "strict",
+                "positional": false,
+                "help": "Refuse to proceed when any file of the layer carries an error diagnostic",
+                "value_name": "STRICT",
+                "takes_value": false,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": [
+                  "false"
+                ]
+              },
+              {
+                "name": "share",
+                "long": "share",
+                "positional": false,
+                "help": "The tool distribution's share directory (kinds.yaml, schemas/); default: $MAJORDOMUS_SHARE, then the repository's own share/, then the one beside the executable",
+                "value_name": "DIR",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [],
+                "defaults": []
+              },
+              {
+                "name": "format",
+                "long": "format",
+                "positional": false,
+                "help": "Output shape",
+                "value_name": "FORMAT",
+                "takes_value": true,
+                "required": false,
+                "global": true,
+                "possible_values": [
+                  {
+                    "name": "text",
+                    "help": "Lines for a person"
+                  },
+                  {
+                    "name": "json",
+                    "help": "One JSON document, deterministic"
+                  }
+                ],
+                "defaults": [
+                  "text"
+                ]
+              }
+            ],
+            "examples": [
+              {
+                "id": "stack-check-json",
+                "title": "The Python the tree carries, against the baseline",
+                "description": "Every `.py` outside the economics fixture and every governed file that invokes python, each with whether `.ai/repo/python-baseline.txt` records it, as `/units`; the fixture's count apart; and every finding with its remedy as `/findings` — `python.new` for a unit the baseline does not record, `python.stale` for a line whose file no longer carries Python. A disposable repository carries none, so `/passes` is true and the exit is 0; on a finding the exit is 10, and 12 when the tree cannot be measured.",
+                "argv": [
+                  "stack",
+                  "check",
+                  "--format",
+                  "json"
+                ],
+                "command": "majordomus stack check --format json",
+                "setup": [],
+                "expectation": "exits 0; prints one JSON document carrying /units, /findings, /passes, /baseline, /fixture_files"
+              }
+            ],
+            "subcommands": []
+          }
+        ]
+      },
+      {
+        "path": [
+          "majordomus",
           "watchdog"
         ],
         "route": "/docs/cli/watchdog/",
@@ -197251,6 +197702,23 @@
         "output": "SkillVerification"
       },
       {
+        "name": "majordomus_stack_check",
+        "id": "stack.check",
+        "title": "Refuse new Python",
+        "description": "Every .py file outside test/fixtures/economics, and every file under bin/, lib/, scripts/, share/, .githooks/, .github/, .claude/hooks/, test/cases/, handbook/, the justfile and .just/ that invokes python or python3 — as git would commit the tree — must be recorded in .ai/repo/python-baseline.txt, and every record there must still carry Python: a new unit is refused (python.new), a record whose file lost its Python is refused until the line goes (python.stale), so the set only shrinks and every removal is a deliberate act the diff shows. The fixture is counted, never refused. Reads the work tree and git; writes nothing.",
+        "kind": "query",
+        "read_only": true,
+        "effect": "read",
+        "hints": {
+          "read_only": true,
+          "destructive": false,
+          "idempotent": true,
+          "open_world": false
+        },
+        "input": "Empty",
+        "output": "PythonReport"
+      },
+      {
         "name": "majordomus_trace_commit",
         "id": "trace.commit",
         "title": "What contract this commit served",
@@ -199284,6 +199752,12 @@
         "method": "GET",
         "path": "/api/v1/skills/verify",
         "id": "skills.verify",
+        "kind": "query"
+      },
+      {
+        "method": "GET",
+        "path": "/api/v1/stack/check",
+        "id": "stack.check",
         "kind": "query"
       },
       {
@@ -206628,6 +207102,35 @@
         "route": "GET /api/v1/skills/verify"
       },
       {
+        "key": "stack.check|direct|default",
+        "kind": "capability",
+        "transport": "direct",
+        "id": "stack.check",
+        "module": "stack",
+        "case": "default",
+        "cached": false
+      },
+      {
+        "key": "stack.check|mcp|default",
+        "kind": "capability",
+        "transport": "mcp",
+        "id": "stack.check",
+        "module": "stack",
+        "case": "default",
+        "cached": false,
+        "tool": "majordomus_stack_check"
+      },
+      {
+        "key": "stack.check|http|default",
+        "kind": "capability",
+        "transport": "http",
+        "id": "stack.check",
+        "module": "stack",
+        "case": "default",
+        "cached": false,
+        "route": "GET /api/v1/stack/check"
+      },
+      {
         "key": "trace.commit|direct|head",
         "kind": "capability",
         "transport": "direct",
@@ -212427,6 +212930,27 @@
           "cases": 1
         },
         {
+          "subject": "stack.check",
+          "module": "stack",
+          "transport": "direct",
+          "state": "covered",
+          "cases": 1
+        },
+        {
+          "subject": "stack.check",
+          "module": "stack",
+          "transport": "mcp",
+          "state": "covered",
+          "cases": 1
+        },
+        {
+          "subject": "stack.check",
+          "module": "stack",
+          "transport": "http",
+          "state": "covered",
+          "cases": 1
+        },
+        {
           "subject": "trace.commit",
           "module": "trace",
           "transport": "direct",
@@ -212977,22 +213501,22 @@
       ],
       "tallies": {
         "direct": {
-          "required": 250,
-          "covered": 191,
+          "required": 251,
+          "covered": 192,
           "missing": 0,
           "waived": 59,
           "inapplicable": 0
         },
         "http": {
-          "required": 232,
-          "covered": 189,
+          "required": 233,
+          "covered": 190,
           "missing": 0,
           "waived": 43,
           "inapplicable": 0
         },
         "mcp": {
-          "required": 227,
-          "covered": 185,
+          "required": 228,
+          "covered": 186,
           "missing": 0,
           "waived": 42,
           "inapplicable": 0
@@ -213005,8 +213529,8 @@
           "inapplicable": 0
         },
         "total": {
-          "required": 723,
-          "covered": 579,
+          "required": 726,
+          "covered": 582,
           "missing": 0,
           "waived": 144,
           "inapplicable": 0

@@ -1,5 +1,8 @@
 # Shell automation
 
+> Python has a gate of its own, `majordomus stack check` (`STACK.md`): the shell inventory
+> governs shell units; the Python baseline governs what invokes Python, in shell or not.
+
 This repository's automation is moving out of shell. ADR 0069 decides the direction: a
 behaviour that belongs to the executable becomes a typed capability, and orchestration over
 capabilities becomes a Rhai script — a scripted capability — rather than a shell script. A

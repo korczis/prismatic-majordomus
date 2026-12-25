@@ -94,6 +94,7 @@ pub mod share;
 pub(crate) mod shared;
 pub mod site;
 pub mod skill;
+pub mod stack;
 pub mod synthetic;
 pub mod ui;
 pub(crate) mod watchdog;

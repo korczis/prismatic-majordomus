@@ -1,7 +1,7 @@
 +++
 title = "majordomus watchdog carrier"
 description = "Record the state a release or landing carrier is in; a repeated state keeps when it was entered"
-weight = 243
+weight = 245
 [extra]
 route = "/docs/cli/watchdog/carrier/"
 command = "majordomus watchdog carrier"
