@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "50e0040c980194102c8ca296088ff7e7250ec097",
+  "commit": "92b4e5fe038e7d049acf206452f2162fc4698ceb",
   "source_version": "1.5.1",
-  "registry_fingerprint": "3b166e1cdfc9e57b9d4cc9b9789a3e53241836b701ab364003569a32b9cf1a08"
+  "registry_fingerprint": "00e3bb0f66236c2730499f83e5befe2db04f7c416f1107b50b580aa877582275"
  },
  "counts": {
-  "pages": 7116,
-  "capabilities": 4443,
+  "pages": 7120,
+  "capabilities": 4446,
   "cli_commands": 136,
   "http_routes": 224,
   "mcp_tools": 220,
-  "mcp_resources": 4260,
+  "mcp_resources": 4263,
   "modules": 97
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1495
+   "count": 1497
   },
   {
    "kind": "knowledge",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 753
+   "count": 754
   },
   {
    "kind": "use-case",
@@ -17718,6 +17718,18 @@
    "route": "/cs/plan/i5341/",
    "title": "I5341 — The rust lanes run where a variable of their own says",
    "description": "Let validate.yml's rust matrix read the repository variable MJ_RUST_RUNNER before MJ_SHARD_RUNNER, so that the rust lanes can leave the host the other shards run on, and nothing moves while the variable is unset.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5381/",
+   "title": "I5381 — The nightly macos and bench jobs finish, so what fails on macOS is read",
+   "description": "Cut the scheduled macos and bench jobs of validate.yml into parts that finish inside a bound derived from a measured run: the behavioural suite as the shards test/run.sh already deals plus the crate's suites, the benchmark check as one job per transport; and repair what the cut jobs never said was failing under the stock macOS shell.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5385/",
+   "title": "I5385 — What the nightly macOS parts show red passes on macOS",
+   "description": "Repair, or bound from a measurement, each case and crate test that fails only on the hosted macOS runner, now that the parts of I5381 finish and print the reasons.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -36873,6 +36885,18 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5381/",
+   "title": "I5381 — The nightly macos and bench jobs finish, so what fails on macOS is read",
+   "description": "Cut the scheduled macos and bench jobs of validate.yml into parts that finish inside a bound derived from a measured run: the behavioural suite as the shards test/run.sh already deals plus the crate's suites, the benchmark check as one job per transport; and repair what the cut jobs never said was failing under the stock macOS shell.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5385/",
+   "title": "I5385 — What the nightly macOS parts show red passes on macOS",
+   "description": "Repair, or bound from a measurement, each case and crate test that fails only on the hosted macOS runner, now that the parts of I5381 finish and print the reasons.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -40946,7 +40970,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.5.1 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.5.1, built from commit 50e0040c980194102c8ca296088ff7e7250ec097: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.5.1, built from commit 92b4e5fe038e7d049acf206452f2162fc4698ceb: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.5.1 — Rust API reference"
   },
   {
