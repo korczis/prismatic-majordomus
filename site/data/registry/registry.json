@@ -6,23 +6,23 @@
     "version": "1.5.1"
   },
   "registry": {
-    "fingerprint": "e506285ba96841eb09b1a540d1750cf7b9bf2f98c61fd64e8a139b286b9ab676",
+    "fingerprint": "00e3bb0f66236c2730499f83e5befe2db04f7c416f1107b50b580aa877582275",
     "summary": {
-      "total": 4445,
+      "total": 4446,
       "builtin": 241,
-      "declarative": 4204,
+      "declarative": 4205,
       "by_kind": {
         "command": 46,
         "query": 195,
-        "resource": 4204
+        "resource": 4205
       },
       "by_stability": {
         "behaviorally_verified": 156,
         "experimental": 75,
-        "implemented": 4214
+        "implemented": 4215
       },
       "mcp_tools": 220,
-      "mcp_resources": 4262,
+      "mcp_resources": 4263,
       "http_routes": 224,
       "cli_commands": 136,
       "modules": 97,
@@ -102260,7 +102260,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1496,
+        "capabilities": 1497,
         "capability_ids": []
       },
       {
@@ -102991,7 +102991,7 @@
     ]
   },
   "index": {
-    "fingerprint": "9240609668a20c3c1cac9323a61d495c945f72e8222f24bb636f6a2b6209cc40",
+    "fingerprint": "57e5b2466bef048c996458c4c04f01861500872cb5f2276b6ea2b0e127f67064",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -103031,7 +103031,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1496,
+      "issue": 1497,
       "knowledge": 274,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -110478,7 +110478,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 59126
+        "bytes": 59323
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -110910,7 +110910,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159143
+        "bytes": 159150
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -131503,7 +131503,18 @@
         "path": ".ai/repo/project/issues/I5381.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3239
+        "bytes": 3791
+      },
+      {
+        "uri": "majordomus://issue/I5385",
+        "kind": "issue",
+        "identity": "I5385",
+        "title": "What the nightly macOS parts show red passes on macOS",
+        "description": "Repair, or bound from a measurement, each case and crate test that fails only on the hosted macOS runner, now that the parts of I5381 finish and print the reasons.",
+        "path": ".ai/repo/project/issues/I5385.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2392
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -147234,7 +147245,7 @@
         "identity": "test/cases/5381_the_nightly_macos_jobs_can_finish.sh",
         "path": "test/cases/5381_the_nightly_macos_jobs_can_finish.sh",
         "source_class": "case",
-        "bytes": 4844
+        "bytes": 5877
       },
       {
         "uri": "majordomus://test/test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh",
@@ -147922,7 +147933,7 @@
         "identity": "test/cases/805_a_status_speaks_the_vocabulary_of_its_kind.sh",
         "path": "test/cases/805_a_status_speaks_the_vocabulary_of_its_kind.sh",
         "source_class": "case",
-        "bytes": 8058
+        "bytes": 8059
       },
       {
         "uri": "majordomus://test/test/cases/80_bench_persistence.sh",
@@ -149522,7 +149533,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1496
+      "objects": 1497
     },
     {
       "name": "knowledge",

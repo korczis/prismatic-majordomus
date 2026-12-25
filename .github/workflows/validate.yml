@@ -1286,7 +1286,14 @@ jobs:
       fail-fast: false
       matrix:
         transport: [system, direct, mcp, http]
-    timeout-minutes: 75
+      # one at a time, beside three macos parts: see max-parallel there
+      max-parallel: 1
+    # 150. Undivided, the check was cut at 25 minutes on every scheduled run after 2026-09-07
+    # (run 51575364644 had measured 183 targets). In run 51667938015 (2026-12-24) the mcp part
+    # was cut at 75 minutes: 11 of set-up, and 216 of its 272 targets in 64. At that rate the
+    # part takes about 91 minutes, and 150 holds about half as much again. That is an estimate
+    # from a run that was cut: re-derive it from the first part that finishes.
+    timeout-minutes: 150
     runs-on: macos-latest
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
@@ -2053,7 +2060,15 @@ jobs:
       fail-fast: false
       matrix:
         part: [1/6, 2/6, 3/6, 4/6, 5/6, 6/6, crate]
-    timeout-minutes: 240
+      # GitHub gives up on a macOS job that no runner takes for about an hour ("The job was not
+      # acquired by Runner of type hosted even after multiple attempts"): run 51667938015
+      # queued eleven parts at once, four ran, and seven were cancelled unstarted after 56 to
+      # 87 minutes. A part held here is not queued yet, so it cannot be dropped.
+      max-parallel: 3
+    # 195: in run 51667938015 (2026-12-24) the parts that ran finished in 117 minutes (2/6), 129
+    # (3/6) and 116 (crate), about 25 of a shard's being checkout, rustdoc and the build; the
+    # slowest and half as much again. Undivided, the job had 110 and never finished.
+    timeout-minutes: 195
     runs-on: macos-latest
     env:
       # every gate's receipts, "<gate><TAB><step outcome><TAB><source>": what the ci verdict asks each selected gate for
@@ -2096,7 +2111,9 @@ jobs:
           MJ_TEST_JOBS: 3
           MJ_TEST_SHARD: ${{ matrix.part }}
           MJ_TEST_REPORT: suite.tsv
-        run: bash test/run.sh
+        # a case that runs a gate must not write its receipt among this job's: the suite then
+        # fails on a changed checkout, and the verdict reads a fixture's outcome
+        run: env -u MJ_CI_RECEIPTS bash test/run.sh
       - name: the crate's suites
         id: crate
         if: matrix.part == 'crate'

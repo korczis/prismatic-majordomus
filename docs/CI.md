@@ -723,8 +723,10 @@ Both long macOS jobs are cut into parts (I5381). `macos` runs the suite as the s
 `test/run.sh` deals, and the crate's own suites as one part more; `bench` runs one job per
 transport of `majordomus bench --transport`. Undivided, no scheduled run from 2026-09-11 to
 2026-12-24 had a verdict from either: each was cancelled at its bound, and since the runner
-prints why a case failed only after the last case, nobody read what fails on macOS. Case 5381
-holds that the parts are the whole suite and every transport.
+prints why a case failed only after the last case, nobody read what fails on macOS. At
+most four parts are queued at once, because GitHub cancels a macOS job that no runner takes
+for about an hour: queued all together, seven of eleven never started (run 51667938015). Case
+5381 holds that the parts are the whole suite and every transport, and the cap.
 
 ## Telemetry and budgets
 

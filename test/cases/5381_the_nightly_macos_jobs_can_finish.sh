@@ -12,7 +12,10 @@
 #   2  the bench matrix is every transport `majordomus bench --transport` takes except `all`,
 #      read from the command line's own declaration, and the check runs with it
 #   3  every part writes artifacts of its own name: upload-artifact refuses a second of one name
-#   4  the undivided jobs this replaces, a missing shard, and a missing transport are refused
+#   4  both matrices cap how many parts are queued at once, four together: GitHub drops a macOS
+#      job no runner takes for about an hour, as it did seven of eleven in run 51667938015
+#   5  no case inherits the job's receipts file
+#   6  the undivided jobs this replaces, a missing shard or transport, and an uncapped matrix are refused
 . "$ROOT/test/lib.sh"
 command -v awk >/dev/null 2>&1 || { echo "    awk is not installed"; exit 1; }
 V="$ROOT/.github/workflows/validate.yml"
@@ -27,6 +30,9 @@ transports() {
   awk '/^pub enum TransportArg/ { f = 1; next } f && /^}/ { exit } f && /^    [A-Z][A-Za-z]*,/ { gsub(/[ ,]/, ""); print tolower($0) }' "$CLI" \
     | grep -vx all | LC_ALL=C sort
 }
+
+# the most parts of a job queued at once; 99 where nothing caps them
+cap_of() { sed -n 's/^      max-parallel: \([0-9][0-9]*\)$/\1/p' | awk '{ n = $1 } END { print (n ? n : 99) }'; }
 
 holds() { # <validate.yml>
   local mac bench parts n i want got
@@ -44,6 +50,10 @@ holds() { # <validate.yml>
   [ "$got" = "$want" ] || { echo "    the bench parts ($(printf '%s ' $got)) are not the transports of the command line ($(printf '%s ' $want))"; return 1; }
   printf '%s\n' "$bench" | grep -qF -- '--transport ${{ matrix.transport }}' \
     || { echo "    the bench step does not measure its own transport"; return 1; }
+  got=$(( $(printf '%s\n' "$mac" | cap_of) + $(printf '%s\n' "$bench" | cap_of) ))
+  [ "$got" -le 4 ] || { echo "    the macos and bench matrices queue more than four macOS jobs at once"; return 1; }
+  printf '%s\n' "$mac" | grep -qF 'run: env -u MJ_CI_RECEIPTS bash test/run.sh' \
+    || { echo "    the macos suite hands its cases the job's receipts file"; return 1; }
   printf '%s\n%s\n' "$mac" "$bench" | awk '/^ *name: ci-/ && !/matrix\.|strategy\.job-index/ { print "    a part uploads an artifact under a shared name:" $0; bad = 1 } END { exit bad }'
 }
 holds "$V" || exit 1
@@ -58,7 +68,7 @@ done
 for c in "$ROOT"/test/cases/*.sh; do basename "$c" .sh; done | LC_ALL=C sort > suite
 LC_ALL=C sort dealt | cmp -s - suite || { echo "    the $n macos shards are not the suite, each case once"; exit 1; }
 
-# 4. what it refuses
+# 6. what it refuses
 refused() { # <label> <copy>
   cmp -s "$V" "$2" && { echo "    the mutation did not apply: $1"; exit 1; }
   if holds "$2" >/dev/null; then echo "    a copy with $1 was accepted"; exit 1; fi
@@ -73,4 +83,8 @@ sed 's/^\(        transport: \[.*\), http\]/\1]/' "$V" > no-http.yml
 refused "a transport nothing measures" no-http.yml
 sed 's/ci-metrics-macos-${{ strategy.job-index }}/ci-metrics-macos/' "$V" > shared.yml
 refused "every part uploading one artifact name" shared.yml
+sed '/^      max-parallel: 3$/d' "$V" > uncapped.yml
+refused "every macos part queued at once" uncapped.yml
+sed 's/env -u MJ_CI_RECEIPTS bash/bash/' "$V" > receipts.yml
+refused "the cases inheriting the receipts file" receipts.yml
 echo "    $n macos shards and the crate's suites, one bench job per transport, and the undivided jobs are refused"
