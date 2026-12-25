@@ -129,6 +129,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2747` | shares share/design with I4594; they may not run concurrently |
 | WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I4896; they may not run concurrently |
+| WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/web with I4925; they may not run concurrently |
 | WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/Cargo.toml with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I5125; they may not run concurrently |
 | WARN | `scope_conflict` | `I2747` | shares scripts/site-build with I5126; they may not run concurrently |

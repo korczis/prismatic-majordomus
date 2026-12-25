@@ -90758,6 +90758,47 @@
         }
       },
       {
+        "id": "majordomus://issue/I4925",
+        "kind": "issue",
+        "label": "I4925",
+        "summary": "A snapshot's page set is the commit's: what the forge says at the minute of the read joins no snapshot",
+        "route": "/cockpit/objects/issue/i4925",
+        "source": ".ai/repo/project/issues/I4925.yaml",
+        "facts": {
+          "created_at": "2026-12-01",
+          "depends_on": [],
+          "evidence_required": [
+            "two_snapshots_of_one_commit_hold_one_page_set",
+            "a_volatile_route_is_a_page_and_its_views_are_not",
+            "case_4923_two_snapshots_of_one_commit_hold_one_page_set"
+          ],
+          "milestone": "finished-work-reaches-a-verified-release",
+          "non_scope": [
+            "The bound by a declared page count rather than the clock, declared in the pages model (.ai/repo/ci/pages.yaml): with a clock bound the set still depends on the runner's speed",
+            "The read-at time every page carries: a redeploy still rewrites each page's stamp, though no page is added or removed"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/web/report/snapshot.rs",
+            "docs/MAJORDOMUS_UI.md",
+            "docs/COCKPIT.md",
+            ".ai/repo/project/issues/I4925.yaml",
+            "test/cases/4923_two_snapshots_of_one_commit_hold_one_page_set.sh"
+          ],
+          "serves": [
+            "finished-work-reaches-a-verified-release#the-site-never-goes-back"
+          ],
+          "slug": "a-snapshots-page-set-is-the-commits",
+          "updated_at": "2026-12-25",
+          "validation": [
+            "cargo test --lib -- web::report::snapshot",
+            "test/run.sh 4923"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I4926",
         "kind": "issue",
         "label": "I4926",
@@ -100436,7 +100477,7 @@
         "id": "majordomus://knowledge/s-20261201091800-7927-226f94796f60",
         "kind": "knowledge",
         "label": "s-20261201091800-7927-226f94796f60",
-        "summary": "the Cockpit snapshot's seeds were read from the UI snapshot's links into the Cockpit, and a UI read after an earlier Cockpit snapshot had led those links to that snapshot's pages, so a second reading of one commit took fewer seeds: case 4923 against the 1.4.0 release lost every /cockpit/capabilities/* seed on its second round. A reading that reads files an earlier run wrote must read them as either history would have left them, and two readings of one input are the test (the fix in pull request 3288 never merged)",
+        "summary": "the Cockpit snapshot's seeds were read from the UI snapshot's links into the Cockpit, and a UI read after an earlier Cockpit snapshot had led those links to that snapshot's pages, so a second reading of one commit took fewer seeds: case 4923 against the 1.4.0 release lost every /cockpit/capabilities/* seed on its second round. A reading that reads files an earlier run wrote must read them as either history would have left them, and two readings of one input are the test (I4925)",
         "route": "/cockpit/objects/knowledge/s-20261201091800-7927-226f94796f60",
         "source": ".ai/repo/knowledge/curated/s-20261201091800-7927-226f94796f60.md",
         "status": "verified",
@@ -126063,6 +126104,13 @@
         "label": "test/cases/491_the_mesh_is_on_here.sh",
         "route": "/cockpit/objects/test/test-cases-491-the-mesh-is-on-here-sh",
         "source": "test/cases/491_the_mesh_is_on_here.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4923_two_snapshots_of_one_commit_hold_one_page_set.sh",
+        "kind": "test",
+        "label": "test/cases/4923_two_snapshots_of_one_commit_hold_one_page_set.sh",
+        "route": "/cockpit/objects/test/test-cases-4923-two-snapshots-of-one-commit-hold-one-page-set-sh",
+        "source": "test/cases/4923_two_snapshots_of_one_commit_hold_one_page_set.sh"
       },
       {
         "id": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
@@ -171266,6 +171314,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I4925",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I4925",
+        "target": "majordomus://milestone/finished-work-reaches-a-verified-release",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I4926",
         "target": "kind:issue",
         "kind": "is_a"
@@ -181216,6 +181274,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4923_two_snapshots_of_one_commit_hold_one_page_set.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -186577,8 +186640,8 @@
       }
     ],
     "metadata": {
-      "nodes": 5010,
-      "edges": 11252,
+      "nodes": 5012,
+      "edges": 11255,
       "acyclic": false,
       "truncated": false
     }

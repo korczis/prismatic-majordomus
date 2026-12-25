@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "734b373cbc3c2d901c4a85532ce537daafffd2a851cdb17697b84da0390459b1",
+    "fingerprint": "4fa1a692758cd5ed9ba745dc4e87d40a88414d0e573874fefce37ba25ef9ff6a",
     "summary": {
-      "total": 4520,
+      "total": 4522,
       "builtin": 250,
-      "declarative": 4270,
+      "declarative": 4272,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4270
+        "resource": 4272
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4280
+        "implemented": 4282
       },
       "mcp_tools": 227,
-      "mcp_resources": 4328,
+      "mcp_resources": 4330,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -107287,7 +107287,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1522,
+        "capabilities": 1523,
         "capability_ids": []
       },
       {
@@ -107926,7 +107926,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 773,
+        "capabilities": 774,
         "capability_ids": []
       },
       {
@@ -108034,7 +108034,7 @@
     ]
   },
   "index": {
-    "fingerprint": "867bce971b890226611fd63ab2aad55f7c352c531d61ab29650ae0277a85747c",
+    "fingerprint": "e95da984ddc75aaf87e18768697c30bace35ab672f502ce1e320db5a32f906f2",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108074,7 +108074,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1522,
+      "issue": 1523,
       "knowledge": 292,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -108088,7 +108088,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 773,
+      "test": 774,
       "use-case": 50,
       "workspace": 1
     },
@@ -115556,7 +115556,7 @@
         "title": "The Cockpit — the registry, rendered for a person",
         "path": "docs/COCKPIT.md",
         "source_class": "document",
-        "bytes": 52182
+        "bytes": 52712
       },
       {
         "uri": "majordomus://document/docs/COCKPIT_IDE_AUDIT.md",
@@ -115871,7 +115871,7 @@
         "title": "`majordomus ui` — the product",
         "path": "docs/MAJORDOMUS_UI.md",
         "source_class": "document",
-        "bytes": 51531
+        "bytes": 52343
       },
       {
         "uri": "majordomus://document/docs/MCP.md",
@@ -115916,7 +115916,7 @@
         "title": "The derive offload",
         "path": "docs/OFFLOAD.md",
         "source_class": "document",
-        "bytes": 23189
+        "bytes": 23855
       },
       {
         "uri": "majordomus://document/docs/OWNER_PACKS.md",
@@ -115970,7 +115970,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160217
+        "bytes": 160392
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -135640,6 +135640,17 @@
         "bytes": 2761
       },
       {
+        "uri": "majordomus://issue/I4925",
+        "kind": "issue",
+        "identity": "I4925",
+        "title": "A snapshot's page set is the commit's: what the forge says at the minute of the read joins no snapshot",
+        "description": "Two UI or Cockpit snapshots of one commit, given one bound, hold the same pages and list the same pages left out, whatever the forge's open pull requests and the nearest validated run were at the minute of each read, and whatever order a screen named its links in.",
+        "path": ".ai/repo/project/issues/I4925.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4381
+      },
+      {
         "uri": "majordomus://issue/I4926",
         "kind": "issue",
         "identity": "I4926",
@@ -135648,7 +135659,7 @@
         "path": ".ai/repo/project/issues/I4926.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3023
+        "bytes": 2977
       },
       {
         "uri": "majordomus://issue/I4927",
@@ -140465,7 +140476,7 @@
         "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-20cbd5cb4c25.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2732,
+        "bytes": 2709,
         "tags": [
           "derived",
           "observation"
@@ -140475,12 +140486,12 @@
         "uri": "majordomus://knowledge/s-20261201091800-7927-226f94796f60",
         "kind": "knowledge",
         "identity": "s-20261201091800-7927-226f94796f60",
-        "title": "the Cockpit snapshot's seeds were read from the UI snapshot's links into the Cockpit, and a UI read after an earlier Cockpit snapshot had led those links to that snapshot's pages, so a second reading of one commit took fewer seeds: case 4923 against the 1.4.0 release lost every /cockpit/capabilities/* seed on its second round. A reading that reads files an earlier run wrote must read them as either history would have left them, and two readings of one input are the test (the fix in pull request 3288 never merged)",
+        "title": "the Cockpit snapshot's seeds were read from the UI snapshot's links into the Cockpit, and a UI read after an earlier Cockpit snapshot had led those links to that snapshot's pages, so a second reading of one commit took fewer seeds: case 4923 against the 1.4.0 release lost every /cockpit/capabilities/* seed on its second round. A reading that reads files an earlier run wrote must read them as either history would have left them, and two readings of one input are the test (I4925)",
         "description": "Observed as defect about apps/majordomus-cli/src/web/report/snapshot.rs in episode s-20261201091800-7927.",
         "path": ".ai/repo/knowledge/curated/s-20261201091800-7927-226f94796f60.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2911,
+        "bytes": 2714,
         "tags": [
           "derived",
           "observation"
@@ -148146,7 +148157,7 @@
         "path": ".ai/repo/skills/implement/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 16009,
+        "bytes": 15994,
         "tags": [
           "implementation",
           "evidence",
@@ -152619,6 +152630,14 @@
         "bytes": 18944
       },
       {
+        "uri": "majordomus://test/test/cases/4923_two_snapshots_of_one_commit_hold_one_page_set.sh",
+        "kind": "test",
+        "identity": "test/cases/4923_two_snapshots_of_one_commit_hold_one_page_set.sh",
+        "path": "test/cases/4923_two_snapshots_of_one_commit_hold_one_page_set.sh",
+        "source_class": "case",
+        "bytes": 3073
+      },
+      {
         "uri": "majordomus://test/test/cases/492_rustdoc_module_links.sh",
         "kind": "test",
         "identity": "test/cases/492_rustdoc_module_links.sh",
@@ -155320,7 +155339,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1522
+      "objects": 1523
     },
     {
       "name": "knowledge",
@@ -155482,7 +155501,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 773
+      "objects": 774
     },
     {
       "name": "use-case",
