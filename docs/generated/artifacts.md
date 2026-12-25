@@ -307,7 +307,7 @@ Every file `majordomus generate` writes, with the document it projects, the enco
 | `.claude/skills/repo-review/SKILL.md` | `editors/skill` | markdown | 851 | `87c7346573f8a5d2` |
 | `.claude/skills/report-verification-state/SKILL.md` | `editors/skill` | markdown | 995 | `55822d45fb59072f` |
 | `.dockerignore` | `deployment` | text | 595 | `84919926eadd46cd` |
-| `.zed/tasks.json` | `editors/zed-tasks` | json | 5601 | `89187de0587ed05b` |
+| `.zed/tasks.json` | `editors/zed-tasks` | json | 5504 | `68f08be4eaea6814` |
 | `AGENTS.md` | `providers/agents` | markdown | 10924 | `4d13ea0a678495ad` |
 | `CLAUDE.md` | `providers/claude-code` | markdown | 10213 | `77ff36cd4f3b1f40` |
 | `GEMINI.md` | `providers/gemini` | markdown | 10431 | `7781b144e0dfbdf2` |
