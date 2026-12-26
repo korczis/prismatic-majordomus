@@ -79,21 +79,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `no_evidence_required` | `I3079` | requires no evidence; nothing gates its completion |
 | WARN | `scope_conflict` | `I2747` | shares .ai/repo/automation/inventory.jsonl with I2846; they may not run concurrently |
-| WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I2901; they may not run concurrently |
-| WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I2902; they may not run concurrently |
-| WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I2903; they may not run concurrently |
-| WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I2904; they may not run concurrently |
-| WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I2908; they may not run concurrently |
-| WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I2909; they may not run concurrently |
-| WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I2910; they may not run concurrently |
-| WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I2911; they may not run concurrently |
-| WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I2912; they may not run concurrently |
-| WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I2913; they may not run concurrently |
-| WARN | `scope_conflict` | `I2747` | shares site/config.toml with I2914; they may not run concurrently |
-| WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I2918; they may not run concurrently |
 | WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I2919; they may not run concurrently |
 | WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I3003; they may not run concurrently |
-| WARN | `scope_conflict` | `I2747` | shares site/config.toml with I3004; they may not run concurrently |
 | WARN | `scope_conflict` | `I2747` | shares share/ui/ui.js with I3005; they may not run concurrently |
 | WARN | `scope_conflict` | `I2747` | shares apps/majordomus-cli/src/ui with I3079; they may not run concurrently |
 | WARN | `scope_conflict` | `I2747` | shares .ai/repo/automation/inventory.jsonl with I3154; they may not run concurrently |

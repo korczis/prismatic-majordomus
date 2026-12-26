@@ -31,3 +31,18 @@ evidence_required:
 serves:
   - "every-capability-has-one-owner-and-the-cli-never-builds#every-caller-declares-its-outcome"
 created_at: 2026-11-30
+started_at: 2026-12-25T16:02:28Z
+started_event: sha256:f4fd6b18929118232060abb9de781ae176be8d3ca027ed56c20ee6461904f3b7
+updated_at: 2026-12-26T12:56:02Z
+verified_at: 2026-12-26T12:04:42Z
+verified_event: sha256:a76f7debcc898445206b6296ae5b5dc1671ed77a9600a8444a2f499a42dbfa01
+completed_at: 2026-12-26T12:56:02Z
+completed_event: sha256:d3d1e18edfe4729d3e13a50d207727fab33b9fb2a00229d6cf34b89ad6fcd6b7
+evidence:
+  - covers: "a_launcher_named_as_the_executable_is_refused"
+    type: ci
+    command: "MJ_TEST_JOBS=2 bash test/run.sh 4914_a_launcher_named_as_the_executable_is_refused 3958_no_entry_path_or_gate_builds"
+    result: "Case 4914 passed in suite shard 3. Case 3958 passed in shard 4 of the same master run (job 160263538687). Both the refusal and the working executable were exercised."
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51781871859/job/160263538435"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-26T12:55:49Z

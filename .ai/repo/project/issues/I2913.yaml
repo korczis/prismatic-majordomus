@@ -22,6 +22,21 @@ acceptance_criteria:
 validation:
   - "majordomus plan validate"
   - "cargo test --test ui_idd"
-evidence_required: []
+evidence_required:
+  - each_intent_shows_its_progress_test
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-25T15:10:05Z
+started_at: 2026-12-25T15:04:32Z
+started_event: sha256:7b4d9be99f8bb0461b7d6c3506b0707cdd8b947a0678fb72b5e615a2314a3ace
+verified_at: 2026-12-25T15:06:01Z
+verified_event: sha256:186f90ae213def09a9b63e686c1f1d056493cea6701739462bfed50cb75f4bf1
+completed_at: 2026-12-25T15:10:05Z
+completed_event: sha256:13f2b481aacb6d849bbe8020d008b4e1230e02ebd64cc7e489f37b69ebf81d9f
+evidence:
+  - covers: "each_intent_shows_its_progress_test"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib ui::idd"
+    result: "each_intent_in_the_list_shows_its_progress ok: criteria met of all and issues done of all, and unknown where a source does not answer"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T15:07:27Z

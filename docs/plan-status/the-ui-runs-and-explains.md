@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [the-ui-runs-and-explains](https://majordomus.dev/plan/the-ui-runs-and-explains/) | PLANNED | 0/7 | 3 | 4 | 0 | 0 | 0 | I3225, I3226, I3227, I3228, I3229 and I3230 close these gaps on the existing screens. |
+| [the-ui-runs-and-explains](https://majordomus.dev/plan/the-ui-runs-and-explains/) | PLANNED | 0/7 | 4 | 3 | 0 | 0 | 0 | I3225, I3226, I3227, I3228, I3229 and I3230 close these gaps on the existing screens. |
 
 ## Issues
 
@@ -18,7 +18,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3225](https://majordomus.dev/plan/i3225/) | BLOCKED | 2 | I3221 | A capability is run from /ui through the form its input schema generates, confirmed when its effect writes, and followed as an execution |
 | [I3226](https://majordomus.dev/plan/i3226/) | READY | 0 | — | Every UI and Cockpit response says where its time went |
 | [I3227](https://majordomus.dev/plan/i3227/) | BLOCKED | 1 | I3226 | A UI link a reader is about to follow is fetched ahead when the route is cheap and the connection allows it |
-| [I3228](https://majordomus.dev/plan/i3228/) | BLOCKED | 1 | I2902 | The UI's search finds any entity the registry addresses and offers the moves its status admits |
+| [I3228](https://majordomus.dev/plan/i3228/) | READY | 1 | I2902 | The UI's search finds any entity the registry addresses and offers the moves its status admits |
 | [I3229](https://majordomus.dev/plan/i3229/) | READY | 1 | I2770 | Every version badge says whose version it is and how it stands to the latest release |
 | [I3230](https://majordomus.dev/plan/i3230/) | BLOCKED | 5 | I3138 | The Dashboard opens on what needs the owner: what runs, what is blocked and why, what was verified, and the next safe move |
 | [I4483](https://majordomus.dev/plan/i4483/) | READY | 0 | — | An execution opens on the UI: its state, steps, log and outcome at an address of its own |
@@ -45,7 +45,17 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3226` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3226` | shares apps/majordomus-cli/src/ui/source.rs with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I3226` | shares apps/majordomus-cli/src/ui/source.rs with I5335; they may not run concurrently |
+| WARN | `scope_conflict` | `I3228` | shares scripts/ui with I3229; they may not run concurrently |
+| WARN | `scope_conflict` | `I3228` | shares .ai/repo/project/intents with I3401; they may not run concurrently |
+| WARN | `scope_conflict` | `I3228` | shares scripts/ui with I3940; they may not run concurrently |
+| WARN | `scope_conflict` | `I3228` | shares docs/MAJORDOMUS_UI.md with I4366; they may not run concurrently |
+| WARN | `scope_conflict` | `I3228` | shares docs/MAJORDOMUS_UI.md with I4484; they may not run concurrently |
+| WARN | `scope_conflict` | `I3228` | shares apps/majordomus-cli/src/capability/builtin/objects.rs with I4501; they may not run concurrently |
+| WARN | `scope_conflict` | `I3228` | shares apps/majordomus-cli/src/ui/shell.rs with I4872; they may not run concurrently |
+| WARN | `scope_conflict` | `I3229` | shares .ai/repo/project/intents with I3401; they may not run concurrently |
 | WARN | `scope_conflict` | `I3229` | shares scripts/ui with I3940; they may not run concurrently |
+| WARN | `scope_conflict` | `I3229` | shares docs/MAJORDOMUS_UI.md with I4366; they may not run concurrently |
+| WARN | `scope_conflict` | `I3229` | shares docs/MAJORDOMUS_UI.md with I4484; they may not run concurrently |
 | WARN | `scope_conflict` | `I3229` | shares apps/majordomus-cli/src/ui/navbar.rs with I4872; they may not run concurrently |
 | WARN | `scope_conflict` | `I4483` | shares apps/majordomus-cli/src/ui/mod.rs with I4485; they may not run concurrently |
 | WARN | `scope_conflict` | `I4483` | shares apps/majordomus-cli/src/ui/view.rs with I4494; they may not run concurrently |

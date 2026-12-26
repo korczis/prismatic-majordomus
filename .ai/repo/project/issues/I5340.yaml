@@ -24,4 +24,18 @@ evidence_required:
   - "case_115_retries_a_missed_probe_that_reads_absent"
 depends_on: []
 created_at: 2026-12-22
-updated_at: 2026-12-22T08:15:00Z
+updated_at: 2026-12-25T13:33:05Z
+started_at: 2026-12-25T13:28:57Z
+started_event: sha256:f017a5c9e9cbacbe3dcda7acf3e1647b65043f4c7e9100b85c783f247744e7b9
+verified_at: 2026-12-25T13:30:03Z
+verified_event: sha256:d09d1aae7e08a12d67b2845d37c34ee8250c7a6201646301ace2323bba27e799
+completed_at: 2026-12-25T13:33:05Z
+completed_event: sha256:9fb17df37a65c1e5bdd4ac6d5dad39a7ae6a5d130062e9c6f325f48cb131792a
+evidence:
+  - covers: "case_115_retries_a_missed_probe_that_reads_absent"
+    type: ci
+    command: "bash test/run.sh 115"
+    result: "case 115 ok: a missed lease probe that reads stale or absent is asked again a bounded number of times, and the standing outdated line is still required after them"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007076"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T13:31:11Z

@@ -30,4 +30,18 @@ evidence_required:
   - "fanin_runner_is_a_variable_case"
 serves: []
 created_at: 2026-12-17
-updated_at: 2026-12-24
+updated_at: 2026-12-25T13:12:30Z
+started_at: 2026-12-25T13:08:51Z
+started_event: sha256:534e6d17e5cb9ddc61704c9ed22201613e89247b6e209f87377dddd22ce4756f
+verified_at: 2026-12-25T13:09:49Z
+verified_event: sha256:1de400610bcc291b13e8d4126ca6931085eea6d1bdf9e4e0d1e5d1f573f451e8
+completed_at: 2026-12-25T13:12:30Z
+completed_event: sha256:d604466b50ace185207280bf0523d1bc83aedbed08ea4ff4c914a78ba313e837
+evidence:
+  - covers: "fanin_runner_is_a_variable_case"
+    type: ci
+    command: "bash test/run.sh 5057"
+    result: "case 5057 ok: every shard fan-in reads the repository variable with the hosted runner as its default, and each mutation the case plants is refused; case 26 ok"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007076"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T13:10:44Z

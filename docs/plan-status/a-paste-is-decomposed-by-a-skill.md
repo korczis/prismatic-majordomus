@@ -9,14 +9,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-paste-is-decomposed-by-a-skill](https://majordomus.dev/plan/a-paste-is-decomposed-by-a-skill/) | PLANNED | 0/6 | 1 | 5 | 0 | 0 | 0 | A multi-paragraph, Markdown or over-length paste given to intents.propose on any transport writes nothing and answers invalid_input, naming the skill decompose-a-brief and the digest of the paste's canonical text. The /intent alias, the domain skills, the Cockpit runner and the intent workspace lead to that skill instead of stopping at the refusal. The skill keeps the paste as a campaign whose digest equals the refused one, maps it to the existing plan, drafts only what is new, has the draft critiqued, derives and validates it, and offers its first wave on the mesh without claiming it. A test holds a decomposition of the skill's output shape valid under plan validate and intent validate. |
+| [a-paste-is-decomposed-by-a-skill](https://majordomus.dev/plan/a-paste-is-decomposed-by-a-skill/) | ACTIVE | 1/6 | 1 | 4 | 0 | 0 | 0 | A multi-paragraph, Markdown or over-length paste given to intents.propose on any transport writes nothing and answers invalid_input, naming the skill decompose-a-brief and the digest of the paste's canonical text. The /intent alias, the domain skills, the Cockpit runner and the intent workspace lead to that skill instead of stopping at the refusal. The skill keeps the paste as a campaign whose digest equals the refused one, maps it to the existing plan, drafts only what is new, has the draft critiqued, derives and validates it, and offers its first wave on the mesh without claiming it. A test holds a decomposition of the skill's output shape valid under plan validate and intent validate. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I3400](https://majordomus.dev/plan/i3400/) | READY | 0 | — | The decompose-a-brief skill exists, is invoked by the plan workflow, and is named by both skill tests, so skills verify holds it as a capability |
-| [I3401](https://majordomus.dev/plan/i3401/) | BLOCKED | 1 | I3400 | intents.propose writes no record for a multi-paragraph, Markdown or over-length statement and answers invalid_input, naming the canonical digest and the skill that decomposes it |
+| [I3400](https://majordomus.dev/plan/i3400/) | DONE | 0 | — | The decompose-a-brief skill exists, is invoked by the plan workflow, and is named by both skill tests, so skills verify holds it as a capability |
+| [I3401](https://majordomus.dev/plan/i3401/) | READY | 1 | I3400 | intents.propose writes no record for a multi-paragraph, Markdown or over-length statement and answers invalid_input, naming the canonical digest and the skill that decomposes it |
 | [I3402](https://majordomus.dev/plan/i3402/) | BLOCKED | 2 | I3400, I3401 | The /intent alias follows the skill an unsuccessful answer names instead of stopping at it or retrying with altered text |
 | [I3403](https://majordomus.dev/plan/i3403/) | BLOCKED | 2 | I3400, I3401 | The Cockpit runner, the execution form and the intent workspace show an answer that names a skill as one link to that skill, proven in the existing browser case |
 | [I3404](https://majordomus.dev/plan/i3404/) | BLOCKED | 2 | I3400, I3401 | A decomposition of a synthetic brief in the skill's output shape is held valid by a test, its digest agrees with the refusal, and an unserved criterion in it is caught |
@@ -26,20 +26,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I3400` | shares site/data/registry/registry.json with I3442; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares test/cases/391_skills_are_proven_capabilities.sh with I3448; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares test/cases/391_skills_are_proven_capabilities.sh with I3607; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares docs/generated/graph.json with I3752; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares site/data/generated/skills.json with I3757; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares site/data/generated/skills.json with I3762; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares site/data/generated/skills.json with I3763; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares site/data/generated/skills.json with I3810; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares site/content/skills with I3841; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares .ai/repo/skills with I4337; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares docs/generated/artifacts.json with I4466; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares apps/majordomus-cli/tests/skills.rs with I4481; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares apps/majordomus-cli/tests/skills.rs with I4612; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares apps/majordomus-cli/tests/skills.rs with I4863; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares docs/generated/artifacts.json with I4892; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares docs/generated/artifacts.json with I4894; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares site/data/generated/skills.json with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I3401` | shares test/cases/2978_an_intent_is_proposed_by_a_capability.sh with I3825; they may not run concurrently |
+| WARN | `scope_conflict` | `I3401` | shares test/cases/2978_an_intent_is_proposed_by_a_capability.sh with I3837; they may not run concurrently |
+| WARN | `scope_conflict` | `I3401` | shares apps/majordomus-cli/src/cli.rs with I3992; they may not run concurrently |
+| WARN | `scope_conflict` | `I3401` | shares site/data/generated/cli.json with I4366; they may not run concurrently |
+| WARN | `scope_conflict` | `I3401` | shares apps/majordomus-cli/src/capability/builtin/intents.rs with I4484; they may not run concurrently |
+| WARN | `scope_conflict` | `I3401` | shares apps/majordomus-cli/src/capability/builtin/intents.rs with I4501; they may not run concurrently |
+| WARN | `scope_conflict` | `I3401` | shares apps/majordomus-cli/src/cli.rs with I4523; they may not run concurrently |

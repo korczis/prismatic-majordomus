@@ -24,6 +24,21 @@ acceptance_criteria:
 validation:
   - "majordomus plan validate"
   - "cargo test --test ui_idd"
-evidence_required: []
+evidence_required:
+  - criteria_met_with_open_issues_test
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-25T14:25:04Z
+started_at: 2026-12-25T14:21:10Z
+started_event: sha256:7eabd50bf6d9d90ddef690054581a2d4b47926dd42338c94601c922b635b138a
+verified_at: 2026-12-25T14:22:11Z
+verified_event: sha256:379b894f924fdeea4dfa68ad84bf478c8c723b8ee36fd913a61f98f22232607d
+completed_at: 2026-12-25T14:25:04Z
+completed_event: sha256:c3b584dacbc4ef145079a84a316c27fccf8401c0512a72210ba788891e2acf54
+evidence:
+  - covers: "criteria_met_with_open_issues_test"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib ui::intent; cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib cockpit::intents; cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib ui::idd"
+    result: "met_criteria_with_open_issues_say_so ok on 'criteria met; 1 issue(s) still open'; each_intent_in_the_list_shows_its_progress ok on the workspace; an_intent_met_with_open_issues_says_how_many ok on the Cockpit's intents"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T14:23:11Z

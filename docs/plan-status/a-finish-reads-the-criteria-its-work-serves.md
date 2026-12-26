@@ -9,14 +9,16 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-finish-reads-the-criteria-its-work-serves](https://majordomus.dev/plan/a-finish-reads-the-criteria-its-work-serves/) | BLOCKED | 0/1 | 0 | 1 | 0 | 0 | 0 | The completion policy asks the intent engine what stands for the work a task named, refuses completed while a served criterion is unmet or a guard is violated where the policy says completed means complete, and decides nothing about any intent. |
+| [a-finish-reads-the-criteria-its-work-serves](https://majordomus.dev/plan/a-finish-reads-the-criteria-its-work-serves/) | PLANNED | 0/1 | 1 | 0 | 0 | 0 | 0 | The completion policy asks the intent engine what stands for the work a task named, refuses completed while a served criterion is unmet or a guard is violated where the policy says completed means complete, and decides nothing about any intent. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I3259](https://majordomus.dev/plan/i3259/) | BLOCKED | 1 | I3255 | Where the policy says completed means complete, finish refuses completed while a criterion the task serves is unmet, and writes no intent state |
+| [I3259](https://majordomus.dev/plan/i3259/) | READY | 1 | I3255 | Where the policy says completed means complete, finish refuses completed while a criterion the task serves is unmet, and writes no intent state |
 
 ## Findings
 
-None about this milestone or its issues.
+| level | code | subject | message |
+|---|---|---|---|
+| WARN | `scope_conflict` | `I3259` | shares lib/finish.sh with I4703; they may not run concurrently |

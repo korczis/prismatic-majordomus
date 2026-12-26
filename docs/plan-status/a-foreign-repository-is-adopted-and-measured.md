@@ -9,14 +9,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-foreign-repository-is-adopted-and-measured](https://majordomus.dev/plan/a-foreign-repository-is-adopted-and-measured/) | ACTIVE | 1/7 | 0 | 6 | 0 | 0 | 0 | A declared protocol says which repository may be adopted, what is recorded and what may be published. At least one admitted foreign repository has a committed T1 trial record from the published installer to an accepted finish, with step times, overhead against declared budgets, footprint classes and every friction tied to an observed event and cited by an issue. The record is published whatever its outcome. |
+| [a-foreign-repository-is-adopted-and-measured](https://majordomus.dev/plan/a-foreign-repository-is-adopted-and-measured/) | ACTIVE | 1/7 | 1 | 5 | 0 | 0 | 0 | A declared protocol says which repository may be adopted, what is recorded and what may be published. At least one admitted foreign repository has a committed T1 trial record from the published installer to an accepted finish, with step times, overhead against declared budgets, footprint classes and every friction tied to an observed event and cited by an issue. The record is published whatever its outcome. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
 | [I3359](https://majordomus.dev/plan/i3359/) | DONE | 0 | — | A workflow states which repository may be adopted as foreign, what each adoption records and publishes, and with whose consent |
-| [I3360](https://majordomus.dev/plan/i3360/) | BLOCKED | 2 | I3352, I3353, I3359 | The T1 protocol and its selection floors are registered before any candidate is measured, and a record without an admitted candidate is refused |
+| [I3360](https://majordomus.dev/plan/i3360/) | READY | 2 | I3352, I3353, I3359 | The T1 protocol and its selection floors are registered before any candidate is measured, and a record without an admitted candidate is refused |
 | [I3361](https://majordomus.dev/plan/i3361/) | BLOCKED | 3 | I3127, I3360 | install-check's first-run stage runs against a clone of an existing repository named on the command line and writes a T1 trial record |
 | [I3362](https://majordomus.dev/plan/i3362/) | BLOCKED | 3 | I3360 | Candidate repositories are measured against the registered floors and admitted or refused before any of them is installed into |
 | [I3363](https://majordomus.dev/plan/i3363/) | BLOCKED | 4 | I3362 | One admitted foreign repository is adopted from the published installer to an accepted finish by a real coding agent, and its record is committed whatever its outcome |
@@ -25,4 +25,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 ## Findings
 
-None about this milestone or its issues.
+| level | code | subject | message |
+|---|---|---|---|
+| WARN | `scope_conflict` | `I3360` | shares .ai/repo/benchmarks with I4498; they may not run concurrently |
