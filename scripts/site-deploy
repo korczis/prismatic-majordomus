@@ -198,7 +198,28 @@ if [ "$SKIP_BUILD" != 1 ]; then
   else
     echo "     (--no-trends: /trends/ is published without a series)"
   fi
-  step "build"; scripts/site-build --no-data --previous-deploy "$REMOTE/$BRANCH"
+  (
+    # Zola reads any series left by an earlier build. Hide it only while building and
+    # restore it even if the build fails. Never replace a series another run has written.
+    series=site/data/trends.json
+    if [ "$TRENDS" = 0 ] && { [ -e "$series" ] || [ -L "$series" ]; }; then
+      [ -f "$series" ] || [ -L "$series" ] || refuse "$series is not a file"
+      saved=$(mktemp -d site/data/.trends.XXXXXX)
+      trap '
+        if [ -e "$saved/trends.json" ] || [ -L "$saved/trends.json" ]; then
+          if [ -e "$series" ] || [ -L "$series" ] || ! mv -n "$saved/trends.json" "$series"; then
+            refuse "cannot restore $series, previous series kept in $saved"
+          fi
+        fi
+        rmdir "$saved" || refuse "check the previous series in $saved"
+      ' EXIT
+      trap 'exit 129' HUP
+      trap 'exit 130' INT
+      trap 'exit 143' TERM
+      mv "$series" "$saved/trends.json"
+    fi
+    step "build"; scripts/site-build --no-data --previous-deploy "$REMOTE/$BRANCH"
+  )
   step "check"; scripts/site-check
   if [ "$PROBE" = 1 ]; then step "probe"; scripts/site-probe; fi
   # the build rewrote site/data/generated/source.json with its generation time; a tree that

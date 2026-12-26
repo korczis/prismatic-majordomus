@@ -37,4 +37,67 @@ case "$html" in
   *) echo "    <html> carries no scroll padding for the sticky header at both widths: $html"; exit 1 ;;
 esac
 
+# Exercise the real deploy up to the check, with no network or publication. A successful
+# build reaches the check's sentinel exit 43. A failing build must keep its own status.
+trial="$T/manual"
+mkdir -p "$trial/bin" "$trial/scripts" "$trial/site/data" "$trial/lib"
+printf 'mj_cargo_bounded() { :; }\n' > "$trial/lib/rust_bin.sh"
+cp "$D" "$trial/scripts/site-deploy"
+cat > "$trial/bin/git" <<'STUB'
+#!/bin/sh
+case "$1" in
+  rev-parse) echo aabbccdd ;;
+  status|fetch) : ;;
+  *) exit 99 ;;
+esac
+STUB
+printf '#!/bin/sh\nexit 0\n' > "$trial/scripts/generate-site-data"
+printf '#!/bin/sh\nexit 43\n' > "$trial/scripts/site-check"
+cat > "$trial/scripts/pages" <<'STUB'
+#!/bin/sh
+[ "$1" = trends ] && [ ! -e offline ] || exit 12
+echo fresh > site/data/trends.json
+STUB
+cat > "$trial/scripts/site-build" <<'STUB'
+#!/bin/sh
+if [ -e site/data/trends.json ] || [ -L site/data/trends.json ]; then
+  cat site/data/trends.json > seen
+else
+  echo absent > seen
+fi
+[ ! -e fail ] || exit 44
+[ ! -e concurrent ] || echo newer > site/data/trends.json
+STUB
+chmod +x "$trial/bin/git" "$trial"/scripts/*
+deploy() {
+  local want="$1"; shift
+  : > "$trial/seen"
+  expect_exit "$want" env -i HOME="$trial" PATH="$trial/bin:/usr/bin:/bin" \
+    "$trial/scripts/site-deploy" --dry-run --any-ref "$@"
+}
+series="$trial/site/data/trends.json"
+deploy 43 --no-trends
+expect_grep '^absent$' "$trial/seen"
+[ ! -e "$series" ]
+echo old > "$series"
+deploy 43 --no-trends
+expect_grep '^absent$' "$trial/seen"
+expect_grep '^old$' "$series"
+touch "$trial/fail"
+deploy 44 --no-trends
+expect_grep '^absent$' "$trial/seen"
+expect_grep '^old$' "$series"
+rm "$trial/fail"
+deploy 43
+expect_grep '^fresh$' "$trial/seen"
+touch "$trial/offline"
+deploy 10
+expect_grep 'REFUSE scripts/pages trends'
+[ ! -s "$trial/seen" ]
+touch "$trial/concurrent"
+deploy 10 --no-trends
+expect_grep '^absent$' "$trial/seen"
+expect_grep '^newer$' "$series"
+expect_grep '^fresh$' "$trial"/site/data/.trends.*/trends.json
+
 echo "    a hand deploy reads the trends before it builds, and an anchor clears the sticky header"
