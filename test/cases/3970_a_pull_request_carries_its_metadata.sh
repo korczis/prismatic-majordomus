@@ -257,20 +257,61 @@ awk '/^  [a-z-]+:$/ && injobs { job = $1 } /^jobs:/ { injobs = 1 }
      /^      - / { steps++; if (pending) bad = 1; pending = 1 } /^        timeout-minutes:/ { pending = 0 }
      END { if (pending) bad = 1; for (j in jobs) if (!(j in jt)) bad = 1; exit bad }' "$WF" \
   || fail "a job or step of pr-meta.yml has no timeout-minutes"
-# the adapter asks the executable which records a title names, and a runner has none: the job
-# builds the trunk's own and stops by name without it. From #3781 to this change it had no such
-# step, and every run failed inside the adapter.
+# The adapter asks the executable which records a title names. Exercise the workflow's build
+# and the hand-off to the next step, using the suite's real plan reader instead of compiling.
 at() { grep -nF -- "$1" "$WF" | head -1 | cut -d: -f1; }
-got="$(at '- name: the steps below run that executable')"; used="$(at 'run: scripts/github-sync --prs --pr')"
-[ -n "$got" ] && [ -n "$used" ] && [ "$got" -lt "$used" ] || fail "pr-meta.yml runs the adapter before it has an executable"
-grep -qE 'download-artifact|gh run download' "$WF" && fail "pr-meta.yml runs an executable a workflow run uploaded, which a pull request can write"
-step="$(awk -v n="$got" 'NR > n && /^        run: \|$/ { on = 1; next } on && !/^          / { exit } on { print substr($0, 11) }' "$WF")"
-[ -n "$step" ] || fail "pr-meta.yml's executable step has no script"
-bare="$PWD/bare-home"; mkdir -p "$bare"; : > env.txt
-rc=0; HOME="$bare" GITHUB_ENV="$PWD/env.txt" bash -euo pipefail -c "$step" > step.txt 2>&1 || rc=$?
-[ "$rc" = 12 ] && grep -q 'no executable for' step.txt && [ ! -s env.txt ] || fail "a runner without an executable is not stopped by name (exit $rc)"
-mkdir -p "$bare/.cache/pr-meta"; printf '#!/bin/sh\n' > "$bare/.cache/pr-meta/majordomus"; chmod +x "$bare/.cache/pr-meta/majordomus"
-HOME="$bare" GITHUB_ENV="$PWD/env.txt" bash -euo pipefail -c "$step" > step.txt 2>&1 || fail "the executable step refuses one that is there"
-grep -qxF "MAJORDOMUS_BIN=$bare/.cache/pr-meta/majordomus" env.txt || fail "the adapter's steps are not given the executable"
+checkout="$(at 'uses: actions/checkout@')"
+setup="$(at 'uses: ./.github/actions/setup-rust')"
+build="$(at '- name: the executable that reads the plan')"
+used="$(at 'run: scripts/github-sync --prs')"
+[ -n "$checkout" ] && [ -n "$setup" ] && [ -n "$build" ] && [ -n "$used" ] &&
+  [ "$checkout" -lt "$setup" ] && [ "$setup" -lt "$build" ] && [ "$build" -lt "$used" ] ||
+  fail "pr-meta.yml must build the trunk's executable before either projection"
+grep -qE 'download-artifact|gh run download|actions/cache' "$WF" &&
+  fail "pr-meta.yml must build the executable without restoring one from a run or cache"
+step="$(awk -v n="$build" 'NR > n && /^        run: \|$/ { on = 1; next }
+  on && !/^          / { exit } on { print substr($0, 11) }' "$WF")"
+[ -n "$step" ] || fail "pr-meta.yml's build step has no script"
+reader="$(rust_bin)" || rust_bin_exit $?
+runner="$T/runner"; mkdir -p "$runner"
+# Match the working directory Cargo sees even when TMPDIR has a trailing slash or symlink.
+runner="$(cd "$runner" && pwd -P)"
+cat > "$runner/cargo" <<'CARGO'
+#!/bin/bash
+set -eu
+[ "$RUSTFLAGS" = '' ]
+[ "$#" = 7 ]
+[ "$*" = 'build --quiet --locked --manifest-path apps/majordomus-cli/Cargo.toml --bin majordomus' ]
+bin=apps/majordomus-cli/target/debug/majordomus
+case "$BUILD" in
+  failed) exit 41 ;;
+  missing) exit 0 ;;
+  not-executable) mkdir -p "$(dirname "$bin")"; : > "$bin" ;;
+  ok) mkdir -p "$(dirname "$bin")"; ln -sf "$READER" "$bin" ;;
+esac
+CARGO
+chmod +x "$runner/cargo"
+run_build() (
+  cd "$runner" || exit 1
+  : > env.txt
+  PATH="$PWD:$PATH" GITHUB_ENV="$PWD/env.txt" BUILD="$1" READER="$reader" RUSTFLAGS=fixture \
+    bash -euo pipefail -c "$step" > step.txt 2>&1
+)
+rc=0; run_build failed || rc=$?
+[ "$rc" = 41 ] && [ ! -s "$runner/env.txt" ] || fail "a failed build did not stop the job"
+for kind in missing not-executable; do
+  rc=0; run_build "$kind" || rc=$?
+  [ "$rc" = 12 ] && grep -q 'no executable for' "$runner/step.txt" &&
+    [ ! -s "$runner/env.txt" ] || fail "the job did not stop for $kind (exit $rc)"
+done
+run_build ok || fail "the workflow did not build the locked crate"
+bin="$runner/apps/majordomus-cli/target/debug/majordomus"
+[ -x "$bin" ] && [ "$(cat "$runner/env.txt")" = "MAJORDOMUS_BIN=$bin" ] ||
+  fail "the adapter's steps are not given the built executable"
+env "$(cat "$runner/env.txt")" "$ROOT/bin/majordomus-cli" plan ids --named-by \
+  --title 'feat(core): the thing (I0001)' --repo "$T" > "$runner/ids" ||
+  fail "the adapter cannot run plan ids with the workflow's executable"
+grep -q '^I0001[[:space:]]issue[[:space:]]shaped' "$runner/ids" ||
+  fail "plan ids missed the issue named by the pull request"
 grep -iqE "$CLOSING" "$WF" "$MODEL" && fail "the workflow or its model carries a closing keyword"
 exit 0

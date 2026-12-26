@@ -67,10 +67,9 @@ permissions:
 # never the code that holds the token. The metadata is projected from the trunk's records; a
 # record only the head carries is named by its id alone.
 checkout: default branch only, whole history; never the head
-# The adapter asks the executable which records a title names, so the job builds the trunk's
-# own crate, cached under the tree id of apps/ in the default branch's scope, which a pull
-# request's run cannot write to. A job without it stops by name before the adapter runs.
-executable: built from the checkout, cached by crate; never downloaded from a run
+# The adapter asks the executable which records a title names. Build the default branch's
+# crate with its lockfile and stop before either projection if the executable is missing.
+executable: built from the checkout with cargo build --locked; never downloaded from a run
 runs:
   pull_request: scripts/github-sync --prs --pr <number> --apply
   sweep: scripts/github-sync --prs --apply
