@@ -829,3 +829,168 @@ fn several_clients_follow_one_execution_and_a_silent_one_holds_nobody_up() {
         .iter()
         .any(|f| f["execution_id"] == id.as_str()));
 }
+
+/// Read an execution's snapshot until `done` holds of it, or fail after ten seconds.
+fn until_state(s: &Served, id: &str, done: impl Fn(&str) -> bool) -> Value {
+    let deadline = Instant::now() + Duration::from_secs(10);
+    loop {
+        let (_, snapshot) = s.get(&format!("/api/v1/executions/get?id={id}"));
+        if done(snapshot["state"].as_str().unwrap_or_default()) {
+            return snapshot;
+        }
+        assert!(Instant::now() < deadline, "never reached: {snapshot}");
+        std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
+/// I4480: a server that accepted three executions, one succeeded and two running, is killed
+/// and started again. The new server answers all three from the journal under
+/// `.ai/local/state/executions/`: the succeeded one unchanged, the two running ones
+/// `unknown_outcome` with every event they had published, a cursor read before the kill
+/// answered with what follows it and nothing it had seen, and neither of them run again.
+#[test]
+fn an_execution_accepted_before_a_restart_is_answered_after_it_as_of_unknown_outcome() {
+    let f = Fixture::new();
+    let mut s = Served::start(&f.root(), &[]);
+    let done = start(
+        &s,
+        "executions.demonstrate",
+        json!({ "steps": 1, "delay_ms": 0 }),
+    );
+    let done = done["id"].as_str().unwrap().to_string();
+    let done_then = until_state(&s, &done, |state| state == "succeeded");
+    let mut running = Vec::new();
+    for _ in 0..2 {
+        let started = start(
+            &s,
+            "executions.demonstrate",
+            json!({ "steps": 50, "delay_ms": 10_000 }),
+        );
+        let id = started["id"].as_str().unwrap().to_string();
+        until_state(&s, &id, |state| state == "running");
+        running.push(id);
+    }
+    // what a client had read of the first running one before the server went
+    let (_, seen) = s.get(&format!("/api/v1/executions/events?id={}", running[0]));
+    let cursor = seen["last_sequence"].as_u64().unwrap();
+    assert!(cursor >= 3, "created, queued, started at least: {seen}");
+
+    // killed, not stopped: nothing gets to say goodbye
+    s.child.kill().unwrap();
+    s.child.wait().unwrap();
+    drop(s.child.stdin.take());
+    let journal = f.path(".ai/local/state/executions");
+    assert_eq!(
+        std::fs::read_dir(&journal).unwrap().count(),
+        3,
+        "one file each"
+    );
+
+    let s = Served::start(&f.root(), &[]);
+    let (status, listed) = s.get("/api/v1/executions");
+    assert_eq!(status, 200, "{listed}");
+    assert_eq!(listed["count"], 3, "{listed}");
+    assert_eq!(listed["journal"]["recovered"], 3, "{listed}");
+    assert_eq!(listed["journal"]["unknown_outcome"], 2, "{listed}");
+    assert_eq!(listed["journal"]["damaged_lines"], 0, "{listed}");
+    assert_eq!(listed["journal"]["path"], ".ai/local/state/executions");
+
+    let (_, done_now) = s.get(&format!("/api/v1/executions/get?id={done}"));
+    assert_eq!(done_now["state"], "succeeded");
+    for field in [
+        "output",
+        "started_at",
+        "finished_at",
+        "duration_ms",
+        "last_sequence",
+    ] {
+        assert_eq!(done_now[field], done_then[field], "{field} is unchanged");
+    }
+    for id in &running {
+        let (_, now) = s.get(&format!("/api/v1/executions/get?id={id}"));
+        assert_eq!(now["state"], "unknown_outcome", "{now}");
+        assert_eq!(now["error"]["code"], "unavailable", "{now}");
+        let (_, history) = s.get(&format!("/api/v1/executions/events?id={id}"));
+        let sequences: Vec<u64> = history["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["sequence"].as_u64().unwrap())
+            .collect();
+        assert_eq!(sequences.first(), Some(&1), "every kept event: {history}");
+        assert!(
+            sequences.windows(2).all(|w| w[1] == w[0] + 1),
+            "{sequences:?}"
+        );
+        assert_eq!(
+            history["events"].as_array().unwrap().last().unwrap()["type"],
+            "execution.unknown_outcome"
+        );
+    }
+    // the cursor read before the kill: what follows it, and none of what it had seen
+    let (_, rest) = s.get(&format!(
+        "/api/v1/executions/events?id={}&after={cursor}",
+        running[0]
+    ));
+    let rest: Vec<u64> = rest["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["sequence"].as_u64().unwrap())
+        .collect();
+    assert!(
+        !rest.is_empty() && rest[0] == cursor + 1,
+        "{rest:?} after {cursor}"
+    );
+
+    // never run again by itself: a while later nothing has moved
+    std::thread::sleep(Duration::from_millis(500));
+    for id in &running {
+        let (_, later) = s.get(&format!("/api/v1/executions/get?id={id}"));
+        assert_eq!(later["state"], "unknown_outcome");
+        let (_, history) = s.get(&format!("/api/v1/executions/events?id={id}&after=0"));
+        let starts = history["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["type"] == "execution.started")
+            .count();
+        assert_eq!(starts, 1, "started once, before the kill");
+    }
+    // one never accepted is still absent, and says where executions are kept
+    let (status, absent) = s.get("/api/v1/executions/get?id=x-20260101T000000Z-0a1b2c3d");
+    assert_eq!(status, 404, "{absent}");
+    assert!(
+        absent["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("no execution"),
+        "{absent}"
+    );
+    // and a stop asked of one is answered honestly
+    let body = json!({ "id": running[1] }).to_string();
+    let (status, _, text) = s.request("POST", "/api/v1/executions/cancel", Some(&body));
+    assert_eq!(status, 200, "{text}");
+    assert!(text.contains("outcome_unknown"), "{text}");
+}
+
+/// A journal that cannot be opened leaves the server in memory, as it was before I4480: the
+/// server starts, runs and answers, says nothing of a journal, and logs why.
+#[test]
+fn a_journal_that_cannot_be_opened_leaves_the_server_in_memory() {
+    let f = Fixture::new();
+    f.write(
+        ".ai/local/state/executions",
+        "a file where the journal's directory belongs",
+    );
+    let s = Served::start(&f.root(), &[]);
+    let started = start(
+        &s,
+        "executions.demonstrate",
+        json!({ "steps": 1, "delay_ms": 0 }),
+    );
+    let id = started["id"].as_str().unwrap().to_string();
+    until_state(&s, &id, |state| state == "succeeded");
+    let (_, listed) = s.get("/api/v1/executions");
+    assert!(listed.get("journal").is_none(), "{listed}");
+}

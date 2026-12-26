@@ -15,7 +15,7 @@ scope:
   - "test/cases/4628_a_finish_over_uncommitted_work_says_so.sh"
   - ".ai/repo/project/issues/I4628.yaml"
 non_scope:
-  - "Turning verification.completed_means_complete on, or changing what #2748 refuses"
+  - "The policy key verification.completed_means_complete and the refusal it would turn on: they came only with #2748, which was closed unmerged on 2026-12-17, so the criterion that named them was removed on 2026-12-24"
   - "Committing on the task's behalf: finish reports, it never commits"
   - "A task whose verify command changes no tracked file and leaves HEAD's tree as it was"
 acceptance_criteria:
@@ -23,7 +23,6 @@ acceptance_criteria:
   - "task.finished for that finish records committed: false; for a finish whose verified tree is HEAD's tree it records committed: true"
   - "The same task, committed before finish, prints `finish: <task> completed` with no NOT COMMITTED"
   - "An unstaged change and a staged change are both reported, since verify.tree is computed from the working tree"
-  - "Under verification.completed_means_complete: true the case's finish is refused, which is #2748's behaviour, and this record adds nothing to it"
 validation:
   - "bin/majordomus plan validate"
 evidence_required:
@@ -31,3 +30,18 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-11-17
+started_at: 2026-12-23T23:38:15Z
+started_event: sha256:c2eb05b3216088d89a71eb1d08b6bd6373ee4c6294536de9a20c02fc09442ee1
+updated_at: 2026-12-23T23:39:27Z
+verified_at: 2026-12-23T23:38:57Z
+verified_event: sha256:874422ee9c6ecdf70d832610f5e50445235a4d0f013c9f228b04e7b0632b2af7
+completed_at: 2026-12-23T23:39:27Z
+completed_event: sha256:e4b0bce04ecbf9105608a61fb401ea448b10674e67d53e30d7942e21cf174c18
+evidence:
+  - covers: "a_finish_over_uncommitted_work_says_so"
+    type: ci
+    command: "bash test/run.sh 4628_a_finish_over_uncommitted_work_says_so, as part of suite-shard (3) (validate run 51440116762)"
+    result: "ok 4628_a_finish_over_uncommitted_work_says_so (24s)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51440116762/job/158957657073"
+    commit: 50e0040c980194102c8ca296088ff7e7250ec097
+    recorded_at: 2026-12-23T23:38:44Z

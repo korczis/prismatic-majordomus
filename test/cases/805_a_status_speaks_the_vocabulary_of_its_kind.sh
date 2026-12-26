@@ -97,7 +97,7 @@ if mj_zola_ready "$ROOT"; then
   printf '{"evidence": {"available": false, "claims": {}}}\n' > "$Z/data/registry/product.json"
   {
     for v in 0 '"0"' 10 '"10"'; do
-      printf '<section id="run-%s">{%%- set run_command = "majordomus check" -%%}{%%- set run_exit = %s -%%}{%%- set run_output = "" -%%}{%% include "partials/terminal-run.html" %%}</section>\n' "$(printf %s "$v" | tr -d '"')$(case $v in \"*) echo s;; esac)" "$v"
+      printf '<section id="run-%s">{%%- set run_command = "majordomus check" -%%}{%%- set run_exit = %s -%%}{%%- set run_output = "" -%%}{%% include "partials/terminal-run.html" %%}</section>\n' "$(printf %s "$v" | tr -d '"')$(case $v in (\"*) echo s;; esac)" "$v"
     done
   } > "$Z/templates/index.html"
   ( cd "$Z" && run_quiet "$PWD/../zola.err" zola build --force -o "$Z/public" >/dev/null ) \

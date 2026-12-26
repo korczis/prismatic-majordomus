@@ -1,15 +1,36 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `devtask` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Module `devtask` — Executable development scopes
 
 An issue and a milestone read as work to be done rather than as metadata: what a person authored, where the plan graph puts it, what happened to it locally, where its external projection stands, and whether a worker may start it — with the origin of every value on the value. Nothing here is a second project model: the records are the canonical ones, the status and the graph are `plan`'s, the branches and commits are `trace`'s, the readiness vocabulary refines three canonical statuses without replacing any, and the projection onto GitHub stays `scripts/github-sync`'s. The two readers write nothing, which is what makes a user-authored GitHub value safe from them; `devtask.implement` writes only through the capabilities it composes (`worktree.create`, `executions.start`), and `devtask.run` is the run it starts.
 
-Stability: behaviorally_verified. Capabilities: 4.
+Stability: behaviorally_verified. Capabilities: 6.
+
+## `devtask.deliver` — Open the pull request of a run's pushed branch
+
+The delivery a page offers once a `devtask.run` succeeded with its branch pushed (I4881; ADR 0225 decision 6, done is not delivered): one draft pull request of that branch on the repository's forge, into `base` (the forge's default branch when absent), naming the issue and the validation the run recorded as evidence. The forge is this node's: `MAJORDOMUS_FORGE_API` (GitHub's API when unset), `MAJORDOMUS_FORGE_REPOSITORY` or `origin`'s owner/name, and the credential from `MAJORDOMUS_FORGE_TOKEN`, `GH_TOKEN` or `GITHUB_TOKEN`, which appears in no input, event or answer. Refused `not_delivered` for a run that did not push, `no_credential` without a credential, and with the forge's status when it does not answer 201. Nothing is merged. Reachable only through `executions.start`.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| cache | — |
+| benchmark | waived (transient_state) |
+| provenance | builtin majordomus_cli::capability::builtin::devtask |
+| tags | devtask, issue, executions, forge, delivery |
+
+| input | type | required | description |
+|---|---|---|---|
+| `execution` | string | yes | The `devtask.run` execution that succeeded with its branch pushed. |
+| `base` | string or null | no | The branch the pull request asks to merge into; the forge's default branch as the
+repository's `origin/HEAD` names it when absent, else `master`. |
+
+Output: `PullRequestDelivery`.
 
 ## `devtask.implement` — Implement an issue: readiness, preflight, claim, worktree and one run
 
-Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue's readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue's exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none the answer is `pending` and nothing is created — then `worktree.create` on `feature/<id>-<slug>` and `executions.start` of `devtask.run` for the issue under the key (default `implement-<issue>`), whose execution takes the issue's claim before it runs (I4004). A refusal creates nothing. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.
+Take one issue as one request (I4003): a key that already started an execution for it answers that execution (`deduplicated`) and creates nothing; otherwise the issue's readiness as `devtask.issue` derives it (refused `not_ready` with the reason and the blockers), `intents.preflight` (refused `invalid_intent` with its refusal), whether the issue's exclusive mesh claim would be admitted now (refused `claim_conflict` naming each holder), the worker — the attached MCP peer that asked; with none, one execution of `devtask.run` is held `queued` under the key with a diagnostic saying why, no worktree is made and no claim taken, and the answer is `queued` — then `worktree.create` on `feature/<id>-<slug>` and `executions.start` of `devtask.run` for the issue under the key (default `implement-<issue>`), whose execution takes the issue's claim before it runs (I4004). A refusal creates nothing. Requests under one key are answered one at a time, so two sent at once are one execution. The answer is the standing, every step with what it found, the branch, the worktree, the worker and the execution with its links.
 
 | | |
 |---|---|
@@ -31,6 +52,11 @@ Default: `implement-<issue>`, so that a double click is one implementation; send
 new key to start the issue again after its execution ended. |
 | `deadline_minutes` | integer or null | no | How many minutes the worker's run may last before it fails on its deadline; 60 when
 absent, a day at most. |
+| `again` | boolean | no | Implement it again (I4885): with no key, the request starts under the next attempt's,
+`implement-<issue>-attempt-<n>`, once the issue's latest run has ended or its outcome
+is not known, so that it is a new execution and never the lost one; a latest run that
+is still going is the answer, as it is without `again`. Without `again` and without a
+key, a request is answered the latest attempt's run. |
 
 Output: `ImplementAnswer`.
 
@@ -106,6 +132,41 @@ The execution `devtask.implement` starts, and nothing else: the run handed to th
 | `worker_attached_at` | string | yes | When that peer attached, RFC 3339: with the id, which peer it is, since a position id
 is reused by the next client to connect after it. |
 | `deadline_minutes` | integer | yes | The run's deadline, in minutes. |
+| `adapter` | string or null | no | The worker adapter that runs headless on this node (I4881): an id `share/providers.yaml`
+declares, or a path to a program. Absent, the run is the attached peer's. |
+| `node` | string or null | no | The node it was placed on. |
+| `bounds` | object | no | The token and cost bounds the adapter's run is held to. |
 
 Output: `RunReport`.
+
+## `devtask.start` — Implement an issue, a milestone or an intent: a preview, the server's confirmation, then one execution each
+
+What a page's Implement action asks (I4880). Without `confirmation` the answer is a preview and nothing starts: the issues the work admits now — one issue when its readiness allows it; for a milestone the first set of its waves that may run at once, as `devtask.milestone` partitions them; for an intent that, milestone by milestone, with no two admitted issues sharing a scope path — each under the idempotency key it would start with (`implement-<issue>` unless an issue's request names one), every issue it leaves with why, the effect, and a confirmation this server issued for exactly that subject, those issues and those keys, standing five minutes. Only a request carrying that confirmation starts, through `devtask.implement` for each admitted issue, one execution each; a confirmation this server did not issue, that expired, or that was issued for another subject, issue or key is refused `unconfirmed` with the reason, and nothing starts. A repeated confirmed start, a double click or a second tab, is answered the executions the keys already started. A start writes the repository: no remote caller and no other origin is admitted (ADR 0126).
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| MCP tool | `majordomus_devtask_start` |
+| HTTP | `POST /api/v1/devtask/start` |
+| cache | — |
+| benchmark | waived (transient_state) |
+| provenance | builtin majordomus_cli::capability::builtin::devtask |
+| tags | devtask, issue, milestone, intent, executions, ui |
+
+| input | type | required | description |
+|---|---|---|---|
+| `kind` | WorkKind | yes | `issue`, `milestone` or `intent`. |
+| `id` | string | yes | Its id, as the canonical model spells it. |
+| `idempotency_key` | string or null | no | The key an issue starts under; `implement-<issue>`, `devtask.implement`'s own default,
+when absent, so that a double click and a second tab are one execution. Only an issue
+takes one: a milestone's and an intent's issues each start under their own default. |
+| `confirmation` | string or null | no | The confirmation a preview of exactly this work handed out. Absent, the answer is the
+preview and nothing starts; present, it must be one this server issued for this
+subject, these issues and these keys, or nothing starts and the reason is given. |
+| `again` | boolean | no | Implement it again (I4885): each admitted issue whose latest run has ended, or whose
+outcome is not known, is previewed and started under its next attempt's key
+(`implement-<issue>-attempt-<n>`), never the key of the run before it. |
+
+Output: `WorkStartAnswer`.
 

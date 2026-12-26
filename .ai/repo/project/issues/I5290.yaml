@@ -1,0 +1,32 @@
+id: I5290
+milestone: ci-critical-path
+title: "A red trunk run starves nothing"
+slug: a-red-trunk-run-starves-nothing
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "The queue janitor reads a trunk validate run with a failed job as decided, not starved: no pull-request validate yields to it, and release-path resume is not held back by it. The adapter carries each job's conclusion into the janitor's snapshot."
+why: "On 2026-12-17 master's validate run 50087502987 of ced305d (attempt 2) was red from 17:15Z: rust (1-3) failed in checkout on proton-ci, whose runner work tree had an empty git object after the host's hard reset. Its last shard jobs then waited for the one runner carrying the shards label, and from 23:38Z the janitor yielded all eight landing-queue pull requests to it, 'master's validate run 50087502987 has waited 495 min for a runner'. #3596 lost 40 green jobs, #3701 34. Waiting on a run whose verdict is already red decides nothing: the trunk's verdict cannot turn green, so every yield to it only costs the queue. The janitor could not see it, because JanitorJob carried only status and created_at."
+current_state: "A trunk validate run counts as starved by how long its oldest job has waited, whatever its finished jobs concluded."
+desired_state: "JanitorJob carries the job's conclusion (empty when not read); a trunk run with a job concluded failure is skipped when the janitor finds the trunk's waiting verdict, so trunk is None and trunk_starved false unless another trunk run starves; release-path's run_jobs passes .conclusion through."
+scope:
+  - "apps/majordomus-cli/src/integration/janitor.rs"
+  - "scripts/ci/release-path"
+  - ".ai/repo/project/issues/I5290.yaml"
+  - "site/content/plan/I5290.md"
+non_scope:
+  - "Repairing proton-ci's runner work tree (the runner user's; needs the owner)"
+  - "Which runner labels or variables the jobs use (the owner's decision)"
+  - "Re-requesting the runs already yielded: release-path resume does that once the trunk is not starved"
+depends_on: []
+acceptance_criteria:
+  - "A trunk validate run in progress with a failed job and a long-waiting job makes nothing yield, and the decision's trunk is None"
+  - "The same run with only success and cancelled jobs still starves the trunk and makes a waiting pull-request validate yield"
+  - "release-path janitor's snapshot carries each job's conclusion"
+validation:
+  - "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml integration::janitor"
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing 3027_the_release_path_goes_first"
+evidence_required:
+  - "a_red_trunk_run_starves_nothing_test"
+serves: []
+created_at: 2026-12-18

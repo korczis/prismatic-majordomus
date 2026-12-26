@@ -19,6 +19,7 @@ scope:
   - "site/data/marketing.toml"
   - "scripts/ci/homepage-check"
   - "test/cases/3738_the_provider_figure_says_what_it_counts.sh"
+  - "site/i18n/cs/memory"
   - ".ai/repo/project/issues/I3765.yaml"
 non_scope:
   - "A declared kind for providers that would let the model count tools apart from classes; that needs share.rs and product.rs and is a separate issue if wanted"
@@ -38,3 +39,25 @@ evidence_required:
   - "a_provider_title_is_not_its_id"
   - "the_provider_figure_names_what_it_counts"
 depends_on: []
+started_at: 2026-12-23T23:34:15Z
+started_event: sha256:273c06c48736d577f0993237178d79f2ea79a2e6d21392ab49937201aad97a87
+updated_at: 2026-12-23T23:36:38Z
+verified_at: 2026-12-23T23:36:08Z
+verified_event: sha256:a64c71e848bed02ee397ae45ea36278f7f31ecdeb002b24e38d518b9ead40957
+completed_at: 2026-12-23T23:36:38Z
+completed_event: sha256:63061d44ad782a1308cd74673551b8426d347869fe151f1179bb2c1db5cdb102
+evidence:
+  - covers: "a_provider_title_is_not_its_id"
+    type: ci
+    command: "bash test/run.sh 3738_the_provider_figure_says_what_it_counts, as part of suite-shard (1) (validate run 51440116762)"
+    result: "ok 3738_the_provider_figure_says_what_it_counts"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51440116762/job/158957657180"
+    commit: 50e0040c980194102c8ca296088ff7e7250ec097
+    recorded_at: 2026-12-23T23:35:13Z
+  - covers: "the_provider_figure_names_what_it_counts"
+    type: ci
+    command: "bash test/run.sh 3738_the_provider_figure_says_what_it_counts, as part of suite-shard (1) (validate run 51440116762)"
+    result: "ok 3738_the_provider_figure_says_what_it_counts"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51440116762/job/158957657180"
+    commit: 50e0040c980194102c8ca296088ff7e7250ec097
+    recorded_at: 2026-12-23T23:35:26Z

@@ -15,7 +15,16 @@
 
 use std::collections::BTreeSet;
 
+use crate::capability::Context;
 use crate::cockpit::html::{el, text, El, Node};
+
+use super::source::{ask_all, Source};
+use super::view::{items, text as field};
+
+/// Where an issue opens, whatever the page that names it is filtered by.
+pub(super) fn issue_href(id: &str) -> String {
+    format!("{}?issue={id}#issue", super::prs::ROUTE)
+}
 
 /// The records prose may name: an id is a link only when the plan holds the record.
 #[derive(Debug, Default, Clone)]
@@ -30,13 +39,52 @@ impl Known {
     /// Where a word leads, when it names a record the plan holds.
     fn href(&self, word: &str) -> Option<String> {
         if self.issues.contains(word) {
-            Some(format!("{}?issue={word}#issue", super::prs::ROUTE))
+            Some(issue_href(word))
         } else if self.milestones.contains(word) {
             Some(super::milestone::href(word))
         } else {
             None
         }
     }
+}
+
+impl Known {
+    /// Where a word of prose leads, and how many of its last bytes are not part of the name: a
+    /// hyphen belongs to a milestone's id and not to an issue's, so `I2972-I2975` and
+    /// `I2972-style` name the issue they begin with.
+    fn named(&self, word: &str) -> Option<(String, usize)> {
+        let whole = self.href(word).map(|href| (href, 0));
+        whole.or_else(|| {
+            let (head, _) = word.split_once('-')?;
+            let held = self.issues.contains(head);
+            held.then(|| (issue_href(head), word.len() - head.len()))
+        })
+    }
+}
+
+/// The records a screen's prose may name, read from the plan's own answers: every issue and
+/// every milestone it holds (I2914). A screen that draws a sentence somebody typed — a command's
+/// summary, a worker's announced intent — asks this once and draws the sentence with [`inline`],
+/// so no id of a record is ever shown as text that leads nowhere.
+pub fn known_of(ctx: &Context) -> Known {
+    const ISSUES: Source = Source::of("plan.issues");
+    const ROADMAP: Source = Source::of("plan.roadmap");
+    let plan = ask_all(ctx, &[ISSUES, ROADMAP]);
+    Known {
+        issues: items(&plan[&ISSUES], "/issues")
+            .iter()
+            .map(|x| field(x, "id"))
+            .collect(),
+        milestones: items(&plan[&ROADMAP], "/milestones")
+            .iter()
+            .map(|m| field(m, "id"))
+            .collect(),
+    }
+}
+
+/// A table cell holding one line of prose, drawn as [`inline`].
+pub fn cell(line: &str, known: &Known) -> El {
+    el("td").nodes(inline(line.trim(), known))
 }
 
 /// A link target a record may carry: an absolute web address and nothing else. A record is
@@ -54,9 +102,10 @@ fn is_id_char(c: char) -> bool {
 fn linked(run: &str, known: &Known, out: &mut Vec<Node>) {
     let mut plain = String::new();
     let mut word = String::new();
-    let flush = |word: &mut String, plain: &mut String, out: &mut Vec<Node>| match known.href(word)
+    let flush = |word: &mut String, plain: &mut String, out: &mut Vec<Node>| match known.named(word)
     {
-        Some(href) => {
+        Some((href, rest)) => {
+            let tail = word.split_off(word.len() - rest);
             if !plain.is_empty() {
                 out.push(text(std::mem::take(plain)));
             }
@@ -66,6 +115,7 @@ fn linked(run: &str, known: &Known, out: &mut Vec<Node>) {
                     .attr("href", href)
                     .text(std::mem::take(word)),
             ));
+            plain.push_str(&tail);
         }
         None => plain.push_str(&std::mem::take(word)),
     };
@@ -133,6 +183,39 @@ pub fn inline(line: &str, known: &Known) -> Vec<Node> {
     }
 }
 
+/// One line of prose for a place that is already a link or a heading: code spans and strong
+/// words are drawn, and nothing in it is a link, because a link may not hold another.
+pub fn label(line: &str) -> Vec<Node> {
+    let mut out = Vec::new();
+    let mut rest = line;
+    loop {
+        let code = span(rest, "`", "`").map(|(b, i, a)| (b.len(), "code", b, i, a));
+        let strong = span(rest, "**", "**").map(|(b, i, a)| (b.len(), "strong", b, i, a));
+        let Some((_, tag, before, inner, after)) = [code, strong].into_iter().flatten().min()
+        else {
+            break;
+        };
+        if !before.is_empty() {
+            out.push(text(before));
+        }
+        out.push(Node::Element(if tag == "code" {
+            el(tag).class("mj-ui-code").text(inner)
+        } else {
+            el(tag).nodes(label(inner))
+        }));
+        rest = after;
+    }
+    if !rest.is_empty() {
+        out.push(text(rest));
+    }
+    out
+}
+
+/// The title of a record in a row that is a link to it, drawn as [`label`].
+pub fn title(line: &str) -> El {
+    el("span").class("mj-ui-cell-title").nodes(label(line))
+}
+
 /// A paragraph of prose; the empty string draws nothing a reader would take for content.
 pub fn paragraph(prose: &str, known: &Known) -> El {
     el("p")
@@ -162,6 +245,38 @@ mod tests {
 
     fn drawn(line: &str) -> String {
         el("p").nodes(inline(line, &known())).render()
+    }
+
+    /// An id a hyphen follows is still the id of a record the plan holds.
+    #[test]
+    fn an_id_that_begins_a_hyphened_word_is_a_link_and_the_rest_is_text() {
+        let html = drawn(
+            "Units I2400-I2403, a I2400-style name, I9999-x, M004-x and development-runtime.",
+        );
+        let link = r#"<a class="mj-ui-link mj-ui-mono" href="/ui/prs?issue=I2400#issue">I2400</a>"#;
+        assert!(
+            html.contains(&format!("Units {link}-I2403, a {link}-style name")),
+            "{html}"
+        );
+        assert!(html.contains("I9999-x, M004-x and <a"), "{html}");
+        assert!(html.contains(">development-runtime</a>."), "{html}");
+    }
+
+    /// A title stands inside its row's link: its code is code, and nothing in it is a link.
+    #[test]
+    fn a_label_draws_code_and_strong_words_and_never_a_link() {
+        let html = title("`set -e` is **not `x`** <b> see I2400 [a](https://a.example)").render();
+        assert!(
+            html.contains("<code class=\"mj-ui-code\">set -e</code> is "),
+            "{html}"
+        );
+        assert!(
+            html.contains("<strong>not <code class=\"mj-ui-code\">x</code></strong>"),
+            "{html}"
+        );
+        assert!(html.contains("&lt;b&gt; see I2400"), "{html}");
+        assert!(!html.contains("<a"), "{html}");
+        assert!(title("one ` tick").render().contains("one ` tick"));
     }
 
     #[test]

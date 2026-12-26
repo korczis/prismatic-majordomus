@@ -18,8 +18,9 @@
 #      the record's verdict, master's validate, the caller and a run with no pull request are
 #      not; a cancelled run still running after the wait is force-cancelled, a completed one
 #      and one that cannot be read are not; clear, and nothing is touched
-#   5  resume: busy, nothing; clear, the cancelled newest run of a labelled head runs again,
-#      a head whose newest run is not the cancelled one is only unlabelled
+#   5  resume: busy, nothing; clear, the cancelled jobs of the newest run of a labelled head run
+#      again and its passed jobs are kept (I5270), a head whose newest run is not the cancelled
+#      one is only unlabelled
 #   6  a forge that cannot be read decides nothing: status says 12, yield lets the run proceed
 #   7  the wiring: validate.yml asks first thing in its plan job on a pull request alone and
 #      resumes at the end of every other run; release-path.yml preempts on the tag push and
@@ -44,6 +45,10 @@ printf '%s\n' "$*" >> "$GH_STUB_LOG"
 [ "$1" = api ] || { echo "stub gh: only api" >&2; exit 1; }
 shift
 case "$*" in
+  "-X POST "*"/rerun-failed-jobs")
+    id="${*%/rerun-failed-jobs}"; id="${id##*/}"
+    [ ! -f "$GH_STUB_FX/refused-$id" ] || { cat "$GH_STUB_FX/refused-$id" >&2; exit 1; }
+    echo '{}' ;;
   "-X POST "*) echo '{}' ;;
   "-X DELETE "*) echo '[]' ;;
   *"/actions/runs?status="*)
@@ -198,13 +203,35 @@ printf '{"head":{"sha":"bbb222"}}' > "$FX/pull-8.json"
 printf '{"workflow_runs":[{"id":200,"status":"completed","conclusion":"failure","created_at":"2026-10-14T10:00:00Z"},{"id":201,"status":"completed","conclusion":"cancelled","created_at":"2026-10-14T11:00:00Z"}]}' > "$FX/vruns-aaa111.json"
 printf '{"workflow_runs":[{"id":205,"status":"completed","conclusion":"cancelled","created_at":"2026-10-14T11:00:00Z"},{"id":206,"status":"in_progress","conclusion":null,"created_at":"2026-10-14T12:00:00Z"}]}' > "$FX/vruns-bbb222.json"
 expect_exit 0 rp resume --self 900 || exit 1
-[ "$(wrote '/rerun$')" = 1 ] && [ "$(wrote '^api -X POST repos/o/r/actions/runs/201/rerun$')" = 1 ] \
-  || { echo "    resume did not re-request exactly the cancelled newest run 201:"; cat "$LOG"; exit 1; }
+[ "$(wrote '/rerun')" = 1 ] && [ "$(wrote '^api -X POST repos/o/r/actions/runs/201/rerun-failed-jobs$')" = 1 ] \
+  || { echo "    resume did not re-request exactly the cancelled jobs of the newest run 201:"; cat "$LOG"; exit 1; }
+expect_grep '^rerun  #7: validate run 201 of aaa111 runs again, its passed jobs kept' \
+  || { echo "    resume did not say the passed jobs of run 201 are kept"; exit 1; }
 for pr in 7 8; do
   [ "$(wrote "^api -X DELETE repos/o/r/issues/$pr/labels/ci%3Ayielded$")" = 1 ] || { echo "    #$pr kept its label"; cat "$LOG"; exit 1; }
 done
 grep -q 'issues/3/' "$LOG" && { echo "    an issue that is not a pull request was touched"; exit 1; }
 expect_grep '^drop   #8: its newest validate run 206 is in_progress' || { echo "    #8 was not said to need nothing"; exit 1; }
+
+# A run cancelled before it had a job refuses its failed jobs for ever; the whole run is asked
+# for instead. Any other refusal is not answered by a second request: the label stays.
+one_yielded() { # <what GitHub refuses the failed jobs of run 201 with>
+  reset
+  printf '[{"number":7,"pull_request":{}}]' > "$FX/issues.json"
+  printf '{"head":{"sha":"aaa111"}}' > "$FX/pull-7.json"
+  printf '{"workflow_runs":[{"id":201,"status":"completed","conclusion":"cancelled","created_at":"2026-10-14T11:00:00Z"}]}' > "$FX/vruns-aaa111.json"
+  printf '%s\n' "$1" > "$FX/refused-201"
+  expect_exit 0 rp resume --self 900
+}
+one_yielded 'gh: This workflow run cannot be retried (HTTP 403)' || exit 1
+[ "$(wrote '^api -X POST repos/o/r/actions/runs/201/rerun$')" = 1 ] \
+  || { echo "    a run whose failed jobs cannot be retried was not re-requested whole:"; cat "$LOG"; exit 1; }
+expect_grep '^rerun  #7: validate run 201 of aaa111 runs again whole' || { echo "    resume did not say the run runs whole"; exit 1; }
+[ "$(wrote '^api -X DELETE repos/o/r/issues/7/labels/ci%3Ayielded$')" = 1 ] || { echo "    #7 kept its label after its run was re-requested"; exit 1; }
+one_yielded 'gh: HTTP 502' || exit 1
+[ "$(wrote '/rerun$')" = 0 ] || { echo "    a refusal that says nothing about retrying was answered with a whole run"; exit 1; }
+expect_grep 'could not be re-requested' || { echo "    a refused re-request was not said"; exit 1; }
+[ "$(wrote '^api -X DELETE')" = 0 ] || { echo "    #7 lost its label though nothing runs"; exit 1; }
 
 # ---------------------------------------------------------------- 6. an unreadable forge decides nothing
 reset; runs in_progress "$(run 101 release.yml push v9.9.9 in_progress)"; : > "$FX/down"

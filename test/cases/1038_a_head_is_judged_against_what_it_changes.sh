@@ -45,7 +45,7 @@ export GH_LOG FX_I FX_M
 # else's, because the suite itself runs inside a pull request's or a push's environment.
 #   gate_as [NAME=value ...]
 gate_as() {
-  env -u GITHUB_EVENT_NAME -u GITHUB_BASE_REF -u GITHUB_HEAD_REF -u GITHUB_REF -u MJ_GH_BASE \
+  env -u GITHUB_EVENT_NAME -u GITHUB_BASE_REF -u GITHUB_HEAD_REF -u GITHUB_REF -u GITHUB_EVENT_PATH -u MJ_GH_BASE \
     -u MJ_GH_REMOTE -u MJ_GH_FIXTURE_ISSUES -u MJ_GH_FIXTURE_MILESTONES \
     PATH="$FORGE:$PATH" MJ_ROOT="$PWD" MJ_GH_BASELINE="$BASE" "$@" "$GATE"
 }
@@ -181,6 +181,56 @@ expect_grep 'the landing applies'
 expect_grep 'PENDING github-check  1 record\(s\) state'
 expect_grep '^github-check: 0 finding\(s\), 2 pending$'
 expect_no_grep 'FAIL'
+
+# ---------------------------------------------------------------- 4b. a slow read does not age a landing
+# The same landing, 25 minutes old when the gate starts, and a read of the remote that takes ten:
+# 35 minutes at the verdict, over the window, and the landing is still young, because what the
+# remote showed was asked inside it. master was refused for this on 2026-12-19 (run 50413142216).
+# The clock is scripted: ten minutes pass once the remote has been asked for its issues.
+# MUTATION, RUN: take the age at the verdict (`READ_AT` -> `$(date +%s)` in decide_reference) ->
+# the gate exits 10 here with all four refused.
+cat > "$FORGE/date" <<'DATE'
+#!/bin/sh
+[ "$*" = +%s ] || exec /bin/date "$@"
+if grep -q '^issue list ' "$GH_LOG"; then expr "$(/bin/date +%s)" + 600; else exec /bin/date +%s; fi
+DATE
+chmod +x "$FORGE/date"
+git checkout -q -b landed-before-a-slow-read "$base"
+GIT_AUTHOR_DATE="$((now - 1500)) +0000" GIT_COMMITTER_DATE="$((now - 1500)) +0000" \
+  git merge -q --no-ff the-pull-request -m "land the head" >/dev/null
+: > "$GH_LOG"
+expect_exit 0 trunk_push
+expect_grep 'PENDING github-check  3 record\(s\) behind, landed on master less than 1800s ago'
+expect_no_grep 'FAIL'
+[ "$(PATH="$FORGE:$PATH" date +%s)" -ge "$(($(/bin/date +%s) + 590))" ] || fail 'the scripted clock did not move, so this proved nothing'
+rm "$FORGE/date"
+
+# ---------------------------------------------------------------- 4c. a fast-forward lands old commits now
+# The trunk is moved onto the head CI judged, with no commit of its own: its commits are weeks
+# old and the push is a minute old. master was refused for this on 2026-12-24 (run 51462215418,
+# seven records, 4 min after the push that landed them). The push event dates the landing.
+# MUTATION, RUN: drop the call of pushed_landing -> the gate exits 10 at the first of these.
+# MUTATION, RUN: drop its age test (`[ "$at" -gt "$1" ]`) -> the gate exits 0 at the second.
+# MUTATION, RUN: drop its comparison of `after` with HEAD -> the gate exits 0 at the third.
+event() { # <before> <after> <pushed seconds ago>
+  printf '{"before":"%s","after":"%s","repository":{"pushed_at":%s}}\n' "$1" "$2" "$((now - $3))" > "$T/event.json"
+}
+fast_forwarded() { gate_as GITHUB_EVENT_NAME=push GITHUB_REF=refs/heads/master GITHUB_EVENT_PATH="$T/event.json"; }
+git checkout -q -b landed-by-fast-forward the-pull-request
+event "$base" "$(git rev-parse HEAD)" 60
+expect_exit 0 fast_forwarded
+expect_grep 'PENDING github-check  3 record\(s\) behind, landed on master less than 1800s ago'
+expect_no_grep 'FAIL'
+# the same push, rerun two hours later, is past the window
+event "$base" "$(git rev-parse HEAD)" 7200
+expect_exit 10 fast_forwarded
+expect_grep 'FAIL github-check  3 record\(s\) behind'
+# an event about another head says nothing about this one, and neither does a missing one
+event "$base" "$base" 60
+expect_exit 10 fast_forwarded
+rm "$T/event.json"
+expect_exit 10 fast_forwarded
+expect_grep 'FAIL github-check  3 record\(s\) behind'
 
 # ---------------------------------------------------------------- 5. the trunk, past the window
 # The same landing, two hours old, and nobody applied. Refused, and the refusal names what

@@ -1,0 +1,50 @@
+id: I5296
+milestone: ci-critical-path
+title: "Every page names the source it serves above its bar while no release carries it, so a stalled release never reads as a frozen site"
+slug: the-site-names-the-version-it-serves
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "When the source a build was made from is ahead of every release the site offers, a strip just above every page's bar names that source, labelled unreleased, in one line at every width, and so do the home hero and the product card; scripts/site-check refuses a build whose pages name the release alone at their top."
+why: "On 2026-12-18 the owner sent a screenshot of https://majordomus.dev/?v=178d68a with the words 'still fucking obsolete outdated hardcoded versions'. Every bar, the hero badge and the product card said v1.5.0, published 2026-12-04, while the site served source 1.5.1 at 178d68a with 237 commits on master past v1.5.0; Cargo.toml had declared 1.5.1 since 30d0a105 (2026-12-10) and no release followed, because master had been red since 2026-12-14. The version was derived, not typed: the bar names the stable release the installer gives, as I3449 decided. But a bar that names the release alone reads as frozen whenever releases stall, though the page is current. The owner's answer to the question that followed (recorded in the owner-answers record of 2026-12-17, eleventh question) was 'Obojí, web hned': the site names what it serves now, and 1.5.1 is released once master is green."
+current_state: "Measured at 178d68a. site/templates/partials/navbar.html shows one badge, data-version-role=stable, naming the offered release, and the pre-release beside it when one is ahead. The footer names the source (data-version-role=source). The home hero names the stable release and the pre-release; the product card's badge names the stable release with no role. scripts/site-check's version scan (17c) judges every element against its role and never asks whether a bar names the source when no release carries it."
+desired_state: "navbar.html sets source_ahead (offered, and source.source_version is neither the stable release nor the pre-release) and then, just above <nav>, a strip: one link to /changelog/, data-version-role=source, min-h-11 (44 px, to be tapped), that reads 'v<source> · unreleased' below sm and 'This site is built from v<source>, not released yet: what changed since the last release' from sm up, in one line at every width. It stands outside the bar because the bar has no room: at 1440 px its row has about 25 px to spare, and the first version, a badge inside the brand link, wrapped the menu to a second row there and the brand to two lines at 320 px (296x38 against 202x24; ui-checks of validate 50289612402 measured it, and the coordinator asked for the phone bar to be fixed rather than the comparison relaxed). Outside <nav>, the UI's copy of the bar never carries it, so scripts/lib/ui-navbar.mjs is unchanged. The hero leads with the source, '(unreleased)', linked to /changelog/, then 'stable' and the release; the product card's badge names the source while it is ahead and the stable release, with its role, otherwise. scripts/site-check refuses a build whose source is ahead and in which any page names a release before its first <nav> ends and no element of role source or build there (rustdoc's sidebar <nav> names no version and is not judged), counting the pages and naming the first five."
+scope:
+  - "site/templates/partials/navbar.html"
+  - "site/templates/index.html"
+  - "scripts/lib/ui-navbar.mjs"
+  - "scripts/lib/ui.test.mjs"
+  - "scripts/site-check"
+  - "test/cases/3727_the_pages_name_the_pre_release_beside_the_stable_one.sh"
+  - ".ai/repo/project/issues/I5296.yaml"
+non_scope:
+  - "Releasing 1.5.1: the release seat's act once master is green"
+  - "The installer, /releases/latest.json and the stable release the trust strip names: they stay the stable release"
+  - "Translating 'unreleased' into Czech: a segment the memory lacks stays English and is counted, and scripts/site-translate fills it"
+  - "A source behind a published release (a deploy of an older branch): it is labelled unreleased too, and is left until it is seen"
+depends_on: []
+acceptance_criteria:
+  - "With source 1.5.1 and stable 1.5.0, every page names v1.5.1 as unreleased just above its bar, in one 44 px line at 320, 390, 640, 768 and 1440 px with the bar's own height unchanged, and the hero and the product card name 1.5.1 as unreleased"
+  - "With the source released, the bar names the release alone, as before"
+  - "The UI's copy of the bar is the bar alone: the strip is outside <nav>, and the ui navbar audit compares the same bar on both pages"
+  - "site-check --versions refuses a build whose source is ahead and a page that names the release alone at its top, and passes one whose strip or bar names the source"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 3727_the_pages_name_the_pre_release_beside_the_stable_one"
+evidence_required:
+  - "the_pages_name_the_pre_release_beside_the_stable_one"
+created_at: 2026-12-18
+updated_at: 2026-12-22T16:48:33Z
+started_at: 2026-12-22T16:45:55Z
+started_event: sha256:67eab4fb0d3112dc764c667e71be925c693902ec80c642c25cddd884963aad0a
+verified_at: 2026-12-22T16:47:02Z
+verified_event: sha256:247c8eef8d98acb667280afef013fb8caffb36f16c754bf9128a5902a3c8c2f2
+completed_at: 2026-12-22T16:48:33Z
+completed_event: sha256:1ea30b31a01c2e529d20620a97ec20af79aa442f47f3afa693074dcefaa85992
+evidence:
+  - covers: "the_pages_name_the_pre_release_beside_the_stable_one"
+    type: ci
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 3727_the_pages_name_the_pre_release_beside_the_stable_one"
+    result: "master validate 50928773723 (head baa84356e5d2): case 3727 ok in suite-shard (2) (job 157217648045), site-probe shards 1-6 ok (bar height and rows per declared width); site/templates/partials/navbar.html:46 is the strip outside <nav>: flex min-h-11, the version alone below sm; case 3727:127-143 asserts the strip above and never in the bar, and the hero and product card naming the source; 3727:208-228 site-check --versions refuses a page whose top names the release alone and passes once the source is released; scripts/lib/ui-navbar.mjs:110-113 measures the bar from its own corner (aec23e4e, cfc0c9bc, d5b2fedf, ecd6c36e, #3731)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50928773723/job/157217648045"
+    commit: cfc0c9bc827673845439e75928f5846dc84739db
+    recorded_at: 2026-12-22T16:48:01Z

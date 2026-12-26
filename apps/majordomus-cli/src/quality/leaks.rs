@@ -13,7 +13,7 @@
 //! [`regex`] crate read the same way, and they are applied the way `grep` applies them: one
 //! line at a time, case-sensitively, with ASCII semantics. A credential match is dropped
 //! when a `not-credential` expression finds something in the matched text itself, which is
-//! what the shell's `grep -o … | grep -v` does.
+//! what the shell's `grep -o … | grep -v` does; `not-home-path` does the same for a home path.
 //!
 //! Nothing here reports the matched text of a credential: a report that repeated the value it
 //! found would be the leak it exists to catch. A finding names the pattern and the line.
@@ -33,6 +33,10 @@ pub(crate) const SOURCE: &str = "apps/majordomus-cli/src/quality/leak-patterns.t
 pub(crate) enum LeakClass {
     /// A path of the machine that wrote the file.
     MachinePath,
+    /// An account's home directory, as a pack that leaves the machine reads it.
+    HomePath,
+    /// Applied to a home-path match: a hit says the match names no person's machine.
+    NotHomePath,
     /// The home of a hosted CI runner.
     RunnerPath,
     /// A host name only a private network resolves.
@@ -47,6 +51,8 @@ impl LeakClass {
     fn parse(word: &str) -> Option<Self> {
         Some(match word {
             "machine-path" => LeakClass::MachinePath,
+            "home-path" => LeakClass::HomePath,
+            "not-home-path" => LeakClass::NotHomePath,
             "runner-path" => LeakClass::RunnerPath,
             "private-host" => LeakClass::PrivateHost,
             "credential" => LeakClass::Credential,
@@ -160,9 +166,10 @@ impl Leaks {
                 continue;
             }
             for (n, line) in text.split(|b| *b == b'\n').enumerate() {
-                let hit = p.regex.find_iter(line).find(|m| {
-                    p.class != LeakClass::Credential || !self.not_credential(m.as_bytes())
-                });
+                let hit = p
+                    .regex
+                    .find_iter(line)
+                    .find(|m| !self.excused(p.class, m.as_bytes()));
                 if let Some(m) = hit {
                     out.push(Leak {
                         class: p.class,
@@ -177,11 +184,17 @@ impl Leaks {
         out
     }
 
-    /// Does a `not-credential` pattern find something in this credential match?
-    fn not_credential(&self, matched: &[u8]) -> bool {
+    /// Does the class that refines `class` find something in this match of it? A class that
+    /// nothing refines excuses nothing.
+    fn excused(&self, class: LeakClass, matched: &[u8]) -> bool {
+        let refinement = match class {
+            LeakClass::Credential => LeakClass::NotCredential,
+            LeakClass::HomePath => LeakClass::NotHomePath,
+            _ => return false,
+        };
         self.patterns
             .iter()
-            .filter(|p| p.class == LeakClass::NotCredential)
+            .filter(|p| p.class == refinement)
             .any(|p| p.regex.is_match(matched))
     }
 }
@@ -207,6 +220,8 @@ mod tests {
         let leaks = Leaks::shipped().expect("the committed definition compiles");
         for class in [
             LeakClass::MachinePath,
+            LeakClass::HomePath,
+            LeakClass::NotHomePath,
             LeakClass::RunnerPath,
             LeakClass::PrivateHost,
             LeakClass::Credential,
@@ -254,6 +269,49 @@ mod tests {
                 .len(),
             1
         );
+    }
+
+    #[test]
+    fn an_accounts_home_is_found_by_its_text_and_a_fixture_or_a_placeholder_is_not() {
+        let leaks = Leaks::shipped().unwrap();
+        let found = |line: &str| {
+            !leaks
+                .scan(line.as_bytes(), &[LeakClass::HomePath])
+                .is_empty()
+        };
+        let (linux, mac) = ("/home/", "/Users/");
+        for line in [
+            format!("ExecStart={linux}alice/.local/bin/tool"),
+            format!("cc -I{linux}alice/.cargo/x"),
+            format!("a\\n{linux}alice/dev/repo"),
+            format!("/mnt/disk{linux}alice/.ssh"),
+            format!("at {mac}alice.b/work"),
+            // a placeholder before it on the line, or below it in the path, excuses nothing
+            format!("{linux}me/.cargo {linux}alice/.cargo"),
+            format!("{mac}alice/x{linux}me/.cargo"),
+        ] {
+            assert!(found(&line), "{line}");
+        }
+        for line in [
+            format!("mkdir -p \"$S/host{linux}alice/.cargo\""),
+            format!("docker -v$S{linux}alice/.cargo"),
+            format!("{{root}}{linux}alice/.cargo"),
+            format!("%s{linux}alice/.cargo"),
+            format!("src{mac}List/index.ts"),
+            format!("{linux}me/.local/bin"),
+            format!("{mac}x/.cargo/bin/cargo"),
+            // a word in capitals says "write yours here" (the watchdog's LaunchAgent)
+            format!("<string>{mac}REPLACE_ME/prismatic-majordomus</string>"),
+            format!("cd {linux}YOUR_NAME/dev/repo"),
+            format!("{linux}linuxbrew/.linuxbrew/bin"),
+            format!("{linux}ghrunner/.cargo"),
+            format!("{linux}gitlab-runner/.cargo"),
+            // a route of a web site, and a home without a trailing path
+            format!("{linux}settings/profile"),
+            format!("\"path\": \"{linux}alice\""),
+        ] {
+            assert!(!found(&line), "{line}");
+        }
     }
 
     #[test]

@@ -65,6 +65,47 @@ pub const GENERATED_SCHEMAS_DIR: &str = "generated";
 /// The suffix of a schema file: `<name>.schema.json`.
 pub const SCHEMA_SUFFIX: &str = ".schema.json";
 
+/// The share directory a repository carries for itself, `<repository root>/share`: the one
+/// [`Share::locate`] finds by convention, and the one a share of another worktree is
+/// refused in favour of.
+///
+/// ```
+/// use majordomus_cli::share::own;
+/// assert_eq!(own(std::path::Path::new("/r")), std::path::Path::new("/r/share"));
+/// ```
+pub fn own(repo_root: &Path) -> PathBuf {
+    repo_root.join("share")
+}
+
+/// The working tree `dir` lies in and the git common directory it shares, both canonical;
+/// `None` where `dir` is in no working tree. Asked with git's own environment variables
+/// removed: inside a hook git exports `GIT_DIR`, and with it every directory would answer
+/// for the repository that runs the hook.
+fn worktree_of(dir: &Path) -> Option<(PathBuf, PathBuf)> {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args([
+            "rev-parse",
+            "--path-format=absolute",
+            "--show-toplevel",
+            "--git-common-dir",
+        ])
+        .env_remove("GIT_DIR")
+        .env_remove("GIT_WORK_TREE")
+        .env_remove("GIT_INDEX_FILE")
+        .env_remove("GIT_COMMON_DIR")
+        .output()
+        .ok()
+        .filter(|out| out.status.success())?;
+    // Two lines, each a path that exists; anything less is no working tree at all.
+    let text = String::from_utf8_lossy(&out.stdout);
+    let mut paths = text
+        .lines()
+        .map(|line| PathBuf::from(line).canonicalize().ok());
+    paths.next().flatten().zip(paths.next().flatten())
+}
+
 /// A located distribution directory.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Share {
@@ -88,7 +129,7 @@ impl Share {
         if let Some(p) = std::env::var_os(SHARE_ENV) {
             return Self::open(Path::new(&p), SHARE_ENV);
         }
-        let in_repo = repo_root.join("share");
+        let in_repo = own(repo_root);
         if in_repo.join(KINDS_FILE).is_file() {
             return Self::open(&in_repo, "repository");
         }
@@ -119,6 +160,48 @@ impl Share {
     /// The directory, canonical.
     pub fn dir(&self) -> &Path {
         &self.dir
+    }
+
+    /// The working tree this share lies in when that is another worktree of the repository
+    /// at `repo_root`, and `None` otherwise. Every worktree carries its own `share/` (see
+    /// [`own`]), so a share in a sibling worktree can only be a variable carried over from a
+    /// shell that entered the sibling, and its schemas and allow-lists are not this tree's:
+    /// what they disagree about would be written here as if it were this tree's derivation
+    /// (I4965). A share under no working tree is an installed distribution, and one in
+    /// another repository's working tree is a tool checkout serving this one; neither is
+    /// distinguishable from a legitimate installation, so neither is answered. The worktrees
+    /// of one repository are told apart from two repositories by the git common directory,
+    /// which they share and no two repositories do — the rule `lib/common.sh` keeps for the
+    /// shell (`mj_require_share_is_ours`).
+    ///
+    /// ```
+    /// use majordomus_cli::share::{own, Share};
+    /// use std::process::Command;
+    /// let dir = tempfile::tempdir().unwrap();
+    /// let root = dir.path().canonicalize().unwrap().join("repo");
+    /// std::fs::create_dir_all(own(&root)).unwrap();
+    /// std::fs::write(own(&root).join("kinds.yaml"), "version: 1\nkinds: []\n").unwrap();
+    /// let git = |args: &[&str]| assert!(Command::new("git").arg("-C").arg(&root).args(args)
+    ///     .env_remove("GIT_DIR").env_remove("GIT_WORK_TREE").env_remove("GIT_INDEX_FILE")
+    ///     .status().unwrap().success());
+    /// git(&["init", "-q", "."]);
+    /// git(&["add", "-A"]);
+    /// git(&["-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-qm", "init"]);
+    /// let linked = root.with_file_name("repo-wt");
+    /// git(&["worktree", "add", "-q", "-b", "x", linked.to_str().unwrap()]);
+    ///
+    /// let primary = Share::locate(Some(&own(&root)), &root).unwrap();
+    /// assert_eq!(primary.foreign_worktree(&root), None, "its own share");
+    /// assert_eq!(primary.foreign_worktree(&linked), Some(root.clone()), "a sibling's");
+    /// ```
+    pub fn foreign_worktree(&self, repo_root: &Path) -> Option<PathBuf> {
+        let root = repo_root.canonicalize().ok()?;
+        if self.dir.starts_with(&root) {
+            return None;
+        }
+        let (theirs, their_common) = worktree_of(&self.dir)?;
+        let (_, our_common) = worktree_of(&root)?;
+        (their_common == our_common && theirs != root).then_some(theirs)
     }
 
     /// The distribution's default scope declaration, the file `majordomus init` seeds.
@@ -288,6 +371,61 @@ struct ProviderEntry {
     prompt_capture: bool,
     #[serde(default)]
     offers: Option<ProviderOffersEntry>,
+    /// How the provider runs headless as a worker (I4881); read by [`worker_declarations`].
+    #[serde(default)]
+    worker: Option<WorkerDeclaration>,
+}
+
+/// How a provider runs headless as a worker adapter (I4881): the `worker:` block of its entry
+/// in `share/providers.yaml`. `{prompt}` in an argument is replaced by the assignment's
+/// prompt; with none the prompt is appended last. `usage` names the seam the run reads token
+/// and cost figures from (`stream-json`), so that the run's bounds can be enforced.
+///
+/// ```
+/// use majordomus_cli::share::WorkerDeclaration;
+/// let w: WorkerDeclaration = serde_json::from_value(serde_json::json!({
+///     "program": "claude", "args": ["-p", "{prompt}"], "usage": "stream-json",
+///     "evidence": "https://code.claude.com/docs/en/headless" })).unwrap();
+/// assert_eq!(w.args[1], "{prompt}");
+/// ```
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct WorkerDeclaration {
+    /// The program, on `PATH` or as a path.
+    pub program: String,
+    /// Its arguments.
+    #[serde(default)]
+    pub args: Vec<String>,
+    /// The seam usage is read from: `stream-json`.
+    pub usage: String,
+    /// Where the invocation was verified.
+    pub evidence: String,
+}
+
+/// Every provider's worker declaration in `<share>/providers.yaml`, by provider id; empty for
+/// a distribution without the file. A file that does not parse is an error naming it.
+///
+/// ```
+/// let dir = tempfile::tempdir().unwrap();
+/// std::fs::write(dir.path().join("providers.yaml"), "providers:\n  x:\n    worker:\n      program: x\n      usage: stream-json\n      evidence: e\n").unwrap();
+/// let w = majordomus_cli::share::worker_declarations(dir.path()).unwrap();
+/// assert_eq!(w["x"].program, "x");
+/// assert!(majordomus_cli::share::worker_declarations(&dir.path().join("none")).unwrap().is_empty());
+/// ```
+pub fn worker_declarations(
+    share: &Path,
+) -> std::result::Result<std::collections::BTreeMap<String, WorkerDeclaration>, String> {
+    let path = share.join(PROVIDERS_FILE);
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        return Ok(Default::default());
+    };
+    let file: ProvidersFile = crate::metadata::yaml::parse_into(&text)
+        .map_err(|reason| format!("{}: {reason}", path.display()))?;
+    Ok(file
+        .providers
+        .into_iter()
+        .filter_map(|(id, entry)| entry.worker.map(|w| (id, w)))
+        .collect())
 }
 
 /// The `offers:` block of one provider entry, as written.
@@ -862,8 +1000,100 @@ pub fn schema_identity(relative: &str) -> Option<String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
+
+    fn git(dir: &Path, args: &[&str]) {
+        let ok = std::process::Command::new("git")
+            .arg("-C")
+            .arg(dir)
+            .args(args)
+            .env_remove("GIT_DIR")
+            .env_remove("GIT_WORK_TREE")
+            .env_remove("GIT_INDEX_FILE")
+            .status()
+            .unwrap()
+            .success();
+        assert!(ok, "git {args:?}");
+    }
+
+    /// A repository whose committed tree carries a `share/`, with a linked worktree beside
+    /// it: (temporary directory, primary checkout, linked worktree).
+    pub(crate) fn two_worktrees() -> (tempfile::TempDir, PathBuf, PathBuf) {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path().canonicalize().unwrap().join("repo");
+        // git keeps no empty directory, so the schemas directory carries a file; one the
+        // tool's own share has, since a schema path is only ever one the tree can hold
+        std::fs::create_dir_all(root.join("share/schemas/generated")).unwrap();
+        std::fs::write(
+            root.join("share").join(KINDS_FILE),
+            "version: 1\nkinds: []\n",
+        )
+        .unwrap();
+        std::fs::write(root.join("share/schemas/generated/README.md"), "").unwrap();
+        git(&root, &["init", "-q", "."]);
+        git(&root, &["add", "-A"]);
+        git(
+            &root,
+            &[
+                "-c",
+                "user.email=t@example.com",
+                "-c",
+                "user.name=t",
+                "commit",
+                "-qm",
+                "init",
+            ],
+        );
+        let linked = root.with_file_name("repo-wt");
+        git(
+            &root,
+            &[
+                "worktree",
+                "add",
+                "-q",
+                "-b",
+                "feature/x",
+                linked.to_str().unwrap(),
+            ],
+        );
+        (tmp, root, linked)
+    }
+
+    #[test]
+    fn a_share_of_another_worktree_is_foreign_and_its_own_is_not() {
+        let (_tmp, root, linked) = two_worktrees();
+        let sibling = Share::locate(Some(&own(&root)), &root).unwrap();
+        assert_eq!(sibling.foreign_worktree(&linked), Some(root.clone()));
+        let mine = Share::locate(Some(&own(&linked)), &linked).unwrap();
+        assert_eq!(mine.foreign_worktree(&linked), None, "its own share");
+        assert_eq!(
+            mine.foreign_worktree(&root),
+            Some(linked.clone()),
+            "and the other way"
+        );
+    }
+
+    #[test]
+    fn a_share_in_no_worktree_or_in_another_repository_is_not_foreign() {
+        let (_tmp, root, linked) = two_worktrees();
+        // an installed distribution: under no working tree at all
+        let installed = tempfile::tempdir().unwrap();
+        std::fs::write(installed.path().join(KINDS_FILE), "version: 1\nkinds: []\n").unwrap();
+        let share = Share::locate(Some(installed.path()), &linked).unwrap();
+        assert_eq!(share.foreign_worktree(&linked), None);
+        // a tool checkout: a working tree of another repository
+        let (_other_tmp, other, _) = two_worktrees();
+        let share = Share::locate(Some(&own(&other)), &linked).unwrap();
+        assert_eq!(share.foreign_worktree(&linked), None);
+        // and a repository root that does not exist answers nothing
+        assert_eq!(share.foreign_worktree(&linked.join("absent")), None);
+        // nor does one that exists but lies in no working tree, whatever the share is
+        let sibling = Share::locate(Some(&own(&root)), &linked).unwrap();
+        assert_eq!(sibling.foreign_worktree(&linked), Some(root.clone()));
+        let nowhere = tempfile::tempdir().unwrap();
+        assert_eq!(sibling.foreign_worktree(nowhere.path()), None);
+    }
 
     /// The word each offer is printed as is the word it is declared and serialised as, so a
     /// reader of the table and a reader of the JSON read one vocabulary.

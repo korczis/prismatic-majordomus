@@ -1,6 +1,6 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `intents` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Module `intents` — Intent
 
 What must become true above the milestones that realise it: each intent's statement, invariants and satisfaction criteria, its stage derived from the plan's milestone status, each criterion's state derived from the evidence ledger, and its verdict derived from those criteria alone. Nothing is stored and nothing transitions; an intent added under the project model is answered by all of these without a registration anywhere.
@@ -123,7 +123,7 @@ Output: `Proposed`.
 
 ## `intents.record` — One intent, with everything derived about it
 
-One intent in full: its statement and invariants as authored, each milestone with the status the plan derives, each satisfaction criterion with the state of its evidence and the command that reproduces it, the stage, and the verdict the criteria alone derive with the criteria holding it back. The record's own file stays at `majordomus://intent/<id>`.
+One intent in full: its statement and invariants as authored, each milestone with the status the plan derives, each satisfaction criterion with the state of its evidence and the command that reproduces it, the stage, and the verdict the criteria alone derive with the criteria holding it back; and the gap and the critique recorded for it, each `recorded`, `none` or `invalid` with the validator's message. The record's own file stays at `majordomus://intent/<id>`.
 
 | | |
 |---|---|
@@ -141,7 +141,7 @@ One intent in full: its statement and invariants as authored, each milestone wit
 |---|---|---|---|
 | `id` | string | yes | The intent's id, which is also its file name under `.ai/repo/project/intents/`. |
 
-Output: `IntentView`.
+Output: `IntentInFull`.
 
 ## `intents.validate` — What the intent model refuses
 

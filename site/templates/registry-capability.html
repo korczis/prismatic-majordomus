@@ -74,7 +74,7 @@
       <span class="mb-2 block font-mono text-xs uppercase tracking-wide text-body-subtle">provenance</span>
       <dl class="space-y-2">
         <div><dt class="text-body-subtle">registry id</dt><dd class="min-w-0 break-all font-mono text-heading">{{ c.id }}</dd></div>
-        <div><dt class="text-body-subtle">composed in</dt><dd class="min-w-0 break-all"><a href="{{ link.source_url }}" class="break-all font-mono text-fg-brand hover:underline inline-block py-1">{{ link.source_path }}</a></dd></div>
+        <div><dt class="text-body-subtle">composed in</dt><dd class="min-w-0 break-all">{{ <source_file path={link.source_path} class="break-all font-mono text-fg-brand hover:underline inline-block py-1" /> }}</dd></div>
         <div><dt class="text-body-subtle">Rust module</dt><dd class="min-w-0 break-all font-mono text-heading">{{ c.provenance.module }}</dd></div>
         <div><dt class="text-body-subtle">input type</dt><dd class="font-mono text-heading">{{ c.input.name | default(value="object") }}</dd></div>
         <div><dt class="text-body-subtle">output type</dt><dd class="font-mono text-heading">{{ c.output.name | default(value="object") }}</dd></div>

@@ -1,0 +1,42 @@
+id: I5262
+milestone: ci-critical-path
+title: "Case 545 accepts a git read later than the one it waited for"
+slug: case-545-accepts-a-later-git-read
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "Case 545's Health page loop ends when the page shows the git read G2 the repository answer carried or any later one, waits while it shows an earlier one, and fails only when the page shows no git read."
+why: "Master's validate 49553197892 (8ded34f, attempt 3) failed suite-shard (3) on case 545 alone: 'the Health page shows a git read (2026-12-16T13:39:29Z) that is neither the old one nor the new one (2026-12-16T13:39:28Z)'. The server re-read git once more after the answer that carried G2, and the page showed that newer, current read; the case refused it as if it were neither picture. 185 of 186 cases of the shard passed."
+current_state: "The loop breaks only on 'git read as of G2' and fails at once on any shown read later than G2."
+desired_state: "A shown read equal to or later than G2 ends the loop; an earlier one is waited for within the existing 10 s bound; a page with no git read fails."
+scope:
+  - "test/cases/545_every_answer_says_when_it_was_observed.sh"
+  - ".ai/repo/project/issues/I5262.yaml"
+non_scope:
+  - "How often the server re-reads git"
+  - "health.report's five-second cache"
+depends_on: []
+acceptance_criteria:
+  - "Case 545 passes when the Health page shows a git read later than G2"
+  - "Case 545 still fails when the page keeps showing a read before G2 past its 10 s bound, or shows none"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 545_every_answer_says_when_it_was_observed"
+evidence_required:
+  - "every_answer_says_when_it_was_observed_case"
+serves: []
+created_at: 2026-12-16
+started_at: 2026-12-22T16:24:50Z
+started_event: sha256:5821cd73f9ab37e107747455c234982a24ef9aa618dfac810d097c4bcf7cf0ac
+updated_at: 2026-12-22T16:27:34Z
+verified_at: 2026-12-22T16:25:43Z
+verified_event: sha256:d9f761598a5b4dd355a263c6fe97ba0623658b199e390b9637b3841a5dcea06d
+completed_at: 2026-12-22T16:27:34Z
+completed_event: sha256:b4465a562844e3d34d1ba5edbdda387190a147e3787054aa76f2490574d80216
+evidence:
+  - covers: "every_answer_says_when_it_was_observed_case"
+    type: ci
+    command: "bash test/run.sh 545_every_answer_says_when_it_was_observed"
+    result: "case 545 ok in master validate 50928773723 (head baa84356e5d2, suite-shard (3), job 157217648032), which carries 991547edea95 (#3701): the loop ends on G2 or any later read (line 120), waits on an earlier one within 20 x 0.5 s (line 122) and fails a page with no git read (line 119)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50928773723/job/157217648032"
+    commit: 991547edea9512ae9084bbce1874ea9976122884
+    recorded_at: 2026-12-22T16:26:53Z

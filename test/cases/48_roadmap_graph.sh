@@ -54,11 +54,11 @@ case "$seq" in "first second third "*) : ;;
   || { echo "    roadmap does not name what blocks the next milestone"; exit 1; }
 
 # --- accepting the first milestone unblocks exactly one step, not the whole chain
-pj_issue W1 first
-"$MJ" plan start W1 >/dev/null
-"$MJ" plan verify W1 >/dev/null
-"$MJ" plan evidence W1 --covers proof --type test --command true --result ok >/dev/null
-"$MJ" plan 'done' W1 >/dev/null
+pj_issue W001 first
+"$MJ" plan start W001 >/dev/null
+"$MJ" plan verify W001 >/dev/null
+"$MJ" plan evidence W001 --covers proof --type test --command true --result ok >/dev/null
+"$MJ" plan 'done' W001 >/dev/null
 printf 'evidence:\n  - covers: proof\n    type: test\n    command: "true"\n    result: "ok"\n    recorded_at: 2026-09-04\n' \
   >> .ai/repo/project/milestones/first.yaml
 [ "$(mstat first)"  = DONE    ] || { echo "    first is $(mstat first), expected DONE"; exit 1; }

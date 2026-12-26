@@ -3635,6 +3635,7 @@ pub fn mesh(ctx: &Context) -> Page {
                                         crate::mesh::state::ClaimState::Expired(why) => format!("expired: {why}"),
                                         crate::mesh::state::ClaimState::Conflicted(w) => format!("conflicted with {w}"),
                                         crate::mesh::state::ClaimState::Suspended(why) => format!("suspended: {why}"),
+                                        crate::mesh::state::ClaimState::Superseded(by) => format!("superseded by {by}"),
                                     };
                                     format!("{} [{:?}, {st}]", c.scope.join(", "), c.mode).to_lowercase()
                                 })
@@ -3706,7 +3707,8 @@ pub fn mesh(ctx: &Context) -> Page {
         .claims
         .iter()
         .filter_map(|c| match &c.state {
-            crate::mesh::state::ClaimState::Conflicted(winner) => {
+            crate::mesh::state::ClaimState::Conflicted(winner)
+            | crate::mesh::state::ClaimState::Superseded(winner) => {
                 Some(el("p").class("mj-prose").text(format!(
                     "{} ({}) lost to {winner}",
                     c.key,
@@ -6775,6 +6777,7 @@ pub fn execution(ctx: &Context, id: &str) -> Page {
             last_sequence: e.last_sequence,
             more: false,
             truncated: e.events_truncated,
+            dropped: None,
         });
 
     let what = card_with(
@@ -8596,6 +8599,69 @@ mod tests {
         let html = page.main.render();
         assert!(
             html.contains("integration [exclusive, suspended: its holder stopped making progress"),
+            "{html}"
+        );
+    }
+
+    /// I3174: an exclusive claim another session was admitted over under a higher epoch is
+    /// drawn superseded by the claim that holds the scope, and listed as lost to it.
+    #[test]
+    fn a_mesh_page_draws_a_superseded_claim_and_what_it_lost_to() {
+        use crate::mesh::journal::{ClaimMode, EventBody, SessionInfo};
+        let repo = crate::synthetic::SyntheticRepository::small().expect("a repository");
+        let ctx = context_without(&repo, &[]);
+        let c = crate::mesh::testing::cooperation();
+        crate::mesh::testing::attach(&ctx, std::sync::Arc::clone(&c));
+        let old = c
+            .claim(
+                &SessionInfo::named("lander", "cli"),
+                vec!["integration".into()],
+                None,
+                ClaimMode::Exclusive,
+                None,
+            )
+            .unwrap();
+        c.journal()
+            .append_own(EventBody::ClaimAcquired {
+                claim: "c-new".into(),
+                session: "s2".into(),
+                scope: vec!["integration".into()],
+                intent: None,
+                mode: ClaimMode::Exclusive,
+                issue: None,
+                epoch: 2,
+            })
+            .unwrap();
+        // a third session admitted under the same epoch after the winner is in conflict with it
+        c.journal()
+            .append_own(EventBody::ClaimAcquired {
+                claim: "c-late".into(),
+                session: "s3".into(),
+                scope: vec!["integration".into()],
+                intent: None,
+                mode: ClaimMode::Exclusive,
+                issue: None,
+                epoch: 2,
+            })
+            .unwrap();
+        let winner = format!("{}/c-new", c.journal().own_stream());
+        let late = format!("{}/c-late", c.journal().own_stream());
+        let page = mesh(&ctx);
+        assert_eq!(page.status, 200);
+        let html = page.main.render();
+        assert!(
+            html.contains(&format!("{late} (integration) lost to {winner}")),
+            "{html}"
+        );
+        assert!(
+            html.contains(&format!(
+                "integration [exclusive, superseded by {}]",
+                winner.to_lowercase()
+            )),
+            "{html}"
+        );
+        assert!(
+            html.contains(&format!("{} (integration) lost to {winner}", old.key)),
             "{html}"
         );
     }

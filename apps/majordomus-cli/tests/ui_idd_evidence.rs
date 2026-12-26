@@ -140,9 +140,7 @@ fn the_screen_names_the_standing_route_and_the_route_answers_what_the_capability
         }
         for id in line
             .split(|c: char| !c.is_ascii_alphanumeric())
-            .filter(|w| {
-                w.len() > 1 && w.starts_with('I') && w[1..].bytes().all(|b| b.is_ascii_digit())
-            })
+            .filter(|w| majordomus_cli::plan::has_record_shape(w))
         {
             assert!(
                 panel.contains(&format!("issue={id}")),

@@ -1,0 +1,45 @@
+id: I5274
+milestone: surfaces-never-disagree
+title: "The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes"
+slug: a-hand-deploy-builds-from-the-committed-data
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Case 12_site_build and scripts/site-deploy build with `scripts/site-build --no-data`, as scripts/pages does in the Pages workflow, so on a trunk merge commit neither rewrites site/data/generated/delivery.json, neither dirties the tree, and site-check judges source links pinned to the commit."
+why: "Master validate was green once in eleven runs from 2026-12-10 to 12-17, and 12_site_build failed in six of them with 'site-check: 374 failure(s)' (run 49037741849: FAIL 12_site_build 1631s, then git status ' M site/data/generated/delivery.json'). A landing's merge commit ('Merge pull request #N from korczis/<slug>') names an issue, so `plan delivery --at` the merge reads one more merged issue than the committed delivery.json, which observes the commit before; generate-site-data keeps the committed file only when the facts are equal, so a full build rewrote it, site-build read the tree dirty after that (scripts/site-build:476), and site-check took every source link as master's (site-check:631). A pull request's synthetic merge commit names no issue, so its builds stayed clean and the failure appeared only on master, after every landing. Master stayed red, the landing and release seats wait on a green master, and nothing was released after v1.5.0 (2026-12-03, 228 commits). On 2026-12-17 the owner ordered master fixed and deployed cleanly. Two hand deploys of master ced305d stopped at scripts/site-check with 374 failures, among them 'does not link lib/handover.sh as blob'. site-deploy had checked that the data was current, then built with scripts/site-build, which regenerated it. site/data/generated/delivery.json, which observes the trunk's commits from refs, was rewritten (it observed 82623c4 as committed), and the tree went dirty. On a dirty tree every source link falls back to `master`, so the check failed hundreds of them. The Pages workflow builds with --no-data and never met this, so the hand path the deploy-site skill offers was the one that could not publish."
+current_state: "Measured at ced305d on 2026-12-17: scripts/site-deploy line 183 runs `scripts/site-build --previous-deploy \"$REMOTE/$BRANCH\"` without --no-data, after `scripts/generate-site-data --check` at line 171; scripts/pages builds with `--no-data` (lines 289-290); scripts/site-build documents --no-data as for a caller that has already established the data is current."
+desired_state: "Case 12 and site-deploy build with --no-data; site-deploy after its data check; case 5360 refuses a build step that regenerates the data, one that skips the check, and a scripts/pages that stops building with --no-data."
+scope:
+  - "scripts/site-deploy"
+  - "test/cases/12_site_build.sh"
+  - "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh"
+  - ".ai/repo/project/issues/I5274.yaml"
+non_scope:
+  - "Why generate-site-data --check accepts a delivery.json that a full generation rewrites"
+  - "The Pages workflow, which already builds this way"
+depends_on: []
+serves: []
+acceptance_criteria:
+  - "site-deploy's build step runs scripts/site-build --no-data, after scripts/generate-site-data --check"
+  - "Case 5360 fails on the script as it was at ced305d and passes on the fix"
+  - "Case 12_site_build fails at master ced305d as it was (site-check 374 failures) and passes there with the fix"
+validation:
+  - "MJ_TEST_JOBS=4 bash test/run.sh 5360_a_hand_deploy_builds_from_the_committed_data 12_site_build 96_site_deploy"
+evidence_required:
+  - "a_hand_deploy_builds_from_the_committed_data"
+created_at: 2026-12-17
+updated_at: 2026-12-22T16:40:56Z
+started_at: 2026-12-22T16:37:38Z
+started_event: sha256:b9a1f769cacecbba19c7583d403a05105d6b2424266ff6aff8d2c4a7f510fc5a
+verified_at: 2026-12-22T16:38:51Z
+verified_event: sha256:1e26a5ab559c5119812d6c2e801327f6104d5b52bd917d9ce62b82e952ee6c06
+completed_at: 2026-12-22T16:40:56Z
+completed_event: sha256:e9f2685c966cc7b3530b445cef6672fb9340617acfffa3e5161a0c7914d42b15
+evidence:
+  - covers: "a_hand_deploy_builds_from_the_committed_data"
+    type: ci
+    command: "MJ_TEST_JOBS=4 bash test/run.sh 5360_a_hand_deploy_builds_from_the_committed_data 12_site_build 96_site_deploy"
+    result: "master validate 50928773723 (head baa84356e5d2): cases 5360 and 12_site_build ok in suite-shard (2) (job 157217648045), 96_site_deploy ok in suite-shard (1) (job 157217648250); scripts/site-deploy:172 runs generate-site-data --check and :189 builds with site-build --no-data; case 5360 refuses ced305d's site-deploy, whose build step (line 183) has no --no-data; 12_site_build failed with 'site-check: 374 failure(s)' in master validate 49348240569 (82fe48b341, job 151914217574), whose case 12, site-build and site-check are byte-identical to ced305d's (b7a06b373ded)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50928773723/job/157217648045"
+    commit: b7a06b373ded075ca2c43bdab75ea1762ed5af98
+    recorded_at: 2026-12-22T16:40:13Z

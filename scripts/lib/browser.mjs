@@ -9,8 +9,13 @@
 // serveSite(): every request to the site's published origin is answered from site/public, so the pages are
 // the build under test with their absolute URLs intact; a request to any other origin is refused and
 // reported, because the site loads nothing from elsewhere.
+//
+// With MJ_JS_COVERAGE_DIR set, every page the launched browser opens records V8's coverage of the
+// scripts the executable serves, written into that directory when it closes
+// (scripts/lib/browser-coverage.mjs), and scripts/js-coverage holds a change to them (I4888).
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join } from 'node:path';
+import { instrument } from './browser-coverage.mjs';
 
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon',
@@ -23,7 +28,10 @@ export async function launch() {
   if (process.env.CHROME_BIN) attempts.push({ executablePath: process.env.CHROME_BIN });
   attempts.push({});
   for (const opts of attempts) {
-    try { return await chromium.launch(opts); } catch { /* the next one */ }
+    let browser;
+    try { browser = await chromium.launch(opts); } catch { continue; }
+    const dir = process.env.MJ_JS_COVERAGE_DIR;
+    return dir ? instrument(browser, dir) : browser;
   }
   return null;
 }

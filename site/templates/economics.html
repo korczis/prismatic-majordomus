@@ -94,7 +94,7 @@
           <td class="p-2 font-mono">{{ v.runs }}</td>
           <td class="p-2 font-mono">{% if v.kind == "live" %}{{ v.pairs.valid }} / {{ v.pairs.attempted }}{% else %}—{% endif %}</td>
           <td class="p-2 font-mono">{% if v.kind == "live" %}{{ v.pairs.control_failed }} / {{ v.pairs.treatment_failed }} / {{ v.pairs.both_failed }}{% else %}—{% endif %}</td>
-          <td class="p-2 font-mono text-xs">{% for r in v.revisions %}<a class="underline inline-block py-1" href="{{ project.repository_url }}/tree/{{ r }}">{{ r | truncate(length=12, end="") }}</a> {% endfor %}</td>
+          <td class="p-2 font-mono text-xs">{% for r in v.revisions %}{{ <source_commit sha={r} label={r | truncate(length=12, end="")} class="underline inline-block py-1" /> }} {% endfor %}</td>
           <td class="p-2 text-xs">{{ v.models_reported | join(sep=", ") }}</td>
         </tr>
       {%- endfor %}
@@ -150,7 +150,7 @@
 {%- if s.context is defined %}
 <section class="mt-10" aria-labelledby="economics-context">
   <h2 id="economics-context" class="text-xl font-semibold text-heading">Context selection</h2>
-  <p class="mt-2 text-sm text-body">At revision <a class="font-mono underline" href="{{ project.repository_url }}/tree/{{ s.context.revision }}">{{ s.context.revision | truncate(length=12, end="") }}</a>, {{ s.context.seeds }} issues of the plan were compiled by the context compiler; counted with {{ s.context.tokenizer.encoding }} ({{ s.context.tokenizer.implementation }}), it selected {{ s.context.selected_tokens }} of {{ s.context.candidate_tokens }} candidate tokens across all of them. This is selection, not a session's saving, and it counts the corpus at that revision, not at the current one.</p>
+  <p class="mt-2 text-sm text-body">At revision {{ <source_commit sha={s.context.revision} label={s.context.revision | truncate(length=12, end="")} class="font-mono underline" /> }}, {{ s.context.seeds }} issues of the plan were compiled by the context compiler; counted with {{ s.context.tokenizer.encoding }} ({{ s.context.tokenizer.implementation }}), it selected {{ s.context.selected_tokens }} of {{ s.context.candidate_tokens }} candidate tokens across all of them. This is selection, not a session's saving, and it counts the corpus at that revision, not at the current one.</p>
   {%- for m in s.metrics %}{% if m.id == "context_reduction_ratio" and m.status == "not_measured" %}
   <p class="mt-2 text-sm text-body-subtle">No figure on this page is taken from this record: {{ m.warnings | join(sep="; ") }}.</p>
   {%- endif %}{% endfor %}
@@ -170,7 +170,7 @@
             <td class="p-2 font-mono text-xs">{{ h.at }}</td>
             <td class="p-2 font-mono" data-value="{{ h.value * 100 }}">{{ <economics_amount value={h.value} /> }}</td>
             <td class="p-2 font-mono">{{ h.n }}</td>
-            <td class="p-2 font-mono text-xs"><a class="underline inline-block py-1" href="{{ project.repository_url }}/tree/{{ h.revision }}">{{ h.revision | truncate(length=12, end="") }}</a></td>
+            <td class="p-2 font-mono text-xs">{{ <source_commit sha={h.revision} label={h.revision | truncate(length=12, end="")} class="underline inline-block py-1" /> }}</td>
           </tr>
         {%- endfor %}
         </tbody>

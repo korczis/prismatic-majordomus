@@ -89,7 +89,8 @@
       {%- for n in graph.nodes %}
       <li class="px-4 py-3">
         <p class="flex flex-wrap items-baseline gap-2">
-          {%- if n.route %}{% if n.external %}{% set href = n.route %}{% else %}{% set href = base ~ n.route %}{% endif %}
+          {#- a file the data hands over as a forge URL is linked at the built commit (I4298) -#}
+          {%- if n.route %}{% if n.external and "/blob/" in n.route %}{% set ref = n.route | split(pat="/blob/") | last | split(pat="/") | first %}{% set file = n.route | split(pat="/blob/" ~ ref ~ "/") | last %}{% set href = <source_blob path={file} /> %}{% elif n.external %}{% set href = n.route %}{% else %}{% set href = base ~ n.route %}{% endif %}
           <a class="break-all font-mono text-sm text-heading underline decoration-dotted underline-offset-2" href="{{ href }}" data-graph-node="{{ n.id }}">{{ n.label }}</a>
           {%- else %}<span class="break-all font-mono text-sm text-heading" data-graph-node="{{ n.id }}">{{ n.label }}</span>{% endif %}
           <span class="font-mono text-xs uppercase tracking-wide text-body-subtle">{{ n.kind }}{% if n.status %} · {{ n.status }}{% endif %}</span>

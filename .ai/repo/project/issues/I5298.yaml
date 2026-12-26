@@ -1,0 +1,27 @@
+id: I5298
+milestone: ci-critical-path
+title: "The site probe takes a port it can bind, so another user's server on 8791 is never measured as the site"
+slug: the-site-probe-binds-the-port-it-takes
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "scripts/site-probe chooses its local server's port by binding it on every interface, as python3 -m http.server does, instead of asking lsof. It also checks that the server it started is still running before it measures anything."
+why: "On 2026-12-18, site-probe-shard (6) of #3701 failed on lundra-1 with 'local server did not serve /index.html (answered 404)'. The run self-cancelled, and the PR fell out of the landing queue. lsof sees only the sockets of the user it runs as. On lundra, the mesh hubs of another user listen on 8791-8793 and answer /index.html with 404. The runner's user was told 8791 was free, the probe's http.server failed to bind behind a /dev/null, and the probe asked the hub. The developer Mac's own mesh server holds 8791 too."
+current_state: "Both the self-check and the run pick the first port of 8791-8796 that 'lsof -ti :<port>' does not name, and send the server's errors to /dev/null."
+desired_state: "probe_port answers the first port of 8791-8796 this process can bind. probe_server_alive refuses (exit 12) when the started server has exited. A case proves that a held port is skipped, which the lsof picker did not do."
+serves: []
+scope:
+  - "scripts/site-probe"
+  - "test/cases/5366_the_site_probe_binds_the_port_it_takes.sh"
+  - ".ai/repo/project/issues/I5298.yaml"
+depends_on: []
+acceptance_criteria:
+  - "With another process listening on the port the picker would take, and an lsof that cannot see it, probe_port answers a different port"
+  - "scripts/site-probe --self-check passes on a host whose 8791 is held by a mesh server"
+validation:
+  - "majordomus plan validate"
+  - "bash test/run.sh 5366_the_site_probe_binds_the_port_it_takes"
+  - "scripts/site-probe --self-check"
+evidence_required: []
+created_at: 2026-12-18
+updated_at: 2026-12-18

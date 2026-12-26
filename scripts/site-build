@@ -60,7 +60,7 @@
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; SITE="$ROOT/site"; NOCSS=0; NODATA=0; BASE=""; OUT=""; SERVE=0
 # shellcheck source=../lib/runnable.sh
-. "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" 2>/dev/null || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; mj_zola_ready() { command -v zola >/dev/null 2>&1; }; mj_zola_why() { printf 'zola is not available'; }; mj_node_env() { :; }; }
+[ -r "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" ] && . "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; mj_zola_ready() { command -v zola >/dev/null 2>&1; }; mj_zola_why() { printf 'zola is not available'; }; mj_node_env() { :; }; }
 mj_node_env "$(cd "$(dirname "$0")/.." && pwd)" || true
 MJ_VERSION="site-build"; MJ_BIN_DIR="$ROOT/bin"; MJ_LIB_DIR="$ROOT/lib"; export MJ_VERSION MJ_BIN_DIR MJ_LIB_DIR
 # for mj_web_composed, the one reading of which surfaces are composed into the site
@@ -235,20 +235,30 @@ fi
 # commit the site was built from. scripts/lib/project-links.awk writes those links into committed
 # content with the placeholder ref @source-ref@, because a committed file cannot name the commit it
 # is in; this replaces it, in every file of the build, with the ref site/templates/source-links.html
-# gives the template-made links: the commit data/build.json records, or master when the build is
-# dirty (rendered from bytes no commit holds), the commit is unknown, or there is no build.json.
+# gives the template-made links: the commit data/build.json records. When the build is dirty
+# (rendered from bytes no commit holds), the commit is unknown, or there is no build.json, no ref
+# is named (I4298): the whole link becomes the build's own record, /build.json, which says why, as
+# the component's URL forms answer.
 # A placeholder left anywhere afterwards, in whatever spelling, is a link to no ref: refused.
 pin_source_refs() {
-  local dir="$1" build="$2" ref=master files f left
+  local dir="$1" build="$2" ref="" base="" files f left
   if [ -f "$build" ]; then
     ref="$(jq -r 'if (.commit // "") != "" and .commit != "unknown" and (.dirty | not)
-                  then .commit else "master" end' "$build")" \
+                  then .commit else "" end' "$build")" \
       || { echo "site-build: $build does not parse" >&2; exit 12; }
   fi
-  case "$ref" in *[!0-9a-zA-Z._-]*|"") echo "site-build: '$ref' in $build is not a ref" >&2; exit 12 ;; esac
+  case "$ref" in *[!0-9a-zA-Z._-]*) echo "site-build: '$ref' in $build is not a ref" >&2; exit 12 ;; esac
+  if [ -z "$ref" ]; then
+    base="${BASE:-$(sed -n 's/^base_url = "\(.*\)"/\1/p' "$ROOT/site/config.toml" | head -n 1)}"
+    [ -n "$base" ] || { echo "site-build: site/config.toml declares no base_url" >&2; exit 12; }
+  fi
   files="$(grep -rlF '@source-ref@' "$dir" || true)"
   for f in $files; do
-    sed "s#/blob/@source-ref@/#/blob/$ref/#g; s#/tree/@source-ref@/#/tree/$ref/#g" "$f" > "$f.pin"
+    if [ -n "$ref" ]; then
+      sed "s#/blob/@source-ref@/#/blob/$ref/#g; s#/tree/@source-ref@/#/tree/$ref/#g" "$f" > "$f.pin"
+    else
+      sed -E "s#https?://[^][\"'<>()&[:space:]\\\\]*/(blob|tree)/@source-ref@/[^][\"'<>()&[:space:]\\\\]*#${base%/}/build.json#g" "$f" > "$f.pin"
+    fi
     mv "$f.pin" "$f"
   done
   left="$(grep -rliE '@source-ref@|%40source-ref%40' "$dir" || true)"
@@ -257,8 +267,13 @@ pin_source_refs() {
     printf '  %s\n' $left >&2
     exit 10
   fi
-  printf '  %s file(s) name %s as the ref of their source links\n' \
-    "$(printf '%s' "$files" | grep -c . || true)" "$ref"
+  if [ -n "$ref" ]; then
+    printf '  %s file(s) name %s as the ref of their source links\n' \
+      "$(printf '%s' "$files" | grep -c . || true)" "$ref"
+  else
+    printf '  %s file(s) link /build.json for their source: this build has no commit to name\n' \
+      "$(printf '%s' "$files" | grep -c . || true)"
+  fi
 }
 # since_deploy <repository> <previous commit or ""> <out> [<why there is none>]: what moved between
 # the commit the deployment this build replaces was built from and the commit being built, as the

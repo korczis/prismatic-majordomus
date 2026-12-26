@@ -116,6 +116,14 @@ Beyond the accessibility engine (axe-core, the WCAG 2.0 A/AA, 2.1 A/AA and 2.2 A
   (`data-collapse-toggle`, `data-dropdown-toggle`, `data-modal-target`, `data-drawer-target`,
   `data-accordion-target`, `data-tabs-toggle`, `data-tooltip-target`, `data-popover-target`,
   and the toggles beside them) names a target that exists and has an accessible name.
+- **`links.bare-issue-id`** — a page under `/ui` shows no issue id of the plan as text that
+  leads nowhere, at any width: an id is a link to that issue, or sits in `code`, `pre` or `kbd`
+  as a command to copy. Which words are ids is the plan's (`majordomus plan ids`, handed to the
+  audit by `scripts/ui` through `MAJORDOMUS_BIN`), never a pattern of the audit; a word after a
+  `/` or a `-` is a path or branch segment. Case 3220 holds the same rule on its fixture's walk.
+- **`text.raw-markdown`** — a page under `/ui` draws a record's prose, never its markdown source: no
+  fence, no `**`, no backticked span in its text. Code, a command to copy and a typed value are shown
+  exactly and are not read. Case 3220 reads a criterion's code span as code.
 - **`runtime.console-error` / `runtime.asset-failed`** — the page loaded without an error and
   without a same-origin request failing. An exception no script catches counts as an error
   (reported with the prefix `uncaught:`): the browser raises it as a page error rather than a
@@ -319,7 +327,10 @@ A template's own link into the forge is made by one component, `site/templates/s
 `source_file` and `source_line` give a whole `<a data-forge>` element, and `release_pointer` prints the release
 pointer a page cites with the path and the commit it was read at. No branch is ever named: when the build has no
 commit to name (dirty, unknown, or no `data/build.json`), the URL forms answer `/build.json`, which says why, and
-the element forms render their label as text carrying the reason (`<span data-unresolved-link>`).
+the element forms render their label as text carrying the reason (`<span data-unresolved-link>`). That holds for
+every form, a commit or a pull request the history does hold included. `source_url` does the same for a forge URL
+the page's data already carries, and `scripts/site-build` answers `/build.json` for a committed document's own
+source links by the same decision.
 `scripts/site-build` then runs `scripts/ci/link-check --settle`: every `<a data-forge>` that git or the build's
 delivery data does not prove (a commit outside the history, a pull request no merged issue names, a `#L<n>` past
 the end of its file) becomes that text, and every unresolved reference is listed in `/unresolved-links.json`,

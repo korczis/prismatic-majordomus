@@ -11,11 +11,12 @@ current_state: "The .gitattributes line site/content/*.md merge=derived covers e
 desired_state: "Each merge=derived pattern matches only paths a derive writes, and a gate refuses a tracked path the attribute resolves as derived when a derive does not write it, naming the path. Hand-written pages either move to site/content-src, so the derive projects them, or are excluded from the glob."
 scope:
   - ".gitattributes"
+  - "scripts/gitattributes"
   - "scripts/merge-derived"
-  - "scripts/ci/derived-attributes-check"
   - "site/content/roadmap.md"
   - "site/content-src"
-  - "test/cases/3725_a_hand_written_page_is_never_resolved_as_derived.sh"
+  - "docs/SURFACES.md"
+  - "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh"
 non_scope:
   - "Changing how scripts/merge-derived resolves a path that is derived"
   - "Moving the generated pages out of site/content"
@@ -24,8 +25,23 @@ acceptance_criteria:
   - "site/content/roadmap.md is either projected from site/content-src or merged as text, and a merge of two branches that edit its prose differently conflicts instead of keeping one side"
   - "Negative: a fixture checkout with a hand-written file under a merge=derived glob fails the gate, which names the file"
 validation:
-  - "bash test/run.sh 3725_a_hand_written_page_is_never_resolved_as_derived"
+  - "bash test/run.sh 5217_a_hand_written_page_is_never_resolved_as_derived"
   - "majordomus plan validate"
 evidence_required:
   - "test_a_hand_written_page_is_never_resolved_as_derived"
 depends_on: []
+started_at: 2026-12-23T23:21:56Z
+started_event: sha256:87848ceb4c07adeacf4eeeb2e7dd1ed47b4a1356c1ba69080550f7b05c4778dc
+updated_at: 2026-12-23T23:28:29Z
+verified_at: 2026-12-23T23:27:57Z
+verified_event: sha256:d00296baa683e26eea3e4271a917523322600bba427d8813b6450e09e9a8c5fb
+completed_at: 2026-12-23T23:28:29Z
+completed_event: sha256:42bfb0c1218e337f054937565ff99d3a85ea551ef15c4d01546f2f1a67b7e686
+evidence:
+  - covers: "test_a_hand_written_page_is_never_resolved_as_derived"
+    type: ci
+    command: "bash test/run.sh 5217_a_hand_written_page_is_never_resolved_as_derived, as part of suite-shard (2) (validate run 51440116762)"
+    result: "ok 5217_a_hand_written_page_is_never_resolved_as_derived; shard: 187 passed, 0 failed"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51440116762/job/158957657332"
+    commit: 50e0040c980194102c8ca296088ff7e7250ec097
+    recorded_at: 2026-12-23T23:25:08Z

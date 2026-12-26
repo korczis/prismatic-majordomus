@@ -1,0 +1,29 @@
+id: I5383
+milestone: ci-critical-path
+title: "A yielded run that had no job yet is resumed whole, instead of waiting forever"
+slug: a-refused-resume-runs-whole
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "scripts/ci/release-path resume re-requests the whole run with POST actions/runs/{id}/rerun when GitHub refuses its failed jobs with \"This workflow run cannot be retried\", and keeps the label on any other refusal."
+why: "I5270 made resume post to rerun-failed-jobs so that a yield keeps the passed jobs. A run cancelled before it had a job has no failed job, and GitHub refuses that request every time with HTTP 403. On 2026-12-24 #3733 (run 51392462687) and #3767 (run 51274852663, six pull requests) had waited more than a day on that refusal with every runner idle, and nothing landed on master. The same run took POST actions/runs/{id}/rerun at once and started attempt 2."
+current_state: "resume posts only to rerun-failed-jobs; a refusal keeps ci:yielded and is repeated on every tick."
+desired_state: "resume keeps the passed jobs where there are any and otherwise asks for the whole run, and says which it did; case 3027 covers both refusals."
+scope:
+  - "scripts/ci/release-path"
+  - "test/cases/3027_the_release_path_goes_first.sh"
+  - ".ai/repo/project/issues/I5383.yaml"
+non_scope:
+  - "When a run yields (integration::janitor)"
+  - "Runs that kept passed jobs: they still go through rerun-failed-jobs (I5270)"
+depends_on: []
+acceptance_criteria:
+  - "When rerun-failed-jobs is refused with \"cannot be retried\", resume posts once to actions/runs/{id}/rerun, says the run runs whole and removes ci:yielded"
+  - "Any other refusal posts nothing more, is reported, and the pull request keeps ci:yielded"
+validation:
+  - "bash test/run.sh 3027_the_release_path_goes_first"
+  - "bash test/run.sh 5010_the_queue_janitor_cancels_what_decides_nothing"
+evidence_required:
+  - "case_3027_the_release_path_goes_first"
+serves: []
+created_at: 2026-12-24

@@ -1,0 +1,27 @@
+id: I5266
+milestone: ci-critical-path
+title: "A trunk run of a superseded commit starves nothing"
+slug: a-superseded-trunk-run-starves-nothing
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "The CI janitor judges the trunk's starvation only by the validate runs of the trunk's newest commit, so a run of a commit master has moved past never makes pull-request validates yield."
+why: "On 2026-12-16 #3678 landed and master moved from 8ded34f to 82623c4, but master's validate 49553197892 of 8ded34f still had a job queued. The janitor (release-path, every 15 minutes) chose the longest-waiting trunk run whatever its commit, read the trunk as starved ('master's validate run 49553197892 has waited 1921 min for a runner') and yielded the queued validate of #3698 and every other pull request's, although that run's verdict decides no merge."
+current_state: "integration::janitor::decide takes the longest-waiting unfinished push validate of the trunk, whatever commit it judges."
+desired_state: "decide considers only the trunk's push validates of the commit of its newest unfinished trunk run; an older commit's run neither starves the trunk nor makes a pull request's run yield; the trunk's runs are still never cancelled."
+scope:
+  - "apps/majordomus-cli/src/integration/janitor.rs"
+  - ".ai/repo/project/issues/I5266.yaml"
+non_scope:
+  - "Cancelling the superseded trunk run"
+  - "master_wait_minutes and the rest of the janitor's policy"
+depends_on: []
+acceptance_criteria:
+  - "A queued trunk validate of a superseded commit does not make the trunk starved"
+  - "The newest commit's trunk validate past master_wait_minutes still makes waiting pull-request validates yield"
+validation:
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::janitor"
+evidence_required:
+  - "janitor_superseded_trunk_run_test"
+serves: []
+created_at: 2026-12-16

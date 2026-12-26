@@ -99,6 +99,19 @@ expect_exit 10 "$RB" pack build chatgpt --out tmp/packs/leaky
 [ ! -e tmp/packs/leaky ] || { echo "    a pack was written from a plan with a finding"; exit 1; }
 git rm -q src/where.rs && git commit -qm 'where goes'
 
+# ---- a home directory is judged by the text, so every host gives one verdict (I4578) -----
+# the account's name is put together here, or this case would be a finding of the real pack
+other=/home/; other="${other}alice"
+printf 'ExecStart=%s/.local/bin/tool\n' "$other" > src/unit.service
+printf 'mkdir -p "$S/host%s/.cargo"\n' "$other" > src/fixture.sh
+git add -A >/dev/null && git commit -qm homes
+for home in "$HOME" "$other" /home/runner; do
+  expect_exit 10 env HOME="$home" "$RB" pack plan chatgpt
+  expect_grep 'pack.leak +src/unit.service +line 1 names an account'
+  expect_no_grep 'pack.leak +src/fixture.sh'
+done
+git rm -q src/unit.service src/fixture.sh && git commit -qm 'homes go'
+
 # ---- the shell's archive reads the same profile and drops the same artifacts ------------
 # by extension and by content, as the pack does: the NUL-byte file is not zipped as text
 expect_exit 0 "$MJ" archive chatgpt --dry-run

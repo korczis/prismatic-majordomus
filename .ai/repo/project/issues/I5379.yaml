@@ -1,0 +1,28 @@
+id: I5379
+milestone: ci-critical-path
+title: "A landing by fast-forward is dated by its push, not by the age of its commits"
+slug: a-fast-forward-is-dated-by-its-push
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "master is not refused for plan records whose apply is on its way when the landing moved master onto the head CI judged: scripts/ci/github-check dates the landing of a push run by the push event."
+why: "On 2026-12-24 master's validate run 51462215418 on 50e0040c9801 went red in structure-b: 'FAIL github-check 7 record(s) behind' for I3117, I3764, I3765, I3766, I3775, I4521 and I4584. The gate read GitHub 7 min after the push. The landing queue had moved master onto the judged head without a merge commit, the commits were 2 to 7 hours old because the head had waited for CI, and the gate took a commit's date for the moment it landed. The apply was still running. Every head that waits longer than apply.window turns master red this way."
+current_state: "decide_reference takes the youngest first-parent commit older than apply.window. That is a landing when each landing is a merge commit made at the landing. A fast-forward makes none, so its records are called overdue at once."
+desired_state: "In a push run on the trunk, when the event names this HEAD as its `after` and the push is younger than the window, the reference is the event's `before`. A rerun reads the same event, so a landing past the window is refused as before. An event that is missing, names another head or carries no moment changes nothing."
+scope:
+  - "scripts/ci/github-check"
+  - "test/cases/1038_a_head_is_judged_against_what_it_changes.sh"
+  - ".ai/repo/project/issues/I5379.yaml"
+non_scope:
+  - "Two fast-forwards inside one window: the run of the second knows only its own push, so a record of the first that is still being applied is refused as before"
+  - "The length of apply.window, which I5327 measured"
+depends_on: []
+acceptance_criteria:
+  - "A fast-forward of commits older than the window, pushed inside it, leaves its records pending"
+  - "The same push past the window is refused, with the remedy named"
+  - "An event that names another head, or no event, is judged by the commits' dates as before"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 1038_a_head_is_judged_against_what_it_changes"
+evidence_required:
+  - "a_head_is_judged_against_what_it_changes"
+created_at: 2026-12-24

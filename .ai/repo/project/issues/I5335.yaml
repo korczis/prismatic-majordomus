@@ -1,0 +1,33 @@
+id: I5335
+milestone: a-screen-is-fast-bounded-and-says-why
+title: "The observatory screen keeps half its budget on a slow hosted runner, and one slow tail does not fail the budget gate"
+slug: the-observatory-keeps-half-its-budget
+priority: p2
+profile: implementation
+parallel_safe: true
+objective: "Bring /ui/observatory's warm p95 under 50 ms on the EPYC 7763 hosted runner type, and make bench --check measure a target that reads OVER its budget a second time, failing only when the second reading is also over, as baseline.rs already refuses a regression on fewer than AGREEING_SAMPLES agreeing samples."
+why: "Master validate run 50821280344 (4eac9e4, 2026-12-21) failed only in ui-checks: system.http.live.ui.observatory warm p95 100.9 ms against the 100 ms budget of .ai/repo/benchmarks/rust/policy.yaml (I2489), on an EPYC 7763 runner at load 4.36, with p50 35.7 ms and p99 = max 136.0 ms. Nothing in the screen's path changed since 43204ad (2026-10-15). Over the 20 ui-checks runs of 2026-12-18 to 2026-12-21 the screen read 34-49 ms on Xeon 6975P/6973P and EPYC 9V45 runners and 62-86 ms on EPYC 7763, 9V74 and Xeon 83xx ones, so on half the runner types it sits at 62-86 % of its budget and a single saturated tail fails master. The budget is the owner's number and I2115 forbids raising a budget to follow runner load."
+current_state: "ui/observatory.rs asks 16 sources and serves a page of about 283 KB; warm locally about 20 ms. bench --check fails on the first OVER reading of a budget; bench/baseline.rs has AGREEING_SAMPLES for regressions only."
+desired_state: "The observatory's warm p95 is under 50 ms on every hosted runner type the ui-checks job has met, measured from CI runs; a budget fails only on two agreeing OVER readings, and the second reading is printed beside the first."
+serves: []
+scope:
+  - "apps/majordomus-cli/src/ui/observatory.rs"
+  - "apps/majordomus-cli/src/ui/source.rs"
+  - "apps/majordomus-cli/src/bench"
+  - "docs/PERFORMANCE.md"
+  - ".ai/repo/project/issues/I5335.yaml"
+non_scope:
+  - "Raising the 100 ms budget of system.http.ui.* or system.http.live.ui.* (I2115, the owner's number)"
+  - "Server-Timing (I3226) and concurrent readers (I4498)"
+depends_on: []
+acceptance_criteria:
+  - "Five consecutive ui-checks runs on EPYC 7763 runners read system.http.live.ui.observatory warm p95 under 50 ms"
+  - "A bench test with a target whose first reading is over its budget and whose second is under passes, and one over twice fails, naming both readings"
+  - "docs/PERFORMANCE.md says a budget fails on two agreeing readings"
+validation:
+  - "majordomus plan validate"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib bench::"
+  - "majordomus bench --check"
+evidence_required: []
+created_at: 2026-12-21
+updated_at: 2026-12-21

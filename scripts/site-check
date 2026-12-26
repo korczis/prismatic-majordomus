@@ -47,7 +47,7 @@
 set -eu
 # loaded before the early modes: --memory's memory_keyed asks mj_runs (#1358)
 # shellcheck source=../lib/runnable.sh
-. "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" 2>/dev/null || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; mj_zola_ready() { command -v zola >/dev/null 2>&1; }; mj_zola_why() { printf 'zola is not available'; }; mj_node_env() { :; }; }
+[ -r "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" ] && . "$(cd "$(dirname "$0")/.." && pwd)/lib/runnable.sh" || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; mj_zola_ready() { command -v zola >/dev/null 2>&1; }; mj_zola_why() { printf 'zola is not available'; }; mj_node_env() { :; }; }
 SYNC=1
 if [ "${1:-}" = --no-sync ]; then SYNC=0; shift; fi
 SINCE_REPO=""
@@ -441,7 +441,8 @@ fi
 # reader has, and their version strings name past releases on purpose.
 versions_named() { # public-dir build-json site-dir -> findings via bad(), one ok() when clean
   local out rc=0
-  out="$(python3 - "$1" "$2" "$3" <<'PY'
+  # a function, not a heredoc inside $( ): bash 3.2 reads the quotes of one there and refuses the file
+  versions_scan() { python3 - "$1" "$2" "$3" <<'PY'
 import json, os, re, sys
 pub, build_json, site = sys.argv[1:4]
 findings = []
@@ -461,6 +462,17 @@ attr = re.compile(r'([a-z-]+)="([^"]*)"')
 tag = re.compile(r'<[a-zA-Z][^>]*\bdata-(?:release|prerelease|source-version|version-role)="[^>]*>')
 value_of = {"stable": "data-release", "prerelease": "data-prerelease",
             "source": "data-source-version", "build": "data-release"}
+# A source ahead of every release offered is named at the top of each page, above its bar or
+# in it (I5296): a bar that named the release alone read as frozen while releases stalled, and
+# on 2026-12-18 every page said v1.5.0, published 2026-12-04, over source 1.5.1. The bar is the
+# page's first <nav>, found by its place as scripts/lib/ui-navbar.mjs finds it, because a
+# translated page renames the landmark; the source is named before that bar ends (the site's
+# strip stands just above it, where the bar's full row has no room). Only a page that names a
+# release there is judged: rustdoc's pages open with a sidebar <nav> that names no version, and a
+# page with no <nav> has no bar.
+ahead = model["source"] is not None and model["source"] not in (model["stable"], model["prerelease"])
+first_nav = re.compile(r'<nav\b[^>]*>.*?</nav>', re.S)
+silent_bars = []
 pages = elements = 0
 for dirpath, _, files in os.walk(pub):
     for name in sorted(files):
@@ -473,6 +485,7 @@ for dirpath, _, files in os.walk(pub):
         except OSError:
             continue
         pages += 1
+        source_at, release_at = [], []
         for m in tag.finditer(html):
             a = dict(attr.findall(m.group(0)))
             role = a.get("data-version-role")
@@ -486,11 +499,21 @@ for dirpath, _, files in os.walk(pub):
                 findings.append(f"{rel}: an element of role {role} carries no {value_of[role]}")
                 continue
             elements += 1
+            if role in ("source", "build"):
+                source_at.append(m.start())
+            else:
+                release_at.append(m.start())
             want = model[role]
             if want is None:
                 findings.append(f"{rel}: names {shown} as the {role} version and {build_json} holds no {role} version")
             elif shown != want:
                 findings.append(f"{rel}: names {shown} as the {role} version and {build_json} holds {want}")
+        bar = first_nav.search(html) if ahead else None
+        if bar and any(at < bar.end() for at in release_at) and not any(at < bar.end() for at in source_at):
+            silent_bars.append(rel)
+if silent_bars:
+    some = ", ".join(silent_bars[:5]) + (f" and {len(silent_bars) - 5} more" if len(silent_bars) > 5 else "")
+    findings.append(f"{len(silent_bars)} page(s) name the release {model['stable']} at their top and not the source {model['source']} they were built from, which no release carries yet: {some} (I5296)")
 literal = re.compile(r'(?<![\w.\-/@])v?\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?(?![\w.])')
 def sources():
     for sub, exts in (("templates", (".html",)), ("data", (".toml", ".json", ".yaml", ".yml"))):
@@ -525,7 +548,8 @@ for f in findings:
     print(f"F\t{f}")
 print(f"N\t{pages}\t{elements}\t{files_read}")
 PY
-)" || rc=$?
+}
+  out="$(versions_scan "$1" "$2" "$3")" || rc=$?
   [ "$rc" = 0 ] || { bad versions "the version scan could not run (python3 exited $rc)"; return; }
   local found n
   found="$(printf '%s\n' "$out" | awk -F'\t' '$1 == "F" { print $2 }')"
@@ -624,12 +648,12 @@ MJ_VERSION="site"; MJ_BIN_DIR="$ROOT/bin"; MJ_LIB_DIR="$ROOT/lib"; export MJ_VER
 # without the file existing here
 MJ_ROOT="$ROOT"; export MJ_ROOT; mj_resolve_layout
 LOCAL="$(mj_rel "$MJ_AI_LOCAL_DIR")"
-# The ref the built pages' source links name: the commit site-build recorded, or master when it
+# The ref the built pages' source links name: the commit site-build recorded, or nothing when it
 # could name none (no build.json, "unknown", a dirty tree). The same decision as
 # site/templates/source-links.html, read from the same file, so a check of a link is a check
-# of what the build meant to write.
-SRC_REF="$(jq -r 'if (.commit // "unknown") != "unknown" and (.dirty | not) then .commit else "master" end' \
-  "$SITE/data/build.json" 2>/dev/null || echo master)"
+# of what the build meant to write: such a build names the file and links no forge (I4298).
+SRC_REF="$(jq -r 'if (.commit // "unknown") != "unknown" and (.dirty | not) then .commit else "" end' \
+  "$SITE/data/build.json" 2>/dev/null || true)"
 fails=0; ok() { printf 'OK   %-12s %s\n' "$1" "$2"; }; bad() { printf 'FAIL %-12s %s\n' "$1" "$2"; fails=$((fails+1)); }
 # 23. since-deploy (the function; it runs last below). What moved since the previous deployment is a
 # fact of one build — scripts/site-build composes it from the commit that deployment was built from
@@ -1927,7 +1951,11 @@ for n in $(jq -r '.commands[].name' "$SITE/data/generated/commands.json"); do
   # evidence links resolve to files that exist in this repository
   for t in $(jq -r --arg n "$n" '.commands[] | select(.name==$n) | .tests.behaviour[], .tests.negative[]' "$SITE/data/generated/commands.json" | LC_ALL=C sort -u); do
     [ -f "$ROOT/test/cases/$t.sh" ] || { bad command "$n: evidence names test/cases/$t.sh, which does not exist"; cmdbad=1; }
-    grep -qF "test/cases/$t.sh" "$page" || { bad command "$n: $t is not linked on the page"; cmdbad=1; }
+    if [ -n "$SRC_REF" ]; then
+      grep -qF "test/cases/$t.sh" "$page" || { bad command "$n: $t is not linked on the page"; cmdbad=1; }
+    else
+      grep -qF ">$t<" "$page" || { bad command "$n: $t is not named on the page"; cmdbad=1; }
+    fi
   done
 done
 [ "$cmdbad" = 0 ] && ok command "every command page carries syntax, reads, writes, exit codes, a demonstration and resolving evidence"
@@ -1952,9 +1980,15 @@ for slug in $(jq -r '.does[].slug' "$SITE/data/generated/readme.json"); do
     # same rule, and a fresh clone has none of them
     case "$f" in "$LOCAL"/*) ;; *) [ -e "$ROOT/$f" ] || { bad supervises "$slug: names $f, which does not exist"; respbad=1; } ;; esac
     case "$kind" in
-      blob|tree) grep -qF "$kind/$SRC_REF/$f\"" "$page" || { bad supervises "$slug: does not link $f as $kind"; respbad=1; } ;;
+      blob|tree) if [ -z "$SRC_REF" ]; then
+           grep -qF ">$f<" "$page" || { bad supervises "$slug: does not name $f"; respbad=1; }
+           if grep -oE '/(blob|tree)/[^/"]+/[^"]*"' "$page" | sed 's#^/[a-z]*/[^/]*/##' | grep -xF "$f\"" >/dev/null; then
+             bad supervises "$slug: links $f from a build no commit holds"; respbad=1; fi
+           continue
+         fi
+         grep -qF "$kind/$SRC_REF/$f\"" "$page" || { bad supervises "$slug: does not link $f as $kind"; respbad=1; } ;;
       *) grep -qF ">$f<" "$page" || { bad supervises "$slug: does not name $f"; respbad=1; }
-         if grep -qF "/$SRC_REF/$f\"" "$page"; then bad supervises "$slug: links $f, which git does not track"; respbad=1; fi ;;
+         if [ -n "$SRC_REF" ] && grep -qF "/$SRC_REF/$f\"" "$page"; then bad supervises "$slug: links $f, which git does not track"; respbad=1; fi ;;
     esac
   done <<EOF
 $(jq -r --arg s "$slug" '.does[] | select(.slug==$s) | ((.files[] | [.path, (.forge // "-")]), [.implementation, "blob"]) | @tsv' "$SITE/data/generated/readme.json")

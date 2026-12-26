@@ -143,6 +143,15 @@ half-written launcher a stopped run left. `test/cases/4798_an_interrupted_update
 stops the real installer at every stage and before every rename and removal of the swap, with
 SIGKILL and SIGTERM, and races two updates (I3178).
 
+A launcher is never the executable. `MAJORDOMUS_BIN` names the compiled one —
+`<prefix>/versions/<version>/libexec/majordomus-cli`, or a checkout's
+`apps/majordomus-cli/target/debug/majordomus` — and every path that runs it refuses a launcher
+there before running it: the launcher in `~/.local/bin`, the versioned `bin/majordomus` it
+execs, and any script that names either. A wrapper written in other words is stopped by a
+bound instead: each pass a launcher hands to `MAJORDOMUS_BIN` raises `MAJORDOMUS_BIN_DEPTH`,
+and the pass after the eighth is refused (exit 12) with the executable to name instead, where
+it used to run itself without end (I4914, `test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh`).
+
 ## What is protected, and what is trusted
 
 Protected:

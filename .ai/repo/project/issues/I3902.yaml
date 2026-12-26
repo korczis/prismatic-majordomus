@@ -32,4 +32,12 @@ evidence_required:
 serves:
   - "nothing-in-the-mesh-waits-on-something-dead#repair-is-bounded"
 created_at: 2026-10-22
-updated_at: 2026-10-22
+updated_at: 2026-12-01T13:56:15Z
+evidence:
+  - covers: "case_625"
+    type: ci
+    command: "test/run.sh 625"
+    result: "case 625 passed in train 7's validate (run 40188822848, head a44676d18eb); fix 9daede4 on master through #2501"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/40188822848"
+    commit: cbbca8e33aff6702cb01f9d84d414c5d3f6f128f
+    recorded_at: 2026-12-01T13:56:15Z

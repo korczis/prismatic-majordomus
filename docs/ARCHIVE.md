@@ -130,11 +130,14 @@ manifest the verifier reads, and need not be uploaded.
 
 Beyond what the profile drops, the pack drops every gitlink (a nested repository or worktree)
 and every file whose content is not UTF-8 text, and refuses to build when a selected file
-names its own checkout or the packing account's home directory, when one file is over the
+names its own checkout or an account's home directory, when one file is over the
 shard budget (`shards.max_tokens`, counted in `o200k_base`), or when the shards and the index
 are more files than `shards.max_count`. `pack verify` refuses a shard whose digest is not the
 manifest's, a file the manifest does not name, a forbidden path, a NUL byte and a file over
-the budget. The CI gate `pack-plan` plans the `chatgpt` profile on every change that can move
+the budget. A home directory is recognised by the text alone (`home-path` in
+`apps/majordomus-cli/src/quality/leak-patterns.tsv`), so every host gives the same verdict on
+the same commit; a fixture path under a scratch variable (`$S/host/home/…`), a placeholder
+name and a CI runner's service account are not refused. The CI gate `pack-plan` plans the `chatgpt` profile on every change that can move
 it. The procedure is the skill `pack-for-chatgpt`.
 
 The two readers of the profiles differ in one way that the patterns are written around: the

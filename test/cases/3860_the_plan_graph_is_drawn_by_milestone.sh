@@ -38,7 +38,7 @@ verdict="$(jq -r '
   | ($p.milestone_mermaid | split("\n")) as $lines
   | ([$lines[] | select(test("^    M_[A-Za-z0-9_]+\\["))] | length) as $nodes
   | ([$lines[] | select(test("^    M_[A-Za-z0-9_]+ -->\\|[0-9]+\\| M_"))] | length) as $arrows
-  | ([$lines[] | select(test("^    I[0-9]+\\["))] | length) as $issues
+  | ([$lines[] | select(test("^    [A-Za-z0-9]+\\[") and (test("^    M_") | not))] | length) as $issues
   | ([$p.milestone_edges[] | select((.issues | length) != .count)] | length) as $unnamed
   | if ($p.milestone_edges | type) != "array" then "plan.json carries no milestone_edges"
     elif $counted != $crossing then "the milestone edges count \($counted) issue dependencies and \($crossing) cross milestones"
@@ -70,7 +70,7 @@ PAGE="$ROOT/site/public/plan/dag/index.html"
 measured="$(python3 -I -c '
 import re, sys
 s = open(sys.argv[1], encoding="utf-8").read()
-print(len(re.findall(r"<[A-Za-z][A-Za-z0-9-]*", s)), len(re.findall(r"^\s*I[0-9]+\[", s, re.M)))' "$PAGE")"
+print(len(re.findall(r"<[A-Za-z][A-Za-z0-9-]*", s)), len(re.findall(r"^\s*(?!M_)[A-Za-z0-9]+\[", s, re.M)))' "$PAGE")"
 elements="${measured% *}"; issue_nodes="${measured#* }"
 [ "$elements" -le "$ELEMENT_CEILING" ] || {
   echo "    /plan/dag/ has $elements elements, over the ceiling of $ELEMENT_CEILING the site probe's budget needs"

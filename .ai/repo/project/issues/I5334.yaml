@@ -1,0 +1,32 @@
+id: I5334
+milestone: ci-critical-path
+title: "pages-check refuses a trunk commit only for a publication that commit owes, not for one a later commit owes"
+slug: a-trunk-commit-is-not-refused-for-a-later-commits-deploy
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Section 3 of scripts/ci/pages-check notes, and does not refuse, an owed publication whose oldest unpublished change came after the commit named by --for; the commit that carries that change is still refused."
+why: "On 2026-12-21 production served 9ce3f90e (the deploy of #3731's landing passed), yet 9ce3f90e's validate run 50774356594 went red at its last job, pages: the job had waited in the queue for two hours, #3712 landed meanwhile, and its deploy had not run yet. The gate refused 9ce3f90e for #3712's debt, so the v1.5.1 release verdict, which reads 9ce3f90e's ci, could not pass. The same section was opened for heads off the trunk by #3731 (case 5377); a trunk commit older than the debt is the same case one step later."
+current_state: "A --for commit on the trunk is refused whenever the trunk owes a publication older than the deploy window, including debt from commits that landed after it."
+desired_state: "A --for commit is refused only when the oldest unpublished input change is its ancestor (or itself); otherwise the debt is noted as the later commits'."
+serves: []
+scope:
+  - "scripts/ci/pages-check"
+  - "test/cases/5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy.sh"
+  - ".ai/repo/project/issues/I5334.yaml"
+depends_on: []
+acceptance_criteria:
+  - "Case 5382 passes: the published trunk commit gets a note, the trunk head carrying the unpublished change is refused"
+  - "Case 5377 still passes"
+validation:
+  - "majordomus plan validate"
+  - "bash test/run.sh 5382_a_trunk_commit_is_not_refused_for_a_later_commits_deploy 5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy"
+evidence_required: []
+created_at: 2026-12-21
+updated_at: 2026-12-22T16:51:55Z
+started_at: 2026-12-22T16:49:28Z
+started_event: sha256:b060f36e445766d5118cb0e0a7648efc74579ba7c9c845c4d840f2ffe0b5097d
+verified_at: 2026-12-22T16:50:25Z
+verified_event: sha256:f4eb20fa07dfa04b7199f947ef0e7fd8cff11409f5ec291f554b9eca215b764f
+completed_at: 2026-12-22T16:51:55Z
+completed_event: sha256:828fa12db749db255f5daee8f30e3d45f43363914e65fbf6c6906285371d7abe

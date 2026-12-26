@@ -1,0 +1,46 @@
+id: I5161
+milestone: ci-critical-path
+title: "The adr identity lock holds on an O_EXCL owner file, so a mkdir that exits 0 on EEXIST lets one proposer in"
+slug: the-adr-identity-lock-holds-on-a-saturated-runner
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "adr propose takes the identity lock .ai/repo/adrs/.id.lock and its .break only when this process created the owner file inside with bash's noclobber redirection (O_CREAT|O_EXCL), so of every proposer whose mkdir answered 0 exactly one goes in, whatever the mkdir binary says; case 99_adr's sixteen concurrent proposers all succeed on GitHub's ubuntu-latest."
+why: "Master 84f3d183a009's validate run 48971524017 failed suite-shard 4 on 2026-12-12 with case 99_adr: 'concurrent proposer 9 of 16 exited 13: adr propose: adr-0005 was taken while this proposer held the identity lock .ai/repo/adrs/.id.lock, which the lock exists to prevent; nothing was written'. The runner image is ubuntu-26.04 (ubuntu-latest), whose /usr/bin/mkdir is uutils coreutils 0.8.0: it stats the path, calls mkdir(2) and, when the call fails, exits 0 if the path is a directory (uutils issue #13970, 'breaks mkdir-as-mutex', fixed upstream in bf423f388d on 2026-08-28, after 0.8.0). Two proposers racing for an absent lock both exit 0 from mkdir; the loser moves its owner file over the winner's, both read the directory, and the refusal under the lock fires. The same message failed master 1bec8ef9f83 on 2026-12-04 (I5041, whose PR #3454 guards ps instead and does not close this). It is the third hole in this lock after issue #715 (release under .break) and the survey moved outside the lock."
+current_state: "Measured at origin/master 84f3d183a009 on 2026-12-12: lib/adr.sh mj_adr_lock_take loops on `mkdir \"$lock\"` and then writes the owner beside and moves it into place, and mj_adr_lock_release and mj_adr_lock_break_dead take `<lock>.break` with a bare mkdir. With a mkdir on PATH that models uutils 0.8.0 (stat, a 20 ms window, mkdir(2), exit 0 for a directory), 16 concurrent proposers in one fixture: 36 refusals in 3 rounds, every one with the CI message; with the host's mkdir, 0 failures in 4 rounds of 16 with a ps that sleeps up to 300 ms. A mkdir that answers 0 for an existing directory lets a proposer write adr-0001 through a live holder's lock."
+desired_state: "mj_adr_dir_take creates the directory and then the owner file with noclobber, and only the process that created the owner holds the lock or the break; mj_adr_dir_drop gives either up. Case 5204 puts such a mkdir on PATH: a live holder's lock and a live breaker's .break are waited on and refused with nothing written, a release that meets a live breaker leaves the lock and says so, and sixteen proposers racing through the 0.8.0 window take sixteen identities."
+scope:
+  - "lib/adr.sh"
+  - "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh"
+  - ".ai/repo/project/issues/I5161.yaml"
+non_scope:
+  - "The other mkdir-as-mutex locks in lib/ and scripts/ (mj_lock_take in lib/common.sh among them), which the same mkdir can let two processes into; each is its own slice"
+  - "Pinning the runner image or installing GNU coreutils in CI"
+  - "I5041's ps guard (PR #3454), which this neither needs nor replaces"
+depends_on: []
+acceptance_criteria:
+  - "Case 5204 fails against origin/master 84f3d183a009's lib/adr.sh (a proposer writes adr-0001 through a live holder's lock; in the race half 15 of 16 proposers refuse with 'was taken while this proposer held the identity lock') and passes with the change, five runs out of five"
+  - "Case 99_adr passes unchanged, including the sixteen concurrent proposers and every dead, live, foreign, unnamed and stuck-breaker holder"
+validation:
+  - "bash test/run.sh 5204_the_adr_identity_lock_holds_when_mkdir_lies"
+  - "bash test/run.sh 99_adr 271_adr_allocation 4264_adr_check_names_what_it_skipped"
+  - "majordomus plan validate"
+evidence_required:
+  - suite
+serves: []
+created_at: 2026-12-12
+updated_at: 2026-12-21T16:51:54Z
+started_at: 2026-12-21T16:50:53Z
+started_event: sha256:be9f7653c508b0a7a7341ba2e3922e6fa42fc2a89a3c267b975fcd670ec4b252
+verified_at: 2026-12-21T16:51:24Z
+verified_event: sha256:61b170b7a51059fd92bce590e2194b2b3f8930a3ea064ccee48a479ab8759e2d
+completed_at: 2026-12-21T16:51:54Z
+completed_event: sha256:57ce698fdde563880fcb0f4b1ab2db1246dfaaef5fbbd50dae9dfd02c3752dfe
+evidence:
+  - covers: "suite"
+    type: ci
+    command: "bash test/run.sh 5204_the_adr_identity_lock_holds_when_mkdir_lies 99_adr 271_adr_allocation 4264_adr_check_names_what_it_skipped"
+    result: "master validate run 50793775701 at 9ce3f90 (carries a4156864 of #3626): suite-shard jobs 156776886383, 156776886412, 156776886323 printed ok for 5204_the_adr_identity_lock_holds_when_mkdir_lies (17s), 99_adr (447s), 271_adr_allocation and 4264_adr_check_names_what_it_skipped; the suite job succeeded"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/50793775701"
+    commit: 9ce3f90e5dfcc1d3d0a37a18ebe6d31dff70289d
+    recorded_at: 2026-12-21T16:47:32Z

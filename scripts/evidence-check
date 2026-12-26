@@ -83,6 +83,10 @@ cd "$ROOT"
 # derives nothing of its own. A gate with a second opinion about what is proven would be a
 # second model of proof.
 RB="${MAJORDOMUS_BIN:-$ROOT/apps/majordomus-cli/target/debug/majordomus}"
+# a launcher named there is refused before it is run (I4914)
+# shellcheck source=../lib/rust_bin.sh
+. "$ROOT/lib/rust_bin.sh"
+mj_rust_bin_guard "$ROOT" 'evidence-check: ' || exit 12
 if [ ! -x "$RB" ]; then
   RB="$ROOT/bin/majordomus-cli"
 fi

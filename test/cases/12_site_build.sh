@@ -4,7 +4,13 @@
 mj_zola_ready "$ROOT" || skip "$(mj_zola_why "$ROOT")"
 command -v jq >/dev/null || skip "jq absent"
 [ -d "$ROOT/node_modules/tailwindcss" ] || skip "node_modules absent"
-expect_exit 0 "$ROOT/scripts/site-build"
+# Built from the data as committed, as the Pages workflow builds it (scripts/pages build passes
+# --no-data; the data itself is generate-site-data --check's and cases 10 and 11's). A full
+# build regenerated it, and on master that rewrote delivery.json: a landing's merge commit names
+# an issue the committed file, observed at the commit before, does not hold as merged. The tree
+# went dirty, build.json said so, site-check read every source link as `master`'s and failed 374
+# times, and this case kept master red after every landing from 2026-12-12 to 12-17 (I5274).
+expect_exit 0 "$ROOT/scripts/site-build" --no-data
 P="$ROOT/site/public"
 for r in "" why why/two-agents-one-bug features features/matrix getting-started limitations roadmap profiles profiles/debugging policy guarantees guarantees/guaranteed guarantees/init-refuses supervises supervises/finish commands commands/doctor architecture docs docs/cli docs/design render-test; do [ -f "$P/$r/index.html" ] || { echo "    missing route /$r/"; exit 1; }; done
 # homepage sections come from data, not templates: every chapter is a feature that declares
@@ -95,7 +101,7 @@ expect_grep '<meta name="robots" content="noindex">' "$P/render-test/index.html"
 expect_no_grep '<meta name="robots" content="noindex">' "$P/index.html"
 # homepage: one primary CTA in the final block, and the boundary statement marketing.toml holds
 expect_grep "$(sed -n 's/^boundary = "\(.\{0,60\}\).*$/\1/p' "$ROOT/site/data/marketing.toml" | head -1)" "$P/index.html"
-expect_grep 'Install Majordomus' "$P/index.html"
+expect_grep "$(sed -n 's/^next = "\(.*\)"$/\1/p' "$ROOT/site/data/marketing.toml" | head -1)" "$P/index.html"
 # every homepage tile is a link to a page that exists
 for href in $(grep -oE 'href="[^"]*/(features|profiles|guarantees|commands|why|doctrines)/[a-z0-9_-]+/"' "$P/index.html" | sed -E 's#^href="##; s#^https?://[^/]+##; s#^/##; s#"$##' | LC_ALL=C sort -u); do [ -f "$P/$href/index.html" ] || { echo "    homepage tile links to missing $href"; exit 1; }; done
 expect_grep 'href="[^"]*/features/"' "$P/index.html"

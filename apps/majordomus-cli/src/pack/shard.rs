@@ -545,11 +545,11 @@ pub fn verify(dir: &Path, profiles: &Profiles, root: &Path) -> PackVerdict {
                 ));
             }
         }
-        if let Some(line) = super::names_machine(&text, &machine) {
+        if let Some((line, what)) = super::names_machine(&text, &machine) {
             f.push(finding(
                 "pack.leak",
                 Some(&sh.file),
-                format!("line {line} names this machine"),
+                format!("line {line} names {what}"),
                 "remove the path at its source, commit, and build the pack again",
             ));
         }

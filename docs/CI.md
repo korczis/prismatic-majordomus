@@ -56,6 +56,22 @@ reported as "run" in every plan summary and executed by nothing, because the job
 were written by hand. A gate declared in `.ai/repo/ci/gates.yaml` now runs or is named as
 skipped, and nothing in between.
 
+A gate that fails says, under its `FAILED` line, why the plan selected it (`selected
+because:` — `always`, the changed path and the class it fell in, or the full plan), the
+command that reproduces it from the repository root (`reproduce:`, its `runs` exactly as the
+model states it), and what it answers to (`answers to:`). The last is derived, never listed:
+the rules under `.ai/repo/rules/` whose text names the gate's id as a word or the path its
+command runs, or, when no rule names it, the model itself with the gate's job and lane. The
+pre-push budget (`--before-push`) prints the same three lines under a gate of the plan that
+fails. Case 5300 holds both shapes (I2350).
+
+```text
+==> shell-lint: FAILED (12s)
+    selected because: always
+    reproduce:        scripts/ci/shell-lint   (from the repository root)
+    answers to:       project.a-failed-read-is-not-an-empty-answer, project.portable-shell
+```
+
 Two workflows, and the split between them is what each decides. `.github/workflows/validate.yml`
 decides whether a change may merge. `.github/workflows/pages.yml` decides what the public site
 shows: it triggers directly on a master push whose paths can change the site and publishes as
@@ -128,8 +144,8 @@ only when the plan is asked for it (`scripts/ci-plan --on-demand`), which the ni
 schedule, a dispatch and a `ci:full` pull request do and a routine push does not. Three
 gates carry it — `macos`, `rust-bench` and `installer-live` — and what they share is a macOS
 runner rather than a subject. The reason is arithmetic, and the model states it: this
-repository pushes to master about every seven minutes, the macOS suite runs for about 106
-minutes, and three macOS jobs per push is demand no shared runner pool answers. On
+repository pushes to master about every seven minutes, the macOS suite takes hours of runner
+time, and three macOS jobs per push is demand no shared runner pool answers. On
 2026-09-10 four master runs had every Linux job finished — five of them red — while their
 `ci` job had not started, because it needs those three and they had been queued for hours;
 master carried the defects overnight with every check apparently green, because a run that
@@ -161,7 +177,7 @@ re-plans it. To see why a gate ran or did not, read the `plan` job's summary or 
 `ci-plan` artifact, or run the planner on the same diff locally.
 
 Any other label starts no second verdict (I4347). `labeled` starts validate for every label,
-and only `ci:full` and `hold` change what a run does; in the seven days to 2026-11-01, 128 of
+and only `ci:full`, `hold` and `collision:accepted` change what a run does; in the seven days to 2026-11-01, 128 of
 436 pull-request validate runs were a further run of a head that had already been run, most
 of them started by the label a train or a records branch is opened with. So a run started by
 another label, on a head that already carries a verdict, gives its runners back in the plan
@@ -256,6 +272,14 @@ runs the whole `cargo test` as before. Each lane keeps its own `cargo-test-<lane
 the `evidence` job joins them. Every binary's record starts at a `Running` line or a
 `Doc-tests` line, which the recorder treats as a boundary, so joining the files cannot credit
 one lane's result to another lane's binary.
+
+The lanes run on the runner label the repository variable `MJ_RUST_RUNNER` names, else where
+`MJ_SHARD_RUNNER` sends the shards, else on `ubuntu-latest`; a fork's pull request is always
+hosted. The variable is separate because a lane needs more memory than a shard: two lanes at
+once exhausted a 16 GB host (2026-12-22), so the lanes can leave a host the shards stay on. A
+lane needs native Linux. Under the amd64 emulation of an Apple Silicon host, starting a program
+that does not exist succeeds and the child exits 127, so at least 25 lib tests fail and
+`tests/bench.rs` hung (run 51157299083). A job keeps the label it was queued with. Case 5057 holds the expression (I5341).
 
 ## The suite in shards
 
@@ -383,6 +407,90 @@ Since I3602 it is split in six like the site probe, and cut by the same rule:
 No page is sampled, the Czech copies included. A finding still fails the shard that drove the
 page and names the page and the spec. Case 3603 drives three shards of a fixture site in a
 browser. Reproduce one CI shard with `MJ_PROBE_SHARD=2/6 MJ_PROBE_JOBS=4 scripts/interaction-probe`.
+
+## Where the jobs run
+
+The plan job decides, once, the runner of the first wave, and each first-wave job reads it
+as `fromJSON(needs.plan.outputs.runner || '"ubuntu-latest"')` (I4242). The first wave is
+the jobs that run once per run, and the cheap unions of the sharded ones: suite, coverage,
+evidence, site-probe, interactions, ui, cockpit, mesh-lab, pages and ci (which an owner may
+instead point at `MJ_AGGREGATE_RUNNER`). The rust, suite, site-probe, interaction-probe and ui
+shards, and ui-checks with them, run where `MJ_SHARD_RUNNER` points, and the plan job where
+`MJ_PLAN_RUNNER` points (owner order 2026-12-10). The rust lanes read `MJ_RUST_RUNNER` before
+the shards' variable ("The crate's tests in lanes", above), and the unions
+suite, evidence, site-probe, interactions and ui read `MJ_FANIN_RUNNER` before the planned
+runner (I5288). Each is behind the fork guard, and each is GitHub-hosted while its variables are
+unset: three runners of one machine serialise a full run's
+thirty jobs into hours (run 40407809503) while GitHub-hosted runners take the shards twenty at
+once, so the owner sets them when the hosted pool starves and unsets them when the machine is
+past its limits (the values below). Build, rustdoc-surface and site stay on
+`ubuntu-latest`, and so do
+structure and structure-b, whose gates took 3214 s on lundra-3 against 36-48 minutes hosted,
+past the job's 55-minute bound (run 40613243708). The pool is the
+repository's own machines: the repository variable `MJ_RUNNER` names them, as a
+runner label (`lundra`, meaning `[self-hosted, lundra]`) or a JSON list of labels. They cost
+nothing per minute and do not share the account's hosted concurrency, which sixteen
+validate runs exhausted on 2026-10-26.
+
+| event | runner |
+|---|---|
+| push, schedule, a pull request from a branch of this repository | `MJ_RUNNER`, else `ubuntu-latest` |
+| a dispatch | its `runner` input, else `MJ_RUNNER`, else `ubuntu-latest` |
+| a pull request from a fork | `ubuntu-latest`, whatever `MJ_RUNNER` says: the repository is public and the pool is machines of the fleet |
+| the plan job itself | `MJ_PLAN_RUNNER`, else `ubuntu-latest`; a fork's pull request is hosted. It cannot read its own output; unset the variable and a verdict is planned while the pool is offline |
+| macOS and the install matrix | as written |
+
+Routing is the owner's word, never a session's: a session changes a variable only on the
+owner's answer, and records the answer here. `gh variable list` reads the live values; these
+are the values the owner last set:
+
+| variable | jobs | value | the owner's word |
+|---|---|---|---|
+| `MJ_RUNNER` | the first wave, through the plan | unset: `ubuntu-latest` | no recorded answer sets it; a dispatch with `-f runner=lundra` proves the pool first |
+| `MJ_PLAN_RUNNER` | validate's `plan` | `ubuntu-latest` | 2026-12-23, "Na GitHub (Recommended)": on lundra-3 the plan reached its 10-minute limit twice at load 50, where a hosted runner takes about 25 s (after the owner's answers of 2026-12-22, in Czech, to switch it to lundra and, before that, to the shards, and lundra-1 alone since 2026-12-17) |
+| `MJ_AGGREGATE_RUNNER` | the `ci` verdict | `lundra` | 2026-12-17, "One lundra shard + ci on lundra" |
+| `MJ_RUST_RUNNER` | the rust matrix, before `MJ_SHARD_RUNNER` | `ubuntu-latest` | the owner's decision of 2026-12-22 that I5341 records: two rust lanes at once exhausted a 16 GB host |
+| `MJ_FANIN_RUNNER` | the shards' five unions, before the planned runner | unset: the planned runner | no recorded answer sets it (I5288) |
+| `MJ_SHARD_RUNNER` | the five Linux matrices and ui-checks | `ubuntu-latest` | 2026-12-23, "Na GitHub (Recommended)": about 185 jobs waited on lundra-1, the one runner labelled `shards` (after 2026-12-22, "route MJ_SHARD_RUNNER back to lundra", and "Repair to hosted" of 2026-12-18); ui-checks follows the shards (2026-12-22) |
+| `MJ_PAGES_RUNNER` | pages.yml's `owed`, `rustdoc`, `ui-snapshot`, `deploy` | `ubuntu-latest` | 2026-12-18, "Pages to hosted too", then "Keep hosted until #3715" |
+
+The plan's fork rule is routing, not the security control. A fork's `pull_request` run
+executes the workflow file of the pull request, so its author could name
+`[self-hosted, lundra]` directly. What keeps a stranger's code off the fleet is the
+repository's fork setting, `approval_policy: all_external_contributors` (read it with
+`gh api repos/{owner}/{repo}/actions/permissions/fork-pr-contributor-approval`): no outside
+contributor's run starts until the owner approves it, and a fork run that changes
+`.github/workflows/` is never approved. A user-owned repository has no runner groups; if
+that changes, restrict the pool's group to this repository's push and same-repository
+events.
+
+An offline pool queues jobs rather than failing them, so the remedy is
+`gh variable delete MJ_RUNNER`: the next run is hosted, with no other change. A pool is
+proved on a branch first with `gh workflow run validate.yml --ref <branch> -f runner=lundra`.
+`release.yml` holds the release credentials and stays hosted. `pages.yml` has no
+`pull_request` trigger, so it runs no pull request's code: its `owed`, `rustdoc`,
+`ui-snapshot` and `deploy` jobs run where `MJ_PAGES_RUNNER` points, else `ubuntu-latest`
+(owner decision 2026-12-09, case 5057). A
+GitHub-hosted image carries Node and the pool need not, so every first-wave job sets Node up
+on a self-hosted runner: `setup-site`, or `actions/setup-node` guarded by
+`runner.environment == 'self-hosted'` (structure, then of the first wave, failed on lundra
+without it, run 40416931397). Case 4242 holds every job to the planned runner and to that
+Node, and drives the plan's runner step with a fork's event. The first wave checks out one
+commit, or a blobless history where a gate needs one (I3241): the first trial's full clones
+(`fetch-depth: 0` of a 2.8 GB repository, three runners at once) timed out in
+`actions/checkout`.
+
+A machine of the fleet is shared, and a run must not fill its disk. The workflow declares the
+floor once, at its top: `MJ_FLEET_FLOOR_GIB` (35, the cooperation rule's "none starts below 35
+GiB free") and `MJ_FLEET_TEST_FLOOR_GIB` (45, for a test or coverage build). The first step of
+every first-wave job is "the fleet's disk floor", guarded by `runner.environment ==
+'self-hosted'`: under its floor the job exits 75 and names the runner, its free space and the
+floor. Coverage builds there in a directory of its own, `$RUNNER_TEMP/coverage-build-<run id>`,
+never the persistent `build-shared` (a self-hosted job has no cache, so nothing bounds it, and
+its reaper pulls files from under a running build), and an `always()` step removes it and the
+`llvm-cov-target` before the last step. Without them, the first trial of the pool (run
+41976073596) wrote 72 GB of instrumented build into `build-shared` and took lundra from 76 GiB
+free to none. Case 3345 holds both.
 
 ## Caches and artifacts
 
@@ -694,6 +802,15 @@ this repository waits hours for and a gate queued behind one reports nothing at 
 change that is likely to be platform-dependent — the shell tool, the distribution, the
 crate's process and file handling — should carry the `ci:full` label rather than wait for
 the night, and that is a judgement a reviewer makes, not one the model can.
+
+Both long macOS jobs are cut into parts (I5381). `macos` runs the suite as the shards
+`test/run.sh` deals, and the crate's own suites as one part more; `bench` runs one job per
+transport of `majordomus bench --transport`. Undivided, no scheduled run from 2026-09-11 to
+2026-12-24 had a verdict from either: each was cancelled at its bound, and since the runner
+prints why a case failed only after the last case, nobody read what fails on macOS. At
+most four parts are queued at once, because GitHub cancels a macOS job that no runner takes
+for about an hour: queued all together, seven of eleven never started (run 51667938015). Case
+5381 holds that the parts are the whole suite and every transport, and the cap.
 
 ## Telemetry and budgets
 

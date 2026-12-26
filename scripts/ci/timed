@@ -36,6 +36,14 @@ done
 case "$bound" in
   ''|*[!0-9]*) echo "timed: --bound <seconds> is required; a step with no bound cannot report that it ran out of time" >&2; exit 2 ;;
 esac
+# MJ_CI_BOUND_SCALE multiplies the bound (I5257): a job on a self-hosted runner that runs its
+# steps slower than the hosted runner the bound was measured on sets it, and its own
+# timeout-minutes is written for the scaled bound. Unset, the bound is the one written.
+scale="${MJ_CI_BOUND_SCALE:-1}"
+case "$scale" in
+  ''|*[!0-9]*|0) echo "timed: MJ_CI_BOUND_SCALE must be a positive whole number, not '$scale'" >&2; exit 2 ;;
+esac
+bound=$(( bound * scale ))
 [ $# -ge 4 ] || { echo "timed: usage: timed --bound <seconds> <gate> <step> <rows-file> <command> [args...]" >&2; exit 2; }
 gate="$1"; step="$2"; rows="$3"; shift 3
 

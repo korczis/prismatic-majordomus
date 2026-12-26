@@ -1,11 +1,11 @@
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: the `executions` module of the canonical Majordomus capability registry; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.6.0 -->
 # Module `executions` — Executions
 
 Running a capability of this registry as work that can be watched: started, followed event by event over the live channel, read back afterwards, and asked to stop. One plane per checkout: `majordomus run` executes in its own process and reports the execution to the server already serving the checkout, so that server lists it beside its own; with no server it says that nothing else can see the run. In memory; an execution does not outlive the server that holds it.
 
-Stability: behaviorally_verified. Capabilities: 8.
+Stability: behaviorally_verified. Capabilities: 10.
 
 ## `executions.cancel` — Ask an execution to stop
 
@@ -77,6 +77,29 @@ The retained events of one execution, oldest first, after a sequence number. Thi
 
 Output: `EventHistory`.
 
+## `executions.follow` — Follow an execution another node runs
+
+Follow, through this node, an execution a linked trusted runtime of this repository runs, so that a person on this computer watches it live (I4884, ADR 0244): this node reads it from that runtime over the mesh's signed relay (`mesh.link.relay`), from the last sequence it holds, round after round, believes only what that runtime signed, and serves it read-only on its own `executions.get`, `executions.events`, `executions.list` (`relayed`) and loopback `/events`, with the same events in the same order, and to the Implement panel of its own `/ui`. The links it answers name the runtime that runs it, and carry no cancel: a cancel, a start or a delivery is asked on that runtime, and `executions.cancel` here refuses a relayed execution by name. A restart of that runtime is followed through: the follower retries, finds it where its new card says, and resumes from its cursor. One follower per execution, at most 32 at once; following one already followed answers it again. Changes this process's memory only.
+
+| | |
+|---|---|
+| kind | command |
+| stability | experimental |
+| MCP tool | `majordomus_execution_follow` |
+| HTTP | `POST /api/v1/executions/follow` |
+| cache | — |
+| benchmark | waived (transient_state) |
+| provenance | builtin majordomus_cli::capability::builtin::executions |
+| tags | executions, control-plane, mesh |
+
+| input | type | required | description |
+|---|---|---|---|
+| `execution` | string | yes | The execution's id, as the node that runs it names it. |
+| `node` | string | yes | The linked runtime that runs it: its runtime key (`<node>-<runtime>`, as
+`mesh.cooperation` lists it), or its node id when that node has one runtime linked. |
+
+Output: `FollowedExecution`.
+
 ## `executions.get` — One execution
 
 The whole of what is known about one execution: its state, its input as it was stored, its steps, its progress, its diagnostics, and its output or its error. Taken under one lock, so a snapshot that says it succeeded carries what it produced.
@@ -144,6 +167,27 @@ Where the WebSocket is, how a subscription and a reconnect are expressed, what t
 Input: none.
 
 Output: `ProtocolReport`.
+
+## `executions.reconcile` — Reconcile an outcome that is not known
+
+The one way out of `unknown_outcome` (I4885): read what the run left behind and say what was found, never run it again. For a `devtask.run` the evidence is its kept events (its validation and push steps), the commit `origin` holds on its branch (`git ls-remote`) and any delivery of it held here; each finding is said on the execution as an `execution.diagnostic` `reconciled`, and when they decide it the execution ends `succeeded` (origin holds its branch and its push or validation was kept passing; a delivery then opens it like any other run's) or `failed` (`validation_failed`, or `not_delivered` when origin holds no such branch and no push was kept). Evidence that decides nothing leaves it of unknown outcome with the findings said. Refused `not_unknown` for an execution whose outcome is known, and `no_evidence` for a capability that names no evidence. Changes this process's memory and its journal only.
+
+| | |
+|---|---|
+| kind | command |
+| stability | behaviorally_verified |
+| MCP tool | `majordomus_execution_reconcile` |
+| HTTP | `POST /api/v1/executions/reconcile` |
+| cache | — |
+| benchmark | waived (transient_state) |
+| provenance | builtin majordomus_cli::capability::builtin::executions |
+| tags | executions, control-plane |
+
+| input | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | The execution's id: one whose outcome is not known. |
+
+Output: `ReconcileReport`.
 
 ## `executions.report` — Report an execution another process runs
 

@@ -30,6 +30,16 @@
       "external": false
     },
     {
+      "id": "lib/rust_bin.sh",
+      "kind": "module",
+      "label": "rust_bin",
+      "command": null,
+      "summary": null,
+      "read_only": null,
+      "route": null,
+      "external": false
+    },
+    {
       "id": "lib/scope.sh",
       "kind": "module",
       "label": "scope",
@@ -180,9 +190,9 @@
       "external": false
     },
     {
-      "id": "lib/derive.sh",
-      "kind": "module",
-      "label": "derive",
+      "id": ".ai/local/state/ledger.jsonl",
+      "kind": "artifact",
+      "label": "local/state/ledger.jsonl",
       "command": null,
       "summary": null,
       "read_only": null,
@@ -190,9 +200,9 @@
       "external": false
     },
     {
-      "id": "lib/rust_bin.sh",
+      "id": "lib/derive.sh",
       "kind": "module",
-      "label": "rust_bin",
+      "label": "derive",
       "command": null,
       "summary": null,
       "read_only": null,
@@ -313,16 +323,6 @@
       "id": ".ai/local/state/open-questions.md",
       "kind": "artifact",
       "label": "local/state/open-questions.md",
-      "command": null,
-      "summary": null,
-      "read_only": null,
-      "route": null,
-      "external": false
-    },
-    {
-      "id": ".ai/local/state/ledger.jsonl",
-      "kind": "artifact",
-      "label": "local/state/ledger.jsonl",
       "command": null,
       "summary": null,
       "read_only": null,
@@ -997,6 +997,11 @@
       "kind": "reads"
     },
     {
+      "source": "lib/capture.sh",
+      "target": ".ai/local/state/ledger.jsonl",
+      "kind": "reads"
+    },
+    {
       "source": "lib/changed.sh",
       "target": ".ai/repo/scope.yaml",
       "kind": "reads"
@@ -1304,6 +1309,11 @@
     {
       "source": "bin/majordomus",
       "target": "lib/rules.sh",
+      "kind": "sources"
+    },
+    {
+      "source": "bin/majordomus",
+      "target": "lib/rust_bin.sh",
       "kind": "sources"
     },
     {

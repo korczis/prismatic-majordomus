@@ -84,12 +84,20 @@ export function scrolls(tag) {
 export function tags(text) {
   const out = [];
   const opening = /<([a-zA-Z][a-zA-Z0-9-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+  // The matches are in source order. Count each newline once, including newlines
+  // inside quoted attributes and intervening text, without copying every prefix.
+  let line = 1;
+  let newline = text.indexOf('\n');
   for (const match of text.matchAll(opening)) {
+    while (newline !== -1 && newline < match.index) {
+      line += 1;
+      newline = text.indexOf('\n', newline + 1);
+    }
     out.push({
       name: match[1].toLowerCase(),
       attributes: match[2],
       whole: match[0],
-      line: text.slice(0, match.index).split('\n').length,
+      line,
       index: match.index,
       end: match.index + match[0].length,
     });
@@ -178,8 +186,12 @@ function bounds(text, tag) {
  * ```
  */
 export function escapes(text) {
+  return escapingDescendants(text, tags(text));
+}
+
+function escapingDescendants(text, openings) {
   const out = [];
-  for (const box of tags(text)) {
+  for (const box of openings) {
     if (!scrolls(box.attributes)) continue;
     if (containingBlock(box.attributes)) continue;
     const { start, end } = bounds(text, box);
@@ -220,7 +232,8 @@ export function scan(text, { scrollingTagNames = [] } = {}) {
   // what its own CSS says scrolls, not what some other theme does to a page elsewhere.
   const own = [...text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join('\n');
   const byTheme = new Set(own ? scrollingTags(own) : scrollingTagNames);
-  for (const tag of tags(text)) {
+  const openings = tags(text);
+  for (const tag of openings) {
     if (!scrolls(tag.attributes) && !byTheme.has(tag.name)) continue;
     if (FOCUSABLE.has(tag.name)) continue;
     if (/\btabindex\s*=/.test(tag.attributes)) continue;
@@ -243,7 +256,8 @@ export function scan(text, { scrollingTagNames = [] } = {}) {
     // warning stands only when the elements are somewhere this scan cannot see. A stylesheet
     // whose consumers are in another language is that case; a self-contained page with no
     // element carrying the class at all is not — there is nothing there to be wrong.
-    const carriers = tags(text).filter((t) => new RegExp(`\\b${match[1]}\\b`).test(t.attributes));
+    const name = new RegExp(`\\b${match[1]}\\b`);
+    const carriers = openings.filter((t) => name.test(t.attributes));
     const selfContained = /<style[^>]*>/i.test(text);
     if (selfContained && carriers.every((t) => /\btabindex\s*=/.test(t.attributes))) continue;
     if (carriers.length && carriers.every((t) => /\btabindex\s*=/.test(t.attributes))) continue;
@@ -256,7 +270,7 @@ export function scan(text, { scrollingTagNames = [] } = {}) {
       severity: 'warning',
     });
   }
-  offences.push(...escapes(text));
+  offences.push(...escapingDescendants(text, openings));
   return offences;
 }
 

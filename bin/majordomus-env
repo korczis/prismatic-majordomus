@@ -32,6 +32,10 @@ if [ -n "$share" ]; then
   export MAJORDOMUS_SHARE="$share"
 fi
 
+# A MAJORDOMUS_BIN that is, or leads back to, a launcher is refused before it is run (I4914),
+# with the lines that name the fix, and exit 0 for the reason a missing one is.
+mj_rust_bin_guard "$root" 'majordomus: ' || exit 0
+
 if [ ! -x "$bin" ]; then
   # One line, on stderr, naming a recipe this repository really has. Nothing is built
   # here: a shell prompt is not the place to start a compiler. Plain text, because the
@@ -75,4 +79,6 @@ fi
 # diagnostics, and `MAJORDOMUS_LOG=debug` still turns them on for whoever is debugging.
 export MAJORDOMUS_LOG="${MAJORDOMUS_LOG:-error}"
 
+# counted like every pass to MAJORDOMUS_BIN, so a wrapper that calls this file ends too
+mj_rust_bin_handoff
 exec "$bin" env "$@"

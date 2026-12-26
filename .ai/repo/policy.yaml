@@ -402,6 +402,19 @@ checkout:
 build_cache:
   local_max_gib: 20
 
+# ---------------------------------------------------------------- a worker's run
+# How much one headless worker run of a confirmed Implement may spend, and one fan-out of
+# runs together (a milestone's or an intent's Implement), read by devtask.start's preview
+# before anything starts and enforced on the usage the adapter reports (I4881). Each run of a
+# fan-out of n is bounded by the smaller of its own bound and the fan-out's divided by n.
+# Cost is the provider's client-side estimate (share/providers.yaml, usage_evidence), never a
+# bill. Three million tokens is room for a hard issue without leaving a runaway unbounded.
+worker:
+  max_tokens_per_run: 3000000
+  max_cost_cents_per_run: 2000
+  max_tokens_per_fan_out: 15000000
+  max_cost_cents_per_fan_out: 10000
+
 # ---------------------------------------------------------------- the shared server's lease
 # One server serves a checkout, and a lease file decides which process owns it. These four
 # numbers are what a contest between two processes is judged by, and until 2026-09-15 all

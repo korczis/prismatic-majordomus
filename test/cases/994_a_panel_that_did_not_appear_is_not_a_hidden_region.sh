@@ -13,7 +13,9 @@
 #   2. a panel the page's state shows and the renderer never draws: the finding names the tab, the time waited, and
 #      that the state says shown — a wait that ran out, not a page that hides its content;
 #   3. a panel the tab does not select: the same finding, saying the state is still hidden;
-#   4. a region nothing reveals keeps the finding it always had, with what hides it.
+#   4. a region nothing reveals keeps the finding it always had, with what hides it;
+#   5. a panel the page hides only after the probe looked for what hides it is looked at again, and passes: on
+#      2026-12-23 one on /challenge/ failed master's validate, and the same tree had passed on its pull request.
 . "$ROOT/test/lib.sh"
 mj_runs node || skip "$(mj_runs_why node)"
 [ -d "$ROOT/node_modules/playwright" ] || { [ "${CI:-}" = true ] && { echo "    playwright absent under CI"; exit 1; }; skip "playwright absent (npm ci)"; }
@@ -43,6 +45,14 @@ page withheld '<style>#p1 { display: none !important; }</style>' 'x-on:click="s 
 page unselected '' 'x-on:click="s = 0"' "<div id=\"p1\" x-show=\"s === 1\">$REGION</div>"
 mkdir -p "$F/site/public/nothing"
 printf '<!doctype html><html><body><div style="display:none">%s</div></body></html>' "$REGION" > "$F/site/public/nothing/index.html"
+
+# visible at the probe's first look, hidden before it measures: the page's state moves off the panel once, when the
+# probe first asks for the style of the page's root, which is the end of its search for what hides the region
+page late '<script>(() => { const get = window.getComputedStyle; let done = false;
+  window.getComputedStyle = function (el, p) { const style = get.call(window, el, p);
+    if (!done && el === document.documentElement && window.Alpine) { done = true;
+      queueMicrotask(() => { document.querySelector("[x-data]")._x_dataStack[0].s = 0; }); }
+    return style; }; })();</script>' 'x-on:click="s = 1"' "<div id=\"p1\" x-show=\"s === 1\" x-init=\"s = 1\">$REGION</div>"
 
 run() { rc=0; MJ_ROOT="$F" MJ_INTERACTION_SPECS="$PWD/specs" MJ_PROBE_JOBS=1 MJ_PROBE_REVEAL_MS=1500 "$PROBE" --spec scroll-region "$@" > out.txt 2>&1 || rc=$?; }
 
@@ -74,6 +84,11 @@ run --only /nothing/
 [ "$rc" = 10 ] || { echo "    a region nothing reveals exited $rc, not 10"; cat out.txt; exit 1; }
 expect_grep '/nothing/: \[scroll-region\] a div scroll region is hidden by div and nothing on the page reveals it' out.txt
 if grep -q 'its tab was chosen' out.txt; then echo "    a region with no tab is reported as one whose tab was chosen:"; cat out.txt; exit 1; fi
+
+# ---------------------------------------------------------------- 5. hidden after the first look
+run --only /late/
+[ "$rc" = 0 ] || { echo "    a panel the page hid late, whose tab reveals it, did not pass (exit $rc)"; cat out.txt; exit 1; }
+expect_grep '^OK   behaviour    1 control\(s\) on 1 page\(s\) do what their spec says' out.txt
 
 # the bound a run uses when nothing shortens it is the one the finding would name
 grep -q 'MJ_PROBE_REVEAL_MS) : 30000;' "$SPEC" || { echo "    the spec's own bound is no longer 30 s; this case's reading of it is stale"; exit 1; }

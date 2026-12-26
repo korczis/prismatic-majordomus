@@ -66,11 +66,21 @@ fn the_observatory_tools_answer_over_mcp() {
         "machine 1"
     );
 
-    // no mesh runs in this process: nothing live to record, and the manifest says so
+    // no mesh runs in this process: the one live scene is the cooperation scene, whose one
+    // worker is this MCP caller on the board (I2985), recorded by ordinal; the manifest says so
     let capture = mcp_call(&f, "majordomus_observatory_capture", json!({}));
     assert_eq!(capture["schema"], "observatory-recording/v1", "{capture}");
-    assert_eq!(capture["scenes"], json!({}), "{capture}");
-    assert_eq!(capture["manifest"]["sources"], json!([]), "{capture}");
+    let scenes: Vec<&String> = capture["scenes"].as_object().unwrap().keys().collect();
+    assert_eq!(scenes, ["coop"], "{capture}");
+    let workers = capture["scenes"]["coop"]["workers"].as_array().unwrap();
+    assert_eq!(workers.len(), 1, "{capture}");
+    assert_eq!(workers[0]["key"], "w1", "{capture}");
+    assert_eq!(workers[0]["label"], "worker 1", "{capture}");
+    assert_eq!(
+        capture["manifest"]["sources"],
+        json!(["blackboard.snapshot"]),
+        "{capture}"
+    );
 
     // and no journal to follow: inactive, never an expired cursor or invented events
     let events = mcp_call(&f, "majordomus_observatory_events", json!({ "after": 7 }));
