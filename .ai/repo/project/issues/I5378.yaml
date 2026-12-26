@@ -1,0 +1,30 @@
+id: I5378
+milestone: a-screen-is-fast-bounded-and-says-why
+title: "The server's repository stamp watches the branch ref a commit writes last, so a reload taken mid-commit is not kept as current"
+slug: the-stamp-watches-the-branch-ref-a-commit-writes-last
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "live::Stamp also takes the loose ref of the branch HEAD names, so a generation rebuilt between git's reflog write and its ref rename is seen as behind once the ref lands, and no screen shows the previous head as current."
+why: "Case 1096 failed in PR #3756's validate 51015603554 (suite shard 3): once caught up, the dashboard did not show the commit the repository moved to. A page without a catching-up mark showed the old head. git commit appends logs/HEAD before it renames refs/heads/<branch>.lock over the branch's ref, and of the files the stamp watched only logs/HEAD moves on an empty commit (measured: index, HEAD, packed-refs and the refs directory keep their size and mtime; refs/heads and refs/heads/<branch> move). The serve loop takes the stamp once a second (commands/serve.rs, shared.activity -> live.current), so a reload landing in that window read the old head, stored the finished commit's stamp, and nothing watched moved again."
+current_state: "Measured at a4d11b9b: Stamp::take hashes WORKTREE_FILES and COMMON_FILES only; writing refs/heads/<branch> alone leaves the stamp unchanged."
+desired_state: "Stamp::take reads HEAD and, when it names a branch, also stats that branch's loose ref under the common git directory; a detached HEAD adds nothing, as its commit is in HEAD itself."
+scope:
+  - "apps/majordomus-cli/src/live.rs"
+  - ".ai/repo/project/issues/I5378.yaml"
+non_scope:
+  - "test/cases/1096_no_screen_waits_for_a_source.sh, which is right as it is and must not be loosened"
+  - "capability::readings and ui::source, whose freshness follows the generation correctly"
+acceptance_criteria:
+  - "the_branch_ref_moving_alone_moves_the_stamp passes, and fails with Stamp::take ignoring the branch ref"
+  - "a_detached_head_names_no_branch_ref_and_still_moves_the_stamp passes"
+  - "the_stamp_is_cheap_enough_to_take_on_every_request still passes"
+  - "case 1096 passes"
+validation:
+  - "cargo test --lib -- live::tests (in apps/majordomus-cli)"
+  - "bash test/run.sh 1096_no_screen_waits_for_a_source"
+evidence_required:
+  - "the_branch_ref_moving_alone_moves_the_stamp"
+depends_on: []
+created_at: 2026-12-23
+updated_at: 2026-12-23T01:40:00Z

@@ -113,7 +113,7 @@ templates read the dataset and name nothing:
 
 | Route | Template | What it renders |
 |---|---|---|
-| `/` | `site/templates/index.html` | the chapters (features that declare themselves featured, in weight order), the interfaces, the matrix, the graph, the providers, the kinds and the doctrine |
+| `/` | `site/templates/index.html` | the chapters (features that declare themselves featured, in weight order), the interfaces, the matrix, the graph, the providers, the kinds and the doctrine; the hero's product card links the changelog and, beside it, the roadmap (homepage-check `plan-card`) |
 | `/features/` | `features-section.html` | every non-draft feature as a card, grouped by the domain it names in the domains' weight order, with any feature no shown domain holds listed apart; the interfaces, the graph, the providers |
 | `/features/<id>/` | `feature.html` | a breadcrumb through its domain, its promise, its own prose, then everything derived from its references: why it exists, how it works, where it sits, its interfaces, its evidence, how to use it, where the page came from and the features related to it |
 | `/features/matrix/` | `features-matrix.html` | features against interfaces, and modules, commands and kinds against the features that name them, and how much of each feature is proven |
@@ -220,6 +220,10 @@ a robots `noindex` (`templates/base.html`) and are left out of `sitemap.xml`
 `project.homepage-tells-a-declared-story`, and `scripts/site-check` reports its findings, so a
 homepage or a sitemap that drifts from its declaration is refused before the Pages build
 publishes it. `test/cases/333_homepage_narrative.sh` proves each check by breaking it.
+It also refuses a section that links one page twice under the same words (`links`; a version,
+a commit or a feature name a section repeats is a value, not a pointer said twice) and a list
+of recorded refusals that names one use case twice or leaves a refusal out (`refusals`); case
+3739 breaks both (I3766).
 
 The homepage's weight is declared in the same file, as `[budget]`: the scripts and stylesheets
 it loads from the site and the graph data it carries inline. The homepage loads no graph

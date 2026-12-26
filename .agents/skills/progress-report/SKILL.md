@@ -4,7 +4,7 @@ description: "Draw the owner's progress report at the terminal's width from capa
 ---
 <!-- GENERATED FILE — DO NOT EDIT DIRECTLY
      Source: .ai/repo/skills/progress-report/SKILL.md; regenerate with `majordomus generate`
-     Generator: majordomus-cli 1.5.0 -->
+     Generator: majordomus-cli 1.6.0 -->
 
 # Draw the progress report from live answers
 

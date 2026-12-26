@@ -330,6 +330,14 @@ lists cases is a runner a new case can be missing from.
 the tool and fails unless `doctor` goes red. A verifier that survives broken wiring proves
 nothing.
 
+Beside the doctrines, `doctor` reads the machine it runs on once: every shell of the account
+whose command line holds a `while` or `until` loop that sleeps and that has run longer than
+30 minutes (`MAJORDOMUS_WAIT_LOOP_BOUND_SECONDS`) is a `WARN process pid <pid>` finding with
+its age, resident size and command (credentials redacted), under rule `project.every-wait-is-bounded`. It warns and
+kills nothing: the loop may be another session's. `MAJORDOMUS_WAIT_LOOPS=off` leaves the scan
+out, as the test runner and use-case scenarios do
+(`test/cases/4584_a_shell_wait_loop_is_a_finding.sh`).
+
 ## Finish is a doctrine bundle
 
 `majordomus finish` does not carry its own list of contract lines. The contract is the set
@@ -373,6 +381,10 @@ majordomus doctor                 # verify the whole chain
 ```
 
 Counts are derived on every invocation. None is written down anywhere, here included.
+
+## A rule charges the record that can fix it
+
+A rule's finding names the record whose change removes it. When the cheapest edit that passes a rule deletes a link, a citation, a test or a check, the rule is wrong: it charges the debt to the wrong side. A gate that charged a page for linking to a thin target got its links removed instead of its targets written. The test of such a rule seeds both sides, and shows that the correct edit passes and that removing the evidence does not.
 
 ## What was rejected
 

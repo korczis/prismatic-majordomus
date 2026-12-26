@@ -410,13 +410,24 @@ if [ "$PRS" = 1 ]; then
     {
       printf '%s\n' "$title"
       [ -z "$mb" ] || gitr log --reverse --format=%s "$mb..$head"
-    } | awk '{ n = split($0, w, /[^A-Za-z0-9]+/)
-               for (i = 1; i <= n; i++) if (w[i] ~ /^I[0-9][0-9][0-9][0-9]+$/) print w[i] }' > "$W/ids.$n"
+    } > "$W/text.$n"
+    # The ids the title and the subjects name, by the plan's one grammar (I2901): the
+    # executable scans the text and resolves each word against the checkout's records; a
+    # word with the shape whose record it does not hold is `unresolved`. Both are candidates
+    # here, because pr_record reads the record at the pull request's head as well as on the
+    # trunk, and says which it found or that neither carries it. No pattern is spelled here.
+    "$MJ_BIN_DIR/majordomus-cli" plan ids --named-by --title "$(cat "$W/text.$n")" --repo "$MJ_ROOT" \
+      > "$W/named.$n" 2>/dev/null \
+      || { echo "github-sync: the ids pr #$n names could not be read (majordomus-cli plan ids failed)" >&2; exit 12; }
+    awk -F'\t' '$3 == "shaped" || $3 == "unresolved" { print $1 }' "$W/named.$n" > "$W/ids.$n"
     : > "$W/files.$n"
     if [ -n "$mb" ]; then
       gitr diff --name-only "$mb" "$head" > "$W/files.$n"
+      # a record the head adds or changes: every `<id>.yaml` directly under the issues
+      # directory is one by the directory's contract, and pr_record refuses a file whose id
+      # is not its name
       awk -v p="$PJ_REL/issues/" 'index($0, p) == 1 { f = substr($0, length(p) + 1)
-          if (f ~ /^I[0-9]+\.yaml$/) { sub(/\.yaml$/, "", f); print f } }' "$W/files.$n" \
+          if (index(f, "/") == 0 && sub(/\.yaml$/, "", f)) print f }' "$W/files.$n" \
         | LC_ALL=C sort >> "$W/ids.$n"
     fi
     for id in $(awk '!seen[$0]++' "$W/ids.$n"); do
@@ -1215,15 +1226,23 @@ done
 # reported the gate's one and only unmanaged finding against it.
 UNMANAGED="$(mktemp "${TMPDIR:-/tmp}/mj.un.XXXXXX")"
 awk -F'\t' '{ print $1 "\t" ($6 != "" ? "record" : "title") "\t" ($6 != "" ? $6 : $2) }' "$REMOTE_IS" > "$UNMANAGED"
+# A title's claim is the word before ` — `, and it is a claim only when that word has the
+# record id grammar (I2901). The grammar is the executable's: every title's leading word is
+# handed to `plan ids --named-by` once, and a word it calls shaped or unresolved is a claim.
+CLAIMS="$(mktemp "${TMPDIR:-/tmp}/mj.cl.XXXXXX")"
+awk -F'\t' '$2 == "title" && index($3, " — ") > 1 { print substr($3, 1, index($3, " — ") - 1) }' "$UNMANAGED" > "$CLAIMS.words"
+"$MJ_BIN_DIR/majordomus-cli" plan ids --named-by --title "$(cat "$CLAIMS.words")" --repo "$MJ_ROOT" > "$CLAIMS.named" 2>/dev/null \
+  || { echo "github-sync: the ids the remote titles claim could not be read (majordomus-cli plan ids failed)" >&2; exit 12; }
+awk -F'\t' '$3 == "shaped" || $3 == "unresolved" { print $1 }' "$CLAIMS.named" > "$CLAIMS"
 while IFS="$(printf '\t')" read -r n src t; do
   case "$src" in
     record) cid="$t" ;;
-    *)      cid="$(printf '%s' "$t" | sed -n 's/^\([MI][0-9][0-9]*\) — .*/\1/p')" ;;
+    *)      cid="${t%% — *}"; [ "$cid" != "$t" ] && grep -qxF -- "$cid" "$CLAIMS" || cid="" ;;
   esac
   [ -n "$cid" ] || continue
   [ -f "$(mj_pj_flat "$cid")" ] || note DRIFT unmanaged "issue #$n claims to be $cid, which is not in the canonical model"
 done < "$UNMANAGED"
-rm -f "$UNMANAGED"
+rm -f "$UNMANAGED" "$CLAIMS" "$CLAIMS.words" "$CLAIMS.named"
 
 printf '\ngithub-sync %s: %s drift finding(s)\n' "$MODE" "$DRIFT"
 if [ "$FAILED" -gt 0 ]; then

@@ -65,6 +65,10 @@ const DAEMON: &str = include_str!("../../assets/mesh-cache-provider/daemon.json"
 const GUARD: &str = include_str!("../../assets/mesh-cache-provider/disk-guard");
 const GUARD_SERVICE: &str = include_str!("../../assets/mesh-cache-provider/disk-guard.service");
 const GUARD_TIMER: &str = include_str!("../../assets/mesh-cache-provider/disk-guard.timer");
+/// The observe unit, with `{user}` and `{home}` where the policy's go: the unit runs as the
+/// owner, in the owner's checkout, the executable installed under the owner's home, and the
+/// asset spells the policy's fields rather than one machine's path, which the pack planner
+/// would refuse (I5253).
 const OBSERVE_SERVICE: &str =
     include_str!("../../assets/mesh-cache-provider/build-host-observe.service");
 const OBSERVE_TIMER: &str =
@@ -373,6 +377,15 @@ pub struct Plan {
     pub unobservable: usize,
 }
 
+/// `build-host-observe.service` for a policy: its `{user}` and `{home}` placeholders are the
+/// policy's, so the installed unit names the owner and the executable the owner's home holds,
+/// and the asset in the repository names no machine.
+fn render_observe_service(policy: &Policy) -> String {
+    OBSERVE_SERVICE
+        .replace("{user}", &policy.user)
+        .replace("{home}", &policy.home)
+}
+
 fn wants(policy: &Policy, runners: &[String]) -> Vec<Want> {
     let declared = |path: String, mode: u32, text: &str, src: &str| Want {
         path,
@@ -381,6 +394,7 @@ fn wants(policy: &Policy, runners: &[String]) -> Vec<Want> {
         content: Content::Text(text.to_string()),
         source: format!("declared:{src}"),
     };
+    let observe_service = render_observe_service(policy);
     let mut out = vec![
         declared(
             "/usr/local/libexec/majordomus/disk-guard".into(),
@@ -403,7 +417,7 @@ fn wants(policy: &Policy, runners: &[String]) -> Vec<Want> {
         declared(
             "/etc/systemd/system/build-host-observe.service".into(),
             0o644,
-            OBSERVE_SERVICE,
+            &observe_service,
             "build-host-observe.service",
         ),
         declared(
@@ -573,7 +587,7 @@ pub fn plan(policy: &Policy, observed: &BTreeMap<String, Observed>) -> Plan {
 }
 
 /// This host's name up to its first dot, when the system tells it.
-fn host_name() -> Option<String> {
+pub(crate) fn host_name() -> Option<String> {
     let mut buf = [0u8; 256];
     // SAFETY: the buffer is valid for writes of its whole length, which is the length passed;
     // gethostname writes at most that many bytes and the result is read up to its first NUL.
@@ -2347,6 +2361,28 @@ mod tests {
     /// I4352: the guard's homes come from the policy and carry the runner homes, in the file
     /// the script reads, as shell the script can source.
     #[test]
+    fn the_observe_unit_is_rendered_from_the_policys_home() {
+        // the asset names no machine: the placeholder, not a path of the author's
+        assert!(OBSERVE_SERVICE.contains("ExecStart={home}/.local/bin/majordomus"));
+        assert!(!OBSERVE_SERVICE.contains("/home/"));
+        let policy = Policy::declared();
+        let rendered = render_observe_service(&policy);
+        assert!(!rendered.contains('{'), "{rendered}");
+        assert!(rendered.contains(&format!(
+            "ExecStart={}/.local/bin/majordomus mesh doctor --build-host",
+            policy.home
+        )));
+        let want = wants(&policy, &[])
+            .into_iter()
+            .find(|w| w.path == "/etc/systemd/system/build-host-observe.service")
+            .expect("the observe unit is declared");
+        match want.content {
+            Content::Text(text) => assert_eq!(text, rendered),
+            other => panic!("the observe unit is declared text, not {other:?}"),
+        }
+    }
+
+    #[test]
     fn the_guard_homes_carry_the_runner_homes() {
         let p = Policy::declared();
         assert!(p.runner_homes.iter().any(|h| h == "/home/ghrunner"));
@@ -2869,6 +2905,43 @@ mod tests {
             failing[0].contains("korczis home is 59G over its 100G bound"),
             "{}",
             failing[0]
+        );
+    }
+
+    /// The observe unit runs the doctor as the user who owns the checkout, from inside it, and
+    /// owns the state directory it writes: run as root from `/` it exited 12 on every run on
+    /// lundra and never wrote build-host.json (I4343, 2026-12-21).
+    #[test]
+    fn the_observe_unit_runs_as_the_user_in_the_checkout() {
+        let policy = Policy::declared();
+        let rendered = render_observe_service(&policy);
+        let service: Vec<&str> = rendered
+            .lines()
+            .skip_while(|l| l.trim() != "[Service]")
+            .map(str::trim)
+            .filter(|l| !l.starts_with('#'))
+            .collect();
+        let value = |key: &str| {
+            service
+                .iter()
+                .find_map(|l| l.strip_prefix(key).and_then(|r| r.strip_prefix('=')))
+        };
+        assert_eq!(value("User"), Some(policy.user.as_str()));
+        assert_eq!(
+            value("WorkingDirectory"),
+            Some(format!("{}/dev/prismatic-majordomus", policy.home).as_str()),
+            "the doctor runs from inside the user's checkout"
+        );
+        assert_eq!(value("StateDirectory"), Some("majordomus"));
+        assert_eq!(
+            value("ExecStart"),
+            Some(
+                format!(
+                    "{}/.local/bin/majordomus mesh doctor --build-host",
+                    policy.home
+                )
+                .as_str()
+            )
         );
     }
 

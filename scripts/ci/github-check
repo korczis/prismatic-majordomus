@@ -47,7 +47,10 @@
 #                   in a pull request's run, MJ_GH_BASE=<ref> when a person names one, and
 #                   otherwise the remote's default branch for a tree that is not on it.
 #   on the trunk    the records that changed in a landing younger than the window declared
-#                   in .ai/repo/ci/github.yaml as apply.window: "the landing applies".
+#                   in .ai/repo/ci/github.yaml as apply.window, counted to the moment this
+#                   gate starts to read the remote: "the landing applies". A push run's
+#                   own landing is dated by its push, because a landing that moves the
+#                   trunk onto the head CI judged makes no commit of its own.
 #                   Older than the window they are refused, and the refusal names
 #                   the remedy. The trunk is a run whose GITHUB_REF is the default branch,
 #                   or, with no CI event, a HEAD the remote's default branch contains.
@@ -117,6 +120,10 @@ fi
 out="$(mktemp "${TMPDIR:-/tmp}/mj.ghc.XXXXXX")"
 work="$(mktemp -d "${TMPDIR:-/tmp}/mj.ghcw.XXXXXX")"
 trap 'rm -rf "$out" "$work"' EXIT
+# The age of a landing is its age when the remote was read, never when the verdict is written:
+# one read takes minutes (8 on 2026-12-19, validate run 50413142216), and a landing 23 minutes
+# old at the read was 31 at the verdict and refused, for records the remote already carried.
+READ_AT="$(date +%s)"
 set +e
 "$SYNC" --check > "$out" 2>&1
 rc=$?
@@ -168,6 +175,23 @@ sample() { printf '%s\n' "$1" | sed 's/^/     /' | head -10 || true; }
 KIND=none; REF=""; WHY=""; ABOUT=""; WINDOW=""
 TRUNK="$(sed -n 's/^default_branch: *//p' .ai/repo/project/project.yaml 2>/dev/null | head -1 | tr -d "\"'" || true)"
 resolves() { git rev-parse -q --verify "$1^{commit}" >/dev/null 2>&1; }
+# A fast-forward lands commits as old as the wait for CI, so their dates say when they were
+# written and not when they landed. The push event says both ends and the moment: when this run
+# is the push that brought HEAD, inside the window, everything since the push's `before` is that
+# landing. A rerun reads the same event, so the landing ages all the same. An event that is
+# missing, names another head or carries no moment changes nothing.
+pushed_landing() { # <cutoff> — moves REF back to the push's `before` when the push is young
+  local before after at
+  [ "${GITHUB_EVENT_NAME:-}" = push ] && [ -r "${GITHUB_EVENT_PATH:-}" ] && [ -n "$REF" ] || return 0
+  command -v jq >/dev/null 2>&1 || return 0
+  before="$(jq -r '.before // empty' "$GITHUB_EVENT_PATH" 2>/dev/null)" || return 0
+  after="$(jq -r '.after // empty' "$GITHUB_EVENT_PATH" 2>/dev/null)" || return 0
+  at="$(jq -r '.repository.pushed_at // empty' "$GITHUB_EVENT_PATH" 2>/dev/null)" || return 0
+  case "$at" in ''|*[!0-9]*) return 0 ;; esac
+  [ "$after" = "$(git rev-parse HEAD)" ] && [ "$at" -gt "$1" ] || return 0
+  [ -n "$before" ] && resolves "$before" && git merge-base --is-ancestor "$before" "$REF" 2>/dev/null || return 0
+  REF="$(git rev-parse "$before^{commit}")"
+}
 decide_reference() {
   local base="" on_trunk=0 cutoff
   resolves HEAD || { WHY="this tree has no commit, so nothing says what it changed"; return 0; }
@@ -193,9 +217,10 @@ decide_reference() {
     [ -n "$WINDOW" ] || { WHY="$MODEL declares no apply.window, so no landing can be called young"; return 0; }
     [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = false ] \
       || { WHY="this clone is shallow, so the age of a landing cannot be read from it"; return 0; }
-    cutoff=$(( $(date +%s) - WINDOW ))
+    cutoff=$(( READ_AT - WINDOW ))
     REF="$(git rev-list --first-parent -1 --min-age="$cutoff" HEAD 2>/dev/null)" \
       || { WHY="git could not walk the history of $TRUNK"; return 0; }
+    pushed_landing "$cutoff"
     KIND="trunk"
     ABOUT="landed on $TRUNK less than ${WINDOW}s ago"
     [ -z "$REF" ] || ABOUT="$ABOUT (since ${REF:0:12})"

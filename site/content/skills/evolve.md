@@ -1,11 +1,11 @@
 +++
 title = "Evolve the repository's know-how"
 description = "Turn what sessions observed into reviewed knowledge and into the rule, skill, document or test each lesson belongs in, then deliver the change and tell every peer what moved."
-weight = 3
+weight = 4
 [extra]
 id = "evolve"
 status = "active"
-version = 7
+version = 8
 source = ".ai/repo/skills/evolve/SKILL.md"
 +++
 {% raw %}
@@ -101,7 +101,9 @@ Four things the command refuses, each met by a worker who followed this step:
   `gate:` followed by an identifier. A test is named by its path; `test:` is a prefix of
   `--evidence` and not of a subject.
 - `--evidence` is `file:`, `test:`, `commit:`, `issue:` or `claim:` followed by what it
-  names. Only a commit git knows and a file or test the tree tracks become the record's
+  names, and what follows the prefix is one token: on 2026-12-13 `claim:pull request 3645`
+  was refused as "not a reference" and `claim:PR-3645` was taken. Only a commit git knows
+  and a file or test the tree tracks become the record's
   provenance; an issue, a claim or a path the tree does not hold stays in its body. So cite
   a tracked file beside an issue that lives on another branch. Cite a commit by its full
   40-hex sha: `observe` takes an abbreviated one, but in a promoted record `knowledge check`

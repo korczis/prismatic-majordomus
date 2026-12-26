@@ -33,7 +33,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3400` | shares site/data/generated/skills.json with I3757; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares site/data/generated/skills.json with I3762; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares site/data/generated/skills.json with I3763; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares .gitattributes with I3775; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares site/data/generated/skills.json with I3810; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares site/content/skills with I3841; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares .ai/repo/skills with I4337; they may not run concurrently |
@@ -44,5 +43,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3400` | shares docs/generated/artifacts.json with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares docs/generated/artifacts.json with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3400` | shares site/data/generated/skills.json with I4895; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares site/data/generated/skills.json with I5079; they may not run concurrently |
-| WARN | `scope_conflict` | `I3400` | shares .ai/repo/skills with I5147; they may not run concurrently |

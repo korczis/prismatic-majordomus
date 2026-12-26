@@ -28,7 +28,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LIB="$ROOT/scripts/lib"
 # shellcheck source=../lib/runnable.sh
-. "$ROOT/lib/runnable.sh" 2>/dev/null || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; }
+[ -r "$ROOT/lib/runnable.sh" ] && . "$ROOT/lib/runnable.sh" || { mj_runs() { command -v "$1" >/dev/null 2>&1; }; mj_runs_why() { printf '%s is not available' "$1"; }; }
 
 URL="" PUBLIC="" GITHUB="" EXPECT="" WAIT=0 OUT="$ROOT/target/release-probe" REPO=""
 while [ $# -gt 0 ]; do case "$1" in

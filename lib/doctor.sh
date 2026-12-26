@@ -82,6 +82,7 @@ mj_cmd_doctor() {
   mj_report_environment
   mj_report_reasoning
   mj_report_layout
+  mj_report_wait_loops
   mj_fleet_report_licence
   mj_report_budget doctor "$t_start"
   mj_finish_doctor
@@ -750,8 +751,165 @@ mj_report_clone() {
   fi
   mj_report_uncommitted
   mj_report_install_currency
+  mj_report_bare_checkout
+  mj_report_scratch_repositories
   mj_report_trunk_distance
   mj_report_release_currency
+}
+
+# A repository with a checkout that its configuration calls bare (I4602). Every command that
+# needs a work tree (status, add, commit) then fails in that checkout with "this operation must be
+# run in a work tree", while the linked worktrees go on answering, so this reading is theirs to
+# make. It is what a test leaves behind when it runs `git init` under a hook of a linked
+# worktree. WARN, not FAIL: an owner may have chosen it, to keep every checkout in a linked
+# worktree.
+mj_report_bare_checkout() {
+  local common file
+  common="$(cd "$MJ_ROOT" && cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd -P)" || return 0
+  file="$(mj_bare_checkout "$common")" || return 0
+  mj_warn clone "bare" \
+    "$file says core.bare = true, and the repository of $common has a checkout: there, every command that needs a work tree (status, add, commit) fails; a test that ran git init under a hook leaves this" \
+    "git config --file '$file' core.bare false"
+}
+
+# Test scripts that build a git repository of their own and keep git's variables (I4602).
+#
+# Inside a hook git exports variables that name the repository: in a linked worktree an absolute
+# GIT_DIR, in a commit hook of either an absolute GIT_INDEX_FILE. `git init` and `git -C <tmp>
+# commit` obey them before any path they are given, so a test that meant its scratch directory
+# writes core.bare, commits and index entries into the real repository, for every worktree at once.
+#
+# Read: tracked files with a shell, JavaScript, TypeScript, Python or Ruby suffix and a line that
+# runs `git init`, when the file is a test (a test, spec or e2e directory) or makes a temporary
+# directory. A compiled language's tests are started by its build tool, not by name, and are
+# not read.
+#
+# In order: a file that drops the variables itself, before its `git init` when it is a shell
+# script; a file one of these stands before: a helper it sources or imports, a file that runs it by
+# name or runs its directory, a conftest.py above it; and every file, when every hook the
+# repository tracks (.githooks/, .husky/) drops them. Dropping means `git rev-parse
+# --local-env-vars`, every variable that begins with GIT_, an empty environment, or at least both
+# GIT_DIR and GIT_INDEX_FILE: one of the two leaves the other doing the same damage. Comments are
+# not read as code. Silent when every such file is in order.
+mj_scratch_repositories() {  # prints <file>:<line> of each script that keeps the variables
+  local makers drops
+  mj_scratch_grep() {  # the options undo a configuration that would quote, colour or recurse
+    git -C "$MJ_ROOT" -c core.quotePath=false -c submodule.recurse=false grep -lIE --no-color "$@" 2>/dev/null || true
+  }
+  makers="$(mj_scratch_grep --all-match -e '(^|[^[:alnum:]_-])init([^[:alnum:]_-]|$)' -e '[gG][iI][tT]' -- \
+    '*.sh' '*.bash' '*.bats' '*.js' '*.mjs' '*.cjs' '*.ts' '*.mts' '*.cts' '*.tsx' '*.py' '*.rb' \
+    ':!*node_modules/*' ':!*vendor/*')"
+  [ -n "$makers" ] || return 0
+  drops="$(mj_scratch_grep -e 'local-env-vars|GIT_INDEX_FILE|[^[:alnum:]]GIT_["'"'"'`/*]|env -i|env_clear' -- \
+    '*.sh' '*.bash' '*.bats' '*.js' '*.mjs' '*.cjs' '*.ts' '*.mts' '*.cts' '*.tsx' '*.py' '*.rb' \
+    '*Makefile' '*justfile' '.githooks/*' '.husky/*' ':!*node_modules/*' ':!*vendor/*')"
+  { git -C "$MJ_ROOT" ls-files -- '.githooks/pre-*' '.husky/pre-*' 2>/dev/null | sed 's/^/H /'
+    printf '%s\n' "$drops" | sed '/^$/d;s/^/D /'
+    printf '%s\n' "$makers" | sed 's/^/M /'; } | (
+    cd "$MJ_ROOT" && LC_ALL=C awk '
+      function base(p) { sub(/.*\//, "", p); return p }
+      function dir(p) { return p ~ /\// ? substr(p, 1, length(p) - length(base(p)) - 1) : "" }
+      function above(up, d) { return up == "" || d == up || index(d, up "/") == 1 }
+      function shell(f) { return f !~ /\.(js|mjs|cjs|ts|mts|cts|tsx|py|rb)$/ }
+      # a line without its comment; a whole-line comment is empty
+      function code(l, sh) {
+        if (l ~ /^[ \t]*(#|\/\/|\/\*|\*([ \t\/]|$))/) return ""
+        if (sh) sub(/[ \t]#.*$/, "", l)
+        return l
+      }
+      # text[f]: the code of f; guard[f]: the line that first names a variable to drop, 0 for none
+      function read(f,   l, i, t, sh, at) {
+        if (f in guard) return
+        sh = shell(f) || f ~ /\.(py|rb)$/
+        while ((getline l < f) > 0) {
+          i++; l = code(l, sh); t = t "\n" l
+          if (!at && l ~ /local-env-vars|GIT_|env -i|env_clear/) at = i
+        }
+        close(f); text[f] = t
+        if (t ~ /local-env-vars|env -i[ \t]|env_clear/) { guard[f] = at; return }
+        if (t !~ /(^|[^A-Za-z_])(unset|delete|pop|delenv|env_remove|undefined|None|nil|filter|startsWith|startswith|start_with|reject|except|del)([^A-Za-z_]|$)|-u +GIT_/) { guard[f] = 0; return }
+        if (t ~ /[^A-Za-z0-9]GIT_["\047`\/*]/ || (t ~ /GIT_DIR/ && t ~ /GIT_INDEX_FILE/)) guard[f] = at; else guard[f] = 0
+      }
+      # a runner of one directory and suffix: the lines that start something name it
+      function covered(d, ext,   k, g, gd, rel) {
+        for (k = 1; k <= n; k++) {
+          g = gs[k]; gd = dir(g)
+          if (base(g) == "conftest.py" && above(gd, d)) return 1
+          if (d != "" && index(runs[g], d "/")) return 1
+          if (!above(gd, d)) continue
+          rel = d == gd ? "" : substr(d, gd == "" ? 1 : length(gd) + 2)
+          if (rel != "" && index(runs[g], rel "/")) return 1
+          if (rel == "" && runs[g] ~ ("\\*[^ \"\047]*\\." ext)) return 1
+        }
+        return 0
+      }
+      function starts(t,   m, i, a, r) {
+        m = split(t, a, "\n")
+        for (i = 1; i <= m; i++) if (a[i] ~ /(^|[^A-Za-z_])(for|bash|sh|node|npx|tsx|deno|bun|python|python3|pytest|vitest|jest|mocha|bats|ruby|rspec|rake|find|xargs|glob|globSync|readdirSync|spawn|spawnSync|execFileSync)([^A-Za-z_]|$)|=\(/) r = r "\n" a[i]
+        return r
+      }
+      # the text sources, imports or requires the helper g
+      function uses(t, g,   b, stem) {
+        b = base(g); stem = b; sub(/\.[^.]*$/, "", stem)
+        if (stem ~ /^(index|main|__init__|mod)$/) {
+          b = base(dir(g)); if (b == "") return 0
+          return index(t, b "/" stem) || index(t, "/" b "\047") || index(t, "/" b "\"")
+        }
+        if (index(t, b) || index(t, "/" stem "\047") || index(t, "/" stem "\"")) return 1
+        if (g ~ /\.py$/) return t ~ ("(from|import)[ \t]+([A-Za-z0-9_.]*[.])?" stem "([^A-Za-z0-9_]|$)")
+        if (g ~ /\.rb$/) return index(t, "\"" stem "\"") || index(t, "\047" stem "\047")
+        return 0
+      }
+      # the line, or the line with the two before it when the words of one call stand apart
+      function makes(l, near, sh,   q, part) {
+        q = "[\"\047]"
+        if (l ~ /^[ \t]*(echo|printf|print|console\.)/) return 0
+        if (match(l, /(^|[^A-Za-z0-9_.-])[gG][iI][tT]["\047]?[ \t]+([^;&|"\047]|"[^"]*"|\047[^\047]*\047)*init([ \t;&|)"\047`]|$)/)) {
+          part = substr(l, RSTART, RLENGTH)
+          if (part !~ /[ \t](submodule|commit|clone|config|add|log|branch|tag|merge|checkout|switch|worktree|push|fetch|remote|lfs|flow)([ \t]|$)/ \
+            && part ~ /[ \t]init[^A-Za-z0-9_-]?$/ && (sh || l !~ /expect\(|assert|toBe|toContain|throw|Error\(/)) return 1
+        }
+        if (sh || l !~ (q "init" q)) return 0
+        part = near; sub((q "init" q ".*$"), "", part)
+        return part ~ /(^|[^A-Za-z0-9_.-])[gG][iI][tT]([^A-Za-z0-9_-]|[A-Z(])/ \
+          && part !~ (q "(submodule|commit|clone|config|lfs|flow)" q "[^;]*$") && part !~ /[ \t]-m[ \t]*$/
+      }
+      { f = substr($0, 3) }
+      /^H / { read(f); hooks++; if (guard[f]) guarded++; next }
+      hooks && hooks == guarded { exit }
+      /^D / { read(f); if (guard[f]) { gs[++n] = f; runs[f] = starts(text[f]) } ; next }
+      {
+        d = dir(f); b = base(f); ext = b; sub(/.*\./, "", ext); sh = shell(f)
+        if (!((d, ext) in seen)) seen[d, ext] = covered(d, ext)
+        if (seen[d, ext]) next
+        at = 0; i = 0; temp = 0; t = ""; p1 = ""; p2 = ""
+        while ((getline l < f) > 0) {
+          i++; l = code(l, sh); t = t "\n" l
+          if (!at && makes(l, p2 " " p1 " " l, sh)) at = i
+          if (l ~ /mktemp|mkdtemp|tmpdir|tempfile|TemporaryDirectory|tmp_path/) temp = 1
+          p2 = p1; p1 = l
+        }
+        close(f)
+        if (!at || (!temp && f !~ /(^|\/)(tests?|spec|specs|__tests__|e2e)\//)) next
+        read(f)
+        if (guard[f] && (!sh || guard[f] <= at)) next
+        for (k = 1; k <= n; k++) {
+          if (gs[k] == f) continue
+          if (uses(t, gs[k]) || index(runs[gs[k]], f) || (above(dir(gs[k]), d) && index(runs[gs[k]], b))) next
+        }
+        print f ":" at
+      }')
+}
+mj_report_scratch_repositories() {
+  local found n shown
+  found="$(mj_scratch_repositories)"
+  [ -n "$found" ] || return 0
+  n="$(printf '%s\n' "$found" | wc -l | tr -d ' ')"
+  shown="$(printf '%s\n' "$found" | sed -n '1,8p' | awk '{ printf "%s%s", (NR > 1 ? ", " : ""), $0 }')"
+  [ "$n" -le 8 ] || shown="$shown and $((n - 8)) more"
+  mj_warn clone "scratch" \
+    "$n script(s) build a git repository without dropping the variables a hook exports: $shown; run from a hook of a linked worktree, they write into this repository (core.bare, commits, branches)" \
+    "in shell: unset \$(git rev-parse --local-env-vars) before the first git; elsewhere run git with an environment without any GIT_ variable (docs/WORKTREES.md)"
 }
 
 # Whether each checkout's dependency install matches its lockfile (I4595). On 2026-11-14 an
@@ -1045,6 +1203,79 @@ EOF
 $(printf '%s' "$out" | jq -r '.findings[]')
 EOF
   return 0
+}
+
+# A shell wait loop that has outlived its bound is a finding (I4584, rule
+# project.every-wait-is-bounded). Background `until grep ...; do sleep ...; done` loops grew
+# to 11-12 GB each on this machine in 2026-10 and to about 49 GB in an adopter's session in
+# 2026-11, and were found only when the disk was full. This reads the account's processes,
+# once: a shell (bash, zsh, sh, dash, ksh) whose command line holds a `while` or `until` loop
+# that sleeps, older than the bound, is named with its pid, age, resident size and command.
+# Nothing is killed: the loop's owner decides. A machine holding none prints nothing.
+#   MAJORDOMUS_WAIT_LOOP_BOUND_SECONDS   the bound (default 1800, 30 minutes)
+#   MAJORDOMUS_WAIT_LOOPS=off            not read: a use-case scenario's recorded output may
+#                                        not depend on what else this machine runs
+mj_report_wait_loops() {
+  [ "${MAJORDOMUS_WAIT_LOOPS:-}" = off ] && return 0
+  local bound="${MAJORDOMUS_WAIT_LOOP_BOUND_SECONDS:-1800}" rows pid age rss cmd
+  case "$bound" in
+    ''|*[!0-9]*)
+      mj_warn process wait-loops "MAJORDOMUS_WAIT_LOOP_BOUND_SECONDS='$bound' is not a number of seconds; the default 1800 is used" \
+        'printenv MAJORDOMUS_WAIT_LOOP_BOUND_SECONDS'
+      bound=1800 ;;
+  esac
+  # this process is in the table, so an empty one is a read that failed, never "no loop"
+  rows="$(ps -U "$(id -u)" -o pid=,etime=,rss=,args= 2>/dev/null)" || rows=""
+  if [ -z "$rows" ]; then
+    mj_warn process wait-loops "the account's processes could not be read (ps), so no shell wait loop was looked for" \
+      'ps -U "$(id -u)" -o pid=,etime=,rss=,args='
+    return 0
+  fi
+  rows="$(printf '%s\n' "$rows" | mj_wait_loop_rows "$bound" "$$")"
+  [ -n "$rows" ] || return 0
+  # A wait loop often carries a credential in its command line (`until curl -H ...`), and
+  # doctor's output is pasted and kept: redacted by the table the prompt archive uses, before
+  # the line is cut, so that no cut leaves half a token no pattern recognises.
+  # shellcheck source=capture.sh
+  [ -n "${MJ_LIB_capture:-}" ] || . "$MJ_LIB_DIR/capture.sh"
+  rows="$(printf '%s\n' "$rows" | mj_capture_redact)"
+  while IFS="$(printf '\t')" read -r pid age rss cmd; do
+    [ -n "$pid" ] || continue
+    [ "${#cmd}" -le 160 ] || cmd="${cmd:0:157}..."
+    mj_warn process "pid $pid" \
+      "a shell wait loop has run for $age (bound ${bound}s), resident $rss: $cmd — rule project.every-wait-is-bounded" \
+      "replace it with one bounded wait or a completion notification; its owner stops it (kill $pid)"
+  done <<EOF
+$rows
+EOF
+  return 0
+}
+# stdin: `ps -o pid=,etime=,rss=,args=` lines; out: pid<TAB>age<TAB>size<TAB>command of every
+# shell wait loop older than the bound (seconds), the caller's own pid left out
+mj_wait_loop_rows() { # bound, own pid
+  awk -v bound="$1" -v self="$2" '
+    function secs(e,   d, n, p, i, s) {
+      d = 0; if (index(e, "-")) { split(e, p, "-"); d = p[1]; e = p[2] }
+      n = split(e, p, ":"); s = 0
+      for (i = 1; i <= n; i++) s = s * 60 + p[i]
+      return d * 86400 + s
+    }
+    function human(s) {
+      if (s >= 86400) return sprintf("%dd%02dh", s / 86400, (s % 86400) / 3600)
+      if (s >= 3600) return sprintf("%dh%02dm", s / 3600, (s % 3600) / 60)
+      return sprintf("%dm%02ds", s / 60, s % 60)
+    }
+    {
+      pid = $1; et = $2; rss = $3
+      cmd = $0; sub(/^[ \t]*[0-9]+[ \t]+[^ \t]+[ \t]+[0-9]+[ \t]+/, "", cmd)
+      if (pid == self) next
+      sh = cmd; sub(/[ \t].*$/, "", sh); sub(/^.*\//, "", sh); sub(/^-/, "", sh)
+      if (sh !~ /^(bash|zsh|sh|dash|ksh)$/) next
+      if (cmd !~ /(^|[;&|({ \t])(while|until)[ \t]/ || cmd !~ /sleep/) next
+      age = secs(et)
+      if (age <= bound) next
+      printf "%s\t%s\t%.1f MiB\t%s\n", pid, human(age), rss / 1024, cmd
+    }'
 }
 
 # a hook file plus every file in its <hook>.d/ dispatch directory, in dispatch order

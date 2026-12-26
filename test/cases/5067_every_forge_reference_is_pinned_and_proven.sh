@@ -13,9 +13,12 @@
 #      that follows still refuses it; after settling, the check passes and prints the
 #      unresolved-link report;
 #   3. the real templates, rendered by Zola: a clean build links commits, pull requests and files
-#      at the built commit; a dirty build emits no blob/ or tree/ link at all and renders the
-#      references as text with the reason; the changelog names the release pointer's path and
-#      the commit it was read at, from the published branch or from the release record.
+#      at the built commit; a dirty build, and a build of an unknown commit, emit no blob/, tree/,
+#      commit/, pull/ or compare/ link on any page a template makes, the footer included, and render
+#      the references as text with the reason; the homepage says in words that the commit is
+#      unknown; the changelog and the homepage name the release pointer's path and the commit it
+#      was read at, from the published branch or from the release record, whichever named the
+#      release the page offers.
 . "$ROOT/test/lib.sh"
 mj_runs python3 || skip "$(mj_runs_why python3)"
 CHECK="$ROOT/scripts/ci/link-check"
@@ -128,13 +131,33 @@ mkdir -p S
 ( cd "$ROOT/site" && tar cf - --exclude ./public . ) | ( cd S && tar xf - )
 mkdir -p S/static/js; : > S/static/app.css; : > S/static/kit.css
 for js in "$ROOT"/site/*.js; do cp "$js" S/static/js/; done
-render() {   # <out> <dirty> <release json>
+render() {   # <out> <dirty> <release json> [commit]
   printf '{"schema":1,"commit":"%s","commit_time":"2026-12-05T12:00:00+00:00","dirty":%s,"surfaces":[],"snapshots":[],"release":%s}\n' \
-    "$COMMIT" "$2" "$3" > S/data/build.json
+    "${4:-$COMMIT}" "$2" "$3" > S/data/build.json
   ( cd S && zola build --force --output-dir "../$1" ) > "$1.log" 2>&1 || { tail -20 "$1.log"; echo "    zola could not render the site copy"; exit 1; }
 }
 ISSUE="$(jq -r '[.issues[] | select((.evidence // []) | map(.commit // "" | test("^[0-9a-f]{7,40}$")) | any)][0].id' "$ROOT/site/data/generated/plan.json")"
 ILOW="$(printf '%s' "$ISSUE" | tr 'A-Z' 'a-z')"
+
+# card <page> <key>: one card of the homepage's trust strip
+card() {
+  python3 -I - "$1" "$2" <<'PY'
+import re, sys
+m = re.search(r'<div\b[^>]*\bdata-trust-key="%s"[^>]*>.*?</div>' % re.escape(sys.argv[2]), open(sys.argv[1], encoding='utf-8').read(), re.S)
+print(m.group(0) if m else '')
+PY
+}
+# no_forge <out> <reason>: no page of the build links into the forge at a commit, a pull request, a
+# file, a directory or a comparison. Left out are committed content's own links, which no template
+# makes: the placeholder, which scripts/site-build answers (case 535), and an absolute URL somebody
+# wrote in Markdown, which Zola marks rel="external".
+no_forge() {
+  local left
+  left="$(grep -rnoE "<a [^>]*href=\"$SITE_REPO/(blob|tree|commits?|pull|compare)/[^\"]*\"" "$1" --include=index.html \
+    | grep -v -e '/@source-ref@/' -e '<a rel="external"' | head -5 || true)"
+  [ -z "$left" ] || { echo "    the $1 build still links into the forge: $left"; exit 1; }
+  expect_grep "<span data-forge=\"commit\" data-unresolved-link=\"commit/[^\"]*\" title=\"not linked: $2\"" "$1/index.html" || exit 1
+}
 
 render clean false "$REL_PUB"
 expect_grep "data-forge=\"file\" href=\"$SITE_REPO/blob/$COMMIT/\\.ai/repo/project/issues/$ISSUE\\.yaml\"" "clean/plan/$ILOW/index.html" || exit 1
@@ -144,6 +167,12 @@ expect_grep "data-observed-commit=\"$COMMIT\"><a data-forge=\"commit\" href=\"$S
 expect_grep "<a data-forge=\"commit\" href=\"$SITE_REPO/commit/[0-9a-f]+\"" clean/changelog/index.html || exit 1
 expect_grep "data-release-pointer=\"published\" data-release-pointer-path=\"releases/latest.json\" data-release-pointer-commit=\"$PUBSHA\"" clean/changelog/index.html || exit 1
 expect_grep "read from <code class=\"font-mono\">releases/latest.json</code> on <code class=\"font-mono\">origin/gh-pages</code> at <code class=\"font-mono\">${PUBSHA:0:11}</code>" clean/changelog/index.html || exit 1
+# the homepage names the same pointer in the card that offers the release, and links its commit
+card clean/index.html release > card.txt
+expect_grep "data-release-pointer=\"published\" data-release-pointer-path=\"releases/latest.json\" data-release-pointer-commit=\"$PUBSHA\"" card.txt || exit 1
+expect_grep "releases/latest.json</code> on <code class=\"font-mono\">origin/gh-pages</code> at <code class=\"font-mono\">${PUBSHA:0:11}</code>" card.txt || exit 1
+card clean/index.html commit > card.txt
+expect_grep "<a data-forge=\"commit\" href=\"$SITE_REPO/commit/$COMMIT\"[^>]*>${COMMIT:0:7}</a>" card.txt || exit 1
 # an entity's file references link through the component; a session's commits do too
 grep -rqE "data-forge=\"file\" href=\"$SITE_REPO/(blob|tree)/$COMMIT/" clean/rules clean/adrs \
   || { echo "    no entity page links a referenced file through the component"; exit 1; }
@@ -155,15 +184,29 @@ on_master="$(cd clean && grep -rlE "$SITE_REPO/(blob|tree)/master/" roadmap chan
 [ -z "$on_master" ] || { echo "    a converted page links a source file on master: $on_master"; exit 1; }
 
 render dirty true "$REL_REC"
-# a dirty build emits no blob/ or tree/ link from a converted template: only committed content's
-# placeholder, which scripts/site-build pins (I2656), is left in the pages Zola wrote. Pages whose
-# data hands them a forge URL of its own (/evidence/, the UI audit) are other records' work.
-left="$(cd dirty && grep -rhoE "$SITE_REPO/(blob|tree)/[^/\"]+/" roadmap changelog plan sessions rules adrs doctrines --include=index.html | grep -v '/@source-ref@/' | sort -u | head -5 || true)"
-[ -z "$left" ] || { echo "    a dirty build still links into the forge at a ref: $left"; exit 1; }
+no_forge dirty 'this site was built with uncommitted changes, which no commit holds'
 expect_grep "data-forge=\"file\" data-unresolved-link=\"blob/\\.ai/repo/project/issues/$ISSUE\\.yaml\" title=\"not linked: this site was built with uncommitted changes, which no commit holds\"" "dirty/plan/$ILOW/index.html" || exit 1
 expect_grep "data-observed-commit=\"$COMMIT\"><span data-forge=\"commit\" data-unresolved-link=\"commit/$COMMIT\" title=\"not linked: this site was built with uncommitted changes" dirty/roadmap/index.html || exit 1
 # the URL form answers the build's own record, which says why
 expect_grep 'href="https://majordomus.dev/build.json"' dirty/changelog/index.html || exit 1
 expect_grep "data-release-pointer=\"record\" data-release-pointer-path=\"site/data/registry/distribution.json\" data-release-pointer-commit=\"$COMMIT\"" dirty/changelog/index.html || exit 1
 expect_grep '\(with uncommitted changes\)</span>' dirty/changelog/index.html || exit 1
+# the homepage: the commit as text with the reason, and the release record as the pointer it cites
+card dirty/index.html commit > card.txt
+expect_grep "<span data-forge=\"commit\" data-unresolved-link=\"commit/$COMMIT\"[^>]*>${COMMIT:0:7}</span>" card.txt || exit 1
+expect_grep 'with uncommitted changes' card.txt || exit 1
+card dirty/index.html release > card.txt
+expect_grep "data-release-pointer=\"record\" data-release-pointer-path=\"site/data/registry/distribution.json\" data-release-pointer-commit=\"$COMMIT\"" card.txt || exit 1
+# a pull request the delivery data does name is no link either
+expect_grep '<span data-forge="pull" data-unresolved-link="pull/[0-9]+" title="not linked: this site was built with uncommitted changes' dirty/roadmap/index.html || exit 1
+
+# a checkout without git records the commit "unknown": no link, and the page says why in words. The
+# record is also ahead of what is published here, so the record, not latest.json, named the release
+render unknown false "$(printf '%s' "$REL_PUB" | jq -c '.source = "record" | .published = "1.4.0"')" unknown
+no_forge unknown 'the commit this site was built from is unknown'
+card unknown/index.html commit > card.txt
+expect_grep '>the commit this site was built from is unknown</dd>' card.txt || exit 1
+card unknown/index.html release > card.txt
+expect_grep 'data-release-pointer="record"' card.txt || exit 1
+expect_no_grep '1\.4\.0' card.txt || exit 1
 exit 0

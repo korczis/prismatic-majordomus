@@ -38,6 +38,16 @@ exported.
 `MAJORDOMUS_BUILD_CACHE=off` skips all of it. A `RUSTC_WRAPPER` you set yourself, even an empty
 one, is left alone.
 
+## Where the store is, and where a build goes when the disk is short
+
+The store a node uses is whichever offer `majordomus mesh build-cache env` selects; it names the
+node it chose and why. The cache saves compile time; it does not free disk. When this machine is
+under the 35 GiB builder floor, the build itself moves: `majordomus offload derive .` runs the
+derive on a host from [OFFLOAD.md](@/docs/offload.md). proton, the machine with the disk, is one of
+them, listed last until the probe honours a load ceiling (I5208). A store on proton, backed by
+the NAS, is not offered yet. Until a signed offer from it is selected, the cache stays whatever
+the selection names.
+
 ## The gate
 
 `scripts/ci/build-cache-check` (gate `build-cache-check`, job `structure`) refuses a tracked
@@ -56,7 +66,8 @@ follows once that command lands.
 
 The host that serves the store and runs CI (lundra) bounds its own disk with `disk-guard`, a
 timer every five minutes; `build-host-observe.timer` runs `majordomus mesh doctor --build-host`
-on the same cadence to prove the guard is still running rather than assume it (I4343). It fails,
+on the same cadence, as the checkout's user from inside the checkout, to prove the guard is
+still running rather than assume it (I4343). It fails,
 naming each item, while disk-guard.timer or its own timer is not active, the ballast is missing,
 disk-guard's state is older than 15 minutes, a declared critical-service drop-in is missing, or a
 declared tenant (`build_host_tenants` in the policy) is over its bound. The verdict is written to

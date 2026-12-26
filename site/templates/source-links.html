@@ -10,10 +10,11 @@
 
     No branch is ever named (I4298). When no commit can be named — a plain `zola serve` has no
     build.json, a checkout without git records "unknown", and a build of a dirty tree was
-    rendered from bytes no commit holds — there is no forge link at all: the URL forms answer
-    the build's own record (/build.json), which says why, and the element forms render their
-    label as text carrying the reason (data-unresolved-link). Committed content links carry
-    the placeholder ref until scripts/site-build pins it (I2656's half); a plain `zola serve`
+    rendered from bytes no commit holds — there is no forge link at all, not even to a commit
+    or a pull request the history does hold: the URL forms answer the build's own record
+    (/build.json), which says why, and the element forms render their label as text carrying
+    the reason (data-unresolved-link). Committed content links carry the placeholder ref until
+    scripts/site-build pins it, by the same decision (I2656's half); a plain `zola serve`
     serves them unresolved, so scripts/site-serve serves the build's files instead.
 
     URL forms, for an href a template writes itself:
@@ -25,10 +26,13 @@
     Element forms, a whole <a data-forge="kind"> or, when it cannot be proved here, a
     <span data-unresolved-link> with the reason in its title:
       {{ <source_commit sha=s /> }}            a commit (any 7-40 hex digits)
-      {{ <source_built /> }}                   the commit this site was built from
+      {{ <source_built length={7} /> }}        the commit this site was built from (11 digits unless said)
       {{ <source_pull number=n /> }}           a pull request, as #n
       {{ <source_file path=p /> }}             a file or directory at the built commit
       {{ <source_line path=p line=n /> }}      line n of a file at the built commit
+      {{ <source_url url=u label=l /> }}       a forge URL the page's data already carries (a
+                                               release's tree, a comparison of two versions);
+                                               arrow={true} ends the label with an arrow
 
     A reference the build cannot prove is not published as a link: scripts/site-build runs
     `scripts/ci/link-check --settle`, which turns every <a data-forge> that git or the build's
@@ -64,22 +68,25 @@
 {% component source_commit(sha, label="", class="") %}
 {%- set project = load_data(path="data/generated/project.json") -%}
 {%- set s = sha ~ "" | trim -%}
+{%- set why = <source_unpinned /> -%}
 {%- set text = label if label else s | truncate(length=11, end="") -%}
-{%- if s is matching(pat="^[0-9a-f]{7,40}$") -%}<a data-forge="commit" href="{{ project.repository_url }}/commit/{{ s }}" class="{{ class }}">{{ text }}</a>
+{%- if why -%}<span data-forge="commit" data-unresolved-link="commit/{{ s }}" title="not linked: {{ why }}" class="{{ class }}">{{ text }}</span>
+{%- elif s is matching(pat="^[0-9a-f]{7,40}$") -%}<a data-forge="commit" href="{{ project.repository_url }}/commit/{{ s }}" class="{{ class }}">{{ text }}</a>
 {%- else -%}<span data-forge="commit" data-unresolved-link="commit/{{ s }}" title="not linked: {{ s }} names no commit" class="{{ class }}">{{ text }}</span>{%- endif -%}
 {%- endcomponent source_commit %}
 
-{% component source_built(class="") %}
+{% component source_built(length=11, class="") %}
 {%- set build = load_data(path="data/build.json", required=false) -%}
-{%- set ref = <source_ref /> -%}
-{%- if ref -%}{{ <source_commit sha={ref} class={class} /> }}
-{%- else -%}<span data-forge="commit" data-unresolved-link="commit/{% if build and build.commit %}{{ build.commit }}{% else %}unknown{% endif %}" title="not linked: {{ <source_unpinned /> }}" class="{{ class }}">{% if build and build.commit %}{{ build.commit | truncate(length=11, end="") }}{% else %}unknown{% endif %}</span>{%- endif -%}
+{%- set sha = build.commit if build and build.commit else "unknown" -%}
+{{ <source_commit sha={sha} label={sha | truncate(length=length, end="")} class={class} /> }}
 {%- endcomponent source_built %}
 
 {% component source_pull(number, class="") %}
 {%- set project = load_data(path="data/generated/project.json") -%}
 {%- set n = number ~ "" | trim -%}
-{%- if n is matching(pat="^[1-9][0-9]*$") -%}<a data-forge="pull" href="{{ project.repository_url }}/pull/{{ n }}" class="{{ class }}" title="the pull request that merged it">#{{ n }}</a>
+{%- set why = <source_unpinned /> -%}
+{%- if why -%}<span data-forge="pull" data-unresolved-link="pull/{{ n }}" title="not linked: {{ why }}" class="{{ class }}">#{{ n }}</span>
+{%- elif n is matching(pat="^[1-9][0-9]*$") -%}<a data-forge="pull" href="{{ project.repository_url }}/pull/{{ n }}" class="{{ class }}" title="the pull request that merged it">#{{ n }}</a>
 {%- else -%}<span data-forge="pull" data-unresolved-link="pull/{{ n }}" title="not linked: {{ n }} is no pull request number" class="{{ class }}">#{{ n }}</span>{%- endif -%}
 {%- endcomponent source_pull %}
 
@@ -104,20 +111,31 @@
 {%- else -%}<span data-forge="line" data-unresolved-link="blob/{{ path }}#L{{ n }}" title="not linked: {{ <source_unpinned /> }}" class="{{ class }}">{{ text }}</span>{%- endif -%}
 {%- endcomponent source_line %}
 
-{#- The release pointer a page cites, with the path and the commit it was read at (I4298): the
-    published branch's releases/latest.json at the commit scripts/site-build resolved, or the
-    release record of the tree being built. The published commit is printed, never linked: it is
-    on the published branch, which is not the history link-check decides commit links against. -#}
+{% component source_url(url, label, class="", arrow=false) %}
+{%- set project = load_data(path="data/generated/project.json") -%}
+{%- set why = <source_unpinned /> -%}
+{%- if why -%}<span data-unresolved-link="{{ url | replace(from=project.repository_url ~ "/", to="") }}" title="not linked: {{ why }}" class="{{ class }}">{{ label }}{% if arrow %} &rarr;{% endif %}</span>
+{%- else -%}<a href="{{ url }}" class="{{ class }}">{{ label }}{% if arrow %} &rarr;{% endif %}</a>{%- endif -%}
+{%- endcomponent source_url %}
+
+{#- The release pointer a page cites, with the path and the commit it was read at (I4298),
+    of the reading that named the release this build offers (the record's, when it is ahead of
+    what is published). The version stands in an element of its own, so a release never re-keys
+    the translated sentence around it. The pointer is the published branch's
+    releases/latest.json at the commit scripts/site-build resolved, or the release record of the
+    tree being built. The published commit is printed, never linked: it is on the published
+    branch, which is not the history link-check decides commit links against. -#}
 {% component release_pointer() %}
 {%- set build = load_data(path="data/build.json", required=false) -%}
 {%- set r = build.release if build and build.release else false -%}
-{%- if r and r.published_from and "@" in r.published_from -%}
+{%- set v = r.published if r and r.published_from and r.published == r.version else false -%}
+{%- if v and "@" in r.published_from -%}
 {%- set at = r.published_from | split(pat="@") -%}
-<span data-release-pointer="published" data-release-pointer-path="releases/latest.json" data-release-pointer-commit="{{ at | last }}">v{{ r.published }} read from <code class="font-mono">releases/latest.json</code> on <code class="font-mono">{{ at | first }}</code> at <code class="font-mono">{{ at | last | truncate(length=11, end="") }}</code></span>
-{%- elif r and r.published_from -%}
-<span data-release-pointer="file" data-release-pointer-path="{{ r.published_from }}">v{{ r.published }} read from <code class="font-mono">{{ r.published_from }}</code></span>
+<span data-release-pointer="published" data-release-pointer-path="releases/latest.json" data-release-pointer-commit="{{ at | last }}"><span class="font-mono">v{{ r.published }}</span> read from <code class="font-mono">releases/latest.json</code> on <code class="font-mono">{{ at | first }}</code> at <code class="font-mono">{{ at | last | truncate(length=11, end="") }}</code></span>
+{%- elif v -%}
+<span data-release-pointer="file" data-release-pointer-path="{{ r.published_from }}"><span class="font-mono">v{{ r.published }}</span> read from <code class="font-mono">{{ r.published_from }}</code></span>
 {%- elif r and build.commit -%}
-<span data-release-pointer="record" data-release-pointer-path="site/data/registry/distribution.json" data-release-pointer-commit="{{ build.commit }}">v{{ r.record }} read from the release record <code class="font-mono">site/data/registry/distribution.json</code> at <code class="font-mono">{{ build.commit | truncate(length=11, end="") }}</code>{% if build.dirty %} (with uncommitted changes){% endif %}</span>
+<span data-release-pointer="record" data-release-pointer-path="site/data/registry/distribution.json" data-release-pointer-commit="{{ build.commit }}"><span class="font-mono">v{{ r.record }}</span> read from the release record <code class="font-mono">site/data/registry/distribution.json</code> at <code class="font-mono">{{ build.commit | truncate(length=11, end="") }}</code>{% if build.dirty %} (with uncommitted changes){% endif %}</span>
 {%- else -%}
 <span data-release-pointer="none">no release pointer was read: {% if build %}this build names no release{% else %}{{ <source_unpinned /> }}{% endif %}</span>
 {%- endif -%}

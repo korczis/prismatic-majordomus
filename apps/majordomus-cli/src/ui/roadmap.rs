@@ -27,8 +27,8 @@ use super::dashboard::{issues_panel, milestone_row};
 use super::shell::View;
 use super::source::{ask_all, ask_input, Answer, Source};
 use super::view::{
-    graph, hero, kpi, kpi_count, list, nothing, panel, shown, state, status_tone, table, text,
-    unanswered, value, wide, GraphNode, Layout,
+    graph, hero, kpi, kpi_count, list, nothing, panel, panel_about, shown, state, status_tone,
+    table, text, unanswered, value, wide, GraphNode, Layout,
 };
 
 /// The route of the screen.
@@ -196,7 +196,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
                                 .class("mj-ui-row-link")
                                 .attr("href", super::intent::href(&text(i, "id")))
                                 .child(el("span").class("mj-ui-mono mj-ui-dim").text(text(i, "id")))
-                                .child(el("span").class("mj-ui-cell-title").text(text(i, "title"))),
+                                .child(super::prose::title(&text(i, "title"))),
                         ),
                     )
                     .child(el("td").child(state(i, "stage")))
@@ -212,7 +212,31 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
 
     let mut grid = el("div").class("mj-ui-grid");
     if let (Some(id), Some(issues)) = (&intent, answers.get(&ISSUES)) {
-        grid = grid.child(wide(super::intent::inspector(intents, issues, id)));
+        grid = grid.child(wide(super::intent::inspector(intents, issues, roadmap, id)));
+        let record =
+            super::source::ask_input(ctx, "intents.record", serde_json::json!({ "id": id }));
+        grid = grid.children(
+            super::intent::reviews(&record, &super::idd::known(issues, roadmap)).map(wide),
+        );
+        // what the work of each of its milestones has reached, and its one action (I4880)
+        let milestones: Vec<String> = list(intents, "/intents")
+            .iter()
+            .find(|i| text(i, "id") == *id)
+            .and_then(|i| i.get("milestones").and_then(Value::as_array).cloned())
+            .unwrap_or_default()
+            .iter()
+            .filter(|m| m.get("resolved").and_then(Value::as_bool) == Some(true))
+            .map(|m| text(m, "id"))
+            .collect();
+        for m in &milestones {
+            let flight = ask_input(
+                ctx,
+                FLIGHT.capability,
+                serde_json::json!({ "milestone": m }),
+            );
+            grid = grid.child(wide(delivery_panel(&flight, m)));
+        }
+        grid = grid.child(wide(super::implement::action(ctx, "intent", id)));
     }
     if let (Some(id), Some(issues)) = (&picked, answers.get(&ISSUES)) {
         // the milestone's own record, for the prose no plan summary carries
@@ -225,6 +249,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
             roadmap, issues, &record, id,
         )));
         grid = grid.child(wide(delivery_panel(flight, id)));
+        grid = grid.child(wide(super::implement::action(ctx, "milestone", id)));
     }
     let grid = grid
         .child(wide(now_panel(flight)))
@@ -280,7 +305,7 @@ fn now_panel(flight: &Answer) -> El {
                             .class("mj-ui-row-link")
                             .attr("href", super::milestone::href(&id))
                             .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
-                            .child(el("span").class("mj-ui-cell-title").text(text(m, "title"))),
+                            .child(super::prose::title(&text(m, "title"))),
                     ),
                 )
                 .child(issue_table(m, true));
@@ -315,6 +340,40 @@ fn delivery_panel(flight: &Answer, id: &str) -> El {
     )
 }
 
+/// What one issue's work has reached, as `plan.flight` derives it for the issue's milestone:
+/// its declared status beside its inferred stage and the objects that prove it, and the latest
+/// release (I4880).
+pub(super) fn issue_delivery(flight: &Answer, issue: &str) -> El {
+    let body = unanswered(flight).unwrap_or_else(|| {
+        let row = flight
+            .ok()
+            .and_then(|v| v.pointer("/inspected/issues"))
+            .and_then(Value::as_array)
+            .and_then(|issues| issues.iter().find(|i| text(i, "issue") == issue))
+            .cloned();
+        match row {
+            Some(row) => el("div")
+                .child(issue_table(&serde_json::json!({ "issues": [row] }), false))
+                .child(el("p").class("mj-ui-line").text(format!(
+                    "Latest release {} (from {})",
+                    shown(&flight.read("/release/latest")),
+                    shown(&flight.read("/release/source")),
+                )))
+                .children(unread_sources(flight)),
+            None => nothing("It is not among its milestone's issues."),
+        }
+    });
+    panel_about(
+        "Delivery of",
+        super::prs::issue_link(issue),
+        issue,
+        "Its declared status beside how far its work has travelled — branch, pull request, \
+         merge, release — and what proves it.",
+        body,
+        &[flight],
+    )
+}
+
 /// A table of a milestone's issues: declared, inferred, why in flight (when `why`), proof.
 fn issue_table(m: &Value, why: bool) -> El {
     let issues = m
@@ -344,7 +403,7 @@ fn issue_table(m: &Value, why: bool) -> El {
                             .class("mj-ui-row-link")
                             .attr("href", format!("{}?issue={id}#issue", super::prs::ROUTE))
                             .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
-                            .child(el("span").class("mj-ui-cell-title").text(text(i, "title"))),
+                            .child(super::prose::title(&text(i, "title"))),
                     ),
                 )
                 .child(el("td").child(state(i, "status")))
@@ -414,13 +473,15 @@ fn release_panel(flight: &Answer) -> El {
                     .child(el("td").child(state(r, "state")))
                     .child(el("td").class("mj-ui-mono").text(value(r, "version")))
                     .child(el("td").child(if href.is_empty() {
-                        el("span").class("mj-ui-dim").text(detail)
+                        el("span")
+                            .class("mj-ui-dim")
+                            .nodes(super::prose::label(&detail))
                     } else {
                         el("a")
                             .class("mj-ui-link mj-ui-mono")
                             .attr("href", href)
                             .attr("rel", "noopener noreferrer")
-                            .text(detail)
+                            .nodes(super::prose::label(&detail))
                     }))
             })
             .collect::<Vec<_>>();
@@ -466,7 +527,7 @@ fn unread_sources(flight: &Answer) -> Option<El> {
                     .child(word_badge("unread"))
                     .text(" ")
                     .child(el("code").class("mj-mono").text(text(s, "name")))
-                    .text(format!(": {}", text(s, "detail"))),
+                    .nodes(super::prose::label(&format!(": {}", text(s, "detail")))),
             );
         }
         ul
@@ -595,6 +656,28 @@ mod tests {
             !html.contains("data-graph"),
             "no graph is drawn from nothing: {html}"
         );
+    }
+
+    /// An issue's delivery is its row of the milestone's flight beside the latest release,
+    /// and an issue the flight does not hold is said to be none of its milestone's.
+    #[test]
+    fn an_issue_the_flight_does_not_hold_is_said_to_be_none_of_its_milestones() {
+        let flight = crate::ui::deployments::tests::answer(
+            FLIGHT,
+            Ok(serde_json::json!({
+                "inspected": { "issues": [
+                    { "issue": "I0001", "title": "The work", "status": "ACTIVE", "stage": "merged" }
+                ] },
+                "release": { "latest": "v1.2.3", "source": "tags" },
+            })),
+        );
+        let held = issue_delivery(&flight, "I0001").render();
+        assert!(held.contains("aria-label=\"Delivery of I0001\""), "{held}");
+        assert!(held.contains("issue=I0001#issue"), "its id leads to it");
+        assert!(held.contains("Latest release v1.2.3 (from tags)"), "{held}");
+        let other = issue_delivery(&flight, "I0999").render();
+        assert!(other.contains("It is not among its milestone"), "{other}");
+        assert!(!other.contains("Latest release"), "{other}");
     }
 
     /// A plan with no dependency and no intent says so rather than drawing empty tables.

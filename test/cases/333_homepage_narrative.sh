@@ -186,7 +186,7 @@ faces() {
   printf '%s\n' '{"surfaces":[{"id":"good","category":"interface","feature":"good","mount":"/good","visibility":"public","availability":"served-only"}]}' > "$F/site/data/generated/web.json"
   sed -i.bak 's#<section id="how">#<section id="how"><ul><li data-interface="good">Good, at <code>/good</code></li><li data-interface="cli">Command line</li></ul>#' "$F/site/public/index.html"
   # and the hero opens the first of them, at the page about it, beside a view of it
-  sed -i.bak 's#<h1>t</h1>#<h1>t</h1><a href="/features/good/" data-cta="product" data-product="good">open</a><figure data-product-view="good"><dl></dl></figure>#' "$F/site/public/index.html"
+  sed -i.bak 's#<h1>t</h1>#<h1>t</h1><a href="/features/good/" data-cta="product" data-product="good">open</a><figure data-product-view="good"><dl></dl><p data-product-next><a href="/changelog/">every change</a><a href="/roadmap/" data-product-roadmap>the milestones</a></p></figure>#' "$F/site/public/index.html"
   printf '%s\n' '{"statuses":{"issue":["READY","BLOCKED","DONE"]},"issues":[{"id":"I1","status":"READY"},{"id":"I2","status":"DONE"},{"id":"I3","status":"READY"}]}' > "$F/site/data/generated/plan.json"
 }
 fresh; faces
@@ -237,7 +237,7 @@ expect_finding 10 "/roadmap/ counts the plan's issues as \[READY 7, DONE 1\], an
 # changelog's order: what landed is read from the records, never said in a sentence
 landings() {
   printf '%s\n' '{"sections":[{"version":"2.0.0","unreleased":false,"groups":[{"kind":"feat","changes":[{},{}]},{"kind":"fix","changes":[]},{"kind":"chore","changes":[{}]}]},{"version":"1.0.0","unreleased":false,"groups":[{"kind":"feat","changes":[{}]}]}]}' > "$F/site/data/generated/changelog.json"
-  sed -i.bak 's#</dl></figure>#</dl><dl data-product-landings="2.0.0"><dd data-landings="feat">2</dd><dd data-landings="chore">1</dd></dl></figure>#' "$F/site/public/index.html"
+  sed -i.bak 's#</dl><p data-product-next>#</dl><dl data-product-landings="2.0.0"><dd data-landings="feat">2</dd><dd data-landings="chore">1</dd></dl><p data-product-next>#' "$F/site/public/index.html"
 }
 fresh; faces; landings
 expect_finding 0 "^OK   product .*counts what the newest release record counts, and no count of the plan's issues" "a view counting what the newest release carried"
@@ -245,7 +245,7 @@ fresh; faces; landings; sed -i.bak 's#data-landings="feat">2#data-landings="feat
 expect_finding 10 "counts v2.0.0's changes as \[feat 5, chore 1\], and the changelog gives \[feat 2, chore 1\]" "a change count the changelog does not give"
 fresh; faces; landings; sed -i.bak 's#data-product-landings="2.0.0"#data-product-landings="1.0.0"#' "$F/site/public/index.html"
 expect_finding 10 'counts the changes of v1.0.0, and the newest release record is v2.0.0' "an older release presented as the newest"
-fresh; faces; landings; sed -i.bak 's#<dl data-product-landings="2.0.0">.*</dl></figure>#</figure>#' "$F/site/public/index.html"
+fresh; faces; landings; sed -i.bak 's#<dl data-product-landings="2.0.0"><dd data-landings="feat">2</dd><dd data-landings="chore">1</dd></dl>##' "$F/site/public/index.html"
 expect_finding 10 'says nothing of what v2.0.0 carried' "a view silent about the release the records hold"
 # how far the work travelled is the inferred delivery's count, stage by stage in its order,
 # a count may be a link into /roadmap/, and `none` is no stage (I2851, ADR 0166)

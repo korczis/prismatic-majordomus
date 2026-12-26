@@ -1894,6 +1894,13 @@ evaluates scope and state without writing and exits `0` when no task is active o
 task is already finished, so a pre-push hook never blocks a repository with nothing to
 enforce.
 
+A completed finish whose verified tree is not `HEAD`'s tree says so in its verdict line,
+`finish: <id> completed, NOT COMMITTED: the verified tree <tree> is not HEAD's <tree>`, lists
+up to ten uncommitted paths and names the commands that commit them; `task.finished` records
+`committed: false`, and `true` when `HEAD` holds the tree (I4628). When no verification was
+required, the working tree is compared and the line says `the working tree`. The exit code
+stays `0`: finish reports, it never commits.
+
 With no task active, or the task finished, `--check` also compares what the push
 publishes with what was verified: the tree of the pushed commit against the `verify.tree`
 of the last `task.finished` of the current branch in this checkout's ledger. The pushed

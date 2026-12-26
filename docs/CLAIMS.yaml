@@ -1046,7 +1046,7 @@ claims:
     test: '-'
     status: planned
     responsibility: none      # planned; no responsibility implements it yet
-    note: Such a criterion resolves and reads `not_derivable`, and never meets a criterion by itself, because the evidence ledger records runs of tests and claims only. An intent whose criteria are all of these kinds cannot be satisfied today.
+    note: A command criterion is judged from the evidence ledger by a receipt of exactly its command (current only for a pass at the presented revision; a near-miss command or no run reads not_run, a failed run failing, a pass followed by a change stale). Only a deployment criterion, and a command criterion whose ref is `majordomus intent explain <its own intent>` (a placeholder for a planned proof), still read `not_derivable` and never meet a criterion by themselves; the deployment half is what keeps this claim planned.
 
   - id: mcp-stdio-surface
     claim: The Rust executable serves the repository's AI layer to an MCP client over stdio, with protocol frames alone on stdout
@@ -2333,3 +2333,12 @@ claims:
     status: guaranteed
     responsibility: doctor
     note: The launcher in bin/ is shell and answers version without loading the executable, so it proves nothing about the C library. A glibc build that asks for a newer glibc than the host has (GLIBC_2.32 against Ubuntu 18.04's 2.27) is replaced by the musl build of the same release, downloaded and verified like the first, and the loader's error is named; a glibc build that runs is installed with no word about musl; when no build starts the existing installation is untouched (I2106).
+
+  - id: readme-claims-bound
+    claim: The README and the launch page say that the task cycle calls no model and name the two parts that ask one when run by name (the optional advisor consult and the economics measurement), and that an expedited landing is an override on the owner's recorded word, and a test fails when either stops being what master does
+    source: README.md
+    implementation: scripts/advisor-consult
+    test: test/cases/5242_readme_claims_bound.sh
+    status: guaranteed
+    responsibility: none      # a property of the public text, not a supervised responsibility
+    note: The audit of 2026-10-08 named "never invokes a model" false, because scripts/advisor-consult carries questions to advisor CLIs and model APIs (scripts/lib/advisors). The case refuses an unqualified never-calls-a-model sentence in README.md, docs/LAUNCH.md, docs/CONCEPTS.md, the homepage and manifesto data or the site page the-bet-on-a-layer, requires the first two to name scripts/advisor-consult while it exists with a model adapter and majordomus economics run while its runner drives a harness, and requires the launch page to call an expedited landing an override under the rule that governs it (I3117).

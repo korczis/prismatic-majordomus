@@ -160,6 +160,10 @@ that depends on it names the pull request (`#2642`) and leaves the id to the com
 follows the landing. An id that only a peer's announcement or a draft mentions is no more held:
 it stops the commit the same way.
 
+A word has to begin as this layer's records do to be read as one of them: with `I` or `M`, or
+with the letter of another record the layer holds. A compiler's `E0603` is not a reference where
+no record begins with `E`; an invented `V999` is one where the layer holds `V603`.
+
 ## The scope vocabulary, learned rather than declared
 
 The usual way to answer *"what scope does this change belong to?"* is a table of path

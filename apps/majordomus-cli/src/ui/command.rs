@@ -134,7 +134,8 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
                 .text(*label)
         }));
 
-    let catalogue = catalogue(&commands, registry);
+    let known = super::prose::known_of(ctx);
+    let catalogue = catalogue(&commands, registry, &known);
     let running = running(executions);
 
     let grid = el("div")
@@ -161,7 +162,7 @@ pub fn screen(ctx: &Context, query: &[(String, String)]) -> View {
 /// The catalogue as a table: each command with the line a person types (a link to the
 /// capability it is, when the registry declares one by that line), what it does and what it
 /// changes.
-fn catalogue(commands: &Answer, registry: &[serde_json::Value]) -> El {
+fn catalogue(commands: &Answer, registry: &[serde_json::Value], known: &super::prose::Known) -> El {
     unanswered(commands).unwrap_or_else(|| {
         let lines = by_command_line(registry);
         let rows = items(commands, "/commands")
@@ -178,7 +179,7 @@ fn catalogue(commands: &Answer, registry: &[serde_json::Value]) -> El {
                 };
                 el("tr")
                     .child(el("td").child(command))
-                    .child(el("td").class("mj-ui-dim").text(value(c, "summary")))
+                    .child(super::prose::cell(&value(c, "summary"), known).class("mj-ui-dim"))
                     .child(el("td").child(state(c, "effect")))
             })
             .collect::<Vec<_>>();
@@ -385,7 +386,7 @@ mod tests {
         let registry = vec![
             serde_json::json!({ "id": "plan.status", "exposure": { "cli": { "path": ["plan", "status"] } } }),
         ];
-        let html = catalogue(&commands, &registry).render();
+        let html = catalogue(&commands, &registry, &Default::default()).render();
         assert!(
             html.contains("title=\"the capability plan.status\""),
             "{html}"
@@ -401,11 +402,28 @@ mod tests {
         let refused = catalogue(
             &answer(Source::of("commands.list"), Err("no".into())),
             &registry,
+            &Default::default(),
         )
         .render();
         assert!(
             refused.contains("commands.list could not answer: no"),
             "{refused}"
+        );
+        // a summary is prose: an id of the plan in it is a link to that issue, never bare (I2914)
+        let named = answer(
+            Source::of("commands.list"),
+            Ok(serde_json::json!({ "commands": [
+                { "invocation": "bin/tool", "summary": "asked for by I2914", "effect": "read_only" }
+            ]})),
+        );
+        let known = super::super::prose::Known {
+            issues: ["I2914".to_string()].into(),
+            ..Default::default()
+        };
+        let html = catalogue(&named, &[], &known).render();
+        assert!(
+            html.contains("asked for by <a class=\"mj-ui-link mj-ui-mono\" href=\"/ui/prs?issue=I2914#issue\">I2914</a>"),
+            "{html}"
         );
     }
 }

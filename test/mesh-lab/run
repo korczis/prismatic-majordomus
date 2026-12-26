@@ -88,7 +88,9 @@ fail() {
   exit 10
 }
 
-api() { docker exec "$P-$1" curl -fsS "http://127.0.0.1:8741$2"; }
+# Each request is bounded: wait_for only asks its own bound between attempts, so one request
+# that hangs on a loaded node would hold the lab past it.
+api() { docker exec "$P-$1" curl -fsS --max-time 30 "http://127.0.0.1:8741$2"; }
 post() { docker exec "$P-$1" curl -sS -o /tmp/mjlab.body -w '%{http_code}' -H 'Content-Type: application/json' -d "$3" "http://127.0.0.1:8741$2" && docker exec "$P-$1" cat /tmp/mjlab.body >&2 && echo; }
 post_status() { docker exec "$P-$1" curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d "$3" "http://127.0.0.1:8741$2"; }
 post_json() { docker exec "$P-$1" curl -sS -H 'Content-Type: application/json' -d "$3" "http://127.0.0.1:8741$2"; }
@@ -166,8 +168,15 @@ start_node c "$REPO"
 # lab node try x (candidates are filtered by repository), so the seed is what puts the
 # handshake's own isolation check under test.
 start_node x "some-other-repository" -e SEEDS="http://$P-a:8741"
+# A node unpacks its repository, commits it and indexes it before it serves: 44 s alone and
+# about 64 s for the first of four started together on lundra at load 7-16, where node a
+# missed the old 60 s (run 40776563391, I4242) with its container running and its log still
+# empty. MESH_LAB_START_WAIT is the bound in seconds; a node that misses it is named with its
+# container's state, not only its log, which is empty while it is still starting.
+START_WAIT="${MESH_LAB_START_WAIT:-240}"
 for n in a b c x; do
-  wait_for 60 "node $n serves" api "$n" /api/v1/mesh/cooperation >/dev/null || die "node $n did not start: $(docker logs --tail 20 "$P-$n" 2>&1)"
+  wait_for "$START_WAIT" "node $n serves" api "$n" /api/v1/mesh/cooperation >/dev/null \
+    || die "node $n did not serve in ${START_WAIT}s: container $(docker inspect -f '{{.State.Status}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}}' "$P-$n" 2>&1); log: $(docker logs --tail 20 "$P-$n" 2>&1)"
 done
 
 # ------------------------------------------------------------------ scenarios
@@ -225,10 +234,18 @@ if wait_for 15 "digests agree" bash -c "$(declare -f api digest_of same_digest);
 else fail three_node_convergence "the digests of a, b and c differ"; fi
 
 # 7. Network partition: c is cut off, both sides claim, the partition heals, one winner.
+# The fence (I3174) is proved on the same cut: a holds `fence`, c has heard it, and c takes the
+# scope over once it reads a's claim expired. After healing a's lower epoch never wins.
+post_json a /api/v1/mesh/claims '{"session":"lab-f1","scope":["fence"]}' >/dev/null
+wait_for 15 "c sees the fenced claim" bash -c "docker exec $P-c curl -fsS http://127.0.0.1:8741/api/v1/mesh/state?view=full | jq -e '[.state.claims[] | select(.scope == [\"fence\"] and .state.state == \"held\" and .epoch == 1)] | length == 1'" >/dev/null \
+  || fail mesh_lab_fenced_claim "c never saw a's claim on fence at epoch 1"
 docker network disconnect "$NET" "$P-c"
 if ms="$(wait_for $((EXPIRY + 15)) "a expires c" bash -c "docker exec $P-a curl -fsS http://127.0.0.1:8741/api/v1/mesh/cooperation | jq -e '[.peers[] | select(.state == \"expired\")] | length == 1'")"; then :; else fail network_partition "a never expired the partitioned node c"; fi
 post_json a /api/v1/mesh/claims '{"session":"lab-a2","scope":["site"]}' >/dev/null
 post_json c /api/v1/mesh/claims '{"session":"lab-c2","scope":["site/content"]}' >/dev/null
+wait_for $((EXPIRY + 15)) "c reads a's fenced claim expired" bash -c "docker exec $P-c curl -fsS http://127.0.0.1:8741/api/v1/mesh/state?view=full | jq -e '[.state.claims[] | select(.scope == [\"fence\"] and .state.state == \"expired\")] | length == 1'" >/dev/null \
+  || fail mesh_lab_fenced_claim "the partitioned c never read a's claim on fence expired"
+taken="$(post_json c /api/v1/mesh/claims '{"session":"lab-f2","scope":["fence"]}' | jq -r '.epoch')"
 docker network connect "$NET" "$P-c"
 if wait_for 40 "healed" bash -c "$(declare -f api digest_of same_digest); P=$P; same_digest a b c" >/dev/null; then
   winners="$(api a "/api/v1/mesh/state?view=full" | jq '[.state.claims[] | select((.scope[0] | startswith("site")) and .state.state == "held")] | length')"
@@ -237,6 +254,11 @@ if wait_for 40 "healed" bash -c "$(declare -f api digest_of same_digest); P=$P; 
     pass network_partition "c expired on a after ${ms}ms; after healing the three digests agree with 1 held and 1 conflicted claim on site"
   else fail network_partition "after healing: $winners held and $losers conflicted claims on site"; fi
 else fail network_partition "the digests did not converge after the partition healed"; fi
+fenced="$(api a "/api/v1/mesh/state?view=full" | jq -r '[.state.claims[] | select(.scope == ["fence"])] | sort_by(.epoch) | map("\(.epoch):\(.state.state)") | join(" ")')"
+code="$(post_status a /api/v1/mesh/records '{"session":"lab-f1","epoch":1,"kind":"outcome","task":"I3174","scope":["fence"],"title":"finished under the old right"}')"
+if [ "$taken" = 2 ] && [ "$fenced" = "1:superseded 2:held" ] && [ "$code" = 422 ]; then
+  pass mesh_lab_fenced_claim "c took fence over at epoch 2 while a was cut off; healed, a reads its epoch 1 superseded and its outcome is refused with 422"
+else fail mesh_lab_fenced_claim "c was admitted at epoch $taken, a reads '$fenced', and a's outcome under epoch 1 answered $code"; fi
 
 # 8. Process crash: b is killed, expires, restarts as the same runtime, reconnects once.
 rb="$(api b /api/v1/mesh/cooperation | jq -r '.runtime')"

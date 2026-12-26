@@ -495,6 +495,11 @@ mj_uc_cmd_validate() {
 # `session context` (#220) prints the fixture's commit as `- head: <7 hex>`, followed by
 # `(opened at <7 hex>)` when the head moved. A fixture commit's hash differs on every run, so
 # the catalogue that recorded it was never reproducible; both forms become `<head>`.
+#
+# `finish` over a tree no commit holds (I4628) names both trees, `the verified tree <12 hex>
+# is not HEAD's <12 hex>` (`the working tree` when nothing was verified). A scenario that
+# finishes so records different ids on every machine, so the recorded catalogue would read
+# stale; both become `<tree>`.
 mj_uc_normalise() { # repo-path
   local real; real="$(cd "$1" 2>/dev/null && pwd -P)"
   sed -E \
@@ -523,6 +528,7 @@ mj_uc_normalise() { # repo-path
     -e 's/^(OK|WARN|FAIL) +checkpoint +([^ ]+) — .*$/·    checkpoint  \2 — <timed against the checkpoint interval>/' \
     -e 's/(exit [0-9]+, )[0-9]+s(,|  |$)/\1<s>s\2/' \
     -e 's/, tree [0-9a-f]{12}/, tree <tree>/g' \
+    -e "s/the (verified|working) tree [0-9a-f]{12} is not HEAD's [0-9a-f]{12}/the \1 tree <tree> is not HEAD's <tree>/g" \
     -e 's/[0-9]+ ms/<n> ms/g' \
     -e 's/[0-9]+ ms of/<n> ms of/g' \
     -e 's/\([0-9]+[mhd] ago/(<age> ago/g' \
@@ -587,6 +593,9 @@ mj_uc_run_one() { # index, evidence-file, keep(0|1)
   # "fleet: pack v1 does not apply here", and the committed catalogue then differed from a
   # runner's, which holds none (seen on 2026-10-30, I4521).
   MAJORDOMUS_FLEET=off; export MAJORDOMUS_FLEET
+  # Nor the shell wait loops other sessions run on this machine: doctor names each one older
+  # than its bound (I4584), and the catalogue would record whichever this machine held.
+  MAJORDOMUS_WAIT_LOOPS=off; export MAJORDOMUS_WAIT_LOOPS
   if [ -n "${MJ_LIB_DIR:-}" ] && [ -f "$MJ_LIB_DIR/capture.sh" ]; then
     # shellcheck source=capture.sh
     [ -n "${MJ_LIB_capture:-}" ] || . "$MJ_LIB_DIR/capture.sh"

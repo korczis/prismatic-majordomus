@@ -283,7 +283,28 @@ MJ_CAPTURE_ADAPTERS='claude-code .claude/settings.json UserPromptSubmit prompt_i
 # beside the payload keys, because a provider is one thing and a second table naming the
 # same providers elsewhere is how two lists come to disagree. A provider that exports
 # nothing writes `-`, and its workers resolve through the pointer as everything did before.
-MJ_CAPTURE_LIFECYCLE='claude-code .claude/settings.json SessionStart SessionEnd .claude/hooks/majordomus-session-start .claude/hooks/majordomus-session-end session_id,sessionId source,session_source reason,end_reason clear,logout,prompt_input_exit PreCompact .claude/hooks/majordomus-session-compact CLAUDE_CODE_SESSION_ID'
+#
+# Field 14 is the variable in which the provider tells its hooks whether a person attends the
+# session: 1 in a terminal, 0 for a headless run; `-` when it says nothing. It is what tells
+# the two apart, because field 13 does not: inside a hook, Claude Code 2.1.355 names there the
+# session the hook belongs to, never the one it was spawned from (measured 2026-12-22).
+#
+# Not every provider session that fires these events is the worker (I3061). A headless run
+# an adopter's script starts inside a supervised worktree, or any session started under
+# another live session of the same checkout, is a guest: its start opens a local episode
+# bound to nothing, and its end, interrupted or not, neither hands the checkout's task over
+# nor writes a tracked record. The start event decides it, once (mj_capture_guest_of):
+#
+#   the worker   a person attends it, or it opened the checkout's task itself, or no other
+#                provider session is live here
+#   a guest      otherwise, when the hook's environment names another provider session live
+#                here, or the active task was opened by one, or the provider says that nobody
+#                attends this session and another one is live here
+#
+# Live means open and heard from within the policy's session.stranded_after: an episode whose
+# client crashed must not turn every later session into a guest. An episode a person opened by
+# hand is nobody's provider session, so the session that joins it is the worker.
+MJ_CAPTURE_LIFECYCLE='claude-code .claude/settings.json SessionStart SessionEnd .claude/hooks/majordomus-session-start .claude/hooks/majordomus-session-end session_id,sessionId source,session_source reason,end_reason clear,logout,prompt_input_exit PreCompact .claude/hooks/majordomus-session-compact CLAUDE_CODE_SESSION_ID CLAUDE_CODE_SESSION_ATTENDED'
 
 # The mods a provider loads by itself from a folder inside the repository (ADR 0123): one
 # line each, the provider, the mod's name under share/mods/<provider>/, the folder it is
@@ -1607,6 +1628,99 @@ mj_capture_safe() {
   printf '%s' "$v" | tr -c 'A-Za-z0-9._:@/-' '-' | tr -s '-' | cut -c1-64 | sed -e 's/^-//' -e 's/-$//'
 }
 
+# Whether a person attends the session this hook belongs to, in the provider's own words
+# (field 14): 1, 0, or nothing when the provider does not say.
+mj_capture_attended() {
+  local n; n="$(mj_lifecycle_field "$1" 14)"
+  case "$n" in ''|-) return 0 ;; esac
+  # the name comes from the adapter table, never from a payload: indirect expansion, not eval
+  case "${!n:-}" in 0|1) printf '%s' "${!n}" ;; esac
+}
+
+# The session id of the open episode in <file> when it is a live provider session of this
+# checkout; nothing, and 1, when it is another checkout's, opened by hand, or stranded: not
+# heard from (its newest ledger line, else its start) within session.stranded_after, the
+# measure `majordomus recover` uses.
+mj_capture_live_episode() {
+  local f="$1" w sid last max last_e now_e
+  [ -f "$f" ] || return 1
+  w="$(sed -n 's/^worktree: //p' "$f" | head -n 1)"
+  [ -z "$w" ] || [ "$w" = "$MJ_ROOT" ] || return 1
+  grep -q '^provider_session: ' "$f" || return 1
+  sid="$(sed -n 's/^session_id: //p' "$f" | head -n 1)"; [ -n "$sid" ] || return 1
+  last=""
+  [ ! -f "$MJ_STATE_DIR/ledger.jsonl" ] || last="$(awk -v s="$sid" "$MJ_LEDGER_FIELD_AWK"'
+    index($0, s) && mjfield($0, "session") == s { t = mjfield($0, "ts"); if (t > last) last = t }
+    END { print last }' "$MJ_STATE_DIR/ledger.jsonl")"
+  [ -n "$last" ] || last="$(sed -n 's/^started_at: //p' "$f" | head -n 1)"
+  max="$(mj_duration_secs "$(mj_pol session.stranded_after)" 2>/dev/null || true)"
+  last_e="$(mj_epoch "$last" 2>/dev/null || true)"; now_e="$(mj_epoch "$(mj_now)" 2>/dev/null || true)"
+  if [ -n "$max" ] && [ -n "$last_e" ] && [ -n "$now_e" ]; then
+    [ $((now_e - last_e)) -lt "$max" ] || return 1
+  fi
+  printf '%s' "$sid"
+}
+
+# Whether provider session <psession> is a guest of another live worker here (I3061), and of
+# which: prints "<worker session id>|<why>" and returns 0 when it is, returns 1 when it is the
+# worker. The rule is stated at MJ_CAPTURE_LIFECYCLE. The start event's decision is kept
+# beside the open episodes (mj_capture_guest_file) and holds for the episode's whole life, so
+# the end reads what the start saw: after the worker left, and when a second session arrived.
+mj_capture_guest_dir()  { printf '%s/sessions-guest' "$MJ_STATE_DIR"; }
+mj_capture_guest_file() { printf '%s/%s' "$(mj_capture_guest_dir)" "$(mj_session_key "${1:-}")"; }
+mj_capture_guest_of() {
+  local provider="$1" psession="$2" attended marker envk f w sid mine="" id="" opened="" kept line
+  [ -n "$psession" ] || return 1
+  marker="$(mj_capture_guest_file "$psession")"
+  attended="$(mj_capture_attended "$provider")"
+  if [ "$attended" = 1 ]; then rm -f "$marker"; return 1; fi
+  # its own episode, when the start event fires again on a resume or the end arrives
+  f="$(mj_session_key_file "$psession")"
+  [ -f "$f" ] && mine="$(sed -n 's/^session_id: //p' "$f" | head -n 1)"
+  if mj_load_current; then
+    w="$(mj_cur worktree)"
+    if [ -z "$w" ] || [ "$w" = "$MJ_ROOT" ]; then id="$(mj_cur id)"; fi
+    [ -z "$id" ] || opened="$(mj_task_opening_session "$id")"
+  fi
+  # a guest that went on to start a task of its own is that task's worker
+  if [ -n "$mine" ] && [ "$opened" = "$mine" ]; then rm -f "$marker"; return 1; fi
+  # What the start decided, kept as "<worker episode>|<this episode>|<why>", for as long as
+  # that episode of this provider session is the one open; a marker an episode closed by hand
+  # left behind decides nothing.
+  if [ -f "$marker" ]; then
+    kept="$(head -n 1 "$marker")"
+    w="${kept#*|}"; w="${w%%|*}"
+    if [ -n "$mine" ] && [ "$w" = "$mine" ]; then
+      printf '%s|%s\n' "${kept%%|*}" "${kept#*|*|}"; return 0
+    fi
+    rm -f "$marker"
+  fi
+  [ -z "$mine" ] || return 1
+  mj_load_policy 2>/dev/null || true
+  # (a) the hook's environment names another provider session, live here
+  envk="$(mj_provider_session_env)"
+  if [ -n "$envk" ] && [ "$(mj_session_key "$envk")" != "$(mj_session_key "$psession")" ]; then
+    if sid="$(mj_capture_live_episode "$(mj_session_key_file "$envk")")"; then
+      printf '%s|started inside provider session %s, which is live here\n' "$sid" "$envk"; return 0
+    fi
+  fi
+  # (b) the active task was opened by another live provider session, or (c) nobody attends
+  # this session and another one is live here
+  [ "$(mj_cur outcome)" = active ] || opened=""
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    sid="$(mj_capture_live_episode "${line#*|}")" || continue
+    if [ -n "$opened" ] && [ "$sid" = "$opened" ]; then
+      printf '%s|task %s is held by episode %s, which is live here\n' "$sid" "$id" "$sid"; return 0
+    elif [ "$attended" = 0 ]; then
+      printf '%s|nobody attends it and episode %s is live here\n' "$sid" "$sid"; return 0
+    fi
+  done <<EOF
+$(mj_session_open_list)
+EOF
+  return 1
+}
+
 # Opening the episode is half of it. The other half is that the worker which just started
 # is told what the last one left, and this is the only moment at which telling it costs
 # nothing: the provider adds what this event writes to standard output to the context it is
@@ -1621,7 +1735,10 @@ mj_capture_safe() {
 # resolves, and nothing reads it unless a worker remembers to ask. That is the same
 # failure the whole design is against, moved one step later.
 mj_capture_session_start() {
-  local provider="$1" psession="$2" source="$3" out
+  local provider="$1" psession="$2" source="$3" out guest=""
+  # A guest of another live worker (I3061) is decided before its episode exists, so that the
+  # decision is about the checkout as this session found it.
+  guest="$(mj_capture_guest_of "$provider" "$psession")" || guest=""
   set -- --if-open keep --provider "$provider"
   [ -n "$psession" ] && set -- "$@" --provider-session "$psession"
   out="$( (mj_session_start "$@") 2>&1 )" || {
@@ -1629,6 +1746,15 @@ mj_capture_session_start() {
     mj_err "capture session: the episode did not open; see the log beside the working contexts"
     return 0; }
   mj_err "capture session: $(printf '%s' "$out" | head -n 1)${source:+ (source $source)}"
+  # A guest's episode is local and bound to nothing: the decision is kept for its end, and it
+  # joins the mesh, below, without the task (mj_capture_mesh_join reads the marker).
+  if [ -n "$guest" ]; then
+    local own; own="$(sed -n 's/^session_id: //p' "$(mj_session_key_file "$psession")" 2>/dev/null | head -n 1)"
+    mkdir -p "$(mj_capture_guest_dir)" 2>/dev/null \
+      && printf '%s|%s|%s\n' "${guest%%|*}" "$own" "${guest#*|}" > "$(mj_capture_guest_file "$psession")" 2>/dev/null || true
+    mj_session_context_log "$provider start event: provider session $psession is a guest of episode ${guest%%|*}, not the worker: ${guest#*|}"
+    mj_err "capture session: provider session $psession is not the worker here (${guest#*|}); its episode stays local"
+  fi
 
   # The briefing is best-effort and never decides the event: an episode that opened and
   # could not be described is worth more than no episode, and a hook that failed because a
@@ -1660,7 +1786,9 @@ Mesh session: $joined — this session is on the mesh under that id; claim the p
     ready\ http://*)
       # shellcheck source=rust_bin.sh
       . "$MJ_LIB_DIR/rust_bin.sh"
-      monitor="$(mj_rust_monitor_brief "$MJ_ROOT" "$MJ_HOME")" ;;
+      # the address serve ensure just answered with, so the brief does not ask for it again
+      local url="${server#ready }"
+      monitor="$(mj_rust_monitor_brief "$MJ_ROOT" "$MJ_HOME" "${url%% *}")" ;;
   esac
   mj_derive_briefing "$server" "$mesh" "$monitor" 2>/dev/null || mj_session_context_log "$provider start event: the briefing could not be assembled"
   # How to keep itself awake and reporting (ADR 0136), told to every provider's session the
@@ -1746,7 +1874,9 @@ mj_capture_mesh_join() {
   # The task is this session's to carry or none (ADR 0164), resolved through
   # mj_record_attribution as the episode its provider session opened: a second window joins
   # the mesh without claiming the task the first window's episode opened.
+  # A guest of another live worker (I3061) never carries the task, whatever attribution says.
   MJ_SESSION_KEY="$psession" mj_record_attribution
+  [ -f "$(mj_capture_guest_file "$psession")" ] && MJ_RECORD_TASK=""
   if [ -n "$MJ_RECORD_TASK" ] && [ "$(mj_cur outcome)" = active ]; then
     set -- "$@" --task "$MJ_RECORD_TASK" --intent "$(mj_cur task)"
   fi
@@ -1855,7 +1985,9 @@ mj_capture_session_compact() {
   # own switch, independent of the checkpoint's: the two record different things, and the
   # checkpoint's `return 0` used to sit above this line, which would have made one switch
   # silently govern the other.
-  if [ "$(mj_pol session.knowledge_on_compact)" != false ]; then
+  if [ -n "$psession" ] && [ -f "$(mj_capture_guest_file "$psession")" ]; then
+    mj_err "capture session: provider session $psession is not the worker here, so no knowledge is derived"
+  elif [ "$(mj_pol session.knowledge_on_compact)" != false ]; then
     out="$( (mj_cmd_knowledge derive) 2>&1 )" \
       && mj_err "capture session: knowledge derived: $(printf '%s' "$out" | tail -n 1)" \
       || mj_capture_session_failed "$provider" compact "the knowledge was not derived: $(printf '%s' "$out" | tail -n 1)"
@@ -1885,8 +2017,22 @@ mj_capture_end_room() {
 }
 
 mj_capture_session_end() {
-  local provider="$1" psession="$2" reason="$3" outcome=interrupted out
+  local provider="$1" psession="$2" reason="$3" outcome=interrupted out guest=""
   case ",$(mj_lifecycle_keys "$provider" 10)," in *",$reason,"*) outcome=closed ;; esac
+  # A guest's end (I3061) leaves the worker's task and the tracked tree exactly as they were:
+  # no closing checkpoint, no continuation, no handover of the task, and its record, if its
+  # episode is open, goes to this checkout's local store and is never committed.
+  guest="$(mj_capture_guest_of "$provider" "$psession")" || guest=""
+  if [ -n "$guest" ]; then
+    mj_capture_mesh_leave "$provider" "$psession"
+    out="$( (MJ_SESSION_LOCAL_RECORD=1 mj_session_close --if-none ignore --outcome "$outcome" \
+      --provider-session "$psession" < /dev/null) 2>&1 )" \
+      || mj_capture_session_failed "$provider" end "the guest episode did not close: $(printf '%s' "$out" | tail -n 1)"
+    rm -f "$(mj_capture_guest_file "$psession")"
+    mj_session_context_log "$provider end event: provider session $psession is a guest of episode ${guest%%|*} (${guest#*|}); the task was not handed over and no tracked record was written${out:+; local record $(printf '%s\n' "$out" | tail -n 1)}"
+    mj_err "capture session: provider session $psession is not the worker here; the task is untouched${out:+ and its record stays local at $(printf '%s\n' "$out" | tail -n 1)}"
+    return 0
+  fi
   # shellcheck source=handover.sh
   . "$MJ_LIB_DIR/handover.sh"
   # The same reasoning as the compaction event, with one difference: an end that cannot read

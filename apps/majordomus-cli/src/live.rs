@@ -18,11 +18,15 @@
 //! # What is watched, and why it is these files
 //!
 //! Git announces every move of the repository by writing a small, fixed set of files:
-//! `HEAD`, the staging index, `packed-refs`, the reflog, and the in-progress markers a
-//! merge or a rebase leaves. A commit, a checkout, a reset, a merge, a rebase and a branch
-//! switch each write at least one of them. So the question "has the repository moved?"
-//! is [`Stamp`]: the size and modification time of those files, hashed — one `stat` per
-//! watched file, taken on the request's own thread before it is answered, which
+//! `HEAD`, the staging index, `packed-refs`, the reflog, the loose ref of the branch `HEAD`
+//! names, and the in-progress markers a merge or a rebase leaves. A commit, a checkout, a
+//! reset, a merge, a rebase and a branch switch each write at least one of them. The
+//! branch's ref is among them because a commit writes it last, after the reflog: a stamp
+//! without it could be taken between the two writes and call a generation current that had
+//! read the previous head ([`Stamp`]'s `branch_ref`, I5378). So the question "has the
+//! repository moved?" is [`Stamp`]: the size and modification time of those files, hashed —
+//! one `stat` per watched file and one read of `HEAD`, taken on the request's own thread
+//! before it is answered, which
 //! `the_stamp_is_cheap_enough_to_take_on_every_request` holds to well under the
 //! millisecond that would make it matter. No thread, no interval, no watcher to leak, and
 //! nothing over the network.
@@ -159,6 +163,10 @@ pub const SALT: &str = "live/repository-generation";
 pub struct Stamp {
     root: PathBuf,
     paths: Vec<String>,
+    /// The per-worktree `HEAD`, read on every take to find the branch it names.
+    head: PathBuf,
+    /// The directory a branch's loose ref lives under (`--git-common-dir`).
+    common: PathBuf,
 }
 
 impl Stamp {
@@ -190,7 +198,36 @@ impl Stamp {
         Some(Stamp {
             root: root.to_path_buf(),
             paths,
+            head: git_dir.join("HEAD"),
+            common,
         })
+    }
+
+    /// The loose ref of the branch `HEAD` names, absolute, read afresh: a branch switch moves
+    /// `HEAD` itself, so the file it names is looked up on every take and never remembered.
+    ///
+    /// It is watched because a commit moves it last. Git appends the reflog (`logs/HEAD`)
+    /// before it renames the branch's lock file over `refs/heads/<branch>`, and that rename
+    /// changes neither `refs` nor any other watched file. A stamp taken between the two
+    /// writes is the stamp of the finished commit, while the head read beside it is still
+    /// the previous one. A generation built in that window was current by every other
+    /// measure and showed the old head until git next moved (I5378, case 1096).
+    ///
+    /// `None` for a detached `HEAD`, whose commit is in `HEAD` itself, and for anything that
+    /// is not a plain relative ref name.
+    fn branch_ref(&self) -> Option<String> {
+        let text = std::fs::read_to_string(&self.head).ok()?;
+        let name = text.strip_prefix("ref: ")?.trim();
+        let plain = Path::new(name);
+        for part in plain.components() {
+            let std::path::Component::Normal(_) = part else {
+                return None;
+            };
+        }
+        if name.is_empty() {
+            return None;
+        }
+        Some(self.common.join(plain).to_string_lossy().into_owned())
     }
 
     /// The files this stamp is taken over, absolute. The hash sorts them, so this order
@@ -218,7 +255,15 @@ impl Stamp {
     /// assert_eq!(watch.take(), watch.take());
     /// ```
     pub fn take(&self) -> String {
-        crate::environment::cache::fingerprint_of(&self.root, &self.paths, &[SALT])
+        match self.branch_ref() {
+            Some(branch) => {
+                let mut paths = Vec::with_capacity(self.paths.len() + 1);
+                paths.extend_from_slice(&self.paths);
+                paths.push(branch);
+                crate::environment::cache::fingerprint_of(&self.root, &paths, &[SALT])
+            }
+            None => crate::environment::cache::fingerprint_of(&self.root, &self.paths, &[SALT]),
+        }
     }
 }
 
@@ -1246,6 +1291,78 @@ mod tests {
             .output()
             .expect("git");
         assert_ne!(before, watch.take(), "a commit is a move");
+    }
+
+    /// A commit renames the branch's ref into place after it has written the reflog, and that
+    /// rename touches no other watched file. Written here alone, as the last step of a commit
+    /// lands, it must still move the stamp: otherwise a stamp taken between the reflog and the
+    /// ref is the finished commit's, over a head read before it (I5378, case 1096).
+    #[test]
+    fn the_branch_ref_moving_alone_moves_the_stamp() {
+        let dir = repo();
+        let git = |args: &[&str]| {
+            let out = Command::new("git")
+                .arg("-C")
+                .arg(dir.path())
+                .args(args)
+                .output()
+                .expect("git");
+            String::from_utf8_lossy(&out.stdout).trim().to_string()
+        };
+        let branch = git(&["symbolic-ref", "HEAD"]);
+        let first = git(&["rev-parse", "HEAD"]);
+        git(&["commit", "-q", "--allow-empty", "-m", "two"]);
+        let second = git(&["rev-parse", "HEAD"]);
+        let loose = dir.path().join(".git").join(&branch);
+        assert!(
+            loose.is_file(),
+            "the branch's ref is a loose file after a commit"
+        );
+        let watch = Stamp::watching(dir.path()).expect("a work tree");
+        let before = watch.take();
+        // only the ref moves, back to the first commit: no reflog, no index, no `refs` entry
+        std::fs::write(&loose, format!("{first}\n")).expect("the branch's ref");
+        assert_ne!(second, first);
+        assert_ne!(before, watch.take(), "the branch's ref is watched");
+    }
+
+    #[test]
+    fn a_detached_head_names_no_branch_ref_and_still_moves_the_stamp() {
+        let dir = repo();
+        let watch = Stamp::watching(dir.path()).expect("a work tree");
+        let before = watch.take();
+        Command::new("git")
+            .arg("-C")
+            .arg(dir.path())
+            .args(["checkout", "-q", "--detach"])
+            .output()
+            .expect("git");
+        assert_eq!(
+            watch.branch_ref(),
+            None,
+            "a detached HEAD holds its own commit"
+        );
+        assert_ne!(
+            before,
+            watch.take(),
+            "detaching rewrites HEAD, which is watched"
+        );
+    }
+
+    #[test]
+    fn a_head_that_names_no_plain_relative_ref_watches_no_branch() {
+        let dir = repo();
+        let head = dir.path().join(".git").join("HEAD");
+        let watch = Stamp::watching(dir.path()).expect("a work tree");
+        for text in ["ref: \n", "ref: /etc/hosts\n", "ref: ../outside\n"] {
+            std::fs::write(&head, text).expect("HEAD");
+            assert_eq!(watch.branch_ref(), None, "{text:?}");
+        }
+        std::fs::write(&head, "ref: refs/heads/other\n").expect("HEAD");
+        let named = watch.branch_ref().expect("a plain ref name is watched");
+        assert!(named.ends_with("refs/heads/other"), "{named}");
+        std::fs::remove_file(&head).expect("HEAD");
+        assert_eq!(watch.branch_ref(), None, "no HEAD names no branch");
     }
 
     #[test]

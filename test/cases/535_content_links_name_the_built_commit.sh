@@ -5,12 +5,13 @@
 # and what it writes is committed (site/content, site/data/generated). A committed file cannot
 # name the commit it is in, so it writes a placeholder ref, and scripts/site-build
 # pins it in the built site to the ref site/templates/source-links.html gives template-made links
-# (case 533): the commit data/build.json records, master when the build is dirty or unknown.
+# (case 533): the commit data/build.json records, and no ref at all when the build is dirty or
+# unknown — the link is then the build's own record, /build.json, which says why (I4298).
 #
 #   1. the projection writes the placeholder, never master, for a tracked file and a directory;
 #   2. rendered by zola in a fixture site, the placeholder reaches the HTML intact, and the pass
-#      (scripts/site-build --pin-source-refs) makes it the commit of a clean build, master for a
-#      dirty build, an unknown commit and no build.json; the full build runs that same pass over
+#      (scripts/site-build --pin-source-refs) makes it the commit of a clean build, and links
+#      /build.json for a dirty build, an unknown commit and no build.json; the full build runs that same pass over
 #      its output after zola;
 #   3. a placeholder the pass cannot resolve (outside a blob/ or tree/ link, or percent-encoded)
 #      refuses the build (exit 10), and scripts/ci/link-check refuses a placeholder link by name;
@@ -71,6 +72,19 @@ render() {
 }
 # hrefs <public>: the forge links of the page, one per line
 hrefs() { grep -oE "href=\"$REPO/[^\"]*\"" "$1/x/index.html" | sed 's/^href="//; s/"$//' | LC_ALL=C sort; }
+RECORD="$(sed -n 's/^base_url = "\(.*\)"/\1/p' "$ROOT/site/config.toml")/build.json"
+# unpinned_as <site-build> <public> <build.json or "">: the pass leaves no forge link, and every one
+# of the three is a link to the build's record
+unpinned_as() {
+  local pub="$T/pin.$RANDOM"; rm -rf "$pub"; cp -R "$2" "$pub"
+  local bj="$T/build.$RANDOM.json"; [ -z "$3" ] || printf '%s\n' "$3" > "$bj"
+  rc=0; "$1" --pin-source-refs "$pub" "$bj" > pin.out 2>&1 || rc=$?
+  [ "$rc" = 0 ] || { echo "    the pass failed ($rc): $(cat pin.out)"; return 1; }
+  local got; got="$(hrefs "$pub")"
+  [ -z "$got" ] || { echo "    build ${3:-(no build.json)}: still links into the forge: $got"; return 1; }
+  [ "$(grep -oF "href=\"$RECORD\"" "$pub/x/index.html" | grep -c .)" = 3 ] \
+    || { echo "    build ${3:-(no build.json)}: the three links do not answer $RECORD: $(cat "$pub/x/index.html")"; return 1; }
+}
 # pinned_as <site-build> <public> <build.json or ""> <ref>: the pass makes every link name <ref>
 pinned_as() {
   local pub="$T/pin.$RANDOM"; rm -rf "$pub"; cp -R "$2" "$pub"
@@ -85,9 +99,9 @@ pinned_as() {
 # pins <site-build> <public>: 0 when every kind of build names what it must
 pins() {
   pinned_as "$1" "$2" "{\"commit\": \"$COMMIT\", \"dirty\": false}" "$COMMIT" || return 1
-  pinned_as "$1" "$2" "{\"commit\": \"$COMMIT\", \"dirty\": true}" master || return 1
-  pinned_as "$1" "$2" '{"commit": "unknown", "dirty": false}' master || return 1
-  pinned_as "$1" "$2" "" master || return 1
+  unpinned_as "$1" "$2" "{\"commit\": \"$COMMIT\", \"dirty\": true}" || return 1
+  unpinned_as "$1" "$2" '{"commit": "unknown", "dirty": false}' || return 1
+  unpinned_as "$1" "$2" "" || return 1
 }
 
 HAVE_ZOLA=1
@@ -146,7 +160,7 @@ rc=0; projected "$MA" >/dev/null || rc=$?
 
 # a copy of site-build beside the library it sources, whose pass names master whatever the build is
 M="$T/mutant"; mkdir -p "$M/scripts"; ln -s "$ROOT/lib" "$M/lib"
-sed 's/then \.commit else "master" end/then "master" else "master" end/' "$BUILD" > "$M/scripts/site-build"
+sed 's/then \.commit else "" end/then "master" else "master" end/' "$BUILD" > "$M/scripts/site-build"
 chmod +x "$M/scripts/site-build"
 cmp -s "$BUILD" "$M/scripts/site-build" && { echo "    the pass mutation changed nothing"; exit 1; }
 rc=0; pins "$M/scripts/site-build" "$PUB" >/dev/null || rc=$?

@@ -179,6 +179,13 @@ expect_grep 'no decision with id'
 "$MJ" adr list --json | grep -q '"valid":true'
 
 # ---------------------------------------------------------------- the doctrine, finding by finding
+# Start from a clean doctor so an unrelated wiring failure cannot supply exit 10.
+# The hooks name the executable by its path: a runner has no majordomus on PATH.
+printf '#!/bin/sh\n%s doctor\n' "$MJ" > .git/hooks/pre-commit
+printf '#!/bin/sh\n%s finish --check\n' "$MJ" > .git/hooks/pre-push
+chmod +x .git/hooks/pre-commit .git/hooks/pre-push
+expect_exit 0 "$MJ" doctor
+
 # Each check below mutates the one thing it is about and puts the tree back afterwards, so
 # a validator that passed for the wrong reason cannot hide behind an earlier mutation.
 probe() { # description, the text the finding must carry, then the mutation as a command
@@ -186,10 +193,14 @@ probe() { # description, the text the finding must carry, then the mutation as a
   cp "$adr1" "$T/keep.md"
   "$@"
   git add . >/dev/null
-  "$MJ" adr check >"$T/out" 2>&1 && { echo "    adr check passed despite: $what"; exit 1; }
-  grep -qF "$want" "$T/out" || { echo "    the finding for '$what' does not name the reason; got:"; cat "$T/out"; exit 1; }
-  "$MJ" doctor >"$T/dr" 2>&1 || true
-  grep -q '^FAIL adr' "$T/dr" || { echo "    doctor did not fail on: $what"; sed -n '/adr/p' "$T/dr"; exit 1; }
+  expect_exit 10 "$MJ" adr check
+  grep -qF "$want" <<<"$LAST_OUT" || { echo "    the finding for '$what' does not name the reason; got:"; echo "$LAST_OUT"; exit 1; }
+  # A printed finding alone used to pass this probe even when doctor exited 0.
+  expect_exit 10 "$MJ" doctor
+  expect_grep '^FAIL adr'
+  local failures
+  failures="$(grep -c '^FAIL ' <<<"$LAST_OUT")"
+  expect_grep "^doctor: $failures failure\(s\)$"
   cp "$T/keep.md" "$adr1"; git add . >/dev/null
 }
 mutate() { sed -i.bak "$1" "$adr1" && rm -f "$adr1.bak"; }
@@ -204,6 +215,7 @@ supersedes:\
   - adr-0777/'
 probe "a body section removed" 'missing or empty in section' mutate 's/^## Consequences$/## Aftermath/'
 probe "no front matter at all" 'no front matter' sed -i.bak '1,10d' "$adr1"
+rm -f .git/hooks/pre-commit .git/hooks/pre-push
 
 # an extracted record may not claim to have been accepted: this is the check that stops a
 # machine's inference becoming repository truth by being written down

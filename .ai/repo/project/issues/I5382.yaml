@@ -1,0 +1,33 @@
+id: I5382
+milestone: ci-critical-path
+title: "A case that reaches the executable through another tool says so, and a push without one leaves it to CI"
+slug: a-case-that-needs-the-executable-says-so
+priority: p2
+profile: implementation
+parallel_safe: true
+serves: []
+objective: "The four fast cases that reach the executable through another tool (1022, 3125, 331 and 4235) call rust_bin, so that scripts/ci/run-plan --before-push leaves them to CI by name on a host with no executable of the tree's generation, as rule project.a-push-runs-what-ci-would-find-first v3 already says of a case that calls it."
+why: "On 2026-12-24 a push of #3773's branch from a host with no executable of that tree was told that four cases had failed and that CI would refuse the push for the same reason. None had judged the change: scripts/reap-orphans answered 'liveness could not be measured (no executable of this tree answers ...)' in cases 1022 and 3125, knowledge nodes 'the index could not be asked' in case 331, and plan done exit 12 in case 4235. On a train top the hook refuses the push for it."
+current_state: "scripts/ci/run-plan leaves a fast case out when no executable exists and the case calls rust_bin. These four do not call it, so they run and fail."
+desired_state: "Each of the four asks for the executable before it uses it. run-plan and the rule are unchanged: a case that reaches the executable without calling rust_bin is still a failure."
+scope:
+  - ".ai/repo/project/issues/I5382.yaml"
+  - "test/cases/1022_worktrees_share_build_intermediates.sh"
+  - "test/cases/3125_the_reaper_asks_cargo_for_the_build_dir.sh"
+  - "test/cases/331_knowledge_nodes_is_gated.sh"
+  - "test/cases/4235_an_evidence_token_is_matched_whole.sh"
+  - "test/cases/3948_a_local_gate_reports_and_ci_decides.sh"
+non_scope:
+  - "Widening what run-plan leaves to CI, which rule v3 limits to the launcher's refusal and rust_bin"
+  - "Finding every other case that reaches the executable without calling rust_bin"
+depends_on: []
+acceptance_criteria:
+  - "With no executable, run-plan --before-push names each of the four as left out and runs none of them; case 3948 runs it over the real four and fails when one stops calling rust_bin"
+  - "With an executable the four run and pass as before"
+validation:
+  - "bash test/run.sh 3948_a_local_gate_reports_and_ci_decides"
+  - "bash test/run.sh 1022_worktrees_share_build_intermediates 3125_the_reaper_asks_cargo_for_the_build_dir 331_knowledge_nodes_is_gated 4235_an_evidence_token_is_matched_whole"
+  - "majordomus plan validate"
+evidence_required:
+  - "a_local_gate_reports_and_ci_decides_test"
+created_at: 2026-12-24

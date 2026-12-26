@@ -28,18 +28,20 @@
 //! # What is refused
 //!
 //! The plan is a verdict, not only a selection. A single file over the shard budget, more
-//! shards than the profile allows, a selected file that names this machine (the checkout's
-//! own absolute path or the home directory of the account packing it), and an empty
-//! selection are findings, and a pack with a finding is not built.
+//! shards than the profile allows, a selected file that names a machine (the checkout's own
+//! absolute path or an account's home directory), and an empty selection are findings, and a pack with a finding is not built.
 //!
 //! The content is carried exactly as committed and never rewritten. A pack holds nothing
 //! the tracked tree does not, and what the tree may hold is decided where it is committed
 //! (`scripts/ci/no-machine-paths`, the publication checks). Credential shapes are therefore
 //! not redacted here: measured on this repository, the published-text table matches `sk-`
 //! inside ordinary words (`task-in-progress-…`), so redacting would hand the reader prose
-//! that was never written, and a digest of content that was never committed. The one leak
-//! that can arise at packing time and not at commit time is the machine doing the packing,
-//! which is what is refused, with no false positive by construction.
+//! that was never written, and a digest of content that was never committed.
+//!
+//! An account's home directory is recognised by the text alone (`home-path` in
+//! `src/quality/leak-patterns.tsv`), never by comparing it with the home of whoever packs:
+//! that comparison refused on one host a commit that every other host accepted (I4578). Only
+//! the checkout's own path is read from the host, because no pattern describes it.
 //!
 //! ```
 //! use majordomus_cli::pack::{DropReason, fence_for};
@@ -61,6 +63,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::discovery::glob::Glob;
 use crate::order::{canonical, OrderKey, Ordered};
+use crate::quality::leaks::{LeakClass, Leaks};
 
 pub use shard::{fence_for, verify, PackVerdict};
 
@@ -79,34 +82,23 @@ pub const INDEX: &str = "00-INDEX.md";
 /// The share of the token budget a shard is filled to, in percent. The rest absorbs the
 /// difference between counting each file's block and counting the shard it lands in.
 const FILL_PERCENT: u64 = 95;
-/// The paths that name the machine a pack is built on: the checkout itself and the home
-/// directory of the account, each with a trailing separator so that a sibling with the
-/// same prefix is not one.
+/// The paths of the checkout a pack is built from, each with a trailing separator so that a
+/// sibling with the same prefix is not one.
 ///
 /// A path has more than one spelling — the one a shell's `$PWD` prints and the one the
 /// file system resolves it to, and on macOS `/var` and `/tmp` are `/private/var` and
 /// `/private/tmp` — so each is listed in every spelling it has.
 pub(crate) fn machine_paths(root: &Path) -> Vec<String> {
-    machine_paths_for(root, std::env::var_os("HOME").map(PathBuf::from))
-}
-
-/// [`machine_paths`] for the home directory `home`: none, `/`, and a hosted runner's home
-/// name no person's machine and add nothing to the checkout.
-fn machine_paths_for(root: &Path, home: Option<PathBuf>) -> Vec<String> {
-    let mut bases = vec![root.to_path_buf()];
-    bases.extend(home.filter(|h| h.as_os_str().len() > 1 && !is_runner_home(h)));
+    let resolved = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
     let mut out = BTreeSet::new();
-    for base in bases {
-        let resolved = std::fs::canonicalize(&base).unwrap_or_else(|_| base.clone());
-        for p in [base, resolved] {
-            let s = p.display().to_string();
-            if let Some(short) = s.strip_prefix("/private") {
-                if short.starts_with('/') {
-                    out.insert(format!("{short}/"));
-                }
+    for p in [root.to_path_buf(), resolved] {
+        let s = p.display().to_string();
+        if let Some(short) = s.strip_prefix("/private") {
+            if short.starts_with('/') {
+                out.insert(format!("{short}/"));
             }
-            out.insert(format!("{s}/"));
         }
+        out.insert(format!("{s}/"));
     }
     out.into_iter().collect()
 }
@@ -886,11 +878,11 @@ pub(crate) fn plan_with(
             drop(&e.path, DropReason::Binary, &mut dropped);
             continue;
         };
-        if let Some(line) = names_machine(&text, &machine) {
+        if let Some((line, what)) = names_machine(&text, &machine) {
             findings.push(PackFinding::new(
                 "pack.leak",
                 Some(&e.path),
-                format!("line {line} names this machine: the checkout's path or the account's home directory"),
+                format!("line {line} names {what}"),
                 "write what the path means rather than the path, commit, and plan again; a pack never carries it",
             ));
         }
@@ -1016,30 +1008,21 @@ pub(crate) fn plan_with(
     })
 }
 
-/// Is `home` the home of a hosted CI runner, as the repository's one definition of that
-/// shape says (`runner-path` in `src/quality/leak-patterns.tsv`)? Such a home names no
-/// person's machine, and the definition itself, which the pack carries, spells it out.
-fn is_runner_home(home: &Path) -> bool {
-    let text = format!("{}/", home.display());
-    crate::quality::leaks::Leaks::shipped()
-        .map(|l| {
-            !l.scan(
-                text.as_bytes(),
-                &[crate::quality::leaks::LeakClass::RunnerPath],
-            )
-            .is_empty()
-        })
-        .unwrap_or(false)
-}
-
-/// The first line of `text` naming one of `machine`, 1-based.
-pub(crate) fn names_machine(text: &str, machine: &[String]) -> Option<usize> {
-    if !machine.iter().any(|m| text.contains(m.as_str())) {
-        return None;
-    }
-    text.lines()
+/// The first line of `text` that names a machine, 1-based, and what it names: a path of the
+/// checkout in `machine`, or an account's home directory by the shape of the text. The second
+/// does not depend on the host, so the same commit is refused on every one of them or on none.
+pub(crate) fn names_machine(text: &str, machine: &[String]) -> Option<(usize, &'static str)> {
+    let checkout = text
+        .lines()
         .position(|l| machine.iter().any(|m| l.contains(m.as_str())))
-        .map(|n| n + 1)
+        .map(|n| (n + 1, "this machine: the checkout's path"));
+    let home = Leaks::shipped()
+        .expect("the compiled-in leak patterns compile")
+        .scan(text.as_bytes(), &[LeakClass::HomePath])
+        .into_iter()
+        .map(|l| (l.line, "an account's home directory"))
+        .min();
+    [checkout, home].into_iter().flatten().min_by_key(|f| f.0)
 }
 
 /// Run git in `root` with `input` on its standard input and answer what it printed. A git

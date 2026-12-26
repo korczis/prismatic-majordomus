@@ -1,0 +1,148 @@
+#!/usr/bin/env node
+// js-coverage: every line of JavaScript a change adds or modifies is run by a test, or carries a
+// written reason why it cannot be (I4888; rule project.new-code-is-covered; the owner's order that
+// UI code is proved by real end-to-end tests in a real browser, refused by a gate).
+//
+//   scripts/js-coverage gate [--browser DIR] [--node DIR] [--base REF] [--root DIR]
+//       the changed lines since BASE (default MJ_COVERAGE_BASE, else the merge base of HEAD and
+//       origin/master; the working tree and untracked files included), held against the
+//       readings: browser JavaScript under share/ui and share/cockpit against --browser, the
+//       directory scripts/lib/browser.mjs fills when MJ_JS_COVERAGE_DIR is set; Node scripts
+//       against --node, a NODE_V8_COVERAGE directory, and named as not judged without one
+//   scripts/js-coverage lines (--browser DIR | --node DIR) FILE... [--root DIR]
+//       every executable line of each FILE, not only the changed ones
+//   scripts/js-coverage report [--browser DIR] [--node DIR] [--rust-lcov FILE] [--lcov FILE]
+//                              [--out FILE] [--root DIR]
+//       the readings as LCOV (--lcov) and, joined with the Rust measurement that
+//       `scripts/rust-coverage --lcov` writes, as one document per file and line (--out)
+//
+// A line that cannot run under the tests says why, as its trailing comment or alone on the line
+// above: `// untested: <reason>`; a block sits between `// untested-begin: <reason>` and
+// `// untested-end`. Every exemption is listed with its reason on every run; a marker without a
+// reason is a finding.
+//
+// Exit: 0 every held line ran; 10 a held line never ran, or a marker has no reason; 12 BLOCKED,
+// the reading is missing or is not of this tree (a changed browser line and no browser reading
+// is never a pass); 13 UNKNOWN, git cannot name the base; 2 usage. The codes are the Rust
+// differential's (scripts/ci/coverage-differential), so a caller learns one vocabulary.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as cov from './lib/js-coverage.mjs';
+
+// the usage is this file's header, so the two cannot disagree
+const HEADER = readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\n').slice(1);
+const USAGE = HEADER.slice(0, HEADER.findIndex((l) => !l.startsWith('//')))
+  .map((l) => l.replace(/^\/\/ ?/, '')).join('\n');
+
+export function parse(argv) {
+  const opts = { files: [] };
+  const valued = new Set(['--browser', '--node', '--base', '--root', '--rust-lcov', '--lcov',
+    '--out']);
+  const [sub, ...rest] = argv;
+  for (let i = 0; i < rest.length; i++) {
+    const a = rest[i];
+    if (valued.has(a)) {
+      if (i + 1 >= rest.length) throw new Error(`${a} needs a value`);
+      opts[a.slice(2).replace(/-(\w)/g, (_, c) => c.toUpperCase())] = rest[++i];
+    } else if (a.startsWith('--')) {
+      throw new Error(`unknown option ${a}`);
+    } else {
+      opts.files.push(a);
+    }
+  }
+  return { sub, opts };
+}
+
+function say(out, lines) { for (const l of lines) out(l); }
+
+export function main(argv, io = { log: console.log, error: console.error }) {
+  let sub;
+  let opts;
+  try {
+    ({ sub, opts } = parse(argv));
+  } catch (e) {
+    io.error(`js-coverage: ${e.message}`);
+    return 2;
+  }
+  if (sub === 'help' || sub === '--help' || sub === '-h') { io.log(USAGE); return 0; }
+  if (!['gate', 'lines', 'report'].includes(sub)) {
+    io.error(`js-coverage: ${sub ? `unknown subcommand '${sub}'` : 'a subcommand is needed'}`);
+    io.error(USAGE);
+    return 2;
+  }
+  const root = resolve(opts.root || join(dirname(fileURLToPath(import.meta.url)), '..'));
+  const browser = opts.browser ? cov.read(opts.browser, root, 'browser') : null;
+  const node = opts.node ? cov.read(opts.node, root, 'node') : null;
+  const trouble = [];
+  if (opts.browser && !browser) trouble.push(`no browser reading at ${opts.browser}`);
+  if (opts.node && !node) trouble.push(`no node reading at ${opts.node}`);
+  for (const r of [browser, node].filter(Boolean)) {
+    trouble.push(...r.foreign.values(), ...r.unreadable.map((u) => `an unreadable reading: ${u}`));
+  }
+
+  if (sub === 'report') {
+    const parts = [];
+    if (browser) parts.push({ language: 'javascript', text: cov.lcov(browser.files) });
+    if (node) parts.push({ language: 'javascript', text: cov.lcov(node.files) });
+    if (opts.rustLcov) {
+      if (!existsSync(opts.rustLcov)) trouble.push(`no Rust LCOV at ${opts.rustLcov}`);
+      else parts.push({ language: 'rust', text: readFileSync(opts.rustLcov, 'utf8') });
+    }
+    say(io.error, trouble.map((t) => `blocked ${t}`));
+    if (trouble.length) return 12;
+    const js = parts.filter((p) => p.language !== 'rust');
+    if (opts.lcov) writeFileSync(opts.lcov, js.map((p) => p.text).join(''));
+    const doc = cov.joined(parts);
+    if (opts.out) writeFileSync(opts.out, JSON.stringify(doc, null, 1) + '\n');
+    for (const [language, t] of Object.entries(doc.totals).sort()) {
+      const n = Object.values(doc.files).filter((f) => f.language === language).length;
+      io.log(`js-coverage report: ${language} ${t.covered}/${t.lines} line(s) ran `
+        + `across ${n} file(s)`);
+    }
+    return 0;
+  }
+
+  let want;
+  let from = null;
+  if (sub === 'lines') {
+    if (!opts.files.length || (!opts.browser && !opts.node)) {
+      io.error('js-coverage: lines needs --browser DIR or --node DIR and at least one FILE');
+      return 2;
+    }
+    want = new Map(opts.files.map((f) => {
+      const text = existsSync(join(root, f)) ? readFileSync(join(root, f), 'utf8') : '';
+      return [f, new Set(text.split('\n').map((_, i) => i + 1))];
+    }));
+    for (const f of opts.files) if (!existsSync(join(root, f))) trouble.push(`no file ${f}`);
+  } else {
+    from = cov.base(root, opts.base);
+    if (!from) {
+      const why = opts.base ? `${opts.base} is not a commit`
+        : 'no MJ_COVERAGE_BASE and no merge base with origin/master';
+      io.error(`js-coverage: UNKNOWN: no base to measure the change from (${why})`);
+      return 13;
+    }
+    want = cov.changedLines(root, from);
+  }
+  const verdict = cov.judge(root, want, (kind) => (kind === 'browser' ? browser : node));
+  trouble.push(...verdict.blocked);
+  say(io.log, verdict.skipped.map((s) => `skipped ${s}`));
+  say(io.log, verdict.listed.map((l) => `exempt  ${l}`));
+  say(io.error, verdict.missing.map((m) => `FAIL    ${m}`));
+  say(io.error, trouble.map((t) => `blocked ${t}`));
+  const total = [...want.values()].reduce((a, s) => a + s.size, 0);
+  const since = from ? ` since ${from.slice(0, 12)}` : '';
+  const blocked = trouble.length ? `, ${trouble.length} blocked` : '';
+  io.log(`js-coverage ${sub}: ${total} line(s) held${since} across ${want.size} file(s); `
+    + `${verdict.held} never ran: ${verdict.listed.length} exempt with a reason, `
+    + `${verdict.missing.length} finding(s)${blocked}`);
+  if (verdict.missing.length) return 10;
+  if (trouble.length) return 12;
+  io.log(`PASS: every held line of JavaScript ran under the tests or says why it cannot`);
+  return 0;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exitCode = main(process.argv.slice(2));
+}

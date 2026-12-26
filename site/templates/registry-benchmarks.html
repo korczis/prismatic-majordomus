@@ -83,7 +83,7 @@
         <dt class="text-body-subtle">file</dt><dd class="min-w-0 break-all"><a href="{{ <source_blob path={bl.path} /> }}" class="break-all font-mono text-fg-brand hover:underline inline-block py-1">{{ bl.path }}</a></dd>
         <dt class="text-body-subtle">host</dt><dd class="font-mono text-heading">{{ bl.provenance.host | default(value="not recorded") }}</dd>
         <dt class="text-body-subtle">build</dt><dd class="font-mono text-heading">{{ bl.provenance.build_profile }} · {{ bl.provenance.os }} {{ bl.provenance.arch }} · majordomus-cli {{ bl.provenance.version }}</dd>
-        <dt class="text-body-subtle">commit</dt><dd class="min-w-0 break-all font-mono text-heading">{% if bl.provenance.commit %}<a href="{{ project.repository_url }}/commit/{{ bl.provenance.commit }}" class="text-fg-brand hover:underline">{{ bl.provenance.commit }}</a>{% else %}unknown{% endif %}{% if bl.provenance.dirty %} (dirty tree){% endif %}</dd>
+        <dt class="text-body-subtle">commit</dt><dd class="min-w-0 break-all font-mono text-heading">{% if bl.provenance.commit %}{{ <source_commit sha={bl.provenance.commit} label={bl.provenance.commit} class="text-fg-brand hover:underline" /> }}{% else %}unknown{% endif %}{% if bl.provenance.dirty %} (dirty tree){% endif %}</dd>
         <dt class="text-body-subtle">registry fingerprint</dt><dd class="min-w-0 break-all font-mono text-xs text-heading">{{ bl.provenance.registry_fingerprint }}{% if bl.provenance.registry_fingerprint != reg.registry.fingerprint %} <span class="text-body-subtle">(the registry has moved since; the baseline predates it)</span>{% endif %}</dd>
       </dl>
       <div class="mt-3 overflow-x-auto rounded-base border border-default" tabindex="0">

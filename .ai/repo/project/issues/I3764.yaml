@@ -2,6 +2,12 @@
 # allocated from the granted id block when the coordinator records it; current_state was read
 # on origin/master 91c0b5d5658.
 # rehomed from a-visitor-understands-and-checks-majordomus: that milestone derives PLANNED, and the campaign covers ACTIVE milestones only (O1); truthful-plan-surfaces is the ACTIVE milestone that holds the homepage's plan view (I2851) and the landing page reading one plan derivation
+# 2026-12-13, read on master 3332d7b19e3, and again 2026-12-23 on d732082a3b4e: the hero card draws no per-status
+# count (the owner took the plan's issues off the hero on 2026-10-22, I3917, and /roadmap/
+# carries every status count), so the status labels, per-status links and the progress bar of
+# this record have nothing to attach to on the card; the slice delivered is the roadmap link
+# beside the changelog link, outside any disclosure, held by homepage-check `plan-card` and
+# case 3737. The rest waits for a decision that puts statuses back on the hero, or is closed.
 id: "I3764"
 milestone: "truthful-plan-surfaces"
 title: "The homepage's plan card says what each status means, links each to its issues, draws progress, and invites the roadmap"
@@ -19,13 +25,15 @@ scope:
   - "site/data/marketing.toml"
   - "scripts/ci/homepage-check"
   - "test/cases/3737_the_plan_card_says_what_each_status_means.sh"
+  - "docs/PRODUCT.md"
+  - "site/i18n/cs/memory"
+  - "test/cases/333_homepage_narrative.sh"
   - ".ai/repo/project/issues/I3764.yaml"
 non_scope:
   - "The roadmap page's own summary, filters and collapsed groups (I3755) and its prose (I3751)"
   - "Release dates and the last delivery per open milestone on /roadmap/ and /ui (I3768)"
   - "The per-milestone progress bars of /roadmap/, the milestone pages and /ui (I3773); this card's one bar uses the same done-over-required rule"
   - "Which commit the delivery stages are observed at (I3769)"
-  - "Czech translations of the new labels; the translation memory is I3753's and is exported after this lands"
 acceptance_criteria:
   - "Every status the card draws carries its declared label, and no rendered label equals a status id lowercased"
   - "Every status count links to a fragment that exists in the built site and lists exactly that many issues of that status"

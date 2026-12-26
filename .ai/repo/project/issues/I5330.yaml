@@ -1,0 +1,31 @@
+id: I5330
+milestone: ci-critical-path
+title: "The working-directory probe starts lsof through the busy retry, so a stand-in written a moment ago is waited for, not read as no answer"
+slug: the-cwd-probe-starts-lsof-through-the-busy-retry
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "lease::host::working_directories_from starts its lsof through crate::process::retrying_busy, as the other two starts in lease/host.rs already do, so an ETXTBSY refusal is waited out instead of being returned as an empty map."
+why: "On 2026-12-20, rust (2) of #3698's run 50528876017 failed in lease::host::tests::working_directories_from_proc_or_from_lsof with left: {} where {42: /l/42, 43: /l/43} was expected. The run self-cancelled and the PR left the landing queue. The test writes a stand-in lsof and runs it at once; Linux refuses to exec a file a child forked by another test thread still holds open for writing (ETXTBSY, see src/process.rs), and working_directories_from turned that refusal into 'no process has a working directory'. The same race, in offload/remote.rs, is I4593."
+current_state: "working_directories_from calls Command::new(lsof).output() directly and returns an empty map on any start error, ETXTBSY included."
+desired_state: "The lsof start goes through retrying_busy; a stand-in that is busy for a moment is run once it is free, and only a start that stays busy, or another error, gives the empty map."
+serves: []
+scope:
+  - "apps/majordomus-cli/src/lease/host.rs"
+  - ".ai/repo/project/issues/I5330.yaml"
+depends_on: []
+acceptance_criteria:
+  - "Every Command start in apps/majordomus-cli/src/lease/host.rs goes through crate::process::retrying_busy"
+  - "lease::host::tests::working_directories_from_proc_or_from_lsof passes"
+validation:
+  - "majordomus plan validate"
+  - "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib lease::host"
+evidence_required: []
+created_at: 2026-12-20
+updated_at: 2026-12-21T16:54:52Z
+started_at: 2026-12-21T16:53:51Z
+started_event: sha256:c1c168cdeb0ecea405d20946bc56f73c727dd9d20f15a7a73e3bdc3500da15c4
+verified_at: 2026-12-21T16:54:20Z
+verified_event: sha256:8488e77ed62c51be1c860c798f20638b47d68f26a1878880f7c6ad7e81347c38
+completed_at: 2026-12-21T16:54:52Z
+completed_event: sha256:18912391e153135044aa550c2d6c769748278a4ad3f862ab1e38965132db914e

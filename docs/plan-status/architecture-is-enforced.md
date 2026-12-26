@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [architecture-is-enforced](https://majordomus.dev/plan/architecture-is-enforced/) | ACTIVE | 8/9 | 1 | 0 | 0 | 0 | 0 | A deliberate architectural violation fails a named gate; a red or cancelled full run is raised the day it happens; a rule is reported proven only when its proof ran; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. |
+| [architecture-is-enforced](https://majordomus.dev/plan/architecture-is-enforced/) | DONE | 9/9 | 0 | 0 | 0 | 0 | 0 | A deliberate architectural violation fails a named gate; a credential shape never leaves through a response, log or frame; an installed release is proven to serve a repository that is not this one. (Raising a red full run is I5272; reporting a rule proven only when its proof ran is I3112.) |
 
 ## Issues
 
@@ -23,7 +23,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3091](https://majordomus.dev/plan/i3091/) | DONE | 0 | — | A translated bar keeps the headroom of its English bar, whatever fonts the machine has |
 | [I3094](https://majordomus.dev/plan/i3094/) | DONE | 0 | — | The Pages build and check hold a site built in every language |
 | [I3602](https://majordomus.dev/plan/i3602/) | DONE | 1 | I2841 | The interaction probe is split, so every control of every page is driven inside its bound |
-| [I4851](https://majordomus.dev/plan/i4851/) | READY | 0 | — | The release follow-up records of 2026-10-13 (I2639-I2643) land or are retired |
+| [I4851](https://majordomus.dev/plan/i4851/) | DONE | 0 | — | The release follow-up records of 2026-10-13 (I2639-I2643) land or are retired |
 
 ## Findings
 

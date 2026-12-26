@@ -173,7 +173,9 @@ IDLE_WORDS="$(printf '%s ' $IDLE)"
 mkdir -p "$T/fake"
 cat > "$T/fake/cargo" <<SH
 #!/bin/sh
-if [ "\$1" = metadata ]; then exec "$REAL" "\$@"; fi
+# the real cargo is asked with the PATH as it was: an asdf shim looks its tool up on PATH, and
+# with this directory first it would find this script again, for ever
+if [ "\$1" = metadata ]; then PATH="$PATH"; export PATH; exec "$REAL" "\$@"; fi
 printf 'build %s\n' "\$*" >> "$T/calls.log"
 for s in $IDLE_WORDS; do [ -e "\$s" ] && echo "idle session present at build: \$s" >> "$T/calls.log"; done
 exit 0

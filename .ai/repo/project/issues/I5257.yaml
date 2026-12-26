@@ -1,0 +1,34 @@
+id: I5257
+milestone: ci-critical-path
+title: "A job on a self-hosted runner is bounded for the runner it runs on"
+slug: a-self-hosted-job-is-bounded-for-its-runner
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "A validate shard that runs on the self-hosted label is not stopped by bounds measured on a hosted runner: scripts/ci/timed multiplies its bound by MJ_CI_BOUND_SCALE, ui-shard sets it to 2 on a self-hosted label, and the rust and ui-shard jobs' timeout-minutes hold the slower runs."
+why: "Since vars.MJ_SHARD_RUNNER=lundra (the owner's order, 2026-12-15T17:13Z) no validate run ended green for more than 13 hours: of 9 completed lundra jobs at the head of the landing queue 1 passed. rust (1) and (3) of master's run 49553197892 and all three rust lanes of #3596's run 49559919377 ran 90-94 min and were cancelled at timeout-minutes 90 (hosted 51-59 min); ui-shard (1)-(3) of 49553197892 stopped at exit 124 at the timed bounds of 2400 s and 2100 s (hosted 23-36 min). The runner runs these jobs at 1.6-2x hosted time; the bounds were measured on hosted runners."
+current_state: "rust's timeout-minutes is 90 and ui-shard's 70, with its site-build step timed at 2400 s and its audit at 2100 s, whichever runner the job runs on; scripts/ci/timed knows no factor."
+desired_state: "scripts/ci/timed multiplies --bound by MJ_CI_BOUND_SCALE (a positive whole number, 1 when unset, any other value refused with exit 2); ui-shard sets it to 2 when its runs-on resolves to a self-hosted label and 1 on a hosted runner or a fork's pull request; rust's timeout-minutes is 180 and ui-shard's 160; step-bound-check holds validate.yml; case 5356 holds all of it."
+scope:
+  - "scripts/ci/timed"
+  - ".github/workflows/validate.yml"
+  - "test/cases/5356_a_timed_bound_scales_with_its_runner.sh"
+  - ".ai/repo/project/issues/I5257.yaml"
+non_scope:
+  - "Where the shards run (vars.MJ_SHARD_RUNNER), which is the owner's"
+  - "The other timed jobs on the self-hosted label (site-probe-shard, interaction-probe-shard), which have not run out of time there"
+  - "Pruning the self-hosted runners' shared build directories"
+depends_on: []
+acceptance_criteria:
+  - "scripts/ci/timed multiplies its bound by MJ_CI_BOUND_SCALE and refuses a factor that is not a positive whole number"
+  - "ui-shard sets MJ_CI_BOUND_SCALE to 2 on a self-hosted label and 1 on a hosted runner"
+  - "rust's timeout-minutes is 180 and ui-shard's 160, and step-bound-check holds validate.yml"
+  - "Case 5356 fails if any of these does not hold"
+validation:
+  - "MJ_TEST_JOBS=1 bash test/run.sh 5356_a_timed_bound_scales_with_its_runner"
+  - "scripts/ci/step-bound-check"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "timed_bound_scales_with_its_runner_case"
+serves: []
+created_at: 2026-12-16

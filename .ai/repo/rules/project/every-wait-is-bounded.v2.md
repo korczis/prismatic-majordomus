@@ -11,7 +11,7 @@ depends_on: [project.execution-state-is-authoritative@1, project.never-reported-
 tags: [process, shell, orchestration]
 
 x-majordomus:
-  tests: [test/cases/122_liveness_gate.sh, test/cases/121_liveness_doctrine.sh]
+  tests: [test/cases/122_liveness_gate.sh, test/cases/121_liveness_doctrine.sh, test/cases/4584_a_shell_wait_loop_is_a_finding.sh]
 ---
 
 # Rationale
@@ -72,6 +72,18 @@ The gate runs `always: true` in the `structure` job, and the debt that existed w
 listed in `.ai/repo/liveness-baseline.txt` as `path:class`; a finding outside that list fails,
 and a baseline line that no longer matches anything is reported too, so the ratchet tightens
 rather than rots.
+
+The scan reads files; a wait loop already running is a process. `majordomus doctor` reads the
+account's process table once and names, as a `WARN process pid <pid>` finding, every shell
+(bash, zsh, sh, dash, ksh) whose command line holds a `while` or `until` loop that sleeps and
+that has run longer than the bound — 30 minutes, or `MAJORDOMUS_WAIT_LOOP_BOUND_SECONDS` —
+with its age, resident size and command. Such loops grew to 11-12 GB each on this machine in
+October 2026 and to about 49 GB in an adopter's session in November, and each was found only
+when the disk was full. Doctor kills nothing; the loop's owner decides. A brief that delegates
+work to another worker says it in one line: wait with one bounded command or a completion
+notification, never with a background `until ...; do sleep ...; done` loop. The test runner
+and a use-case scenario set `MAJORDOMUS_WAIT_LOOPS=off`, so their recorded output does not
+depend on what else the machine runs (`test/cases/4584_a_shell_wait_loop_is_a_finding.sh`).
 
 What the scan cannot see stays with review: a wait inside the Rust executable, a recovery path
 that exists but is wrong, and a completion predicate that reads the wrong thing. The scan

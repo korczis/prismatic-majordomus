@@ -192,7 +192,7 @@ pub fn milestone_row(m: &Value) -> El {
                     .class("mj-ui-row-link")
                     .attr("href", super::milestone::href(&id))
                     .child(el("span").class("mj-ui-mono mj-ui-dim").text(id.clone()))
-                    .child(el("span").class("mj-ui-cell-title").text(text(m, "title"))),
+                    .child(super::prose::title(&text(m, "title"))),
             ),
         )
         .child(el("td").child(state(m, "status")))
@@ -376,7 +376,7 @@ pub fn health_panel(health: &Answer) -> El {
                             .child(
                                 el("span")
                                     .class("mj-ui-check-detail")
-                                    .text(text(c, "detail")),
+                                    .nodes(super::prose::label(&text(c, "detail"))),
                             ),
                     )
                     .child(state(c, "status"))
@@ -479,7 +479,7 @@ pub fn queue_panel(queue: &Answer, selected: Option<u64>) -> El {
                                         |n| format!("{}?pr={n}#pr", super::prs::ROUTE),
                                     ),
                                 )
-                                .child(el("span").class("mj-ui-cell-title").text(text(a, "title"))),
+                                .child(super::prose::title(&text(a, "title"))),
                         ),
                     )
                     .child(el("td").child(state(a, "disposition")))

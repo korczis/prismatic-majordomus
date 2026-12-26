@@ -15,7 +15,10 @@
 # refused to serve with an error that named a missing schema key and nothing about a merge.
 #
 #   scripts/gitattributes           rewrite the managed block of .gitattributes
-#   scripts/gitattributes --check   exit 10 if the block is not what this run would write
+#   scripts/gitattributes --check   exit 10 if the block is not what this run would write, or if
+#                                   a tracked path resolves as merge=derived and the block
+#                                   does not claim it (a rule written by hand claims a file no
+#                                   generator writes), naming each such path (I3775)
 #
 # The prose outside the markers is a person's and is preserved. Two authorities decide the
 # block, and nothing else may:
@@ -63,7 +66,14 @@ site_paths() {
   # And the directories it publishes whole under docs/ (the plan status's milestone pages,
   # I4512), named by the same block's publish_dir lines.
   grep -oE '^ *publish_dir "[^"]+" "\$ROOT/docs/[a-z-]+"' "$GEN" | sed 's#.*\$ROOT/##; s#"$#/**#'
-  printf 'site/content/*.md\nsite/data/generated/**\n'
+  # The top-level pages it writes, one by one: the publish block copies $STAGE/content/*.md,
+  # and the only pages staged there are the projections of site/content-src/*.md. Never a
+  # glob over site/content/*.md: that claimed the roadmap, the policy, the limitations and
+  # every other page a person writes there, and the driver dropped one side of each merge of
+  # their prose in silence (I3775).
+  [ -d site/content-src ] && find site/content-src -mindepth 1 -maxdepth 1 -type f -name '*.md' \
+    | sed 's#^site/content-src/#site/content/#' | LC_ALL=C sort
+  printf 'site/data/generated/**\n'
 }
 
 block() {
@@ -76,8 +86,18 @@ block() {
   # Neither authority can claim it: the manifest is the executable's, and the site generator
   # does not write it. A generator is the authority for its own output, and that is the only
   # entry below that is not read from somewhere else.
-  { printf '.gitattributes\n'; manifest_paths; site_paths; } | LC_ALL=C sort -u | while IFS= read -r p; do
-    [ -n "$p" ] || continue
+  #
+  # A name with no slash is a file of the root, and git matches such a pattern in every
+  # directory: `AGENTS.md merge=derived` claimed each campaign's hand-written AGENTS.md. So the
+  # root names come first, each followed by a line that takes the claim back below the root, and
+  # the paths with a slash come after them, where a deeper file a generator does write (one
+  # provider's .bb/AGENTS.md) is claimed again by its own line: git takes the last that matches.
+  local all p
+  all="$({ printf '.gitattributes\n'; manifest_paths; site_paths; } | LC_ALL=C sort -u)"
+  printf '%s\n' "$all" | awk '$0 != "" && !index($0, "/")' | while IFS= read -r p; do
+    printf '%-64s merge=derived\n%-64s !merge\n' "$p" "*/**/$p"
+  done
+  printf '%s\n' "$all" | awk 'index($0, "/")' | while IFS= read -r p; do
     printf '%-64s merge=derived\n' "$p"
   done
   printf '%s\n' "$END"
@@ -95,11 +115,40 @@ while IFS= read -r line; do
   if [ "$line" = "$SENTINEL" ]; then block; else printf '%s\n' "$line"; fi
 done < "$NEW" > "$OUTF"
 
+# unclaimed: every tracked path git resolves as merge=derived that no pattern of the managed
+# block claims. Only the generators' block may make a file derived; a rule a person writes
+# elsewhere in the file (or a .gitattributes deeper in the tree) that claims a tracked path
+# the generators do not write is the silent data loss this script exists to remove (I3775).
+unclaimed() {
+  local pats
+  pats="$(awk -v b="$BEGIN" -v e="$END" '$0==b{f=1;next} $0==e{f=0} f&&$2=="merge=derived"{print $1}' "$OUTF")"
+  git ls-files -z | git check-attr -z --stdin merge \
+    | tr '\0' '\n' | awk 'NR % 3 == 1 { p = $0 } NR % 3 == 0 && $0 == "derived" { print p }' \
+    | LC_ALL=C sort -u > "$NEW"
+  # One pathspec per pattern, none of which holds a space. Each is asked from the root: a name
+  # with no slash is the root's file, never one of the same name in a directory below.
+  printf '%s\n' "$pats" | sed 's/^/:(glob)/' | tr '\n' '\0' | xargs -0 git ls-files -- \
+    | LC_ALL=C sort -u | LC_ALL=C comm -23 "$NEW" -
+}
+
 if [ "$CHECK" = 1 ]; then
-  cmp -s "$OUTF" .gitattributes && { echo "gitattributes: the managed block matches the generators"; exit 0; }
-  echo "gitattributes: .gitattributes does not match what the generators write (run: scripts/gitattributes)" >&2
-  diff -u .gitattributes "$OUTF" | head -40 >&2 || true
-  exit 10
+  rc=0
+  if cmp -s "$OUTF" .gitattributes; then echo "gitattributes: the managed block matches the generators"
+  else
+    echo "gitattributes: .gitattributes does not match what the generators write (run: scripts/gitattributes)" >&2
+    diff -u .gitattributes "$OUTF" | head -40 >&2 || true
+    rc=10
+  fi
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    stray="$(unclaimed)"
+    if [ -n "$stray" ]; then
+      printf 'gitattributes: %s tracked path(s) resolve as merge=derived and no generator writes them; a merge would keep one side of each in silence (remove the rule that claims them, or have a generator write them):\n' \
+        "$(printf '%s\n' "$stray" | wc -l | tr -d ' ')" >&2
+      printf '%s\n' "$stray" | head -40 | sed 's/^/  /' >&2
+      rc=10
+    else echo "gitattributes: every path resolved as merge=derived is one a generator writes"; fi
+  fi
+  exit "$rc"
 fi
 cp "$OUTF" .gitattributes
 printf 'gitattributes: wrote %s declaration(s)\n' \

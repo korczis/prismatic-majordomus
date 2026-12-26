@@ -7,7 +7,8 @@
 #      page that was built and that is the page of that tool's capability (it names the id);
 #   2. /docs/schemas/ has one row per schema file git tracks under share/schemas/ (the README
 #      that describes the directory is not a schema), each linking to that file on the forge
-#      (project.json repository_url), every kind schema the registry declares is named there,
+#      (project.json repository_url) at the built commit, or named as text by a build that has none
+#      (I4298), every kind schema the registry declares is named there,
 #      and every kind a row links to is a page the build produced.
 #
 # The site is built from the committed data (--no-data): what this case holds is that the
@@ -26,6 +27,9 @@ fail=0
 note() { echo "    $1"; fail=1; }
 REG="$ROOT/site/data/registry/registry.json"
 REPO="$(jq -r '.repository_url' "$ROOT/site/data/generated/project.json")"
+# the commit the build names (build.json); empty when the tree was dirty or has none, and then the
+# row names its file as text, with no forge link (I4298)
+REF="$(jq -r 'if (.commit // "unknown") != "unknown" and (.dirty | not) then .commit else "" end' "$P/build.json")"
 
 # one "<name>\t<every href of the row, space-separated>" line per table row; the name is the
 # row's first code span, or with `schema` its data-schema-file (and rows without one are skipped)
@@ -74,12 +78,14 @@ if [ ! -f "$SCH" ]; then note "the build has no /docs/schemas/"; else
   while IFS="$(printf '\t')" read -r path hrefs; do
     found=0
     for h in $hrefs; do
-      if [ "$h" = "$REPO/blob/master/$path" ]; then found=1; continue; fi
+      if [ -n "$REF" ] && [ "$h" = "$REPO/blob/$REF/$path" ]; then found=1; continue; fi
+      case "$h" in "$REPO"/*) note "schema $path: its row links to $h, not to the file at the built commit" ;; esac
       case "$h" in https://site.invalid/*)
         [ -f "$P$(local_path "$h")index.html" ] || note "schema $path links a kind to $(local_path "$h"), which the build did not produce" ;;
       esac
     done
-    [ "$found" = 1 ] || note "schema $path: its row does not link to $REPO/blob/master/$path"
+    if [ -n "$REF" ]; then [ "$found" = 1 ] || note "schema $path: its row does not link to $REPO/blob/$REF/$path"
+    else grep -qF "data-unresolved-link=\"blob/$path\"" "$SCH" || note "schema $path: a build with no commit to name does not say why its row is no link"; fi
     git -C "$ROOT" ls-files --error-unmatch "$path" >/dev/null 2>&1 || note "schema $path: its row names a file git does not track"
   done < "$S/schema.rows"
   for id in $(jq -r '[.kinds[].schema | select(. != null)] | unique[]' "$REG"); do

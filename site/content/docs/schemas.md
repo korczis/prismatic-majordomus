@@ -663,9 +663,9 @@ local, so upgrading does not turn an existing installation red.
 
 ## `.ai/local/state/telemetry/<task-id>.yaml` — a telemetry record
 
-What a provider reported about the execution of one task. Majordomus invokes no model, so
-it measures none of this itself: every number in the record was handed to it, and the
-record keeps who handed it.
+What a provider reported about the execution of one task. Majordomus does not run
+that worker, so it measures none of this itself: every number in the record was handed to
+it, and the record keeps who handed it.
 
 **This section is ahead of its writer, and says so.** The contract is defined
 (`share/schemas/majordomus/telemetry/telemetry.v1.schema.json`, kind `telemetry` in
@@ -1671,7 +1671,7 @@ Events and their extra fields:
 | `task.scope_widened` | `task_id`, `scope` (the paths this widening added, space-separated), `widened_by`, `because` — written by `scope widen` (I2114); the task's whole scope is `task.started`'s plus every widening after it |
 | `task.checkpoint` | `checkpoint_path` when a body was written; absent when only `checkpoint_at` moved; `task_id` when a task was open, absent otherwise — a checkpoint is the episode's record and an episode need not have a task (ADR 0052) |
 | `task.evidence` | `task`, `covers` (the obligation token), `kind`, `inputs_hash` (over the obligation's declared inputs), and `command`, `artifact`, `result` when given |
-| `task.finished` | `outcome`, `contract` (object of doctrine id → `pass`/`fail`/`skipped`), `verify` (`command`, `exit`, `seconds`) or null, `checkpoints` (count) |
+| `task.finished` | `outcome`, `contract` (object of doctrine id → `pass`/`fail`/`skipped`), `verify` (`command`, `exit`, `seconds`) or null, `checkpoints` (count), `committed` (for outcome `completed` only: `true` when the verified tree, or the working tree when nothing was verified, is `HEAD`'s tree, `false` when no commit holds it; absent when git cannot answer) |
 | `task.refused` | `outcome` (the one claimed), `unmet` (count of failed contract lines), `refused[]` (the doctrines among them), `contract` (object of doctrine id → `pass`/`fail`/`skipped`); one line per refused `finish`, none for `finish --check` |
 | `task.handed_over` | `handover_path`, `closed` (true with `--close`); `task_id` when a task was open, absent otherwise |
 | `decision.recorded` | `decision` (the entry's title) |

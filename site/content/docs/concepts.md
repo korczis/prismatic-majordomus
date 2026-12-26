@@ -217,5 +217,5 @@ acted on it. Absence is better than incorrect memory.
 No agent, persona, role, tier, registry, or catalogue of prompts. `prompts/` holds a few
 reusable framings, not a library; nothing ranks them, and nothing loads one unless asked.
 No summariser, no embedding, no vector store, no transcript. Majordomus stores, validates,
-resolves, projects and verifies. It never calls a model.
+resolves, projects and verifies. None of that calls a model.
 {% endraw %}

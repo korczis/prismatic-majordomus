@@ -74,6 +74,10 @@ trap 'rm -rf "$T"' EXIT
 # then the call. The server is started --standalone so that asking a question never attaches
 # to the shared server, announces a peer or writes anything anywhere.
 RB="${MAJORDOMUS_BIN:-}"
+# a launcher named there is refused before it is run (I4914)
+# shellcheck source=../lib/rust_bin.sh
+. "$ROOT/lib/rust_bin.sh"
+mj_rust_bin_guard "$ROOT" 'traceability: ' || exit 12
 if [ -z "$RB" ]; then
   RB="$ROOT/apps/majordomus-cli/target/debug/majordomus"
   [ -x "$RB" ] || RB="$ROOT/libexec/majordomus-cli"

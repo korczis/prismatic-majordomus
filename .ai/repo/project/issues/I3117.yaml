@@ -13,6 +13,9 @@ scope:
   - "docs/LAUNCH.md"
   - "docs/CLAIMS.yaml"
   - ".ai/repo/project/intents"
+  - "docs/claims/readme-claims-bound.md"
+  - "test/cases/5242_readme_claims_bound.sh"
+  - ".ai/repo/project/issues/I3117.yaml"
 non_scope:
   - "Marketing rewrite"
   - "README.md:7 'lightweight', the product sentence and every page title (I3134)"
@@ -30,9 +33,24 @@ acceptance_criteria:
   - "claim-proof-check binds the corrected sentences"
   - "A new case carrying evidence readme_claims_bound (its number from scripts/case-numbers next, announced on the board when the issue starts) binds each corrected sentence through docs/CLAIMS.yaml claim readme_claims_bound, and intent criterion public-text-true is rebound to that claim"
 validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5242_readme_claims_bound"
   - "scripts/ci/claim-proof-check"
   - "scripts/ci/english-only-check"
 evidence_required:
   - "readme_claims_bound"
 created_at: 2026-10-18
-updated_at: 2026-10-30
+updated_at: 2026-12-23T23:30:29Z
+started_at: 2026-12-23T23:22:54Z
+started_event: sha256:36bd60c538639ebb24f6dc8f969e1b03ec3a4f23564a0ef3f5de7669f3b597f8
+verified_at: 2026-12-23T23:30:00Z
+verified_event: sha256:d77ec9890b982149aee2fe640826001fe82448448d28621b5d9c90be329d2218
+completed_at: 2026-12-23T23:30:29Z
+completed_event: sha256:30ed41726b1a4e207e22957b87b82043e98b83c0696f5a0130e42cb20ebe6d0d
+evidence:
+  - covers: "readme_claims_bound"
+    type: ci
+    command: "bash test/run.sh 5242_readme_claims_bound, as part of suite-shard (3) (validate run 51440116762)"
+    result: "ok 5242_readme_claims_bound"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51440116762/job/158957657073"
+    commit: 50e0040c980194102c8ca296088ff7e7250ec097
+    recorded_at: 2026-12-23T23:25:36Z

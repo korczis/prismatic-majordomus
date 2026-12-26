@@ -31,7 +31,9 @@ pj_issue I0004 M000 I0002
 pj_issue I0008 M000 I0003 I0004
 git add -A >/dev/null && git commit -qm plan >/dev/null
 
-shell_next() { "$MJ" plan next 2>/dev/null | grep -oE 'I[0-9]+' | head -n 1; }
+# the first line of `plan next` is `<id> — <title>`: the id is its first field, read by
+# position and not by a pattern of its own (I2901)
+shell_next() { "$MJ" plan next 2>/dev/null | awk 'NR == 1 { print $1 }'; }
 rust_next() { "$RB" proceed plan --format json 2>/dev/null | jq -r '.selected.issue // empty'; }
 
 # ---------------------------------------------------------------- 1. the one that unblocks more

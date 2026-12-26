@@ -66,8 +66,8 @@ readme() { # the release rows, or none for prose that points at the projection
 }
 milestone alpha 10
 milestone beta 20
-accept A1 alpha; record v0.1.0
-accept B1 beta; record v0.2.0
+accept A001 alpha; record v0.1.0
+accept B001 beta; record v0.2.0
 git add -A >/dev/null && git commit -qm records
 
 # ---------------------------------------------------------------- a git that counts pickaxes

@@ -325,16 +325,46 @@ fn shard_names_follow_the_directory_they_open_with() {
     assert_eq!(shard::shard_name(4, "docs/A.md"), "04-docs.md");
 }
 
+/// The findings of a pack of the fixture with `line` committed as `src/where.txt`.
+fn leaks_of(line: &str) -> Vec<String> {
+    let (dir, profiles) = fixture();
+    put(
+        dir.path(),
+        "src/where.txt",
+        format!("first\n{line}\n").as_bytes(),
+    );
+    git(dir.path(), &["add", "-A"]);
+    git(dir.path(), &["commit", "-qm", "where"]);
+    let profile = profiles.profile(None).unwrap().clone();
+    let planned = plan_with(dir.path(), &profiles, &profile).unwrap();
+    planned
+        .plan
+        .findings
+        .iter()
+        .filter(|f| f.code == "pack.leak")
+        .map(|f| f.message.clone())
+        .collect()
+}
+
 #[test]
-fn a_hosted_runner_home_is_not_a_machine_path() {
-    assert!(is_runner_home(Path::new(&format!(
-        "{}{}",
-        "/home/", "runner"
-    ))));
-    assert!(!is_runner_home(Path::new(&format!(
-        "{}{}",
-        "/home/", "someone"
-    ))));
+fn an_accounts_home_is_refused_whoever_packs() {
+    // an account that is not the one running the test: comparing with $HOME missed it
+    let line = format!("ExecStart={}{}/.local/bin/tool", "/home/", "alice");
+    assert_eq!(
+        leaks_of(&line),
+        ["line 2 names an account's home directory"]
+    );
+}
+
+#[test]
+fn a_fixture_that_ends_like_the_packing_accounts_home_is_not_a_leak() {
+    // the packing account's own home as the tail of a path under a scratch variable:
+    // comparing with $HOME refused it on that account's host and on no other (I4578)
+    let home = std::env::var("HOME").unwrap();
+    assert_eq!(
+        leaks_of(&format!("mkdir -p \"$S/host{home}/.cargo\"")),
+        Vec::<String>::new()
+    );
 }
 
 #[test]
@@ -586,33 +616,34 @@ fn every_language_the_index_knows_opens_its_fence() {
 }
 
 #[test]
-fn the_machine_is_the_checkout_and_a_persons_home_in_every_spelling() {
-    let root = Path::new("/private/tmp/r");
-    let none = machine_paths_for(root, None);
+fn the_machine_is_the_checkout_in_every_spelling() {
     assert_eq!(
-        none,
+        machine_paths(Path::new("/private/tmp/r")),
         ["/private/tmp/r/", "/tmp/r/"],
         "both spellings of the root"
     );
+    // a /private prefix that is not a directory of its own is not a second spelling
     assert_eq!(
-        machine_paths_for(root, Some("/".into())),
-        none,
-        "/ is nobody's home"
+        machine_paths(Path::new("/privatehome/someone")),
+        ["/privatehome/someone/"]
     );
-    let runner = format!("{}{}", "/home/", "runner");
+}
+
+#[test]
+fn the_first_line_that_names_a_machine_is_the_one_reported() {
+    let machine = machine_paths(Path::new("/privatehome/repo"));
+    let home = format!("{}{}/.cargo", "/home/", "alice");
+    let text = format!("a\n{home}\n/privatehome/repo/src\n{home}\n");
     assert_eq!(
-        machine_paths_for(root, Some(runner.into())),
-        none,
-        "a hosted runner's home names no person"
+        names_machine(&text, &machine),
+        Some((2, "an account's home directory"))
     );
-    // a home that does not exist is still listed, as written; a /private prefix that is
-    // not a directory of its own is not a second spelling
-    let home = machine_paths_for(root, Some("/privatehome/someone".into()));
-    assert!(
-        home.contains(&"/privatehome/someone/".to_string()),
-        "{home:?}"
+    let text = format!("/privatehome/repo/src\n{home}\n");
+    assert_eq!(
+        names_machine(&text, &machine),
+        Some((1, "this machine: the checkout's path"))
     );
-    assert!(!home.contains(&"home/someone/".to_string()), "{home:?}");
+    assert_eq!(names_machine("nothing\n", &machine), None);
 }
 
 #[test]
