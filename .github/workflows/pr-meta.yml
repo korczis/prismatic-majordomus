@@ -43,7 +43,7 @@ concurrency:
 jobs:
   project:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       # The trunk's adapter and never the head's, with the whole history: the adapter reads
       # the head's commits and records with git as data, and finds what the head changed from
@@ -56,6 +56,39 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
+
+      # The adapter asks the Rust executable which records a title names (I2901), and a runner
+      # has none: from #3781 on, every run failed at "plan ids failed" and no pull request got
+      # its metadata. So the trunk's own crate is built here, once per crate: the executable is
+      # cached under the tree id of apps/. This event runs in the default branch's cache scope,
+      # which a pull request's own run cannot write to, so nothing of a head reaches it.
+      - id: crate
+        name: which crate this checkout holds
+        timeout-minutes: 2
+        run: echo "tree=$(git rev-parse HEAD:apps)" >> "$GITHUB_OUTPUT"
+      - id: exe
+        uses: actions/cache@v4
+        timeout-minutes: 5
+        with:
+          path: ~/.cache/pr-meta/majordomus
+          key: pr-meta-exe-${{ runner.os }}-${{ steps.crate.outputs.tree }}
+      - uses: ./.github/actions/setup-rust
+        if: steps.exe.outputs.cache-hit != 'true'
+        timeout-minutes: 10
+      - name: the executable that reads the plan
+        if: steps.exe.outputs.cache-hit != 'true'
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          RUSTFLAGS='' cargo build --quiet --locked --manifest-path apps/majordomus-cli/Cargo.toml --bin majordomus
+          mkdir -p ~/.cache/pr-meta
+          strip -o ~/.cache/pr-meta/majordomus apps/majordomus-cli/target/debug/majordomus
+      - name: the steps below run that executable
+        timeout-minutes: 2
+        run: |
+          bin="$HOME/.cache/pr-meta/majordomus"
+          [ -x "$bin" ] || { echo "::error::no executable for $(git rev-parse --short=12 HEAD) at $bin"; exit 12; }
+          echo "MAJORDOMUS_BIN=$bin" >> "$GITHUB_ENV"
 
       - name: the pull request carries what its records say
         if: github.event_name == 'pull_request_target'

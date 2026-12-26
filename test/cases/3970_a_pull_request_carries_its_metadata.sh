@@ -257,5 +257,20 @@ awk '/^  [a-z-]+:$/ && injobs { job = $1 } /^jobs:/ { injobs = 1 }
      /^      - / { steps++; if (pending) bad = 1; pending = 1 } /^        timeout-minutes:/ { pending = 0 }
      END { if (pending) bad = 1; for (j in jobs) if (!(j in jt)) bad = 1; exit bad }' "$WF" \
   || fail "a job or step of pr-meta.yml has no timeout-minutes"
+# the adapter asks the executable which records a title names, and a runner has none: the job
+# builds the trunk's own and stops by name without it. From #3781 to this change it had no such
+# step, and every run failed inside the adapter.
+at() { grep -nF -- "$1" "$WF" | head -1 | cut -d: -f1; }
+got="$(at '- name: the steps below run that executable')"; used="$(at 'run: scripts/github-sync --prs --pr')"
+[ -n "$got" ] && [ -n "$used" ] && [ "$got" -lt "$used" ] || fail "pr-meta.yml runs the adapter before it has an executable"
+grep -qE 'download-artifact|gh run download' "$WF" && fail "pr-meta.yml runs an executable a workflow run uploaded, which a pull request can write"
+step="$(awk -v n="$got" 'NR > n && /^        run: \|$/ { on = 1; next } on && !/^          / { exit } on { print substr($0, 11) }' "$WF")"
+[ -n "$step" ] || fail "pr-meta.yml's executable step has no script"
+bare="$PWD/bare-home"; mkdir -p "$bare"; : > env.txt
+rc=0; HOME="$bare" GITHUB_ENV="$PWD/env.txt" bash -euo pipefail -c "$step" > step.txt 2>&1 || rc=$?
+[ "$rc" = 12 ] && grep -q 'no executable for' step.txt && [ ! -s env.txt ] || fail "a runner without an executable is not stopped by name (exit $rc)"
+mkdir -p "$bare/.cache/pr-meta"; printf '#!/bin/sh\n' > "$bare/.cache/pr-meta/majordomus"; chmod +x "$bare/.cache/pr-meta/majordomus"
+HOME="$bare" GITHUB_ENV="$PWD/env.txt" bash -euo pipefail -c "$step" > step.txt 2>&1 || fail "the executable step refuses one that is there"
+grep -qxF "MAJORDOMUS_BIN=$bare/.cache/pr-meta/majordomus" env.txt || fail "the adapter's steps are not given the executable"
 grep -iqE "$CLOSING" "$WF" "$MODEL" && fail "the workflow or its model carries a closing keyword"
 exit 0
