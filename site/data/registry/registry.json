@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "a7b20bc6f065fcf02da90b6a3bfcf7ddf8fa541301d0ea9106ec8e35ae1328b3",
+    "fingerprint": "02864b534729344635270d2afb7a021ab7ea47642d67e1595b2a3565b6603e02",
     "summary": {
-      "total": 4504,
+      "total": 4506,
       "builtin": 250,
-      "declarative": 4254,
+      "declarative": 4256,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4254
+        "resource": 4256
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4264
+        "implemented": 4266
       },
       "mcp_tools": 227,
-      "mcp_resources": 4312,
+      "mcp_resources": 4314,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -107287,7 +107287,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1520,
+        "capabilities": 1521,
         "capability_ids": []
       },
       {
@@ -107926,7 +107926,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 772,
+        "capabilities": 773,
         "capability_ids": []
       },
       {
@@ -108034,7 +108034,7 @@
     ]
   },
   "index": {
-    "fingerprint": "aac8ef309221ed46331578c11a00ae364b6c5cdab54889e8001cf34a02159dd7",
+    "fingerprint": "34ac9b4dcf9c01acda1189e03f75a894d435986cffddd590ccf5911f9629c702",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108074,7 +108074,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1520,
+      "issue": 1521,
       "knowledge": 279,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -108088,7 +108088,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 772,
+      "test": 773,
       "use-case": 50,
       "workspace": 1
     },
@@ -115970,7 +115970,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159960
+        "bytes": 160131
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -136630,6 +136630,17 @@
         "bytes": 5232
       },
       {
+        "uri": "majordomus://issue/I5275",
+        "kind": "issue",
+        "identity": "I5275",
+        "title": "A hand deploy publishes every chart the Pages workflow publishes, and an anchor's heading clears the sticky header",
+        "description": "scripts/site-deploy reads the trends series with `scripts/pages trends` before it builds, and refuses to publish without it unless --no-trends says so; the base template gives the document a scroll padding as tall as the sticky header at phone and desktop width.",
+        "path": ".ai/repo/project/issues/I5275.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2797
+      },
+      {
         "uri": "majordomus://issue/I5288",
         "kind": "issue",
         "identity": "I5288",
@@ -152762,6 +152773,14 @@
         "bytes": 2082
       },
       {
+        "uri": "majordomus://test/test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
+        "kind": "test",
+        "identity": "test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
+        "path": "test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
+        "source_class": "case",
+        "bytes": 2068
+      },
+      {
         "uri": "majordomus://test/test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
         "kind": "test",
         "identity": "test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
@@ -155095,7 +155114,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1520
+      "objects": 1521
     },
     {
       "name": "knowledge",
@@ -155257,7 +155276,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 772
+      "objects": 773
     },
     {
       "name": "use-case",

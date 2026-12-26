@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.6.0",
-  "source_hash": "c2f40323db67ec27312b0a93a881bd8e063b42efb59962d5a000acf62000ff0e",
+  "source_hash": "fadd0d7d6c6599f276afe0f84e5bc9884858c1f5157116829cd45e4affc8cf11",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -1042,6 +1042,7 @@
     "test/cases/5358_a_mailbox_comment_reaches_its_recipient.sh",
     "test/cases/535_content_links_name_the_built_commit.sh",
     "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+    "test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
     "test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
     "test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
     "test/cases/536_the_coverage_gate_names_the_failing_test.sh",
@@ -3188,6 +3189,7 @@
     ".ai/repo/project/issues/I5270.yaml",
     ".ai/repo/project/issues/I5272.yaml",
     ".ai/repo/project/issues/I5274.yaml",
+    ".ai/repo/project/issues/I5275.yaml",
     ".ai/repo/project/issues/I5288.yaml",
     ".ai/repo/project/issues/I5290.yaml",
     ".ai/repo/project/issues/I5294.yaml",
