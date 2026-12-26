@@ -100882,6 +100882,86 @@
         }
       },
       {
+        "id": "majordomus://knowledge/s-20261217234148-80ba-4a2c4383c6a1",
+        "kind": "knowledge",
+        "label": "s-20261217234148-80ba-4a2c4383c6a1",
+        "summary": "Under a static-export-only rule (no route handlers, no dynamic or force-static flags), a file a framework route would serve (the web manifest, icons, humans.txt, .well-known/security.txt) is written by the build script after the export and linked from the page metadata. A Next.js app/manifest.ts route failed the static export without force-static, which the rule forbids; moving it into the post-build step kept the rule and gave one tested function that writes every such file.",
+        "route": "/cockpit/objects/knowledge/s-20261217234148-80ba-4a2c4383c6a1",
+        "source": ".ai/repo/knowledge/curated/s-20261217234148-80ba-4a2c4383c6a1.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/GITHUB_PAGES_ARCHITECTURE.md",
+          "class": "lesson",
+          "date": "2026-12-17",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261217234148-80ba-6b00d892447e",
+        "kind": "knowledge",
+        "label": "s-20261217234148-80ba-6b00d892447e",
+        "summary": "A browser suite with a fixed server port collides when two worktrees verify at once: the second run fails at startup with 'already used', which reads as a failed gate. The port comes from an environment variable (E2E_PORT, default 4173) read by the suite's config for both its web server and its base URL, so parallel slices verify side by side; a collision is rerun on another port, never by stopping the other run.",
+        "route": "/cockpit/objects/knowledge/s-20261217234148-80ba-6b00d892447e",
+        "source": ".ai/repo/knowledge/curated/s-20261217234148-80ba-6b00d892447e.md",
+        "status": "verified",
+        "facts": {
+          "about": "docs/GITHUB_PAGES_ARCHITECTURE.md",
+          "class": "lesson",
+          "date": "2026-12-17",
+          "epistemics": "observed",
+          "route": "documentation",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261217234148-80ba-873df99c5c52",
+        "kind": "knowledge",
+        "label": "s-20261217234148-80ba-873df99c5c52",
+        "summary": "Append-only logs (a changelog, an owner-decisions table) take merge=union in .gitattributes: every small parallel branch adds lines at the top of the same section, so each merge after the first conflicts on those lines; the union driver keeps both sides. It acts only once the attribute is on the trunk, so the branch that introduces it still conflicts once. Measured in an adopter on 2026-12-17: four branches rebased five times on the changelog alone before it landed; the next branch merged clean.",
+        "route": "/cockpit/objects/knowledge/s-20261217234148-80ba-873df99c5c52",
+        "source": ".ai/repo/knowledge/curated/s-20261217234148-80ba-873df99c5c52.md",
+        "status": "verified",
+        "facts": {
+          "about": ".gitattributes",
+          "class": "lesson",
+          "date": "2026-12-17",
+          "epistemics": "observed",
+          "route": "generator",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261217234148-80ba-d66f6c789533",
+        "kind": "knowledge",
+        "label": "s-20261217234148-80ba-d66f6c789533",
+        "summary": "With a Pages concurrency group and cancel-in-progress false, a newer push replaces the older pending run by itself, so publishing the newest trunk is how a stale queued run is retired; a run that already holds a runner is never cancelled to speed a deploy, since that returns the runner and the next run waits again. An owner's answer that arrives after the run started is recorded verbatim with why it was not acted on. Observed 2026-12-18: hosted runners were saturated account-wide (2 running, 26 queued) and a publish waited over an hour.",
+        "route": "/cockpit/objects/knowledge/s-20261217234148-80ba-d66f6c789533",
+        "source": ".ai/repo/knowledge/curated/s-20261217234148-80ba-d66f6c789533.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/pages.yml",
+          "class": "lesson",
+          "date": "2026-12-17",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "kind": "knowledge",
         "label": "six-open-design-questions-reasoned-2026-11-28",
@@ -173618,6 +173698,26 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261217234148-80ba-4a2c4383c6a1",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261217234148-80ba-6b00d892447e",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261217234148-80ba-873df99c5c52",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261217234148-80ba-d66f6c789533",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -186129,8 +186229,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4994,
-      "edges": 11234,
+      "nodes": 4998,
+      "edges": 11238,
       "acyclic": false,
       "truncated": false
     }
