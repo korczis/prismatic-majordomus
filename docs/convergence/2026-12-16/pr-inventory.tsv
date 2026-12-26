@@ -1,0 +1,274 @@
+number	head	draft	mergeable	updated	labels	checks	issues	title
+900	feature/the-fleet-is-rolled-out	open	CONFLICTING	2026-11-28	collision:accepted,hold,type:feat	failure		feat(fleet): the fleet is declared, and rolled out by a typed capability
+1050	feature/markdown-is-rendered-once	open	CONFLICTING	2026-11-28	hold,type:fix	failure		fix(ci)+feat(ui): master's reds from #1043 are paid; Markdown is rendered once; a drawing is acted on (ADR 0148)
+1056	feature/accumulation-is-watched	draft	CONFLICTING	2026-10-30	hold,type:feat	cancelled		feat(worktree): worktrees, merged branches and free disk are watched at the episode's events
+2397	feature/heavy-work-shares-the-machine	open	CONFLICTING	2026-11-29	priority:p1,type:feat	success		feat(machine): heavy work takes a counting machine slot before it builds
+2583	feature/the-blackboard-is-the-board-of-the-work	open	CONFLICTING	2026-11-28	hold,type:feat	failure	I4236	feat(ui): the Blackboard is the board of the work (I4236)
+2616	fix/a-wrapped-value-is-named	open	CONFLICTING	2026-11-28	priority:p2,hold,type:fix	failure	I4259	fix(yaml): name a wrapped value instead of "cannot parse line" (I4259)
+2619	fix/a-commit-message-guard-ships-for-adopters	open	CONFLICTING	2026-11-28	priority:p2,hold,type:feat	failure	I4262	feat(commit): an adopter's policy asks for the issue and refuses a closing keyword (I4262)
+2623	fix/a-project-rule-runs-its-command	open	CONFLICTING	2026-11-28	priority:p1,hold,type:feat	success	I4255	feat(rules): a project rule is enforced by the policy entry that checks it (I4255)
+2640	fix/an-offer-endpoint-carries-no-credential	open	CONFLICTING	2026-11-28	priority:p1,type:fix	failure	I2670	fix(mesh): an offer endpoint carries no credential (I2670)
+2746	feature/every-worktree-has-one-state	open	CONFLICTING	2026-11-29	collision:accepted,type:feat	failure	I2283	feat(worktree): every branch and worktree has one state; reconcile removes the proven (I2283)
+2747	fix/a-closed-session-becomes-a-node-that-points-at-its-episode	open	CONFLICTING	2026-11-29	priority:p1,hold,type:fix	failure	I0813	fix(knowledge): a closed session is a node that references what it touched (I0813)
+2748	feature/completed-is-earned	open	CONFLICTING	2026-11-30	priority:p2,collision:accepted,type:feat	success		feat(finish): completed is earned, and the closure settles git's answers live (#821, slice 2)
+2836	feature/the-edit-guard-is-wired	open	CONFLICTING	2026-11-28	priority:p2,type:feat	failure	I3322	feat(guard): capture install wires the edit guard into PreToolUse, advisory first (I3322)
+2844	fix/the-queue-decides-its-relations-side-by-side	open	CONFLICTING	2026-11-26	type:perf	failure		perf(integration): the queue decides the relations it lacks side by side
+2849	fix/ci-timings-count-a-cancelled-run-apart-from-a-failed-one	open	CONFLICTING	2026-11-29	priority:p1,type:fix	failure	I3202	fix(integration): CI timings count a cancelled run apart from a failed one (I3202)
+2964	chore/records-close-sweep-20261107	open	CONFLICTING	2026-12-05	priority:p1,type:chore,records	failure		chore(plan): fifteen delivered issues are closed on fresh master, folding three stale record PRs
+2966	feature/I4231-a-mirror-whose-history-is-missing-decides-nothing	open	CONFLICTING	2026-12-16	priority:p0,type:test	failure	I4231	test(integration): the unwalkable mirror stays unwalkable after a commit-graph and a gc (I4231)
+2969	feature/I3366-a-paired-difference-has-a-test-and-a-verdict	open	CONFLICTING	2026-11-28	priority:p1,type:feat	success	I3366	feat(economics): an exact paired test, its MDE, a clustered mean difference and one Verdict (I3366)
+2972	feature/I3255-a-command-criterion-is-judged	open	CONFLICTING	2026-12-15	priority:p0,type:feat	failure	I3255	feat(intent): a command criterion is judged by a receipt of exactly its command (I3255)
+2976	feature/I3400-a-brief-is-decomposed-by-a-skill	open	CONFLICTING	2026-11-26	priority:p1,type:feat	failure	I3400	feat(skills): a brief is decomposed into the plan by the decompose-a-brief skill (I3400)
+2980	feature/I4551-a-synthetic-message-is-not-the-persons-prompt	open	CONFLICTING	2026-11-26	type:fix	failure	I4551	fix(capture): a marker matches its tag with attributes, never a longer name (I4551)
+2983	feature/I4291-rust-writers-attribute-as-the-shell	open	CONFLICTING	2026-12-13	priority:p1,type:fix	failure	I4291	fix(session): the executable's record writers name the caller's own episode (I4291)
+2984	feature/I4327-a-review-request-names-who-may-answer	open	CONFLICTING	2026-11-29	priority:p2,type:feat	cancelled	I4327	feat(mesh): a review request names who may answer it (I4327)
+2995	fix/I3754-plan-next-skips-delivered	open	CONFLICTING	2026-12-15	priority:p0,type:fix	failure	I3754	fix(plan): plan.next never names an issue whose delivery is merged or released (I3754)
+3036	fix/I4593-offload-stubs-start-through-the-busy-retry	open	CONFLICTING	2026-12-16	ci:yielded,type:fix	failure	I4593	fix(offload): start every host command through the busy retry (I4593)
+3046	feature/I4611-init-lays-down-a-ci-model	open	CONFLICTING	2026-11-28	priority:p1,type:feat	failure	I4611	feat(init): init --ci lays down a CI model both gate readers parse (I4611)
+3050	feature/published-surfaces	open	CONFLICTING	2026-11-23	priority:p1,type:feat	success	I4620	feat(surfaces): a generic published-surfaces producer for any repository (I4620)
+3053	feature/I4623-two-testing-lessons-are-baseline-rules	open	CONFLICTING	2026-11-28	priority:p1,type:docs	failure	I4623	docs(rules): two testing lessons ship as baseline rules (I4623)
+3078	feature/I4631-three-integration-lessons-are-baseline-rules	open	CONFLICTING	2026-11-28	type:docs	failure	I4631	docs(rules): three integration lessons ship as baseline rules (I4631)
+3080	fix/i4605-commit-control-character	open	CONFLICTING	2026-11-17	priority:p1,type:feat	failure	I4605	feat(commit): commit validate refuses a control character in a message (I4605)
+3086	fix/shipped-front-matter-is-portable-yaml	open	CONFLICTING	2026-11-28	type:fix	failure		fix(rules): shipped front matter is YAML any parser reads
+3103	decision/openttd-94-releases-v1-2-0-20261122	open	CONFLICTING	2026-11-28	type:docs	failure		docs(knowledge): record the owner's decision that openttd-94 releases v1.2.0
+3105	fix/mesh-verify-says-why-the-mesh-is-inactive	open	CONFLICTING	2026-11-29	type:fix	failure		fix(mesh): verify names the reason of an answer with no check and no peer
+3116	perf/I0820-validators-read-inputs-once	open	CONFLICTING	2026-11-26	priority:p0,type:perf	failure	I0820	perf(doctor): catalogue, DAG, context and command-surface validators read inputs once (I0820)
+3117	feature/I0815-what-m003-made-true-is-said	open	CONFLICTING	2026-11-28	priority:p1,type:docs	failure	I0815	docs(knowledge): say what M003 made true in the claims, the docs and the lifecycle (I0815)
+3118	test/I0841-cache-equivalence	open	CONFLICTING	2026-12-15	priority:p0,type:test	failure	I0841	test(test): every read-only command answers the same cold, warm and without a cache (I0841)
+3119	feature/a-pack-is-staged-before-it-is-kept	open	CONFLICTING	2026-11-28	priority:p2,type:feat	failure	I4714	feat(ci): a pack is staged in tmp/owner-packs and cited only once kept (I4714)
+3120	plan/i4717-a-bootstrap-cites-only-a-readme-that-exists	open	CONFLICTING	2026-11-24	type:docs,records	success	I4717	docs(plan): I4717 a bootstrap cites README.md only where one exists
+3122	test/fabric-s01-legacy-baseline	open	CONFLICTING	2026-11-24	type:test	success		test(bench): measure the legacy runtime before Majordomus Fabric changes it
+3124	test/fabric-s04-cross-context-baseline	draft	CONFLICTING	2026-11-25	type:test	success		test(fabric): pin that a loopback client of one checkout writes into another today (G4 baseline)
+3132	feature/a-credential-never-reaches-an-agent	open	CONFLICTING	2026-11-25	type:docs	failure	I4764	docs(rules): a credential never reaches an agent ships as a baseline rule (I4764)
+3133	fix/a-hook-answers-only-through-an-executable-of-the-trees-generation	open	CONFLICTING	2026-11-29	type:fix	cancelled	I4771	fix(rust_bin): a hook answers only through an executable of the tree's generation (I4771)
+3134	fix/adopters-merge-generated-regions	open	CONFLICTING	2026-11-26	type:feat	failure	I4770	feat(derive): an adopter merges generated files and regions without a conflict (I4770)
+3137	feature/evidence-tagged-analysis	open	CONFLICTING	2026-11-29	type:feat	none	I4796	feat(reasoning): reasoning analysis checks an evidence-tagged multi-pass analysis (I4796)
+3138	feature/I4730-a-gate-is-judged-against-its-base	open	CONFLICTING	2026-11-29	priority:p2,type:feat	failure	I4730	feat(gates): a check is judged against the commit the change is built on (I4730)
+3142	fix/worktree-trunk-remote-prefers-tracked	open	CONFLICTING	2026-12-15	priority:p1,type:fix	failure		fix(worktree): the trunk's remote is the one it tracks; disagreeing remotes are refused
+3143	feature/plan-reconcile-and-claim-collisions	open	CONFLICTING	2026-11-28	type:feat	success	I4773 I4775 I4777	feat(plan): reconcile the plan with merged work, refuse colliding issues, read a fork's own forge (I4773, I4775, I4777)
+3206	feature/I4342-a-release-record-lands-within-its-bound	open	CONFLICTING	2026-12-16	priority:p0,type:feat	failure	I4342	feat(release): the release seat bounds an unlanded record at two hours (I4342)
+3208	feature/I2909-an-empty-panel-is-one-sentence	open	CONFLICTING	2026-11-28	priority:p1,type:feat	failure	I2909	feat(ui): a workspace panel with nothing to show is one sentence (I2909)
+3211	feature/I2910-a-published-move-reads-live-only	open	CONFLICTING	2026-11-30	priority:p1,type:feat	failure	I2910	feat(ui): a move on the published workspace reads "live only" (I2910)
+3212	feature/a-landing-publishes-its-release	open	CONFLICTING	2026-12-01	type:feat	failure	I4811	feat(release): a green landing publishes its dev release, a milestone its minor (I4811)
+3214	feature/I2908-stage-and-verdict-wear-one-badge	open	CONFLICTING	2026-11-28	priority:p1,type:feat	cancelled	I2908	feat(design): stage, verdict and criterion words wear the kit's one badge (I2908)
+3215	feature/I2903-the-workspace-prefers-stages-by-intentstage	open	CONFLICTING	2026-11-28	priority:p2,type:refactor	failure	I2903	refactor(ui): the workspace prefers stages by IntentStage (I2903)
+3216	plan/obsolete-and-delivered-20261128	open	CONFLICTING	2026-12-16	priority:p0,type:chore,records	failure		chore(plan): record 17 issues delivered by unnamed merges and cancel 4 duplicates
+3219	fix/I4661-plan-evidence-lands-inside-the-evidence-sequence	open	CONFLICTING	2026-11-28	type:fix	failure	I4661	fix(plan): plan evidence puts the entry inside the evidence: sequence wherever the key sits (I4661)
+3220	fix/I4256-a-skill-is-proved-where-the-adopter-tests	open	CONFLICTING	2026-11-28	priority:p1,type:fix	failure	I4256	fix(skills): a skill is proved where the adopter tests, and skills check agrees with doctor (I4256)
+3223	fix/train-tops-patches-without-a-member-20261128	open	CONFLICTING	2026-12-16	priority:p0,type:fix	failure	I2661 I4268 I4292 I4526	fix: carry train 13d's own patches that no member holds (I4268, I4292, I2661, I4526)
+3224	feature/I4829-an-offload-host-is-judged-by-its-memory	open	CONFLICTING	2026-11-28	type:feat	success	I4829	feat(offload): a host is judged by its available memory as well as its disk (I4829)
+3226	plan/I4818-owner-answer-follow-ups	open	CONFLICTING	2026-11-29	priority:p1,type:docs,records	success	I4669 I4818	docs(plan): file I4818, the owner-answer follow-ups I4669 leaves out of scope
+3227	feature/I4683-an-upgrade-keeps-the-firewall-admission	open	CONFLICTING	2026-12-03	priority:p2,type:fix	success	I4683	fix(mesh): an upgrade keeps the firewall admission in sight (I4683)
+3228	feature/I3163-evolve-readiness-is-derived	open	CONFLICTING	2026-11-29	priority:p1,type:feat	failure	I3163	feat(knowledge): each episode close derives whether evolve is due (I3163)
+3230	fix/every-capability-gets-its-property-cases	open	CONFLICTING	2026-11-29	type:fix	success	I4827	fix(test): give every capability its own proptest runner in the properties (I4827)
+3231	feature/exploration-closes-into-records	open	CONFLICTING	2026-12-01	priority:p1,type:feat	failure	I4820 I4824	feat(profiles): every layer can brainstorm, and a brainstorm closes into records (I4820-I4824)
+3239	feature/I1009-one-topology-of-destinations	open	CONFLICTING	2026-12-15	priority:p0,type:feat	failure	I1009	feat: one topology of destinations, and the three menus related by declared keys (I1009, ADR 0241)
+3243	feature/I4263-readme-live-regions	open	CONFLICTING	2026-12-01	priority:p2,type:feat	success	I4263 I4861	feat(regions): document regions and the README that reads its figures live (I4263, I4861)
+3245	feature/I4332-a-half-published-release-is-named	open	CONFLICTING	2026-11-30	priority:p1,type:feat	failure	I4332	feat(release): a half-published release is named with its finishing step (I4332)
+3247	feature/I2709-a-red-trunk-has-one-carrier	open	CONFLICTING	2026-11-30	priority:p1,type:feat	failure	I2709	feat(mesh): a red trunk has one named carrier and holds the landing until it is paid (I2709)
+3249	feature/I4838-a-pull-request-does-not-raise-the-version	open	CONFLICTING	2026-12-09	priority:p1,type:feat	failure	I4838	feat(release): under allocation landing the version gate refuses a hand bump (I4838, ADR 0134 C1)
+3250	feature/I4842-release-bump-writes-the-landing-allocation	open	CONFLICTING	2026-12-09	priority:p1,type:feat	success	I4842	feat(release): under allocation landing release bump writes only the allocation (I4842, ADR 0134 C3)
+3251	feature/I4843-every-landing-path-owes-its-allocation	open	CONFLICTING	2026-12-09	priority:p1,type:feat	success	I4843	feat(integration): every landing path owes its allocation (I4843, ADR 0134 C4)
+3265	feature/interactive-visualizations	open	CONFLICTING	2026-12-01	collision:accepted,type:feat	failure		feat(observatory): add interactive execution visualizations
+3269	fix/I4899-a-background-watcher-is-bounded	open	CONFLICTING	2026-11-30	type:fix	success	I4899	fix(automation): a background watcher is a bounded bash script (I4899)
+3270	feature/I4888-browser-js-coverage-gate	open	CONFLICTING	2026-12-02	priority:p1,type:feat	failure	I4888	feat(ui): gate browser JavaScript coverage and walk Implement in a real browser (I4888)
+3272	plan/adopter-u-tygra-1b-20261130	open	CONFLICTING	2026-12-15	priority:p0,type:chore,records	failure	I0828 I3161 I4260 I4915 I4916 I4917	chore(plan): intake of adopter u-tygra-1b (I4915, I4916, I4917; evidence on I4260, I0828, I3161)
+3274	evolve/session-20261130	open	CONFLICTING	2026-12-01	priority:p1,type:docs	failure		docs(knowledge): evolve 2026-11-30, the lessons of sessions 46, af and p2
+3275	feature/I4873b-the-homepage-asks-what-slows-you-down	open	CONFLICTING	2026-12-03	priority:p1,type:feat	failure	I4873	feat(site): the homepage leads with the problem, says where it stops, and asks what slows you down (I4873)
+3276	plan/I4918-a-derived-only-dirty-member-is-train-ready	open	CONFLICTING	2026-12-01	type:docs	failure	I4918	docs(plan): file I4918, a derived-only DIRTY train member is train-ready
+3277	feature/I4892-an-outdated-runtime-is-told	open	CONFLICTING	2026-12-03	priority:p1,type:feat	failure	I4892	feat(release): an outdated runtime or a lagging checkout is told to every session and to the monitor (I4892)
+3278	plan/I4876-a-capacity-refusal-names-the-node-at-its-limit	open	CONFLICTING	2026-12-01	type:chore,records	cancelled	I4876	chore(plan): file I4876, a capacity refusal names the node at its limit
+3279	feature/I4880-implement-from-the-inspector	open	MERGEABLE	2026-12-03	priority:p1,type:feat	failure	I4880	feat(ui): Implement from the /ui issue, milestone and intent inspectors, confirmed by the server (I4880)
+3280	feature/pages-byte-budget	open	CONFLICTING	2026-12-01	type:feat	failure	I4919 I4920	feat(pages): a deploy refuses a published tree over the Pages byte budget (I4919, I4920)
+3281	fix/I4920-snapshots-are-bounded-by-count	open	CONFLICTING	2026-12-01	type:fix	failure	I4921	fix(pages): a snapshot is bounded by its declared page count, not the clock (I4921)
+3283	feature/I4881-the-click-is-placed-on-the-mesh	open	MERGEABLE	2026-12-03	priority:p1	failure	I4881	I4881: a confirmed Implement is placed on this node or a peer that asked, and runs within its bounds to evidence and a pushed branch
+3284	fix/I4922-a-records-pr-is-judged-by-every-check-that-reads-records	open	CONFLICTING	2026-12-01	type:fix	failure	I4922	fix(ci): a records pull request is judged by every check that reads records (I4922)
+3285	feature/I4882-the-output-streams-to-the-browser	open	MERGEABLE	2026-12-03	priority:p1,type:feat	failure	I4882	feat(ui): a run streams to the Implement panel over /events, and Cancel stops it (I4882)
+3287	feature/I4480-an-execution-survives-a-restart-as-a-record	open	MERGEABLE	2026-12-01	priority:p1,type:feat	failure	I4480	feat(execution): a bounded journal answers a pre-restart execution as unknown_outcome (I4480)
+3288	feature/I4925-a-snapshot-page-set-is-the-commits	open	CONFLICTING	2026-12-01	type:fix	failure	I4925	fix(web): a snapshot's page set is the commit's, not the forge's at the minute (I4925)
+3289	evolve/knowledge-20261201-af	open	CONFLICTING	2026-12-01	type:docs	failure		docs(knowledge): evolve 2026-12-01 (af), five lessons and a build carried to a host
+3290	feature/I4883-the-output-is-persisted-and-replayed	open	MERGEABLE	2026-12-03	priority:p1,type:feat	failure	I4883	feat(execution): a reload replays a run from the journal past the memory bound (I4883)
+3336	evolve/judging-20261201-af	open	MERGEABLE	2026-12-02	type:docs	failure		docs(integration): a top is judged on the composer's machine or by CI, never by hand on a host
+3337	plan/close-delivered-20261201	open	CONFLICTING	2026-12-16	priority:p0,type:chore,records	failure		chore(plan): record seven issues master already delivers, each verified against its PR
+3338	feature/I4884-several-computers-watch-one-run	open	MERGEABLE	2026-12-03	priority:p1,type:feat	failure	I4884	feat(mesh): several computers follow one run through their own trusted node (I4884)
+3340	feature/I4928-a-mesh-filter-that-matches-nothing-says-so	open	CONFLICTING	2026-12-02	type:fix	failure	I4928	fix(mesh): a runtime filter that matches nothing is refused, not an empty mesh (I4928)
+3341	feature/I4930-entry-brings-a-runtime-up-from-a-stale-checkout	open	CONFLICTING	2026-12-02	type:fix	failure	I4930	fix(entry): a stale checkout's entry brings its runtime up from the installed release (I4930)
+3342	feature/I4890-a-port-another-repository-holds-is-taken	open	CONFLICTING	2026-12-01	type:fix	success	I4890	fix(serve): a port another listener answers on loopback is taken (I4890)
+3346	fix/I4942-a-mesh-thread-that-dies-is-restarted-and-said	open	CONFLICTING	2026-12-01	type:fix	failure	I4942	fix(mesh): a mesh thread that dies is restarted and said (I4942)
+3349	fix/I4941-a-slow-first-sync-is-a-timeout-not-a-lost-link	open	CONFLICTING	2026-12-01	type:fix	failure	I4941	fix(mesh): a slow first sync is a timeout and not a lost link (I4941)
+3350	docs/I4943-the-mesh-docs-say-what-the-code-does	open	CONFLICTING	2026-12-01	type:docs	failure	I4943	docs(mesh): the mesh docs say what the code does (I4943)
+3351	feature/I4938-the-mesh-is-drawn-on-entry	open	CONFLICTING	2026-12-01	type:feat	failure	I4938	feat(mesh): the mesh is drawn once and shown on entry (I4938)
+3354	feature/the-journal-adds-records-runtimes-and-builds	open	CONFLICTING	2026-12-02	type:feat	failure		feat(site): the journal adds typed records, every runtime and the build guard
+3355	feature/I4926-a-build-on-sshs-standard-input-is-refused	open	CONFLICTING	2026-12-01	type:fix	success	I4926	fix(guard): a build carried to a declared host on ssh's standard input is refused (I4926)
+3356	feature/I4885-nothing-is-lost-silently	open	MERGEABLE	2026-12-02	priority:p1,type:feat	failure	I4885	feat(execution): nothing of a run is lost silently (I4885)
+3357	feature/meta-proceed-skill	open	CONFLICTING	2026-12-02	type:feat	success		feat(skills): /meta-proceed brings a fleet machine to a proven, maintained state
+3358	plan/train-merge-is-not-planning-evidence	open	CONFLICTING	2026-12-02	priority:p1,type:chore,records	failure	I2059 I4951 I4952	chore(plan): a train member's planning PR is not its delivery (I4951), I2059 split into I4952
+3359	fix/ui-mission-review-findings	open	MERGEABLE	2026-12-03	priority:p1,type:fix	failure		fix(devtask): the UI mission's review findings on placement, worker, journal and panel
+3360	feature/I4949-an-auditor-sees-what-the-agents-did	open	CONFLICTING	2026-12-03	type:feat	failure	I4949	feat(site): an auditor reads what the agents did, with its use case and its proof (I4949)
+3385	fix/a-cancelled-dependency-is-refused	open	CONFLICTING	2026-12-15	priority:p0,type:fix	failure	I4940	fix(plan): a dependency on a cancelled issue is refused while the issue is open (I4940)
+3386	docs/audit-fixes-20261201	open	CONFLICTING	2026-12-02	type:docs	success	I4944	docs(truth): name only the commands, recipes and behaviour the tree has (I4944)
+3387	fix/a-full-disk-is-one-finding-2	open	CONFLICTING	2026-12-02	priority:p1,type:fix	failure	I4323	fix(doctor): a full disk is one finding, before every other check (I4323)
+3388	fix/a-task-the-record-cannot-hold-is-refused-2	open	CONFLICTING	2026-12-02	priority:p2,type:fix	failure	I3310	fix(lifecycle): start refuses a task, owner or reason the record cannot hold (I3310)
+3389	chore/file-generation-finding-20261202	open	CONFLICTING	2026-12-02	type:chore,records	failure	I4954	chore(plan): a derived navbar count must not change the executable's generation (I4954)
+3391	feature/one-number-and-one-flag-are-claimed-once-2	open	CONFLICTING	2026-12-02	priority:p1,type:feat	failure	I3974	feat(collision): one number, one flag, one capability claimed once (I3974)
+3392	fix/a-refusing-peer-is-retried-at-a-jittered-rate-2	open	CONFLICTING	2026-12-02	priority:p1,type:fix	failure	I2704	fix(mesh): a refusing peer is retried at a measured, jittered rate (I2704)
+3393	feature/I4950-the-shared-session-record-carries-the-audit-trail	open	MERGEABLE	2026-12-03	type:fix	failure	I4950	fix(session): the session record carries refusals and finishes; doctor names a cut-short end (I4950)
+3394	fix/I4951-train-member-planning-is-not-delivery	open	CONFLICTING	2026-12-02	priority:p1,type:fix	success	I4951	fix(plan): a train member's planning PR is judged by its own change (I4951)
+3395	plan/an-offloaded-derive-returns-what-it-derived	open	CONFLICTING	2026-12-03	type:chore,records	success	I4955	chore(plan): an offloaded derive returns what it derived (I4955)
+3396	feature/I4953-a-closed-episodes-record-reaches-master	open	MERGEABLE	2026-12-04	type:feat	failure	I4953	feat(session): a closed episode's record reaches master by pull request (I4953)
+3397	plan/landing-releases-and-a-retitle-are-planned	open	CONFLICTING	2026-12-15	priority:p0,type:chore	failure		chore(plan): landing, releases and a retitle are planned, and the /evolve findings of sonic-playground-12 and -51
+3398	feature/I4952-a-successor-serves-the-superseded-address	open	CONFLICTING	2026-12-02	priority:p1,type:feat	success	I4952	feat(serve): a successor names the superseded address and why (I4952)
+3399	feature/scripted-capability-runs-through-execute	open	CONFLICTING	2026-12-04	priority:p1,type:feat	success		feat(script): a tracked Rhai script calls capabilities through Context::execute
+3401	feature/memory-benchmark-xmemory	open	CONFLICTING	2026-12-07	type:feat	failure		feat(benchmarks): measure Majordomus on the public xmemory memory datasets
+3402	feature/knowledge-search-matches-terms	open	CONFLICTING	2026-12-03	type:feat	none		feat(knowledge): search scores questions by BM25 and recall packs a token budget
+3403	feature/script-run-is-a-capability	open	CONFLICTING	2026-12-03	type:feat	failure		feat(script): script.run and script.list are capabilities of the one registry
+3404	feature/memory-benchmark-mcp	open	CONFLICTING	2026-12-03	type:feat	failure		feat(memory_benchmark): the memory benchmark answered over MCP and HTTP from its report
+3413	feature/memory-benchmark-report-page	open	CONFLICTING	2026-12-06	type:feat	failure		feat(benchmarks): the report page tells its findings in words and draws what the budget buys
+3414	feature/memory-benchmark-structured-majordomus	open	CONFLICTING	2026-12-03	type:feat	success		feat(benchmarks): Majordomus as a structured store, folded objects recalled under a budget
+3418	plan/the-push-and-the-kit-judge-see-what-ci-refuses	open	CONFLICTING	2026-12-03	type:chore	success	I4967 I4968	chore(plan): the push runs intent-check, the kit judge reads script-written pages (I4967, I4968)
+3419	evolve/seat-20261203	open	CONFLICTING	2026-12-05		failure		evolve: landing-seat lessons 2026-12-01..03
+3420	evolve/memory-benchmark-20261203	open	CONFLICTING	2026-12-03	type:docs	success		docs(knowledge): three memory-benchmark lessons and the owner's done order
+3423	fix/I4935-seed-leaves-the-environment	open	CONFLICTING	2026-12-05	priority:p2,collision:accepted,type:fix	success	I4935	fix(mesh): a hub's seed leaves its process environment once read (I4935)
+3424	fix/I4933-a-hosted-hub-dials-public-addresses-only	open	CONFLICTING	2026-12-05	priority:p2,type:fix	success	I4933	fix(mesh): a hosted hub dials public addresses only (I4933)
+3425	fix/I4965-a-foreign-share-is-refused-at-commit	open	CONFLICTING	2026-12-13	priority:p2,type:fix	failure	I4965	fix(generate): a share of another worktree is refused at generate and commit (I4965)
+3426	fix/I4934-the-hub-journal-has-a-byte-budget	open	CONFLICTING	2026-12-03	priority:p2,type:fix	failure	I4934	fix(mesh): the journal a hub holds has a byte budget (I4934)
+3427	feature/mesh-monitor-dashboard	open	CONFLICTING	2026-12-10	type:feat	failure		feat(mesh): the whole mesh on one terminal page, derived and generic
+3430	evolve/mesh-monitor-20261203	open	CONFLICTING	2026-12-11	type:docs	failure		docs(knowledge): the 2026-12-04 evolve — a delegated run is watched, seven planned issues, and the mesh monitor's lessons
+3437	evolve/mesh-coordination-checks	draft	CONFLICTING	2026-12-04	type:fix	success		fix(mesh): clarify work intent and repair fixture and derive checks
+3438	feature/I4009-stall-watchdog	open	CONFLICTING	2026-12-05	priority:p1,type:feat	failure	I3182 I4009	feat(watchdog): a deadline per kind of wait, one safe retry, escalation off the watched host (I4009, I3182)
+3439	feature/I4998-derived-repair-lane	open	CONFLICTING	2026-12-05	type:feat	failure	I4998	feat(integration): the repair lane walks the queue (I4998)
+3442	chore/I4851-release-follow-ups-land-or-retire	open	CONFLICTING	2026-12-13	priority:p3,type:chore,records	failure	I4851	chore(plan): the release follow-ups of 2026-10-13 land or are retired (I4851)
+3443	fix/I2639-shellcheck-version-is-pinned	open	CONFLICTING	2026-12-13	priority:p3,type:fix	failure	I2639	fix(ci): shell-lint pins the shellcheck it is written against, and CI installs it (I2639)
+3444	chore/I4848-four-branches-of-10-10-land-or-retire	open	CONFLICTING	2026-12-13	priority:p3,type:chore	failure	I4848	chore(plan): the four finished branches of 2026-10-10 land or are retired (I4848)
+3445	fix/I5025-a-cancelled-run-carries-no-verdict	open	CONFLICTING	2026-12-05	type:fix	success	I5025	fix(ci): a run cancelled after its plan is no verdict, so a label never carries its red (I5025)
+3446	fix/offload-cargo-before-asdf-shims	open	CONFLICTING	2026-12-05	type:fix	success		fix(offload): put rustup's cargo before the asdf shims on the remote PATH
+3449	fix/I4321-an-invalid-critique-is-named-not-missing	open	CONFLICTING	2026-12-15	priority:p1,type:fix	success	I4321	fix(intent): an invalid critique or gap is named, never read as no critique (I4321)
+3450	fix/I5028-prs-repair-honours-the-build-floor	open	CONFLICTING	2026-12-04	type:fix	failure	I5028	fix(integration): hold prs repair's derive to the build floor (I5028)
+3451	fix/I5040-one-port-one-checkout	open	CONFLICTING	2026-12-05	type:fix	failure	I5040	fix(serve): one port, one checkout — derive the primary's port, never take another checkout's server for its own (I5040)
+3452	fix/I5027-an-offload-wait-survives-a-short-ssh-drop	open	CONFLICTING	2026-12-05	type:fix	failure	I5027	fix(offload): a wait in a host's queue survives a short ssh drop and keeps its place (I5027)
+3453	fix/I5026-the-firewall-admits-every-release-of-the-executable	open	CONFLICTING	2026-12-04	type:fix	failure	I5026	fix(mesh): re-admit each new release in the macOS application firewall on self update (I5026)
+3454	plan/I5041-adr-lock-race	open	CONFLICTING	2026-12-05	type:fix	success	I5041	fix(adr): a live holder is never judged dead on a ps that could not run (I5041)
+3455	fix/I5017-a-hub-advertises-its-https-address	open	CONFLICTING	2026-12-06	priority:p2,type:fix	failure	I5017	fix(mesh): accept the hosted hub's https advertisement (I5017)
+3456	plan/I4964-pr-meta-starts-2	open	CONFLICTING	2026-12-09	type:chore,records	success	I4964	chore(plan): file I4964, pr-meta ends in startup_failure on every pull request event
+3459	fix/I4976-the-economics-case-fits-its-bound-alone	open	CONFLICTING	2026-12-05	priority:p1,type:fix	success	I4976	fix(economics): a measurement derives the whole repository once, not once per seed (I4976)
+3461	fix/I4931-a-hosted-hub-runs-the-hubs-work-only	open	CONFLICTING	2026-12-05	priority:p2,type:feat	success	I4931	feat(mesh): a hosted hub runs the hub's work only (I4931)
+3468	feature/I5046-the-terminal-ui-on-majordomus-dev	open	CONFLICTING	2026-12-05	type:feat	success		feat(site): the terminal UI replayed from its own frames at /terminal/
+3469	feature/I5054-the-dashboard-says-what-is-new	open	CONFLICTING	2026-12-06	type:feat	success	I5054	feat(ui): the dashboard says what is new since the running build (I5054)
+3475	feature/I4242-lundra-is-the-first-wave-3	open	CONFLICTING	2026-12-11	type:feat	failure	I4242	feat(ci): lundra is the first wave of validate (I4242)
+3479	docs/I5075-readme-is-derived	open	CONFLICTING	2026-12-05	type:docs	success	I5075	docs(readme): tell the truth about servers, hubs, seats and consensus (I5075)
+3481	evolve/existence-rule-20261205	open	CONFLICTING	2026-12-05	type:feat	failure		feat(rules): a capability exists only when tested, documented, enforced and visible
+3485	fix/I5055-a-busy-peer-is-not-a-stalled-peer	open	MERGEABLE	2026-12-16	ci:yielded,type:feat	failure	I5055	feat(peers): a busy peer is not a stalled peer (I5055)
+3489	fix/I5084-the-changelog-shows-what-master-holds	open	CONFLICTING	2026-12-05	type:fix	failure	I5084	fix(site): the changelog shows what master holds beyond the release (I5084)
+3490	feature/I5078-the-explorer-queries-every-dataset	open	CONFLICTING	2026-12-11	priority:p1,type:feat	success	I5078	feat(site): the Explorer queries every derived dataset with DuckDB in the browser (I5078)
+3491	feature/memory-paired-replay-ncm	draft	CONFLICTING	2026-12-07	type:feat	success		feat(bench): paired Majordomus / local NCM runs with offline per-question evidence
+3497	chore/owner-standing-consent-20261205	draft	CONFLICTING	2026-12-09	type:docs	failure		docs(knowledge): the owner's standing consent of 2026-12-05 is recorded
+3499	feature/I5086-paired-verify	draft	CONFLICTING	2026-12-07	type:feat	success		feat(bench): verify a paired memory job and cap its spend in calls and dollars
+3500	feature/I5087-agent-references-resolve	open	CONFLICTING	2026-12-05	type:chore,records	failure	I5087	chore(plan): I5087 records the agent-roster check; its crate slice waits for a build
+3501	feature/I5092-paired-preregistration	draft	MERGEABLE	2026-12-06	type:feat	failure	I5092	feat(bench): pre-register the paired memory evaluation and freeze its holdout (I5092)
+3502	feature/I5085-landing-proof	open	CONFLICTING	2026-12-10	type:feat	failure	I5085	feat(site): the homepage opens a recorded handover proof and a fair NCM comparison (I5085)
+3504	feature/I3189-a-hub-relays-authenticated-frames	open	CONFLICTING	2026-12-06	priority:p3,type:feat	failure	I3189	feat(mesh): a trusted hub relays authenticated link frames (I3189)
+3510	fix/I5103-hand-over-busy-retry	open	CONFLICTING	2026-12-06	type:fix	failure	I5103	fix(release): self update hands the server over through the busy retry (I5103)
+3511	fix/I3196-an-ingress-caller-is-remote	open	CONFLICTING	2026-12-09	priority:p2,type:fix	success	I3196	fix(http): a request through a declared ingress is a remote caller (I3196)
+3514	feature/I3187-a-link-names-its-path	open	CONFLICTING	2026-12-06	priority:p3,type:feat	success	I3187	feat(mesh): a link names the endpoint candidates it tried, the one it chose and why (I3187)
+3515	evolve/2026-12-06-hidden-ci-flakes	draft	CONFLICTING	2026-12-09	type:docs	failure		docs(knowledge): evolve 2026-12-06, CI reds hidden under cancelled jobs
+3516	feature/I3188-a-bootstrap-manifest-is-signed	open	CONFLICTING	2026-12-08	priority:p3,type:docs	success		docs(adr): propose 0250, the bootstrap manifest is signed by a key the mesh declaration names
+3559	fix/I5106-an-unmeasured-page-is-measured-again	open	CONFLICTING	2026-12-08	type:fix	failure	I5106	fix(site): the probe measures a page again when the browser gave no measurement (I5106)
+3561	feature/I4669-an-owner-answer-is-a-tracked-record	open	CONFLICTING	2026-12-13	priority:p1,type:feat	failure	I4669	feat(question): an owner's answer is a tracked, verbatim record (I4669)
+3562	plan/pages-deploy-does-not-wait-on-snapshots	open	CONFLICTING	2026-12-08	type:fix	failure		fix(ci): the snapshot job's bound covers its steps, and the executable leaves first
+3563	evolve/2026-12-08-adopter-lessons	open	CONFLICTING	2026-12-09	type:docs	success		docs(knowledge): evolve 2026-12-08, an adopter's lessons reach the tool
+3564	feature/a-derived-handover-carries-every-section	open	CONFLICTING	2026-12-09	type:feat	failure		feat(handover): a derived handover carries every section and names the outstanding git action
+3565	evolve/memory-benchmark-lessons-20261203	open	CONFLICTING	2026-12-10	type:docs	failure		docs(knowledge): seven lessons of the 2026-12-03 memory-benchmark session
+3566	fix/doctor-fails-without-session-hooks	open	CONFLICTING	2026-12-08	type:fix	failure		fix(doctor): a handover owed at session end needs a session end hook
+3567	fix/derive-empty-release-args	open	CONFLICTING	2026-12-08	type:fix	failure		fix(derive): bash 3.2 keeps an empty release flag set, and a nested use case finds its helpers
+3568	plan/a-deploy-does-not-end-green-unserved	open	CONFLICTING	2026-12-10	type:docs,records	failure		docs(plan): a Pages deploy does not end green while its commit is not served
+3571	fix/a-local-read-stays-local	open	CONFLICTING	2026-12-09	type:fix	success	I5107	fix(capability): one decision holds who may run a capability (I5107)
+3572	fix/site-check-follows-the-forge-link-component	open	CONFLICTING	2026-12-09	type:fix	failure		fix(site): site-check judges the forge links the component makes, never master
+3573	plan/I5123-the-fleet-fits-the-github-api-budget	open	CONFLICTING	2026-12-10	type:chore,records	failure	I5123	chore(plan): the fleet fits the shared GitHub API budget (I5123)
+3575	docs/security-matches-the-code	open	CONFLICTING	2026-12-09	type:docs	failure		docs(security): SECURITY.md describes the code paths that exist today
+3576	feature/I4844-this-repository-allocates-at-landing	draft	CONFLICTING	2026-12-09	priority:p1,type:feat	failure	I4844	feat(release): this repository allocates its version at landing (I4844)
+3577	plan/I4652-closed-on-its-evidence	open	CONFLICTING	2026-12-09	priority:p2,type:chore,records	failure	I4652	chore(plan): close I4652 on its evidence
+3579	fix/I5125-a-remote-page-opens-no-live-channel	open	CONFLICTING	2026-12-10	priority:p1,type:fix	failure	I5125 I5126 I5127	fix(ui): a /ui page names the live channel only to a caller on this machine (I5125), with the hosted checks' lessons (I5126, I5127)
+3581	evidence/I2980-blackboard-runs-20261210	open	CONFLICTING	2026-12-15	priority:p1,type:test	failure		test(evidence): the peer blackboard's eight criteria carry current evidence
+3582	plan/records-close-20261210	open	CONFLICTING	2026-12-15	priority:p0,type:chore	failure		chore(plan): close fifteen delivered issues and verify three milestones
+3584	feature/I2985-the-observatory-draws-the-blackboard	open	CONFLICTING	2026-12-10	priority:p2,type:feat	failure	I2985	feat(ui): the Observatory's cooperation scene draws the blackboard (I2985)
+3585	plan/the-completion-contract-engine	open	CONFLICTING	2026-12-11	type:docs	failure		docs(plan): the definition of done lives in .ai/repo/dod as monotonic scoped layers (ADR 0252)
+3586	feature/I5130-mesh-ssh-keys	open	CONFLICTING	2026-12-10	type:feat	failure	I5130	feat(mesh): I5130 SSH between the mesh's machines, declared in the repository
+3587	fix/build-pins-ubuntu-24.04	open	MERGEABLE	2026-12-10	type:fix	failure		fix(ci): the build job pins ubuntu-24.04, so mesh-lab's container can run its executable
+3588	feature/I2999-act-on-the-blackboard-from-ui-peers	open	CONFLICTING	2026-12-10	priority:p1,type:feat	failure	I2999	feat(ui): act on the blackboard from /ui/peers through each capability (I2999)
+3590	feature/proceed-report	open	CONFLICTING	2026-12-10	type:feat	failure		feat(proceed): proceed.report draws where the plan stands at the terminal's size
+3592	integration/train-20261210-idd	open	CONFLICTING	2026-12-16	priority:p0,type:chore,train	failure	I2903 I2910 I3255 I3400 I4321 I4880 I4888	chore(integration): IDD train of 15 PRs (I4321 I3255 I2903-I2910 I4880-I4888 I3400, with the stall watchdog's first slice)
+3593	plan/I5144-mesh-top-delivery-lane	open	CONFLICTING	2026-12-10	type:docs,records	failure	I5144	docs(plan): the progress report is a terminal screen of mesh top (I5144)
+3594	feature/I5123-the-monitor-reads-github-by-policy	open	CONFLICTING	2026-12-12	type:feat	failure		feat(mesh): the monitor reads GitHub by policy, within a budget breaker, visible as monitor.github
+3595	fix/I5146-a-finished-pages-build-is-waited-for	open	CONFLICTING	2026-12-11	priority:p1,type:fix	failure	I5145 I5146	fix(ci): pages-check waits for a served build, and release-path resumes unlabelled cancels (I5145, I5146)
+3596	release/bump-v1.5.1	open	CONFLICTING	2026-12-16	type:chore	failure		chore(release): declare 1.5.1
+3597	plan/I4573-no-task-names-the-open-task-of-an-ancestor-worktree	open	CONFLICTING	2026-12-10	priority:p2,type:docs,records	failure	I4573	docs(plan): I4573 names the open task of an ancestor branch's worktree
+3599	feature/I5134-a-pressured-host-takes-no-new-work	open	CONFLICTING	2026-12-10	type:feat	failure		feat(offload): a pressured host takes no new work and a running derive yields
+3600	plan/I5148-the-fleet-kit-rule-is-enforced	open	CONFLICTING	2026-12-10	type:docs,records	success	I5148 I5149	docs(plan): I5148 holds the fleet kit rule with a gate, I5149 versions the fleet pack
+3601	feature/I5148-a-counterfeit-flowbite-attribute-is-refused	open	CONFLICTING	2026-12-11	type:feat	failure	I5148	feat(design): a counterfeit Flowbite attribute is named and never counts as kit use (I5148)
+3604	fix/the-observe-unit-names-the-declared-home	open	CONFLICTING	2026-12-10	type:fix	failure		fix(mesh): the observe unit names the declared home, so a pack from lundra leaks no path
+3605	feature/I2660-the-site-is-published-by-the-job-that-built-it	open	CONFLICTING	2026-12-13	priority:p1,type:feat	failure	I2660	feat(pages): the site is published by the run that built it (I2660)
+3606	fix/I4298-every-forge-link-is-pinned	open	CONFLICTING	2026-12-10	priority:p1,type:fix	failure	I4298	fix(site): every forge link the changelog and evidence print names a whole commit (I4298)
+3607	feature/I2405-every-session-is-told-the-stream	open	CONFLICTING	2026-12-13	priority:p1,type:fix	failure	I2405	fix(monitor): the session-start monitor read is bounded and never holds the start (I2405)
+3608	fix/I4914-a-launcher-named-as-the-executable-is-refused	open	CONFLICTING	2026-12-13	priority:p1,type:fix	failure	I4914	fix(launcher): a MAJORDOMUS_BIN that reaches a launcher is refused on every path (I4914)
+3609	plan/records-sweep-20261211	open	CONFLICTING	2026-12-15	priority:p0,type:chore,records	failure		chore(plan): close sixteen delivered issues and verify six on master's green run (succeeds #3574)
+3610	fix/I3606-two-instances-of-one-slot-keep-their-links	open	CONFLICTING	2026-12-14	priority:p1,type:fix	success	I3606	fix(mesh): two live instances of one runtime keep their links (I3606)
+3611	fix/I2700-a-lease-probe-asks-a-cheap-liveness-route	open	CONFLICTING	2026-12-15	priority:p1,type:fix	success	I2700	fix(lease): the lease probe asks the liveness route and compares the token (I2700)
+3612	plan/I4849-stranded-slices-land-or-retire	open	CONFLICTING	2026-12-13	priority:p3,type:chore,records	failure	I4849 I4850 I4852 I4854 I4857	chore(plan): the stranded slices of I4849 I4850 I4852-I4854 I4857 land or are retired
+3613	feature/I3353-a-trial-is-a-typed-record	open	CONFLICTING	2026-12-15	priority:p0,type:feat	failure	I3353	feat(economics): a trial is a typed record that redacts what its basis forbids (I3353)
+3616	feature/I3309-a-fix-proves-its-regression-case-fails-without-it	draft	CONFLICTING	2026-12-13	priority:p2	failure	I3309	I3309: A fix finishes completed only with a named regression case that fails on the task's base and passes on its head
+3617	fix/I3825-a-build-refuses-below-the-floor	open	CONFLICTING	2026-12-13	priority:p2,type:fix	failure	I3825	fix(build): a local build refuses below the 35 GiB machine floor (I3825)
+3618	feature/I4418-serve-ensure-fast-forwards-a-behind-trunk	open	CONFLICTING	2026-12-13	priority:p2,type:feat	success	I4418	feat(serve): serve ensure fast-forwards a clean trunk checkout strictly behind its trunk (I4418)
+3621	fix/I5155-a-remote-caller-without-a-token-reaches-nothing	open	CONFLICTING	2026-12-12	type:fix	failure	I5155	fix(http): a caller on another host without the access token reaches nothing (I5155)
+3622	fix/I5157-ui-snapshot-has-a-timeout-with-margin	open	CONFLICTING	2026-12-13	type:ci	failure	I5157	ci(pages): ui-snapshot is bounded at 70 minutes with margin over its measured runs (I5157)
+3623	fix/I5158-the-release-fixture-reads-its-targets-without-a-pipe-race	open	CONFLICTING	2026-12-12	type:fix	failure	I5158	fix(release): the release fixture reads its targets from a here-string (I5158)
+3624	fix/I5154-the-site-follows-the-theme-and-one-shell	open	CONFLICTING	2026-12-12		failure	I5154	I5154: the site follows the theme, wears one shell and Flowbite's own JS
+3625	feature/I5159-remote-callers-are-denied-by-default	open	CONFLICTING	2026-12-15	priority:p0,type:feat	failure	I5159	feat(http): I5159 remote callers are denied by default at the boundary
+3626	fix/I5161-the-adr-identity-lock-holds-on-a-saturated-runner	open	CONFLICTING	2026-12-12	type:fix	failure	I5161	fix(adr): the identity lock holds on an O_EXCL owner file when mkdir exits 0 on EEXIST (I5161)
+3627	fix/I5162-no-lock-trusts-mkdirs-exit-status	open	MERGEABLE	2026-12-16	ci:yielded,type:fix	success	I5162	fix(ci): no lock trusts mkdir's exit status (I5162)
+3629	fix/I5163-the-fan-ins-run-where-the-verdict-runs	open	CONFLICTING	2026-12-13	type:feat	failure	I5163	feat(ci): the fan-ins run where the ci verdict runs (I5163)
+3632	fix/I5165-check-claims-the-mesh-scope	open	CONFLICTING	2026-12-15	type:fix	failure	I5165 I5245	fix(mesh): check claims the task's scope, and judges the declaration in force (I5165, I5245)
+3633	fix/I5167-only-the-release-deploy-holds-the-path	open	CONFLICTING	2026-12-16	ci:yielded,type:fix	failure	I5167	fix(ci): only the release's own Pages deploy holds the release path (I5167)
+3637	fix/audit	open	MERGEABLE	2026-12-13	type:fix	failure		fix(deps): apply security audit fixes
+3638	fix/I4718-a-delivery-observing-a-throwaway-commit-is-refused	open	CONFLICTING	2026-12-13	priority:p1,type:fix	failure	I4718	fix(pages): a delivery observing a commit the tree does not descend from is refused (I4718)
+3640	fix/I3061-a-subprocess-session-is-not-the-worker	open	CONFLICTING	2026-12-13	priority:p1,type:fix	failure	I3061	fix(session): a subprocess session is a guest, not the worker (I3061)
+3642	feat/landing-hero-visuals	open	MERGEABLE	2026-12-13	type:feat	failure		feat(site): the homepage hero shows the product's screens in a carousel, over a drawn backdrop
+3643	fix/I5100-close-the-cli-verify-record	open	CONFLICTING	2026-12-15	priority:p1,type:chore,records	failure	I5100	chore(plan): record I5100 done from merged work (merged_not_recorded drift)
+3645	feat/monitor-github-rest-quota	open	CONFLICTING	2026-12-15	type:feat	success		feat(monitor): a spent REST quota holds GitHub's runs, and the pull requests are still read
+3646	fix/I4783-a-path-only-invocation-is-wired	open	CONFLICTING	2026-12-13	priority:p1,type:fix	failure	I4783	fix(doctor): a path-only invocation is wired (I4783)
+3647	fix/I3837-close-the-tailnet-off-record	open	CONFLICTING	2026-12-13	priority:p2,type:chore,records	failure	I3837	chore(plan): record I3837 done from merged work (merged_not_recorded drift)
+3648	fix/I4628-finish-says-not-committed	open	CONFLICTING	2026-12-13	priority:p1,type:fix	failure	I4628	fix(finish): a completed finish over an uncommitted verified tree says NOT COMMITTED (I4628)
+3649	chore/I3373-the-cuts-are-routed	open	CONFLICTING	2026-12-15	priority:p0,type:chore,records	failure	I3373	chore(plan): I3373 records its five cuts and routes them to the coordinator (I3373)
+3650	chore/I3076-the-landing-clock-is-recorded-done	open	CONFLICTING	2026-12-13	priority:p2,type:chore,records	success	I3076	chore(plan): I3076 is recorded done on its evidence (I3076)
+3651	fix/I4814-start-issue-carries-implied-obligations	open	CONFLICTING	2026-12-13	priority:p1,type:feat	failure	I4814	feat(start): start --issue carries the obligations its paths imply into requires (I4814)
+3652	docs/I5176-paper-v3	open	CONFLICTING	2026-12-16	collision:accepted,ci:yielded,type:feat	failure		feat(knowledge): MJ-TR-0257 v3, a routed bilingual paper built from data
+3653	feature/edge-proton-public-face	draft	CONFLICTING	2026-12-14	type:feat	failure		feat(edge): the Gigalixir edge fronts the proton origin (ADR 0257), dark
+3654	feature/academy-blog-glossary-mj-tr-0257	open	CONFLICTING	2026-12-13	type:feat	failure		feat(site): Academy, Glossary and Blog derived from MJ-TR-0257
+3655	chore/paper-follow-up-records	open	CONFLICTING	2026-12-13	type:chore,records	failure		chore(plan): record the paper's follow-ups and the vanished offload run
+3656	docs/adr-0256-owner-review	open	CONFLICTING	2026-12-15	priority:p0,type:docs	failure		docs(adr): the owner's review of public ingress is enforced doctrine on ADR 0256
+3658	feature/I5177-the-origin-authorizes-every-entry	open	MERGEABLE	2026-12-16	priority:p0,ci:yielded,type:feat	failure	I5177	feat(edge): the origin authorizes every entry an edge delivered (I5177)
+3662	plan/a-hub-declared-after-the-release-stays-up	open	CONFLICTING	2026-12-15	type:chore	failure	I5197	chore(plan): a hub declared after the newest release is undone by its update follower (I5197)
+3665	chore/owner-answers-6867-20261213	open	MERGEABLE	2026-12-16	ci:yielded,type:docs	success		docs(knowledge): the edge lead's owner answers of 2026-12-13 get their records
+3669	feat/build-cache-on-proton-nas	open	CONFLICTING	2026-12-15	type:feat	failure	I5198	feat(mesh): the build cache is the NAS store a node's credential opens, over TLS (I5198)
+3672	feature/verify-production-browser-walk	open	CONFLICTING	2026-12-16	type:feat	failure		feat(ci): Verify production walks the live site in a real browser after deploy
+3674	fix/I5207-the-race-holds-until-the-other-update-waits	open	CONFLICTING	2026-12-16	ci:yielded,type:test	failure	I5207	test(install): two updates meet at the lock however late the other arrives (I5207)
+3675	feature/nda-scrub-fleet-addresses	open	CONFLICTING	2026-12-16	priority:p0,type:fix	failure	I5213	fix(mesh): the public repo names no fleet address (I5213)
+3676	integration/top-20261214-orch	open	CONFLICTING	2026-12-16	priority:p0,ci:yielded	failure	I2639 I2700 I3353 I3606 I3825 I4291 I4321 I4669 I4848 I4851 I4965 I5163 I5165 I5167	integration: land 16 orchestrated heads (I4965 I4848 I2639 I2700 I3825 I4321 I4669 I4291 I3606 I3353 I4851 I5163 I5165 I5167)
+3677	chore/plan-ledger-sweep-20261214	open	CONFLICTING	2026-12-15	priority:p0,type:chore,records	failure		chore(plan): record nine delivered issues done on master's green run
+3683	chore/evolve-20261215-session-lessons	open	CONFLICTING	2026-12-16	ci:yielded,type:docs	failure		docs(knowledge): evolve 2026-12-15, six lessons of a landing day
+3684	docs/evolve-20261215-workstation-shell	open	CONFLICTING	2026-12-16	type:docs	failure		docs(knowledge): evolve promotes three lessons; secrets, on-CPU gates, memory keys
+3685	plan/I5244-a-restart-replaced-run-is-compacted-at-the-expiry	open	CONFLICTING	2026-12-16	type:chore,records	success	I5244	chore(plan): file I5244, the restart-replaced compaction closed PR #2620 carried
+3686	chore/route-heavy-validate-jobs-to-the-mesh	open	CONFLICTING	2026-12-16	priority:p0,type:ci	failure	I4242 I5250	ci(validate): carry #3676 (I4242) with coverage's disk step guarded to hosted images (I5250)
+3687	fix/I5231-filing-an-issue-is-not-delivering-it	open	CONFLICTING	2026-12-16	type:fix	failure	I5231	fix(plan): a merge that only files an issue is not its delivery (I5231)
+3688	feature/I5242-a-public-surface-declares-its-gates	open	CONFLICTING	2026-12-16	type:feat	failure	I5242	feat(doctor): a public surface declares its site-audit and markdown gates (I5242)
+3689	fix/release-path-resume-keeps-a-running-wait	open	CONFLICTING	2026-12-16	type:fix	failure	I5251	fix(ci): resume keeps ci:yielded while the newest validate run is still in progress (I5251)
+3690	feature/I5241-a-gate-runs-at-its-stage	open	CONFLICTING	2026-12-16	type:feat	failure	I5241	feat(gates): a gate the CI model marks with a stage runs in that hook (I5241)
+3691	feature/I5243-the-fleet-pack-ships-pinned-tools	open	CONFLICTING	2026-12-16	type:feat	failure	I5243	feat(fleet): the fleet pack ships tools pinned by version and sha256 (I5243)
+3692	integration/top-20261215-small	open	CONFLICTING	2026-12-16	priority:p0,ci:yielded,type:chore	failure	I2670 I3950 I5223	chore(integration): top of #3657 #3668 #3670 #3673 #3680 #3682 #3681 #3664 (I5223, I2670, I3950)
+3693	fix/lsof-warnings-are-not-holes	open	CONFLICTING	2026-12-16	ci:yielded,type:fix	failure	I5252	fix(build): lsof's warnings are not holes in what is open, so a sweep still reclaims (I5252)
+3694	fix/pack-plan-names-no-home	open	CONFLICTING	2026-12-16	ci:yielded,type:fix	failure	I5253	fix(mesh): no tracked file spells a machine's home, so the pack plan is green where it runs (I5253)
+3695	fix/I5256-the-ui-audit-waits-for-its-server-by-time	open	CONFLICTING	2026-12-16	ci:yielded,type:fix	failure	I5256	fix(ci): the UI audit waits for its server by time, not by a count of polls (I5256)
+3697	fix/I5258-a-loaded-runner-still-reads-the-justfile	open	CONFLICTING	2026-12-16	type:fix	failure	I5258	fix(editors): a loaded runner still reads the justfile (I5258)
+3698	fix/I5257-a-self-hosted-job-is-bounded-for-its-runner	open	CONFLICTING	2026-12-16	ci:yielded,type:fix	failure	I5257	fix(ci): a job on a self-hosted runner is bounded for the runner it runs on (I5257)
+3701	fix/I5262-case-545-accepts-a-later-git-read	open	CONFLICTING	2026-12-16	ci:yielded,type:fix	failure	I5262	fix(test): case 545 accepts a git read later than the one it waited for (I5262)
+3702	fix/I5232-one-reading-of-the-mesh-declaration	open	CONFLICTING	2026-12-16	ci:yielded,type:fix	failure	I5232	fix(mesh): name a mesh declaration the index cannot read (I5232)
+3703	fix/I5261-an-offload-worktree-never-outlives-its-run	open	CONFLICTING	2026-12-16	ci:yielded,type:fix	failure	I5261	fix(offload): an offload worktree never outlives its run (I5261)
