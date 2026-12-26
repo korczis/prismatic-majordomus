@@ -6,7 +6,7 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "75112c4039ea26dadec47ab4d34cf329df9e0f5c3318a2e6beacda4fb0a3ffa4",
+    "fingerprint": "be284970717f0ec94e659358d713319d3241158ff1f6d32b1711e96e1b3094e9",
     "summary": {
       "total": 4508,
       "builtin": 250,
@@ -108034,7 +108034,7 @@
     ]
   },
   "index": {
-    "fingerprint": "61a19d152592407d12d670e96a5e67e4bfc9561a5b927687e2e111389d9e9a5a",
+    "fingerprint": "d6c44f15f4cba5aa30df4fd9689efc8a511c3dd56462aae160bb35c8eb3687b6",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -140873,12 +140873,12 @@
         "uri": "majordomus://knowledge/s-20261217234148-80ba-6b00d892447e",
         "kind": "knowledge",
         "identity": "s-20261217234148-80ba-6b00d892447e",
-        "title": "A browser suite with a fixed server port collides when two worktrees verify at once: the second run fails at startup with 'already used', which reads as a failed gate. The port comes from an environment variable (E2E_PORT, default 4173) read by the suite's config for both its web server and its base URL, so parallel slices verify side by side; a collision is rerun on another port, never by stopping the other run.",
+        "title": "a browser suite with a fixed server port collides when two worktrees verify at once: the second run fails at startup because the address is in use, and that reads as a failed gate. The port comes from one environment variable that the suite's config reads for both its server and its base URL; a collision is rerun on another port, never answered by stopping the other run",
         "description": "Observed as friction about docs/GITHUB_PAGES_ARCHITECTURE.md in episode s-20261217234148-80ba.",
         "path": ".ai/repo/knowledge/curated/s-20261217234148-80ba-6b00d892447e.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 1873,
+        "bytes": 1626,
         "tags": [
           "derived",
           "observation"
@@ -140888,12 +140888,12 @@
         "uri": "majordomus://knowledge/s-20261217234148-80ba-873df99c5c52",
         "kind": "knowledge",
         "identity": "s-20261217234148-80ba-873df99c5c52",
-        "title": "Append-only logs (a changelog, an owner-decisions table) take merge=union in .gitattributes: every small parallel branch adds lines at the top of the same section, so each merge after the first conflicts on those lines; the union driver keeps both sides. It acts only once the attribute is on the trunk, so the branch that introduces it still conflicts once. Measured in an adopter on 2026-12-17: four branches rebased five times on the changelog alone before it landed; the next branch merged clean.",
+        "title": "a log that only grows (a changelog, a table of decisions) takes merge=union in .gitattributes: every small parallel branch adds lines at the same place, so each merge after the first conflicts on those lines, and the union driver keeps both sides. The attribute acts only once it is on the trunk, so the branch that introduces it still conflicts once",
         "description": "Observed as repetition about .gitattributes in episode s-20261217234148-80ba.",
         "path": ".ai/repo/knowledge/curated/s-20261217234148-80ba-873df99c5c52.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2111,
+        "bytes": 1505,
         "tags": [
           "derived",
           "observation"
@@ -140903,12 +140903,12 @@
         "uri": "majordomus://knowledge/s-20261217234148-80ba-d66f6c789533",
         "kind": "knowledge",
         "identity": "s-20261217234148-80ba-d66f6c789533",
-        "title": "With a Pages concurrency group and cancel-in-progress false, a newer push replaces the older pending run by itself, so publishing the newest trunk is how a stale queued run is retired; a run that already holds a runner is never cancelled to speed a deploy, since that returns the runner and the next run waits again. An owner's answer that arrives after the run started is recorded verbatim with why it was not acted on. Observed 2026-12-18: hosted runners were saturated account-wide (2 running, 26 queued) and a publish waited over an hour.",
+        "title": "with one Pages concurrency group and cancel-in-progress false, a newer push replaces the older pending run by itself, so publishing the newest trunk is how a stale queued run is retired; a run that already holds a runner is not cancelled to speed a deploy, because that gives the runner back and the next run waits again",
         "description": "Observed as repetition about .github/workflows/pages.yml in episode s-20261217234148-80ba.",
         "path": ".ai/repo/knowledge/curated/s-20261217234148-80ba-d66f6c789533.md",
         "section": "knowledge",
         "source_class": "curated",
-        "bytes": 2308,
+        "bytes": 1411,
         "tags": [
           "derived",
           "observation"
