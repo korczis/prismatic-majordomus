@@ -100228,7 +100228,7 @@
         "summary": "on 2026-11-29 jetson's freshly restarted 1.4.0 hub answered mesh verify ok:false on rejections: 209 refused for capacity from 9d652b2c-1baf3f33, an older runtime of the same node (a 0.24.0 debug build serving the host's stale primary checkout on 8741, started by an interactive ssh login). The remediation said to count the journal's events per node, but the journal held 6 events of that node, so the remediation did not lead to the cause",
         "route": "/cockpit/objects/knowledge/s-20261129095652-996e-63532f2292a4",
         "source": ".ai/repo/knowledge/candidates/s-20261129095652-996e-63532f2292a4.md",
-        "status": "candidate",
+        "status": "superseded",
         "facts": {
           "about": "command:mesh.verify",
           "class": "lesson",
@@ -100875,6 +100875,46 @@
           "date": "2026-12-17",
           "epistemics": "observed",
           "route": "enforcement",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261226133506-5815-9ce791894a09",
+        "kind": "knowledge",
+        "label": "s-20261226133506-5815-9ce791894a09",
+        "summary": "Check every workflow that calls a changed adapter",
+        "route": "/cockpit/objects/knowledge/s-20261226133506-5815-9ce791894a09",
+        "source": ".ai/repo/knowledge/curated/s-20261226133506-5815-9ce791894a09.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/pr-meta.yml",
+          "class": "lesson",
+          "date": "2026-12-26",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261226133506-5815-b4d8effce3b8",
+        "kind": "knowledge",
+        "label": "s-20261226133506-5815-b4d8effce3b8",
+        "summary": "Check the authored paths after replaying a stranded branch",
+        "route": "/cockpit/objects/knowledge/s-20261226133506-5815-b4d8effce3b8",
+        "source": ".ai/repo/knowledge/curated/s-20261226133506-5815-b4d8effce3b8.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/rebaser/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-26",
+          "epistemics": "observed",
+          "route": "project",
           "tags": [
             "derived",
             "observation"
@@ -173618,6 +173658,16 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/s-20261226133506-5815-9ce791894a09",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261226133506-5815-b4d8effce3b8",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/six-open-design-questions-reasoned-2026-11-28",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -186129,8 +186179,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4994,
-      "edges": 11234,
+      "nodes": 4996,
+      "edges": 11236,
       "acyclic": false,
       "truncated": false
     }
