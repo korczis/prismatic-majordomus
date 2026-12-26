@@ -41,7 +41,7 @@ evidence:
   - covers: "fanin_runner_is_a_variable_case"
     type: ci
     command: "bash test/run.sh 5057"
-    result: "case 5057 ok: every shard fan-in reads the repository variable with the hosted runner as its default, and each mutation the case plants is refused; case 26 ok"
+    result: "case 5057 ok: each fan-in uses the configured runner, then the planned runner, with a hosted fallback, and each mutation the case plants is refused; case 26 ok"
     artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007076"
     commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
     recorded_at: 2026-12-25T13:10:44Z

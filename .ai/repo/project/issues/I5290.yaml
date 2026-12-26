@@ -41,7 +41,7 @@ evidence:
   - covers: "a_red_trunk_run_starves_nothing_test"
     type: ci
     command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::janitor"
-    result: "a_red_trunk_run_starves_nothing ok: a trunk run that concluded red starves nothing and one still judging does; cases 5010 and 3027 ok"
+    result: "a_red_trunk_run_starves_nothing ok: a running trunk check with a failed job yields capacity, while a run still judging without a failure keeps priority; cases 5010 and 3027 ok"
     artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
     commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
     recorded_at: 2026-12-25T13:25:44Z
