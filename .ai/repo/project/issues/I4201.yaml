@@ -26,4 +26,18 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-10-24
-updated_at: 2026-10-25
+updated_at: 2026-12-25T14:07:02Z
+started_at: 2026-12-25T14:02:07Z
+started_event: sha256:a74b9bb1651f359744530ad0d6926368fb49e5c2404b0e8dac68ea730a6b363a
+verified_at: 2026-12-25T14:03:26Z
+verified_event: sha256:4d5f0b4c7db93aa192a56982e3cea4dd33e77b7767c683acdd914002c13771c9
+completed_at: 2026-12-25T14:07:02Z
+completed_event: sha256:ba4f82d390f60f4a048ed72e8ff2dcad20754f7873c7102312937732f1207f0c
+evidence:
+  - covers: "heartbeat_failure_ends_the_follower"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib http::follow"
+    result: "a_follower_whose_heartbeat_cannot_be_written_ends ok, and the run's coverage counts the line that ends the loop as run; without that line the test never returned (pull request 3708)"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T14:04:49Z

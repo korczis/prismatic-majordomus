@@ -25,4 +25,18 @@ validation:
 evidence_required:
   - "test_a_command_criterion_is_judged"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-25T15:47:44Z
+started_at: 2026-12-25T15:43:50Z
+started_event: sha256:6b3d711779031301e02ad8f137d29b693fafd99b0482880a6c9203a4bab27c65
+verified_at: 2026-12-25T15:44:52Z
+verified_event: sha256:6857f6c5f3f3e929f9a97ea5f6c34ae408b1e345c6f2c597c001de240189efde
+completed_at: 2026-12-25T15:47:44Z
+completed_event: sha256:65f6b34ff666abcec3a3144c58a59e210389b66f81e565ed12e35b4c94389600
+evidence:
+  - covers: "test_a_command_criterion_is_judged"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --test intent a_command_criterion_is_judged"
+    result: "four a_command_criterion_is_judged tests ok: a passing receipt of exactly the command at the presented revision is current; a near miss, a failing run and a later change are not, with the reason; model-is-gated no longer reads not_derivable; the intent's own explain placeholder never reads current"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644697"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T15:46:00Z

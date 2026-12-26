@@ -29,3 +29,18 @@ evidence_required:
   - "ui_audit_waits_by_time_case"
 serves: []
 created_at: 2026-12-16
+started_at: 2026-12-25T13:13:36Z
+started_event: sha256:4127590f31d9b1bb4af59841442320989ac1f206c2d6a2900ecd50eb95e68aa6
+updated_at: 2026-12-25T13:17:18Z
+verified_at: 2026-12-25T13:14:34Z
+verified_event: sha256:550269ccca221e7dddcf7665e70ecb9f298dce30e71ffbfb109fedbe92350594
+completed_at: 2026-12-25T13:17:18Z
+completed_event: sha256:eaa284b7f4c9fb60e31343b685f3eea2a245d40f7573b7216db11eeeab698c73
+evidence:
+  - covers: "ui_audit_waits_by_time_case"
+    type: ci
+    command: "bash test/run.sh 5355"
+    result: "case 5355 ok: the audit waits for its server by elapsed time, and a server that never answers ends it with exit 12 naming the seconds waited"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007076"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T13:15:32Z

@@ -26,6 +26,21 @@ validation:
   - "majordomus plan validate"
   - "scripts/ui test"
   - "scripts/ui audit --only /ui/idd"
-evidence_required: []
+evidence_required:
+  - raw_markdown_rule
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-25T15:28:44Z
+started_at: 2026-12-25T15:24:27Z
+started_event: sha256:3dbd4ac0934fc3f3ee26198876208f6a00ccc0188cf43584e5f3ef074e67cfaf
+verified_at: 2026-12-25T15:25:38Z
+verified_event: sha256:fc9aeff8ce194bd456add6170de8515e37980789ef416711498f86b71879c9a6
+completed_at: 2026-12-25T15:28:44Z
+completed_event: sha256:688d395b46d4ec230c92ef7ed3a78208e1bc67e2b2f81eb851f24f5f60c64094
+evidence:
+  - covers: "raw_markdown_rule"
+    type: ci
+    command: "scripts/ui test; scripts/ui audit; bash test/run.sh --runs-in ui 3220_the_idd_loop_is_walked_in_a_browser"
+    result: "the rule's unit tests ok: a fence, a strong mark and a code span as source each fail the audit; case 3220 ok reads a rendered code span; the audit of every page reported 0 findings with the rule on"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/160043739871"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T15:26:48Z

@@ -23,6 +23,21 @@ acceptance_criteria:
 validation:
   - "majordomus plan validate"
   - "scripts/ui audit --only /ui/idd"
-evidence_required: []
+evidence_required:
+  - one_sources_disclosure_test
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-25T15:02:45Z
+started_at: 2026-12-25T14:57:20Z
+started_event: sha256:4870917c0a4464440fb78a4dd503cd411ac81ea0070e5ba1b76c7d4b1b7d5700
+verified_at: 2026-12-25T14:58:43Z
+verified_event: sha256:5368194b618fe6daae3709bd89b693fc3170e1ed10af86e258d397db78d71e95
+completed_at: 2026-12-25T15:02:45Z
+completed_event: sha256:5484081df56985fc54b35082617e2b281975f4e43ec71eb508da8b612d86aabd
+evidence:
+  - covers: "one_sources_disclosure_test"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib ui::idd"
+    result: "the_sources_are_one_disclosure_and_no_panel_keeps_a_footer ok; case 3220 ok counts one Sources disclosure and no source line in a panel after the lazy panel is filled"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T15:00:10Z

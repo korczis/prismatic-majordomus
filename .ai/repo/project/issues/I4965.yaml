@@ -28,4 +28,18 @@ evidence_required:
 serves:
   - "every-capability-has-one-owner-and-the-cli-never-builds#every-caller-declares-its-outcome"
 created_at: 2026-12-03
-updated_at: 2026-12-03
+updated_at: 2026-12-25T12:57:36Z
+started_at: 2026-12-25T12:34:50Z
+started_event: sha256:f6bce1449e64024898077f959593fb220a32cffc33968efb58dfe3c9e74de164
+verified_at: 2026-12-25T12:45:40Z
+verified_event: sha256:b3e5b2e2fbc177bf3ac9dbfd2bdb8cae5ecee3bb6a8ddfb188570d4f06bef83d
+completed_at: 2026-12-25T12:57:36Z
+completed_event: sha256:9abb69ebd3e45bb35daa79d091ee9a54cd1f8190bfaca2f8ed5a4ff75c5c0acc
+evidence:
+  - covers: "foreign_share_refused_at_commit"
+    type: ci
+    command: "bash test/run.sh 4941_a_foreign_share_is_refused_at_commit"
+    result: "case 4941 ok: generate, generate --check (exit 15) and a commit each refuse a sibling worktree's share, name both shares and leave HEAD and the artifacts unchanged; unset or its own share proceeds; case 3948 ok on the hook's order"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007179"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T12:55:56Z

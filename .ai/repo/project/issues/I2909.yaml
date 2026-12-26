@@ -23,8 +23,21 @@ validation:
   - "majordomus plan validate"
   - "cargo test --lib ui::idd::"
   - "scripts/ui audit --only /ui/idd"
-evidence_required: []
+evidence_required:
+  - an_empty_panel_is_one_sentence_test
 created_at: 2026-10-18
-updated_at: 2026-11-28T06:33:21Z
+updated_at: 2026-12-25T14:42:18Z
 started_at: 2026-11-28T06:33:21Z
 started_event: sha256:64ecb9ff1b2c99ad9637c078b055039ba01cde79103bb34e53d5de39dbb2bbcb
+verified_at: 2026-12-25T14:38:46Z
+verified_event: sha256:a7aee5aeb03c4f39df2ac5e8929318ec663885f634601caff45d68a76a7f0711
+completed_at: 2026-12-25T14:42:18Z
+completed_event: sha256:290d69c1b364d49f7cccd0d86c821f18de73812a16d7783e432adfef4526eadf
+evidence:
+  - covers: "an_empty_panel_is_one_sentence_test"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib ui::idd"
+    result: "a_panel_with_nothing_to_show_is_one_sentence ok; case 3220 ok finds one sentence and no table, canvas or graph for an intent with no dependency"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T14:40:03Z

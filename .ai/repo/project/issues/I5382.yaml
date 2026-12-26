@@ -31,3 +31,18 @@ validation:
 evidence_required:
   - "a_local_gate_reports_and_ci_decides_test"
 created_at: 2026-12-24
+started_at: 2026-12-25T13:44:17Z
+started_event: sha256:d99d38a801b5f200fdc473e06cdbe38301af1b65fad76995244ae283676cdc95
+updated_at: 2026-12-25T13:48:02Z
+verified_at: 2026-12-25T13:45:17Z
+verified_event: sha256:d2df45c258d545bf64c375a5bcbb7f0ddd818ed25f4bcd8d05187e0293f09a84
+completed_at: 2026-12-25T13:48:02Z
+completed_event: sha256:60507fee4e13fcc92597e60c52d2bad45f558cc12d4b537b8e28dbc027329183
+evidence:
+  - covers: "a_local_gate_reports_and_ci_decides_test"
+    type: ci
+    command: "bash test/run.sh 3948 1022 3125 331 4235"
+    result: "cases 3948, 1022, 3125, 331 and 4235 ok: a case that reaches the executable through another tool says so, a local gate reports and CI decides"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007128"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T13:46:17Z

@@ -27,3 +27,18 @@ evidence_required:
   - "case_3027_the_release_path_goes_first"
 serves: []
 created_at: 2026-12-24
+started_at: 2026-12-25T13:49:15Z
+started_event: sha256:8fb509263d8d968feccf568cba8fcce112cb2acc2ac354bad1c476665ab2c9e9
+updated_at: 2026-12-25T13:54:18Z
+verified_at: 2026-12-25T13:50:32Z
+verified_event: sha256:999fbf68ce51d0d8cd13e8bbe2fdc5f43b5a44803b513d2da100a57347465c58
+completed_at: 2026-12-25T13:54:18Z
+completed_event: sha256:8f57ec27dddc79cab3f50033502efa26cc8540a1825289ee615a0b249eff20c9
+evidence:
+  - covers: "case_3027_the_release_path_goes_first"
+    type: ci
+    command: "bash test/run.sh 3027_the_release_path_goes_first"
+    result: "case 3027 ok: a yielded run that had no job yet is rerun whole once and its label removed; when the forge answers 502 nothing more is asked and the label is kept; case 5010 ok"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007076"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T13:51:57Z

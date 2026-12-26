@@ -30,3 +30,18 @@ evidence_required:
   - "a_red_trunk_run_starves_nothing_test"
 serves: []
 created_at: 2026-12-18
+started_at: 2026-12-25T13:23:40Z
+started_event: sha256:60655ce6a6dcac942165892f0bb58352a26ff8b35a16dec40c00334523d76c91
+updated_at: 2026-12-25T13:27:40Z
+verified_at: 2026-12-25T13:24:42Z
+verified_event: sha256:b1955ad62960910f2ddd29f6f84af3a492c0629f4d5c9775979260ae11486e2c
+completed_at: 2026-12-25T13:27:40Z
+completed_event: sha256:1966febdad986672c9c1e341ff089a22a942d4b81201a63a22c572b4e3e3bec3
+evidence:
+  - covers: "a_red_trunk_run_starves_nothing_test"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::janitor"
+    result: "a_red_trunk_run_starves_nothing ok: a running trunk check with a failed job yields capacity, while a run still judging without a failure keeps priority; cases 5010 and 3027 ok"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T13:25:44Z

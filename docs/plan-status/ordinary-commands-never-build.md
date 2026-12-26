@@ -9,21 +9,18 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | ACTIVE | 3/5 | 2 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. |
+| [ordinary-commands-never-build](https://majordomus.dev/plan/ordinary-commands-never-build/) | DONE | 5/5 | 0 | 0 | 0 | 0 | 0 | Every entry path and every gate calls the tree's executable, a missing or stale one fails fast naming the explicit build or answers through a release whose generation matches, and no caller passes silently. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
 | [I3957](https://majordomus.dev/plan/i3957/) | DONE | 0 | — | No entry path or gate builds: the launcher, the gates, the test harness and the just bridge call the tree's executable and fail fast or use a release of the same generation |
-| [I4914](https://majordomus.dev/plan/i4914/) | READY | 0 | — | A MAJORDOMUS_BIN that reaches a launcher is refused at once, on every path that runs it |
-| [I4965](https://majordomus.dev/plan/i4965/) | READY | 0 | — | generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does |
+| [I4914](https://majordomus.dev/plan/i4914/) | DONE | 0 | — | A MAJORDOMUS_BIN that reaches a launcher is refused at once, on every path that runs it |
+| [I4965](https://majordomus.dev/plan/i4965/) | DONE | 0 | — | generate and the pre-commit hook refuse a MAJORDOMUS_SHARE that names another worktree, as the pre-push already does |
 | [I5076](https://majordomus.dev/plan/i5076/) | DONE | 0 | — | A checkout's own build names its commit, so a borrowed MAJORDOMUS_BIN is not rebuilt for lack of MAJORDOMUS_BIN_COMMIT |
 | [I5153](https://majordomus.dev/plan/i5153/) | DONE | 0 | — | The generation refusal names the untracked files of the crate, and the crate's CI artifact directory is ignored |
 
 ## Findings
 
-| level | code | subject | message |
-|---|---|---|---|
-| WARN | `scope_conflict` | `I4914` | shares lib/common.sh with I4965; they may not run concurrently |
-| WARN | `scope_conflict` | `I4965` | shares test/cases/3948_a_local_gate_reports_and_ci_decides.sh with I5382; they may not run concurrently |
+None about this milestone or its issues.

@@ -25,3 +25,18 @@ evidence_required:
   - "janitor_superseded_trunk_run_test"
 serves: []
 created_at: 2026-12-16
+started_at: 2026-12-25T13:18:28Z
+started_event: sha256:4d45bad91a96a26e2ff9d15e674243124528e8980554711f68240beae5a88daf
+updated_at: 2026-12-25T13:22:28Z
+verified_at: 2026-12-25T13:19:33Z
+verified_event: sha256:55f178cbffd89a5980f90b69a3792efc8f40ed480ea9a7d82b750e707b167f2d
+completed_at: 2026-12-25T13:22:28Z
+completed_event: sha256:74b57d03767016b9a36f8b68bdba4133280114d5d2c0e0ba7b44ea43d9ccf05c
+evidence:
+  - covers: "janitor_superseded_trunk_run_test"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::janitor"
+    result: "a_trunk_run_of_a_superseded_commit_starves_nothing ok: a run of a superseded trunk commit starves no pull request, and the run of the current trunk commit still does"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T13:20:35Z
