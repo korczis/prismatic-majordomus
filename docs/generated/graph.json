@@ -94876,6 +94876,48 @@
         }
       },
       {
+        "id": "majordomus://issue/I5275",
+        "kind": "issue",
+        "label": "I5275",
+        "summary": "A hand deploy publishes every chart the Pages workflow publishes, and an anchor's heading clears the sticky header",
+        "route": "/cockpit/objects/issue/i5275",
+        "source": ".ai/repo/project/issues/I5275.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 5361 fails on site-deploy and base.html as they were at ced305d and passes on the fix",
+            "After the next deploy, https://majordomus.dev/trends/ draws its series and an anchor link's heading is fully visible below the header at 390 and 1280 wide"
+          ],
+          "created_at": "2026-12-17",
+          "depends_on": [
+            "I5274"
+          ],
+          "evidence_required": [
+            "a_hand_deploy_publishes_every_chart"
+          ],
+          "milestone": "surfaces-never-disagree",
+          "non_scope": [
+            "pages.yml still publishes without the series when the forge cannot be read in time (a warning, by I4380); carrying the previous series forward is separate work",
+            "The age of /economics/'s newest run (2026-10-24), which no gate bounds yet",
+            "Mermaid 11 to 13, ECharts 6.0 to 6.1, Cytoscape 3.33 to 3.35"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/site-deploy",
+            "site/templates/base.html",
+            "test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
+            ".ai/repo/project/issues/I5275.yaml"
+          ],
+          "serves": [],
+          "slug": "a-hand-deploy-publishes-every-chart",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "MJ_TEST_JOBS=2 bash test/run.sh 5361_a_hand_deploy_publishes_every_chart 5360_a_hand_deploy_builds_from_the_committed_data"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5288",
         "kind": "issue",
         "label": "I5288",
@@ -126027,6 +126069,13 @@
         "label": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
         "route": "/cockpit/objects/test/test-cases-5360-a-hand-deploy-builds-from-the-committed-data-sh",
         "source": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
+        "kind": "test",
+        "label": "test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
+        "route": "/cockpit/objects/test/test-cases-5361-a-hand-deploy-publishes-every-chart-sh",
+        "source": "test/cases/5361_a_hand_deploy_publishes_every_chart.sh"
       },
       {
         "id": "majordomus://test/test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
@@ -172088,6 +172137,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5275",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5275",
+        "target": "majordomus://issue/I5274",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5275",
+        "target": "majordomus://milestone/surfaces-never-disagree",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5288",
         "target": "kind:issue",
         "kind": "is_a"
@@ -180998,6 +181062,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -186129,8 +186198,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4994,
-      "edges": 11234,
+      "nodes": 4996,
+      "edges": 11238,
       "acyclic": false,
       "truncated": false
     }
