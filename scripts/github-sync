@@ -187,8 +187,9 @@ apply_refused() {
 
 # One apply at a time. Two applies interleave their reads and writes — each lists the remote,
 # then creates what it found missing — so the second creates the records the first is
-# creating. A directory, because mkdir is the create-or-fail primitive; in the git common
-# directory, because every worktree of the repository shares it and none of them tracks it.
+# creating. lib/common.sh's directory lock (mj_dir_lock_take), whose owner file is the
+# exclusion, because `mkdir`'s exit status is not (I5162); in the git common directory,
+# because every worktree of the repository shares it and none of them tracks it.
 # A held lock is refused, never waited on or broken: its owner line says who holds it, and
 # only a person can tell a live apply from one that was killed without its trap running.
 #   apply_lock <name> <head>
@@ -198,13 +199,12 @@ apply_lock() {
   common="$(git -C "$MJ_ROOT" rev-parse --git-common-dir)"
   case "$common" in /*) ;; *) common="$MJ_ROOT/$common" ;; esac
   APPLY_LOCK="$(cd "$common" && pwd)/$1"
-  if ! mkdir "$APPLY_LOCK" 2>/dev/null; then
+  if ! mj_dir_lock_take "$APPLY_LOCK" "$(printf 'host=%s pid=%s head=%s since=%s' \
+    "$(uname -n 2>/dev/null || printf unknown)" "$$" "$2" "$(date -u +%Y-%m-%dT%H:%M:%SZ)")"; then
     held="$(cat "$APPLY_LOCK/owner" 2>/dev/null)" || held="an owner it does not name"
     apply_refused "another --apply holds $APPLY_LOCK ($held)" \
       "cat $APPLY_LOCK/owner  # remove the directory only if that process is gone"
   fi
-  printf 'host=%s pid=%s head=%s since=%s\n' "$(uname -n 2>/dev/null || printf unknown)" "$$" \
-    "$2" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$APPLY_LOCK/owner"
 }
 # releases only the lock this process took: a refusal exits before taking one
 apply_unlock() {
