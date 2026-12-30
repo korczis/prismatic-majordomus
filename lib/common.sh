@@ -16,7 +16,16 @@ MJ_FINDINGS=0; MJ_FAILS=0
 
 # ---------------------------------------------------------------- output
 mj_err()  { printf 'majordomus: %s\n' "$*" >&2; }
-mj_die()  { local code="$1"; shift; mj_err "$*"; exit "$code"; }
+# In a provider hook exit 2 is an answer, not an error: it rejects the person's own prompt. The
+# hook commands set MJ_IN_HOOK, and a usage failure met anywhere below them ends as "missing",
+# with its reason still on stderr. Set here so that a caller's environment cannot turn it on.
+MJ_IN_HOOK=0
+mj_die() {
+  local code="$1"; shift
+  mj_err "$*"
+  if [ "$MJ_IN_HOOK" = 1 ] && [ "$code" = "$MJ_EX_USAGE" ]; then code="$MJ_EX_MISSING"; fi
+  exit "$code"
+}
 
 # mj_finding LEVEL category subject message [reproduce]
 mj_finding() {
