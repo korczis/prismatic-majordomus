@@ -32,7 +32,8 @@ b() { MAJORDOMUS_PROVIDER_SESSION=worker-b-4652 USER=shared-user "$@"; }
   expect_grep "task t-[0-9a-f-]+ is active \\('A's work'\\), started 2h ago by session $sid_a \\(open here, worker worker-a, provider session worker-a-4652\\)"
   expect_grep "another session's work"
   expect_grep 'worktree of its own: majordomus worktree create <branch>'
-  grep -q "^task: \"A's work\"" .ai/local/state/current.yaml \
+  # start writes the task single-quoted, a quote doubled (I3310)
+  grep -q "^task: 'A''s work'$" .ai/local/state/current.yaml \
     || { echo "    the refusal changed A's task"; exit 1; }
 
   # --- the same task, asked by the session that opened it: close it, nothing about another
