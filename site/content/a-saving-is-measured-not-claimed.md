@@ -4,7 +4,7 @@ description = "Fewer tokens per task is the value Majordomus is most often assum
 template = "page.html"
 [extra]
 lang = "en"
-related = ["silence-is-not-a-verdict/", "proof-carrying-documentation/", "a-doubt-is-settled-by-an-experiment/"]
+related = ["silence-is-not-a-verdict/", "proof-carrying-documentation/", "a-doubt-is-settled-by-an-experiment/", "one-stack-no-python/"]
 [extra.translations]
 cs = "uspora-se-meri-netvrdi/"
 +++

@@ -76,7 +76,7 @@ pub fn governed(path: &str) -> bool {
 pub fn invokes_python(text: &[u8]) -> bool {
     String::from_utf8_lossy(text)
         .lines()
-        .any(|line| line_invokes_python(line))
+        .any(line_invokes_python)
 }
 
 fn line_invokes_python(line: &str) -> bool {
