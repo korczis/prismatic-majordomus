@@ -794,7 +794,7 @@ an hour. Each board row therefore carries a second, independent signal (I5055):
 peer address and every descendant, on this host only) used more CPU time or started a
 descendant. It is sampled when the board is read, at most every 15 s per peer, from one `ps`
 snapshot, and is absent (not observed, never 0) for a peer on another host, without a pid or
-whose process is gone. `standing` combines the two against the one stale bound the mesh
+whose process is gone, and for one sampled only once: a first sample is a baseline. `standing` combines the two against the one stale bound the mesh
 already has, `cooperation.session_ttl_seconds` (600 s): `working` (progress recent),
 `busy_silent` (progress stale, activity recent), `idle` (both stale) and `unobserved`. Only
 `idle` is stalled; an escalation or a "stalled" wording keys off nothing else. The blackboard's

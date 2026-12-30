@@ -107,6 +107,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3841` | shares docs/generated with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares docs/generated with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/data/generated with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I3841` | shares docs/generated with I5055; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares docs/generated with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I5288; they may not run concurrently |
 | WARN | `scope_conflict` | `I3841` | shares site/content with I5290; they may not run concurrently |
@@ -164,7 +165,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4349` | shares .ai/repo/ci/gates.yaml with I5413; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4673; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4674; they may not run concurrently |
-| WARN | `scope_conflict` | `I4671` | shares lib/finish.sh with I4681; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares share/skeleton/policy.yaml with I4704; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4706; they may not run concurrently |
 | WARN | `scope_conflict` | `I4671` | shares lib/doctor.sh with I4781; they may not run concurrently |

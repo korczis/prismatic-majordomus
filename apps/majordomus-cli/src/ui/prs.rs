@@ -1938,6 +1938,30 @@ mod tests {
         }
     }
 
+    /// An answer that does not say whether the plan declares the issue claims only that no
+    /// branch names it, and a forge that answers without its address links no commit (I4485).
+    #[test]
+    fn a_trace_claims_nothing_its_answers_leave_out() {
+        let known = super::super::prose::Known::default();
+        let filter = Filter::from_query(&q(&[("issue", "I0002")]));
+        let drain = queue(sample());
+        let forge = read("deploy.observed", Ok(serde_json::json!({})));
+        let none = read("trace.issue", Ok(serde_json::json!({ "branches": [] })));
+        let html = trace_body(&none, &forge, &drain, &filter, &known).render();
+        assert!(html.contains("No branch names it"), "{html}");
+        assert!(!html.contains("declares no such issue"), "{html}");
+        let one = read(
+            "trace.issue",
+            Ok(serde_json::json!({ "branches": [
+                { "name": "chore/packs", "remote": false, "integration": "open", "commits": [
+                    { "id": "aaaaaaaaaaaaaaaa", "short": "aaaaaaa", "author": "A",
+                      "date": "2026-12-20", "subject": "feat: two" } ] } ] })),
+        );
+        let html = trace_body(&one, &forge, &drain, &filter, &known).render();
+        assert!(html.contains("aaaaaaa"), "{html}");
+        assert!(!html.contains("/commit/"), "{html}");
+    }
+
     /// The trace draws each branch with its standing, its commits and the pull request open
     /// for it; a commit is a link only where the forge's address was answered (I4485).
     #[test]

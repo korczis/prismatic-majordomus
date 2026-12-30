@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "e7925213448c78934f6943c343bee8f3a39615f5e922a1856f1a9955225e917b",
+    "fingerprint": "8517bae2d947f7744ef8a3c796b2176bb039841289b428dc2e434590ef1e48c7",
     "summary": {
-      "total": 4522,
+      "total": 4531,
       "builtin": 250,
-      "declarative": 4272,
+      "declarative": 4281,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4272
+        "resource": 4281
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4282
+        "implemented": 4291
       },
       "mcp_tools": 227,
-      "mcp_resources": 4330,
+      "mcp_resources": 4339,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -935,6 +935,35 @@
                     "minimum": 0,
                     "description": "Seconds since its board last heard from it."
                   },
+                  "progress_seconds_ago": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Seconds since it last made an MCP request that is not a ping, or announced (I3990)."
+                  },
+                  "activity_seconds_ago": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Seconds since its client's process tree last showed activity (I5055); absent when it\nwas not observed (another host, no pid, process gone), never 0."
+                  },
+                  "standing": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/PeerStanding"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "`working`, `busy_silent`, `idle` or `unobserved`, from the two signals above; only\n`idle` is stalled. Absent for a mesh session no board peer is joined to."
+                  },
                   "last_beat_ms": {
                     "type": [
                       "integer",
@@ -994,6 +1023,31 @@
                   }
                 ],
                 "description": "Whether a worker is here now."
+              },
+              "PeerStanding": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "working",
+                    "description": "Progress is recent."
+                  },
+                  {
+                    "type": "string",
+                    "const": "busy_silent",
+                    "description": "Progress is stale, but the client's process tree showed activity within the same\nbound: busy, not stalled."
+                  },
+                  {
+                    "type": "string",
+                    "const": "idle",
+                    "description": "Both signals are stale: the only standing a \"stalled\" wording or an escalation may\nkey off."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unobserved",
+                    "description": "The peer's process tree could not be observed (another host, no pid, process gone), or\nwas sampled only once, which shows neither activity nor quiet."
+                  }
+                ],
+                "description": "What the board concludes about a peer, from both signals.\n\n```\nuse majordomus_cli::peers::Standing;\n// a peer nobody could observe is never assumed busy or idle\nassert_eq!(Standing::default(), Standing::Unobserved);\nassert_eq!(serde_json::to_string(&Standing::BusySilent).unwrap(), \"\\\"busy_silent\\\"\");\n```"
               },
               "BlackboardClaim": {
                 "type": "object",
@@ -73316,6 +73370,20 @@
                 "minimum": 0,
                 "description": "Seconds since it last did real work — a request other than `ping`, or an\nannouncement — or absent when it has done none (I3990). `last_seen_seconds_ago`\ncounts a keep-alive ping as a message, so a session stuck on a permission dialog\nbehind a bridge that pings every 20 s looks seen forever; this is the number its\nmesh claims live by."
               },
+              "activity_seconds_ago": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "uint64",
+                "minimum": 0,
+                "description": "Seconds since the peer's client process tree last showed activity (I5055): CPU time\ngrew or a descendant started between two samples. The second signal beside\n`progress_seconds_ago`, for a client that works through shell loops, a long\n`git push` or subagents and makes no MCP call. Sampled on read, at most every\n`SAMPLE_EVERY` per peer, and only for a peer on this host: absent means *not\nobserved* (another host, no pid, process gone), never zero. A tree sampled once and\nquiet since is counted from that first sample and is not activity: see `standing`."
+              },
+              "standing": {
+                "$ref": "#/$defs/PeerStanding",
+                "description": "What the two signals say: `working` (progress recent), `busy_silent` (progress stale,\nactivity recent), `idle` (both stale) or `unobserved` (no activity reading and\nprogress stale). One stale bound, the mesh's session progress ttl\n(`cooperation.session_ttl_seconds`, 600 s by default). Only `idle` is stalled.",
+                "default": "unobserved"
+              },
               "attached": {
                 "type": "boolean",
                 "description": "Whether the session is still attached. A peer that announced something and then\nwent away is kept and listed with `attached: false`: what it said it was working on\noutlives the connection that said it, because the work does."
@@ -73429,6 +73497,31 @@
                   }
                 ],
                 "description": "How a peer reached the server."
+              },
+              "PeerStanding": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "working",
+                    "description": "Progress is recent."
+                  },
+                  {
+                    "type": "string",
+                    "const": "busy_silent",
+                    "description": "Progress is stale, but the client's process tree showed activity within the same\nbound: busy, not stalled."
+                  },
+                  {
+                    "type": "string",
+                    "const": "idle",
+                    "description": "Both signals are stale: the only standing a \"stalled\" wording or an escalation may\nkey off."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unobserved",
+                    "description": "The peer's process tree could not be observed (another host, no pid, process gone), or\nwas sampled only once, which shows neither activity nor quiet."
+                  }
+                ],
+                "description": "What the board concludes about a peer, from both signals.\n\n```\nuse majordomus_cli::peers::Standing;\n// a peer nobody could observe is never assumed busy or idle\nassert_eq!(Standing::default(), Standing::Unobserved);\nassert_eq!(serde_json::to_string(&Standing::BusySilent).unwrap(), \"\\\"busy_silent\\\"\");\n```"
               },
               "Announcement": {
                 "type": "object",
@@ -73808,6 +73901,20 @@
                     "minimum": 0,
                     "description": "Seconds since it last did real work — a request other than `ping`, or an\nannouncement — or absent when it has done none (I3990). `last_seen_seconds_ago`\ncounts a keep-alive ping as a message, so a session stuck on a permission dialog\nbehind a bridge that pings every 20 s looks seen forever; this is the number its\nmesh claims live by."
                   },
+                  "activity_seconds_ago": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "format": "uint64",
+                    "minimum": 0,
+                    "description": "Seconds since the peer's client process tree last showed activity (I5055): CPU time\ngrew or a descendant started between two samples. The second signal beside\n`progress_seconds_ago`, for a client that works through shell loops, a long\n`git push` or subagents and makes no MCP call. Sampled on read, at most every\n`SAMPLE_EVERY` per peer, and only for a peer on this host: absent means *not\nobserved* (another host, no pid, process gone), never zero. A tree sampled once and\nquiet since is counted from that first sample and is not activity: see `standing`."
+                  },
+                  "standing": {
+                    "$ref": "#/$defs/PeerStanding",
+                    "description": "What the two signals say: `working` (progress recent), `busy_silent` (progress stale,\nactivity recent), `idle` (both stale) or `unobserved` (no activity reading and\nprogress stale). One stale bound, the mesh's session progress ttl\n(`cooperation.session_ttl_seconds`, 600 s by default). Only `idle` is stalled.",
+                    "default": "unobserved"
+                  },
                   "attached": {
                     "type": "boolean",
                     "description": "Whether the session is still attached. A peer that announced something and then\nwent away is kept and listed with `attached: false`: what it said it was working on\noutlives the connection that said it, because the work does."
@@ -73902,6 +74009,31 @@
                   }
                 ],
                 "description": "How a peer reached the server."
+              },
+              "PeerStanding": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "const": "working",
+                    "description": "Progress is recent."
+                  },
+                  {
+                    "type": "string",
+                    "const": "busy_silent",
+                    "description": "Progress is stale, but the client's process tree showed activity within the same\nbound: busy, not stalled."
+                  },
+                  {
+                    "type": "string",
+                    "const": "idle",
+                    "description": "Both signals are stale: the only standing a \"stalled\" wording or an escalation may\nkey off."
+                  },
+                  {
+                    "type": "string",
+                    "const": "unobserved",
+                    "description": "The peer's process tree could not be observed (another host, no pid, process gone), or\nwas sampled only once, which shows neither activity nor quiet."
+                  }
+                ],
+                "description": "What the board concludes about a peer, from both signals.\n\n```\nuse majordomus_cli::peers::Standing;\n// a peer nobody could observe is never assumed busy or idle\nassert_eq!(Standing::default(), Standing::Unobserved);\nassert_eq!(serde_json::to_string(&Standing::BusySilent).unwrap(), \"\\\"busy_silent\\\"\");\n```"
               },
               "Announcement": {
                 "type": "object",
@@ -106625,7 +106757,7 @@
         "title": "adr",
         "description": "Declarative objects of kind 'adr' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 177,
+        "capabilities": 178,
         "capability_ids": []
       },
       {
@@ -106823,7 +106955,7 @@
         "title": "critique",
         "description": "Declarative objects of kind 'critique' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 46,
+        "capabilities": 47,
         "capability_ids": []
       },
       {
@@ -107238,7 +107370,7 @@
         "title": "intent",
         "description": "Declarative objects of kind 'intent' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 50,
+        "capabilities": 51,
         "capability_ids": []
       },
       {
@@ -107287,7 +107419,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1529,
+        "capabilities": 1530,
         "capability_ids": []
       },
       {
@@ -107926,7 +108058,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 778,
+        "capabilities": 783,
         "capability_ids": []
       },
       {
@@ -108034,7 +108166,7 @@
     ]
   },
   "index": {
-    "fingerprint": "1a4660aa6aa94fe018d8c6582c251c90bc4769efea994b12ad5d2e78def015a9",
+    "fingerprint": "a400e5bfc93210c454a11151eefc6805a32a147e38b77472ea466a320b4915b0",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108057,14 +108189,14 @@
       "workflows": ".ai/repo/workflows"
     },
     "by_kind": {
-      "adr": 177,
+      "adr": 178,
       "application": 5,
       "area": 9,
       "audience": 8,
       "claim": 259,
       "command": 32,
       "context": 39,
-      "critique": 46,
+      "critique": 47,
       "deployment": 1,
       "derive-offload": 1,
       "distribution-model": 1,
@@ -108073,8 +108205,8 @@
       "feature": 29,
       "gap": 6,
       "implementation": 55,
-      "intent": 50,
-      "issue": 1529,
+      "intent": 51,
+      "issue": 1530,
       "knowledge": 282,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -108088,7 +108220,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 778,
+      "test": 783,
       "use-case": 50,
       "workspace": 1
     },
@@ -110612,7 +110744,7 @@
         "path": ".ai/repo/adrs/0212-a-workspace-is-read-in-the-operator-s-own-signed-in-browser-or-f.md",
         "section": "adrs",
         "source_class": "adr",
-        "bytes": 3400,
+        "bytes": 3426,
         "tags": [
           "providers-economics",
           "chatgpt-project"
@@ -110968,6 +111100,22 @@
           "capabilities",
           "verification",
           "architecture"
+        ]
+      },
+      {
+        "uri": "majordomus://adr/adr-0258",
+        "kind": "adr",
+        "identity": "adr-0258",
+        "title": "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own",
+        "description": "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own",
+        "path": ".ai/repo/adrs/0258-chatgpt-reaches-majordomus-only-through-supported-mechanisms.md",
+        "section": "adrs",
+        "source_class": "adr",
+        "bytes": 6594,
+        "tags": [
+          "chatgpt-project",
+          "remote-callers",
+          "governance"
         ]
       },
       {
@@ -114768,6 +114916,17 @@
         "bytes": 19092
       },
       {
+        "uri": "majordomus://critique/a-vendor-writes-only-what-the-owner-allows",
+        "kind": "critique",
+        "identity": "a-vendor-writes-only-what-the-owner-allows",
+        "title": "a-vendor-writes-only-what-the-owner-allows",
+        "description": "82623c4056b",
+        "path": ".ai/repo/project/critiques/a-vendor-writes-only-what-the-owner-allows.yaml",
+        "section": "project",
+        "source_class": "critique",
+        "bytes": 5249
+      },
+      {
         "uri": "majordomus://critique/a-version-follows-every-session",
         "kind": "critique",
         "identity": "a-version-follows-every-session",
@@ -115106,7 +115265,7 @@
         "path": ".ai/repo/project/critiques/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml",
         "section": "project",
         "source_class": "critique",
-        "bytes": 18623
+        "bytes": 18994
       },
       {
         "uri": "majordomus://deployment/majordomus",
@@ -115493,7 +115652,7 @@
         "title": "The peer blackboard",
         "path": "docs/BLACKBOARD.md",
         "source_class": "document",
-        "bytes": 16760
+        "bytes": 17314
       },
       {
         "uri": "majordomus://document/docs/BRIEF.md",
@@ -115547,7 +115706,7 @@
         "title": "CLI specification — `majordomus`",
         "path": "docs/CLI.md",
         "source_class": "document",
-        "bytes": 152553
+        "bytes": 153233
       },
       {
         "uri": "majordomus://document/docs/COCKPIT.md",
@@ -115871,7 +116030,7 @@
         "title": "`majordomus ui` — the product",
         "path": "docs/MAJORDOMUS_UI.md",
         "source_class": "document",
-        "bytes": 51531
+        "bytes": 51815
       },
       {
         "uri": "majordomus://document/docs/MCP.md",
@@ -115880,7 +116039,7 @@
         "title": "MCP surface — `majordomus mcp`",
         "path": "docs/MCP.md",
         "source_class": "document",
-        "bytes": 90740
+        "bytes": 91856
       },
       {
         "uri": "majordomus://document/docs/MESH.md",
@@ -115889,7 +116048,7 @@
         "title": "Majordomus Mesh",
         "path": "docs/MESH.md",
         "source_class": "document",
-        "bytes": 126032
+        "bytes": 126516
       },
       {
         "uri": "majordomus://document/docs/MODELS.md",
@@ -115970,7 +116129,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161446
+        "bytes": 161254
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -117590,7 +117749,7 @@
         "title": "A task that declares obligations reaches the outcome completed only when each one has evidence, and evidence taken over files that have since changed no longer discharges anything",
         "path": "docs/claims/obligation-closure.md",
         "source_class": "claim_page",
-        "bytes": 4981
+        "bytes": 4953
       },
       {
         "uri": "majordomus://document/docs/claims/obligation-establishment.md",
@@ -117599,7 +117758,7 @@
         "title": "An obligation whose fact the tool can hold is established live rather than recorded, and a hand-recorded line neither discharges it nor rescues it",
         "path": "docs/claims/obligation-establishment.md",
         "source_class": "claim_page",
-        "bytes": 7032
+        "bytes": 7008
       },
       {
         "uri": "majordomus://document/docs/claims/observatory-draws-nothing-it-did-not-read.md",
@@ -119230,7 +119389,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 126970
+        "bytes": 128179
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -119278,7 +119437,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 135271
+        "bytes": 136663
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -119302,7 +119461,7 @@
         "identity": "lib/finish.sh",
         "path": "lib/finish.sh",
         "source_class": "library",
-        "bytes": 29089
+        "bytes": 29975
       },
       {
         "uri": "majordomus://implementation/lib/fleet.sh",
@@ -119542,7 +119701,7 @@
         "identity": "lib/start.sh",
         "path": "lib/start.sh",
         "source_class": "library",
-        "bytes": 16572
+        "bytes": 17403
       },
       {
         "uri": "majordomus://implementation/lib/update.sh",
@@ -119558,7 +119717,7 @@
         "identity": "lib/usecase.sh",
         "path": "lib/usecase.sh",
         "source_class": "library",
-        "bytes": 76084
+        "bytes": 76607
       },
       {
         "uri": "majordomus://implementation/lib/watch.sh",
@@ -119732,6 +119891,17 @@
         "section": "project",
         "source_class": "intent",
         "bytes": 4426
+      },
+      {
+        "uri": "majordomus://intent/a-vendor-writes-only-what-the-owner-allows",
+        "kind": "intent",
+        "identity": "a-vendor-writes-only-what-the-owner-allows",
+        "title": "A vendor connector or remote worker proposes an intent only with authentication, a scope it was granted, and the owner's confirmation",
+        "description": "ChatGPT, a claude.ai connector or a remote API worker can submit an intent proposal from where the owner thinks, without the owner copying text between tools. Every such write arrives authenticated, inside a scope declared as data, names the workspace message it came from, is idempotent per request, and lands as proposed: nothing a vendor writes is accepted until a person accepts it.",
+        "path": ".ai/repo/project/intents/a-vendor-writes-only-what-the-owner-allows.yaml",
+        "section": "project",
+        "source_class": "intent",
+        "bytes": 2549
       },
       {
         "uri": "majordomus://intent/a-version-follows-every-session",
@@ -120116,7 +120286,7 @@
         "path": ".ai/repo/project/intents/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml",
         "section": "project",
         "source_class": "intent",
-        "bytes": 4988
+        "bytes": 4564
       },
       {
         "uri": "majordomus://issue/I0001",
@@ -128366,7 +128536,7 @@
         "path": ".ai/repo/project/issues/I3285.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3720
+        "bytes": 3744
       },
       {
         "uri": "majordomus://issue/I3286",
@@ -128377,7 +128547,7 @@
         "path": ".ai/repo/project/issues/I3286.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2975
+        "bytes": 3549
       },
       {
         "uri": "majordomus://issue/I3287",
@@ -128641,7 +128811,7 @@
         "path": ".ai/repo/project/issues/I3310.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2266
+        "bytes": 4577
       },
       {
         "uri": "majordomus://issue/I3311",
@@ -132876,7 +133046,7 @@
         "path": ".ai/repo/project/issues/I4374.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2186
+        "bytes": 2782
       },
       {
         "uri": "majordomus://issue/I4375",
@@ -133063,7 +133233,7 @@
         "path": ".ai/repo/project/issues/I4462.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 4296
+        "bytes": 5536
       },
       {
         "uri": "majordomus://issue/I4463",
@@ -134493,7 +134663,7 @@
         "path": ".ai/repo/project/issues/I4681.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2347
+        "bytes": 3498
       },
       {
         "uri": "majordomus://issue/I4682",
@@ -135164,7 +135334,7 @@
         "path": ".ai/repo/project/issues/I4847.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 3933
+        "bytes": 4137
       },
       {
         "uri": "majordomus://issue/I4848",
@@ -136067,6 +136237,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 3128
+      },
+      {
+        "uri": "majordomus://issue/I5055",
+        "kind": "issue",
+        "identity": "I5055",
+        "title": "A busy peer is not a stalled peer: the board derives activity from the client's process tree",
+        "description": "Give every board peer a second signal, activity_seconds_ago, from the CPU time and descendants of its client process tree on this host, and a standing (working, busy_silent, idle, unobserved), so that only idle is read as stalled.",
+        "path": ".ai/repo/project/issues/I5055.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2010
       },
       {
         "uri": "majordomus://issue/I5056",
@@ -141587,7 +141768,7 @@
         "path": ".ai/repo/project/milestones/a-workspace-reaches-the-repository.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 1705
+        "bytes": 1646
       },
       {
         "uri": "majordomus://milestone/adopter-upgrades",
@@ -141928,7 +142109,7 @@
         "path": ".ai/repo/project/milestones/failure-is-visible.yaml",
         "section": "project",
         "source_class": "milestone",
-        "bytes": 5821
+        "bytes": 6503
       },
       {
         "uri": "majordomus://milestone/finished-work-reaches-a-verified-release",
@@ -148386,7 +148567,7 @@
         "identity": "test/cases/06_finish.sh",
         "path": "test/cases/06_finish.sh",
         "source_class": "case",
-        "bytes": 8593
+        "bytes": 8675
       },
       {
         "uri": "majordomus://test/test/cases/07_watch.sh",
@@ -148554,7 +148735,7 @@
         "identity": "test/cases/103_obligations.sh",
         "path": "test/cases/103_obligations.sh",
         "source_class": "case",
-        "bytes": 16372
+        "bytes": 16260
       },
       {
         "uri": "majordomus://test/test/cases/103_release_projection.sh",
@@ -148770,7 +148951,7 @@
         "identity": "test/cases/1080_the_issues_are_browsed.sh",
         "path": "test/cases/1080_the_issues_are_browsed.sh",
         "source_class": "case",
-        "bytes": 3060
+        "bytes": 4402
       },
       {
         "uri": "majordomus://test/test/cases/1081_an_intent_opens_what_serves_it.sh",
@@ -152013,6 +152194,14 @@
         "bytes": 5122
       },
       {
+        "uri": "majordomus://test/test/cases/4233_start_refuses_unsafe_scalars.sh",
+        "kind": "test",
+        "identity": "test/cases/4233_start_refuses_unsafe_scalars.sh",
+        "path": "test/cases/4233_start_refuses_unsafe_scalars.sh",
+        "source_class": "case",
+        "bytes": 3261
+      },
+      {
         "uri": "majordomus://test/test/cases/4235_an_evidence_token_is_matched_whole.sh",
         "kind": "test",
         "identity": "test/cases/4235_an_evidence_token_is_matched_whole.sh",
@@ -152157,6 +152346,14 @@
         "bytes": 3853
       },
       {
+        "uri": "majordomus://test/test/cases/4374_a_records_commit_reports_intent_validate.sh",
+        "kind": "test",
+        "identity": "test/cases/4374_a_records_commit_reports_intent_validate.sh",
+        "path": "test/cases/4374_a_records_commit_reports_intent_validate.sh",
+        "source_class": "case",
+        "bytes": 4557
+      },
+      {
         "uri": "majordomus://test/test/cases/4380_an_optional_step_is_bounded_inside_its_own_bound.sh",
         "kind": "test",
         "identity": "test/cases/4380_an_optional_step_is_bounded_inside_its_own_bound.sh",
@@ -152195,6 +152392,14 @@
         "path": "test/cases/4406_a_chart_is_read_by_pointing_at_it.sh",
         "source_class": "case",
         "bytes": 51270
+      },
+      {
+        "uri": "majordomus://test/test/cases/4462_no_use_case_coverage_never_reads_ok.sh",
+        "kind": "test",
+        "identity": "test/cases/4462_no_use_case_coverage_never_reads_ok.sh",
+        "path": "test/cases/4462_no_use_case_coverage_never_reads_ok.sh",
+        "source_class": "case",
+        "bytes": 3582
       },
       {
         "uri": "majordomus://test/test/cases/44_model_doctrine.sh",
@@ -152362,7 +152567,7 @@
         "identity": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
         "path": "test/cases/4652_start_refusal_names_the_active_task_owner.sh",
         "source_class": "case",
-        "bytes": 2994
+        "bytes": 3059
       },
       {
         "uri": "majordomus://test/test/cases/4653_telemetry_does_not_run_for_a_cancelled_validate_run.sh",
@@ -152395,6 +152600,14 @@
         "path": "test/cases/4665_a_host_lists_its_runtimes.sh",
         "source_class": "case",
         "bytes": 6481
+      },
+      {
+        "uri": "majordomus://test/test/cases/4681_finish_note_says_it_takes_a_file.sh",
+        "kind": "test",
+        "identity": "test/cases/4681_finish_note_says_it_takes_a_file.sh",
+        "path": "test/cases/4681_finish_note_says_it_takes_a_file.sh",
+        "source_class": "case",
+        "bytes": 2921
       },
       {
         "uri": "majordomus://test/test/cases/46_cross_surface.sh",
@@ -152835,6 +153048,14 @@
         "path": "test/cases/5300_a_failing_gate_says_why_it_ran.sh",
         "source_class": "case",
         "bytes": 3425
+      },
+      {
+        "uri": "majordomus://test/test/cases/5302_a_path_only_invocation_is_wired.sh",
+        "kind": "test",
+        "identity": "test/cases/5302_a_path_only_invocation_is_wired.sh",
+        "path": "test/cases/5302_a_path_only_invocation_is_wired.sh",
+        "source_class": "case",
+        "bytes": 3295
       },
       {
         "uri": "majordomus://test/test/cases/531_an_entity_names_its_public_page.sh",
@@ -154917,7 +155138,7 @@
         "path": ".ai/repo/use-cases/prove-what-a-task-owed-before-calling-it-done.md",
         "section": "use-cases",
         "source_class": "use_case",
-        "bytes": 2446
+        "bytes": 2428
       },
       {
         "uri": "majordomus://use-case/read-back-what-happened",
@@ -155016,7 +155237,7 @@
         "path": ".ai/repo/use-cases/say-what-reached-the-remote-and-what-did-not.md",
         "section": "use-cases",
         "source_class": "use_case",
-        "bytes": 2494
+        "bytes": 2476
       },
       {
         "uri": "majordomus://use-case/say-what-the-tool-is-for",
@@ -155127,7 +155348,7 @@
       "identity": [
         "id"
       ],
-      "objects": 177
+      "objects": 178
     },
     {
       "name": "application",
@@ -155197,7 +155418,7 @@
       "identity": [
         "intent"
       ],
-      "objects": 46
+      "objects": 47
     },
     {
       "name": "deployment",
@@ -155280,7 +155501,7 @@
       "identity": [
         "id"
       ],
-      "objects": 50
+      "objects": 51
     },
     {
       "name": "issue",
@@ -155290,7 +155511,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1529
+      "objects": 1530
     },
     {
       "name": "knowledge",
@@ -155452,7 +155673,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 778
+      "objects": 783
     },
     {
       "name": "use-case",
@@ -207943,6 +208164,14 @@
         "module": "system",
         "cached": true,
         "route": "GET /ui/panels/drain"
+      },
+      {
+        "key": "system.http.ui.panels.issue_trace",
+        "kind": "page",
+        "transport": "http",
+        "module": "system",
+        "cached": true,
+        "route": "GET /ui/panels/issue-trace"
       },
       {
         "key": "system.http.ui.panels.standing",

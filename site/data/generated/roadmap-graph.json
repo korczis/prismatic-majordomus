@@ -519,6 +519,15 @@
       "summary": "Every record promoted from a workspace cites the message it came from, and the UI opens it for the operator who holds it"
     },
     {
+      "id": "a-workspace-reaches-the-repository",
+      "kind": "milestone",
+      "label": "a-workspace-reaches-the-repository",
+      "status": "PLANNED",
+      "route": "/plan/a-workspace-reaches-the-repository/",
+      "external": false,
+      "summary": "A vendor workspace reads the repository, and proposes to it only where the owner has decided it may"
+    },
+    {
       "id": "a-provider-carries-the-contract-natively",
       "kind": "milestone",
       "label": "a-provider-carries-the-contract-natively",
@@ -1032,15 +1041,6 @@
       "summary": "A received brief is a campaign revision whose requirements are reconciled into the one plan"
     },
     {
-      "id": "a-workspace-reaches-the-repository",
-      "kind": "milestone",
-      "label": "a-workspace-reaches-the-repository",
-      "status": "BLOCKED",
-      "route": "/plan/a-workspace-reaches-the-repository/",
-      "external": false,
-      "summary": "A vendor workspace reads the repository, and proposes to it only where the owner has decided it may"
-    },
-    {
       "id": "a-finish-reads-the-criteria-its-work-serves",
       "kind": "milestone",
       "label": "a-finish-reads-the-criteria-its-work-serves",
@@ -1221,16 +1221,6 @@
     {
       "source": "an-outcome-becomes-a-reviewed-plan",
       "target": "intent-intake",
-      "kind": "unblocks"
-    },
-    {
-      "source": "runtime-trust",
-      "target": "a-workspace-reaches-the-repository",
-      "kind": "unblocks"
-    },
-    {
-      "source": "a-promoted-record-opens-its-message",
-      "target": "a-workspace-reaches-the-repository",
       "kind": "unblocks"
     },
     {

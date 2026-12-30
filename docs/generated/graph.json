@@ -9687,7 +9687,7 @@
         "summary": "A workspace is read in the operator's own signed-in browser or from the vendor's export, never through a launched automation profile or another tool's credential",
         "route": "/cockpit/objects/adr/adr-0212",
         "source": ".ai/repo/adrs/0212-a-workspace-is-read-in-the-operator-s-own-signed-in-browser-or-f.md",
-        "status": "proposed",
+        "status": "superseded",
         "facts": {
           "date": "2026-10-18",
           "related": [
@@ -9700,6 +9700,7 @@
             "file:.ai/repo/project/intents/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml",
             "file:.ai/repo/adrs/0211-a-record-promoted-from-a-workspace-cites-the-message-it-came-fro.md"
           ],
+          "superseded_by": "adr-0258",
           "tags": [
             "providers-economics",
             "chatgpt-project"
@@ -10353,6 +10354,40 @@
             "capabilities",
             "verification",
             "architecture"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://adr/adr-0258",
+        "kind": "adr",
+        "label": "adr-0258",
+        "summary": "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own",
+        "route": "/cockpit/objects/adr/adr-0258",
+        "source": ".ai/repo/adrs/0258-chatgpt-reaches-majordomus-only-through-supported-mechanisms.md",
+        "status": "accepted",
+        "facts": {
+          "date": "2026-12-16",
+          "related": [
+            "file:.ai/repo/adrs/0212-a-workspace-is-read-in-the-operator-s-own-signed-in-browser-or-f.md",
+            "file:.ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
+            "file:.ai/repo/adrs/0204-the-hub-is-reached-privately-over-the-tailnet-first-a-public-ing.md",
+            "file:.ai/repo/project/intents/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml",
+            "file:.ai/repo/project/intents/a-vendor-writes-only-what-the-owner-allows.yaml",
+            "file:.ai/repo/project/issues/I3285.yaml",
+            "file:.ai/repo/project/issues/I3286.yaml",
+            "file:.ai/repo/project/issues/I4481.yaml",
+            "file:.ai/repo/project/issues/I4847.yaml",
+            "file:.ai/repo/project/issues/I3196.yaml",
+            "file:.ai/repo/knowledge/curated/s-20261018084357-7bca-0373844f873a.md",
+            "file:.ai/repo/knowledge/curated/s-20261018084357-7bca-3ea48508170d.md"
+          ],
+          "supersedes": [
+            "adr-0212"
+          ],
+          "tags": [
+            "chatgpt-project",
+            "remote-callers",
+            "governance"
           ]
         }
       },
@@ -17317,6 +17352,18 @@
         }
       },
       {
+        "id": "majordomus://critique/a-vendor-writes-only-what-the-owner-allows",
+        "kind": "critique",
+        "label": "a-vendor-writes-only-what-the-owner-allows",
+        "summary": "a-vendor-writes-only-what-the-owner-allows",
+        "route": "/cockpit/objects/critique/a-vendor-writes-only-what-the-owner-allows",
+        "source": ".ai/repo/project/critiques/a-vendor-writes-only-what-the-owner-allows.yaml",
+        "facts": {
+          "intent": "a-vendor-writes-only-what-the-owner-allows",
+          "reviewed_at": "82623c4056b"
+        }
+      },
+      {
         "id": "majordomus://critique/a-version-follows-every-session",
         "kind": "critique",
         "label": "a-version-follows-every-session",
@@ -23600,6 +23647,27 @@
         }
       },
       {
+        "id": "majordomus://intent/a-vendor-writes-only-what-the-owner-allows",
+        "kind": "intent",
+        "label": "a-vendor-writes-only-what-the-owner-allows",
+        "summary": "A vendor connector or remote worker proposes an intent only with authentication, a scope it was granted, and the owner's confirmation",
+        "route": "/cockpit/objects/intent/a-vendor-writes-only-what-the-owner-allows",
+        "source": ".ai/repo/project/intents/a-vendor-writes-only-what-the-owner-allows.yaml",
+        "facts": {
+          "created_at": "2026-12-16",
+          "milestones": [
+            "a-workspace-reaches-the-repository"
+          ],
+          "non_goals": [
+            "Reading the vendor's conversation history: that stays the read-only workspace intent's, through the export or a supported read",
+            "A vendor requesting execution: that needs its own criterion and issue before it is planned",
+            "An arbitrary remote shell or a credential-bearing provider proxy",
+            "A second, unauthenticated write path kept beside the authenticated one"
+          ],
+          "updated_at": "2026-12-16"
+        }
+      },
+      {
         "id": "majordomus://intent/a-version-follows-every-session",
         "kind": "intent",
         "label": "a-version-follows-every-session",
@@ -24477,7 +24545,7 @@
             "a-workspace-reaches-the-repository",
             "what-a-workspace-decides-reaches-the-repository-with-its-source"
           ],
-          "updated_at": "2026-10-18"
+          "updated_at": "2026-12-16"
         }
       },
       {
@@ -59561,7 +59629,9 @@
           "created_at": "2026-10-18",
           "current_state": "MCP over HTTP exists on the shared server; I2123 (runtime-trust) covers remote reads; nothing declares a vendor caller.",
           "depends_on": [
-            "I2123"
+            "I2123",
+            "I4481",
+            "I3196"
           ],
           "desired_state": "A declared remote listener for vendor callers, separate from the loopback one, serving reads only, with tool schemas derived from the registry.",
           "evidence_required": [
@@ -59585,7 +59655,7 @@
             "what-a-workspace-decides-reaches-the-repository-with-its-source#a-vendor-reads-and-never-writes"
           ],
           "slug": "a-workspace-reads-the-plan",
-          "updated_at": "2026-10-22",
+          "updated_at": "2026-12-16",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test http_host"
@@ -59600,14 +59670,6 @@
         "route": "/cockpit/objects/issue/i3286",
         "source": ".ai/repo/project/issues/I3286.yaml",
         "facts": {
-          "acceptance_criteria": [
-            "A proposal from the vendor caller lands as a proposed intent whose provenance is the workspace reference",
-            "A proposal carrying conversation text beyond the declared fields is refused",
-            "Without the ADR amendment the call is refused as today",
-            "Local native-client execution and remote workspace proposals retain separate caller identities and trust decisions; a working local subscription does not authorise remote mutation",
-            "A proposal preserves its source reference and request identity; an unknown mutation outcome is reconciled before retry, rather than blindly replayed",
-            "Authentication, allowance and unavailable-client failures are explicit; a subscription path never silently falls back to a separately billed API"
-          ],
           "created_at": "2026-10-18",
           "current_state": "intent.propose exists (ADR 0144, majordomus_intent_propose, effect repository_mutation) and is refused beyond loopback by ADR 0126.",
           "depends_on": [
@@ -59626,16 +59688,20 @@
           "profile": "implementation",
           "scope": [
             "apps/majordomus-cli/src/capability/builtin/intents.rs",
+            "apps/majordomus-cli/src/intent.rs",
+            "share/schemas/majordomus/intent",
+            "share/allow/intent.txt",
+            "apps/majordomus-cli/tests/intent.rs",
             ".ai/repo/adrs/0211-a-record-promoted-from-a-workspace-cites-the-message-it-came-fro.md",
             ".ai/repo/adrs/0144-an-intent-is-proposed-by-a-capability-and-its-stage-stays-derived.md",
             ".ai/repo/adrs/0126-a-caller-beyond-loopback-reads-and-changes-nothing-it-cannot-authenticate.md",
             ".ai/repo/policy.yaml"
           ],
           "serves": [
-            "what-a-workspace-decides-reaches-the-repository-with-its-source#a-proposal-names-its-source"
+            "a-vendor-writes-only-what-the-owner-allows#a-proposal-names-its-source"
           ],
           "slug": "a-workspace-proposes-an-intent",
-          "updated_at": "2026-10-22",
+          "updated_at": "2026-12-16",
           "validation": [
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test intent",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --test remote_callers"
@@ -60688,6 +60754,8 @@
             "A quote, a backslash and a non-ASCII letter in the task are stored and read back unchanged by check",
             "A case drives each refusal and each round trip in a disposable repository"
           ],
+          "completed_at": "2026-10-26T11:23:20Z",
+          "completed_event": "sha256:98ff87ed1a5cb0c59d2cd281c29a8b6c156722440bd651cd14c2488dfd589ba4",
           "created_at": "2026-10-18",
           "desired_state": "One shared predicate judges every scalar a task command writes, start applies it to task, owner and because, and a refused start leaves no state behind.",
           "evidence_required": [
@@ -60706,10 +60774,14 @@
             "docs/CLI.md"
           ],
           "slug": "start-refuses-unsafe-scalars",
-          "updated_at": "2026-10-18",
+          "started_at": "2026-10-26T11:21:53Z",
+          "started_event": "sha256:6626a716a459b6fde9b1fafe0de2fff06c76a16868b235c146dc5dc5493b9b5d",
+          "updated_at": "2026-12-13T00:33:28Z",
           "validation": [
             "bash test/run.sh 04_start_check"
-          ]
+          ],
+          "verified_at": "2026-10-26T11:22:12Z",
+          "verified_event": "sha256:b8e53bdeb1adcdf36fb45062ab62dc4a51673e40bffe206d72e237962e067174"
         }
       },
       {
@@ -78821,6 +78893,8 @@
             "A fixture commit that adds an issue with serves: [] under a milestone an intent realises prints issue_without_purpose from the hook",
             "A commit that touches no file under .ai/repo/project/ does not run intent validate"
           ],
+          "completed_at": "2026-12-13T00:36:10Z",
+          "completed_event": "sha256:04d78ea6e70f8282cebd9979f2b18eae60463e329def4aa97a3cbddc1b676839",
           "created_at": "2026-10-29",
           "current_state": "On master 5370ee63d19 .githooks/pre-commit reports doctor and checks derived data; intent validate runs only as CI's intent-check gate in the rust job.",
           "depends_on": [],
@@ -78842,7 +78916,9 @@
             "test/cases/4374_a_records_commit_reports_intent_validate.sh"
           ],
           "slug": "a-records-commit-reports-intent-validate",
-          "updated_at": "2026-10-29",
+          "started_at": "2026-12-13T00:26:22Z",
+          "started_event": "sha256:877ab5f3198e02321d0162ee048ef0e15494a2977bccd7d123c5f1de3e9f721f",
+          "updated_at": "2026-12-13T00:36:10Z",
           "validation": [
             "bash test/run.sh 4374_a_records_commit_reports_intent_validate"
           ]
@@ -79633,6 +79709,8 @@
         "route": "/cockpit/objects/issue/i4462",
         "source": ".ai/repo/project/issues/I4462.yaml",
         "facts": {
+          "completed_at": "2026-12-13T03:24:18Z",
+          "completed_event": "sha256:1c343b2e729ef807ab5dd763146ec393fd08dc20febe81d120d784f33274a067",
           "created_at": "2026-10-30",
           "depends_on": [],
           "evidence_required": [
@@ -79655,7 +79733,9 @@
           ],
           "serves": [],
           "slug": "no-use-case-coverage-never-reads-ok",
-          "updated_at": "2026-11-12",
+          "started_at": "2026-12-13T02:03:01Z",
+          "started_event": "sha256:10dd341c00f777d60944d1b818bc62502bdad1b0b6665aa106394d32b0f4b4a4",
+          "updated_at": "2026-12-13T03:24:18Z",
           "validation": [
             "MJ_TEST_JOBS=4 bash test/run.sh 4462_no_use_case_coverage_never_reads_ok 94_use_cases",
             "bin/majordomus shell check",
@@ -85823,6 +85903,8 @@
             "The same call with a readable note file behaves as on master",
             "Negative control: the case fails against master, which reports only the unmet note-integrity doctrine"
           ],
+          "completed_at": "2026-12-13T03:13:30Z",
+          "completed_event": "sha256:170384cc23746fce0302b9a9670c7f380f36400e55c6e7a5c4191a0533751dda",
           "created_at": "2026-11-22",
           "depends_on": [],
           "desired_state": "A --note argument that is not a readable file is refused at once with a message that names --note as a file path and the usage line; a readable file behaves as today.",
@@ -85844,6 +85926,9 @@
           ],
           "serves": [],
           "slug": "finish-note-says-it-takes-a-file",
+          "started_at": "2026-12-13T02:23:48Z",
+          "started_event": "sha256:3029e9472800a0cf7c45a8a25c558ff32417fe0bf417aed0d1109d98910116b4",
+          "updated_at": "2026-12-13T03:13:30Z",
           "validation": [
             "bin/majordomus plan validate",
             "MJ_TEST_JOBS=2 bash test/run.sh 4681_finish_note_says_it_takes_a_file"
@@ -87304,7 +87389,7 @@
           "created_at": "2026-11-25",
           "depends_on": [],
           "evidence_required": [
-            "case_4783"
+            "case_5302"
           ],
           "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
           "non_scope": [
@@ -87318,15 +87403,15 @@
           "scope": [
             ".ai/repo/project/issues/I4783.yaml",
             "lib/doctor.sh",
-            "test/cases/4783_a_path_only_invocation_is_wired.sh"
+            "test/cases/5302_a_path_only_invocation_is_wired.sh"
           ],
           "serves": [
             "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
           ],
           "slug": "a-path-only-invocation-is-wired",
-          "updated_at": "2026-11-25",
+          "updated_at": "2026-12-13",
           "validation": [
-            "bash test/run.sh 4783_a_path_only_invocation_is_wired"
+            "bash test/run.sh 5302_a_path_only_invocation_is_wired"
           ]
         }
       },
@@ -88630,7 +88715,7 @@
         "source": ".ai/repo/project/issues/I4847.yaml",
         "facts": {
           "acceptance_criteria": [
-            "ADR 0212's front matter says superseded and names its successor; adr check passes",
+            "ADR 0212's front matter says superseded and names ADR 0258, which the owner accepted; adr check passes",
             "The successor ADR names the remote MCP connector or MCP App and the OpenAI API as the only ways in, and refuses reading or resuming browser chats",
             "A proposed intent for remote writes exists, a-proposal-names-its-source lives on it, and I3286's serves names it; intent validate and plan validate pass",
             "what-a-workspace-decides-reaches-the-repository-with-its-source keeps a-vendor-reads-and-never-writes unchanged"
@@ -88655,10 +88740,13 @@
             ".ai/repo/project/intents/",
             ".ai/repo/project/critiques/",
             ".ai/repo/project/issues/I3286.yaml",
-            ".ai/repo/project/issues/I4847.yaml"
+            ".ai/repo/project/issues/I4847.yaml",
+            ".ai/repo/project/issues/I3285.yaml",
+            ".ai/repo/project/milestones/a-workspace-reaches-the-repository.yaml",
+            ".ai/repo/adrs/0258-chatgpt-reaches-majordomus-only-through-supported-mechanisms.md"
           ],
           "serves": [
-            "what-a-workspace-decides-reaches-the-repository-with-its-source#a-proposal-names-its-source"
+            "a-vendor-writes-only-what-the-owner-allows#a-proposal-names-its-source"
           ],
           "slug": "adr-0212-is-superseded-and-remote-writes-get-their-own-intent",
           "validation": [
@@ -92451,6 +92539,55 @@
           ],
           "verified_at": "2026-12-17T00:19:08Z",
           "verified_event": "sha256:4e6f6a301163bbabdb4efe8b89900de1541338c1e58b707e74888953bfc71631"
+        }
+      },
+      {
+        "id": "majordomus://issue/I5055",
+        "kind": "issue",
+        "label": "I5055",
+        "summary": "A busy peer is not a stalled peer: the board derives activity from the client's process tree",
+        "route": "/cockpit/objects/issue/i5055",
+        "source": ".ai/repo/project/issues/I5055.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A growing process tree with stale progress reads busy_silent, a quiet one idle, a remote or pid-less peer unobserved",
+            "Sampling is throttled and never runs for a remote peer",
+            "A served board shows the fields for a real child process"
+          ],
+          "created_at": "2026-12-05",
+          "current_state": "The board counts only MCP calls and announcements as progress (I3990).",
+          "depends_on": [],
+          "evidence_required": [
+            "peer_activity_standing_proved"
+          ],
+          "milestone": "peer-blackboard",
+          "non_scope": [
+            "Suspending or keeping mesh claims by activity",
+            "docs/MESH.md"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5055.yaml",
+            "apps/majordomus-cli/src/peers.rs",
+            "apps/majordomus-cli/src/peers",
+            "apps/majordomus-cli/src/capability/builtin/blackboard.rs",
+            "apps/majordomus-cli/src/http/follow.rs",
+            "apps/majordomus-cli/tests/peer_activity.rs",
+            "docs/MCP.md",
+            "docs/BLACKBOARD.md",
+            "docs/generated"
+          ],
+          "serves": [
+            "the-peer-blackboard-is-one-reality#one-projection"
+          ],
+          "slug": "a-busy-peer-is-not-a-stalled-peer",
+          "updated_at": "2026-12-05",
+          "validation": [
+            "cargo test -p majordomus-cli peers",
+            "cargo test -p majordomus-cli --test peer_activity"
+          ]
         }
       },
       {
@@ -103280,10 +103417,7 @@
           ],
           "created_at": "2026-10-18",
           "current_state": "MCP over HTTP on the shared server; ADR 0126 admits only reads and signed-input capabilities beyond loopback; intent.propose is repository_mutation.",
-          "depends_on": [
-            "runtime-trust",
-            "a-promoted-record-opens-its-message"
-          ],
+          "depends_on": [],
           "desired_state": "A vendor caller reads the plan; with the owner's decision, proposes intents carrying their workspace reference.",
           "evidence_required": [],
           "non_scope": [
@@ -103304,7 +103438,7 @@
             "docs/MCP.md"
           ],
           "slug": "a-workspace-reaches-the-repository",
-          "updated_at": "2026-10-18",
+          "updated_at": "2026-12-16",
           "validation": [
             "majordomus plan validate"
           ]
@@ -104801,7 +104935,7 @@
             "docs/MCP.md"
           ],
           "slug": "failure-is-visible",
-          "updated_at": "2026-10-15T02:04:24Z",
+          "updated_at": "2026-10-26T11:24:17Z",
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --test health_server --test http_serve --test mcp_shared --test lease_busy",
@@ -125727,6 +125861,13 @@
         "source": "test/cases/4232_a_core_build_keeps_its_own_rlib.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4233_start_refuses_unsafe_scalars.sh",
+        "kind": "test",
+        "label": "test/cases/4233_start_refuses_unsafe_scalars.sh",
+        "route": "/cockpit/objects/test/test-cases-4233-start-refuses-unsafe-scalars-sh",
+        "source": "test/cases/4233_start_refuses_unsafe_scalars.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4235_an_evidence_token_is_matched_whole.sh",
         "kind": "test",
         "label": "test/cases/4235_an_evidence_token_is_matched_whole.sh",
@@ -125853,6 +125994,13 @@
         "source": "test/cases/4337_a_changed_skill_raises_its_version.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4374_a_records_commit_reports_intent_validate.sh",
+        "kind": "test",
+        "label": "test/cases/4374_a_records_commit_reports_intent_validate.sh",
+        "route": "/cockpit/objects/test/test-cases-4374-a-records-commit-reports-intent-validate-sh",
+        "source": "test/cases/4374_a_records_commit_reports_intent_validate.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4380_an_optional_step_is_bounded_inside_its_own_bound.sh",
         "kind": "test",
         "label": "test/cases/4380_an_optional_step_is_bounded_inside_its_own_bound.sh",
@@ -125886,6 +126034,13 @@
         "label": "test/cases/4406_a_chart_is_read_by_pointing_at_it.sh",
         "route": "/cockpit/objects/test/test-cases-4406-a-chart-is-read-by-pointing-at-it-sh",
         "source": "test/cases/4406_a_chart_is_read_by_pointing_at_it.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4462_no_use_case_coverage_never_reads_ok.sh",
+        "kind": "test",
+        "label": "test/cases/4462_no_use_case_coverage_never_reads_ok.sh",
+        "route": "/cockpit/objects/test/test-cases-4462-no-use-case-coverage-never-reads-ok-sh",
+        "source": "test/cases/4462_no_use_case_coverage_never_reads_ok.sh"
       },
       {
         "id": "majordomus://test/test/cases/44_model_doctrine.sh",
@@ -126061,6 +126216,13 @@
         "label": "test/cases/4665_a_host_lists_its_runtimes.sh",
         "route": "/cockpit/objects/test/test-cases-4665-a-host-lists-its-runtimes-sh",
         "source": "test/cases/4665_a_host_lists_its_runtimes.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4681_finish_note_says_it_takes_a_file.sh",
+        "kind": "test",
+        "label": "test/cases/4681_finish_note_says_it_takes_a_file.sh",
+        "route": "/cockpit/objects/test/test-cases-4681-finish-note-says-it-takes-a-file-sh",
+        "source": "test/cases/4681_finish_note_says_it_takes_a_file.sh"
       },
       {
         "id": "majordomus://test/test/cases/46_cross_surface.sh",
@@ -126446,6 +126608,13 @@
         "label": "test/cases/5300_a_failing_gate_says_why_it_ran.sh",
         "route": "/cockpit/objects/test/test-cases-5300-a-failing-gate-says-why-it-ran-sh",
         "source": "test/cases/5300_a_failing_gate_says_why_it_ran.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5302_a_path_only_invocation_is_wired.sh",
+        "kind": "test",
+        "label": "test/cases/5302_a_path_only_invocation_is_wired.sh",
+        "route": "/cockpit/objects/test/test-cases-5302-a-path-only-invocation-is-wired-sh",
+        "source": "test/cases/5302_a_path_only_invocation_is_wired.sh"
       },
       {
         "id": "majordomus://test/test/cases/531_an_entity_names_its_public_page.sh",
@@ -142977,6 +143146,76 @@
         "kind": "put_in_force"
       },
       {
+        "source": "majordomus://adr/adr-0258",
+        "target": "kind:adr",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://adr/adr-0126",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://adr/adr-0204",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://adr/adr-0212",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://adr/adr-0212",
+        "kind": "supersedes"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://intent/a-vendor-writes-only-what-the-owner-allows",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://intent/what-a-workspace-decides-reaches-the-repository-with-its-source",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://issue/I3196",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://issue/I3285",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://issue/I3286",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://issue/I4481",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://issue/I4847",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://knowledge/s-20261018084357-7bca-0373844f873a",
+        "kind": "put_in_force"
+      },
+      {
+        "source": "majordomus://adr/adr-0258",
+        "target": "majordomus://knowledge/s-20261018084357-7bca-3ea48508170d",
+        "kind": "put_in_force"
+      },
+      {
         "source": "majordomus://application/ci-gated-project",
         "target": "kind:application",
         "kind": "is_a"
@@ -148877,6 +149116,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://critique/a-vendor-writes-only-what-the-owner-allows",
+        "target": "kind:critique",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://critique/a-version-follows-every-session",
         "target": "kind:critique",
         "kind": "is_a"
@@ -151458,6 +151702,11 @@
       },
       {
         "source": "majordomus://intent/a-stranger-adopts-it-unaided",
+        "target": "kind:intent",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://intent/a-vendor-writes-only-what-the-owner-allows",
         "target": "kind:intent",
         "kind": "is_a"
       },
@@ -162418,6 +162667,16 @@
       },
       {
         "source": "majordomus://issue/I3285",
+        "target": "majordomus://issue/I3196",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I3285",
+        "target": "majordomus://issue/I4481",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I3285",
         "target": "majordomus://milestone/a-workspace-reaches-the-repository",
         "kind": "belongs_to"
       },
@@ -171957,6 +172216,16 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5055",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5055",
+        "target": "majordomus://milestone/peer-blackboard",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5056",
         "target": "kind:issue",
         "kind": "is_a"
@@ -174535,16 +174804,6 @@
         "source": "majordomus://milestone/a-workspace-reaches-the-repository",
         "target": "kind:milestone",
         "kind": "is_a"
-      },
-      {
-        "source": "majordomus://milestone/a-workspace-reaches-the-repository",
-        "target": "majordomus://milestone/a-promoted-record-opens-its-message",
-        "kind": "depends_on"
-      },
-      {
-        "source": "majordomus://milestone/a-workspace-reaches-the-repository",
-        "target": "majordomus://milestone/runtime-trust",
-        "kind": "depends_on"
       },
       {
         "source": "majordomus://milestone/adopter-upgrades",
@@ -181077,6 +181336,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4233_start_refuses_unsafe_scalars.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4235_an_evidence_token_is_matched_whole.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181167,6 +181431,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4374_a_records_commit_reports_intent_validate.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4380_an_optional_step_is_bounded_inside_its_own_bound.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181188,6 +181457,11 @@
       },
       {
         "source": "majordomus://test/test/cases/4406_a_chart_is_read_by_pointing_at_it.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4462_no_use_case_coverage_never_reads_ok.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -181313,6 +181587,11 @@
       },
       {
         "source": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4681_finish_note_says_it_takes_a_file.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -181588,6 +181867,11 @@
       },
       {
         "source": "majordomus://test/test/cases/5300_a_failing_gate_says_why_it_ran.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5302_a_path_only_invocation_is_wired.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -186798,8 +187082,8 @@
       }
     ],
     "metadata": {
-      "nodes": 5012,
-      "edges": 11263,
+      "nodes": 5021,
+      "edges": 11286,
       "acyclic": false,
       "truncated": false
     }

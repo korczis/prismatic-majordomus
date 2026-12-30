@@ -13901,6 +13901,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4233_start_refuses_unsafe_scalars",
+          "path": "test/cases/4233_start_refuses_unsafe_scalars.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:4598_the_scope_refusal_names_its_remedies",
           "path": "test/cases/4598_the_scope_refusal_names_its_remedies.sh",
           "category": "e2e"
@@ -15240,6 +15246,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4462_no_use_case_coverage_never_reads_ok",
+          "path": "test/cases/4462_no_use_case_coverage_never_reads_ok.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:44_model_doctrine",
           "path": "test/cases/44_model_doctrine.sh",
           "category": "e2e"
@@ -15254,6 +15266,12 @@
           "via": "behaviour",
           "test": "suite:4595_doctor_names_an_install_behind_its_lockfile",
           "path": "test/cases/4595_doctor_names_an_install_behind_its_lockfile.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:5302_a_path_only_invocation_is_wired",
+          "path": "test/cases/5302_a_path_only_invocation_is_wired.sh",
           "category": "e2e"
         },
         {
@@ -15470,6 +15488,12 @@
           "via": "negative",
           "test": "suite:4400_a_profile_axis_names_the_limit_it_derives",
           "path": "test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:5302_a_path_only_invocation_is_wired",
+          "path": "test/cases/5302_a_path_only_invocation_is_wired.sh",
           "category": "e2e"
         },
         {
@@ -16345,6 +16369,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4681_finish_note_says_it_takes_a_file",
+          "path": "test/cases/4681_finish_note_says_it_takes_a_file.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:5348_an_at_finish_refusal_names_its_reason",
           "path": "test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
           "category": "e2e"
@@ -16443,6 +16473,12 @@
           "via": "negative",
           "test": "suite:4610_a_push_names_a_tree_its_branch_did_not_verify",
           "path": "test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4681_finish_note_says_it_takes_a_file",
+          "path": "test/cases/4681_finish_note_says_it_takes_a_file.sh",
           "category": "e2e"
         },
         {
@@ -20166,6 +20202,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4233_start_refuses_unsafe_scalars",
+          "path": "test/cases/4233_start_refuses_unsafe_scalars.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:4628_a_finish_over_uncommitted_work_says_so",
           "path": "test/cases/4628_a_finish_over_uncommitted_work_says_so.sh",
           "category": "e2e"
@@ -20222,6 +20264,12 @@
           "via": "negative",
           "test": "suite:32_refusal_lifecycle",
           "path": "test/cases/32_refusal_lifecycle.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:4233_start_refuses_unsafe_scalars",
+          "path": "test/cases/4233_start_refuses_unsafe_scalars.sh",
           "category": "e2e"
         },
         {
@@ -31714,6 +31762,7 @@
     "crate:objects",
     "crate:observatory",
     "crate:pack",
+    "crate:peer_activity",
     "crate:peer_claims",
     "crate:plan_delivery",
     "crate:plan_drift",
@@ -31971,6 +32020,7 @@
     "suite:4318_the_homepage_rule_figure_agrees_with_its_link",
     "suite:4324_a_worktree_whose_work_is_in_trunk_is_finished",
     "suite:4334_the_ui_kit_is_checked_by_one_capability",
+    "suite:4374_a_records_commit_reports_intent_validate",
     "suite:4380_an_optional_step_is_bounded_inside_its_own_bound",
     "suite:4381_the_structure_job_fits_in_half_its_bound",
     "suite:4406_a_chart_is_read_by_pointing_at_it",

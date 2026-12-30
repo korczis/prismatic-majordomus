@@ -20,7 +20,9 @@ fail() { printf '    %s\n' "$*"; exit 1; }
 
 "$MJ" init >/dev/null
 pj_init
-mkdir -p .ai/repo/project/intents .githooks bin scripts/ci test/cases
+mkdir -p .ai/repo/project/intents .githooks bin scripts/ci test/cases lib
+# the hook's first check, the foreign share (I4965), reads lib/common.sh: stubbed to pass, as in case 3948
+printf 'mj_require_share_is_ours() { return 0; }\n' > lib/common.sh
 printf '. "$ROOT/test/lib.sh"\ntrue\n' > test/cases/01_probe.sh
 cp "$ROOT/.githooks/pre-commit" .githooks/pre-commit
 stub() { printf '#!/bin/sh\n%s\n' "$2" > "$1"; chmod +x "$1"; }
