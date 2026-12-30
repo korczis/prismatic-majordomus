@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "a7b20bc6f065fcf02da90b6a3bfcf7ddf8fa541301d0ea9106ec8e35ae1328b3",
+    "fingerprint": "fe8a50916bd20fa95142156d7e518b5fc77394bea9e2b6fe926375c3ea29a6fb",
     "summary": {
-      "total": 4504,
+      "total": 4506,
       "builtin": 250,
-      "declarative": 4254,
+      "declarative": 4256,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4254
+        "resource": 4256
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4264
+        "implemented": 4266
       },
       "mcp_tools": 227,
-      "mcp_resources": 4312,
+      "mcp_resources": 4314,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -107295,7 +107295,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 279,
+        "capabilities": 281,
         "capability_ids": []
       },
       {
@@ -108034,7 +108034,7 @@
     ]
   },
   "index": {
-    "fingerprint": "aac8ef309221ed46331578c11a00ae364b6c5cdab54889e8001cf34a02159dd7",
+    "fingerprint": "53a340284a038cb8280e0fb4adb2a2745074ee3f86a233b1fc0b0d1ec0c8b520",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108075,7 +108075,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1520,
-      "knowledge": 279,
+      "knowledge": 281,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -140368,7 +140368,7 @@
         "path": ".ai/repo/knowledge/candidates/s-20261129095652-996e-63532f2292a4.md",
         "section": "knowledge",
         "source_class": "candidates",
-        "bytes": 1464,
+        "bytes": 1713,
         "tags": [
           "derived",
           "observation"
@@ -140849,6 +140849,36 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 3136,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261226133506-5815-9ce791894a09",
+        "kind": "knowledge",
+        "identity": "s-20261226133506-5815-9ce791894a09",
+        "title": "Check every workflow that calls a changed adapter",
+        "description": "PR metadata needs the same plan reader as issue projection on a clean runner.",
+        "path": ".ai/repo/knowledge/curated/s-20261226133506-5815-9ce791894a09.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1535,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261226133506-5815-b4d8effce3b8",
+        "kind": "knowledge",
+        "identity": "s-20261226133506-5815-b4d8effce3b8",
+        "title": "Check the authored paths after replaying a stranded branch",
+        "description": "A conflict-free rebase can still leave the generated site out of date.",
+        "path": ".ai/repo/knowledge/curated/s-20261226133506-5815-b4d8effce3b8.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1274,
         "tags": [
           "derived",
           "observation"
@@ -147946,7 +147976,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 17731,
+        "bytes": 19077,
         "tags": [
           "integration",
           "landing",
@@ -148033,7 +148063,7 @@
         "path": ".ai/repo/skills/rebaser/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 7271,
+        "bytes": 9354,
         "tags": [
           "integration",
           "merge",
@@ -155105,7 +155135,7 @@
       "identity": [
         "id"
       ],
-      "objects": 279
+      "objects": 281
     },
     {
       "name": "mesh-declaration",

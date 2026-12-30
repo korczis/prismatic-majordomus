@@ -1,7 +1,7 @@
 ---
 schema: skill/v1
 id: rebaser
-version: 1
+version: 2
 title: Bring a branch current by the cheapest safe strategy
 description: Decide, from the integration engine's own assessment, whether a branch needs nothing, master merged in, a repair by its owner, a fresh branch from master or to wait, and carry out only that, with every rewrite preceded by a rescue ref and every push a fast-forward.
 status: active
@@ -88,6 +88,14 @@ merges master only into train tops and repair lanes it holds (`project.the-coope
 Work in the branch's canonical worktree (`majordomus worktree`, `docs/WORKTREES.md`), or in
 a scratch worktree as `prs repair --apply` does — never in somebody else's checkout.
 
+Before merging into a branch, confirm that `git status --porcelain` is empty, the branch
+and head are the ones assessed and no peer is editing the checkout. To stop for review even
+when a fast-forward is possible, use `git merge --no-ff --no-commit <tip>`. After success,
+check `git rev-parse --verify -q MERGE_HEAD`. If the branch already contained the incoming
+tip, there is no merge to commit. Resolve conflicts and stage each path before deriving.
+Check the resulting index before committing. A blanket add after a no-op merge can
+publish another worker's unfinished edits.
+
 ## 4. Before any rewrite, a rescue ref you have proven
 
 ```
@@ -99,6 +107,33 @@ git ls-remote origin refs/heads/rescue/<branch>-<yyyymmdd>   # must print the ol
 The convention for a stale checkout brought current is `refs/rescue/` (see
 `project.worktree-topology`); either way, the ref is proven on the remote in the same
 step that is about to rewrite, as `assess-before-deleting` requires.
+
+### Recover a stranded tip without moving its branch
+
+When a clean checkout still has an open task, leave its branch and index in place. Check
+the claims first. For an unclaimed, unpublished, linear series with a verified rescue ref,
+start a fresh canonical worktree at the fetched trunk. Record the full tip, its merge base
+with that trunk and the authored paths changed by the series. Check for an existing pull
+request or another tip that already carries it before replaying anything.
+
+Replay the full range `<base-oid>..<saved-tip-oid>`. The tip alone may only refresh
+generated files. Supply the saved tip as a full object id to leave HEAD detached.
+
+```bash
+git -c rerere.enabled=false -c rebase.updateRefs=false rebase \
+  --onto <trunk-oid> <base-oid> <saved-tip-oid>
+```
+
+Check that the original branch still names the saved tip. Fast-forward only the fresh
+branch to the reviewed result. Compare each authored path with the saved tip where the
+trunk left it alone. Where both sides edited a path, test both behaviours. Inspect merge
+attributes before classifying the rest as generated. Even a conflict-free rebase can keep
+an old projection. Run the derive, verify `scripts/pages current`, review the entire series
+with `git diff --cached <trunk-oid>` and check for unstaged and untracked changes with
+`git status --short`.
+
+For I5275 the four authored paths matched byte for byte while 47 generated paths needed
+refreshing. Case 5361 failed on the old deploy script and passed on the replay.
 
 ## 5. Act, then read the queue again
 
