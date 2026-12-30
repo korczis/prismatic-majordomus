@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "a7b20bc6f065fcf02da90b6a3bfcf7ddf8fa541301d0ea9106ec8e35ae1328b3",
+    "fingerprint": "72c06778156699ec890a4d1dd9954b7778bbacede82b379d4c0eaffc5a031867",
     "summary": {
-      "total": 4504,
+      "total": 4505,
       "builtin": 250,
-      "declarative": 4254,
+      "declarative": 4255,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4254
+        "resource": 4255
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4264
+        "implemented": 4265
       },
       "mcp_tools": 227,
-      "mcp_resources": 4312,
+      "mcp_resources": 4313,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -107295,7 +107295,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 279,
+        "capabilities": 280,
         "capability_ids": []
       },
       {
@@ -108034,7 +108034,7 @@
     ]
   },
   "index": {
-    "fingerprint": "aac8ef309221ed46331578c11a00ae364b6c5cdab54889e8001cf34a02159dd7",
+    "fingerprint": "a7277cda63d324c48cbae6ddfc180b0a9aa33fa21286e9a878661c6744e1a9e9",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108075,7 +108075,7 @@
       "implementation": 55,
       "intent": 50,
       "issue": 1520,
-      "knowledge": 279,
+      "knowledge": 280,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -137084,6 +137084,24 @@
         ]
       },
       {
+        "uri": "majordomus://knowledge/a-version-nobody-is-assigned-to-raise-stops",
+        "kind": "knowledge",
+        "identity": "a-version-nobody-is-assigned-to-raise-stops",
+        "title": "A version nobody is assigned to raise stops: an adopting site's tags ended the day a person stopped making them, and every surface stayed green",
+        "description": "What a supervised GitHub Pages site and a count over 30 supervised repositories showed on 2026-12-30: how a version is allocated, stamped, tagged and refused where the tag is the only authority, and the two readings of release.currency and release.next that do not fit such a repository.",
+        "path": ".ai/repo/knowledge/curated/a-version-nobody-is-assigned-to-raise-stops.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 3741,
+        "tags": [
+          "adopter",
+          "release",
+          "version",
+          "pages",
+          "enforcement"
+        ]
+      },
+      {
         "uri": "majordomus://knowledge/a-wiring-check-proves-a-string-not-an-effect",
         "kind": "knowledge",
         "identity": "a-wiring-check-proves-a-string-not-an-effect",
@@ -155105,7 +155123,7 @@
       "identity": [
         "id"
       ],
-      "objects": 279
+      "objects": 280
     },
     {
       "name": "mesh-declaration",

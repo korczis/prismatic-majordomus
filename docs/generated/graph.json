@@ -95965,6 +95965,27 @@
         }
       },
       {
+        "id": "majordomus://knowledge/a-version-nobody-is-assigned-to-raise-stops",
+        "kind": "knowledge",
+        "label": "a-version-nobody-is-assigned-to-raise-stops",
+        "summary": "A version nobody is assigned to raise stops: an adopting site's tags ended the day a person stopped making them, and every surface stayed green",
+        "route": "/cockpit/objects/knowledge/a-version-nobody-is-assigned-to-raise-stops",
+        "source": ".ai/repo/knowledge/curated/a-version-nobody-is-assigned-to-raise-stops.md",
+        "status": "verified",
+        "facts": {
+          "class": "lesson",
+          "date": "2026-12-30",
+          "epistemics": "observed",
+          "tags": [
+            "adopter",
+            "release",
+            "version",
+            "pages",
+            "enforcement"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-wiring-check-proves-a-string-not-an-effect",
         "kind": "knowledge",
         "label": "a-wiring-check-proves-a-string-not-an-effect",
@@ -172368,6 +172389,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://knowledge/a-version-nobody-is-assigned-to-raise-stops",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://knowledge/a-wiring-check-proves-a-string-not-an-effect",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -186129,8 +186155,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4994,
-      "edges": 11234,
+      "nodes": 4995,
+      "edges": 11235,
       "acyclic": false,
       "truncated": false
     }
