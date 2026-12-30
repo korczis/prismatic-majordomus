@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [surfaces-never-disagree](https://majordomus.dev/plan/surfaces-never-disagree/) | ACTIVE | 14/28 | 14 | 0 | 0 | 0 | 0 | A reader on any surface sees the same value, the time it was observed and whether it is stale; a capability added to or removed from the registry appears or disappears everywhere with no consumer edit; a page served beside the write routes runs only script it shipped. |
+| [surfaces-never-disagree](https://majordomus.dev/plan/surfaces-never-disagree/) | ACTIVE | 14/29 | 15 | 0 | 0 | 0 | 0 | A reader on any surface sees the same value, the time it was observed and whether it is stale; a capability added to or removed from the registry appears or disappears everywhere with no consumer edit; a page served beside the write routes runs only script it shipped. |
 
 ## Issues
 
@@ -43,6 +43,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4718](https://majordomus.dev/plan/i4718/) | READY | 0 | — | A derived delivery.json whose observed commit is not an ancestor of the tree it ships in is refused before the commit, with its remedy named, so an offloaded derive's throwaway input commit never reaches CI |
 | [I4853](https://majordomus.dev/plan/i4853/) | READY | 0 | — | The UI branches of 2026-10-19/20 (I3600, I3601, I3604) land or are retired |
 | [I5274](https://majordomus.dev/plan/i5274/) | DONE | 0 | — | The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes |
+| [I5275](https://majordomus.dev/plan/i5275/) | READY | 1 | I5274 | A hand deploy publishes every chart the Pages workflow publishes, and an anchor's heading clears the sticky header |
 
 ## Findings
 
