@@ -78,6 +78,7 @@ pub(crate) mod serve;
 pub(crate) mod served;
 pub(crate) mod shell;
 pub(crate) mod skills;
+pub(crate) mod stack;
 pub(crate) mod ui;
 pub(crate) mod watchdog;
 pub(crate) mod web;
@@ -132,6 +133,7 @@ pub fn run(cli: Cli) -> Result<u8> {
         Command::Economics(args) => economics::run(args),
         Command::Entity(args) => entity::run(args),
         Command::Shell(args) => shell::run(args),
+        Command::Stack(args) => stack::run(args),
         Command::Watchdog(args) => watchdog::run(args),
         Command::Layout(args) => layout::run(args),
         Command::Design(args) => design::run(args),
