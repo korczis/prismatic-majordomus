@@ -93,6 +93,20 @@ MJ_ROOT="$W" expect_exit 10 "$W/scripts/ci/backlog-check"
 expect_grep 'no longer tests .status --porcelain.'
 cp "$REAPER" "$W/scripts/reap-orphans"; chmod +x "$W/scripts/reap-orphans"
 
+# the parts sweep (I5413) removes only behind its own guard: without the guard, with a wider one,
+# or aimed at the worktree, the same removal is a finding
+guard='case "$part" in "$wt"/\*/incremental|"$wt"/\*/llvm-cov-target) '
+for mutation in "s@${guard}rm -rf \"\$part\" || failed=1 ;; esac@rm -rf \"\$part\" || failed=1@" \
+  "s@${guard}@case \"\$part\" in \"\$wt\"/*) @" \
+  "s@\\(${guard}rm -rf \\)\"\$part\"@\\1\"\$wt\"@"; do
+  sed "$mutation" "$REAPER" > "$W/scripts/reap-orphans"; chmod +x "$W/scripts/reap-orphans"
+  cmp -s "$REAPER" "$W/scripts/reap-orphans" \
+    && { echo "    a mutation of the parts removal changed nothing: $mutation"; exit 1; }
+  MJ_ROOT="$W" expect_exit 10 "$W/scripts/ci/backlog-check"
+  expect_grep 'removes something other than a resolved build directory'
+done
+cp "$REAPER" "$W/scripts/reap-orphans"; chmod +x "$W/scripts/reap-orphans"
+
 sed 's/mj_rust_space_check/mj_nothing_at_all/' "$ROOT/.just/build.just" > "$W/.just/build.just"
 MJ_ROOT="$W" expect_exit 10 "$W/scripts/ci/backlog-check"
 expect_grep 'start a build without asking whether there is room'

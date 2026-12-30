@@ -95683,7 +95683,8 @@
             "--parts <repo> alone reports each linked worktree's removable size, changes nothing and exits 10",
             "--reclaim removes every profile's incremental directory and llvm-cov-target, and keeps executables, dependencies, coverage reports and authored files",
             "A live worktree, the primary checkout, a symlinked target and a directory without cargo's marks are kept",
-            "Without a liveness answer nothing is removed and the exit is 12"
+            "Without a liveness answer nothing is removed and the exit is 12",
+            "backlog-check accepts the one guarded removal and refuses it without its guard, with a wider one or aimed at a worktree"
           ],
           "created_at": "2026-12-30",
           "depends_on": [],
@@ -95702,6 +95703,8 @@
             ".ai/repo/project/issues/I5413.yaml",
             ".ai/repo/ci/gates.yaml",
             "scripts/reap-orphans",
+            "scripts/ci/backlog-check",
+            "test/cases/131_backlog_hygiene.sh",
             "test/cases/5396_the_parts_of_another_repositorys_builds_are_reclaimed.sh",
             "docs/BACKLOG.md",
             "docs/WORKTREES.md"
