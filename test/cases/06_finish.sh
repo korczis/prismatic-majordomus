@@ -116,10 +116,12 @@ expect_grep '^# Reason$' ".ai/local/state/completed/$id.md"
 expect_grep '^piped$' ".ai/local/state/completed/$id.md"
 [ ! -e ".ai/local/state/completed/$id.md.pending" ] || { echo "    the staged note was left behind"; exit 1; }
 expect_grep "\"event\":\"task.finished\".*\"task_id\":\"$id\".*\"outcome\":\"no_match\"" "$LEDGER"
-# a note that cannot be read is a refusal of the note doctrine, as before, and writes no record
+# a note that cannot be read is refused as a usage error before any doctrine (I4681: --note
+# takes a file), and writes no record
 "$MJ" start "t3c" --scope lib >/dev/null
-expect_exit 10 "$MJ" finish --outcome no_match --note /nonexistent/note.md
-expect_grep 'FAIL note'
+expect_exit 2 "$MJ" finish --outcome no_match --note /nonexistent/note.md
+expect_grep '--note takes the path of a file'
+expect_no_grep 'FAIL note'
 expect_grep '^outcome: active$' .ai/local/state/current.yaml
 expect_exit 0 "$MJ" finish --outcome no_match --note "$n2"
 # --check fails on out-of-scope work

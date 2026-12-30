@@ -28,3 +28,15 @@ evidence_required:
   - "finish_note_says_it_takes_a_file"
 serves: []
 created_at: 2026-11-22
+started_at: 2026-12-13T02:23:48Z
+started_event: sha256:3029e9472800a0cf7c45a8a25c558ff32417fe0bf417aed0d1109d98910116b4
+updated_at: 2026-12-13T03:13:30Z
+completed_at: 2026-12-13T03:13:30Z
+completed_event: sha256:170384cc23746fce0302b9a9670c7f380f36400e55c6e7a5c4191a0533751dda
+evidence:
+  - covers: "finish_note_says_it_takes_a_file"
+    type: test
+    command: "MJ_TEST_JOBS=1 bash test/run.sh 4681_finish_note_says_it_takes_a_file; MJ_TEST_JOBS=1 bash test/run.sh 06_finish"
+    result: "on this branch's working tree over origin/master 3332d7b19e36 (macOS): both pass (exit 0 each). finish --note '# Objective x' exits 2 before any doctrine, says --note takes the path of a file holding the completion note, prints the usage line, and names no note-integrity; a multi-line text is shown by its first line, cut; a directory is refused the same way; a readable note file passes as on master; the mutant without the refusal exits 10 with FAIL note only. Case 06 now expects exit 2 for an unreadable --note path, where it pinned the old note-integrity refusal"
+    commit: 3332d7b19e361e687160bc7dbbf47134c9de7dec
+    recorded_at: 2026-12-13T03:12:37Z
