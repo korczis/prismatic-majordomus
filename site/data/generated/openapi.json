@@ -49754,7 +49754,7 @@
       "variants": []
     },
     {
-      "description": "One thing the check refuses, with what to do about it.",
+      "description": "One thing the check refuses, with what to do about it.\n\n```\nuse majordomus_cli::stack::{parse, PythonFinding};\nlet (_, findings): (_, Vec<PythonFinding>) = parse(\"two words\\n\");\nassert_eq!(findings[0].code, \"python.malformed\");\nassert_eq!(findings[0].line, Some(1));\nassert!(!findings[0].remedy.is_empty());\n```",
       "home": "stack",
       "is_enum": false,
       "name": "PythonFinding",
@@ -49804,7 +49804,7 @@
       "variants": []
     },
     {
-      "description": "The verdict of one check of the tree.",
+      "description": "The verdict of one check of the tree. A tree that could not be measured does not pass,\nand says why.\n\n```\nuse majordomus_cli::stack::{check, PythonReport};\nlet no_repository = tempfile::tempdir().unwrap();\nlet report: PythonReport = check(no_repository.path());\nassert!(!report.measured);\nassert!(!report.passes);\nassert!(report.reason.is_some());\n```",
       "home": "stack",
       "is_enum": false,
       "name": "PythonReport",
@@ -49893,7 +49893,7 @@
       "variants": []
     },
     {
-      "description": "One file that carries Python.",
+      "description": "One file that carries Python, why it counts as one, and whether the baseline already\nrecords it. A unit that is not recorded is a `python.new` finding.\n\n```\nuse majordomus_cli::stack::PythonUnit;\nlet unit = PythonUnit {\n    path: \"scripts/report.py\".into(),\n    kind: \"file\".into(),\n    recorded: false,\n};\nlet json = serde_json::to_value(&unit).unwrap();\nassert_eq!(json[\"kind\"], \"file\");\nassert_eq!(json[\"recorded\"], false);\n```",
       "home": "stack",
       "is_enum": false,
       "name": "PythonUnit",

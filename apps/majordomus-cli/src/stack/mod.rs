@@ -57,12 +57,27 @@ pub const FIXTURES: &[&str] = &["test/fixtures/economics/"];
 /// How many bytes of a governed file are read for an invocation.
 const READ_BYTES: u64 = 1 << 20;
 
-/// Is `path` the declared fixture's?
+/// Is `path` under one of the [`FIXTURES`], the foreign Python project kept as a test
+/// subject? Such a file is neither a unit nor a finding, and needs no baseline line.
+///
+/// ```
+/// use majordomus_cli::stack::is_fixture;
+/// assert!(is_fixture("test/fixtures/economics/ledgerlite/setup.py"));
+/// assert!(!is_fixture("scripts/report.py"));
+/// ```
 pub fn is_fixture(path: &str) -> bool {
     FIXTURES.iter().any(|p| path.starts_with(p))
 }
 
-/// Is `path` a file whose text is read for an invocation?
+/// Is `path` a file whose text is read for an invocation? The [`GOVERNED`] entries that end
+/// in `/` cover everything below them; the others name one file.
+///
+/// ```
+/// use majordomus_cli::stack::governed;
+/// assert!(governed("lib/doctor.sh"));
+/// assert!(governed("justfile"));
+/// assert!(!governed("README.md"));
+/// ```
 pub fn governed(path: &str) -> bool {
     GOVERNED
         .iter()
@@ -73,6 +88,14 @@ pub fn governed(path: &str) -> bool {
 /// shell, a workflow step or a recipe would run it. A comment that names Python is not an
 /// invocation; a quoted word that names it (`"python"` in a list of languages) is read as
 /// one, because a check that guesses at quoting is a check that can be fooled by quoting.
+///
+/// ```
+/// use majordomus_cli::stack::invokes_python;
+/// assert!(invokes_python(b"python3 -c 'print(1)'\n"));
+/// assert!(invokes_python(b"for l in \"python\" \"rust\"; do\n"));
+/// assert!(!invokes_python(b"  # python3 ran here once\n"));
+/// assert!(!invokes_python(b"jq . python-baseline.txt\n"));
+/// ```
 pub fn invokes_python(text: &[u8]) -> bool {
     String::from_utf8_lossy(text)
         .lines()
@@ -107,7 +130,20 @@ fn is_word(b: u8) -> bool {
     b.is_ascii_alphanumeric() || b == b'_' || b == b'-' || b == b'.'
 }
 
-/// One file that carries Python.
+/// One file that carries Python, why it counts as one, and whether the baseline already
+/// records it. A unit that is not recorded is a `python.new` finding.
+///
+/// ```
+/// use majordomus_cli::stack::PythonUnit;
+/// let unit = PythonUnit {
+///     path: "scripts/report.py".into(),
+///     kind: "file".into(),
+///     recorded: false,
+/// };
+/// let json = serde_json::to_value(&unit).unwrap();
+/// assert_eq!(json["kind"], "file");
+/// assert_eq!(json["recorded"], false);
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct PythonUnit {
     /// The file, relative to the repository root.
@@ -125,6 +161,14 @@ impl Ordered for PythonUnit {
 }
 
 /// One thing the check refuses, with what to do about it.
+///
+/// ```
+/// use majordomus_cli::stack::{parse, PythonFinding};
+/// let (_, findings): (_, Vec<PythonFinding>) = parse("two words\n");
+/// assert_eq!(findings[0].code, "python.malformed");
+/// assert_eq!(findings[0].line, Some(1));
+/// assert!(!findings[0].remedy.is_empty());
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct PythonFinding {
     /// `python.new` (a unit the baseline does not record), `python.stale` (a record whose
@@ -147,7 +191,17 @@ impl Ordered for PythonFinding {
     }
 }
 
-/// The verdict of one check of the tree.
+/// The verdict of one check of the tree. A tree that could not be measured does not pass,
+/// and says why.
+///
+/// ```
+/// use majordomus_cli::stack::{check, PythonReport};
+/// let no_repository = tempfile::tempdir().unwrap();
+/// let report: PythonReport = check(no_repository.path());
+/// assert!(!report.measured);
+/// assert!(!report.passes);
+/// assert!(report.reason.is_some());
+/// ```
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub struct PythonReport {
     /// Whether the tree could be measured at all. `false` is not a pass.
@@ -213,7 +267,23 @@ fn committable(root: &Path) -> Result<BTreeSet<String>, String> {
         .collect())
 }
 
-/// Every unit of `root`, and how many `.py` files the fixture holds.
+/// Every unit of `root`, and how many `.py` files the fixture holds. An untracked file that
+/// no ignore rule excludes counts, because the next commit could carry it.
+///
+/// ```
+/// use majordomus_cli::stack::enumerate;
+/// let repo = tempfile::tempdir().unwrap();
+/// let init = std::process::Command::new("git")
+///     .args(["init", "-q"])
+///     .current_dir(repo.path())
+///     .status()
+///     .unwrap();
+/// assert!(init.success());
+/// std::fs::write(repo.path().join("report.py"), "print(1)\n").unwrap();
+/// let (units, fixture_files) = enumerate(repo.path()).unwrap();
+/// assert_eq!(units[0].path, "report.py");
+/// assert_eq!((units.len(), fixture_files), (1, 0));
+/// ```
 pub fn enumerate(root: &Path) -> Result<(Vec<PythonUnit>, usize), String> {
     let mut units = Vec::new();
     let mut fixture_files = 0;
@@ -258,6 +328,14 @@ pub fn enumerate(root: &Path) -> Result<(Vec<PythonUnit>, usize), String> {
 
 /// The paths a baseline's text records, each with its line, and a finding for every line
 /// that is not one.
+///
+/// ```
+/// use majordomus_cli::stack::parse;
+/// let (records, findings) = parse("# a comment\nscripts/report.py\n/absolute\n");
+/// assert_eq!(records, [(2, "scripts/report.py".to_string())]);
+/// assert_eq!(findings.len(), 1);
+/// assert_eq!(findings[0].line, Some(3));
+/// ```
 pub fn parse(text: &str) -> (Vec<(usize, String)>, Vec<PythonFinding>) {
     let mut records = Vec::new();
     let mut findings = Vec::new();
@@ -283,6 +361,18 @@ pub fn parse(text: &str) -> (Vec<(usize, String)>, Vec<PythonFinding>) {
 }
 
 /// The baseline's text for these units: what `--write-baseline` writes.
+///
+/// ```
+/// use majordomus_cli::stack::{baseline_text, parse, PythonUnit};
+/// let unit = PythonUnit {
+///     path: "scripts/report.py".into(),
+///     kind: "file".into(),
+///     recorded: true,
+/// };
+/// let (records, findings) = parse(&baseline_text(&[unit]));
+/// assert_eq!(records[0].1, "scripts/report.py");
+/// assert!(findings.is_empty());
+/// ```
 pub fn baseline_text(units: &[PythonUnit]) -> String {
     let mut out = String::new();
     out.push_str(
@@ -311,7 +401,25 @@ pub fn baseline_text(units: &[PythonUnit]) -> String {
     out
 }
 
-/// Measure `root` against its baseline.
+/// Measure `root` against its [`BASELINE`]: a unit the baseline does not record is refused,
+/// and so is a record whose file no longer carries Python, so the set only shrinks.
+///
+/// ```
+/// use majordomus_cli::stack::check;
+/// let repo = tempfile::tempdir().unwrap();
+/// let init = std::process::Command::new("git")
+///     .args(["init", "-q"])
+///     .current_dir(repo.path())
+///     .status()
+///     .unwrap();
+/// assert!(init.success());
+/// assert!(check(repo.path()).passes);
+///
+/// std::fs::write(repo.path().join("report.py"), "print(1)\n").unwrap();
+/// let report = check(repo.path());
+/// assert!(report.measured && !report.passes);
+/// assert_eq!(report.findings[0].code, "python.new");
+/// ```
 pub fn check(root: &Path) -> PythonReport {
     let (mut units, fixture_files) = match enumerate(root) {
         Ok(found) => found,

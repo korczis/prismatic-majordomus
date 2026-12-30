@@ -6,7 +6,7 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "2f37cf50c18e643e2afbc0f5f49a5ab55f9ca8136cd406a9be3e7e74e50bc724",
+    "fingerprint": "2fc2675f6646c208c4425dbee0691008a3f7baa61dac1125cabb09a4b85f0cc4",
     "summary": {
       "total": 4548,
       "builtin": 251,
@@ -98424,7 +98424,7 @@
               "findings",
               "passes"
             ],
-            "description": "The verdict of one check of the tree.",
+            "description": "The verdict of one check of the tree. A tree that could not be measured does not pass,\nand says why.\n\n```\nuse majordomus_cli::stack::{check, PythonReport};\nlet no_repository = tempfile::tempdir().unwrap();\nlet report: PythonReport = check(no_repository.path());\nassert!(!report.measured);\nassert!(!report.passes);\nassert!(report.reason.is_some());\n```",
             "title": "PythonReport",
             "$defs": {
               "PythonUnit": {
@@ -98448,7 +98448,7 @@
                   "kind",
                   "recorded"
                 ],
-                "description": "One file that carries Python."
+                "description": "One file that carries Python, why it counts as one, and whether the baseline already\nrecords it. A unit that is not recorded is a `python.new` finding.\n\n```\nuse majordomus_cli::stack::PythonUnit;\nlet unit = PythonUnit {\n    path: \"scripts/report.py\".into(),\n    kind: \"file\".into(),\n    recorded: false,\n};\nlet json = serde_json::to_value(&unit).unwrap();\nassert_eq!(json[\"kind\"], \"file\");\nassert_eq!(json[\"recorded\"], false);\n```"
               },
               "PythonFinding": {
                 "type": "object",
@@ -98485,7 +98485,7 @@
                   "message",
                   "remedy"
                 ],
-                "description": "One thing the check refuses, with what to do about it."
+                "description": "One thing the check refuses, with what to do about it.\n\n```\nuse majordomus_cli::stack::{parse, PythonFinding};\nlet (_, findings): (_, Vec<PythonFinding>) = parse(\"two words\\n\");\nassert_eq!(findings[0].code, \"python.malformed\");\nassert_eq!(findings[0].line, Some(1));\nassert!(!findings[0].remedy.is_empty());\n```"
               }
             }
           }
@@ -108373,7 +108373,7 @@
     ]
   },
   "index": {
-    "fingerprint": "131f16f1ea3a91353f25445cebcead1734dad29b7c98e549060f8b36c2b47ad3",
+    "fingerprint": "f5bf98281671ffedd62601c2d564e045fbedbb67f2961ee245d09a673a905172",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
