@@ -34,3 +34,18 @@ evidence_required:
 serves:
   - "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
 created_at: 2026-12-15
+started_at: 2026-12-30T17:06:22Z
+started_event: sha256:a6268090d5d9480bebbdaf369bcf3bc6ff7782386553730d88b8ca453bb87dc9
+updated_at: 2026-12-30T17:09:04Z
+verified_at: 2026-12-30T17:07:20Z
+verified_event: sha256:fe267c4b5e8430a62dd05ab8e2d4b2d90786c1f13e237715c0306fc010760754
+completed_at: 2026-12-30T17:09:04Z
+completed_event: sha256:c67d1bfd5788b246085ea9c8575708bfd174a749eca93f08c81562879b6ee72a
+evidence:
+  - covers: "the_fleet_pack_ships_pinned_tools_case"
+    type: ci
+    command: "bash test/run.sh 5353_the_fleet_pack_ships_pinned_tools"
+    result: "case 5353 passes on the landed head and fails with the old lib/fleet.sh, which does not know the version key"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/52695183056/job/163115257162"
+    commit: aefe563c87e280c8bec562757511904811ae2c96
+    recorded_at: 2026-12-30T17:08:23Z

@@ -1,0 +1,36 @@
+id: I5409
+milestone: the-runtime-supervises-itself
+title: "A Pages build that waits for a runner is not a hung one, and is never replaced"
+slug: a-waiting-build-is-not-hung
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "`scripts/pages rebuild` judges a build in flight by GitHub's own run behind it: no job running and one queued is a wait for a runner and is left alone with exit 13, and the age held against deploy.build_hung_after counts from the start of the job that runs, not from the request."
+why: "On 2026-12-25 GitHub built gh-pages 67c4ee51e in 34 seconds and its deploy job then waited for a hosted runner. The builds API says `building` from the request on, so after 25 minutes the scheduled publisher read the wait as hung: at 16:53Z it replaced a build that had queued since 13:29Z, the new one began the wait again, and majordomus.dev went on serving 92b4e5fe038 for a trunk that had landed at 12:01Z. The longer the queue, the surer the replacement. It happened again on 2026-12-30: at 16:27Z a build finished at 15:56Z was cancelled while its deploy job waited for a runner."
+current_state: "I3902's bound is an age alone, so a full runner queue makes the publisher cancel its own publication."
+desired_state: "Only a build whose job has been running past the bound is replaced; a wait for a runner keeps its place, and the output says which of the two it is."
+scope:
+  - "scripts/pages"
+  - ".ai/repo/ci/pages.yaml"
+  - "docs/GITHUB_PAGES_ARCHITECTURE.md"
+  - ".github/workflows/pages.yml"
+  - "test/cases/625_a_rebuild_is_asked_only_when_it_helps.sh"
+  - ".ai/repo/project/issues/I5409.yaml"
+non_scope:
+  - "Serving the site without GitHub's second build (I3902's non-scope: an ADR first)."
+  - "The number of hosted runners of the account."
+depends_on:
+  - I3902
+acceptance_criteria:
+  - "A build past the bound whose run has no running job and a queued one is left alone with exit 13, and the output says it waits for a runner"
+  - "A build whose job began to run within the bound is left alone, however long ago it was requested"
+  - "A build whose job has run past the bound is replaced, and so is one the builds API reports in flight with no unfinished run behind it"
+  - "A run that cannot be read is refused with exit 12 and no request, and the job that asks may read it (actions: read)"
+validation:
+  - "bash test/run.sh 625_a_rebuild_is_asked_only_when_it_helps"
+evidence_required:
+  - "case_625_waits"
+serves:
+  - "nothing-in-the-mesh-waits-on-something-dead#repair-is-bounded"
+created_at: 2026-12-25
+updated_at: 2026-12-30

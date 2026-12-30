@@ -32,6 +32,12 @@ cat > "$T/bin/gh" <<'STUB'
 # `gh api -X POST repos/<slug>/pages/builds` records that it was asked.
 case "$*" in
   *"-X POST"*) printf 'asked\n' >> "$MJ_STUB_POSTS"; printf '{"status":"queued"}\n'; exit 0 ;;
+  # the run behind a build in flight, as GitHub answers it: the caller's own --jq reads it
+  *actions/runs*)
+    case "$2" in */jobs*) f="$MJ_STUB_JOBS" ;; *) f="$MJ_STUB_RUNS" ;; esac
+    [ -s "$f" ] || exit 1
+    [ "$3" = --jq ] || exit 2
+    exec jq -r "$4" "$f" ;;
 esac
 [ -n "${MJ_STUB_ROWS:-}" ] && [ -f "$MJ_STUB_ROWS" ] || exit 1
 cat "$MJ_STUB_ROWS"
@@ -39,11 +45,17 @@ STUB
 chmod +x "$T/bin/gh"
 
 rows() { printf '%s\n' "$@" > "$T/rows"; }
+# run_with <status>:<started> ...: GitHub's unfinished run of the branch, with these jobs
+run_with() {
+  printf '{"workflow_runs":[{"id":7,"status":"queued","created_at":"%s"},{"id":6,"status":"completed","created_at":"%s"}]}\n' "$old" "$old" > "$T/runs"
+  printf '%s\n' "$@" | jq -R 'capture("^(?<status>[a-z_]+)=(?<started_at>.*)$")' | jq -s '{jobs: .}' > "$T/jobs"
+}
 posts() { wc -l < "$T/posts" 2>/dev/null | tr -d ' '; }
 rebuild() {
   : > "$T/posts"
   rc=0
   ( cd "$ROOT" && PATH="$T/bin:$PATH" GITHUB_REPOSITORY=owner/repo MJ_STUB_ROWS="$T/rows" MJ_STUB_POSTS="$T/posts" \
+      MJ_STUB_RUNS="$T/runs" MJ_STUB_JOBS="$T/jobs" \
       "$P" rebuild --commit "$C" ) > "$T/out.txt" 2>&1 || rc=$?
 }
 
@@ -80,11 +92,35 @@ rebuild
 # previous commit, and the old predicate refused every request for as long as it did. Past
 # deploy.build_hung_after the build in flight is replaced, and the line says why.
 rows "building	$C	no message	$old"
+run_with "completed=$old" "in_progress=$old"
 rebuild
 [ "$rc" = 0 ] || { echo "    a hung build answered $rc, not 0"; cat "$T/out.txt"; exit 1; }
 [ "$(posts)" = 1 ] || { echo "    a hung build was not replaced ($(posts) request(s))"; cat "$T/out.txt"; exit 1; }
 grep -q 'hung' "$T/out.txt" || { echo "    the request does not say the build was hung"; cat "$T/out.txt"; exit 1; }
 echo "    a build in flight past deploy.build_hung_after is hung, and is replaced"
+
+# Waiting is not hanging. On 2026-12-25 GitHub's run built the tree in 34 seconds and then waited
+# for a runner for its deploy job; the builds API said `building` for three and a half hours, the
+# scheduled run read that as hung and replaced it, and the new build began the wait again.
+rows "building	$C	no message	$old"
+run_with "completed=$old" "queued=$old"
+rebuild
+[ "$rc" = 13 ] && [ "$(posts)" = 0 ] || { echo "    a build that waits for a runner answered $rc and $(posts) request(s), not 13 and 0"; cat "$T/out.txt"; exit 1; }
+grep -q 'waiting for a runner' "$T/out.txt" || { echo "    the refusal does not say the build waits for a runner"; cat "$T/out.txt"; exit 1; }
+# and once its job runs, its age is counted from there, not from the request hours before
+run_with "completed=$old" "in_progress=$young"
+rebuild
+[ "$rc" = 13 ] && [ "$(posts)" = 0 ] || { echo "    a build that has just begun to run answered $rc and $(posts) request(s), not 13 and 0"; cat "$T/out.txt"; exit 1; }
+grep -q 'after its wait for a runner' "$T/out.txt" || { echo "    the refusal does not name the wait"; cat "$T/out.txt"; exit 1; }
+# a run that cannot be read is no licence to preempt; no unfinished run at all leaves the bound
+: > "$T/runs"
+rebuild
+[ "$rc" = 12 ] && [ "$(posts)" = 0 ] || { echo "    an unreadable run answered $rc and $(posts) request(s), not 12 and 0"; cat "$T/out.txt"; exit 1; }
+printf '{"workflow_runs":[{"id":6,"status":"completed","created_at":"%s"}]}\n' "$old" > "$T/runs"
+rebuild
+[ "$rc" = 0 ] && [ "$(posts)" = 1 ] || { echo "    a build with no run behind it answered $rc and $(posts) request(s), not 0 and 1"; cat "$T/out.txt"; exit 1; }
+run_with "completed=$old" "in_progress=$old"
+echo "    a build that waits for a runner, or has just been given one, is not hung"
 
 # ---------------------------------------------------------------- 3. another commit is building
 #     The newest build is what "nothing is building" is asked about — a request is repository-wide
@@ -140,6 +176,8 @@ job_of_rebuild="$(awk '/^  [a-z][a-z-]*:$/{j=$1} /id: ask-rebuild/{print j; exit
 [ -n "$job_of_rebuild" ] || { echo "    no job of the workflow carries the ask-rebuild step"; exit 1; }
 awk -v j="  $job_of_rebuild:" '$0 == j {f=1; next} /^  [a-z][a-z-]*:$/ {f=0} f' "$WF" | grep -qE '^      pages: write$' \
   || { echo "    the $job_of_rebuild job asks for a rebuild without pages: write; GitHub refuses the request"; exit 1; }
+awk -v j="  $job_of_rebuild:" '$0 == j {f=1; next} /^  [a-z][a-z-]*:$/ {f=0} f' "$WF" | grep -qE '^      actions: read$' \
+  || { echo "    the $job_of_rebuild job cannot read the run behind a build in flight (no actions: read)"; exit 1; }
 # and neither the reference nor the deploy runs when the remedy is a rebuild: deploying an
 # identical tree and asking for a rebuild of it at once is the loop this exists to stop
 awk '$0 == "  rustdoc:" {f=1; next} /^  [a-z][a-z-]*:$/ {f=0} f' "$WF" | grep -qE "needs\.owed\.outputs\.remedy == 'deploy'" \

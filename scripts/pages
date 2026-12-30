@@ -34,10 +34,11 @@
 #   scripts/pages rebuild [--branch B] [--commit SHA]
 #                                         ask GitHub to build that commit of the branch again,
 #                                         when its build errored and nothing is building, or
-#                                         when the build in flight is hung (older than
-#                                         deploy.build_hung_after): 0 requested or none needed,
-#                                         13 a build in flight that is not hung yet, 12 the
-#                                         state unreadable or the request refused
+#                                         when the build in flight is hung (a job of its run has
+#                                         run longer than deploy.build_hung_after): 0 requested
+#                                         or none needed, 13 a build in flight that waits for a
+#                                         runner or is not hung yet, 12 the state or the run
+#                                         unreadable, or the request refused
 #   scripts/pages evidence [--commit SHA] [--from DIR]... [--out FILE] [--ledger-out FILE]
 #   scripts/pages published-evidence --bin EXE [--baseline FILE]
 #                                         refuse to publish a UI whose evidence report holds more
@@ -247,8 +248,9 @@ cmd_derived() {
 # and CI refused it a full round trip later (#3100, #3107, train #3112; I4718). So the commit
 # hook asks here, in milliseconds: the observed commit must be HEAD or an ancestor of it, and
 # in a merge in progress an ancestor of one of the commits the merge will have as parents.
-# A tree with no delivery.json, no observation or no HEAD has nothing to judge, and a shallow
-# clone cannot tell an absent ancestor from a throwaway one, so it says so and passes.
+# A tree with no delivery.json, no observation or no HEAD has nothing to judge. A shallow clone
+# and an export with no history cannot tell an absent ancestor from a throwaway one, so they
+# say so and pass.
 cmd_observed() {
   local f="$ROOT/site/data/generated/delivery.json" at head mh tip ok=""
   [ -f "$f" ] || return 0
@@ -258,6 +260,13 @@ cmd_observed() {
   if ! git -C "$ROOT" cat-file -e "$at^{commit}" 2>/dev/null \
     && [ "$(git -C "$ROOT" rev-parse --is-shallow-repository 2>/dev/null)" = true ]; then
     printf 'pages: delivery.json observes %s, which this shallow clone does not hold; not judged\n' "${at:0:12}" >&2
+    return 0
+  fi
+  # An export committed into a fresh repository (case 3055) has a HEAD with no parent and none
+  # of the history delivery.json observes, so it has nothing to judge the commit against.
+  if ! git -C "$ROOT" cat-file -e "$at^{commit}" 2>/dev/null \
+    && ! git -C "$ROOT" rev-parse --verify --quiet 'HEAD^' >/dev/null 2>&1; then
+    printf 'pages: delivery.json observes %s, and this repository holds no history before HEAD; not judged\n' "${at:0:12}" >&2
     return 0
   fi
   # the parents the commit being made will have: HEAD, and in a merge every MERGE_HEAD
@@ -275,7 +284,7 @@ cmd_observed() {
   printf '       no push publishes that commit, so CI'"'"'s derived-data check cannot reproduce the file.\n' >&2
   printf '       The usual cause is an offloaded derive that observed its throwaway input commit.\n' >&2
   printf '       Repair: MAJORDOMUS_BIN_COMMIT=%s bin/majordomus --json plan delivery --at %s\n' "$head" "$head" >&2
-  printf '       written to site/data/generated/delivery.json and committed, or derive again with\n       majordomus offload derive, which observes the worktree'"'"'s HEAD (MJ_DERIVE_OBSERVE).\n' >&2
+  printf '       written to site/data/generated/delivery.json and committed. Deriving again may not repair\n       it: a generation keeps the committed file while the issues read the same.\n' >&2
   return 10
 }
 
@@ -1579,6 +1588,25 @@ ui_pages() {
     -w '%{http_code}\t%{url_effective}\n' -K "$VR_WORK/curl.cfg" 2>/dev/null
 }
 
+# build_run <slug> <branch>: what GitHub's own run of a build in flight is doing, on one line:
+# `running<TAB>started` the newest start of a job that runs, `waiting<TAB>created` when no job runs
+# and at least one waits for a runner, `none` when no run of the branch is unfinished. Non-zero
+# when it could not be read. The builds API says `building` from the request on, so its age counts
+# the queue: on 2026-12-25 a build that waited three and a half hours for its deploy job's runner
+# was taken for a hung one and replaced, and its place in the queue was lost with it.
+build_run() {
+  local slug="$1" branch="$2" run id created jobs
+  run="$(gh api "repos/$slug/actions/runs?branch=$branch&event=dynamic&per_page=10" --jq '
+    [.workflow_runs[] | select(.status != "completed")][0] | if . == null then "none" else "\(.id)\t\(.created_at)" end' 2>/dev/null)" || return 1
+  [ -n "$run" ] || return 1
+  [ "$run" != none ] || { printf 'none\n'; return 0; }
+  id="$(printf '%s' "$run" | cut -f1)"; created="$(printf '%s' "$run" | cut -f2)"
+  jobs="$(gh api "repos/$slug/actions/runs/$id/jobs?per_page=100" --jq '
+    [.jobs[] | select(.status == "in_progress") | .started_at] | max // "none"' 2>/dev/null)" || return 1
+  [ -n "$jobs" ] || return 1
+  if [ "$jobs" = none ]; then printf 'waiting\t%s\n' "$created"; else printf 'running\t%s\n' "$jobs"; fi
+}
+
 # ---------------------------------------------------------------- rebuild
 # Ask GitHub to build the branch again — and only when that is the thing that helps.
 #
@@ -1603,6 +1631,11 @@ ui_pages() {
 #   and the line says so; a younger one is still waited on, with its own exit (13), so a
 #   caller can tell "not yet" from "could not ask".
 #
+#   A build that waits for a runner is not hung either (I5409). The builds API says `building`
+#   from the request on, so on 2026-12-25 and again on 2026-12-30 a finished build whose deploy
+#   job had no runner was replaced and began its wait again. The run behind the build says which
+#   it is, and the bound counts from the start of the job that runs.
+#
 #   The state is not stable under one reading: `building` at 01:03 had become `errored` by the
 #   next look, and the repository-level status disagreed with the per-build list at the same
 #   moment. So this reads through `pages built --porcelain` — the one place this repository
@@ -1613,7 +1646,7 @@ ui_pages() {
 # so asking would preempt a build that may still finish; 12 the state could not be read, or the
 # request was refused. Never 0 for a request that was not made.
 cmd_rebuild() {
-  local branch="gh-pages" commit="" slug row status newest nstatus since hung age reason=""
+  local branch="gh-pages" commit="" slug row status newest nstatus since hung age reason="" run
   while [ $# -gt 0 ]; do case "$1" in
     --branch) branch="$2"; shift 2 ;;
     --commit) commit="$2"; shift 2 ;;
@@ -1628,6 +1661,10 @@ cmd_rebuild() {
   [ -z "$commit" ] && commit="$(printf '%s' "$row" | cut -f2)"
   hung="$(m deploy.build_hung_after)"
   case "$hung" in ''|*[!0-9]*) echo "pages rebuild: no numeric deploy.build_hung_after in ${MODEL#"$ROOT"/}" >&2; return 12 ;; esac
+
+  slug="${GITHUB_REPOSITORY:-}"
+  [ -n "$slug" ] || slug="$(git -C "$ROOT" remote get-url origin 2>/dev/null | sed -n 's|.*[:/]\([^/][^/]*/[^/][^/]*\)$|\1|p' | sed 's|\.git$||')"
+  [ -n "$slug" ] || { echo "pages rebuild: no repository slug (no GITHUB_REPOSITORY, no origin)" >&2; return 12; }
 
   case "$status" in
     built)
@@ -1655,9 +1692,25 @@ cmd_rebuild() {
       [ -n "$reason" ] || reason="GitHub has been $nstatus another commit since $since, ${age} s, past deploy.build_hung_after (${hung} s): it is hung" ;;
   esac
 
-  slug="${GITHUB_REPOSITORY:-}"
-  [ -n "$slug" ] || slug="$(git -C "$ROOT" remote get-url origin 2>/dev/null | sed -n 's|.*[:/]\([^/][^/]*/[^/][^/]*\)$|\1|p' | sed 's|\.git$||')"
-  [ -n "$slug" ] || { echo "pages rebuild: no repository slug (no GITHUB_REPOSITORY, no origin)" >&2; return 12; }
+  # past the bound by the builds API alone, a build is hung only when a job of its run has been
+  # running that long: one that waits for a runner is not helped by losing its place in the queue
+  if [ -n "$reason" ]; then
+    run="$(build_run "$slug" "$branch")" || {
+      echo "pages rebuild: the run behind the build in flight could not be read (no actions:read?); not asking blindly" >&2
+      return 12; }
+    since="$(printf '%s' "$run" | cut -f2)"
+    case "$run" in
+      waiting*)
+        printf 'pages rebuild: a build is waiting for a runner since %s; a request would preempt it and lose its place\n' "$since" >&2
+        return 13 ;;
+      running*)
+        age="$(build_age "$since")"
+        [ -n "$age" ] && [ "$age" -ge "$hung" ] || {
+          printf 'pages rebuild: a build is running since %s, after its wait for a runner; a request would preempt it (hung only after %s s)\n' "$since" "$hung" >&2
+          return 13; }
+        reason="a job of the build in flight has been running since $since, ${age} s, past deploy.build_hung_after (${hung} s): it is hung" ;;
+    esac
+  fi
 
   if [ -n "$reason" ]; then
     printf 'pages rebuild: %s; asking GitHub to build %s again, which replaces it\n' "$reason" "${commit:0:12}"

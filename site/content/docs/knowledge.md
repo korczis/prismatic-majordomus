@@ -273,7 +273,7 @@ is what the stopped-writer check treats as deliberate.
 
 `majordomus knowledge promote <id> [--class <c>] < evidence.md` moves the candidate to
 `curated/`, sets `status: verified`, sets the class the person chose, dates it today, keeps
-`derived_from` and adds the promoting episode when one is open, appends the evidence under
+`derived_from` as it is and never adds the episode it runs in, appends the evidence under
 `# Evidence`, removes the candidate, appends `knowledge.promoted` and prints the curated path
 last. An empty stdin is refused, because an act without evidence is an assertion; stdin that
 carries a transcript marker is refused for the reason a record may not carry one.

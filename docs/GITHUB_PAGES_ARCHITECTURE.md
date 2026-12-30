@@ -109,9 +109,12 @@ healing without reporting would hide a fault that recurs every thirty minutes. T
 A rebuild is a different action from a redeploy. Deploying an identical tree changes nothing
 when GitHub's builder is what failed, and a request for a build **preempts a build in flight**:
 asking while GitHub is building kills that build. `scripts/pages rebuild` therefore asks only
-when the build of the commit errored *and* nothing is building, reads that state through
-`scripts/pages built --porcelain` (the one reader of it), exits 12 without asking when the state
-cannot be read or a build is in flight, and reads the state again after asking.
+when the build of the commit errored *and* nothing is building, or when the build in flight is
+hung: a job of its run has been running longer than `deploy.build_hung_after`. A build that waits
+for a runner is not hung, because a replacement begins that wait again (I5409). It reads the state
+through `scripts/pages built --porcelain` (the one reader of it), exits 13 without asking while a
+build waits or is not hung yet and 12 when the state or the run cannot be read, and reads the
+state again after asking.
 "gh-pages is right" is measured, not assumed: the `owed` job chooses the rebuild only when the
 top-level `commit` of gh-pages' `build.json` is the trunk commit the run checked out. An errored
 build of an older tree — a push deploy that failed before publishing, over a build that had

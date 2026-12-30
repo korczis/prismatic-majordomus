@@ -963,6 +963,21 @@ fn resolve(
             {
                 return (External, Some("task store".into()), String::new());
             }
+            // what a clone has of an episode's tasks is its tracked session record: the ledger
+            // and the task store stay in the checkout that wrote them (I2694)
+            if prefix == "task" {
+                let record = ctx.index.objects.iter().find(|o| {
+                    o.kind == "session"
+                        && (field(o, "task_id") == value
+                            || o.metadata
+                                .get("tasks")
+                                .and_then(Value::as_array)
+                                .is_some_and(|t| t.iter().any(|t| t.as_str() == Some(value))))
+                });
+                if let Some(o) = record {
+                    return (Object, Some(o.uri.clone()), String::new());
+                }
+            }
             (
                 Missing,
                 None,
@@ -1743,7 +1758,12 @@ mod tests {
                 "session",
                 "s1",
                 ".ai/repo/sessions/s1.md",
-                json!({ "session_id": "s1", "branch": "master" }),
+                json!({
+                    "session_id": "s1",
+                    "branch": "master",
+                    "task_id": "t-opened",
+                    "tasks": ["t-opened", "t-listed"],
+                }),
             )],
         );
         // the last rule, so that every rule before it is compared and passed over
@@ -1781,6 +1801,14 @@ mod tests {
             ("task:t-ledger", External, Some("ledger"), ""),
             ("decision:t-current", External, Some("task store"), ""),
             ("task:t-done", External, Some("task store"), ""),
+            ("task:t-opened", Obj, Some("majordomus://session/s1"), ""),
+            ("task:t-listed", Obj, Some("majordomus://session/s1"), ""),
+            (
+                "decision:t-listed",
+                Missing,
+                None,
+                "no ledger line and no task record",
+            ),
             (
                 "task:t-nowhere",
                 Missing,

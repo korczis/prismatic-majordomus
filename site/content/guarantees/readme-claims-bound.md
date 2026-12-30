@@ -1,7 +1,7 @@
 +++
 title = "The README and the launch page say that the task cycle calls no model and name the two parts that ask one when run by name (the optional advisor consult and the economics measurement), and that an expedited landing is an override on the owner's recorded word, and a test fails when either stops being what master does"
 description = "README.md and docs/LAUNCH.md say that the task cycle calls no model, and they name the two"
-weight = 273
+weight = 274
 [extra]
 claim_id = "readme-claims-bound"
 status = "guaranteed"

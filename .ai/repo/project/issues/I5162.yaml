@@ -36,4 +36,18 @@ evidence_required:
   - suite
 serves: []
 created_at: 2026-12-12
-updated_at: 2026-12-12
+updated_at: 2026-12-30T16:56:39Z
+started_at: 2026-12-30T16:52:46Z
+started_event: sha256:79462184b5bfb0f0435488fb6b961f5cc7f149de88d96e1c4f5582bfee71884d
+verified_at: 2026-12-30T16:54:14Z
+verified_event: sha256:11e845546b19fb796e9579f5b3f76c36adb01d247ebda93afd44d8c17362e655
+completed_at: 2026-12-30T16:56:39Z
+completed_event: sha256:5bfce6b9a1f5a5329ee7d952b8e54393843285c42d9880f7ec69b5a73c6963f8
+evidence:
+  - covers: "suite"
+    type: ci
+    command: "bash test/run.sh"
+    result: "all four suite shards pass on the landed head; cases 5205 and 894 fail with the old lib/common.sh, installer, lib/machine_lock.sh and scripts/github-sync put back, each in turn, and production serves the fixed installer byte for byte"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/52695183056"
+    commit: aefe563c87e280c8bec562757511904811ae2c96
+    recorded_at: 2026-12-30T16:55:45Z

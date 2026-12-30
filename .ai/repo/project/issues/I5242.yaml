@@ -41,3 +41,18 @@ evidence_required:
 serves:
   - "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
 created_at: 2026-12-15
+started_at: 2026-12-30T17:02:49Z
+started_event: sha256:7156503f9d95fe30688d570c421dafac08048a4e3c3c256a1dc02b93c0f4158f
+updated_at: 2026-12-30T17:05:19Z
+verified_at: 2026-12-30T17:03:45Z
+verified_event: sha256:7f49e0765047716fea74780dba502633630c88ff7ed41dac55a9e5c2b49f3f78
+completed_at: 2026-12-30T17:05:19Z
+completed_event: sha256:95e7d7369dce125424999edd77b2998a25214a9a8f7619b6c3a49f37ff7017b5
+evidence:
+  - covers: "a_public_surface_declares_its_gates_case"
+    type: ci
+    command: "bash test/run.sh 5352_a_public_surface_declares_its_gates"
+    result: "case 5352 passes on the landed head and fails with the old doctor, gates library and skeleton policy; this repository's doctor names site-audit=ui-audit and markdown=core-check with 0 failures"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/52695183056/job/163115257171"
+    commit: aefe563c87e280c8bec562757511904811ae2c96
+    recorded_at: 2026-12-30T17:04:46Z

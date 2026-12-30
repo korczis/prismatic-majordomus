@@ -77,6 +77,13 @@ cat > "$G/scripts/rules-package" <<'SH'
 set -eu
 printf 'rules-package %s\n' "$1" >> "$STUB_LOG"
 SH
+# the observation: scripts/pages observed, delivery.json observes a commit of this history
+# (I4718); derive-check runs it and derive does not
+cat > "$G/scripts/pages" <<'SH'
+#!/usr/bin/env bash
+set -eu
+printf 'pages %s\n' "$1" >> "$STUB_LOG"
+SH
 # the check's last stage: scripts/ci/derived-size-check, no derived file near its size limit
 # (I4512); derive-check runs it and derive does not
 mkdir -p "$G/scripts/ci"
@@ -86,7 +93,7 @@ set -eu
 printf 'derived-size-check\n' >> "$STUB_LOG"
 SH
 chmod +x "$TOOL/majordomus" "$G/scripts/generate-site-data" "$G/scripts/gitattributes" "$G/scripts/rules-package" \
-  "$G/scripts/ci/derived-size-check"
+  "$G/scripts/pages" "$G/scripts/ci/derived-size-check"
 STUB_LOG="$LOG"; export STUB_LOG
 ( cd "$G" && git init -q . && git config user.email t@example.com && git config user.name t \
   && git add -A && git commit -qm sources )
@@ -140,6 +147,7 @@ expect_grep 'stale: \.gitattributes'
 expect_grep 'run scripts/derive'
 want='generate --check
 site-data --check
+pages observed
 gitattributes --check
 rules-package check
 derived-size-check'

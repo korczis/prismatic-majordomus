@@ -67,6 +67,9 @@ deploy:
   # longest finished build plus a quarter. A hung build costs delivery time and nothing
   # else: no request ever replaced it, because the old predicate refused while it was in
   # flight.
+  # The seconds count from the start of a job that runs, read from the run behind the build. A
+  # run whose jobs wait for a runner is never hung: replacing it on 2026-12-25 and 2026-12-30
+  # only sent a finished build to the back of the runner queue (I5409).
   build_hung_after: 1500
   publish: scripts/site-deploy --skip-build
   # What the publishing clone must be able to answer, and therefore what it must be given.

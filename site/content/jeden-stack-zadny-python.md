@@ -5,7 +5,7 @@ template = "page.html"
 [extra]
 lang = "cs"
 translated_from = "one-stack-no-python/"
-source_digest = "7e2a6e70e6bd4067695f8f8c170002cb115b7d98927b9954bb12b17ba3c30eec"
+source_digest = "57c4d7ba5454ed9f33f682d69a65f19b479d29eb312d154b5ba30b54032acfce"
 related = ["automatizace-je-schopnost/", "napsano-jednou-odvozeno-vsude/", "dokumentace-kterou-lze-odmitnout/", "uspora-se-meri-netvrdi/"]
 [extra.translations]
 en = "one-stack-no-python/"
@@ -56,7 +56,7 @@ Od toho okamžiku se množina hýbe jedním směrem. Soubor, který Python získ
 
 ## Odstranění je milník
 
-Gate vynucuje první polovinu příkazu, že nic nového nepřijde. Druhá polovina, že to, co tam je, odejde, je práce, a intent `one-stack-no-python-full-coverage` nese příkaz se svými kritérii, zatímco milník `one-stack-no-python` drží issues, jednu na jednotku nebo na rodinu jednotek: builder handbooku, heredocy ve `scripts/ci`, parsování JSON v doctoru, skript pokrytí, sondy, heredocy testovacích případů. Každá issue jmenuje řádky baseline, které maže, a její pull request soudí `python.stale` na řádcích, které zapomněla.
+Gate vynucuje první polovinu příkazu, že nic nového nepřijde. Druhá polovina, že to, co tam je, odejde, je práce, a intent `one-stack-no-python-full-coverage` nese příkaz se svými kritérii, zatímco do milníku `one-stack-no-python` patří jeho issues, jedna na jednotku nebo na rodinu jednotek: builder handbooku, heredocy ve `scripts/ci`, parsování JSON v doctoru, skript pokrytí, sondy, heredocy testovacích případů. Každá issue má jmenovat řádky baseline, které maže, a její pull request soudí `python.stale` na řádcích, které zapomněla.
 
 Manuál dává přepis pro každý tvar. Check ve `scripts/ci`, který byl Python heredocem, se stane typovanou schopností se svými testy a svým benchem. `python3 -c` nad dokumentem JSON se stane `jq`, nebo otázkou spustitelnému souboru, který už dokument drží typovaný. Builder se stane binárkou v Rustu nebo stupněm `majordomus generate`, aby to, co zapisuje, bylo odvozeno tak, jak popisuje [Napsáno jednou, odvozeno všude](@/napsano-jednou-odvozeno-vsude.md). Potom se řádek souboru z baseline smaže.
 
@@ -64,7 +64,7 @@ Manuál dává přepis pro každý tvar. Check ve `scripts/ci`, který byl Pytho
 
 Samotné odstranění. Gate se do stromu dostal se svým modulem, jednotkovými testy, případem, který řídí spustitelný soubor proti repozitáři, jejž si postaví, a benchem; baseline zaznamenává každou jednotku, která tam byla, a `majordomus stack check` vypíše, kolik jich zbývá. Handbook se pořád staví v Pythonu, dokud nepřistane jeho issue, a stejně tak každá další výše jmenovaná rodina.
 
-Druhá polovina příkazu, „enforced, always“, je dlužena. [`docs/COVERAGE.md`](@/docs/coverage.md) popisuje gaty `rust-coverage` a `coverage-differential` a oba běží v lane `proof`, kterou tiery modelu CI dávají integračním a release běhům. Pull request běží samotnou lane feedback. Změna, která přidá nepokrytý Rust, je tedy odmítnuta, až když se integruje, po posouzení pull requestu, ne na pull requestu samotném; měření existuje a okamžik, v němž odmítá, ještě není ten, který příkaz jmenuje. Přesun lane pokrytí na pull request je issue téhož milníku.
+Druhá polovina příkazu, „enforced, always“, dnes platí, ale zatím nic nezaručuje, že to tak zůstane. [`docs/COVERAGE.md`](@/docs/coverage.md) popisuje gaty `rust-coverage` a `coverage-differential`. Oba jsou deklarované v lane `proof`, kterou tiery modelu CI nechávají integračním a release běhům, jenže podle tierů zatím žádný plán nevybírá, takže pull request, který mění crate, je spustí a je odmítnut za řádek, který žádný test neprovedl. V den, kdy tiery vybírat začnou, by pull request běžel samotnou lane feedback a tatáž změna by byla odmítnuta, až když se integruje, po svém posouzení. Udržet oba gaty na pull requestu, až ten den přijde, je práce téhož milníku.
 
 Bench hlásí a zatím netvrdí: `benches/stack.rs` měří enumeraci a check při třech velikostech stromu a čísla se zaznamenávají, dokud CI nezměří baseline, u níž je držet. A ADR 0069 je pořád `proposed`, jako bylo v září, zatímco checky, které ho nesou, jsou aktivní a blokující.
 

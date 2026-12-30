@@ -4,9 +4,9 @@ The repository is written in Rust, with Rhai for scripted capabilities and WASM 
 sandbox must run somebody else's code (ADR 0069). It still carries Python: a handbook
 builder, and a run of scripts, hooks and workflows that pipe JSON through `python3 -c`
 where `jq` or the executable would do. The owner's order of 2026-12-25 is that none of it
-grows and all of it goes — "nenávidím python, chci všude kde to je možné rhai/rust/wasm +
-full test bench lean coverage, enforced, always" — and the intent
-`one-stack-no-python-full-coverage` carries that order with its criteria. This document is
+grows and all of it goes: Rust, Rhai or WASM wherever that is possible, each with a full test
+bench and Lean proofs, enforced always. The intent `one-stack-no-python-full-coverage` carries
+that order with its criteria, and its milestone `one-stack-no-python` quotes it. This document is
 the manual of the gate that enforces the first half: nothing new.
 
 ## The check
@@ -69,6 +69,6 @@ intent's milestone `one-stack-no-python` holds the issues, one per unit or famil
 ## Tests and the bench
 
 The judgement is `apps/majordomus-cli/src/stack/mod.rs`, with its unit tests beside it; the
-case `test/cases/5391_new_python_is_refused.sh` drives the executable against a repository
+case `test/cases/5400_new_python_is_refused.sh` drives the executable against a repository
 it builds; `apps/majordomus-cli/benches/stack.rs` measures the enumeration and the check at
 three tree sizes. The numbers are reported, not asserted, until CI has measured a baseline.

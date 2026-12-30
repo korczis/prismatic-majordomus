@@ -31,7 +31,7 @@ rc=0; pages current || rc=$?
 [ "$rc" = 10 ] || { cat "$T/out"; echo "    the hook's check passed an observation of a throwaway commit (exit $rc)"; exit 1; }
 expect_grep "$throwaway" "$T/out"
 expect_grep "plan delivery --at $head" "$T/out"
-expect_grep "majordomus offload derive" "$T/out"
+expect_grep "Deriving again may not repair" "$T/out"
 expect_exit 10 "$R/scripts/pages" observed
 
 # a stash snapshot is a throwaway input too
@@ -60,6 +60,15 @@ rc=0; pages observed || rc=$?
 [ "$rc" = 10 ] || { cat "$T/out"; echo "    a merge passed an observation of its commit-tree input (exit $rc)"; exit 1; }
 expect_grep "nor of the merge in progress" "$T/out"
 git -C "$R" merge --abort
+
+# an absent commit is refused in a repository with history, and not judged in an export
+# committed into a fresh repository, which holds nothing to judge it against
+absent=0123456789abcdef0123456789abcdef01234567
+observe "$absent"; expect_exit 10 "$R/scripts/pages" observed
+E="$T/export"; mkdir "$E"; (cd "$R" && tar -cf - --exclude=.git .) | tar -xf - -C "$E"
+git -C "$E" init -q; git -C "$E" add -A; git -C "$E" commit -qm export
+"$E/scripts/pages" observed > "$T/out" 2>&1 || { cat "$T/out"; echo "    an export with no history was refused"; exit 1; }
+expect_grep "not judged" "$T/out"
 
 # nothing observed, nothing to judge
 rm "$R/site/data/generated/delivery.json"
