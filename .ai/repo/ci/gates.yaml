@@ -122,6 +122,18 @@ gates:
     runs: scripts/ci/pipefail-check
     summary: a script that pipes under `set -e` may not report its pipeline's failure as its last command's success; a ratchet over the scripts that still can
 
+  # The one stack (intent one-stack-no-python-full-coverage; the owner's order of 2026-12-25):
+  # every .py outside the economics fixture and every governed file that invokes python is
+  # recorded in .ai/repo/python-baseline.txt, and the baseline only shrinks. A read of the tree
+  # and one git ls-files, seconds; it asks the executable the structure job is handed (ADR 0224).
+  - id: python-check
+    job: structure
+    lane: feedback
+    always: true
+    runs: bin/majordomus-cli stack check
+    summary: a ratchet over the Python the tree still carries — a new .py or python invocation outside the fixture is refused, and a file that lost its Python is refused until its baseline line goes
+
+
   - id: argv-limit-check
     job: structure
     lane: feedback
