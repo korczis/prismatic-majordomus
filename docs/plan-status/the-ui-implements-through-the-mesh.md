@@ -33,7 +33,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4888` | shares .github/workflows/validate.yml with I5059; they may not run concurrently |
-| WARN | `scope_conflict` | `I4888` | shares test/cases/4873_the_ui_implement_walk_reads_an_issue.sh with I5224; they may not run concurrently |
 | WARN | `scope_conflict` | `I4888` | shares .ai/repo/ci/gates.yaml with I5242; they may not run concurrently |
 | WARN | `scope_conflict` | `I4888` | shares .github/workflows/validate.yml with I5257; they may not run concurrently |
 | WARN | `scope_conflict` | `I4888` | shares .github/workflows/validate.yml with I5272; they may not run concurrently |

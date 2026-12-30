@@ -314,12 +314,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4683` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4683` | shares docs/MESH.md with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I4683` | shares share/install/install.sh.in with I5162; they may not run concurrently |
-| WARN | `scope_conflict` | `I4683` | shares test/cases/495_the_firewall_admits_the_mesh.sh with I5224; they may not run concurrently |
 | WARN | `scope_conflict` | `I4892` | shares docs/generated with I4894; they may not run concurrently |
 | WARN | `scope_conflict` | `I4892` | shares docs/generated with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I4892` | shares apps/majordomus-cli/src/capability/builtin/server.rs with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4892` | shares apps/majordomus-cli/src/release with I5126; they may not run concurrently |
-| WARN | `scope_conflict` | `I4892` | shares test/cases/4892_an_outdated_runtime_is_told_to_every_session.sh with I5224; they may not run concurrently |
 | WARN | `scope_conflict` | `I4892` | shares share/skeleton with I5242; they may not run concurrently |
 | WARN | `scope_conflict` | `I4892` | shares docs/MONITOR.md with I5267; they may not run concurrently |
-| WARN | `scope_conflict` | `I5207` | shares test/cases/4798_an_interrupted_update_recovers.sh with I5224; they may not run concurrently |

@@ -38,10 +38,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I5059` | shares .github/workflows/release.yml with I5167; they may not run concurrently |
-| WARN | `scope_conflict` | `I5059` | shares test/cases/360_the_crate_boundary_is_measured.sh with I5224; they may not run concurrently |
 | WARN | `scope_conflict` | `I5059` | shares .github/workflows/validate.yml with I5257; they may not run concurrently |
 | WARN | `scope_conflict` | `I5059` | shares .github/workflows/validate.yml with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I5059` | shares .github/workflows/validate.yml with I5288; they may not run concurrently |
 | WARN | `scope_conflict` | `I5059` | shares .github/workflows/validate.yml with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I5059` | shares .github/workflows/validate.yml with I5381; they may not run concurrently |
-| WARN | `scope_conflict` | `I5127` | shares test/cases/5389_the_hosted_verify_refuses_a_planted_defect.sh with I5224; they may not run concurrently |

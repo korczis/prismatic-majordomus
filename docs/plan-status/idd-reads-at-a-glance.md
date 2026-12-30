@@ -341,7 +341,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5207; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5208; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5223; they may not run concurrently |
-| WARN | `scope_conflict` | `I2901` | shares test/cases/3220_the_idd_loop_is_walked_in_a_browser.sh with I5224; they may not run concurrently |
+| WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5224; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5242; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5243; they may not run concurrently |
 | WARN | `scope_conflict` | `I2901` | shares .ai/repo/project with I5256; they may not run concurrently |
@@ -4360,7 +4360,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5207; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5208; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5223; they may not run concurrently |
-| WARN | `scope_conflict` | `I3004` | shares test/cases/3220_the_idd_loop_is_walked_in_a_browser.sh with I5224; they may not run concurrently |
+| WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5224; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5242; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5243; they may not run concurrently |
 | WARN | `scope_conflict` | `I3004` | shares .ai/repo/project with I5256; they may not run concurrently |
@@ -4664,4 +4664,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4485` | shares apps/majordomus-cli/src/ui/mod.rs with I4853; they may not run concurrently |
 | WARN | `scope_conflict` | `I4485` | shares apps/majordomus-cli/src/ui/mod.rs with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I4485` | shares apps/majordomus-cli/src/ui/mod.rs with I5125; they may not run concurrently |
-| WARN | `scope_conflict` | `I4485` | shares test/cases/1080_the_issues_are_browsed.sh with I5224; they may not run concurrently |
