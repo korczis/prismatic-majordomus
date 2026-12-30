@@ -136,7 +136,11 @@ that ran it, leaves launchers that run the previous version or the new one, neve
 Nothing in the prefix is touched before the digest is verified; the lock it then takes,
 `<prefix>/.lock`, names its process, so the next run takes over a lock whose process is gone
 at once instead of waiting on it (`MAJORDOMUS_LOCK_WAIT` bounds the wait for one that is still
-running, default 120 seconds). While a version is reinstalled over itself the launchers point
+running, default 120 seconds). The lock is held by the one run that creates its pid file
+without clobbering (noclobber, O_EXCL), never by `mkdir`'s exit status: the `mkdir` of Ubuntu
+26.04, uutils coreutils 0.8.0, exits 0 for a directory that already exists (uutils #13970), and
+`test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh` runs the lock under sh, dash and bash
+against such a `mkdir` (I5162). While a version is reinstalled over itself the launchers point
 at both the tree and the one moved aside, because the path is empty between the two renames,
 and the next run under the lock puts a tree moved aside back and sweeps every staging tree and
 half-written launcher a stopped run left. `test/cases/4798_an_interrupted_update_recovers.sh`

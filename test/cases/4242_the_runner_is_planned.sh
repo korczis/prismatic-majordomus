@@ -47,6 +47,10 @@ FANINS=" suite evidence site-probe interactions ui "
 # output, so it carries the guarded expression, never the planned runner
 PLAN_EXPR="\${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || vars.MJ_PLAN_RUNNER || 'ubuntu-latest' }}"
 FIRST=" suite coverage evidence site-probe interactions ui cockpit mesh-lab pages ci "
+# the build job runs on the Ubuntu of the mesh lab's image: the lab runs the executable it builds, and
+# glibc is backward compatible, not forward (PR #3587). Read from the Dockerfile, so neither moves alone
+LAB_OS="ubuntu-$(sed -n 's/^FROM ubuntu:\([0-9.][0-9.]*\).*/\1/p' "$ROOT/test/mesh-lab/Dockerfile" | head -n 1)"
+[ "$LAB_OS" != ubuntu- ] || { echo "    test/mesh-lab/Dockerfile names no ubuntu release"; exit 1; }
 
 # "<job>\t<runs-on>" for every job
 runs_on() {
@@ -64,6 +68,7 @@ while IFS="$(printf '\t')" read -r job value; do
     plan:*) [ "$value" = "$PLAN_EXPR" ] || { echo "    the plan job runs on '$value', not the guarded MJ_PLAN_RUNNER with its hosted default"; fail=1; } ;;
     ci:*) [ "$value" = "$CI_EXPR" ] || { echo "    the ci job runs on '$value', not the aggregate runner or the planned one"; fail=1; } ;;
     rust:*) [ "$value" = "$RUST_EXPR" ] || { echo "    the rust matrix runs on '$value', not its own variable, then the shards'"; fail=1; } ;;
+    build:*) [ "$value" = "$LAB_OS" ] || { echo "    the build job runs on '$value', not the mesh lab image's $LAB_OS"; fail=1; } ;;
     *:macos-latest|*:'${{ matrix.runner }}') ;;
     *) case "$FANINS" in
          *" $job "*) [ "$value" = "$FANIN_EXPR" ] || { echo "    fan-in $job runs on '$value', not its own variable, then the planned runner"; fail=1; }; continue ;;

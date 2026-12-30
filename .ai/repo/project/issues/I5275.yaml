@@ -1,0 +1,32 @@
+id: I5275
+milestone: surfaces-never-disagree
+title: "A hand deploy publishes every chart the Pages workflow publishes, and an anchor's heading clears the sticky header"
+slug: a-hand-deploy-publishes-every-chart
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "scripts/site-deploy reads the trends series with `scripts/pages trends` before it builds, and refuses to publish without it unless --no-trends says so; the base template gives the document a scroll padding as tall as the sticky header at phone and desktop width."
+why: "On 2026-12-17 the owner said the public pages look crude, that things overlap and that the charts are obsolete, not enforced to be derived and always current. An audit of the live site the same day measured both. First, /trends/ on production served 'No series reached this build', because production had been published by a hand deploy of ced305d (gh-pages d6a36e8), and scripts/site-deploy has no trends step: only pages.yml runs `scripts/pages trends` (it read 60 runs in 79 s on run 50079018687). Second, the sticky header covered 73 px at 1280 wide and 94-97 px at 390 wide of the heading an anchor link jumps to (/architecture/#sync-guarantee, /economics/#economics-context), because scroll-padding-top was 0."
+current_state: "Measured on master ced305d: scripts/site-deploy builds with no trends step; site/templates/base.html opens <html class=\"scroll-smooth\"> with no scroll padding; https://majordomus.dev/trends/ shows 'No series reached this build'."
+desired_state: "site-deploy runs `scripts/pages trends || refuse ...` before its build, with --no-trends to publish knowingly without the series; <html> carries scroll-pt-28 and lg:scroll-pt-20; case 5361 refuses each regression."
+scope:
+  - "scripts/site-deploy"
+  - "site/templates/base.html"
+  - "test/cases/5361_a_hand_deploy_publishes_every_chart.sh"
+  - ".ai/repo/project/issues/I5275.yaml"
+non_scope:
+  - "pages.yml still publishes without the series when the forge cannot be read in time (a warning, by I4380); carrying the previous series forward is separate work"
+  - "The age of /economics/'s newest run (2026-10-24), which no gate bounds yet"
+  - "Mermaid 11 to 13, ECharts 6.0 to 6.1, Cytoscape 3.33 to 3.35"
+depends_on:
+  - I5274
+serves: []
+acceptance_criteria:
+  - "Case 5361 fails on site-deploy and base.html as they were at ced305d and passes on the fix"
+  - "After the next deploy, https://majordomus.dev/trends/ draws its series and an anchor link's heading is fully visible below the header at 390 and 1280 wide"
+validation:
+  - "MJ_TEST_JOBS=2 bash test/run.sh 5361_a_hand_deploy_publishes_every_chart 5360_a_hand_deploy_builds_from_the_committed_data"
+evidence_required:
+  - "a_hand_deploy_publishes_every_chart"
+created_at: 2026-12-17
+updated_at: 2026-12-17

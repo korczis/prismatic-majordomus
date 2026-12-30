@@ -1,0 +1,38 @@
+id: I5167
+milestone: ci-critical-path
+title: "Only the release's own Pages deploy holds the release path, never validate's evidence refresh"
+slug: only-the-release-deploy-holds-the-path
+priority: p0
+profile: debugging
+parallel_safe: true
+objective: "scripts/ci/release-path counts a pages.yml run of master as the release deploy only when the release dispatched it, which it says in the run's name: release.yml dispatches pages with cause=release, pages.yml's run-name turns that into the model's pages_release_title, and the enforcer requires that title beside the token and the branch."
+why: "On 2026-12-12 at 21:53Z the evidence job of master's validate (run 48971524017, scripts/ci/evidence-collect --refresh-publication) dispatched pages.yml on master with GITHUB_TOKEN (pages run 49031016319). The release path recognised the release deploy as exactly that: a workflow_dispatch of pages.yml on master triggered by github-actions[bot]. So every pull request's validate that reached its plan while that run waited for a runner yielded to it and cancelled itself before any gate started: #3616 (run 49011212638, 21:55Z), #3627 (49026860147, 22:00Z), #3628 (49030646220, 22:07Z), #3442 (49031670528, 22:08Z) and #3625 (49003327087, 22:16Z). Each comment said 'yielded to the release path: the release deploy of master, run 49031016319', although no release was running. Each cancelled run's ci fan-in then failed on download-artifact, and each pull request lost a full re-run of about 2 h in a saturated hosted queue. The evidence refresh has dispatched pages with the same token since 2026-09-15 (5a43a3a05c9), a month before the release path was added (ba11bd6bfbd, 2026-10-15). A run list carries a run's display_title and never its inputs, so the name is the one signal the release can give."
+current_state: "release-path.yaml names the release deploy by workflow (pages.yml), branch (master), event (workflow_dispatch) and triggering actor (github-actions[bot]). release.yml and scripts/ci/evidence-collect both dispatch pages.yml with GITHUB_TOKEN, so the two runs cannot be told apart, and a pull request's validate yields to the evidence refresh."
+desired_state: "pages.yml takes an optional cause input and sets run-name to 'pages (the release deploy)' when cause is release, leaving every other run its default name. release.yml dispatches pages with -f cause=release. The model states pages_release_title, and scripts/ci/release-path reads each run's display_title and requires it. Case 3027 fails when a bot-dispatched pages run without that title makes the path busy or makes a pull request's run yield, when release.yml dispatches without the cause, or when pages.yml does not name the run with the model's title."
+scope:
+  - ".ai/repo/project/issues/I5167.yaml"
+  - ".ai/repo/ci/release-path.yaml"
+  - ".github/workflows/pages.yml"
+  - ".github/workflows/release.yml"
+  - "scripts/ci/release-path"
+  - "test/cases/3027_the_release_path_goes_first.sh"
+  - "docs/CI.md"
+non_scope:
+  - "The first-red self-cancel of a pull request's run (I2664), which accounts for most cancelled validate jobs and is by design"
+  - "Changing when the evidence refresh dispatches pages"
+  - "Changing yield, preempt or resume beyond what counts as the release deploy"
+depends_on: []
+acceptance_criteria:
+  - "A pages.yml workflow_dispatch of master by github-actions[bot] without the model's pages_release_title does not make the release path busy, and a pull request's validate proceeds beside it without labelling, commenting or cancelling"
+  - "The same run named with pages_release_title still makes the path busy"
+  - "release.yml dispatches pages with -f cause=release, and pages.yml's run-name names that run with the model's title"
+  - "Case 3027 passes on the change and fails with origin/master's scripts/ci/release-path"
+validation:
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3027_the_release_path_goes_first"
+  - "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 26_ci_wiring"
+  - "actionlint .github/workflows/pages.yml .github/workflows/release.yml"
+evidence_required:
+  - "only_the_release_deploy_holds_the_path_case"
+serves: []
+created_at: 2026-12-12
+updated_at: 2026-12-12

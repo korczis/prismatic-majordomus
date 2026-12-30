@@ -141,6 +141,15 @@ expect_exit 15 apply
 expect_grep 'refused: another --apply holds .*majordomus-github-sync.lock \(host=elsewhere pid=4242 '
 no_gh_call
 [ -d "$LOCK" ] || { echo "    a refused apply removed a lock it did not hold"; exit 1; }
+# ... and when `mkdir` says it made the held lock, as uutils 0.8.0 on Ubuntu 26.04 does (I5162)
+mkdir_that_lies "$T/.git/lies"   # outside the tree, which an apply refuses dirty
+apply_lying() { PATH="$T/.git/lies:$PATH" apply; }
+: > "$LOG"
+expect_exit 15 apply_lying
+expect_grep 'refused: another --apply holds .*majordomus-github-sync.lock \(host=elsewhere pid=4242 '
+no_gh_call
+grep -q '^host=elsewhere pid=4242 ' "$LOCK/owner" \
+  || { echo "    an apply took a held lock its mkdir called free: $(cat "$LOCK/owner")"; exit 1; }
 rm -rf "$LOCK"
 
 # --- at the trunk, clean: every write is a line naming what changed and why
