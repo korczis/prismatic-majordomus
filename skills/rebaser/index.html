@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth" data-theme-key="color-theme" data-theme-class="dark" data-design="54b077115929">
+<html lang="en" class="scroll-smooth scroll-pt-28 lg:scroll-pt-20" data-theme-key="color-theme" data-theme-class="dark" data-design="54b077115929">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://majordomus.dev/images/social-card.png">
 <meta name="twitter:image:alt" content="Prismatic Majordomus — Your AI agents say the work is done. Majordomus makes them prove it.">
 <link rel="icon" href="https://majordomus.dev/images/logo-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://majordomus.dev/app.css?h=acd34f9c5c2dbf4b2e4b">
+<link rel="stylesheet" href="https://majordomus.dev/app.css?h=23e44f7c8a3aa38ad0a6">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-light.css">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-dark.css"><script>try{var t=localStorage.getItem('color-theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}</script>
 <script>(function(){try{var K="mj-lang",L=["en","cs"],S="en",B="https://majordomus.dev",d=document.documentElement,k;try{k=localStorage.getItem(K)}catch(e){}
@@ -197,7 +197,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <code class="font-mono text-heading">majordomus://skill/rebaser</code>
       <span class="mj-badge mj-badge--active relative" data-status="active"><span aria-hidden="true">•</span>active</span>
 
-      <span class="font-mono text-xs text-body-subtle">version 1</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">integration</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">merge</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">repair</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">rescue</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">worktrees</span>
+      <span class="font-mono text-xs text-body-subtle">version 2</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">integration</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">merge</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">repair</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">rescue</span><span class="rounded bg-neutral-secondary-medium px-1.5 py-0.5 font-mono text-xs text-heading">worktrees</span>
     </div>
     <div class="mb-8 grid gap-4 sm:grid-cols-2">
       <div class="rounded-base border border-default bg-neutral-primary-soft p-4">
@@ -266,6 +266,13 @@ session claims is theirs to merge into; tell them the strategy instead. The land
 merges master only into train tops and repair lanes it holds (<code>project.the-cooperation-model-is-the-owners-word</code>).
 Work in the branch's canonical worktree (<code>majordomus worktree</code>, <code>docs/WORKTREES.md</code>), or in
 a scratch worktree as <code>prs repair --apply</code> does — never in somebody else's checkout.</p>
+<p>Before merging into a branch, confirm that <code>git status --porcelain</code> is empty, the branch
+and head are the ones assessed and no peer is editing the checkout. To stop for review even
+when a fast-forward is possible, use <code>git merge --no-ff --no-commit &lt;tip&gt;</code>. After success,
+check <code>git rev-parse --verify -q MERGE_HEAD</code>. If the branch already contained the incoming
+tip, there is no merge to commit. Resolve conflicts and stage each path before deriving.
+Check the resulting index before committing. A blanket add after a no-op merge can
+publish another worker's unfinished edits.</p>
 <h3 id="4-before-any-rewrite-a-rescue-ref-you-have-proven"><a class="zola-anchor" href="#4-before-any-rewrite-a-rescue-ref-you-have-proven">4. Before any rewrite, a rescue ref you have proven</a></h3>
 <pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="plain"><span class="giallo-l"><span>git branch rescue/&lt;branch&gt;-&lt;yyyymmdd&gt; &lt;old head&gt;</span></span>
 <span class="giallo-l"><span>git push origin refs/heads/rescue/&lt;branch&gt;-&lt;yyyymmdd&gt;</span></span>
@@ -273,6 +280,25 @@ a scratch worktree as <code>prs repair --apply</code> does — never in somebody
 <p>The convention for a stale checkout brought current is <code>refs/rescue/</code> (see
 <code>project.worktree-topology</code>); either way, the ref is proven on the remote in the same
 step that is about to rewrite, as <code>assess-before-deleting</code> requires.</p>
+<h4 id="recover-a-stranded-tip-without-moving-its-branch"><a class="zola-anchor" href="#recover-a-stranded-tip-without-moving-its-branch">Recover a stranded tip without moving its branch</a></h4>
+<p>When a clean checkout still has an open task, leave its branch and index in place. Check
+the claims first. For an unclaimed, unpublished, linear series with a verified rescue ref,
+start a fresh canonical worktree at the fetched trunk. Record the full tip, its merge base
+with that trunk and the authored paths changed by the series. Check for an existing pull
+request or another tip that already carries it before replaying anything.</p>
+<p>Replay the full range <code>&lt;base-oid&gt;..&lt;saved-tip-oid&gt;</code>. The tip alone may only refresh
+generated files. Supply the saved tip as a full object id to leave HEAD detached.</p>
+<pre class="giallo z-l-code z-d-code"  tabindex="0"><code data-lang="shellscript"><span class="giallo-l"><span class="z-l-1 z-d-3">git</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">c</span><span class="z-l-8 z-d-8"> rerere.enabled=</span><span class="z-l-9 z-d-11">false</span><span class="z-l-3 z-d-7"> -</span><span class="z-l-3 z-d-7">c</span><span class="z-l-8 z-d-8"> rebase.updateRefs=</span><span class="z-l-9 z-d-11">false</span><span class="z-l-8 z-d-8"> rebase</span><span class="z-l-3 z-d-7"> \</span></span>
+<span class="giallo-l"><span class="z-l-3 z-d-7">  -</span><span class="z-l-3 z-d-7">-onto</span><span class="z-l-16 z-d-16"> &lt;</span><span class="z-l-8 z-d-8">trunk-oi</span><span>d</span><span class="z-l-16 z-d-16">&gt;</span><span class="z-l-16 z-d-16"> &lt;</span><span class="z-l-8 z-d-8">base-oi</span><span>d</span><span class="z-l-16 z-d-16">&gt;</span><span class="z-l-16 z-d-16"> &lt;</span><span class="z-l-8 z-d-8">saved-tip-oi</span><span>d</span><span class="z-l-16 z-d-16">&gt;</span></span></code></pre>
+<p>Check that the original branch still names the saved tip. Fast-forward only the fresh
+branch to the reviewed result. Compare each authored path with the saved tip where the
+trunk left it alone. Where both sides edited a path, test both behaviours. Inspect merge
+attributes before classifying the rest as generated. Even a conflict-free rebase can keep
+an old projection. Run the derive, verify <code>scripts/pages current</code>, review the entire series
+with <code>git diff --cached &lt;trunk-oid&gt;</code> and check for unstaged and untracked changes with
+<code>git status --short</code>.</p>
+<p>For I5275 the four authored paths matched byte for byte while 47 generated paths needed
+refreshing. Case 5361 failed on the old deploy script and passed on the replay.</p>
 <h3 id="5-act-then-read-the-queue-again"><a class="zola-anchor" href="#5-act-then-read-the-queue-again">5. Act, then read the queue again</a></h3>
 <p>After a push, the head has a new required-check run and every assessment above it is stale.
 <code>majordomus prs refresh</code> and <code>majordomus prs explain &lt;n&gt;</code> again: the expected answer is
@@ -318,9 +344,9 @@ check run it started.</p>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Where this comes from</h2>
     <dl class="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/.ai/repo/skills/rebaser/SKILL.md">.ai/repo/skills/rebaser/SKILL.md</a></dd>
-      <dt class="text-body-subtle">content hash</dt><dd class="min-w-0 break-all font-mono text-heading">f0aef975a88083e702abab84e51c69a96f262aa48540cd74787196af355b94b9</dd>
-      <dt class="text-body-subtle">contract</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/share/schemas/majordomus/skill/skill.v1.schema.json">share/schemas/majordomus/skill/skill.v1.schema.json</a></dd>
+      <dt class="text-body-subtle">canonical file</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/aefe563c87e280c8bec562757511904811ae2c96/.ai/repo/skills/rebaser/SKILL.md">.ai/repo/skills/rebaser/SKILL.md</a></dd>
+      <dt class="text-body-subtle">content hash</dt><dd class="min-w-0 break-all font-mono text-heading">fd9ef1acfeb837a82ac6ce9d4b01beecb34b698ebae00ffc483eb9b3ab996132</dd>
+      <dt class="text-body-subtle">contract</dt><dd class="min-w-0"><a class="break-all font-mono text-fg-brand hover:underline inline-block py-1" href="https://github.com/korczis/prismatic-majordomus/blob/aefe563c87e280c8bec562757511904811ae2c96/share/schemas/majordomus/skill/skill.v1.schema.json">share/schemas/majordomus/skill/skill.v1.schema.json</a></dd>
       <dt class="text-body-subtle">also served as</dt><dd class="min-w-0 font-mono text-heading">MCP resource <code>majordomus://skill/rebaser</code> · <code>majordomus skills show rebaser</code></dd>
     </dl>
     <p class="mt-3 text-sm text-body">This page is generated from the file above by <code class="font-mono text-heading">scripts/generate-site-data</code>; editing the page changes nothing, editing the file changes every surface.</p>
@@ -375,16 +401,16 @@ check run it started.</p>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/aefe563c87e280c8bec562757511904811ae2c96/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/aefe563c87e280c8bec562757511904811ae2c96/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/aefe563c87e280c8bec562757511904811ae2c96/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.6.0">v1.6.0</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a" class="font-mono underline">d523ca7</a> · inputs <span class="font-mono">c2f40323db67</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.6.0">v1.6.0</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/aefe563c87e280c8bec562757511904811ae2c96" class="font-mono underline">aefe563</a> · inputs <span class="font-mono">e41dcb8dc642</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a",
+  "commit": "aefe563c87e280c8bec562757511904811ae2c96",
   "source_version": "1.6.0",
-  "registry_fingerprint": "a7b20bc6f065fcf02da90b6a3bfcf7ddf8fa541301d0ea9106ec8e35ae1328b3"
+  "registry_fingerprint": "cfb456152dbb7a8bdbc7cd9b2c060c4e51b8c8e6d69c088d469cf2f074ce5bdf"
  },
  "counts": {
-  "pages": 7210,
-  "capabilities": 4504,
+  "pages": 7226,
+  "capabilities": 4519,
   "cli_commands": 140,
   "http_routes": 232,
   "mcp_tools": 227,
-  "mcp_resources": 4312,
+  "mcp_resources": 4327,
   "modules": 98
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1520
+   "count": 1528
   },
   {
    "kind": "knowledge",
@@ -166,7 +166,7 @@
    "route": null,
    "title": null,
    "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-   "count": 279
+   "count": 281
   },
   {
    "kind": "mesh-declaration",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 772
+   "count": 777
   },
   {
    "kind": "use-case",
@@ -17724,6 +17724,18 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/plan/i5162/",
+   "title": "I5162 — No lock trusts mkdir's exit status: the generic, installer, derive and github-sync locks hold on an O_EXCL owner file",
+   "description": "Every remaining shell lock that took exclusion from mkdir's exit status holds instead on an owner file created with the shell's noclobber redirection (O_CREAT|O_EXCL): mj_lock_take in lib/common.sh (through the shared mj_dir_lock_take, which scripts/github-sync's apply lock also uses), the installer's prefix lock in share/install/install.sh.in and so in the public site/static/install.sh, and the derive's machine lock in lib/machine_lock.sh. A mkdir that exits 0 for a directory that already exists lets no second process in.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5167/",
+   "title": "I5167 — Only the release's own Pages deploy holds the release path, never validate's evidence refresh",
+   "description": "scripts/ci/release-path counts a pages.yml run of master as the release deploy only when the release dispatched it, which it says in the run's name: release.yml dispatches pages with cause=release, pages.yml's run-name turns that into the model's pages_release_title, and the enforcer requires that title beside the token and the branch.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/plan/i5193/",
    "title": "I5193 — An offload derive returns the executable it built, keyed to the tree's generation",
    "description": "A derive offloaded to a declared host leaves the executable it built where the requesting machine can take it, named by the generation of the tree it was built from, so that a crate change can be committed and pushed below the local build floor without building it twice.",
@@ -17745,6 +17757,36 @@
    "route": "/cs/plan/i5208/",
    "title": "I5208 — An offload host is chosen only under its load ceiling: the probe reads each host's load per core and skips one above the declared ceiling, naming the measured load",
    "description": "The derive-offload declaration carries max_load_per_core (a default for every host, which a host may override; 0 asks nothing). The host observation script also reports the one-minute load average and the online core count, as loadavg <value> and cores <n> lines. offload probe and offload derive judge them after the disk. A host over its ceiling is over_load. A host that cannot report while a ceiling is asked is unknown_load. Each carries its reason, with the measured load and the ceiling, and neither is chosen. A waiter already in a host's queue checks the ceiling again before it takes the lock, and moves to another eligible host rather than wait behind work it does not own.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5223/",
+   "title": "I5223 — An at-finish refusal names the reason its gate gave, whether or not the gate prints a FAIL line",
+   "description": "When an at-finish gate exits 10, finish's refusal carries the gate's own reason: the first line that starts with FAIL or fail when the gate prints one, otherwise the last non-empty line it printed, the same line exits 0 and 12 already carry.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5224/",
+   "title": "I5224 — A vendored rule declares the policy keys and gate kinds it needs, and doctor fails when the repository lacks them",
+   "description": "A rule of a vendored package (the majordomus baseline or the fleet pack) can declare what the repository must carry for the rule to be in force: policy keys with the value they must hold or contain (for example verification.finish_requires containing publication_current) and gate kinds the CI model must declare (for example at least one gate with at-finish: true and a runs command). doctor reads every active vendored rule's declaration and fails, naming the rule, the missing key or gate and the file to edit, when the repository does not carry it; check and watch report the same finding. A rule that declares nothing is judged as today.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5225/",
+   "title": "I5225 — A done gate reads a head as landed when the trunk holds it by patch, not only by ancestry, and a task outlives the worktree it ran in",
+   "description": "Majordomus answers one question an at-finish done gate can ask instead of git merge-base --is-ancestor HEAD <trunk>: has this head landed on the trunk, and how was that decided. Exit 0 with the proof when the head is an ancestor of the trunk, when every commit of the branch is patch-equivalent to a trunk commit (git cherry <trunk> HEAD shows only -, which a rebase landing gives), or when the patch-id of the branch's combined diff from its merge base equals one trunk commit's (a squash landing, the rule I4333 adds); exit 10 when none holds; exit 12 when it cannot tell. The fleet's done gate and this repository's at-finish gates call it. Separately, an active task whose worktree is deleted is not lost: its record is found from outside that worktree and can be finished or handed over.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5242/",
+   "title": "I5242 — doctor fails a repository that publishes a surface and declares no site-audit and Markdown gate, unless the policy says surfaces.public: none and why",
+   "description": "doctor finds whether the repository publishes a surface, from the tree and the policy and never the network: a workflow that deploys to GitHub Pages (actions/deploy-pages, actions/upload-pages-artifact, peaceiris/actions-gh-pages, JamesIves/github-pages-deploy-action), ui.publish, a deployment object under .ai/repo/deployments/, or a gh-pages branch a remote holds. A repository with one passes only when its CI model declares a gate for each public-surface check, site-audit and markdown, by the gate's id or by public_surface: [<check>] on the gate; otherwise doctor fails naming the surface and the missing check. The policy's new surfaces block (public: auto | none, because) lets a repository say it publishes nothing, with its reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5243/",
+   "title": "I5243 — The fleet pack ships a runnable tool pinned by version and sha256, installed executable under rules/vendor/fleet/bin/, and doctor fails a copy that changed",
+   "description": "A fleet pack entry may be { path: bin/<tool>, kind: bin, version: <v>, sha256: <64 hex> }. majordomus rules vendor update (and init, migrate, update) installs it only when its bytes are the pinned sha256, executable, at .ai/repo/rules/vendor/fleet/bin/<tool>, with its version in the stamp row; a mismatch refuses the whole pack. doctor names the installed tools and versions and fails a tool that differs from its stamp or cannot be executed. So the site audit and the Markdown gate that fleet.public-surfaces-stay-modern requires reach every adopter as the same bytes, run by a gate of its CI model.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -17817,6 +17859,12 @@
    "route": "/cs/plan/i5274/",
    "title": "I5274 — The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes",
    "description": "Case 12_site_build and scripts/site-deploy build with scripts/site-build --no-data, as scripts/pages does in the Pages workflow, so on a trunk merge commit neither rewrites site/data/generated/delivery.json, neither dirties the tree, and site-check judges source links pinned to the commit.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5275/",
+   "title": "I5275 — A hand deploy publishes every chart the Pages workflow publishes, and an anchor's heading clears the sticky header",
+   "description": "scripts/site-deploy reads the trends series with scripts/pages trends before it builds, and refuses to publish without it unless --no-trends says so; the base template gives the document a scroll padding as tall as the sticky header at phone and desktop width.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -37140,6 +37188,18 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5162/",
+   "title": "I5162 — No lock trusts mkdir's exit status: the generic, installer, derive and github-sync locks hold on an O_EXCL owner file",
+   "description": "Every remaining shell lock that took exclusion from mkdir's exit status holds instead on an owner file created with the shell's noclobber redirection (O_CREAT|O_EXCL): mj_lock_take in lib/common.sh (through the shared mj_dir_lock_take, which scripts/github-sync's apply lock also uses), the installer's prefix lock in share/install/install.sh.in and so in the public site/static/install.sh, and the derive's machine lock in lib/machine_lock.sh. A mkdir that exits 0 for a directory that already exists lets no second process in.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5167/",
+   "title": "I5167 — Only the release's own Pages deploy holds the release path, never validate's evidence refresh",
+   "description": "scripts/ci/release-path counts a pages.yml run of master as the release deploy only when the release dispatched it, which it says in the run's name: release.yml dispatches pages with cause=release, pages.yml's run-name turns that into the model's pages_release_title, and the enforcer requires that title beside the token and the branch.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i5193/",
    "title": "I5193 — An offload derive returns the executable it built, keyed to the tree's generation",
    "description": "A derive offloaded to a declared host leaves the executable it built where the requesting machine can take it, named by the generation of the tree it was built from, so that a crate change can be committed and pushed below the local build floor without building it twice.",
@@ -37161,6 +37221,36 @@
    "route": "/plan/i5208/",
    "title": "I5208 — An offload host is chosen only under its load ceiling: the probe reads each host's load per core and skips one above the declared ceiling, naming the measured load",
    "description": "The derive-offload declaration carries max_load_per_core (a default for every host, which a host may override; 0 asks nothing). The host observation script also reports the one-minute load average and the online core count, as loadavg <value> and cores <n> lines. offload probe and offload derive judge them after the disk. A host over its ceiling is over_load. A host that cannot report while a ceiling is asked is unknown_load. Each carries its reason, with the measured load and the ceiling, and neither is chosen. A waiter already in a host's queue checks the ceiling again before it takes the lock, and moves to another eligible host rather than wait behind work it does not own.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5223/",
+   "title": "I5223 — An at-finish refusal names the reason its gate gave, whether or not the gate prints a FAIL line",
+   "description": "When an at-finish gate exits 10, finish's refusal carries the gate's own reason: the first line that starts with FAIL or fail when the gate prints one, otherwise the last non-empty line it printed, the same line exits 0 and 12 already carry.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5224/",
+   "title": "I5224 — A vendored rule declares the policy keys and gate kinds it needs, and doctor fails when the repository lacks them",
+   "description": "A rule of a vendored package (the majordomus baseline or the fleet pack) can declare what the repository must carry for the rule to be in force: policy keys with the value they must hold or contain (for example verification.finish_requires containing publication_current) and gate kinds the CI model must declare (for example at least one gate with at-finish: true and a runs command). doctor reads every active vendored rule's declaration and fails, naming the rule, the missing key or gate and the file to edit, when the repository does not carry it; check and watch report the same finding. A rule that declares nothing is judged as today.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5225/",
+   "title": "I5225 — A done gate reads a head as landed when the trunk holds it by patch, not only by ancestry, and a task outlives the worktree it ran in",
+   "description": "Majordomus answers one question an at-finish done gate can ask instead of git merge-base --is-ancestor HEAD <trunk>: has this head landed on the trunk, and how was that decided. Exit 0 with the proof when the head is an ancestor of the trunk, when every commit of the branch is patch-equivalent to a trunk commit (git cherry <trunk> HEAD shows only -, which a rebase landing gives), or when the patch-id of the branch's combined diff from its merge base equals one trunk commit's (a squash landing, the rule I4333 adds); exit 10 when none holds; exit 12 when it cannot tell. The fleet's done gate and this repository's at-finish gates call it. Separately, an active task whose worktree is deleted is not lost: its record is found from outside that worktree and can be finished or handed over.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5242/",
+   "title": "I5242 — doctor fails a repository that publishes a surface and declares no site-audit and Markdown gate, unless the policy says surfaces.public: none and why",
+   "description": "doctor finds whether the repository publishes a surface, from the tree and the policy and never the network: a workflow that deploys to GitHub Pages (actions/deploy-pages, actions/upload-pages-artifact, peaceiris/actions-gh-pages, JamesIves/github-pages-deploy-action), ui.publish, a deployment object under .ai/repo/deployments/, or a gh-pages branch a remote holds. A repository with one passes only when its CI model declares a gate for each public-surface check, site-audit and markdown, by the gate's id or by public_surface: [<check>] on the gate; otherwise doctor fails naming the surface and the missing check. The policy's new surfaces block (public: auto | none, because) lets a repository say it publishes nothing, with its reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5243/",
+   "title": "I5243 — The fleet pack ships a runnable tool pinned by version and sha256, installed executable under rules/vendor/fleet/bin/, and doctor fails a copy that changed",
+   "description": "A fleet pack entry may be { path: bin/<tool>, kind: bin, version: <v>, sha256: <64 hex> }. majordomus rules vendor update (and init, migrate, update) installs it only when its bytes are the pinned sha256, executable, at .ai/repo/rules/vendor/fleet/bin/<tool>, with its version in the stamp row; a mismatch refuses the whole pack. doctor names the installed tools and versions and fails a tool that differs from its stamp or cannot be executed. So the site audit and the Markdown gate that fleet.public-surfaces-stay-modern requires reach every adopter as the same bytes, run by a gate of its CI model.",
    "section": "The plan"
   },
   {
@@ -37233,6 +37323,12 @@
    "route": "/plan/i5274/",
    "title": "I5274 — The site is built from the data as committed wherever it is checked, so a landing's merge commit no longer turns master red and a hand deploy publishes",
    "description": "Case 12_site_build and scripts/site-deploy build with scripts/site-build --no-data, as scripts/pages does in the Pages workflow, so on a trunk merge commit neither rewrites site/data/generated/delivery.json, neither dirties the tree, and site-check judges source links pinned to the commit.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5275/",
+   "title": "I5275 — A hand deploy publishes every chart the Pages workflow publishes, and an anchor's heading clears the sticky header",
+   "description": "scripts/site-deploy reads the trends series with scripts/pages trends before it builds, and refuses to publish without it unless --no-trends says so; the base template gives the document a scroll padding as tall as the sticky header at phone and desktop width.",
    "section": "The plan"
   },
   {
@@ -41483,7 +41579,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.6.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.6.0, built from commit d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.6.0, built from commit aefe563c87e280c8bec562757511904811ae2c96: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.6.0 — Rust API reference"
   },
   {

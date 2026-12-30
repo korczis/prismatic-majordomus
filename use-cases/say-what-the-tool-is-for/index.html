@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth" data-theme-key="color-theme" data-theme-class="dark" data-design="54b077115929">
+<html lang="en" class="scroll-smooth scroll-pt-28 lg:scroll-pt-20" data-theme-key="color-theme" data-theme-class="dark" data-design="54b077115929">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://majordomus.dev/images/social-card.png">
 <meta name="twitter:image:alt" content="Prismatic Majordomus — Your AI agents say the work is done. Majordomus makes them prove it.">
 <link rel="icon" href="https://majordomus.dev/images/logo-mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://majordomus.dev/app.css?h=acd34f9c5c2dbf4b2e4b">
+<link rel="stylesheet" href="https://majordomus.dev/app.css?h=23e44f7c8a3aa38ad0a6">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-light.css">
 <link rel="stylesheet" href="https://majordomus.dev/giallo-dark.css"><script>try{var t=localStorage.getItem('color-theme');if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}</script>
 <script>(function(){try{var K="mj-lang",L=["en","cs"],S="en",B="https://majordomus.dev",d=document.documentElement,k;try{k=localStorage.getItem(K)}catch(e){}
@@ -301,7 +301,7 @@ have.</p>
     </div>
 
     <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">What the tool did</h2>
-    <p class="mt-2 text-sm text-body">Evidence of the run this page was generated from: <span class="font-mono">pass</span>, 4 step(s). Output is normalised: the repository's path, timestamps, ids and durations are placeholders; nothing else is edited.</p><p class="mt-1 text-xs text-body-subtle">Tested by <a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/test/cases/94_use_cases.sh" class="break-all font-mono text-fg-brand underline inline-block py-1">test/cases/94_use_cases.sh</a>, which runs every scenario and refuses a step whose recorded output is not what it produced.</p>
+    <p class="mt-2 text-sm text-body">Evidence of the run this page was generated from: <span class="font-mono">pass</span>, 4 step(s). Output is normalised: the repository's path, timestamps, ids and durations are placeholders; nothing else is edited.</p><p class="mt-1 text-xs text-body-subtle">Tested by <a href="https://github.com/korczis/prismatic-majordomus/blob/aefe563c87e280c8bec562757511904811ae2c96/test/cases/94_use_cases.sh" class="break-all font-mono text-fg-brand underline inline-block py-1">test/cases/94_use_cases.sh</a>, which runs every scenario and refuses a step whose recorded output is not what it produced.</p>
     <ol class="mt-4 space-y-4"><li id="step-the-section-explains-itself" class="min-w-0 scroll-mt-20 rounded-base border border-default bg-neutral-primary-soft p-4 sm:p-5">
         <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <span class="font-mono text-xs text-body-subtle">1</span><a href="https://majordomus.dev/commands/context/" class="min-w-0 break-all font-mono text-sm font-medium text-fg-brand hover:underline">$ majordomus context resolve .ai/repo/why/moments</a>
@@ -333,7 +333,7 @@ context     shared      context    28c776a87863  .ai/repo/skills/README.md
 context     shared      context    99905d2cd5a9  .ai/repo/use-cases/README.md
 context     shared      context    95d10752d6ae  .ai/repo/why/README.md
 context     shared      context    124141e223e4  .ai/repo/workflows/README.md
-policy      shared      policy     5d758f9b1479  .ai/repo/policy.yaml
+policy      shared      policy     00ceae00ee9d  .ai/repo/policy.yaml
 scope       shared      scope      264ce22ddc67  .ai/repo/scope.yaml
 profile     shared      profile    2bbbd4d3b45b  .ai/repo/profiles/debugging.yaml
 profile     shared      profile    4e0b1ed0bb8c  .ai/repo/profiles/deep-work.yaml
@@ -423,9 +423,9 @@ area        shared      area       627dd1df16a7  .ai/repo/why/areas/continuity.m
 feature     shared      feature    18111b83801f  .ai/repo/features/README.md
 application shared      application 6dc507447b9f  .ai/repo/applications/README.md
 mesh-declaration shared      mesh-declaration 00e82f259df7  .ai/repo/mesh/mesh.yaml
-readme      shared      document   d6d1feeba099  AGENTS.md
-readme      shared      document   16d6c24f030a  CLAUDE.md
-readme      shared      document   264533f50be6  GEMINI.md
+readme      shared      document   664da71fac42  AGENTS.md
+readme      shared      document   fd153b99f1b5  CLAUDE.md
+readme      shared      document   de6e1b746a97  GEMINI.md
 decisions   operational decision   0885fc07773e  .ai/local/state/decisions.md
 questions   operational question   ebeb154be99d  .ai/local/state/open-questions.md
 knowledge sources: 115 file(s) in scope all</code></pre>
@@ -455,7 +455,7 @@ OK   layout      .ai/repo/prompts — present
 OK   layout      .ai/local/state/handovers — present, 0 record(s)
 OK   layout      .ai/local/state/checkpoints — present, 0 record(s)
 OK   records     ledger.jsonl — every line is a well-formed event
-OK   policy      42 key(s) — every policy value the code reads is declared, with no reader-side default
+OK   policy      44 key(s) — every policy value the code reads is declared, with no reader-side default
 OK   bootstrap   3 projection(s) — each points at .ai/README.md, carries no rule of its own and names only rules in force
 OK   catalogue   0 use case(s), 0 application(s) — every command, doctrine, claim, responsibility, category, setup and cross-reference resolves, both directions
 OK   context     .ai/ — 20 context document(s) carry the contract; ids unique, references resolve, no final document superseded, no cycle  [reproduce: majordomus context validate]
@@ -518,6 +518,7 @@ INFO clone       trunk — no remote-tracking branch, so this checkout&#39;s dis
 INFO clone       release — no remote-tracking branch, so whether the trunk&#39;s landed work is released cannot be measured
 ·    reasoning   &lt;decided by the advisors and the executable of the recording machine&gt;
 ·    layout      - — &lt;judged when the recording machine has built the executable&gt;
+INFO surface     - — no public surface found (no Pages deploy, ui.publish, deployment or gh-pages branch); nothing to audit
 ·    budget      doctor — &lt;timed against the policy budget&gt;
 doctor: 0 failure(s)</code></pre>
         <ul class="mt-3 flex flex-wrap gap-1.5 text-xs"><li class="rounded border px-1.5 py-0.5 font-mono border-success-subtle bg-success-soft text-fg-success-strong">exit 0</li><li class="rounded border px-1.5 py-0.5 font-mono border-success-subtle bg-success-soft text-fg-success-strong">stdout_contains /doctor: 0 failure/</li></ul>
@@ -621,16 +622,16 @@ doctor: 0 failure(s)</code></pre>
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/aefe563c87e280c8bec562757511904811ae2c96/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/aefe563c87e280c8bec562757511904811ae2c96/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/aefe563c87e280c8bec562757511904811ae2c96/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.6.0">v1.6.0</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a" class="font-mono underline">d523ca7</a> · inputs <span class="font-mono">c2f40323db67</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.6.0">v1.6.0</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/aefe563c87e280c8bec562757511904811ae2c96" class="font-mono underline">aefe563</a> · inputs <span class="font-mono">e41dcb8dc642</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>
