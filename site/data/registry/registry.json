@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "f26d703809e471b311fd9be6818829028248b2ff8c443f816243035a35a168c3",
+    "fingerprint": "440d34173cbf531ec3fb1c88e6970c82280cce096c390848903f55c5a059382b",
     "summary": {
-      "total": 4505,
+      "total": 4520,
       "builtin": 250,
-      "declarative": 4255,
+      "declarative": 4270,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4255
+        "resource": 4270
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4265
+        "implemented": 4280
       },
       "mcp_tools": 227,
-      "mcp_resources": 4313,
+      "mcp_resources": 4328,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -107419,7 +107419,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1521,
+        "capabilities": 1529,
         "capability_ids": []
       },
       {
@@ -107427,7 +107427,7 @@
         "title": "knowledge",
         "description": "Declarative objects of kind 'knowledge' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 279,
+        "capabilities": 281,
         "capability_ids": []
       },
       {
@@ -108058,7 +108058,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 772,
+        "capabilities": 777,
         "capability_ids": []
       },
       {
@@ -108166,7 +108166,7 @@
     ]
   },
   "index": {
-    "fingerprint": "c8902b419cea463422464852edb668edbec660d1a50b8fd22bd90f0effe388dc",
+    "fingerprint": "1fe0bb688c12df96817eb6878a5fada5c71097c062bfa0a328d70562b7ec6e6c",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108206,8 +108206,8 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1521,
-      "knowledge": 279,
+      "issue": 1529,
+      "knowledge": 281,
       "mesh-declaration": 1,
       "milestone": 124,
       "moment": 38,
@@ -108220,7 +108220,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 772,
+      "test": 777,
       "use-case": 50,
       "workspace": 1
     },
@@ -115589,7 +115589,7 @@
         "title": "Adoption",
         "path": "docs/ADOPTION.md",
         "source_class": "document",
-        "bytes": 9210
+        "bytes": 9492
       },
       {
         "uri": "majordomus://document/docs/ADOPTION_FIRST_RUN.md",
@@ -115670,7 +115670,7 @@
         "title": "Continuous integration",
         "path": "docs/CI.md",
         "source_class": "document",
-        "bytes": 66209
+        "bytes": 68470
       },
       {
         "uri": "majordomus://document/docs/CLI.md",
@@ -115805,7 +115805,7 @@
         "title": "Distribution",
         "path": "docs/DISTRIBUTION.md",
         "source_class": "document",
-        "bytes": 51878
+        "bytes": 52251
       },
       {
         "uri": "majordomus://document/docs/DOCTRINE.md",
@@ -115814,7 +115814,7 @@
         "title": "Doctrine",
         "path": "docs/DOCTRINE.md",
         "source_class": "document",
-        "bytes": 25539
+        "bytes": 27264
       },
       {
         "uri": "majordomus://document/docs/DOGFOODING.md",
@@ -116102,7 +116102,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 160100
+        "bytes": 161440
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -119362,7 +119362,7 @@
         "identity": "lib/common.sh",
         "path": "lib/common.sh",
         "source_class": "library",
-        "bytes": 125729
+        "bytes": 127114
       },
       {
         "uri": "majordomus://implementation/lib/context.sh",
@@ -119410,7 +119410,7 @@
         "identity": "lib/doctor.sh",
         "path": "lib/doctor.sh",
         "source_class": "library",
-        "bytes": 135039
+        "bytes": 135271
       },
       {
         "uri": "majordomus://implementation/lib/doctrine.sh",
@@ -119442,7 +119442,7 @@
         "identity": "lib/fleet.sh",
         "path": "lib/fleet.sh",
         "source_class": "library",
-        "bytes": 32729
+        "bytes": 35236
       },
       {
         "uri": "majordomus://implementation/lib/gates.sh",
@@ -119450,7 +119450,7 @@
         "identity": "lib/gates.sh",
         "path": "lib/gates.sh",
         "source_class": "library",
-        "bytes": 23225
+        "bytes": 28816
       },
       {
         "uri": "majordomus://implementation/lib/handover.sh",
@@ -119522,7 +119522,7 @@
         "identity": "lib/machine_lock.sh",
         "path": "lib/machine_lock.sh",
         "source_class": "library",
-        "bytes": 13709
+        "bytes": 14012
       },
       {
         "uri": "majordomus://implementation/lib/mermaid.awk",
@@ -136597,6 +136597,28 @@
         "bytes": 5066
       },
       {
+        "uri": "majordomus://issue/I5162",
+        "kind": "issue",
+        "identity": "I5162",
+        "title": "No lock trusts mkdir's exit status: the generic, installer, derive and github-sync locks hold on an O_EXCL owner file",
+        "description": "Every remaining shell lock that took exclusion from `mkdir`'s exit status holds instead on an owner file created with the shell's noclobber redirection (O_CREAT|O_EXCL): mj_lock_take in lib/common.sh (through the shared mj_dir_lock_take, which scripts/github-sync's apply lock also uses), the installer's prefix lock in share/install/install.sh.in and so in the public site/static/install.sh, and the derive's machine lock in lib/machine_lock.sh. A `mkdir` that exits 0 for a directory that already exists lets no second process in.",
+        "path": ".ai/repo/project/issues/I5162.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4957
+      },
+      {
+        "uri": "majordomus://issue/I5167",
+        "kind": "issue",
+        "identity": "I5167",
+        "title": "Only the release's own Pages deploy holds the release path, never validate's evidence refresh",
+        "description": "scripts/ci/release-path counts a pages.yml run of master as the release deploy only when the release dispatched it, which it says in the run's name: release.yml dispatches pages with cause=release, pages.yml's run-name turns that into the model's pages_release_title, and the enforcer requires that title beside the token and the branch.",
+        "path": ".ai/repo/project/issues/I5167.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4252
+      },
+      {
         "uri": "majordomus://issue/I5193",
         "kind": "issue",
         "identity": "I5193",
@@ -136639,6 +136661,61 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 4328
+      },
+      {
+        "uri": "majordomus://issue/I5223",
+        "kind": "issue",
+        "identity": "I5223",
+        "title": "An at-finish refusal names the reason its gate gave, whether or not the gate prints a FAIL line",
+        "description": "When an at-finish gate exits 10, finish's refusal carries the gate's own reason: the first line that starts with FAIL or fail when the gate prints one, otherwise the last non-empty line it printed, the same line exits 0 and 12 already carry.",
+        "path": ".ai/repo/project/issues/I5223.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 3359
+      },
+      {
+        "uri": "majordomus://issue/I5224",
+        "kind": "issue",
+        "identity": "I5224",
+        "title": "A vendored rule declares the policy keys and gate kinds it needs, and doctor fails when the repository lacks them",
+        "description": "A rule of a vendored package (the majordomus baseline or the fleet pack) can declare what the repository must carry for the rule to be in force: policy keys with the value they must hold or contain (for example `verification.finish_requires` containing `publication_current`) and gate kinds the CI model must declare (for example at least one gate with `at-finish: true` and a `runs` command). doctor reads every active vendored rule's declaration and fails, naming the rule, the missing key or gate and the file to edit, when the repository does not carry it; check and watch report the same finding. A rule that declares nothing is judged as today.",
+        "path": ".ai/repo/project/issues/I5224.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5295
+      },
+      {
+        "uri": "majordomus://issue/I5225",
+        "kind": "issue",
+        "identity": "I5225",
+        "title": "A done gate reads a head as landed when the trunk holds it by patch, not only by ancestry, and a task outlives the worktree it ran in",
+        "description": "Majordomus answers one question an at-finish done gate can ask instead of `git merge-base --is-ancestor HEAD <trunk>`: has this head landed on the trunk, and how was that decided. Exit 0 with the proof when the head is an ancestor of the trunk, when every commit of the branch is patch-equivalent to a trunk commit (`git cherry <trunk> HEAD` shows only `-`, which a rebase landing gives), or when the patch-id of the branch's combined diff from its merge base equals one trunk commit's (a squash landing, the rule I4333 adds); exit 10 when none holds; exit 12 when it cannot tell. The fleet's done gate and this repository's at-finish gates call it. Separately, an active task whose worktree is deleted is not lost: its record is found from outside that worktree and can be finished or handed over.",
+        "path": ".ai/repo/project/issues/I5225.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5617
+      },
+      {
+        "uri": "majordomus://issue/I5242",
+        "kind": "issue",
+        "identity": "I5242",
+        "title": "doctor fails a repository that publishes a surface and declares no site-audit and Markdown gate, unless the policy says `surfaces.public: none` and why",
+        "description": "doctor finds whether the repository publishes a surface, from the tree and the policy and never the network: a workflow that deploys to GitHub Pages (actions/deploy-pages, actions/upload-pages-artifact, peaceiris/actions-gh-pages, JamesIves/github-pages-deploy-action), `ui.publish`, a deployment object under .ai/repo/deployments/, or a gh-pages branch a remote holds. A repository with one passes only when its CI model declares a gate for each public-surface check, `site-audit` and `markdown`, by the gate's id or by `public_surface: [<check>]` on the gate; otherwise doctor fails naming the surface and the missing check. The policy's new `surfaces` block (`public: auto | none`, `because`) lets a repository say it publishes nothing, with its reason.",
+        "path": ".ai/repo/project/issues/I5242.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 5217
+      },
+      {
+        "uri": "majordomus://issue/I5243",
+        "kind": "issue",
+        "identity": "I5243",
+        "title": "The fleet pack ships a runnable tool pinned by version and sha256, installed executable under rules/vendor/fleet/bin/, and doctor fails a copy that changed",
+        "description": "A fleet pack entry may be `{ path: bin/<tool>, kind: bin, version: <v>, sha256: <64 hex> }`. `majordomus rules vendor update` (and init, migrate, update) installs it only when its bytes are the pinned sha256, executable, at .ai/repo/rules/vendor/fleet/bin/<tool>, with its version in the stamp row; a mismatch refuses the whole pack. doctor names the installed tools and versions and fails a tool that differs from its stamp or cannot be executed. So the site audit and the Markdown gate that fleet.public-surfaces-stay-modern requires reach every adopter as the same bytes, run by a gate of its CI model.",
+        "path": ".ai/repo/project/issues/I5243.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 4637
       },
       {
         "uri": "majordomus://issue/I5244",
@@ -136771,6 +136848,17 @@
         "section": "project",
         "source_class": "issue",
         "bytes": 5232
+      },
+      {
+        "uri": "majordomus://issue/I5275",
+        "kind": "issue",
+        "identity": "I5275",
+        "title": "A hand deploy publishes every chart the Pages workflow publishes, and an anchor's heading clears the sticky header",
+        "description": "scripts/site-deploy reads the trends series with `scripts/pages trends` before it builds, and refuses to publish without it unless --no-trends says so; the base template gives the document a scroll padding as tall as the sticky header at phone and desktop width.",
+        "path": ".ai/repo/project/issues/I5275.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2797
       },
       {
         "uri": "majordomus://issue/I5288",
@@ -140511,7 +140599,7 @@
         "path": ".ai/repo/knowledge/candidates/s-20261129095652-996e-63532f2292a4.md",
         "section": "knowledge",
         "source_class": "candidates",
-        "bytes": 1464,
+        "bytes": 1713,
         "tags": [
           "derived",
           "observation"
@@ -140992,6 +141080,36 @@
         "section": "knowledge",
         "source_class": "curated",
         "bytes": 3136,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261226133506-5815-9ce791894a09",
+        "kind": "knowledge",
+        "identity": "s-20261226133506-5815-9ce791894a09",
+        "title": "Check every workflow that calls a changed adapter",
+        "description": "PR metadata needs the same plan reader as issue projection on a clean runner.",
+        "path": ".ai/repo/knowledge/curated/s-20261226133506-5815-9ce791894a09.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1535,
+        "tags": [
+          "derived",
+          "observation"
+        ]
+      },
+      {
+        "uri": "majordomus://knowledge/s-20261226133506-5815-b4d8effce3b8",
+        "kind": "knowledge",
+        "identity": "s-20261226133506-5815-b4d8effce3b8",
+        "title": "Check the authored paths after replaying a stranded branch",
+        "description": "A conflict-free rebase can still leave the generated site out of date.",
+        "path": ".ai/repo/knowledge/curated/s-20261226133506-5815-b4d8effce3b8.md",
+        "section": "knowledge",
+        "source_class": "curated",
+        "bytes": 1274,
         "tags": [
           "derived",
           "observation"
@@ -148089,7 +148207,7 @@
         "path": ".ai/repo/skills/integrator/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 17731,
+        "bytes": 19077,
         "tags": [
           "integration",
           "landing",
@@ -148176,7 +148294,7 @@
         "path": ".ai/repo/skills/rebaser/SKILL.md",
         "section": "skills",
         "source_class": "skill",
-        "bytes": 7271,
+        "bytes": 9354,
         "tags": [
           "integration",
           "merge",
@@ -149974,7 +150092,7 @@
         "identity": "test/cases/3027_the_release_path_goes_first.sh",
         "path": "test/cases/3027_the_release_path_goes_first.sh",
         "source_class": "case",
-        "bytes": 26689
+        "bytes": 29817
       },
       {
         "uri": "majordomus://test/test/cases/3028_the_pages_job_waits_for_its_deployment.sh",
@@ -151726,7 +151844,7 @@
         "identity": "test/cases/3970_a_pull_request_carries_its_metadata.sh",
         "path": "test/cases/3970_a_pull_request_carries_its_metadata.sh",
         "source_class": "case",
-        "bytes": 15911
+        "bytes": 18799
       },
       {
         "uri": "majordomus://test/test/cases/3990_a_claim_lapses_when_its_session_stops_progressing.sh",
@@ -152022,7 +152140,7 @@
         "identity": "test/cases/4242_the_runner_is_planned.sh",
         "path": "test/cases/4242_the_runner_is_planned.sh",
         "source_class": "case",
-        "bytes": 9095
+        "bytes": 9650
       },
       {
         "uri": "majordomus://test/test/cases/4251_a_mod_links_nothing_outside_the_repository.sh",
@@ -152777,6 +152895,14 @@
         "bytes": 5899
       },
       {
+        "uri": "majordomus://test/test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+        "kind": "test",
+        "identity": "test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+        "path": "test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+        "source_class": "case",
+        "bytes": 7944
+      },
+      {
         "uri": "majordomus://test/test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
         "kind": "test",
         "identity": "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
@@ -152857,12 +152983,36 @@
         "bytes": 3112
       },
       {
+        "uri": "majordomus://test/test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "kind": "test",
+        "identity": "test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "path": "test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "source_class": "case",
+        "bytes": 3772
+      },
+      {
         "uri": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
         "kind": "test",
         "identity": "test/cases/534_the_overview_answers_four_questions.sh",
         "path": "test/cases/534_the_overview_answers_four_questions.sh",
         "source_class": "case",
         "bytes": 6860
+      },
+      {
+        "uri": "majordomus://test/test/cases/5352_a_public_surface_declares_its_gates.sh",
+        "kind": "test",
+        "identity": "test/cases/5352_a_public_surface_declares_its_gates.sh",
+        "path": "test/cases/5352_a_public_surface_declares_its_gates.sh",
+        "source_class": "case",
+        "bytes": 5331
+      },
+      {
+        "uri": "majordomus://test/test/cases/5353_the_fleet_pack_ships_pinned_tools.sh",
+        "kind": "test",
+        "identity": "test/cases/5353_the_fleet_pack_ships_pinned_tools.sh",
+        "path": "test/cases/5353_the_fleet_pack_ships_pinned_tools.sh",
+        "source_class": "case",
+        "bytes": 7801
       },
       {
         "uri": "majordomus://test/test/cases/5355_the_ui_audit_waits_for_its_server_by_time.sh",
@@ -152903,6 +153053,14 @@
         "path": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
         "source_class": "case",
         "bytes": 2082
+      },
+      {
+        "uri": "majordomus://test/test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
+        "kind": "test",
+        "identity": "test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
+        "path": "test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
+        "source_class": "case",
+        "bytes": 4021
       },
       {
         "uri": "majordomus://test/test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
@@ -153966,7 +154124,7 @@
         "identity": "test/cases/894_github_sync_applies_only_the_trunk.sh",
         "path": "test/cases/894_github_sync_applies_only_the_trunk.sh",
         "source_class": "case",
-        "bytes": 15003
+        "bytes": 15534
       },
       {
         "uri": "majordomus://test/test/cases/895_a_finished_task_does_not_satisfy_an_intent.sh",
@@ -155238,7 +155396,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1521
+      "objects": 1529
     },
     {
       "name": "knowledge",
@@ -155248,7 +155406,7 @@
       "identity": [
         "id"
       ],
-      "objects": 279
+      "objects": 281
     },
     {
       "name": "mesh-declaration",
@@ -155400,7 +155558,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 772
+      "objects": 777
     },
     {
       "name": "use-case",

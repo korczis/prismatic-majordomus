@@ -20,7 +20,7 @@
 {%- set page_lang = "en" -%}
 {%- if page is defined and page.extra.lang is defined -%}{%- set_global page_lang = page.extra.lang -%}{%- endif -%}
 <!doctype html>
-<html lang="{{ page_lang }}" class="scroll-smooth" data-theme-key="{{ design.theme.storage_key }}" data-theme-class="{{ design.theme.class }}" data-design="{{ design.design }}">
+<html lang="{{ page_lang }}" class="scroll-smooth scroll-pt-28 lg:scroll-pt-20" data-theme-key="{{ design.theme.storage_key }}" data-theme-class="{{ design.theme.class }}" data-design="{{ design.design }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

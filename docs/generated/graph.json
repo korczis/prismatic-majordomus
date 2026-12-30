@@ -94253,6 +94253,85 @@
         }
       },
       {
+        "id": "majordomus://issue/I5162",
+        "kind": "issue",
+        "label": "I5162",
+        "summary": "No lock trusts mkdir's exit status: the generic, installer, derive and github-sync locks hold on an O_EXCL owner file",
+        "route": "/cockpit/objects/issue/i5162",
+        "source": ".ai/repo/project/issues/I5162.yaml",
+        "facts": {
+          "created_at": "2026-12-12",
+          "depends_on": [],
+          "evidence_required": [
+            "suite"
+          ],
+          "milestone": "ci-critical-path",
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "lib/common.sh",
+            "lib/machine_lock.sh",
+            "scripts/github-sync",
+            "share/install/install.sh.in",
+            "site/static/install.sh",
+            "test/lib.sh",
+            "test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+            "test/cases/894_github_sync_applies_only_the_trunk.sh",
+            ".ai/repo/project/issues/I5162.yaml"
+          ],
+          "serves": [],
+          "slug": "no-lock-trusts-mkdirs-exit-status",
+          "updated_at": "2026-12-12",
+          "validation": [
+            "bash test/run.sh 5205_no_lock_trusts_mkdirs_exit_status 894_github_sync_applies_only_the_trunk",
+            "bash test/run.sh 1018_one_derive_at_a_time_and_no_orphans 220_exactly_once_close 4798_an_interrupted_update_recovers 85_installer",
+            "majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5167",
+        "kind": "issue",
+        "label": "I5167",
+        "summary": "Only the release's own Pages deploy holds the release path, never validate's evidence refresh",
+        "route": "/cockpit/objects/issue/i5167",
+        "source": ".ai/repo/project/issues/I5167.yaml",
+        "facts": {
+          "created_at": "2026-12-12",
+          "depends_on": [],
+          "evidence_required": [
+            "only_the_release_deploy_holds_the_path_case"
+          ],
+          "milestone": "ci-critical-path",
+          "non_scope": [
+            "The first-red self-cancel of a pull request's run (I2664), which accounts for most cancelled validate jobs and is by design",
+            "Changing when the evidence refresh dispatches pages",
+            "Changing yield, preempt or resume beyond what counts as the release deploy"
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "debugging",
+          "scope": [
+            ".ai/repo/project/issues/I5167.yaml",
+            ".ai/repo/ci/release-path.yaml",
+            ".github/workflows/pages.yml",
+            ".github/workflows/release.yml",
+            "scripts/ci/release-path",
+            "test/cases/3027_the_release_path_goes_first.sh",
+            "docs/CI.md"
+          ],
+          "serves": [],
+          "slug": "only-the-release-deploy-holds-the-path",
+          "updated_at": "2026-12-12",
+          "validation": [
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3027_the_release_path_goes_first",
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 26_ci_wiring",
+            "actionlint .github/workflows/pages.yml .github/workflows/release.yml"
+          ]
+        }
+      },
+      {
         "id": "majordomus://issue/I5193",
         "kind": "issue",
         "label": "I5193",
@@ -94413,6 +94492,227 @@
           "validation": [
             "bin/majordomus plan validate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib offload"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5223",
+        "kind": "issue",
+        "label": "I5223",
+        "summary": "An at-finish refusal names the reason its gate gave, whether or not the gate prints a FAIL line",
+        "route": "/cockpit/objects/issue/i5223",
+        "source": ".ai/repo/project/issues/I5223.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "In a fixture repository whose at-finish gate prints `not yet: abc123 is not on origin/main` and exits 10, finish --outcome completed exits 10 and its refusal line ends with that text",
+            "A gate that prints a FAIL line followed by an ok line and exits 10 is refused with the FAIL line, never the ok line",
+            "Case 5348 fails against master's lib/gates.sh and passes after the change; case 275 still passes",
+            "docs/CI.md names the line an exit-10 refusal carries"
+          ],
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "at_finish_refusal_names_its_reason_case"
+          ],
+          "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+          "non_scope": [
+            "The fleet pack's done gate itself: it lives with the owner's pack, not in this repository",
+            "The exit codes and their meaning (0 passes, 10 refuses, anything else is unverified)",
+            "Doctor's check of a vendored rule's prerequisites (I5224) and patch-equivalent landing in the done gate (I5225)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "debugging",
+          "scope": [
+            "lib/gates.sh",
+            "test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+            "docs/CI.md",
+            ".ai/repo/project/issues/I5223.yaml"
+          ],
+          "serves": [
+            "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
+          ],
+          "slug": "an-at-finish-refusal-names-its-reason",
+          "validation": [
+            "MJ_TEST_JOBS=2 bash test/run.sh 5348_an_at_finish_refusal_names_its_reason 275_publication_is_current",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5224",
+        "kind": "issue",
+        "label": "I5224",
+        "summary": "A vendored rule declares the policy keys and gate kinds it needs, and doctor fails when the repository lacks them",
+        "route": "/cockpit/objects/issue/i5224",
+        "source": ".ai/repo/project/issues/I5224.yaml",
+        "facts": {
+          "created_at": "2026-12-15",
+          "depends_on": [],
+          "evidence_required": [
+            "vendored_rule_requirements_case"
+          ],
+          "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+          "non_scope": [
+            "Editing the fleet pack, which lives on the owner's machine and is delivered by `majordomus rules vendor update`",
+            "Running the at-finish gate from doctor: doctor checks that the gate is declared, finish runs it",
+            "Turning on a requirement for the repository: doctor names what is missing, it never edits the policy"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "lib/rules.sh",
+            "lib/fleet.sh",
+            "lib/doctor.sh",
+            "lib/doctrine.sh",
+            "share/schemas/majordomus/rule",
+            "docs/DOCTRINE.md",
+            "test/cases/5398_a_vendored_rule_names_what_it_needs.sh",
+            ".ai/repo/project/issues/I5224.yaml"
+          ],
+          "serves": [
+            "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
+          ],
+          "slug": "a-vendored-rule-names-what-it-needs",
+          "validation": [
+            "MJ_TEST_JOBS=2 bash test/run.sh <the case this issue adds>",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5225",
+        "kind": "issue",
+        "label": "I5225",
+        "summary": "A done gate reads a head as landed when the trunk holds it by patch, not only by ancestry, and a task outlives the worktree it ran in",
+        "route": "/cockpit/objects/issue/i5225",
+        "source": ".ai/repo/project/issues/I5225.yaml",
+        "facts": {
+          "created_at": "2026-12-15",
+          "depends_on": [
+            "I4333"
+          ],
+          "evidence_required": [
+            "landed_by_patch_case",
+            "task_outlives_its_worktree_case"
+          ],
+          "milestone": "finished-work-reaches-a-verified-release",
+          "non_scope": [
+            "The fleet pack's done gate script, which lives in the owner's pack and the adopters",
+            "The readers I4333 changes (cleanup, topology, convergence, release lookup): this issue reuses its predicate and adds the rebase rule and the command",
+            "Fetching from the forge inside the command: the forge rule reads an observation already made, else answers 12"
+          ],
+          "parallel_safe": false,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "apps/majordomus-cli/src/integration/relation.rs",
+            "apps/majordomus-cli/src/capability/builtin",
+            "apps/majordomus-cli/src/commands",
+            "lib/common.sh",
+            "lib/doctor.sh",
+            "lib/finish.sh",
+            "docs/CI.md",
+            "docs/WORKTREES.md",
+            "test/cases/5399_a_rewritten_landing_is_still_landed.sh",
+            ".ai/repo/project/issues/I5225.yaml"
+          ],
+          "serves": [
+            "finished-work-reaches-a-verified-release#finished-work-names-its-landing"
+          ],
+          "slug": "a-rewritten-landing-is-still-landed",
+          "validation": [
+            "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::relation::",
+            "MJ_TEST_JOBS=2 bash test/run.sh <the cases this issue adds>",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5242",
+        "kind": "issue",
+        "label": "I5242",
+        "summary": "doctor fails a repository that publishes a surface and declares no site-audit and Markdown gate, unless the policy says `surfaces.public: none` and why",
+        "route": "/cockpit/objects/issue/i5242",
+        "source": ".ai/repo/project/issues/I5242.yaml",
+        "facts": {
+          "created_at": "2026-12-15",
+          "current_state": "A repository that deploys a site and declares no gate that audits it gets 0 failures from doctor.",
+          "depends_on": [],
+          "evidence_required": [
+            "a_public_surface_declares_its_gates_case"
+          ],
+          "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+          "non_scope": [
+            "Running the audit or the Markdown gate: doctor checks they are declared; I5241 runs them at a stage and CI runs them",
+            "What a site audit or a Markdown gate checks (the owner's site-audit skill and the fleet rule say)",
+            "The general `requires` field of vendored rules (I5224)",
+            "Reading the forge or the published site to find a surface: doctor reads the tree, the policy and the local refs"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5242.yaml",
+            "lib/gates.sh",
+            "lib/doctor.sh",
+            "share/skeleton/policy.yaml",
+            "share/schemas/majordomus/policy/policy.v1.schema.json",
+            "share/allow/policy.txt",
+            ".ai/repo/ci/gates.yaml",
+            "docs/CI.md",
+            "docs/ADOPTION.md",
+            "test/cases/5352_a_public_surface_declares_its_gates.sh"
+          ],
+          "serves": [
+            "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
+          ],
+          "slug": "a-public-surface-declares-its-gates",
+          "validation": [
+            "bash test/run.sh 5352_a_public_surface_declares_its_gates 3340_a_fresh_init_leaves_doctor_clean 03_update",
+            "bin/majordomus doctor",
+            "bin/majordomus plan validate"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://issue/I5243",
+        "kind": "issue",
+        "label": "I5243",
+        "summary": "The fleet pack ships a runnable tool pinned by version and sha256, installed executable under rules/vendor/fleet/bin/, and doctor fails a copy that changed",
+        "route": "/cockpit/objects/issue/i5243",
+        "source": ".ai/repo/project/issues/I5243.yaml",
+        "facts": {
+          "created_at": "2026-12-15",
+          "current_state": "A fleet pack carries rules, skills and kits. A tool a fleet rule needs is copied into each adopter by hand, at whatever version the copier had.",
+          "depends_on": [],
+          "evidence_required": [
+            "the_fleet_pack_ships_pinned_tools_case"
+          ],
+          "milestone": "a-downstream-adopters-findings-are-fixed-in-the-tool",
+          "non_scope": [
+            "The pack itself and its rule text, which live on the owner's machine (~/.config/majordomus/fleet) and change there",
+            "Fetching a tool from the network: the pack is a directory on the machine, and the pin is checked against its bytes",
+            "Which gate runs the tool, and when: the adopter's CI model declares it (I5241 runs a gate at a stage)",
+            "The pack's source as a reviewed git repository (I5149)"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            ".ai/repo/project/issues/I5243.yaml",
+            "lib/fleet.sh",
+            "docs/DOCTRINE.md",
+            "test/cases/5353_the_fleet_pack_ships_pinned_tools.sh"
+          ],
+          "serves": [
+            "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
+          ],
+          "slug": "the-fleet-pack-ships-pinned-tools",
+          "validation": [
+            "bash test/run.sh 5353_the_fleet_pack_ships_pinned_tools 4225_the_fleet_pack_installs_only_what_it_lists 4227_a_fleet_skill_is_proved_by_its_pack",
+            "bin/majordomus plan validate"
           ]
         }
       },
@@ -94922,6 +95222,48 @@
           ],
           "verified_at": "2026-12-22T16:38:51Z",
           "verified_event": "sha256:1e26a5ab559c5119812d6c2e801327f6104d5b52bd917d9ce62b82e952ee6c06"
+        }
+      },
+      {
+        "id": "majordomus://issue/I5275",
+        "kind": "issue",
+        "label": "I5275",
+        "summary": "A hand deploy publishes every chart the Pages workflow publishes, and an anchor's heading clears the sticky header",
+        "route": "/cockpit/objects/issue/i5275",
+        "source": ".ai/repo/project/issues/I5275.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "Case 5361 fails on site-deploy and base.html as they were at ced305d and passes on the fix",
+            "After the next deploy, https://majordomus.dev/trends/ draws its series and an anchor link's heading is fully visible below the header at 390 and 1280 wide"
+          ],
+          "created_at": "2026-12-17",
+          "depends_on": [
+            "I5274"
+          ],
+          "evidence_required": [
+            "a_hand_deploy_publishes_every_chart"
+          ],
+          "milestone": "surfaces-never-disagree",
+          "non_scope": [
+            "pages.yml still publishes without the series when the forge cannot be read in time (a warning, by I4380); carrying the previous series forward is separate work",
+            "The age of /economics/'s newest run (2026-10-24), which no gate bounds yet",
+            "Mermaid 11 to 13, ECharts 6.0 to 6.1, Cytoscape 3.33 to 3.35"
+          ],
+          "parallel_safe": true,
+          "priority": "p1",
+          "profile": "implementation",
+          "scope": [
+            "scripts/site-deploy",
+            "site/templates/base.html",
+            "test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
+            ".ai/repo/project/issues/I5275.yaml"
+          ],
+          "serves": [],
+          "slug": "a-hand-deploy-publishes-every-chart",
+          "updated_at": "2026-12-17",
+          "validation": [
+            "MJ_TEST_JOBS=2 bash test/run.sh 5361_a_hand_deploy_publishes_every_chart 5360_a_hand_deploy_builds_from_the_committed_data"
+          ]
         }
       },
       {
@@ -100277,7 +100619,7 @@
         "summary": "on 2026-11-29 jetson's freshly restarted 1.4.0 hub answered mesh verify ok:false on rejections: 209 refused for capacity from 9d652b2c-1baf3f33, an older runtime of the same node (a 0.24.0 debug build serving the host's stale primary checkout on 8741, started by an interactive ssh login). The remediation said to count the journal's events per node, but the journal held 6 events of that node, so the remediation did not lead to the cause",
         "route": "/cockpit/objects/knowledge/s-20261129095652-996e-63532f2292a4",
         "source": ".ai/repo/knowledge/candidates/s-20261129095652-996e-63532f2292a4.md",
-        "status": "candidate",
+        "status": "superseded",
         "facts": {
           "about": "command:mesh.verify",
           "class": "lesson",
@@ -100924,6 +101266,46 @@
           "date": "2026-12-17",
           "epistemics": "observed",
           "route": "enforcement",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261226133506-5815-9ce791894a09",
+        "kind": "knowledge",
+        "label": "s-20261226133506-5815-9ce791894a09",
+        "summary": "Check every workflow that calls a changed adapter",
+        "route": "/cockpit/objects/knowledge/s-20261226133506-5815-9ce791894a09",
+        "source": ".ai/repo/knowledge/curated/s-20261226133506-5815-9ce791894a09.md",
+        "status": "verified",
+        "facts": {
+          "about": ".github/workflows/pr-meta.yml",
+          "class": "lesson",
+          "date": "2026-12-26",
+          "epistemics": "observed",
+          "route": "project",
+          "tags": [
+            "derived",
+            "observation"
+          ]
+        }
+      },
+      {
+        "id": "majordomus://knowledge/s-20261226133506-5815-b4d8effce3b8",
+        "kind": "knowledge",
+        "label": "s-20261226133506-5815-b4d8effce3b8",
+        "summary": "Check the authored paths after replaying a stranded branch",
+        "route": "/cockpit/objects/knowledge/s-20261226133506-5815-b4d8effce3b8",
+        "source": ".ai/repo/knowledge/curated/s-20261226133506-5815-b4d8effce3b8.md",
+        "status": "verified",
+        "facts": {
+          "about": ".ai/repo/skills/rebaser/SKILL.md",
+          "class": "lesson",
+          "date": "2026-12-26",
+          "epistemics": "observed",
+          "route": "project",
           "tags": [
             "derived",
             "observation"
@@ -125966,6 +126348,13 @@
         "source": "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+        "kind": "test",
+        "label": "test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+        "route": "/cockpit/objects/test/test-cases-5205-no-lock-trusts-mkdirs-exit-status-sh",
+        "source": "test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
         "kind": "test",
         "label": "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
@@ -126036,11 +126425,32 @@
         "source": "test/cases/5343_proton_is_an_offload_host.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "kind": "test",
+        "label": "test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "route": "/cockpit/objects/test/test-cases-5348-an-at-finish-refusal-names-its-reason-sh",
+        "source": "test/cases/5348_an_at_finish_refusal_names_its_reason.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
         "kind": "test",
         "label": "test/cases/534_the_overview_answers_four_questions.sh",
         "route": "/cockpit/objects/test/test-cases-534-the-overview-answers-four-questions-sh",
         "source": "test/cases/534_the_overview_answers_four_questions.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5352_a_public_surface_declares_its_gates.sh",
+        "kind": "test",
+        "label": "test/cases/5352_a_public_surface_declares_its_gates.sh",
+        "route": "/cockpit/objects/test/test-cases-5352-a-public-surface-declares-its-gates-sh",
+        "source": "test/cases/5352_a_public_surface_declares_its_gates.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5353_the_fleet_pack_ships_pinned_tools.sh",
+        "kind": "test",
+        "label": "test/cases/5353_the_fleet_pack_ships_pinned_tools.sh",
+        "route": "/cockpit/objects/test/test-cases-5353-the-fleet-pack-ships-pinned-tools-sh",
+        "source": "test/cases/5353_the_fleet_pack_ships_pinned_tools.sh"
       },
       {
         "id": "majordomus://test/test/cases/5355_the_ui_audit_waits_for_its_server_by_time.sh",
@@ -126076,6 +126486,13 @@
         "label": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
         "route": "/cockpit/objects/test/test-cases-5360-a-hand-deploy-builds-from-the-committed-data-sh",
         "source": "test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
+        "kind": "test",
+        "label": "test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
+        "route": "/cockpit/objects/test/test-cases-5361-a-hand-deploy-publishes-every-chart-sh",
+        "source": "test/cases/5361_a_hand_deploy_publishes_every_chart.sh"
       },
       {
         "id": "majordomus://test/test/cases/5366_the_site_probe_binds_the_port_it_takes.sh",
@@ -171972,6 +172389,26 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5162",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5162",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5167",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5167",
+        "target": "majordomus://milestone/ci-critical-path",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://issue/I5193",
         "target": "kind:issue",
         "kind": "is_a"
@@ -172009,6 +172446,61 @@
       {
         "source": "majordomus://issue/I5208",
         "target": "majordomus://milestone/a-session-proceeds-through-the-mesh",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5223",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5223",
+        "target": "majordomus://milestone/a-downstream-adopters-findings-are-fixed-in-the-tool",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5224",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5224",
+        "target": "majordomus://milestone/a-downstream-adopters-findings-are-fixed-in-the-tool",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5225",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5225",
+        "target": "majordomus://issue/I4333",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5225",
+        "target": "majordomus://milestone/finished-work-reaches-a-verified-release",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5242",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5242",
+        "target": "majordomus://milestone/a-downstream-adopters-findings-are-fixed-in-the-tool",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5243",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5243",
+        "target": "majordomus://milestone/a-downstream-adopters-findings-are-fixed-in-the-tool",
         "kind": "belongs_to"
       },
       {
@@ -172143,6 +172635,21 @@
       },
       {
         "source": "majordomus://issue/I5274",
+        "target": "majordomus://milestone/surfaces-never-disagree",
+        "kind": "belongs_to"
+      },
+      {
+        "source": "majordomus://issue/I5275",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5275",
+        "target": "majordomus://issue/I5274",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5275",
         "target": "majordomus://milestone/surfaces-never-disagree",
         "kind": "belongs_to"
       },
@@ -173673,6 +174180,16 @@
       },
       {
         "source": "majordomus://knowledge/s-20261217205303-3081-e2a17da15ce1",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261226133506-5815-9ce791894a09",
+        "target": "kind:knowledge",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://knowledge/s-20261226133506-5815-b4d8effce3b8",
         "target": "kind:knowledge",
         "kind": "is_a"
       },
@@ -180977,6 +181494,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -181027,7 +181549,22 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/534_the_overview_answers_four_questions.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5352_a_public_surface_declares_its_gates.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5353_the_fleet_pack_ships_pinned_tools.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -181053,6 +181590,11 @@
       },
       {
         "source": "majordomus://test/test/cases/5360_a_hand_deploy_builds_from_the_committed_data.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/5361_a_hand_deploy_publishes_every_chart.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -186188,8 +186730,8 @@
       }
     ],
     "metadata": {
-      "nodes": 4995,
-      "edges": 11236,
+      "nodes": 5010,
+      "edges": 11261,
       "acyclic": false,
       "truncated": false
     }

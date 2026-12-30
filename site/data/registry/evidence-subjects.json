@@ -15258,6 +15258,18 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:5352_a_public_surface_declares_its_gates",
+          "path": "test/cases/5352_a_public_surface_declares_its_gates.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:5353_the_fleet_pack_ships_pinned_tools",
+          "path": "test/cases/5353_the_fleet_pack_ships_pinned_tools.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:5367_doctor_names_a_test_that_inherits_the_hooks_git",
           "path": "test/cases/5367_doctor_names_a_test_that_inherits_the_hooks_git.sh",
           "category": "e2e"
@@ -15458,6 +15470,18 @@
           "via": "negative",
           "test": "suite:4400_a_profile_axis_names_the_limit_it_derives",
           "path": "test/cases/4400_a_profile_axis_names_the_limit_it_derives.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:5352_a_public_surface_declares_its_gates",
+          "path": "test/cases/5352_a_public_surface_declares_its_gates.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:5353_the_fleet_pack_ships_pinned_tools",
+          "path": "test/cases/5353_the_fleet_pack_ships_pinned_tools.sh",
           "category": "e2e"
         },
         {
@@ -16321,6 +16345,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:5348_an_at_finish_refusal_names_its_reason",
+          "path": "test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:572_verification_records_the_tree_it_proved",
           "path": "test/cases/572_verification_records_the_tree_it_proved.sh",
           "category": "e2e"
@@ -16413,6 +16443,12 @@
           "via": "negative",
           "test": "suite:4610_a_push_names_a_tree_its_branch_did_not_verify",
           "path": "test/cases/4610_a_push_names_a_tree_its_branch_did_not_verify.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:5348_an_at_finish_refusal_names_its_reason",
+          "path": "test/cases/5348_an_at_finish_refusal_names_its_reason.sh",
           "category": "e2e"
         },
         {
@@ -19218,6 +19254,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:5353_the_fleet_pack_ships_pinned_tools",
+          "path": "test/cases/5353_the_fleet_pack_ships_pinned_tools.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:5386_a_scenario_is_recorded_without_the_fleet_pack",
           "path": "test/cases/5386_a_scenario_is_recorded_without_the_fleet_pack.sh",
           "category": "e2e"
@@ -19298,6 +19340,12 @@
           "via": "negative",
           "test": "suite:4225_the_fleet_pack_installs_only_what_it_lists",
           "path": "test/cases/4225_the_fleet_pack_installs_only_what_it_lists.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "negative",
+          "test": "suite:5353_the_fleet_pack_ships_pinned_tools",
+          "path": "test/cases/5353_the_fleet_pack_ships_pinned_tools.sh",
           "category": "e2e"
         },
         {
@@ -31963,6 +32011,7 @@
     "suite:5067_every_forge_reference_is_pinned_and_proven",
     "suite:5074_the_observatory_draws_the_blackboard",
     "suite:5076_blackboard_actions_go_through_capabilities",
+    "suite:5205_no_lock_trusts_mkdirs_exit_status",
     "suite:5217_a_hand_written_page_is_never_resolved_as_derived",
     "suite:5252_lsof_warnings_are_not_holes",
     "suite:529_the_preflight_reads_the_one_verdict",
@@ -31977,6 +32026,7 @@
     "suite:5358_a_mailbox_comment_reaches_its_recipient",
     "suite:535_content_links_name_the_built_commit",
     "suite:5360_a_hand_deploy_builds_from_the_committed_data",
+    "suite:5361_a_hand_deploy_publishes_every_chart",
     "suite:5366_the_site_probe_binds_the_port_it_takes",
     "suite:536_the_coverage_gate_names_the_failing_test",
     "suite:5377_a_head_off_the_trunk_is_not_refused_for_the_trunks_deploy",

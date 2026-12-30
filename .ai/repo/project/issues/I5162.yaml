@@ -1,0 +1,39 @@
+id: I5162
+milestone: ci-critical-path
+title: "No lock trusts mkdir's exit status: the generic, installer, derive and github-sync locks hold on an O_EXCL owner file"
+slug: no-lock-trusts-mkdirs-exit-status
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "Every remaining shell lock that took exclusion from `mkdir`'s exit status holds instead on an owner file created with the shell's noclobber redirection (O_CREAT|O_EXCL): mj_lock_take in lib/common.sh (through the shared mj_dir_lock_take, which scripts/github-sync's apply lock also uses), the installer's prefix lock in share/install/install.sh.in and so in the public site/static/install.sh, and the derive's machine lock in lib/machine_lock.sh. A `mkdir` that exits 0 for a directory that already exists lets no second process in."
+why: "I5161 found that GitHub's ubuntu-latest is Ubuntu 26.04, whose /usr/bin/mkdir is uutils coreutils 0.8.0: when mkdir(2) fails on a path that is a directory it still exits 0 (uutils issue #13970, fixed upstream after 0.8.0), so `while ! mkdir \"$lock\"` let two adr proposers in (master 84f3d183a009, validate run 48971524017). I5161 (PR #3626, case 5204) fixed lib/adr.sh alone. The same construct guarded the generic lock (session close, the session pointer, the outbox drain), the installer that majordomus.dev/install.sh serves to users' machines, Ubuntu 26.04 among them, the machine lock every derive takes, and github-sync's one-apply-at-a-time lock."
+current_state: "Measured at origin/master 84f3d183a009 on 2026-12-12: lib/common.sh:1670 `while ! mkdir \"$lock\"`, share/install/install.sh.in:578 and site/static/install.sh:607 `while ! mkdir \"$MJ_LOCK\"` with the pid written afterwards with a clobbering `>`, lib/machine_lock.sh:216 `mkerr=\"$(mkdir \"$MJ_LOCK_DIR\" 2>&1)\"` then a clobbering owner write, scripts/github-sync:201 `if ! mkdir \"$APPLY_LOCK\"` then a clobbering owner write. With a `mkdir` on PATH that exits 0 whenever the directory exists, each of them took a lock a live process held: mj_lock_take returned 0, the installer overwrote a live installation's pid, `scripts/derive --locked` ran its command under another session's lock, and `github-sync --apply` applied under a held lock. With a `mkdir` that models the 0.8.0 race (stat, a 20 ms window, mkdir(2), exit 0 for a directory), 12 concurrent mj_lock_take callers breached the lock 9 to 11 times in three runs and 6 concurrent installers 5 times under sh and under dash."
+desired_state: "lib/common.sh's mj_dir_lock_take makes the directory and then creates DIR/owner with noclobber, and only the process that created it holds the lock; mj_lock_take, its stale break and mj_lock_release (which now leaves a lock whose owner names another process) go through it, and github-sync's apply lock takes it with the same owner line as before. The installer's take_lock creates .lock/pid with noclobber in POSIX sh, which sh, dash and bash honour. The machine lock creates its owner with noclobber. Case 5205 meets each with a `mkdir` that lies and with the race; case 894 meets the apply lock with the lying `mkdir`. test/lib.sh carries the two `mkdir`s (mkdir_that_lies, mkdir_that_races)."
+scope:
+  - "lib/common.sh"
+  - "lib/machine_lock.sh"
+  - "scripts/github-sync"
+  - "share/install/install.sh.in"
+  - "site/static/install.sh"
+  - "test/lib.sh"
+  - "test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh"
+  - "test/cases/894_github_sync_applies_only_the_trunk.sh"
+  - ".ai/repo/project/issues/I5162.yaml"
+non_scope:
+  - "lib/adr.sh's identity lock, which I5161 (PR #3626, case 5204) fixes"
+  - "The offload queue's TAKE script in apps/majordomus-cli/src/offload/queue.rs (`mkdir \"$1\" || exit 3; : > \"$1/$2\"`), run on the declared offload hosts: none runs uutils coreutils (lundra is Linux Mint 22.3 with GNU coreutils 9.4, the others macOS), and a fix there changes its RECLAIM and RELEASE scripts and their Rust tests; it is its own slice"
+  - "Pinning the runner image or installing GNU coreutils in CI"
+depends_on: []
+acceptance_criteria:
+  - "Case 5205 fails against origin/master 84f3d183a009's lib/common.sh, site/static/install.sh and lib/machine_lock.sh, each in turn (mj_lock_take returns 0 under a live holder; an installer takes a live installation's lock; `scripts/derive --locked` exits 0 under a live owner), and passes with the change"
+  - "Case 894 fails against origin/master's scripts/github-sync (an apply under a held lock exits 0) and passes with the change"
+  - "Cases 1018, 220, 4798, 85, 86 and the shell-floor cases (3480, 08, 28, 413, 617, 721) pass unchanged"
+validation:
+  - "bash test/run.sh 5205_no_lock_trusts_mkdirs_exit_status 894_github_sync_applies_only_the_trunk"
+  - "bash test/run.sh 1018_one_derive_at_a_time_and_no_orphans 220_exactly_once_close 4798_an_interrupted_update_recovers 85_installer"
+  - "majordomus plan validate"
+evidence_required:
+  - suite
+serves: []
+created_at: 2026-12-12
+updated_at: 2026-12-12

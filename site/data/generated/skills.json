@@ -215,7 +215,7 @@
       "title": "Take finished work to a verified master",
       "description": "Carry a finished change from an open pull request to master and beyond through the one integration engine and the one landing seat, answering at each stage why it is not there yet and stopping only at a landing verified on master, a release, or a named blocker with its next act.",
       "status": "active",
-      "version": 9,
+      "version": 10,
       "tags": [
         "integration",
         "landing",
@@ -241,7 +241,7 @@
         "the measurements of the attempt (wait, check time, retries), read from the engine, never estimated"
       ],
       "path": ".ai/repo/skills/integrator/SKILL.md",
-      "sha256": "6728bcecaca0933fc4123b0f6b3cb724e755c66b11b678607ee5ff8898efd6af",
+      "sha256": "2485d57e516c0f5618db352669af717778f0a016753f78e5a4155aa0bc8ba900",
       "examples": [
         {
           "path": ".ai/repo/skills/integrator/examples/finished-but-not-on-master.md",
@@ -425,7 +425,7 @@
       "title": "Bring a branch current by the cheapest safe strategy",
       "description": "Decide, from the integration engine's own assessment, whether a branch needs nothing, master merged in, a repair by its owner, a fresh branch from master or to wait, and carry out only that, with every rewrite preceded by a rescue ref and every push a fast-forward.",
       "status": "active",
-      "version": 1,
+      "version": 2,
       "tags": [
         "integration",
         "merge",
@@ -450,7 +450,7 @@
         "the head pushed, the run of the required check it started, and the queue read again afterwards"
       ],
       "path": ".ai/repo/skills/rebaser/SKILL.md",
-      "sha256": "f0aef975a88083e702abab84e51c69a96f262aa48540cd74787196af355b94b9",
+      "sha256": "fd9ef1acfeb837a82ac6ce9d4b01beecb34b698ebae00ffc483eb9b3ab996132",
       "examples": [
         {
           "path": ".ai/repo/skills/rebaser/examples/a-link-behind-master.md",

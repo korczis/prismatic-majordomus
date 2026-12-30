@@ -46,8 +46,14 @@ release_path:
   verdict: .github/workflows/validate.yml
   record_branch_prefix: release/record-
   # the deploy the release asks for: a pages run of the trunk dispatched by the release's token
+  # and named by it. The token is every workflow's, so the name decides (I5167): release.yml
+  # dispatches with `cause: release` and pages.yml's run-name turns that into this title. On
+  # 2026-12-12 the evidence job of master's validate dispatched pages with the same token, was
+  # read as the release deploy, and every pull request's validate that planned while it waited
+  # for a runner cancelled itself (21:55Z to 22:16Z, #3616, #3627, #3442, #3628, #3625).
   pages: .github/workflows/pages.yml
   pages_dispatched_by: github-actions[bot]
+  pages_release_title: 'pages (the release deploy)'
   trunk: master
 
 yield:

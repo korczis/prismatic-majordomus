@@ -5,7 +5,7 @@ weight = 6
 [extra]
 id = "integrator"
 status = "active"
-version = 9
+version = 10
 source = ".ai/repo/skills/integrator/SKILL.md"
 +++
 {% raw %}
@@ -95,9 +95,11 @@ when its own pre-push judgement passed, not when it is committed:
   (ADR 0224): on 2026-11-05 `git merge --no-ff` of #2931 into train 27 auto-merged every file and
   the commit hook refused, leaving `MERGE_HEAD` staged. Build first (`cargo build --locked
   --manifest-path apps/majordomus-cli/Cargo.toml` in the worktree), then for each member
-  `git merge --no-ff --no-commit <member>`, `scripts/derive` while the merge is staged,
-  `git add -A`, `git commit`: the pre-commit pages gate refuses a merge commit whose derived
-  data is stale (candidate s-20261028115702-2cb6-c77d6b5c9317, met again the same day). Then,
+  run `git merge --no-ff --no-commit <member>`. Check `MERGE_HEAD` before proceeding. If
+  the member was already included, skip it. Resolve and stage each conflict by path before
+  `scripts/derive`. Inspect the index, including regenerated files, then commit. The
+  pre-commit pages gate refuses a merge commit whose derived data is stale
+  (candidate s-20261028115702-2cb6-c77d6b5c9317, met again the same day). Then,
   once after the last member's merge commit, derive again and commit what it changes on its
   own. `site/data/generated/delivery.json` observes HEAD by design (I3836), and a staged merge
   has not moved it, so the derive before the commit observed the pre-merge head and missed
@@ -106,13 +108,13 @@ when its own pre-push judgement passed, not when it is committed:
   holds for `majordomus offload derive .` as for `scripts/derive`, and on 2026-11-10 it cost
   two pull requests (#2994, #2998) a full validate each. Rebuild between members only when a
   member changes the crate.
-- **A build host is not a judging host.** The host that builds, derives and commits a top may
-  not carry CI's tools: on 2026-11-05 lundra refused train 25b's top at pre-push with
-  `190_graph_drawing` ("node is not available"), `3196_stale_crate_artifacts_are_pruned_under_cargos_lock`
-  and `3590_the_site_is_derived_in_every_language` red, 45 gates and 193 cases in 314 s against
-  the 180 s bound, while the same head passed run-plan on a host with node and zola 0.23
-  (166 s) and was pushed. Move the commits with `git bundle`, judge and push from the host
-  whose tools match CI's, and say which host judged in the ready report.
+- **Verify on the composer's machine or in CI.** Use `majordomus offload derive .` for a
+  declared build host. A successful derive there proves nothing about the tools available
+  for a pre-push check. Do not start a build there by hand. Respect the 35 GiB floor
+  locally and leave room for what a run writes. Report which checks ran locally, which
+  ran in CI and what still awaits a result. See `docs/OFFLOAD.md`. On 2026-11-05 the same
+  train passed in 166 seconds with Node and Zola after a host without Node refused it in
+  314 seconds. A bundle can transfer commits, but it does not supply the missing tools.
 - **A seat's ledgers live where a session's death cannot take them.** The flake ledger and the
   strategy protocol of the seat that vanished at 11:40Z on 2026-11-05 were board claims
   (`majordomus_announce`), which belong to an MCP connection; its mesh claims and handovers
@@ -179,6 +181,20 @@ when its own pre-push judgement passed, not when it is committed:
   do not re-run it by hand while the release path holds — the re-run yields again.
 - A label other than `ci:full` or `hold` starts no second verdict (I4347,
   `scripts/ci/carried-verdict`); `ci:full` deliberately does.
+- Check the head and the event when only `pr-meta` ran. It runs on `pull_request_target`.
+  A conflicting pull request has no test merge for `validate` to check. Read
+  `gh pr view <n> --json headRefOid,mergeable,mergeStateStatus` and the queue's assessment.
+  Send a conflict to the repair lane before waiting for a verdict on that head.
+- Check the **committed** projection against the proposed title and branch before pushing.
+  A commit that first proves delivery of an issue can change the counts after a derive.
+  Run `MJ_MERGE_TITLE="$title" MJ_MERGE_BRANCH="$branch" scripts/ci/merge-delivery-check`
+  with the intended values on a clean committed head. Require `OK merge-delivery`. The
+  command also exits zero when it skips the check. If the trunk moved, follow the rebaser
+  assessment to integrate it first. If the head or trunk moved the counts, derive again,
+  commit the refreshed projection and repeat the check. If only the proposed merge changes
+  them, check both the title and branch against the issues the head actually delivers.
+  Case 4634 exercises a title change and a trunk change. When a run is cancelled, inspect
+  failed steps before attributing it to a runner or requesting another run.
 - A github-projection failure that says a record is `behind` and "this head did not change
   them" is not the pull request's: either the trunk moved past its base, master's projection
   is still running, or master's projection run failed and did not apply what a landing

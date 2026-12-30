@@ -27,7 +27,7 @@ actor:
   workflow: .github/workflows/pr-meta.yml
   job: project
   # minutes; every step of the job declares a smaller bound of its own
-  bound: 40
+  bound: 60
   fallback: scripts/github-sync --prs --fields milestone,assignee,body --apply
 
 # ---------------------------------------------------------------- when it runs
@@ -67,6 +67,9 @@ permissions:
 # never the code that holds the token. The metadata is projected from the trunk's records; a
 # record only the head carries is named by its id alone.
 checkout: default branch only, whole history; never the head
+# The adapter asks the executable which records a title names. Build the default branch's
+# crate with its lockfile and stop before either projection if the executable is missing.
+executable: built from the checkout with cargo build --locked; never downloaded from a run
 runs:
   pull_request: scripts/github-sync --prs --pr <number> --apply
   sweep: scripts/github-sync --prs --apply
@@ -78,5 +81,6 @@ forbidden:
   - create, close or reopen an issue
   - touch a label outside the four families it owns (type:*, priority:*, train, records)
   - check out or execute anything of the head
+  - run an executable or a cache that a pull request's own run wrote
   - write an issue (the token reads issues)
   - be cancelled by a newer run
