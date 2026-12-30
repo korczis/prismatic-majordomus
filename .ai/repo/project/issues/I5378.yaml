@@ -27,4 +27,18 @@ evidence_required:
   - "the_branch_ref_moving_alone_moves_the_stamp"
 depends_on: []
 created_at: 2026-12-23
-updated_at: 2026-12-23T01:40:00Z
+updated_at: 2026-12-25T13:38:07Z
+started_at: 2026-12-25T13:34:15Z
+started_event: sha256:15f264859c8ca111c7a9f9b2fd709ff31642f2407caf7129d4f65aff034c75f4
+verified_at: 2026-12-25T13:35:15Z
+verified_event: sha256:d158ea2d8e2891a28d6328da25bb8eed5b63e8eda941c95dd92e4f23c9ae70a5
+completed_at: 2026-12-25T13:38:07Z
+completed_event: sha256:3e65aa08a81cbc93b9f1b57b0b3057c44f54ab35b97e88cdb7808b5a8838b3bb
+evidence:
+  - covers: "the_branch_ref_moving_alone_moves_the_stamp"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib live::"
+    result: "the_branch_ref_moving_alone_moves_the_stamp ok: the stamp changes when only the branch ref a commit moves changes; case 1096 ok"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T13:36:18Z

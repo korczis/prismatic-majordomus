@@ -27,3 +27,18 @@ evidence_required:
 depends_on: []
 serves: []
 created_at: 2026-11-17
+started_at: 2026-12-25T13:55:56Z
+started_event: sha256:31bb2807de9d9654e22020fcb1d06ee7cff8cfe8dafdce32c88ceec6de811b43
+updated_at: 2026-12-25T14:00:46Z
+verified_at: 2026-12-25T13:57:22Z
+verified_event: sha256:0fc99431f795767733085f98d94147a041f16f6c0ab9538c9bf0b993eed1444b
+completed_at: 2026-12-25T14:00:46Z
+completed_event: sha256:26833d86f970580dc99ace1f076458dab06ad9f494c75005c54c4c17a1c9f1e4
+evidence:
+  - covers: "a_verification_that_reaches_no_mesh_names_the_reason_above_its_verdict"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib commands::mesh"
+    result: "a_verification_that_reaches_no_mesh_names_the_reason_above_its_verdict ok, with the tests of a verification that holds and of one with no guard"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T13:58:38Z

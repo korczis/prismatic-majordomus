@@ -24,8 +24,21 @@ validation:
   - "majordomus plan validate"
   - "cargo test --lib ui::idd::"
   - "scripts/ui audit --only /ui/idd"
-evidence_required: []
+evidence_required:
+  - every_state_wears_the_badge_test
 created_at: 2026-10-18
-updated_at: 2026-11-28T07:59:39Z
+updated_at: 2026-12-25T14:37:20Z
 started_at: 2026-11-28T07:59:39Z
 started_event: sha256:90f69b488ddf415c67633c02f0c691653ea1809b80fd9306a229adfff93d81c4
+verified_at: 2026-12-25T14:33:52Z
+verified_event: sha256:b0e20942baa01a73a824a833c649901d450989171030eda5e2fd9fd25e30b31a
+completed_at: 2026-12-25T14:37:20Z
+completed_event: sha256:25894eadb331f8107601adf37a4adc621f704f06bff39392a604edecaaaf1b69
+evidence:
+  - covers: "every_state_wears_the_badge_test"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib ui::idd"
+    result: "every_stage_verdict_and_status_wears_the_state_badge ok; case 3220 ok reads the badges in a real browser; the ui audit reported 0 findings"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T14:35:04Z

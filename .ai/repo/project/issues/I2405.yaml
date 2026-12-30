@@ -26,4 +26,18 @@ validation:
 evidence_required:
   - "session_start_monitor_line"
 created_at: 2026-10-10
-updated_at: 2026-10-10
+updated_at: 2026-12-25T13:02:50Z
+started_at: 2026-12-25T12:58:43Z
+started_event: sha256:21b8555fa2b9ec77cd6d6d50261ff6ab2ddc4a6cb26de883fa3ad269392a5439
+verified_at: 2026-12-25T12:59:51Z
+verified_event: sha256:a8cc324dddda47e73fa55a12ab59de52a1a49bcb700a141a99d3a0c2835c5579
+completed_at: 2026-12-25T13:02:50Z
+completed_event: sha256:cc978baf0574325ea7624ee62a4164e76c46c727ea77763565429c250be77bae
+evidence:
+  - covers: "session_start_monitor_line"
+    type: ci
+    command: "bash test/run.sh 1054_every_session_is_told_the_stream"
+    result: "case 1054 ok: the start briefing carries the Monitor line under Mesh, a monitor that hangs is stopped at its budget and said, no server means no question, and AGENTS.md, CLAUDE.md and their templates name monitor --follow --for"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007191"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T13:00:54Z

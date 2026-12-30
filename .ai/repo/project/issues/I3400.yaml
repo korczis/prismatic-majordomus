@@ -54,7 +54,13 @@ validation:
 evidence_required:
   - "test_the_decompose_skill_is_a_proven_capability"
 created_at: 2026-10-19
-updated_at: 2026-11-07T19:20:33Z
+updated_at: 2026-12-25T16:00:48Z
+started_at: 2026-12-25T15:55:36Z
+started_event: sha256:dfd79826382a8c9ef06e09863613d00e709b67a27c9b278957d686906d8150e7
+verified_at: 2026-12-25T15:56:59Z
+verified_event: sha256:6b3e67ffbb70667311c3992d17f87a0aa0e7b6a1102332c3d3266ffe92114e13
+completed_at: 2026-12-25T16:00:48Z
+completed_event: sha256:b3da1bfb2ab68be551686dbbdbfd23bf577b67292f9625e4e792b491ebb5e0e2
 evidence:
   - covers: "test_the_decompose_skill_is_a_proven_capability"
     type: test
@@ -62,3 +68,10 @@ evidence:
     result: "on lundra over d7fd9a36170 plus this change: tests/skills.rs 5 passed 0 failed (every_active_skill_of_this_repository_is_a_valid_invoked_capability_this_file_tests holds decompose-a-brief); case 391 ok; skills verify exit 0; skills explain decompose-a-brief lists tests/skills.rs and case 391 as naming tests and .ai/repo/workflows/plan.md:21 as its invocation"
     commit: d7fd9a3617024a7390ac36c1888d6fcee63b600e
     recorded_at: 2026-11-07T19:20:33Z
+  - covers: "test_the_decompose_skill_is_a_proven_capability"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --test skills; bash test/run.sh 391_skills_are_proven_capabilities"
+    result: "every_active_skill_of_this_repository_is_a_valid_invoked_capability_this_file_tests ok and case 391 ok, both holding decompose-a-brief; skills verify and generate --check pass in the same run; intent preflight of this issue answers serves, exit 0, on a branch of master"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007179"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T15:58:11Z

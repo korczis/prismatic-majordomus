@@ -9,24 +9,22 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [command-and-deployment-criteria-are-judged](https://majordomus.dev/plan/command-and-deployment-criteria-are-judged/) | PLANNED | 0/3 | 1 | 2 | 0 | 0 | 0 | A deployment criterion is met when a recorded observation of that deployment served a build containing the newest commit that changed the criterion's serving scope, and reads stale, failing or not_run otherwise, never met on an unreachable, malformed, dirty or undecided answer. A command criterion is met when a recorded execution of exactly the argument vector the criterion names exited 0 at a revision the evidence module's one freshness function judges current, with the scope it serves as its inputs; a different command exiting 0 meets nothing. Both carry the same evaluation a test criterion carries. The negative cases are executable, the claim is guaranteed with its test, and intent-lifecycle can be satisfied. |
+| [command-and-deployment-criteria-are-judged](https://majordomus.dev/plan/command-and-deployment-criteria-are-judged/) | ACTIVE | 1/3 | 1 | 1 | 0 | 0 | 0 | A deployment criterion is met when a recorded observation of that deployment served a build containing the newest commit that changed the criterion's serving scope, and reads stale, failing or not_run otherwise, never met on an unreachable, malformed, dirty or undecided answer. A command criterion is met when a recorded execution of exactly the argument vector the criterion names exited 0 at a revision the evidence module's one freshness function judges current, with the scope it serves as its inputs; a different command exiting 0 meets nothing. Both carry the same evaluation a test criterion carries. The negative cases are executable, the claim is guaranteed with its test, and intent-lifecycle can be satisfied. |
 
 ## Issues
 
 | issue | status | wave | depends on | title |
 |---|---|---|---|---|
-| [I3255](https://majordomus.dev/plan/i3255/) | READY | 0 | — | A command criterion is met only by a recorded passing run of exactly that command at the presented revision |
-| [I3256](https://majordomus.dev/plan/i3256/) | BLOCKED | 1 | I3255 | A deployment criterion is met only by a recorded observation of that deployment serving a build that contains the criterion's newest change |
+| [I3255](https://majordomus.dev/plan/i3255/) | DONE | 0 | — | A command criterion is met only by a recorded passing run of exactly that command at the presented revision |
+| [I3256](https://majordomus.dev/plan/i3256/) | READY | 1 | I3255 | A deployment criterion is met only by a recorded observation of that deployment serving a build that contains the criterion's newest change |
 | [I3257](https://majordomus.dev/plan/i3257/) | BLOCKED | 2 | I3256, I2740 | intent explain follows each served issue past its merge to the release and the observed deployment that carry it |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I3255` | shares apps/majordomus-cli/src/intent.rs with I3258; they may not run concurrently |
-| WARN | `scope_conflict` | `I3255` | shares apps/majordomus-cli/src/intent.rs with I4322; they may not run concurrently |
-| WARN | `scope_conflict` | `I3255` | shares apps/majordomus-cli/src/intent.rs with I4325; they may not run concurrently |
-| WARN | `scope_conflict` | `I3255` | shares apps/majordomus-cli/tests/intent.rs with I4481; they may not run concurrently |
-| WARN | `scope_conflict` | `I3255` | shares docs/EVIDENCE.md with I4583; they may not run concurrently |
-| WARN | `scope_conflict` | `I3255` | shares docs/EVIDENCE.md with I4863; they may not run concurrently |
-| WARN | `scope_conflict` | `I3255` | shares apps/majordomus-cli/src/intent.rs with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I3256` | shares apps/majordomus-cli/tests/intent.rs with I3396; they may not run concurrently |
+| WARN | `scope_conflict` | `I3256` | shares apps/majordomus-cli/src/intent.rs with I3401; they may not run concurrently |
+| WARN | `scope_conflict` | `I3256` | shares apps/majordomus-cli/src/deploy with I4332; they may not run concurrently |
+| WARN | `scope_conflict` | `I3256` | shares apps/majordomus-cli/tests/intent.rs with I4484; they may not run concurrently |
+| WARN | `scope_conflict` | `I3256` | shares apps/majordomus-cli/tests/intent.rs with I4501; they may not run concurrently |

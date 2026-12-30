@@ -25,6 +25,21 @@ validation:
   - "majordomus plan validate"
   - "scripts/ui test"
   - "scripts/ui audit --only /ui/idd"
-evidence_required: []
+evidence_required:
+  - bare_issue_id_rule
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-25T15:16:45Z
+started_at: 2026-12-25T15:11:42Z
+started_event: sha256:25e1c3ee3b265c990fdf139c4cb7e3270e9b02a8a53079e120f716c283615356
+verified_at: 2026-12-25T15:13:02Z
+verified_event: sha256:8159976110837444c952edfd7a12fb3316b4c79b42fb6872faddcd6b40c19939
+completed_at: 2026-12-25T15:16:45Z
+completed_event: sha256:15af4dda5efd10a52e29cfdc953e93ccaefd6ed237e375d46a4a54d4a2651a82
+evidence:
+  - covers: "bare_issue_id_rule"
+    type: ci
+    command: "scripts/ui test; scripts/ui audit"
+    result: "the rule's unit tests ok in scripts/lib/ui.test.mjs: a page with a bare issue id fails, a linked id, a command and a path do not; the audit of 3862 pages in 12906 visits reported 0 findings with the rule on"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/160043739871"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T15:14:27Z

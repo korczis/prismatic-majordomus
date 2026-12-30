@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [intent-planning](https://majordomus.dev/plan/intent-planning/) | ACTIVE | 2/3 | 0 | 0 | 0 | 1 | 0 | An issue names the intent criteria it serves; coverage of every criterion is derived from the plan and refused when a criterion has no work or work has no purpose. The gap a worker observed and the critique of the plan are typed records validated against the intent and the plan, and work does not start on an intent whose plan was never critiqued or has an open blocking finding. |
+| [intent-planning](https://majordomus.dev/plan/intent-planning/) | DONE | 3/3 | 0 | 0 | 0 | 0 | 0 | An issue names the intent criteria it serves; coverage of every criterion is derived from the plan and refused when a criterion has no work or work has no purpose. The gap a worker observed and the critique of the plan are typed records validated against the intent and the plan, and work does not start on an intent whose plan was never critiqued or has an open blocking finding. |
 
 ## Issues
 
@@ -17,7 +17,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|---|
 | [I1901](https://majordomus.dev/plan/i1901/) | DONE | 1 | I1900 | An issue names the intent criterion it serves, and coverage is derived |
 | [I1902](https://majordomus.dev/plan/i1902/) | DONE | 2 | I1901 | The gap and the critique of an intent are typed records the plan is held to |
-| [I4321](https://majordomus.dev/plan/i4321/) | VERIFY | 0 | — | A critique or gap file that fails its schema is named by intent validate, and never reads as no critique |
+| [I4321](https://majordomus.dev/plan/i4321/) | DONE | 0 | — | A critique or gap file that fails its schema is named by intent validate, and never reads as no critique |
 
 ## Findings
 

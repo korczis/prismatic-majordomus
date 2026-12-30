@@ -32,4 +32,18 @@ validation:
 evidence_required:
   - "case_blackboard_actions_go_through_capabilities"
 created_at: 2026-10-19
-updated_at: 2026-10-19
+updated_at: 2026-12-25T15:37:27Z
+started_at: 2026-12-25T15:33:44Z
+started_event: sha256:6cb73d0454b246d27b5b156f903daa4c213b006ec8eeb643fd4026a80ea5b6c3
+verified_at: 2026-12-25T15:34:43Z
+verified_event: sha256:3aab1ec78dad7ec28b9603589ae41693cb60bf27bcf05b8acbbb524aebd12f3b
+completed_at: 2026-12-25T15:37:27Z
+completed_event: sha256:4747114159a46a2b6fa54bbebbf1def7bdd726b2ee75f927cf4f2d29170ba075
+evidence:
+  - covers: "case_blackboard_actions_go_through_capabilities"
+    type: ci
+    command: "bash test/run.sh --runs-in ui 5076_blackboard_actions_go_through_capabilities"
+    result: "case 5076 ok in a real browser: a review is answered through mesh.review.answer and leaves with the next frame, a refused action is shown with the capability's reason, a caller beyond loopback is offered none, and nothing changes while the frames are held"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007064"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T15:35:42Z

@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [everything-is-followed-in-one-stream](https://majordomus.dev/plan/everything-is-followed-in-one-stream/) | ACTIVE | 6/9 | 2 | 1 | 0 | 0 | 0 | majordomus monitor is the one stream: a typed, cursor-paged feed of signals from every source, with the heartbeat noise folded away and what is addressed to the reader marked and listed first, served by the running server over HTTP, MCP and the command line (with --follow), shown live in the Cockpit, printed at every session start, named by the provider bootstrap, documented and released. |
+| [everything-is-followed-in-one-stream](https://majordomus.dev/plan/everything-is-followed-in-one-stream/) | ACTIVE | 7/9 | 2 | 0 | 0 | 0 | 0 | majordomus monitor is the one stream: a typed, cursor-paged feed of signals from every source, with the heartbeat noise folded away and what is addressed to the reader marked and listed first, served by the running server over HTTP, MCP and the command line (with --follow), shown live in the Cockpit, printed at every session start, named by the provider bootstrap, documented and released. |
 
 ## Issues
 
@@ -20,18 +20,11 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2402](https://majordomus.dev/plan/i2402/) | DONE | 2 | I2401 | majordomus monitor follows the stream from a terminal and a script |
 | [I2403](https://majordomus.dev/plan/i2403/) | DONE | 1 | I2400 | Pull requests, checks and deploys reach the stream when GitHub is reachable |
 | [I2404](https://majordomus.dev/plan/i2404/) | DONE | 2 | I2401 | The Cockpit shows the stream live |
-| [I2405](https://majordomus.dev/plan/i2405/) | READY | 2 | I2401 | Every session is told what happened since its last look |
+| [I2405](https://majordomus.dev/plan/i2405/) | DONE | 2 | I2401 | Every session is told what happened since its last look |
 | [I2406](https://majordomus.dev/plan/i2406/) | DONE | 3 | I2402, I2404 | The stream is documented where a reader looks |
-| [I2407](https://majordomus.dev/plan/i2407/) | BLOCKED | 4 | I2402, I2404, I2405, I2406 | The monitor is released and deployed |
+| [I2407](https://majordomus.dev/plan/i2407/) | READY | 4 | I2402, I2404, I2405, I2406 | The monitor is released and deployed |
 | [I5267](https://majordomus.dev/plan/i5267/) | READY | 0 | — | An addressed mailbox comment on a forge thread reaches the stream as a signal for its recipient, so agents talk without the owner relaying |
 
 ## Findings
 
-| level | code | subject | message |
-|---|---|---|---|
-| WARN | `scope_conflict` | `I2405` | shares test/cases/1054_every_session_is_told_the_stream.sh with I2487; they may not run concurrently |
-| WARN | `scope_conflict` | `I2405` | shares test/cases/1054_every_session_is_told_the_stream.sh with I2488; they may not run concurrently |
-| WARN | `scope_conflict` | `I2405` | shares .ai/repo/providers with I3975; they may not run concurrently |
-| WARN | `scope_conflict` | `I2405` | shares test/cases/1054_every_session_is_told_the_stream.sh with I4493; they may not run concurrently |
-| WARN | `scope_conflict` | `I2405` | shares apps/majordomus-cli/src/capability/builtin with I4496; they may not run concurrently |
-| WARN | `scope_conflict` | `I2405` | shares lib with I5252; they may not run concurrently |
+None about this milestone or its issues.

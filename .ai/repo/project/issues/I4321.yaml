@@ -35,11 +35,13 @@ evidence_required:
 serves:
   - "intent-planning#critique-precedes-execution"
 created_at: 2026-10-28
-updated_at: 2026-12-04T16:27:32Z
+updated_at: 2026-12-25T12:54:39Z
 started_at: 2026-12-04T16:25:27Z
 started_event: sha256:678a0522d8c7ec6dbb4c0f47d27cc2dfc2f7b0eadfc5dd57db2040710d84581e
 verified_at: 2026-12-04T16:27:32Z
 verified_event: sha256:884251193089cede65d5776cd3f36dad7806400e443b2b89e8f98b9505d8ea2c
+completed_at: 2026-12-25T12:54:39Z
+completed_event: sha256:ca99d24c9ab711583f1736618017fcb6dd08cb174ff26ab038c41cafd3a883f1
 evidence:
   - covers: "invalid_critique_is_named"
     type: test
@@ -47,3 +49,10 @@ evidence:
     result: "Before the fix (review() ignoring the invalid records): intent_review::tests::an_invalid_critique_is_named_and_never_read_as_no_critique FAILED with: an invalid critique is not a missing one: [(\"plan_not_critiqued\", \"x\")]; an_invalid_gap_is_named_against_the_intent_it_declares_or_its_stem FAILED (left: [] right: gap_invalid x twice); intent_plan an_invalid_critique_or_gap_is_named_and_never_read_as_missing FAILED: [(\"plan_not_critiqued\", \"fixture-intent\")]. After: intent_review:: 13 passed; intent_plan 5 passed (critique_invalid and gap_invalid named with file and schema path through CLI and MCP intent validate, no plan_not_critiqued; required-binding plan transition start refused naming critique_invalid); case 386 ok; clippy -D warnings clean; fmt --check clean; intent_review doctests 18 passed; lib intent 125 passed."
     commit: 1bec8ef9f8369f62c4da33b2735f087bd5d10ed6
     recorded_at: 2026-12-04T16:27:04Z
+  - covers: "invalid_critique_is_named"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --test intent_plan; bash test/run.sh 386_a_plan_is_held_to_its_intent"
+    result: "an_invalid_critique_or_gap_is_named_and_never_read_as_missing ok and case 386 ok: critique_invalid and gap_invalid name the file and the schema path, plan_not_critiqued is said only without a critique file, and a start is refused naming critique_invalid"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644697"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T12:52:42Z

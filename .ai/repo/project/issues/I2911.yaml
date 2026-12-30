@@ -23,6 +23,21 @@ acceptance_criteria:
 validation:
   - "majordomus plan validate"
   - "scripts/ui audit --only /ui/idd"
-evidence_required: []
+evidence_required:
+  - list_and_intent_in_the_first_viewport_case_3220
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-25T14:55:52Z
+started_at: 2026-12-25T14:50:35Z
+started_event: sha256:2becaf377da8a485a7200c8dda29d9af11d8bbf847a8e044960cdf3fc416ef2f
+verified_at: 2026-12-25T14:52:05Z
+verified_event: sha256:b4d1944c9e09f005dd09be258c762000c0de533cdf6566d9537db222d5e49c29
+completed_at: 2026-12-25T14:55:52Z
+completed_event: sha256:e076395fe7ce055ee01e3a7bfec20e3d8f8f2c2ef31c8397e233ee0a4ffc279b
+evidence:
+  - covers: "list_and_intent_in_the_first_viewport_case_3220"
+    type: ci
+    command: "bash test/run.sh --runs-in ui 3220_the_idd_loop_is_walked_in_a_browser"
+    result: "case 3220 ok: at 1280 by 720 the intent list and the chosen intent stand side by side in the first viewport, at 390 one below the other"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007064"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T14:53:35Z

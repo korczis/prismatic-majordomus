@@ -22,6 +22,21 @@ acceptance_criteria:
 validation:
   - "majordomus plan validate"
   - "cargo test --test ui_idd"
-evidence_required: []
+evidence_required:
+  - status_filter_test
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-25T15:23:10Z
+started_at: 2026-12-25T15:18:17Z
+started_event: sha256:bc7e2a98278223c711660a3df9228dc45e5e45ed5cc7663276821aab0ab98d26
+verified_at: 2026-12-25T15:19:40Z
+verified_event: sha256:162152870814053416f1b90c5d571c45e66da499f8a23ae08c2c38f152fc183b
+completed_at: 2026-12-25T15:23:10Z
+completed_event: sha256:1fcabae0bffaa318851e9552b7257cd1455a77a425b6604a2c1fe57676afcdc9
+evidence:
+  - covers: "status_filter_test"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib ui::idd"
+    result: "the_workspace_draws_the_intents_milestones_issues_waves_and_graph ok: with status READY only the ready issue is drawn, the choice is a link in the address, and what is no status is no filter"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T15:21:11Z
