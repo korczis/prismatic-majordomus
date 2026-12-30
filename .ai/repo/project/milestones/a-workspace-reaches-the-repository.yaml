@@ -22,11 +22,9 @@ acceptance_criteria:
 validation:
   - "majordomus plan validate"
 evidence_required: []
-depends_on:
-  - "runtime-trust"
-  - "a-promoted-record-opens-its-message"
+depends_on: []
 risks:
   - "Vendor plan limits on write tools are unverified"
   - "Generalising this into a platform before the pull path is proven (lesson)"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-16
