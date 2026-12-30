@@ -107,6 +107,17 @@
 #   scripts/reap-orphans --reclaim    remove the build output of landed or pushed, unattended worktrees,
 #                                     and reduce the build cache's local level to its bound
 #   scripts/reap-orphans --min-age 2h only consider servers older than two hours
+#   scripts/reap-orphans --parts <repo> report what cargo keeps only to go faster in the linked worktrees
+#                                     of that repository, any cargo repository; --reclaim removes it
+#
+# PARTS. `--parts <repo>` (repeatable) is a third subject, for the repositories this one is not:
+# on 2026-12-30 one neighbour's worktrees held 48.5GB of build output, 15.1GB of it coverage
+# builds and 12.6GB incremental state, and no sweep here looked past its own crate. It removes
+# exactly two things from each cargo target directory of each linked worktree, and nothing a
+# person runs: every profile's `incremental/`, and `llvm-cov-target/`. Neither holds source, a
+# finished executable or a report, so unlike the whole-target sweep above it asks neither
+# merged-ness nor a clean status; it asks the same one liveness predicate, in the same way, and
+# the same ownership and cargo marks. The repository is named by the caller, always.
 #
 # `--kill` and `--reclaim` are separate on purpose: the two subjects are consented to
 # separately, so that a caller already running `--kill` does not one day start deleting a
@@ -134,6 +145,11 @@ KILL=0
 RECLAIM=0
 DO_SERVERS=1
 DO_TARGETS=1
+# The repositories whose worktrees are swept for parts, one path a line; none unless named.
+PARTS_REPOS=""
+PARTS_SEEN="
+"
+PARTS_REACHED=0
 MIN_AGE=1800
 GRACE=5
 # Where a build directory of this repository is. Not a guess: a build redirected elsewhere by
@@ -168,9 +184,13 @@ while [ $# -gt 0 ]; do
     --reclaim) RECLAIM=1; shift ;;
     --servers) [ "$subject" = 1 ] || DO_TARGETS=0; DO_SERVERS=1; subject=1; shift ;;
     --targets) [ "$subject" = 1 ] || DO_SERVERS=0; DO_TARGETS=1; subject=1; shift ;;
+    --parts)   [ $# -ge 2 ] && [ -n "$2" ] || die "--parts needs the path of a repository"
+               [ "$subject" = 1 ] || { DO_SERVERS=0; DO_TARGETS=0; }
+               PARTS_REPOS="$PARTS_REPOS$2
+"; subject=1; shift 2 ;;
     --min-age) [ $# -ge 2 ] || die "--min-age needs a value"; MIN_AGE="$(as_seconds "$2")"; shift 2 ;;
     --grace)   [ $# -ge 2 ] || die "--grace needs a value"; GRACE="$(as_seconds "$2")"; shift 2 ;;
-    -h|--help) sed -n '2,84p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,/^set -eu$/{/^#/s/^# \{0,1\}//p;}' "$0"; exit 0 ;;
     *) die "unknown option $1" ;;
   esac
 done
@@ -187,8 +207,8 @@ if [ "$subject" -eq 0 ] && [ "$((KILL + RECLAIM))" -gt 0 ]; then
 fi
 # A consent whose subject was excluded by name would act on nothing while reading as consent.
 [ "$KILL" -eq 0 ] || [ "$DO_SERVERS" -eq 1 ] \
-  || die "--kill is consent for servers, but --targets restricts this run to build output"
-[ "$RECLAIM" -eq 0 ] || [ "$DO_TARGETS" -eq 1 ] \
+  || die "--kill is consent for servers, but this run is restricted to build output (--targets or --parts)"
+[ "$RECLAIM" -eq 0 ] || [ "$DO_TARGETS" -eq 1 ] || [ -n "$PARTS_REPOS" ] \
   || die "--reclaim is consent for build output, but --servers restricts this run to servers"
 
 command -v lsof >/dev/null 2>&1 || die "lsof is needed to tell an attached server from an abandoned one"
@@ -354,6 +374,8 @@ cleanup() {
     echo "reap-orphans:   failure, not a report: anything printed above is a partial reading."
     echo "reap-orphans:   servers      — $(subject_state "$DO_SERVERS" "$SRV_REACHED" "abandoned servers")"
     echo "reap-orphans:   build output — $(subject_state "$DO_TARGETS" "$TGT_REACHED" "reclaimable build directories")"
+    [ -z "$PARTS_REPOS" ] || [ "$PARTS_REACHED" -eq 1 ] || {
+      echo "reap-orphans:   parts        — stopped partway: $tgt_reclaimed worktree(s) were reclaimed before it, the rows above name them"; }
     echo "reap-orphans:   No consent was acted on for a subject this run did not reach."
   fi
   exit "$mj_rc"
@@ -804,6 +826,136 @@ EOF
   tgt_reclaimed=$((tgt_reclaimed + 1)); tgt_freed=$((tgt_freed + freed))
 }
 
+# ------------------------------------------------------------------------------- parts
+#
+# What cargo keeps only to go faster, in the linked worktrees of a named repository (the header
+# above says why). Where a target directory is comes from the manifests git tracks, never from a
+# glob over the tree: `<manifest's directory>/target`.
+
+# parts_of <target> — the removable parts of one target directory, a path a line. A profile is
+# `<target>/<profile>` or `<target>/<triple>/<profile>`. A part must lie physically inside its
+# target: a symlink at any level below it (a triple linked to another checkout's) is not ours.
+parts_of() {
+  local p
+  for p in "$1"/*/incremental "$1"/*/*/incremental "$1"/llvm-cov-target; do
+    case "$p" in
+      "$1"/llvm-cov-target/*) continue ;;  # goes with the whole of it
+      *$'\n'*) continue ;;                 # a list of lines cannot carry it
+    esac
+    [ -d "$p" ] && [ ! -L "$p" ] || continue
+    # a profile is where cargo keeps its fingerprints; an `incremental` anywhere else is not cargo's
+    [ "$p" = "$1/llvm-cov-target" ] || [ -d "${p%/*}/.fingerprint" ] || continue
+    [ "$(cd "$p" 2>/dev/null && pwd -P)" = "$(cd "$1" && pwd -P)${p#"$1"}" ] || continue
+    printf '%s\n' "$p"
+  done
+}
+
+# parts_in <worktree> — every removable part of a worktree; non-zero when git cannot list it.
+parts_in() {
+  local d target manifests
+  manifests="$(git -C "$1" -c core.quotePath=false ls-files -- 'Cargo.toml' '*/Cargo.toml' 2>/dev/null)" \
+    || return 1
+  printf '%s\n' "$manifests" | LC_ALL=C sort -u | while IFS= read -r d; do
+    case "$d" in
+      '') continue ;;
+      \"*) echo "reap-orphans: $1: $d is a name git quotes, so its target is not examined" >&2; continue ;;
+      */*) target="$1/${d%/*}/target" ;;
+      *) target="$1/target" ;;
+    esac
+    [ -d "$target" ] && [ ! -L "$target" ] || continue
+    mj_rust_owns "$1" "$target" && is_cargo_target "$target" || continue
+    parts_of "$target"
+  done
+}
+
+# parts_kb <parts> — their size together, or nothing when one of them could not be read.
+parts_kb() {
+  local part kb total=0
+  while IFS= read -r part; do
+    kb="$(size_kb "$part")" || kb=""
+    [ -n "$kb" ] || return 0
+    total=$((total + kb))
+  done <<PARTS
+$1
+PARTS
+  printf '%s\n' "$total"
+}
+
+reap_parts() { # repo
+  local repo main_wt wt part size verdict parts failed paths=()
+  # the repository is the one named, never the one a hook's environment points git at
+  unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR
+  repo="$(cd "$1" 2>/dev/null && pwd -P)" || die "--parts $1: no such directory"
+  main_wt="$(git -C "$repo" worktree list --porcelain 2>/dev/null | awk '
+    $1 == "worktree" && !seen { seen = 1; first = substr($0, 10) }
+    END { if (seen) print first }')" || main_wt=""
+  [ -n "$main_wt" ] || die "--parts $1: not a git repository, so no worktree can be named"
+  case "$PARTS_SEEN" in *"
+$main_wt
+"*) return 0 ;; esac  # named twice, or by one of its worktrees: swept once
+  PARTS_SEEN="$PARTS_SEEN$main_wt
+"
+
+  printf '%-58s %8s  %s\n' WORKTREE PARTS STATE
+  while IFS= read -r wt; do
+    [ -n "$wt" ] && [ -d "$wt" ] || continue
+    # by name, as above: other checkouts borrow what the primary one built
+    [ "$wt" != "$main_wt" ] || continue
+    if ! parts="$(parts_in "$wt")"; then
+      row "$wt" "?" "skip — its tracked files could not be read"
+      unreadable=$((unreadable + 1)); continue
+    fi
+    [ -z "$parts" ] || paths+=("$wt")
+  done <<WORKTREES
+$(git -C "$repo" worktree list --porcelain | sed -n 's/^worktree //p')
+WORKTREES
+
+  [ "${#paths[@]}" -gt 0 ] || return 0
+  ask_liveness "${paths[@]}"
+  cp "$SNAP_LIVE" "$SNAP_LIVE.all"
+  for wt in "${paths[@]}"; do
+    # Liveness before size: a build that is writing makes `du` fail, and is no reason to stop.
+    verdict="$(verdict_of "$wt" "$SNAP_LIVE.all")"
+    if [ "$(printf '%s' "$verdict" | cut -f1)" != reclaim ]; then
+      row "$wt" "-" "keep — somebody is working in it: $(printf '%s' "$verdict" | cut -f2-)"
+      tgt_kept=$((tgt_kept + 1)); continue
+    fi
+    parts="$(parts_in "$wt")" || parts=""
+    [ -n "$parts" ] || continue
+    size="$(parts_kb "$parts")"
+    if [ -z "$size" ]; then
+      row "$wt" "?" "skip — the size of its parts could not be read"
+      unreadable=$((unreadable + 1)); continue
+    fi
+    if [ "$RECLAIM" -eq 0 ]; then
+      row "$wt" "$(human "$size")" "would reclaim — incremental state and coverage builds, nobody in it"
+      tgt_found=$((tgt_found + 1)); tgt_freed=$((tgt_freed + size)); continue
+    fi
+    # asked again of the machine as it is now, not as the scan found it
+    ask_liveness "$wt"
+    verdict="$(verdict_of "$wt")"
+    if [ "$(printf '%s' "$verdict" | cut -f1)" != reclaim ]; then
+      row "$wt" "$(human "$size")" "skip — somebody started working in it since the scan: $(printf '%s' "$verdict" | cut -f2-)"
+      tgt_kept=$((tgt_kept + 1)); continue
+    fi
+    # and the parts listed again, each proved inside its target the moment before it goes
+    parts="$(parts_in "$wt")" || parts=""
+    failed=0
+    while IFS= read -r part; do
+      case "$part" in "$wt"/*/incremental|"$wt"/*/llvm-cov-target) rm -rf "$part" || failed=1 ;; esac
+    done <<REMOVE
+$parts
+REMOVE
+    if [ "$failed" -eq 0 ]; then
+      row "$wt" "$(human "$size")" "reclaimed — incremental state and coverage builds"
+      tgt_reclaimed=$((tgt_reclaimed + 1)); tgt_freed=$((tgt_freed + size))
+    else
+      row "$wt" "$(human "$size")" "FAILED to remove all of it"
+      unreadable=$((unreadable + 1))
+    fi
+  done
+}
+
 # ------------------------------------------------------------------------------- report
 
 before="$(free_kb "$ROOT")"
@@ -821,6 +973,16 @@ if [ "$DO_TARGETS" -eq 1 ]; then
   reap_build_cache
   TGT_REACHED=1
 fi
+if [ -n "$PARTS_REPOS" ]; then
+  while IFS= read -r parts_repo; do
+    [ -n "$parts_repo" ] || continue
+    PHASE="examining the parts of $parts_repo"
+    reap_parts "$parts_repo"
+  done <<REPOS
+$PARTS_REPOS
+REPOS
+  PARTS_REACHED=1
+fi
 PHASE="summarising"
 
 echo
@@ -831,7 +993,7 @@ if [ "$DO_SERVERS" -eq 1 ]; then
     echo "reap-orphans: servers — $srv_found abandoned, $srv_kept attached and kept"
   fi
 fi
-if [ "$DO_TARGETS" -eq 1 ]; then
+if [ "$DO_TARGETS" -eq 1 ] || [ -n "$PARTS_REPOS" ]; then
   if [ "$RECLAIM" -eq 1 ]; then
     echo "reap-orphans: build output — reclaimed $tgt_reclaimed ($(human "$tgt_freed")), kept $tgt_kept, skipped $unreadable for want of a readable input"
   else

@@ -80,6 +80,7 @@ expensive way this measurement can be wrong. `majordomus prs` uses the exit code
 | worktrees, branches | `majordomus worktree` | `majordomus worktree` cleanup, by hand for dirty ones |
 | abandoned servers | `scripts/reap-orphans` | `scripts/reap-orphans --kill` |
 | build output on disk | `scripts/reap-orphans --targets` | `scripts/reap-orphans --reclaim` |
+| incremental state and coverage builds of another repository | `scripts/reap-orphans --parts <repo>` | `scripts/reap-orphans --parts <repo> --reclaim` |
 | the whole gate | `scripts/ci/backlog-check` | `scripts/ci/backlog-check --remote` |
 
 </div>
@@ -191,6 +192,28 @@ minutes per machine, and only then applies the floor. The sweep happens because 
 A reaper that is absent or refuses never fails the build. `test/run.sh` sets the mark to 0,
 because a case must not act on the machine it measures; case 276 exercises the reclaim against
 a fixture of its own.
+
+### Another repository's incremental state and coverage builds
+
+The sweep above knows one crate. The volume is shared with every other repository on the
+machine: on 2026-12-30 one neighbour's linked worktrees held 48.5GB of build output, 15.1GB of
+it coverage builds and 12.6GB incremental state, with 47GB free. `scripts/reap-orphans --parts
+<repo>` (repeatable) measures those two in the linked worktrees of the repository it is given,
+and `--reclaim` removes them:
+
+- target directories are found from the `Cargo.toml` files git tracks, so a workspace at the
+  root and crates in subdirectories are both covered;
+- only `<profile>/incremental` and `llvm-cov-target` go. Executables, dependencies and the
+  coverage reports in `llvm-cov` stay, which is why neither a merged branch nor a clean status
+  is asked for;
+- the primary checkout, a symlinked target and a directory without cargo's marks are kept;
+- a worktree somebody works in is kept, by the same liveness predicate, and when liveness
+  cannot be measured nothing is removed (`test/cases/5396_*`).
+
+The cost is one slower build and one slower coverage run. sccache never caches an incremental
+compile, so a machine that builds many worktrees through the mesh build cache is better off with
+`incremental = false` under `[build]` in `~/.cargo/config.toml`: more hits and no state to
+sweep, paid for by a slower rebuild after a small edit.
 
 ### The derived trees that were never declared
 
