@@ -855,7 +855,7 @@ parts_in() {
   local d target manifests
   manifests="$(git -C "$1" -c core.quotePath=false ls-files -- 'Cargo.toml' '*/Cargo.toml' 2>/dev/null)" \
     || return 1
-  printf '%s\n' "$manifests" | sort -u | while IFS= read -r d; do
+  printf '%s\n' "$manifests" | LC_ALL=C sort -u | while IFS= read -r d; do
     case "$d" in
       '') continue ;;
       \"*) echo "reap-orphans: $1: $d is a name git quotes, so its target is not examined" >&2; continue ;;
