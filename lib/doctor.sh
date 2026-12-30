@@ -84,6 +84,10 @@ mj_cmd_doctor() {
   mj_report_layout
   mj_report_wait_loops
   mj_fleet_report_licence
+  # a repository that publishes a surface declares the gates that audit it (I5242, lib/gates.sh)
+  # shellcheck source=gates.sh
+  declare -F mj_public_surface_doctor >/dev/null || . "$MJ_LIB_DIR/gates.sh"
+  mj_public_surface_doctor
   mj_report_budget doctor "$t_start"
   mj_finish_doctor
 }
