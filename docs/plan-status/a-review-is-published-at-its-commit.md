@@ -44,6 +44,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4298` | shares docs/UI.md with I4893; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares scripts/site-build with I4896; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares site/templates/changelog.html with I5126; they may not run concurrently |
+| WARN | `scope_conflict` | `I4298` | shares test/cases/533_source_links_name_the_built_commit.sh with I5224; they may not run concurrently |
 | WARN | `scope_conflict` | `I4298` | shares scripts/site-build with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I4302` | shares apps/majordomus-cli/Cargo.toml with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares scripts/ci/design-check with I4316; they may not run concurrently |
@@ -108,6 +109,9 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4306` | shares docs/MCP.md with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5090; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MESH.md with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/DOCTRINE.md with I5224; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/ADOPTION.md with I5242; they may not run concurrently |
+| WARN | `scope_conflict` | `I4306` | shares docs/DOCTRINE.md with I5243; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/MONITOR.md with I5267; they may not run concurrently |
 | WARN | `scope_conflict` | `I4306` | shares docs/PERFORMANCE.md with I5335; they may not run concurrently |
 | WARN | `scope_conflict` | `I4316` | shares scripts/ci/design-check with I4468; they may not run concurrently |

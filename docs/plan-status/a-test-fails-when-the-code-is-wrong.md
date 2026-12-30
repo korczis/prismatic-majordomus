@@ -53,6 +53,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3120` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5127; they may not run concurrently |
+| WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5167; they may not run concurrently |
+| WARN | `scope_conflict` | `I3120` | shares .ai/repo/ci/gates.yaml with I5242; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5257; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I3120` | shares .github/workflows with I5288; they may not run concurrently |
@@ -78,3 +80,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I3309` | shares lib/finish.sh with I4849; they may not run concurrently |
+| WARN | `scope_conflict` | `I3309` | shares test/cases/16_profiles.sh with I5224; they may not run concurrently |

@@ -1,0 +1,45 @@
+id: I5225
+milestone: finished-work-reaches-a-verified-release
+title: "A done gate reads a head as landed when the trunk holds it by patch, not only by ancestry, and a task outlives the worktree it ran in"
+slug: a-rewritten-landing-is-still-landed
+priority: p1
+profile: implementation
+parallel_safe: false
+objective: "Majordomus answers one question an at-finish done gate can ask instead of `git merge-base --is-ancestor HEAD <trunk>`: has this head landed on the trunk, and how was that decided. Exit 0 with the proof when the head is an ancestor of the trunk, when every commit of the branch is patch-equivalent to a trunk commit (`git cherry <trunk> HEAD` shows only `-`, which a rebase landing gives), or when the patch-id of the branch's combined diff from its merge base equals one trunk commit's (a squash landing, the rule I4333 adds); exit 10 when none holds; exit 12 when it cannot tell. The fleet's done gate and this repository's at-finish gates call it. Separately, an active task whose worktree is deleted is not lost: its record is found from outside that worktree and can be finished or handed over."
+why: "Reported on 2026-12-15 by a session in a downstream adopter. The fleet's done gate (fleet.done-means-deployed-and-verified) decides 'on the trunk' with `git merge-base --is-ancestor <head> origin/main`. An adopter that lands by rebase or squash rewrites the commit ids, so a task whose worktree HEAD is the pre-merge branch tip stays at exit 10 forever after its work has landed and is served: finish can never say completed truthfully. I4333 adds a landed predicate for worktree cleanup, topology, convergence and the release lookup (patch-id and forge rules, under `landing: squash`), lists a rebase landing in its non_scope, and does not reach the at-finish gates, which are scripts of the adopter and the fleet pack that call git directly. The same report: deleting a worktree loses its open tasks, because a task's state (.ai/local/state/current.yaml and the checkout's ledger) lives only inside that worktree. Majordomus's own removals ask the liveness predicate first (apps/majordomus-cli/src/worktree/liveness.rs:23 and :70 read the task record; I4346), but `git worktree remove`, a hand `rm -rf` or an adopter's own cleanup does not, and afterwards nothing outside the worktree says a task was active there: start's refusal (I4652) and the mesh's task claim are the only traces, and neither carries the record."
+current_state: "On master 8ded34f7e908 no command answers 'has this head landed' for a gate; integration/relation.rs patches_upstream uses `git cherry` for integration only; I4333 (open) plans the squash and forge rules for its four readers. A task's record exists only in its checkout's .ai/local/state; the mesh journal holds the task's session and claim but not its record."
+desired_state: "`majordomus landed [<rev>] [--trunk <ref>]` (one capability: command, HTTP, MCP) prints the rule that decided (ancestor, patch-equivalent, squash patch-id, forge) and exits 0, 10 or 12; with `landing: merge` or no key it asks ancestry only, as I4333 declares. docs/CI.md tells an at-finish gate to call it, and the fleet pack's done gate does (outside this repository). `start` also writes the task's record where the repository's other checkouts can read it (the common git directory or the mesh journal), and `majordomus doctor` in any checkout names an active task whose worktree no longer exists, with `majordomus finish --task <id> --outcome <...>` or a handover as the way to close it."
+scope:
+  - "apps/majordomus-cli/src/integration/relation.rs"
+  - "apps/majordomus-cli/src/capability/builtin"
+  - "apps/majordomus-cli/src/commands"
+  - "lib/common.sh"
+  - "lib/doctor.sh"
+  - "lib/finish.sh"
+  - "docs/CI.md"
+  - "docs/WORKTREES.md"
+  - "test/cases"
+  - ".ai/repo/project/issues/I5225.yaml"
+non_scope:
+  - "The fleet pack's done gate script, which lives in the owner's pack and the adopters"
+  - "The readers I4333 changes (cleanup, topology, convergence, release lookup): this issue reuses its predicate and adds the rebase rule and the command"
+  - "Fetching from the forge inside the command: the forge rule reads an observation already made, else answers 12"
+depends_on:
+  - "I4333"
+acceptance_criteria:
+  - "In a fixture with `landing: squash`, a three-commit branch squash-merged into the trunk: `majordomus landed <branch tip>` exits 0 naming the patch-id rule; before the merge it exits 10"
+  - "In a fixture where the branch was rebased onto the trunk and fast-forwarded (new ids, same patches), it exits 0 naming the patch-equivalent rule"
+  - "With `landing: merge`, the same rebased and squashed tips exit 10 and an ancestor exits 0: output identical to `merge-base --is-ancestor`"
+  - "An at-finish fixture gate that calls `majordomus landed` lets finish --outcome completed pass for a squash-landed task whose worktree HEAD is the pre-merge tip"
+  - "A fixture whose worktree holding an active task is removed with `git worktree remove --force`: doctor in the primary checkout names the task and the missing worktree, and the task can be finished as partial from there"
+  - "The cases fail on master"
+validation:
+  - "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::relation::"
+  - "MJ_TEST_JOBS=2 bash test/run.sh <the cases this issue adds>"
+  - "bin/majordomus plan validate"
+evidence_required:
+  - "landed_by_patch_case"
+  - "task_outlives_its_worktree_case"
+serves:
+  - "finished-work-reaches-a-verified-release#finished-work-names-its-landing"
+created_at: 2026-12-15

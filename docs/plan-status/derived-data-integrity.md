@@ -31,12 +31,14 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4586` | shares scripts/derive with I4588; they may not run concurrently |
 | WARN | `scope_conflict` | `I4586` | shares apps/majordomus-cli/src/graph.rs with I4791; they may not run concurrently |
+| WARN | `scope_conflict` | `I4586` | shares test/cases/4586_a_deriver_names_a_missing_object.sh with I5224; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4630; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares .githooks/pre-commit with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares .githooks/pre-commit with I4965; they may not run concurrently |
+| WARN | `scope_conflict` | `I4588` | shares test/cases/4588_a_gate_refuses_an_index_that_moved_under_it.sh with I5224; they may not run concurrently |
 | WARN | `scope_conflict` | `I4588` | shares scripts/ci/run-plan with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/project.awk with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares lib/plan.sh with I4682; they may not run concurrently |
@@ -47,4 +49,5 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4812; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4838; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I4850; they may not run concurrently |
+| WARN | `scope_conflict` | `I4630` | shares test/cases/4630_a_directory_scope_names_no_missing_file.sh with I5224; they may not run concurrently |
 | WARN | `scope_conflict` | `I4630` | shares scripts/ci/run-plan with I5381; they may not run concurrently |

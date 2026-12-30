@@ -22,10 +22,15 @@
 #     - { path: rules/<id>.v1.md, kind: rule }
 #     - { path: skills/<id>/SKILL.md, kind: skill }   # becomes skills/fleet-<id>/SKILL.md
 #     - { path: kits/<kit>.yaml, kind: kit, visibility: private }
+#     - { path: bin/<tool>, kind: bin, version: 1.4.0, sha256: <64 hex> }   # a runnable tool
 #
 # Rules and kits land under rules/vendor/fleet/, skills under skills/fleet-<id>/, and the
 # stamp rules/vendor/fleet/MANIFEST names the pack version and the sha256 of every file it
 # installed, so a hand edit is found on a fresh clone with nothing else to compare against.
+# A tool (kind: bin, I5243) is a file a gate runs, such as the owner's site audit: the
+# manifest pins it by version and sha256, the install refuses a pack whose file is not the
+# pinned bytes, and it lands executable under rules/vendor/fleet/bin/ with its version in the
+# stamp row, so every adopter runs the same audit and doctor fails a copy that changed.
 # Into a public tree (policy ui.visibility; MAJORDOMUS_VISIBILITY=public tightens it) an entry
 # marked `visibility: private` is skipped, and an entry that carries a home or absolute path
 # (MJ_FLEET_HOME_PATH_ERE), or whose bytes are a licensed file of the kit evidence, refuses the
@@ -138,7 +143,7 @@ mj_fleet_load() {
   fi
   # a closed key set: a key this reader does not know is a pack written for another reader
   bad="$(awk '{ k = substr($0, 1, index($0, "=") - 1) }
-    k !~ /^(schema|version|applies_to\.(remotes|paths)(\.[0-9]+)?|excludes(\.[0-9]+)?|entries\.[0-9]+\.(path|kind|visibility))$/ { print k; exit }' "$out/flat")"
+    k !~ /^(schema|version|applies_to\.(remotes|paths)(\.[0-9]+)?|excludes(\.[0-9]+)?|entries\.[0-9]+\.(path|kind|visibility|version|sha256))$/ { print k; exit }' "$out/flat")"
   [ -z "$bad" ] || { MJ_FLEET_ERROR="manifest.yaml carries the unknown key $bad"; return 1; }
   [ "$(mj_yget "$out/flat" schema)" = "$MJ_FLEET_FORMAT" ] \
     || { MJ_FLEET_ERROR="manifest.yaml is not $MJ_FLEET_FORMAT (schema: $(mj_yget "$out/flat" schema))"; return 1; }
@@ -147,16 +152,31 @@ mj_fleet_load() {
   awk -F'=' '
     { eq = index($0, "="); k = substr($0, 1, eq - 1); v = substr($0, eq + 1) }
     k ~ /^entries\.[0-9]+\./ { split(k, p, "."); i = p[2] + 0; f[i, p[3]] = v; if (i > max) max = i; any = 1 }
-    END { for (i = 0; any && i <= max; i++) printf "%s\t%s\t%s\n", f[i, "path"], f[i, "kind"], f[i, "visibility"] }' \
+    function or_dash(v) { return v == "" ? "-" : v }
+    # an absent field is "-": a tab is whitespace to `read`, and two tabs in a row would
+    # collapse into one and move every later field down
+    END { for (i = 0; any && i <= max; i++) printf "%s\t%s\t%s\t%s\t%s\n", f[i, "path"], f[i, "kind"], or_dash(f[i, "visibility"]), or_dash(f[i, "version"]), or_dash(f[i, "sha256"]) }' \
     "$out/flat" > "$out/entries"
-  local path kind vis seen=" "
-  while IFS=$'\t' read -r path kind vis; do
+  local path kind vis ver sum seen=" "
+  while IFS=$'\t' read -r path kind vis ver sum; do
+    [ "$vis" != - ] || vis=""; [ "$ver" != - ] || ver=""; [ "$sum" != - ] || sum=""
     case "$kind" in
       rule)  [[ "$path" =~ ^rules/[A-Za-z0-9._-]+\.v[0-9]+\.md$ ]] ;;
       skill) [[ "$path" =~ ^skills/[a-z0-9][a-z0-9-]*/SKILL\.md$ ]] ;;
       kit)   [[ "$path" =~ ^kits/[a-z0-9][a-z0-9_-]*\.yaml$ ]] ;;
-      *) MJ_FLEET_ERROR="entry '$path' has kind '$kind' (rule | skill | kit)"; return 1 ;;
-    esac || { MJ_FLEET_ERROR="entry '$path' is not where a $kind lives (rules/<id>.v<n>.md, skills/<id>/SKILL.md, kits/<kit>.yaml)"; return 1; }
+      bin)   [[ "$path" =~ ^bin/[A-Za-z0-9][A-Za-z0-9._-]*$ ]] ;;
+      *) MJ_FLEET_ERROR="entry '$path' has kind '$kind' (rule | skill | kit | bin)"; return 1 ;;
+    esac || { MJ_FLEET_ERROR="entry '$path' is not where a $kind lives (rules/<id>.v<n>.md, skills/<id>/SKILL.md, kits/<kit>.yaml, bin/<tool>)"; return 1; }
+    # a tool is pinned, and only a tool: its version names what an adopter runs, its sha256
+    # is the bytes the install accepts
+    if [ "$kind" = bin ]; then
+      [[ "$ver" =~ ^[0-9A-Za-z][0-9A-Za-z._+-]*$ ]] \
+        || { MJ_FLEET_ERROR="tool '$path' pins no version (version: <x.y.z>)"; return 1; }
+      [[ "$sum" =~ ^[0-9a-f]{64}$ ]] \
+        || { MJ_FLEET_ERROR="tool '$path' pins no sha256 (64 lower-case hex digits)"; return 1; }
+    elif [ -n "$ver$sum" ]; then
+      MJ_FLEET_ERROR="entry '$path' is a $kind and pins a version or sha256, which only a tool (kind: bin) carries"; return 1
+    fi
     case "$path" in *..*) MJ_FLEET_ERROR="entry '$path' leaves the pack"; return 1 ;; esac
     case "$vis" in ''|any|private) ;; *) MJ_FLEET_ERROR="entry '$path' has visibility '$vis' (private, or absent for any)"; return 1 ;; esac
     case "$seen" in *" $path "*) MJ_FLEET_ERROR="entry '$path' is listed twice"; return 1 ;; esac
@@ -318,34 +338,38 @@ mj_fleet_row_ok() {
       [ "${path#"$skills_rel/"}" != "$path" ] || return 1
       rest="${path#"$skills_rel/"}"
       [[ "$rest" =~ ^fleet-[a-z0-9][a-z0-9-]*/SKILL\.md$ ]] ;;
-    rule|kit)
+    rule|kit|bin)
       [ "${path#"$fleet_rel/"}" != "$path" ] || return 1
       rest="${path#"$fleet_rel/"}"
-      if [ "$kind" = rule ]; then [[ "$rest" =~ ^rules/[A-Za-z0-9._-]+\.v[0-9]+\.md$ ]]
-      else [[ "$rest" =~ ^kits/[a-z0-9][a-z0-9_-]*\.yaml$ ]]; fi ;;
+      case "$kind" in
+        rule) [[ "$rest" =~ ^rules/[A-Za-z0-9._-]+\.v[0-9]+\.md$ ]] ;;
+        kit)  [[ "$rest" =~ ^kits/[a-z0-9][a-z0-9_-]*\.yaml$ ]] ;;
+        bin)  [[ "$rest" =~ ^bin/[A-Za-z0-9][A-Za-z0-9._-]*$ ]] ;;
+      esac ;;
     *) return 1 ;;
   esac
 }
 
-# the stamp's rows that name a place the fleet installs into, `<sha>\t<path>\t<kind>\t<src>`
+# the stamp's rows that name a place the fleet installs into, `<sha>\t<path>\t<kind>\t<src>`,
+# and a tool's `\t<version>` after them
 mj_fleet_rows() {
-  local stamp="${1:-$(mj_fleet_stamp)}" sha path kind src
+  local stamp="${1:-$(mj_fleet_stamp)}" sha path kind src ver
   [ -f "$stamp" ] || return 0
-  while IFS=$'\t' read -r sha path kind src; do
+  while IFS=$'\t' read -r sha path kind src ver; do
     case "$sha" in '#'*|'') continue ;; esac
-    mj_fleet_row_ok "$path" "$kind" && printf '%s\t%s\t%s\t%s\n' "$sha" "$path" "$kind" "$src"
+    mj_fleet_row_ok "$path" "$kind" && printf '%s\t%s\t%s\t%s%s\n' "$sha" "$path" "$kind" "$src" "${ver:+$'\t'$ver}"
   done < "$stamp"
   return 0
 }
 
 # every way the installed copy differs from its stamp, one per line; 1 when any
 mj_fleet_integrity() {
-  local stamp dir sha path kind src bad=0 have=" " f
+  local stamp dir sha path kind src ver bad=0 have=" " f
   stamp="$(mj_fleet_stamp)"; dir="$(mj_fleet_dir)"
   [ -f "$stamp" ] || return 0
   [ "$(head -n 1 "$stamp")" = "# $MJ_FLEET_STAMP_FORMAT" ] \
     || { printf 'MANIFEST is not an %s stamp\n' "$MJ_FLEET_STAMP_FORMAT"; return 1; }
-  while IFS=$'\t' read -r sha path kind src; do
+  while IFS=$'\t' read -r sha path kind src ver; do
     case "$sha" in '#'*|'') continue ;; esac
     if ! mj_fleet_row_ok "$path" "$kind"; then
       printf 'MANIFEST names a path outside the fleet (%s, %s)\n' "$path" "${kind:-no kind}"; bad=1; continue
@@ -354,6 +378,9 @@ mj_fleet_integrity() {
     if [ ! -f "$MJ_ROOT/$path" ]; then printf '%s is stamped but absent\n' "$path"; bad=1; continue; fi
     [ "$(mj_sha256_hex "$MJ_ROOT/$path")" = "$sha" ] \
       || { printf '%s differs from its stamp (hand-edited?)\n' "$path"; bad=1; }
+    # a tool a gate cannot execute is a tool that is not there
+    [ "$kind" != bin ] || [ -x "$MJ_ROOT/$path" ] \
+      || { printf '%s is a tool and is not executable\n' "$path"; bad=1; }
   done < "$stamp"
   while IFS= read -r f; do
     [ "$f" = "$stamp" ] && continue
@@ -419,10 +446,11 @@ mj_fleet_install() {
   fi
 
   # stage only the listed files, judging each before anything is written
-  local path kind evis rel staged id skills_rel fleet_rel refused="" skipped=0 n=0 hit line scan
+  local path kind evis ver sum got rel staged id skills_rel fleet_rel refused="" skipped=0 n=0 hit line scan
   skills_rel="$(mj_rel "$MJ_SKILLS_DIR")"; fleet_rel="$(mj_rel "$(mj_fleet_dir)")"
   mkdir -p "$tmp/scan"
-  while IFS=$'\t' read -r path kind evis; do
+  while IFS=$'\t' read -r path kind evis ver sum; do
+    [ "$evis" != - ] || evis=""; [ "$ver" != - ] || ver=""; [ "$sum" != - ] || sum=""
     if [ "$evis" = private ] && [ "$vis" = public ]; then skipped=$((skipped + 1)); continue; fi
     if [ ! -f "$src/$path" ] || [ -L "$src/$path" ]; then refused="$refused$path: listed but not a regular file of the pack"$'\n'; continue; fi
     case "$kind" in
@@ -430,6 +458,12 @@ mj_fleet_install() {
       *) rel="$fleet_rel/$path" ;;
     esac
     staged="$tmp/new/$rel"; mkdir -p "$(dirname "$staged")"; cp "$src/$path" "$staged"
+    # a tool is installed only as the bytes its manifest pins, and executable
+    if [ "$kind" = bin ]; then
+      got="$(mj_sha256_hex "$staged")"
+      [ "$got" = "$sum" ] || { refused="$refused$path: its sha256 is $got, not the $sum version $ver pins"$'\n'; continue; }
+      chmod 0755 "$staged"
+    fi
     if [ "$vis" = public ]; then
       line="$(LC_ALL=C grep -nE "$MJ_FLEET_HOME_PATH_ERE" "$staged" | head -n 1 | cut -d: -f1)"
       [ -z "$line" ] || { refused="$refused$path: carries a home or absolute path (line $line); a public tree never names the owner's machine"$'\n'; continue; }
@@ -450,7 +484,7 @@ mj_fleet_install() {
         case "$MJ_RULE_KEY" in "$MJ_RULES_VENDOR_NS".*|"$MJ_RULES_PROJECT_NS".*)
           refused="$refused$path: claims the ${MJ_RULE_KEY%%.*} namespace (${MJ_RULE_KEY%@*}), which is not the fleet's"$'\n'; continue ;; esac ;;
     esac
-    printf '%s\t%s\t%s\t%s\n' "$(mj_sha256_hex "$staged")" "$rel" "$kind" "$path" >> "$tmp/stamp.rows"
+    printf '%s\t%s\t%s\t%s%s\n' "$(mj_sha256_hex "$staged")" "$rel" "$kind" "$path" "${ver:+$'\t'$ver}" >> "$tmp/stamp.rows"
     n=$((n + 1))
   done < "$tmp/entries"
   if [ -n "$refused" ]; then
@@ -524,7 +558,11 @@ mj_fleet_report() {
       while IFS= read -r p; do
         mj_doctrine_fail rules "$(mj_rel "$dir")" "$p" "majordomus rules vendor update --force"
       done <<< "$probs"
-    else mj_doctrine_ok rules "$(mj_rel "$dir")" "every file matches its stamp (fleet pack v$(mj_fleet_installed_version))"; fi
+    else
+      local tools
+      tools="$(mj_fleet_rows | awk -F'\t' '$3 == "bin" { sub(/^.*\/bin\//, "", $2); printf "%s%s %s", (n++ ? ", " : ""), $2, $5 }')"
+      mj_doctrine_ok rules "$(mj_rel "$dir")" "every file matches its stamp (fleet pack v$(mj_fleet_installed_version))${tools:+; tools: $tools}"
+    fi
   fi
   src="$(mj_fleet_source)" || return 0
   mj_fleet_has_pack "$src" || return 0

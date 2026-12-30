@@ -171,6 +171,9 @@ gate that could not reach its subject — no network, no published branch — is
 unverified by name, with its exit, and refuses `completed` as well: a session that could not
 measure the site is not evidence that it is stale, but it is no evidence that it is current
 either, which is what `completed` claims. `partial` and `blocked` are never refused over it.
+The refusal quotes the gate's reason: on exit 10 its first line that starts with `FAIL` or
+`fail`, else its last non-empty line (a done gate that prints `not yet: <reason>`); on exit 0
+and on any other exit its last line (I5223).
 
 To force full validation of a pull request, add the label `ci:full`; the `labeled` event
 re-plans it. To see why a gate ran or did not, read the `plan` job's summary or the
@@ -229,6 +232,35 @@ hand-written document names, and every relative link and fragment it carries, re
 `scripts/generate-site-data` refuses the same broken link in a projected document rather than
 showing it as plain text, so `scripts/ci/link-check`, which decides the built site, is never
 handed a link that was silently dropped.
+
+### Public surfaces are audited
+
+A repository that publishes a surface declares a gate for each public-surface check, a site
+audit and a Markdown gate, and `majordomus doctor` fails it until it does (I5242). doctor finds
+the surface from the tree and the policy, never the network: a workflow that deploys to GitHub
+Pages (`actions/deploy-pages`, `actions/upload-pages-artifact`, `peaceiris/actions-gh-pages`,
+`JamesIves/github-pages-deploy-action`), the policy's `ui.publish`, a deployment object under
+`.ai/repo/deployments/`, or a `gh-pages` branch a remote holds. A gate is the check's when its
+id is the check's (`site-audit`, `markdown`) or when it lists the check:
+
+```yaml
+  - id: ui-audit
+    public_surface: [site-audit]   # this repository's browser audit of every surface it serves
+  - id: core-check
+    public_surface: [markdown]     # its reference-check refuses a broken link or fragment
+```
+
+A repository that publishes nothing says so in its policy, with its reason, and is not judged:
+
+```yaml
+surfaces:
+  public: none        # auto, the skeleton's value, judges what doctor finds
+  because: "a library; its documentation is published by the registry"
+```
+
+`none` without `because` fails, and `none` beside a surface the tree still carries is a WARN
+naming it. This is the check the fleet rule `fleet.public-surfaces-stay-modern` names in its
+failure clause; the case is `test/cases/5352_a_public_surface_declares_its_gates.sh`.
 
 ## The suite in parallel
 
@@ -596,7 +628,13 @@ of them by hand. The release path is three kinds of run, read from what GitHub l
 than from the release workflow: a run of `release.yml`, the validate run on a
 `release/record-<tag>` branch (the early reading the release dispatches, and the record pull
 request's own run once a person starts it), and a `pages.yml` run of master that the
-release's token dispatched. While any of them is queued or running:
+release's token dispatched under the name `pages (the release deploy)`. The release asks for that
+run with `-f cause=release`, and `pages.yml`'s `run-name` turns the cause into the name, because
+the list GitHub answers carries a run's name and never its inputs (I5167). The same token
+dispatches `pages.yml` for validate's evidence refresh on master, and until that name existed
+the refresh was read as the release deploy: on 2026-12-12 every pull request's validate that
+planned while it waited for a runner cancelled itself (#3616, #3625, #3627, #3442, #3628). The
+name is the model's `pages_release_title`. While any of them is queued or running:
 
 - a pull request's validate yields at the first step of its plan job, before any job of its
   own asks for a runner: it labels its pull request `ci:yielded`, comments which run it yielded
