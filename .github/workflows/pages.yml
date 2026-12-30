@@ -19,6 +19,15 @@
 # of the gate model's classes that name the site-build gate plus this model's extras.
 # test/cases/97_pages_fast_path.sh fails when the two differ.
 name: pages
+# The run that publishes a release says so in its name, because the release path is read from
+# the runs GitHub lists and a list carries a run's name, never its inputs (I5167). release.yml
+# dispatches with `cause: release`; every other run keeps GitHub's own name (an empty run-name
+# falls back to it). On 2026-12-12 the evidence job of master's validate dispatched this workflow
+# with the same token on the same branch as the release does, and scripts/ci/release-path read
+# that refresh as the release deploy: every pull request's validate that planned while it waited
+# for a runner (21:53Z to past 22:40Z) cancelled itself. The title is the model's
+# `pages_release_title` (.ai/repo/ci/release-path.yaml); case 3027 holds the two equal.
+run-name: ${{ inputs.cause == 'release' && 'pages (the release deploy)' || '' }}
 on:
   # Every thirty minutes, matching the window pages-check judges by (OWED_AFTER, 1800s). The
   # publisher had no retry: a run that failed left the site where it was until a person noticed,
@@ -104,6 +113,11 @@ on:
       - test/**
       - test/cases/638_a_documented_command_is_run.sh
   workflow_dispatch:
+    inputs:
+      cause:
+        description: "release: the deploy a release asks for, which pull-request validates yield to (I2710, I5167); empty for any other publication"
+        required: false
+        default: ''
 
 # Only what the deploy needs: the push to gh-pages. GitHub's own "pages build and deployment"
 # serves that branch and needs no permission here.
