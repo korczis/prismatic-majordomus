@@ -937,6 +937,15 @@ claims:
     responsibility: plan
     note: The adapter has exited 11 on drift since it was written and nothing called it, so the projection decayed to a tenth of the model over five days with every build green. The gate refuses behind, edited, conflict, unmanaged, state and milestone outright, and ratchets the backlog of unprojected records against .ai/repo/ci/github-drift-baseline.txt, which may fall and may never rise. The one drift it reports without refusing is the drift a head or a young landing made itself, which projected-record-edit-is-landable covers.
 
+  - id: a-bypass-is-observed
+    claim: A default branch whose protection stopped requiring the ci verdict is refused by scripts/ci/github-check with the gh api command that restores it, and a requirement the gate could not read (a 403, an unread ruleset) is reported not read, never as a pass
+    source: docs/INTEGRATION.md
+    implementation: scripts/ci/github-check
+    test: test/cases/5301_protection_drift_is_refused.sh
+    status: guaranteed
+    responsibility: plan
+    note: 'The requirement is read from the ruleset that applies to the default branch (readable with the Actions token) and from classic protection (administration rights only), each reading typed (requires, lacks, no status checks, not protected, forbidden, unread); the check required is declared once, as protection.requires in .ai/repo/ci/github.yaml. The other half of a bypass, a merge past the required check without a recorded authorisation, is I3114 and is not claimed here.'
+
   - id: projected-record-edit-is-landable
     claim: A pull request that edits a projected plan record is not refused because GitHub does not show the edit yet, and the trunk is refused for it once a declared window has passed
     source: docs/PLANNING.md
