@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "a7b20bc6f065fcf02da90b6a3bfcf7ddf8fa541301d0ea9106ec8e35ae1328b3",
+    "fingerprint": "6a5b6136cc613ea2fed78bc39ff916e94d74b193ac889c4ede0b2801ca599020",
     "summary": {
-      "total": 4504,
+      "total": 4506,
       "builtin": 250,
-      "declarative": 4254,
+      "declarative": 4256,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4254
+        "resource": 4256
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4264
+        "implemented": 4266
       },
       "mcp_tools": 227,
-      "mcp_resources": 4312,
+      "mcp_resources": 4314,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -107287,7 +107287,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1520,
+        "capabilities": 1521,
         "capability_ids": []
       },
       {
@@ -107926,7 +107926,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 772,
+        "capabilities": 773,
         "capability_ids": []
       },
       {
@@ -108034,7 +108034,7 @@
     ]
   },
   "index": {
-    "fingerprint": "aac8ef309221ed46331578c11a00ae364b6c5cdab54889e8001cf34a02159dd7",
+    "fingerprint": "7c10ce74854959728a71b890d59e03e3c5a470d02f92f47279d156e5aaf5faf1",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108074,7 +108074,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1520,
+      "issue": 1521,
       "knowledge": 279,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -108088,7 +108088,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 772,
+      "test": 773,
       "use-case": 50,
       "workspace": 1
     },
@@ -115484,7 +115484,7 @@
         "title": "Backlog",
         "path": "docs/BACKLOG.md",
         "source_class": "document",
-        "bytes": 14423
+        "bytes": 15979
       },
       {
         "uri": "majordomus://document/docs/BLACKBOARD.md",
@@ -115970,7 +115970,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 159960
+        "bytes": 160106
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -116177,7 +116177,7 @@
         "title": "Worktrees",
         "path": "docs/WORKTREES.md",
         "source_class": "document",
-        "bytes": 67102
+        "bytes": 67201
       },
       {
         "uri": "majordomus://document/docs/claims/a-candidate-is-routed-by-what-it-is-about.md",
@@ -136839,6 +136839,17 @@
         "bytes": 2392
       },
       {
+        "uri": "majordomus://issue/I5413",
+        "kind": "issue",
+        "identity": "I5413",
+        "title": "Incremental state and coverage builds are reclaimed from the worktrees of any cargo repository",
+        "description": "scripts/reap-orphans --parts <repo> reports, and with --reclaim removes, the incremental state and the llvm-cov-target of every cargo target directory in the linked worktrees of a repository the caller names, asking the one liveness predicate first.",
+        "path": ".ai/repo/project/issues/I5413.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2785
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -152826,6 +152837,14 @@
         "bytes": 2633
       },
       {
+        "uri": "majordomus://test/test/cases/5396_the_parts_of_another_repositorys_builds_are_reclaimed.sh",
+        "kind": "test",
+        "identity": "test/cases/5396_the_parts_of_another_repositorys_builds_are_reclaimed.sh",
+        "path": "test/cases/5396_the_parts_of_another_repositorys_builds_are_reclaimed.sh",
+        "source_class": "case",
+        "bytes": 7083
+      },
+      {
         "uri": "majordomus://test/test/cases/53_status_vocabulary.sh",
         "kind": "test",
         "identity": "test/cases/53_status_vocabulary.sh",
@@ -155095,7 +155114,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1520
+      "objects": 1521
     },
     {
       "name": "knowledge",
@@ -155257,7 +155276,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 772
+      "objects": 773
     },
     {
       "name": "use-case",

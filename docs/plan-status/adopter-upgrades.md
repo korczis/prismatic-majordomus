@@ -275,6 +275,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I1980` | shares test/cases with I5383; they may not run concurrently |
+| WARN | `scope_conflict` | `I1980` | shares test/cases with I5413; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I2654; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I2672; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I2674; they may not run concurrently |
@@ -533,6 +534,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I1990` | shares test/cases with I5383; they may not run concurrently |
+| WARN | `scope_conflict` | `I1990` | shares test/cases with I5413; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I2059; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I2115; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I2148; they may not run concurrently |
@@ -831,6 +833,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I5382; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares test/cases with I5383; they may not run concurrently |
+| WARN | `scope_conflict` | `I1999` | shares test/cases with I5413; they may not run concurrently |
 | WARN | `scope_conflict` | `I4602` | shares lib/doctor.sh with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I4602` | shares lib/doctor.sh with I4669; they may not run concurrently |
 | WARN | `scope_conflict` | `I4602` | shares lib/doctor.sh with I4671; they may not run concurrently |
@@ -851,3 +854,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4602` | shares lib/common.sh with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I4602` | shares docs/WORKTREES.md with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I4602` | shares docs/WORKTREES.md with I5022; they may not run concurrently |
+| WARN | `scope_conflict` | `I4602` | shares docs/WORKTREES.md with I5413; they may not run concurrently |

@@ -1,0 +1,34 @@
+id: I5413
+milestone: development-runtime
+title: "Incremental state and coverage builds are reclaimed from the worktrees of any cargo repository"
+slug: reap-parts-of-any-repository
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "scripts/reap-orphans --parts <repo> reports, and with --reclaim removes, the incremental state and the llvm-cov-target of every cargo target directory in the linked worktrees of a repository the caller names, asking the one liveness predicate first."
+why: "Measured 2026-12-30 on the owner's Mac, 47 GiB free of 926: the linked worktrees of one neighbour repository held 48.5 GB of build output, 15.1 GB of it coverage builds and 12.6 GB incremental state. Both are rebuilt on demand, and sccache refuses to cache an incremental compile, so the state also costs cache hits. The owner, the same day: integrate it into the Majordomus mesh, land it, then delete once it is on master and live."
+current_state: "scripts/reap-orphans --targets sweeps one path, apps/majordomus-cli/target, and measures merged-ness against origin/master, so it says nothing about any other repository; the machine's own sweep removes a whole build directory only after 48 idle hours."
+desired_state: "A repository named with --parts has its target directories found from the manifests git tracks; only <profile>/incremental and llvm-cov-target go, never an executable, a dependency, a coverage report or the primary checkout's output; a worktree the liveness predicate keeps is kept with its reasons, and an unmeasurable liveness removes nothing."
+scope:
+  - ".ai/repo/project/issues/I5413.yaml"
+  - ".ai/repo/ci/gates.yaml"
+  - "scripts/reap-orphans"
+  - "test/cases/5396_the_parts_of_another_repositorys_builds_are_reclaimed.sh"
+  - "docs/BACKLOG.md"
+  - "docs/WORKTREES.md"
+non_scope:
+  - "Sharing one build-dir between the worktrees of a repository whose crates do not declare the tree they are built for: cargo 1.98.1 handed one worktree another's code (measured 2026-12-30)"
+  - "Turning incremental compilation off, which is a node's own cargo configuration"
+depends_on: []
+acceptance_criteria:
+  - "--parts <repo> alone reports each linked worktree's removable size, changes nothing and exits 10"
+  - "--reclaim removes every profile's incremental directory and llvm-cov-target, and keeps executables, dependencies, coverage reports and authored files"
+  - "A live worktree, the primary checkout, a symlinked target and a directory without cargo's marks are kept"
+  - "Without a liveness answer nothing is removed and the exit is 12"
+validation:
+  - "bash test/run.sh 5396_the_parts_of_another_repositorys_builds_are_reclaimed"
+  - "shellcheck -x -S warning scripts/reap-orphans"
+evidence_required:
+  - ci
+created_at: 2026-12-30
+updated_at: 2026-12-30
