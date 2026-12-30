@@ -5,24 +5,24 @@
   "coverage": [
     {
       "scope": "direct",
-      "required": 250,
-      "covered": 191,
+      "required": 251,
+      "covered": 192,
       "missing": 0,
       "waived": 59,
       "inapplicable": 0
     },
     {
       "scope": "http",
-      "required": 232,
-      "covered": 189,
+      "required": 233,
+      "covered": 190,
       "missing": 0,
       "waived": 43,
       "inapplicable": 0
     },
     {
       "scope": "mcp",
-      "required": 227,
-      "covered": 185,
+      "required": 228,
+      "covered": 186,
       "missing": 0,
       "waived": 42,
       "inapplicable": 0
@@ -37,8 +37,8 @@
     },
     {
       "scope": "total",
-      "required": 723,
-      "covered": 579,
+      "required": 726,
+      "covered": 582,
       "missing": 0,
       "waived": 144,
       "inapplicable": 0
@@ -2749,6 +2749,18 @@
     {
       "id": "skills.verify",
       "module": "skills",
+      "kind": "query",
+      "cache": "—",
+      "direct": "covered",
+      "mcp": "covered",
+      "http": "covered",
+      "cases": [
+        "default"
+      ]
+    },
+    {
+      "id": "stack.check",
+      "module": "stack",
       "kind": "query",
       "cache": "—",
       "direct": "covered",

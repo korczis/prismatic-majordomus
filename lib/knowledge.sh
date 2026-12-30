@@ -1417,11 +1417,6 @@ mj_knowledge_json_list() {
 }
 
 # ---------------------------------------------------------------- the review queue
-# Which branch an episode worked on: the tracked session record when the episode has
-# closed and been committed, the open episode's own file while it is still open, and the
-# ledger's opening line for everything in between. One `sid<TAB>branch` row per episode
-# this checkout knows, first source wins. A candidate whose episode none of them knows is
-# named as such by every reader, never attributed to the current branch by proximity.
 # Every task a tracked session record names (`task_id:` and the `tasks:` list), as
 # `task<TAB><id>`. The record is what a clone has of an episode's tasks: the ledger and the task
 # store stay in the checkout that wrote them, so a note naming a task resolved only where it
@@ -1457,6 +1452,11 @@ mj_knowledge_open_episodes() { # <record>
   done
 }
 
+# Which branch an episode worked on: the tracked session record when the episode has
+# closed and been committed, the open episode's own file while it is still open, and the
+# ledger's opening line for everything in between. One `sid<TAB>branch` row per episode
+# this checkout knows, first source wins. A candidate whose episode none of them knows is
+# named as such by every reader, never attributed to the current branch by proximity.
 mj_knowledge_branch_map() {
   # shellcheck source=session.sh
   . "$MJ_LIB_DIR/session.sh"
@@ -1664,19 +1664,17 @@ mj_knowledge_promote_cmd() {
   local open_eps; open_eps="$(mj_knowledge_open_episodes "$src" | tr '\n' ' ')"; open_eps="${open_eps% }"
   [ -z "$open_eps" ] || { rm -f "$ev"; mj_die "$MJ_EX_CONTRACT" "knowledge promote: $id names the episode $open_eps, which is still open and has no tracked session record, so the note would resolve only in this checkout; close it first (majordomus session close), then promote"; }
 
-  local sid today rec; sid="$(mj_open_session_id)"; today="$(mj_now)"; today="${today%%T*}"
+  local today rec; today="$(mj_now)"; today="${today%%T*}"
   rec="$(mktemp "${TMPDIR:-/tmp}/mj.kpr.XXXXXX")"
   {
     printf -- '---\n'
-    mj_record_front "$src" | awk -v cls="$class" -v date="$today" -v sid="$sid" '
+    # the episode doing the promoting is not added to the provenance: it is still open, so no
+    # other checkout could resolve it (I2694); the ledger line below records the act
+    mj_record_front "$src" | awk -v cls="$class" -v date="$today" '
       /^status: / { print "status: verified"; next }
       /^class: /  { if (cls != "") { print "class: " cls; next } }
       /^date: /   { print "date: " date; next }
-      /^  derived_from:/ { indf = 1; print; next }
-      indf && /^    - / { if ($0 == "    - session:" sid) have = 1; print; next }
-      indf { if (sid != "" && !have) print "    - session:" sid; indf = 0 }
-      { print }
-      END { if (indf && sid != "" && !have) print "    - session:" sid }'
+      { print }'
     printf -- '---\n'
     mj_record_body "$src"
     printf '\n# Evidence\n\n'

@@ -69,7 +69,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1302` | shares docs with I4342; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I4353; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I4366; they may not run concurrently |
-| WARN | `scope_conflict` | `I1302` | shares docs with I4484; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I4501; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I4523; they may not run concurrently |
 | WARN | `scope_conflict` | `I1302` | shares docs with I4703; they may not run concurrently |

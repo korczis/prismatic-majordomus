@@ -1189,6 +1189,11 @@
     },
     {
       "kind": "capability",
+      "subject": "capability:stack.check",
+      "path": "/evidence/capabilities/stack-check/"
+    },
+    {
+      "kind": "capability",
       "subject": "capability:trace.commit",
       "path": "/evidence/capabilities/trace-commit/"
     },
@@ -1291,6 +1296,11 @@
       "kind": "capability",
       "subject": "capability:worktree.uncommitted",
       "path": "/evidence/capabilities/worktree-uncommitted/"
+    },
+    {
+      "kind": "claim",
+      "subject": "claim:a-bypass-is-observed",
+      "path": "/evidence/claims/a-bypass-is-observed/"
     },
     {
       "kind": "claim",
@@ -3701,6 +3711,11 @@
       "kind": "command",
       "subject": "command:skills",
       "path": "/evidence/commands/skills/"
+    },
+    {
+      "kind": "command",
+      "subject": "command:stack check",
+      "path": "/evidence/commands/stack-check/"
     },
     {
       "kind": "command",
@@ -7079,6 +7094,18 @@
       "mechanisms": [],
       "findings": []
     },
+    "capability:stack.check": {
+      "kind": "capability",
+      "id": "stack.check",
+      "page": "/evidence/capabilities/stack-check/",
+      "programs": [],
+      "members": [
+        "command:stack check"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
     "capability:trace.commit": {
       "kind": "capability",
       "id": "trace.commit",
@@ -7320,6 +7347,29 @@
         "command:worktree uncommitted"
       ],
       "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "claim:a-bypass-is-observed": {
+      "kind": "claim",
+      "id": "a-bypass-is-observed",
+      "status": "guaranteed",
+      "page": "/evidence/claims/a-bypass-is-observed/",
+      "programs": [],
+      "members": [],
+      "routes": [
+        {
+          "via": "claim",
+          "test": "suite:5301_protection_drift_is_refused",
+          "path": "test/cases/5301_protection_drift_is_refused.sh",
+          "category": "e2e",
+          "inputs": [
+            "docs/INTEGRATION.md",
+            "scripts/ci/github-check",
+            "test/cases/5301_protection_drift_is_refused.sh"
+          ]
+        }
+      ],
       "mechanisms": [],
       "findings": []
     },
@@ -13282,6 +13332,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4661_a_cache_never_changes_a_read_only_answer",
+          "path": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:79_bench_command",
           "path": "test/cases/79_bench_command.sh",
           "category": "e2e"
@@ -13913,6 +13969,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4661_a_cache_never_changes_a_read_only_answer",
+          "path": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:4914_a_launcher_named_as_the_executable_is_refused",
           "path": "test/cases/4914_a_launcher_named_as_the_executable_is_refused.sh",
           "category": "e2e"
@@ -14436,6 +14498,12 @@
           "via": "behaviour",
           "test": "suite:3160_a_scope_entry_is_one_path",
           "path": "test/cases/3160_a_scope_entry_is_one_path.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4661_a_cache_never_changes_a_read_only_answer",
+          "path": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh",
           "category": "e2e"
         },
         {
@@ -15270,6 +15338,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4661_a_cache_never_changes_a_read_only_answer",
+          "path": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:5302_a_path_only_invocation_is_wired",
           "path": "test/cases/5302_a_path_only_invocation_is_wired.sh",
           "category": "e2e"
@@ -15603,6 +15677,12 @@
           "via": "behaviour",
           "test": "suite:19_end_to_end",
           "path": "test/cases/19_end_to_end.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4661_a_cache_never_changes_a_read_only_answer",
+          "path": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh",
           "category": "e2e"
         },
         {
@@ -15987,6 +16067,12 @@
           "via": "behaviour",
           "test": "suite:4600_evidence_record_names_its_suite_coverage",
           "path": "test/cases/4600_evidence_record_names_its_suite_coverage.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4661_a_cache_never_changes_a_read_only_answer",
+          "path": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh",
           "category": "e2e"
         },
         {
@@ -16720,6 +16806,12 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4661_a_cache_never_changes_a_read_only_answer",
+          "path": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:22_history",
           "path": "test/cases/22_history.sh",
@@ -17082,6 +17174,18 @@
           "via": "behaviour",
           "test": "suite:4258_documents_below_docs_are_discovered",
           "path": "test/cases/4258_documents_below_docs_are_discovered.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4661_a_cache_never_changes_a_read_only_answer",
+          "path": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:5292_a_promoted_note_resolves_in_a_second_clone",
+          "path": "test/cases/5292_a_promoted_note_resolves_in_a_second_clone.sh",
           "category": "e2e"
         },
         {
@@ -18617,6 +18721,12 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4661_a_cache_never_changes_a_read_only_answer",
+          "path": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:24_prompt_search",
           "path": "test/cases/24_prompt_search.sh",
@@ -19562,6 +19672,12 @@
           "category": "e2e"
         },
         {
+          "via": "behaviour",
+          "test": "suite:4661_a_cache_never_changes_a_read_only_answer",
+          "path": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh",
+          "category": "e2e"
+        },
+        {
           "via": "negative",
           "test": "suite:24_prompt_search",
           "path": "test/cases/24_prompt_search.sh",
@@ -20036,6 +20152,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4661_a_cache_never_changes_a_read_only_answer",
+          "path": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:95_skills",
           "path": "test/cases/95_skills.sh",
           "category": "e2e"
@@ -20104,6 +20226,25 @@
       "kind": "command",
       "id": "skills verify",
       "page": "/evidence/commands/skills-verify/",
+      "programs": [
+        "native"
+      ],
+      "members": [],
+      "routes": [
+        {
+          "via": "example",
+          "test": "crate:cli_examples",
+          "path": "apps/majordomus-cli/tests/cli_examples.rs",
+          "category": "integration"
+        }
+      ],
+      "mechanisms": [],
+      "findings": []
+    },
+    "command:stack check": {
+      "kind": "command",
+      "id": "stack check",
+      "page": "/evidence/commands/stack-check/",
       "programs": [
         "native"
       ],
@@ -20482,6 +20623,12 @@
         },
         {
           "via": "behaviour",
+          "test": "suite:4661_a_cache_never_changes_a_read_only_answer",
+          "path": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
           "test": "suite:484_the_version_is_authored_once",
           "path": "test/cases/484_the_version_is_authored_once.sh",
           "category": "e2e"
@@ -20527,6 +20674,12 @@
           "via": "behaviour",
           "test": "suite:19_end_to_end",
           "path": "test/cases/19_end_to_end.sh",
+          "category": "e2e"
+        },
+        {
+          "via": "behaviour",
+          "test": "suite:4661_a_cache_never_changes_a_read_only_answer",
+          "path": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh",
           "category": "e2e"
         },
         {
@@ -24588,6 +24741,18 @@
       "programs": [],
       "members": [
         "capability:skills.verify"
+      ],
+      "routes": [],
+      "mechanisms": [],
+      "findings": []
+    },
+    "mcp:majordomus_stack_check": {
+      "kind": "mcp",
+      "id": "majordomus_stack_check",
+      "alias_of": "capability:stack.check",
+      "programs": [],
+      "members": [
+        "capability:stack.check"
       ],
       "routes": [],
       "mechanisms": [],
@@ -31796,6 +31961,7 @@
     "crate:ui_shared_scope",
     "crate:worktree",
     "suite:09_site_mobile_first",
+    "suite:1007_the_site_reads_the_canonical_entities",
     "suite:1023_a_branch_cannot_widen_the_mesh_trust",
     "suite:1024_an_installed_release_serves_a_foreign_repository",
     "suite:102_completion_shell",
@@ -32038,6 +32204,7 @@
     "suite:4655_a_mesh_read_does_not_wait_on_a_build",
     "suite:4665_a_host_lists_its_runtimes",
     "suite:46_cross_surface",
+    "suite:4718_a_delivery_observing_a_throwaway_commit_is_refused_locally",
     "suite:4779_homepage_check_compares_the_delivery_the_page_renders",
     "suite:4783_the_hub_service_is_written_by_a_capability",
     "suite:4798_an_interrupted_update_recovers",
@@ -32084,6 +32251,7 @@
     "suite:5390_a_dirty_build_names_its_sources_and_links_none",
     "suite:5396_the_parts_of_another_repositorys_builds_are_reclaimed",
     "suite:53_status_vocabulary",
+    "suite:5400_new_python_is_refused",
     "suite:540_the_cockpit_says_only_what_it_knows",
     "suite:543_a_declared_guarantee_is_not_coloured_as_proven",
     "suite:544_the_homepage_counts_declared_apart_from_supported",

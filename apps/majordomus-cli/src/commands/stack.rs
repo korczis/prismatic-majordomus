@@ -130,4 +130,104 @@ mod tests {
         r.passes = true;
         assert_eq!(exit_code(&r), 0);
     }
+
+    fn rendered(report: &PythonReport) -> String {
+        let mut out = Vec::new();
+        render(&mut out, report).unwrap();
+        String::from_utf8(out).unwrap()
+    }
+
+    /// The lines a person reads: a tree that was not measured says why, a finding names its
+    /// file, its line when it has one and its remedy, and the last line counts what was judged.
+    #[test]
+    fn a_person_reads_the_reason_every_finding_and_the_verdict() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut unmeasured = crate::stack::check(dir.path());
+        assert!(!unmeasured.measured, "no repository is there to read");
+        let said = rendered(&unmeasured);
+        assert!(said.starts_with("stack check: not measured: "), "{said}");
+        unmeasured.reason = None;
+        assert_eq!(
+            rendered(&unmeasured),
+            "stack check: not measured: no reason given\n"
+        );
+
+        repository(dir.path());
+        let refused = rendered(&crate::stack::check(dir.path()));
+        assert!(
+            refused.contains("FAIL  python.new  scripts/x  "),
+            "{refused}"
+        );
+        assert!(refused.contains("      remedy: "), "{refused}");
+        assert!(refused.contains("(absent)"), "{refused}");
+        assert!(refused.ends_with("1 finding(s)\n"), "{refused}");
+
+        std::fs::write(dir.path().join(BASELINE), "scripts/x\nscripts/gone\n").unwrap();
+        let stale = rendered(&crate::stack::check(dir.path()));
+        assert!(
+            stale.contains("FAIL  python.stale  scripts/gone:2  "),
+            "{stale}"
+        );
+    }
+
+    /// `--write-baseline` through the command itself, and what refuses it: a tree git does not
+    /// hold, and a baseline that cannot be written or read.
+    #[test]
+    fn the_baseline_is_written_and_a_path_that_refuses_it_is_an_error() {
+        use clap::Parser;
+        let bare = tempfile::tempdir().unwrap();
+        assert!(write(bare.path()).is_err(), "no repository, no baseline");
+        let share = crate::synthetic::crate_share();
+        let repo = crate::synthetic::SyntheticRepository::small().unwrap();
+        let dir = repo.root();
+        repository(dir);
+        for format in ["text", "json"] {
+            let root = dir.to_str().unwrap();
+            let cli = crate::cli::Cli::try_parse_from([
+                "majordomus",
+                "stack",
+                "check",
+                "--write-baseline",
+                "--repo",
+                root,
+                "--share",
+                share.to_str().unwrap(),
+                "--format",
+                format,
+            ])
+            .unwrap();
+            let crate::cli::Command::Stack(args) = cli.command else {
+                panic!("not the stack command")
+            };
+            assert_eq!(run(args).unwrap(), 0);
+        }
+        let baseline = dir.join(BASELINE);
+        let text = std::fs::read_to_string(&baseline).unwrap();
+        assert!(text.ends_with("\nscripts/x\n"), "{text}");
+
+        std::fs::remove_file(&baseline).unwrap();
+        std::fs::create_dir(&baseline).unwrap();
+        assert!(write(dir).is_err(), "a directory is no baseline");
+        let unread = crate::stack::check(dir);
+        assert_eq!(exit_code(&unread), EXIT_UNMEASURED);
+        assert!(rendered(&unread).contains(BASELINE));
+
+        std::fs::remove_dir_all(dir.join(".ai")).unwrap();
+        std::fs::write(dir.join(".ai"), "a file").unwrap();
+        assert!(write(dir).is_err(), "no directory to write it in");
+    }
+
+    /// A git repository with one script that runs Python and no baseline.
+    fn repository(root: &std::path::Path) {
+        std::fs::create_dir_all(root.join(".ai/repo")).unwrap();
+        let ok = std::process::Command::new("git")
+            .args(["init", "-q"])
+            .arg(root)
+            .status()
+            .unwrap()
+            .success();
+        assert!(ok);
+        std::fs::create_dir_all(root.join("scripts")).unwrap();
+        std::fs::write(root.join("scripts/x"), "python3 -c 1\n").unwrap();
+    }
 }

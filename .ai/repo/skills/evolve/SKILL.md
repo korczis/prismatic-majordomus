@@ -145,15 +145,14 @@ Its jobs (`gh run view <id> --json jobs`) had failed coverage, structure and the
 shards before the cancel, and the correction was wrong where the first statement had been right.
 
 A promoted record is tracked, so its provenance must resolve in a clean clone. `promote`
-keeps the candidate's `session:` and `task:` ids and adds this episode's `session:` id. A
-clone resolves a `session:` id through the episode's tracked session record and a `task:` id
-through the session record that lists it (`task_id:`, `tasks:`), never through the ledger or
-the task store, which stay in this machine's `.ai/local` (I2694). So `promote` refuses a
-candidate whose episode is still open, naming `majordomus session close`; and when an episode
-was open while you promoted, close it too after the last promotion and before the commit, and
-commit the session records with the promoted notes. A note committed
-without it fails `knowledge check` in every other checkout, and the structure gate fails the
-train.
+keeps the candidate's `session:` and `task:` ids and adds none of its own: the episode you
+promote from is still open, and the ledger records the act. A clone resolves a `session:` id
+through the episode's tracked session record and a `task:` id through the session record that
+lists it (`task_id:`, `tasks:`), never through the ledger or the task store, which stay in
+this machine's `.ai/local` (I2694). So `promote` refuses a candidate whose episode is still
+open, naming `majordomus session close`. Commit the closed episode's session record with the
+promoted notes: a note committed without it fails `knowledge check` in every other checkout,
+and the structure gate fails the train.
 
 Every issue record this run writes names the criterion it serves (`serves:`) of the intent
 its milestone realises; `majordomus intent validate` refuses one that serves none, and

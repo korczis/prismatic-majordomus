@@ -139,7 +139,7 @@
         "a delivered change, and an announcement and a handover that name what moved"
       ],
       "path": ".ai/repo/skills/evolve/SKILL.md",
-      "sha256": "d9f6359ebbd45c26480c467660fc2a0a46f3784a44351472e5b52b6eca845794",
+      "sha256": "da7bb31c410e2898bb6c20c254aa5b6999000c13109bfca55d9693ada4e23232",
       "examples": [
         {
           "path": ".ai/repo/skills/evolve/examples/after-an-incident.md",
@@ -1101,6 +1101,13 @@
       "description": "Majordomus skills: One skill, with everything derived about it; Every skill, with its derived standing; What the skills owe and do not have."
     },
     {
+      "name": "mj-stack",
+      "path": ".claude/skills/mj-stack/SKILL.md",
+      "kind": "domain",
+      "source": "module:stack",
+      "description": "Majordomus stack: Refuse new Python."
+    },
+    {
       "name": "mj-trace",
       "path": ".claude/skills/mj-trace/SKILL.md",
       "kind": "domain",
@@ -1222,7 +1229,7 @@
   ],
   "claude_by_kind": {
     "command": 2,
-    "domain": 63,
+    "domain": 64,
     "skill": 12
   }
 }

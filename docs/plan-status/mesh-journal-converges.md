@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [mesh-journal-converges](https://majordomus.dev/plan/mesh-journal-converges/) | ACTIVE | 6/16 | 9 | 1 | 0 | 0 | 0 | An event the runtime accepted survives a crash or is reported lost; replicas with the same authenticated event set produce the same digest after any delivery order; a claim that expired never returns to beat a claim admitted while it was gone, and every claim conflict is announced; every page of the journal returns every event once. |
+| [mesh-journal-converges](https://majordomus.dev/plan/mesh-journal-converges/) | ACTIVE | 7/16 | 8 | 1 | 0 | 0 | 0 | An event the runtime accepted survives a crash or is reported lost; replicas with the same authenticated event set produce the same digest after any delivery order; a claim that expired never returns to beat a claim admitted while it was gone, and every claim conflict is announced; every page of the journal returns every event once. |
 
 ## Issues
 
@@ -22,7 +22,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2733](https://majordomus.dev/plan/i2733/) | DONE | 1 | I2140 | A resumed mesh.events walk returns every event exactly once, across partitions |
 | [I2825](https://majordomus.dev/plan/i2825/) | DONE | 0 | — | A claim released on one runtime is released on every runtime that holds it, and a link to a restarted peer recovers |
 | [I2874](https://majordomus.dev/plan/i2874/) | READY | 0 | — | A replicated mesh notice carries what a seat did, so a removal or a prune is seen on every machine |
-| [I3174](https://majordomus.dev/plan/i3174/) | READY | 0 | — | An exclusive claim carries a fencing epoch, and a holder returning under an old epoch is refused |
+| [I3174](https://majordomus.dev/plan/i3174/) | DONE | 0 | — | An exclusive claim carries a fencing epoch, and a holder returning under an old epoch is refused |
 | [I3444](https://majordomus.dev/plan/i3444/) | READY | 0 | — | A claim released on a runtime that is not replicating reaches every linked runtime, or the release is refused |
 | [I3608](https://majordomus.dev/plan/i3608/) | READY | 0 | — | An open review says how old it is, and lapses when nobody can answer it any more |
 | [I3771](https://majordomus.dev/plan/i3771/) | READY | 0 | — | A claim scope that is not a repository path is refused, or mapped to the record file it names, so a milestone claim excludes what it says |
@@ -36,26 +36,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2901; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2902; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2903; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2904; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2908; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2909; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2910; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2911; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2912; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2913; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2914; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2918; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I2919; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I3003; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I3004; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I3005; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3040; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I3118; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares docs/SCHEMAS.md with I3167; they may not run concurrently |
-| WARN | `scope_conflict` | `I2874` | shares apps/majordomus-cli/src/mesh/journal.rs with I3174; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I3175; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares apps/majordomus-cli/src/monitor with I3218; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares docs/MESH.md with I3322; they may not run concurrently |
@@ -103,38 +89,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2874` | shares apps/majordomus-cli/src/mesh/journal.rs with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares apps/majordomus-cli/src/monitor with I5267; they may not run concurrently |
 | WARN | `scope_conflict` | `I2874` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I5294; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I3175; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I3322; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3444; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3606; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I3607; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3608; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I3770; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3771; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3772; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3774; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3810; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3835; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares test/mesh-lab/run with I4242; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4306; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4327; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/journal.rs with I4343; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4466; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4581; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4587; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4668; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4673; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/journal.rs with I4674; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4677; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4678; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4683; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4740; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4753; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I4754; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4849; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I4893; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares docs/MESH.md with I5090; they may not run concurrently |
-| WARN | `scope_conflict` | `I3174` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I5142; they may not run concurrently |
 | WARN | `scope_conflict` | `I3444` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3606; they may not run concurrently |
 | WARN | `scope_conflict` | `I3444` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I3444` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3608; they may not run concurrently |
@@ -264,7 +218,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3810` | shares docs/generated with I4599; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares apps/majordomus-cli/src/cli.rs with I4633; they may not run concurrently |
-| WARN | `scope_conflict` | `I3810` | shares apps/majordomus-cli/src/commands/mesh.rs with I4635; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares apps/majordomus-cli/src/capability/builtin/mesh.rs with I4668; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares docs/MESH.md with I4673; they may not run concurrently |
 | WARN | `scope_conflict` | `I3810` | shares apps/majordomus-cli/src/mesh/journal.rs with I4674; they may not run concurrently |

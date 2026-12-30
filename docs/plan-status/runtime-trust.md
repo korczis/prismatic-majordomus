@@ -40,6 +40,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2704` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3992; they may not run concurrently |
 | WARN | `scope_conflict` | `I2704` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3993; they may not run concurrently |
 | WARN | `scope_conflict` | `I2704` | shares docs/MESH.md with I3994; they may not run concurrently |
+| WARN | `scope_conflict` | `I2704` | shares docs/MESH.md with I4366; they may not run concurrently |
 | WARN | `scope_conflict` | `I2704` | shares apps/majordomus-cli/tests/mesh.rs with I4501; they may not run concurrently |
 | WARN | `scope_conflict` | `I2704` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I5244; they may not run concurrently |
 | WARN | `scope_conflict` | `I3175` | shares docs/MESH.md with I3322; they may not run concurrently |

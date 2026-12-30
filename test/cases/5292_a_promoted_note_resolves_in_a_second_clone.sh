@@ -57,9 +57,15 @@ rec="$(grep -l "^session_id: $SID$" .ai/repo/sessions/*.md 2>/dev/null | head -n
 [ -n "$rec" ] || { echo "    closing the episode wrote no tracked session record"; exit 1; }
 grep -Eq "^(task_id: \"?$TASK\"?|  - \"?$TASK\"?)$" "$rec" \
   || { echo "    the tracked session record does not name the task:"; sed 's/^/    | /' "$rec"; exit 1; }
+# the note is promoted from inside a newer episode, which is open and so must not be named
+"$MJ" session start >/dev/null
+NEW="$(sed -n 's/^session_id: //p' "$STATE/session-current.yaml" | head -n 1)"
+[ -n "$NEW" ] && [ "$NEW" != "$SID" ] || { echo "    no second episode was opened"; exit 1; }
 printf 'Verified by case 5292.\n' | "$MJ" knowledge promote "$ID" >/dev/null 2>"$T/promote.err" \
   || { echo "    promote after the episode closed was refused:"; sed 's/^/    | /' "$T/promote.err"; exit 1; }
 [ -f "$CUR/$ID.md" ] || { echo "    promote wrote no curated record"; exit 1; }
+grep -q "$NEW" "$CUR/$ID.md" && { echo "    the note names the open episode $NEW that promoted it"; exit 1; }
+grep -q "^    - session:$SID$" "$CUR/$ID.md" || { echo "    the note lost the episode it came from"; exit 1; }
 expect_exit 0 "$MJ" knowledge check || { echo "    the note fails where it was promoted"; exit 1; }
 git add -A >/dev/null; git commit -qm "a promoted lesson and its episode" >/dev/null
 

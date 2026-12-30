@@ -26,5 +26,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3256` | shares apps/majordomus-cli/tests/intent.rs with I3396; they may not run concurrently |
 | WARN | `scope_conflict` | `I3256` | shares apps/majordomus-cli/src/intent.rs with I3401; they may not run concurrently |
 | WARN | `scope_conflict` | `I3256` | shares apps/majordomus-cli/src/deploy with I4332; they may not run concurrently |
-| WARN | `scope_conflict` | `I3256` | shares apps/majordomus-cli/tests/intent.rs with I4484; they may not run concurrently |
 | WARN | `scope_conflict` | `I3256` | shares apps/majordomus-cli/tests/intent.rs with I4501; they may not run concurrently |

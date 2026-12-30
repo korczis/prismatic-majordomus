@@ -199,6 +199,8 @@ jobs:
     # the rebuild request is a write to GitHub's Pages builder, and only this job makes it
     permissions:
       contents: read
+      # whether the build in flight runs or waits for a runner is read from its own run
+      actions: read
       pages: write
     outputs:
       owed: ${{ steps.publication-owed.outputs.owed }}

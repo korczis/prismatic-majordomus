@@ -326,6 +326,7 @@ case "$cmd" in
       exec "$MJ_BIN_DIR/majordomus-cli" "$cmd" "$@"
     fi
     # a provider hook's commands, before the options are read: from here on no failure ends as 2
+    # shellcheck disable=SC2034  # read by the exit of a refusal in lib/common.sh
     case "$cmd $MJ_FIRST_WORD" in "capture prompt"|"capture session") MJ_IN_HOOK=1 ;; esac
     mj_parse_global_opts "$@"
     # after the dispatch and not before it: a command handed to the other program is an
