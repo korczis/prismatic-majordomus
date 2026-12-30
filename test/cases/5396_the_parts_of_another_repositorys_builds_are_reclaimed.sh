@@ -59,9 +59,11 @@ LIVE=$!
 # reaching: a triple that is a symlink to the primary checkout's own target
 ln -s "$FIX/target" "$WTS/idle/target/shared"
 # a worktree whose path and crate directory need care
+# its crate directory: a space and two letters outside ASCII, which git quotes
+ODD="$(printf '\305\276lu\305\245 x')"
 git -C "$FIX" worktree add -q -b spaced "$WTS/a [b] c" >/dev/null 2>&1 || exit 2
-( cd "$WTS/a [b] c" && mkdir "žluť x" && cp native/core/Cargo.toml "žluť x/" && git add -A && git commit -qm crate )
-mkbuild "$WTS/a [b] c/žluť x/target"
+( cd "$WTS/a [b] c" && mkdir "$ODD" && cp native/core/Cargo.toml "$ODD/" && git add -A && git commit -qm crate )
+mkbuild "$WTS/a [b] c/$ODD/target"
 gd="$(git -C "$WTS/a [b] c" rev-parse --absolute-git-dir)"
 touch -t 202001010000 "$gd/HEAD" "$gd/index" "$gd/logs/HEAD"
 trap 'kill "$LIVE" 2>/dev/null || true' EXIT
@@ -106,7 +108,7 @@ for t in "$WTS/live/target" "$WTS/unmarked/target" "$FIX/target" "$T/elsewhere";
   there "$t/debug/incremental"; there "$t/llvm-cov-target"
 done
 expect_grep 'build output — reclaimed 3 '
-gone "$WTS/a [b] c/žluť x/target/debug/incremental"
+gone "$WTS/a [b] c/$ODD/target/debug/incremental"
 
 # Somebody comes back between the scan and the removal: the second answer decides. And an answer
 # that is incomplete then stops the run, which says what it had already done.
