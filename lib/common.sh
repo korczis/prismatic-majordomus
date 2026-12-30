@@ -1132,15 +1132,6 @@ mj_yload() {
       v = $0; sub(/^[^=]*=/, "", v)
       printf "%s__%s\t%s\n", p, k, v }' "$1")
 }
-# mj_yload_dir <dir> <prefix>: every file of a flat directory at once, one awk and one
-# loop; the variables are <prefix>_<file name>__<key>, the file name sanitised like a key
-mj_yload_dir() {
-  mj_yassign < <(awk -F= -v p="$2" 'FNR == 1 { pre = FILENAME; sub(/.*\//, "", pre); gsub(/-/, "___", pre); gsub(/\./, "__", pre); pre = p "_" pre }
-      { k = $1; if (k !~ /^[A-Za-z0-9_.-]+$/) next
-        gsub(/-/, "___", k); gsub(/\./, "__", k)
-        v = $0; sub(/^[^=]*=/, "", v)
-        printf "%s__%s\t%s\n", pre, k, v }' "$1"/*)
-}
 # mj_yv <prefix> <key>: the value loaded for a key, empty when absent
 # printed as a line, like the flat file's own line, so a caller that collects several
 # values in a command substitution gets one per line; an absent key prints nothing

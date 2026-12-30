@@ -41,7 +41,8 @@ usage: majordomus bench [<command>...] [--samples <n>] [--warmup <n>] [--cold-sa
   --no-save         do not write the run under .ai/local/benchmarks/
   --check           compare the run against .ai/repo/benchmarks/baseline.json; exit 10 on a
                     regression over benchmark.regression, 12 with no baseline, 15 when the
-                    baseline is not comparable. A regression needs two samples over the
+                    baseline or this bash's clock (whole seconds before bash 5) is not
+                    comparable. A regression needs two samples over the
                     threshold; one is a WARN to re-measure. Every finding names the sample
                     count, the runner and its load average
   --write-baseline  write the run as the baseline; refuses a dirty tree without --force
@@ -334,6 +335,9 @@ mj_bench_check() {
   [ -f "$b" ] || { mj_fail bench baseline "no baseline at $(mj_rel "$b")" "majordomus bench --write-baseline"; return "$MJ_EX_MISSING"; }
   grep -q "\"schema\":\"$MJ_BASELINE_SCHEMA\"" "$b" \
     || { mj_fail bench baseline "$(mj_rel "$b") is not comparable: schema is not $MJ_BASELINE_SCHEMA" "head -c 200 $(mj_rel "$b")"; return "$MJ_EX_REFUSED"; }
+  # Whole seconds read most commands as 0 ms, which is within every threshold: no verdict
+  [ "$MJ_TIMING_CLOCK" != seconds ] \
+    || { mj_fail bench clock "not comparable: bash ${BASH_VERSION%%(*} has no millisecond clock, so the samples are whole seconds" "run it with bash 5 first on PATH"; return "$MJ_EX_REFUSED"; }
   # A metric over its threshold is a regression only when two samples agree: each sample is
   # held to the same bound, baseline x (1 + threshold), and counted. One sample over it, the
   # only cold sample of a read-only command or the one slow sample a small p95 rests on, is a

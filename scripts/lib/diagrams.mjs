@@ -35,7 +35,7 @@
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isMain } from './is-main.mjs';
 
 /** What a diagram's anchor starts with. `#diagram-<name>` and `#diagram-<name>:<node>`. */
 export const PREFIX = 'diagram-';
@@ -415,4 +415,4 @@ function main(argv) {
   console.log(`  ${diagrams} diagram(s) named on ${pages} page(s), ${links} node link(s) inferred from ${index.size} identities`);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main(process.argv.slice(2));
+if (isMain(import.meta.url)) main(process.argv.slice(2));

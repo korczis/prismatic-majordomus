@@ -14,7 +14,7 @@
 . "$ROOT/test/lib.sh"
 
 block="$T/timing.sh"
-awk '/^# Milliseconds as well/{f=1} f{print} f&&/^timings_record\(\)/{t=1} t&&/^}$/{exit}' \
+awk '/^now\(\)/{f=1} f{print} f&&/^timings_record\(\)/{t=1} t&&/^}$/{exit}' \
   "$ROOT/scripts/derive" > "$block"
 grep -q '^timings_record()' "$block" && grep -q '^step_done()' "$block" \
   || { echo "    scripts/derive no longer defines its timing block where this case reads it"; exit 1; }

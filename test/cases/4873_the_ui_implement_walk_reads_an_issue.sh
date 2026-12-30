@@ -85,7 +85,7 @@ walk() {
 
 # ---------------------------------------------------------------- walked
 walk 1
-want="$(for f in "$FX"/steps/*.mjs; do f="${f##*/}"; case "$f" in [0-9]*-*.mjs) echo "$f" ;; esac; done \
+want="$(for f in "$FX"/steps/*.mjs; do f="${f##*/}"; case "$f" in ([0-9]*-*.mjs) echo "$f" ;; esac; done \
   | grep -E '^[0-9]+-[a-z0-9-]+\.mjs$' | sort -t- -k1,1n -k2 | tr '\n' ' ' | sed 's/ $//')"
 got="$(sed -n 's/^walked: //p' walk-1.out)"
 [ -n "$want" ] || { echo "    steps/ holds no step"; exit 1; }

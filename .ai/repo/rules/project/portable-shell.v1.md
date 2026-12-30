@@ -24,7 +24,7 @@ bash 3.2 and BSD userland are the floor: no associative arrays, no mapfile, no G
 
 # Failure behaviour
 
-Case 3480 refuses an associative array, mapfile or readarray, and a GNU-only flag it lists, unless the same line carries the BSD form, in every tracked shell unit; the shell-lint gate refuses a script shellcheck flags. What neither reads, such as a GNU-only flag the case does not list, a reviewer decides, and a change that violates it is not merged.
+Case 3480 refuses an associative array, mapfile or readarray, a bare case pattern on the line of its `$(`, an array set empty and then conditionally on one line and expanded without `${a[@]+"${a[@]}"}`, and a GNU-only flag it lists, unless the same line carries the BSD form, in every tracked shell unit; the shell-lint gate refuses a script shellcheck flags. What neither reads, such as a GNU-only flag the case does not list or a `case` some lines below its `$(`, a reviewer decides, and a change that violates it is not merged.
 
 # Verification
 

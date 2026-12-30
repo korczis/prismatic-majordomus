@@ -10,6 +10,12 @@
 #
 #   an associative array        declare, local or typeset with -A
 #   a bash 4 builtin            mapfile and readarray
+#   a bare case pattern         `x)` inside "$( )", which 3.2 reads as the end of the
+#                               substitution; `bash -n` accepts it, and the command prints
+#                               its own source (context check-sync did). Write `(x)`
+#                               Read on one line: a case below its `$(` is review's
+#   an optional array           a=(); [ c ] && a=(...) on one line, expanded as "${a[@]}": empty, it is
+#                               unbound under set -u. Write ${a[@]+"${a[@]}"}
 #   a GNU-only flag             stat -c, date -d and readlink -f, unless the same line carries
 #                               the BSD form (stat -f, date -v or -j, or a fallback after ||),
 #                               as `stat -c %Y f || stat -f %m f` does; grep -P, sed -r,
@@ -27,10 +33,20 @@ trap 'rm -rf "$S"' EXIT
 # floor_findings FILE... -> one line per finding: `<file>:<line>: <what>`
 floor_findings() {
   LC_ALL=C awk '
-    FNR == 1 { file = FILENAME }
+    FNR == 1 { file = FILENAME; for (a in optional) delete optional[a] }
     /^[ \t]*#/ { next }
     {
       l = $0
+      if (l ~ /[$][(]([^()]*[ \t;(])?case[ \t][^()]*[ \t]in[ \t]+[^( \t][^()]*[)]/)
+        print file ":" FNR ": a bare case pattern inside $( ), which bash 3.2 cannot parse"
+      if (match(l, /[A-Za-z_][A-Za-z0-9_]*=[(][)];/)) {
+        a = substr(l, RSTART, RLENGTH - 4)
+        if (l ~ ("&&[ \t]*" a "=[(]")) optional[a] = 1
+      }
+      for (a in optional) {
+        rest = l; gsub("[$][{]" a "[[]@[]][+]\"[$][{]" a "[[]@[]][}]\"[}]", "", rest)
+        if (index(rest, "\"${" a "[@]}\"")) print file ":" FNR ": an optional array expanded with no guard: unbound when empty"
+      }
       if (l ~ /(^|[^A-Za-z0-9_])(declare|local|typeset)[ \t]+-[A-Za-z]*A/)
         print file ":" FNR ": an associative array"
       if (l ~ /(^|[^A-Za-z0-9_.-])(mapfile|readarray)([ \t]|$)/)
@@ -74,6 +90,11 @@ mkdir -p "$S/fixture"
   printf 'find . -name x -%s %%p\n' printf
   printf 'cp --%s a b\n' parents
   printf '. "$L/a.sh" 2>/dev/null %s { a() { :; }; }\n' '||'
+  printf 'x="$(case "$r" %s 0) echo a ;; esac)"\n' in
+  printf 'x="$(for f in a b; do case "$f" %s a) echo a ;; esac; done)"\n' in
+  printf 'o=(); [ "$1" = r ] %s o=(--release)\n' '&&'
+  printf 'run "${o%s}"\n' '[@]'
+  printf 'p=(); [ "$1" = r ] %s p=(-r); run "${p%s}"\n' '&&' '[@]'
 } > "$S/fixture/bad.sh"
 {
   printf '#!/usr/bin/env bash\n'
@@ -84,6 +105,10 @@ mkdir -p "$S/fixture"
   printf 'p="$(readlink -%s f 2>/dev/null || printf %%s f)"\n' f
   printf 'grep -E x f\n'
   printf '[ -r "$L/a.sh" ] && . "$L/a.sh" || { a() { :; }; }\n'
+  printf 'x="$(case "$r" %s (0) echo a ;; esac)"\n' in
+  printf 'for v in $(compgen -e); do case "$v" %s a) echo a ;; esac; done\n' in
+  printf 'o=(); [ "$1" = r ] %s o=(--release)\n' '&&'
+  printf 'run ${o%s+"${o%s}"}\n' '[@]' '[@]'
 } > "$S/fixture/good.sh"
 floor_findings "$S/fixture/bad.sh" > "$S/bad.out"
 want='an associative array
@@ -98,7 +123,11 @@ sed -r, GNU for sed -E
 xargs -r, which BSD xargs does not have
 find -printf, which BSD find does not have
 cp --parents, which BSD cp does not have
-a sourced file with a fallback and no [ -r ] test: bash 3.2 exits under set -e'
+a sourced file with a fallback and no [ -r ] test: bash 3.2 exits under set -e
+a bare case pattern inside $( ), which bash 3.2 cannot parse
+a bare case pattern inside $( ), which bash 3.2 cannot parse
+an optional array expanded with no guard: unbound when empty
+an optional array expanded with no guard: unbound when empty'
 got="$(sed 's/^[^:]*:[0-9]*: //' "$S/bad.out")"
 [ "$got" = "$want" ] || {
   echo "    the scanner does not find what the fixture carries; it is not trustworthy:"

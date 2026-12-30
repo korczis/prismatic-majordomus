@@ -61,9 +61,11 @@ node() {   # <number> <sources that mention it, comma-joined>
 }
 printf '[%s,%s,%s,%s]\n' "$(pr 1 '')" "$(pr 3 'Superseded by #4')" "$(pr 5 'Superseded by #6')" "$(pr 6 '')" > "$STATE/open.json"
 # #1's cross-references name #2, merged, by an OWNER, a branch of this repository
+# composed a step at a time: bash 3.2 splits escaped quotes inside a nested "$( )"
+source2="$(src 2 MERGED "$(git --no-pager rev-parse master)" 'Supersedes #1')"
+mention2="$(printf '{"isCrossRepository":false,"source":%s}' "$source2")"
 printf '{"data":{"repository":{"pullRequests":{"pageInfo":{"hasNextPage":false,"endCursor":null},"nodes":[%s,%s,%s,%s]}}}}\n' \
-  "$(node 6 '')" "$(node 5 '')" "$(node 3 '')" \
-  "$(node 1 "{\"isCrossRepository\":false,\"source\":$(src 2 MERGED "$(git --no-pager rev-parse master)" 'Supersedes #1')}")" > "$STATE/declarations.json"
+  "$(node 6 '')" "$(node 5 '')" "$(node 3 '')" "$(node 1 "$mention2")" > "$STATE/declarations.json"
 view 4 CLOSED > "$STATE/view-4.json"
 
 cat > "$BIN/gh" <<EOF

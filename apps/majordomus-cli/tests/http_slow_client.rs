@@ -176,16 +176,18 @@ fn past_the_handler_bound_a_request_is_refused_and_the_probe_is_answered() {
     // that they fill whichever request takes a slot first, and the extra ones are refused
     let bodies: &'static [u8] = b"POST /mcp HTTP/1.1\r\nHost: x\r\nContent-Length: 5000\r\n\r\n";
     let opened = Instant::now();
-    let slow: Vec<_> = (0..server::MAX_HANDLERS + 4)
-        .map(|_| {
-            let address = address.clone();
-            std::thread::sleep(Duration::from_millis(25));
-            std::thread::spawn(move || trickle(&address, bodies, Duration::from_secs(20)))
-        })
+    let slow_client = || {
+        let address = address.clone();
+        std::thread::sleep(Duration::from_millis(25));
+        std::thread::spawn(move || trickle(&address, bodies, Duration::from_secs(20)))
+    };
+    let mut slow: Vec<_> = (0..server::MAX_HANDLERS + 4)
+        .map(|_| slow_client())
         .collect();
     // a request past the bound is refused at once, not read by a worker that would be held:
-    // asked until every handler has reached its slow body, which a loaded machine takes a
-    // moment to arrange, and well before the deadline frees them
+    // asked until every handler has reached its slow body. A loaded machine takes a moment to
+    // arrange that, and may take longer than the deadline that frees the first of them, so
+    // more slow clients come for as long as a request is still answered
     let refused = loop {
         let asked = Instant::now();
         let reply = majordomus_cli::mcp::bridge::request(
@@ -206,10 +208,10 @@ fn past_the_handler_bound_a_request_is_refused_and_the_probe_is_answered() {
         }
         assert_eq!(reply.status, 200, "{}", reply.body);
         assert!(
-            opened.elapsed() < DEADLINE - Duration::from_secs(1),
+            opened.elapsed() < DEADLINE * 5,
             "the handlers never all held a slow body"
         );
-        std::thread::sleep(Duration::from_millis(100));
+        slow.extend((0..4).map(|_| slow_client()));
     };
     assert!(refused.body.contains("busy"), "{}", refused.body);
     // and the probe, which decides whether this server keeps its lease, is answered

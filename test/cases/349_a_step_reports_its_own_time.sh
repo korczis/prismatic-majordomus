@@ -36,8 +36,15 @@ grep -q "$(printf 'gate\tstep\t')" "$rows" || { echo "    no timing row for a co
 #     The row is the half that matters: before this, the measurement was lost exactly when
 #     it was the only evidence of what went wrong.
 before="$(grep -c . "$rows")"
-expect_exit 124 "$TIMED" --bound 1 gate slow "$rows" sleep 20
-expect_grep 'This is a failure, not a cancellation'
+#     Without timeout(1), which a stock macOS has not, there is no bound: the step runs to its end
+#     and timed says so; the row is written either way.
+if command -v timeout >/dev/null 2>&1; then
+  expect_exit 124 "$TIMED" --bound 1 gate slow "$rows" sleep 20
+  expect_grep 'This is a failure, not a cancellation'
+else
+  expect_exit 0 "$TIMED" --bound 1 gate slow "$rows" sleep 2
+  expect_grep "no timeout\\(1\\) here, so 'slow' runs unbounded"
+fi
 after="$(grep -c . "$rows")"
 [ "$after" -gt "$before" ] || { echo "    the timing row was lost when the step ran out of time, which is when it is needed"; exit 1; }
 grep -q "$(printf 'gate\tslow\t')" "$rows" || { echo "    the row does not name the step that ran out of time"; exit 1; }

@@ -67,7 +67,9 @@ sid="$(tr -d '\r' < "$T/mcp.headers" | sed -n 's/^[Mm]cp-[Ss]ession-[Ii]d: //p' 
 [ -n "$sid" ] || { echo "    the MCP endpoint opened no session:"; cat "$T/mcp.headers"; exit 1; }
 mcp 2 notifications/initialized '{}' -H "mcp-session-id: $sid" >/dev/null 2>&1 || true
 
-state() { "$RB" mesh state --full --format json 2>/dev/null; }
+# READING, when set, is a saved state every reader below answers from
+READING=""
+state() { if [ -n "$READING" ]; then cat "$READING"; else "$RB" mesh state --full --format json 2>/dev/null; fi; }
 # The claims over one path, as compact objects: key, session, mode, standing and its detail.
 claims_over() {
   state | jq -c --arg p "$1" '[.state.claims[] | select(.scope == [$p])
@@ -134,6 +136,12 @@ for _ in 1 2 3 4 5 6 7 8; do
   beat_waiter
   sleep 2
 done
+# Every claim is judged from one reading, taken while the last beat is fresh. Read one after the
+# other, the eight reads between that beat and the waiter's claim took longer than the 8 s ttl on
+# a macOS runner, and the claim had lapsed as it should (run 52520982984, 2026-12-29).
+beat_waiter
+"$RB" mesh state --full --format json > "$T/reading.json" 2>/dev/null || { echo "    the state could not be read"; exit 1; }
+READING="$T/reading.json"
 C="$(claims_over lib)"
 jq -e '.[0].state == "suspended" and (.[0].detail | test("stopped making progress"))' <<<"$C" >/dev/null \
   || { echo "    a session that only pinged for 16 s does not read suspended (ttl 8 s): $C"; state | head -80; exit 1; }
@@ -156,6 +164,8 @@ jq -e '.[0].state == "held"' <<<"$W" >/dev/null \
 L="$(claims_over tools)"
 jq -e '.[0].state == "held"' <<<"$L" >/dev/null \
   || { echo "    a command-line claim that never beat lost its standing: $L"; exit 1; }
+
+READING=""
 
 # ---------------------------------------------------------------- 4. the suspended scope admits the next claimant
 expect_exit 0 "$RB" mesh claim lib --session next

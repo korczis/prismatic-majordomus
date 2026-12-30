@@ -517,8 +517,8 @@ cmd_report() {
   # with. A row the model declares no budget for is skipped rather than guessed at.
   blame="$(awk -F'\t' '{ print $2 "\t" $3 }' "$timings" | while IFS="$(printf '\t')" read -r step secs; do
     b="$(m "budget.warm.$step")"
-    case "$b" in ''|*[!0-9]*) continue ;; esac
-    case "$secs" in ''|*[!0-9]*) continue ;; esac
+    case "$b" in (''|*[!0-9]*) continue ;; esac
+    case "$secs" in (''|*[!0-9]*) continue ;; esac
     [ "$secs" -gt "$b" ] && printf '%s %ss/%ss; ' "$step" "$secs" "$b"
     :
   done)"
@@ -533,9 +533,9 @@ cmd_report() {
   case "$near_pct" in ''|*[!0-9]*) near_pct="" ;; esac
   if [ -n "$near_pct" ]; then
     near="$(awk -F'\t' '{ print $2 "\t" $3 }' "$timings" | while IFS="$(printf '\t')" read -r step secs; do
-      case "$secs" in ''|*[!0-9]*) continue ;; esac
+      case "$secs" in (''|*[!0-9]*) continue ;; esac
       mins="$(step_bound_of "$step")"
-      case "$mins" in ''|*[!0-9]*) continue ;; esac
+      case "$mins" in (''|*[!0-9]*) continue ;; esac
       [ $(( secs * 100 )) -gt $(( mins * 60 * near_pct )) ] && printf '%s %ss/%ss; ' "$step" "$secs" "$(( mins * 60 ))"
       :
     done)"
