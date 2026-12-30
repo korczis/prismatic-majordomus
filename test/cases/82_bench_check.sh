@@ -27,8 +27,7 @@ if [ -z "${EPOCHREALTIME:-}" ]; then
   expect_exit 0 "$MJ" bench version --samples 1 --warmup 0 --write-baseline --no-save
   expect_exit 15 "$MJ" bench version --samples 1 --warmup 0 --check --no-save
   expect_grep 'FAIL bench +clock .* not comparable: bash .* has no millisecond clock'
-  echo "    no baseline 12, not comparable 15; without a millisecond clock no verdict is given"
-  exit 0
+  skip "no millisecond clock in this bash: only the refusals (12, 15) were checked"
 fi
 
 # --- within thresholds: a fresh measurement against a baseline it cannot exceed. Holding a
