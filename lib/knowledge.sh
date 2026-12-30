@@ -1422,6 +1422,41 @@ mj_knowledge_json_list() {
 # ledger's opening line for everything in between. One `sid<TAB>branch` row per episode
 # this checkout knows, first source wins. A candidate whose episode none of them knows is
 # named as such by every reader, never attributed to the current branch by proximity.
+# Every task a tracked session record names (`task_id:` and the `tasks:` list), as
+# `task<TAB><id>`. The record is what a clone has of an episode's tasks: the ledger and the task
+# store stay in the checkout that wrote them, so a note naming a task resolved only where it
+# was promoted until it was read here (I2694).
+mj_knowledge_session_tasks() {
+  # shellcheck source=session.sh
+  . "$MJ_LIB_DIR/session.sh"
+  local store; store="$(mj_session_store)"
+  [ -d "$store" ] || return 0
+  awk 'FNR == 1 { fm = 0; list = 0 }
+       FNR == 1 && $0 == "---" { fm = 1; next }
+       fm && $0 == "---" { fm = 0; nextfile }
+       !fm { next }
+       /^task_id: / { t = substr($0, 10); gsub(/"/, "", t); if (t != "" && t != "null") print "task\t" t; list = 0; next }
+       /^tasks:/ { list = 1; next }
+       list && /^  - / { t = substr($0, 5); gsub(/"/, "", t); if (t != "") print "task\t" t; next }
+       { list = 0 }' "$store"/*.md 2>/dev/null || true
+}
+
+# The episodes a record's provenance names that are still open in this checkout and have no
+# tracked session record yet, one per line. A note naming one resolves only here until the
+# episode is closed and its record committed (I2694).
+mj_knowledge_open_episodes() { # <record>
+  # shellcheck source=session.sh
+  . "$MJ_LIB_DIR/session.sh"
+  local store open s; store="$(mj_session_store)"; open="$(mj_session_open_dir)"
+  [ -d "$open" ] || return 0
+  mj_record_front "$1" | sed -n 's/^    - session://p' | while IFS= read -r s; do
+    [ -n "$s" ] || continue
+    grep -qx "session_id: $s" "$open"/*.yaml 2>/dev/null || continue
+    grep -qx "session_id: $s" "$store"/*.md 2>/dev/null && continue
+    printf '%s\n' "$s"
+  done
+}
+
 mj_knowledge_branch_map() {
   # shellcheck source=session.sh
   . "$MJ_LIB_DIR/session.sh"
@@ -1624,6 +1659,10 @@ mj_knowledge_promote_cmd() {
     || { rm -f "$ev"; mj_die "$MJ_EX_CONTRACT" "knowledge promote: the evidence is required on stdin; an act without evidence is an assertion"; }
   grep -Eq "$MJ_KNOWLEDGE_TRANSCRIPT" "$ev" \
     && { rm -f "$ev"; mj_die "$MJ_EX_CONTRACT" "knowledge promote: the evidence carries a conversation (a line opening with transcript, messages, assistant, completion or response); a record is an assertion, never a transcript"; }
+  # A tracked note must resolve in every clone, and an episode that is still open has no
+  # tracked record yet: its `session:` and `task:` ids would resolve only here (I2694).
+  local open_eps; open_eps="$(mj_knowledge_open_episodes "$src" | tr '\n' ' ')"; open_eps="${open_eps% }"
+  [ -z "$open_eps" ] || { rm -f "$ev"; mj_die "$MJ_EX_CONTRACT" "knowledge promote: $id names the episode $open_eps, which is still open and has no tracked session record, so the note would resolve only in this checkout; close it first (majordomus session close), then promote"; }
 
   local sid today rec; sid="$(mj_open_session_id)"; today="$(mj_now)"; today="${today%%T*}"
   rec="$(mktemp "${TMPDIR:-/tmp}/mj.kpr.XXXXXX")"
@@ -1878,6 +1917,7 @@ mj_knowledge_resolve_refs() {
              if (index($0, "\"task_id\":\"")) { t = mjfield($0, "task_id"); if (t != "" && !tt[t]++) print "task\t" t } }' "$led" >> "$tmp/have"
     fi
     mj_knowledge_branch_map | cut -f1 | sed 's/^/session\t/' >> "$tmp/have"
+    mj_knowledge_session_tasks >> "$tmp/have"
     [ -f "$MJ_STATE_DIR/current.yaml" ] && sed -n 's/^id: /task\t/p' "$MJ_STATE_DIR/current.yaml" | head -n 1 >> "$tmp/have"
     local f; for f in "$MJ_STATE_DIR"/completed/*.md; do [ -f "$f" ] && printf 'task\t%s\n' "$(basename "$f" .md)"; done >> "$tmp/have"
   fi

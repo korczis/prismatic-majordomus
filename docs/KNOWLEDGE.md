@@ -245,6 +245,14 @@ is what the stopped-writer check treats as deliberate.
 last. An empty stdin is refused, because an act without evidence is an assertion; stdin that
 carries a transcript marker is refused for the reason a record may not carry one.
 
+A promoted record is tracked, so what it names must resolve in every checkout, not only the
+one that promoted it (I2694). A `session:` id resolves through the episode's tracked session
+record, and a `task:` id through the ledger, the task store or the tracked session record that
+lists it (`task_id:`, `tasks:`); the ledger and the task store are `.ai/local` and no clone
+has them. So a candidate naming an episode that is still open here and has no tracked record
+yet is refused (exit 10), naming the episode and `majordomus session close`: close it, then
+promote, and commit the session record with the note.
+
 `majordomus knowledge reject <id> --reason "<why>" [--by <id>]` rewrites the candidate in
 place as `superseded`, names `superseded_by` when `--by` gives the record that replaces it,
 appends the reason under `# Rejected`, appends `knowledge.rejected` and prints the path last.
