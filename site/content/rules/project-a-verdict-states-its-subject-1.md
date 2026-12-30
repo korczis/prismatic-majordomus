@@ -68,7 +68,8 @@ right answer, and those say it out loud.
 
 **A detector distinguishes its subject.** A grep-based check excludes comments, single-quoted
 program text of another language, heredoc bodies it authors as fixtures, and files of a
-language it is not measuring. Where the exclusion cannot be exact, the check says which
+language it is not measuring. An exemption is tied to the construct, never to a word elsewhere in
+the text, and the fixture carries the line that caused the check. Where the exclusion cannot be exact, the check says which
 direction it errs in.
 
 **A ratchet over its own baseline is a bug, not a finding.** A baseline the tree is already

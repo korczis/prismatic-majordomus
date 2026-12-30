@@ -16,9 +16,13 @@ before_claims="$(cat "$T/docs/SITE_CLAIMS.md")"
 before_content="$(ls "$T/site/content/guarantees" | wc -l | tr -d ' ')"
 [ "$before_content" -gt 0 ]
 
+# From here to the last generation the runs leave the use-case scenarios out: each refusal is
+# about another input, and ten full runs outlasted the case's bound on a macOS runner (5688 s,
+# 2026-12-26). The first generation, the last one and its --check stay complete.
+
 # now break a canonical input part way through: a claim without its detail document
 rm "$T/docs/claims/typed-outcome.md"
-expect_exit 10 "$T/scripts/generate-site-data"
+expect_exit 10 "$T/scripts/generate-site-data" --no-scenarios
 expect_grep 'has no docs/claims/typed-outcome.md'
 
 # nothing published: every previous artifact is byte-identical and still complete
@@ -33,7 +37,7 @@ expect_grep 'has no docs/claims/typed-outcome.md'
 # a second failure class: a README heading the homepage renders is renamed away
 git -C "$T" checkout -q -- docs/claims 2>/dev/null || cp -R "$ROOT/docs/claims" "$T/docs/"
 sed -i.bak 's/^## The problem$/## The problems/' "$T/README.md"; rm -f "$T/README.md.bak"
-expect_exit 10 "$T/scripts/generate-site-data"
+expect_exit 10 "$T/scripts/generate-site-data" --no-scenarios
 expect_grep "no heading '## The problem'"
 [ "$(cat "$T/site/data/generated/project.json")" = "$before_project" ]
 
@@ -41,13 +45,13 @@ expect_grep "no heading '## The problem'"
 # title, and a join that misses is silent. Each direction is broken separately, because a
 # check that only looks one way passes while half the correspondence is already gone.
 sed -i.bak 's/^## The problems$/## The problem/' "$T/README.md"; rm -f "$T/README.md.bak"
-expect_exit 0 "$T/scripts/generate-site-data"
+expect_exit 0 "$T/scripts/generate-site-data" --no-scenarios
 
 # an entry pointing at a README row that no longer exists
 first_key="$(awk '/^responsibilities:/{c=1} c&&/^    readme_key: /{print $2; exit}' "$T/docs/RESPONSIBILITIES.yaml")"
 [ -n "$first_key" ] || { echo "    could not read a readme_key from the fixture"; exit 1; }
 sed -i.bak "s/^    readme_key: $first_key\$/    readme_key: Nonexistent/" "$T/docs/RESPONSIBILITIES.yaml"; rm -f "$T/docs/RESPONSIBILITIES.yaml.bak"
-expect_exit 10 "$T/scripts/generate-site-data"
+expect_exit 10 "$T/scripts/generate-site-data" --no-scenarios
 expect_grep "names README row 'Nonexistent'"
 [ "$(cat "$T/site/data/generated/project.json")" = "$before_project" ]
 sed -i.bak "s/^    readme_key: Nonexistent\$/    readme_key: $first_key/" "$T/docs/RESPONSIBILITIES.yaml"; rm -f "$T/docs/RESPONSIBILITIES.yaml.bak"
@@ -57,7 +61,7 @@ sed -i.bak "s/^    readme_key: Nonexistent\$/    readme_key: $first_key/" "$T/do
 # first, leaving this direction unproven.
 awk 'BEGIN{d=0} {print} !d && /^\| \*\*/{print "| **Telemetry** | a row no responsibility claims |"; d=1}' \
   "$T/README.md" > "$T/README.next" && mv "$T/README.next" "$T/README.md"
-expect_exit 10 "$T/scripts/generate-site-data"
+expect_exit 10 "$T/scripts/generate-site-data" --no-scenarios
 expect_grep "README row 'Telemetry' has no entry"
 grep -v '^| \*\*Telemetry\*\* |' "$T/README.md" > "$T/README.next" && mv "$T/README.next" "$T/README.md"
 
@@ -67,7 +71,7 @@ grep -v '^| \*\*Telemetry\*\* |' "$T/README.md" > "$T/README.next" && mv "$T/REA
 impl="$(awk '/^responsibilities:/{c=1} c&&/^    implementation: /{print $2; exit}' "$T/docs/RESPONSIBILITIES.yaml")"
 [ -n "$impl" ] || { echo "    could not read an implementation path from the fixture"; exit 1; }
 sed -i.bak "s|^    implementation: $impl\$|    implementation: lib/does-not-exist.sh|" "$T/docs/RESPONSIBILITIES.yaml"; rm -f "$T/docs/RESPONSIBILITIES.yaml.bak"
-expect_exit 10 "$T/scripts/generate-site-data"
+expect_exit 10 "$T/scripts/generate-site-data" --no-scenarios
 expect_grep "names missing path lib/does-not-exist.sh"
 sed -i.bak "s|^    implementation: lib/does-not-exist.sh\$|    implementation: $impl|" "$T/docs/RESPONSIBILITIES.yaml"; rm -f "$T/docs/RESPONSIBILITIES.yaml.bak"
 
@@ -77,7 +81,7 @@ sed -i.bak "s|^    implementation: lib/does-not-exist.sh\$|    implementation: $
 anchor="$(awk '/^responsibilities:/{c=1} c&&/^    cli_anchor: /{sub(/^    cli_anchor: /,"");print;exit}' "$T/docs/RESPONSIBILITIES.yaml")"
 [ -n "$anchor" ] || { echo "    could not read a cli_anchor from the fixture"; exit 1; }
 sed -i.bak "s|^    cli_anchor: $anchor\$|    cli_anchor: majordomus nowhere|" "$T/docs/RESPONSIBILITIES.yaml"; rm -f "$T/docs/RESPONSIBILITIES.yaml.bak"
-expect_exit 10 "$T/scripts/generate-site-data"
+expect_exit 10 "$T/scripts/generate-site-data" --no-scenarios
 expect_grep "cli_anchor 'majordomus nowhere'"
 sed -i.bak "s|^    cli_anchor: majordomus nowhere\$|    cli_anchor: $anchor|" "$T/docs/RESPONSIBILITIES.yaml"; rm -f "$T/docs/RESPONSIBILITIES.yaml.bak"
 

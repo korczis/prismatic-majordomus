@@ -1051,6 +1051,6 @@ mj_context_docs_check_sync() {
     j=$((j + 1))
   done
   mj_ctxd_affected "$mode" "$base"
-  [ "$MJ_JSON" = 1 ] || printf 'context check-sync: %s\n' "$(case "$rc" in 0) printf 'in sync (%s document(s), %s projection(s), %s affected)' "$MJ_CTXD_COUNT" "$j" "$MJ_CTXD_AFFECTED" ;; 10) printf 'the tree does not validate' ;; *) printf 'drift found' ;; esac)"
+  [ "$MJ_JSON" = 1 ] || printf 'context check-sync: %s\n' "$(case "$rc" in (0) printf 'in sync (%s document(s), %s projection(s), %s affected)' "$MJ_CTXD_COUNT" "$j" "$MJ_CTXD_AFFECTED" ;; (10) printf 'the tree does not validate' ;; (*) printf 'drift found' ;; esac)"
   return "$rc"
 }

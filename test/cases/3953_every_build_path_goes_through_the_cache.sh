@@ -40,7 +40,8 @@ SECRET='wJalrXUtnFEMI-NOT-A-REAL-KEY-3953'
 
 # ---------------------------------------------------------------- the stand-ins
 cat > "$S/store.py" <<'PY'
-import http.server, sys
+import http.server, socket, sys
+socket.getfqdn = lambda *a: "localhost"  # HTTPServer resolves its own name first: slow on macOS
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/ready":

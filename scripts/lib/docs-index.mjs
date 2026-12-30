@@ -19,6 +19,7 @@
 
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
+import { isMain } from './is-main.mjs';
 
 export function decode(text) {
   return text
@@ -128,7 +129,7 @@ export function missing(index, entities) {
   return [...new Set(want)].filter((r) => !have.has(r)).sort();
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const [publicDir, entitiesPath, registryPath] = process.argv.slice(2);
   if (!publicDir || !entitiesPath || !registryPath) {
     console.error('usage: docs-index.mjs <public-dir> <entities.json> <registry.json>');

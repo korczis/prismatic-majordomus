@@ -1426,8 +1426,10 @@ mod tests {
         )
         .expect("accepted");
         accepted.set_heartbeat(Duration::from_millis(20));
-        // ready, the completed event, the nudge's log line; the next ping is refused
-        let sink = SharedSink::new(3);
+        // ready, the completed event, the nudge's log line; the next ping is refused. A ping
+        // before the nudge takes none of the three: on a slow machine one did, and the log
+        // line was the write that failed
+        let sink = SharedSink::of_events(3);
         let writer = Box::new(sink.clone());
         let handle = std::thread::spawn(move || accepted.serve(writer));
         nudge(&store, &id);
@@ -1684,6 +1686,9 @@ mod tests {
         /// How many frames it accepts before the writes start failing, as a closed tab's
         /// socket does.
         accepts: Arc<AtomicUsize>,
+        /// Whether a ping takes one of them. When it does not, a ping is still refused once
+        /// they are used up.
+        pings_count: bool,
     }
 
     impl SharedSink {
@@ -1691,6 +1696,15 @@ mod tests {
             SharedSink {
                 bytes: Arc::new(std::sync::Mutex::new(Vec::new())),
                 accepts: Arc::new(AtomicUsize::new(accepts)),
+                pings_count: true,
+            }
+        }
+
+        /// Accepts `accepts` event frames, however many pings fall between them.
+        fn of_events(accepts: usize) -> Self {
+            SharedSink {
+                pings_count: false,
+                ..Self::new(accepts)
             }
         }
 
@@ -1731,7 +1745,10 @@ mod tests {
                     "the client went away",
                 ));
             }
-            self.accepts.fetch_sub(1, Ordering::SeqCst);
+            let ping = buf.first().is_some_and(|b| b & 0x0f == 0x9);
+            if self.pings_count || !ping {
+                self.accepts.fetch_sub(1, Ordering::SeqCst);
+            }
             self.bytes.lock().unwrap().extend_from_slice(buf);
             Ok(buf.len())
         }

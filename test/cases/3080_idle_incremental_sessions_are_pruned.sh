@@ -89,6 +89,18 @@ idle_all_kept() { IFS='
 idle_all_gone() { IFS='
 '; gone $IDLE; unset IFS; }
 
+# without flock(1), which a stock macOS has not, cargo's lock cannot be taken: nothing may be
+# removed and the reason is said (cases 3196 and 3197 hold the same for the other sweeps)
+if ! command -v flock >/dev/null 2>&1; then
+  fixture
+  prune
+  [ "$RC" = 0 ] || { echo "    a sweep without flock(1) failed the build (exit $RC): $OUT"; exit 1; }
+  idle_all_kept; kept_all
+  expect_grep 'not swept: flock\(1\) is not installed'
+  echo "    ok (degraded): without flock(1) nothing is removed, and that is said"
+  exit 0
+fi
+
 # ---------------------------------------------------------------- idle sessions are reclaimed
 fixture
 prune

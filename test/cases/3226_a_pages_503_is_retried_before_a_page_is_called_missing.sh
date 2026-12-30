@@ -43,6 +43,9 @@ FLAKY="$mount/one/index.html"
 cat > "$S/serve.py" <<'PY'
 import http.server, os, socket, sys, threading
 root, port_file, rule_file, flaky = sys.argv[1:5]
+# HTTPServer asks the resolver for its own name before it listens; a macOS runner answers
+# after longer than the case waits, and nothing here reads the name
+socket.getfqdn = lambda *a: "localhost"
 count = {}
 lock = threading.Lock()
 class H(http.server.SimpleHTTPRequestHandler):

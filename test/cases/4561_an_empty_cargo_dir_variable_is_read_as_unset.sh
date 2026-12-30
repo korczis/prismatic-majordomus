@@ -47,6 +47,13 @@ prune() {
 swept() {
   [ "$RC" = 0 ] || { echo "    the sweep failed (exit $RC): $OUT"; exit 1; }
   expect_no_grep 'cargo metadata failed' || exit 1
+  # without flock(1) nothing is swept: that cargo was asked and answered is still seen, since the
+  # sweep then names the profile it could not lock
+  if ! command -v flock >/dev/null 2>&1; then
+    [ -e "$IDLE" ] && [ -e "$FRESH" ] || { echo "    $1: swept without cargo's lock:"; printf '%s\n' "$OUT"; exit 1; }
+    expect_grep "/build/debug not swept: flock\\(1\\) is not installed" || exit 1
+    return 0
+  fi
   [ ! -e "$IDLE" ] || { echo "    $1: the idle session was left:"; printf '%s\n' "$OUT"; exit 1; }
   [ -e "$FRESH" ] || { echo "    $1: a fresh session was removed:"; printf '%s\n' "$OUT"; exit 1; }
   expect_grep 'removing 1' || exit 1

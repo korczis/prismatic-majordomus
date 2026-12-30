@@ -6,7 +6,7 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "a7b20bc6f065fcf02da90b6a3bfcf7ddf8fa541301d0ea9106ec8e35ae1328b3",
+    "fingerprint": "9b84e75018926d3225d3df78c58e7491c967d12e1b3d2e8c92429ad440b563df",
     "summary": {
       "total": 4504,
       "builtin": 250,
@@ -108034,7 +108034,7 @@
     ]
   },
   "index": {
-    "fingerprint": "aac8ef309221ed46331578c11a00ae364b6c5cdab54889e8001cf34a02159dd7",
+    "fingerprint": "d79439bbd56550f39b6d83bbb7acb5c4a7414eb99c9d3e95cfe410dfae5f6414",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -119182,7 +119182,7 @@
         "identity": "lib/bench.sh",
         "path": "lib/bench.sh",
         "source_class": "library",
-        "bytes": 28028
+        "bytes": 28421
       },
       {
         "uri": "majordomus://implementation/lib/capture.sh",
@@ -119238,7 +119238,7 @@
         "identity": "lib/context.sh",
         "path": "lib/context.sh",
         "source_class": "library",
-        "bytes": 58466
+        "bytes": 58469
       },
       {
         "uri": "majordomus://implementation/lib/context_docs.sh",
@@ -119558,7 +119558,7 @@
         "identity": "lib/usecase.sh",
         "path": "lib/usecase.sh",
         "source_class": "library",
-        "bytes": 76030
+        "bytes": 76084
       },
       {
         "uri": "majordomus://implementation/lib/watch.sh",
@@ -136836,7 +136836,7 @@
         "path": ".ai/repo/project/issues/I5385.yaml",
         "section": "project",
         "source_class": "issue",
-        "bytes": 2392
+        "bytes": 4499
       },
       {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
@@ -144875,7 +144875,7 @@
         "path": ".ai/repo/rules/project/a-verdict-states-its-subject.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 8066,
+        "bytes": 8200,
         "tags": [
           "evidence",
           "governance",
@@ -145983,7 +145983,7 @@
         "path": ".ai/repo/rules/project/portable-shell.v1.md",
         "section": "rules",
         "source_class": "rule",
-        "bytes": 1853,
+        "bytes": 2032,
         "tags": [
           "shell",
           "portability"
@@ -148943,7 +148943,7 @@
         "identity": "test/cases/12b_site_data_transactional.sh",
         "path": "test/cases/12b_site_data_transactional.sh",
         "source_class": "case",
-        "bytes": 6029
+        "bytes": 6405
       },
       {
         "uri": "majordomus://test/test/cases/12c_graph_data.sh",
@@ -150135,7 +150135,7 @@
         "identity": "test/cases/3080_idle_incremental_sessions_are_pruned.sh",
         "path": "test/cases/3080_idle_incremental_sessions_are_pruned.sh",
         "source_class": "case",
-        "bytes": 9706
+        "bytes": 10230
       },
       {
         "uri": "majordomus://test/test/cases/3084_a_case_near_its_budget_is_named.sh",
@@ -150447,7 +150447,7 @@
         "identity": "test/cases/3226_a_pages_503_is_retried_before_a_page_is_called_missing.sh",
         "path": "test/cases/3226_a_pages_503_is_retried_before_a_page_is_called_missing.sh",
         "source_class": "case",
-        "bytes": 7327
+        "bytes": 7525
       },
       {
         "uri": "majordomus://test/test/cases/3240_the_published_screens_carry_their_slow_panels.sh",
@@ -150495,7 +150495,7 @@
         "identity": "test/cases/3247_a_derive_records_what_each_stage_cost.sh",
         "path": "test/cases/3247_a_derive_records_what_each_stage_cost.sh",
         "source_class": "case",
-        "bytes": 2981
+        "bytes": 2966
       },
       {
         "uri": "majordomus://test/test/cases/3248_a_pre_push_gate_does_not_wait_on_another_build.sh",
@@ -150903,7 +150903,7 @@
         "identity": "test/cases/3480_the_shell_floor_is_bash_3_2_and_bsd_userland.sh",
         "path": "test/cases/3480_the_shell_floor_is_bash_3_2_and_bsd_userland.sh",
         "source_class": "case",
-        "bytes": 8514
+        "bytes": 10432
       },
       {
         "uri": "majordomus://test/test/cases/349_a_step_reports_its_own_time.sh",
@@ -150911,7 +150911,7 @@
         "identity": "test/cases/349_a_step_reports_its_own_time.sh",
         "path": "test/cases/349_a_step_reports_its_own_time.sh",
         "source_class": "case",
-        "bytes": 3602
+        "bytes": 3939
       },
       {
         "uri": "majordomus://test/test/cases/34_command_fixtures.sh",
@@ -151463,7 +151463,7 @@
         "identity": "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh",
         "path": "test/cases/3940_every_ui_visit_is_driven_by_exactly_one_shard.sh",
         "source_class": "case",
-        "bytes": 15910
+        "bytes": 16120
       },
       {
         "uri": "majordomus://test/test/cases/3943_a_second_gate_list_is_found.sh",
@@ -151511,7 +151511,7 @@
         "identity": "test/cases/3952_a_dependency_install_is_restored_and_saved.sh",
         "path": "test/cases/3952_a_dependency_install_is_restored_and_saved.sh",
         "source_class": "case",
-        "bytes": 16836
+        "bytes": 17042
       },
       {
         "uri": "majordomus://test/test/cases/3953_every_build_path_goes_through_the_cache.sh",
@@ -151519,7 +151519,7 @@
         "identity": "test/cases/3953_every_build_path_goes_through_the_cache.sh",
         "path": "test/cases/3953_every_build_path_goes_through_the_cache.sh",
         "source_class": "case",
-        "bytes": 10836
+        "bytes": 10941
       },
       {
         "uri": "majordomus://test/test/cases/3954_a_store_is_offered_in_a_signed_record.sh",
@@ -151527,7 +151527,7 @@
         "identity": "test/cases/3954_a_store_is_offered_in_a_signed_record.sh",
         "path": "test/cases/3954_a_store_is_offered_in_a_signed_record.sh",
         "source_class": "case",
-        "bytes": 8639
+        "bytes": 8845
       },
       {
         "uri": "majordomus://test/test/cases/3955_the_sccache_client_is_derived_from_the_selected_store.sh",
@@ -151535,7 +151535,7 @@
         "identity": "test/cases/3955_the_sccache_client_is_derived_from_the_selected_store.sh",
         "path": "test/cases/3955_the_sccache_client_is_derived_from_the_selected_store.sh",
         "source_class": "case",
-        "bytes": 15436
+        "bytes": 15541
       },
       {
         "uri": "majordomus://test/test/cases/3956_a_node_is_provisioned_as_a_cache_provider.sh",
@@ -151591,7 +151591,7 @@
         "identity": "test/cases/3990_a_claim_lapses_when_its_session_stops_progressing.sh",
         "path": "test/cases/3990_a_claim_lapses_when_its_session_stops_progressing.sh",
         "source_class": "case",
-        "bytes": 10404
+        "bytes": 10994
       },
       {
         "uri": "majordomus://test/test/cases/3991_the_integration_lease_lives_by_queue_progress.sh",
@@ -151975,7 +151975,7 @@
         "identity": "test/cases/4318_the_homepage_rule_figure_agrees_with_its_link.sh",
         "path": "test/cases/4318_the_homepage_rule_figure_agrees_with_its_link.sh",
         "source_class": "case",
-        "bytes": 11416
+        "bytes": 11531
       },
       {
         "uri": "majordomus://test/test/cases/431_economics_claims_gated.sh",
@@ -152015,7 +152015,7 @@
         "identity": "test/cases/4380_an_optional_step_is_bounded_inside_its_own_bound.sh",
         "path": "test/cases/4380_an_optional_step_is_bounded_inside_its_own_bound.sh",
         "source_class": "case",
-        "bytes": 12500
+        "bytes": 12839
       },
       {
         "uri": "majordomus://test/test/cases/4381_the_structure_job_fits_in_half_its_bound.sh",
@@ -152079,7 +152079,7 @@
         "identity": "test/cases/4561_an_empty_cargo_dir_variable_is_read_as_unset.sh",
         "path": "test/cases/4561_an_empty_cargo_dir_variable_is_read_as_unset.sh",
         "source_class": "case",
-        "bytes": 4335
+        "bytes": 4749
       },
       {
         "uri": "majordomus://test/test/cases/4562_an_issue_joins_a_closed_milestone_by_number.sh",
@@ -152335,7 +152335,7 @@
         "identity": "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
         "path": "test/cases/4873_the_ui_implement_walk_reads_an_issue.sh",
         "source_class": "case",
-        "bytes": 8950
+        "bytes": 8951
       },
       {
         "uri": "majordomus://test/test/cases/4874_the_browser_coverage_gate_refuses_an_unrun_line.sh",
@@ -152471,7 +152471,7 @@
         "identity": "test/cases/500_docs_index.sh",
         "path": "test/cases/500_docs_index.sh",
         "source_class": "case",
-        "bytes": 9864
+        "bytes": 10529
       },
       {
         "uri": "majordomus://test/test/cases/5010_the_queue_janitor_cancels_what_decides_nothing.sh",
@@ -153599,7 +153599,7 @@
         "identity": "test/cases/82_bench_check.sh",
         "path": "test/cases/82_bench_check.sh",
         "source_class": "case",
-        "bytes": 5342
+        "bytes": 5910
       },
       {
         "uri": "majordomus://test/test/cases/83_doctor_budget.sh",
@@ -153711,7 +153711,7 @@
         "identity": "test/cases/861_a_successor_that_landed_supersedes.sh",
         "path": "test/cases/861_a_successor_that_landed_supersedes.sh",
         "source_class": "case",
-        "bytes": 11735
+        "bytes": 11867
       },
       {
         "uri": "majordomus://test/test/cases/86_deployment_projections.sh",

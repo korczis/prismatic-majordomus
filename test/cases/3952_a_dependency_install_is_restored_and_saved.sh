@@ -48,8 +48,11 @@ PATH="$S/bin:$PATH"; export PATH
 
 # ---------------------------------------------------------------- the stub store
 cat > "$S/store.py" <<'PY'
-import http.server, os, sys
+import http.server, os, socket, sys
 root = sys.argv[1]
+# HTTPServer asks the resolver for its own name before it listens; a macOS runner answers
+# after longer than the case waits, and nothing here reads the name
+socket.getfqdn = lambda *a: "localhost"
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def path_of(self):

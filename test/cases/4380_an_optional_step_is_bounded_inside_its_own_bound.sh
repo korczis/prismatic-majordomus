@@ -213,7 +213,13 @@ observe() { # the stub's body; writes observed to forge.out
   : > forge.out
   GITHUB_OUTPUT="$PWD/forge.out" bash -e served.sh > served.out 2>&1
 }
-command -v timeout >/dev/null 2>&1 || { echo "    timeout(1) is needed to run the forge step"; exit 1; }
+# The step runs on Linux; a stock macOS has no timeout(1). What is judged here is what the step
+# does with its command's exit code, never the bound, so a stand-in there runs the command.
+if ! command -v timeout >/dev/null 2>&1; then
+  mkdir -p nobound
+  printf '#!/bin/sh\nwhile :; do case "$1" in -*) shift ;; *) break ;; esac; done\nshift\nexec "$@"\n' > nobound/timeout
+  chmod +x nobound/timeout; PATH="$PWD/nobound:$PATH"; export PATH
+fi
 observe 'exit 12' || { echo "    a failed served forge failed its step"; cat served.out; exit 1; }
 grep -qx 'observed=false' forge.out && grep -qx 'reason=served forge exit 12' forge.out \
   && grep -q '::warning title=Forge not observed::.*(exit 12)' served.out \

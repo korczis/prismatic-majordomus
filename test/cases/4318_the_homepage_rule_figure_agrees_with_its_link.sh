@@ -140,7 +140,9 @@ grep -qF 'data-figure="rules-blocking" class="mt-1 text-2xl font-semibold text-h
   || { echo "    /doctrines/ does not name its blocking count rules-blocking"; exit 1; }
 grep -qF '"label": "blocking doctrines that stop the command", "v": blocking, "unit": "blocking, decided by a machine", "text": m.contract.caption, "href": "/doctrines/", "k": "rules-blocking"}' "$CHAIN" \
   || { echo "    the evidence chain's rules node is not the doctrine package's blocking count named rules-blocking"; exit 1; }
-[ "$(grep -cF 'data-figure="{{ n.k }}" data-figure-href="{{ get_url(path=n.href, trailing_slash=true) }}"' "$CHAIN")" = 2 ] \
+# counted into a variable: bash 3.2 splits a "$( )" whose own quotes hold double quotes
+keyed="$(grep -cF "data-figure=\"{{ n.k }}\" data-figure-href=\"{{ get_url(path=n.href, trailing_slash=true) }}\"" "$CHAIN" || true)"
+[ "$keyed" = 2 ] \
   || { echo "    the evidence chain does not name its keyed node's value and detail with their link"; exit 1; }
 grep -qF 'blocking | length' "$CHAIN" && { echo "    the evidence chain still counts a list for its rules node"; exit 1; }
 grep -qF "<dt class=\"text-sm text-heading\">of this repository's resolved rules, stop the command</dt>" "$ARG" \
