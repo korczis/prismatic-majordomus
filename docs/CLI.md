@@ -1500,6 +1500,8 @@ what is derived from what.
 to the model's context, and nothing under the local half of the layer may be loaded into a
 context implicitly. Diagnostics go to stderr, and `capture session` never exits 2, for the
 reason `capture prompt` never does.
+A checkout where git finds no work tree ends both as 12, with the cause and its repair on stderr:
+for a configuration that says `core.bare = true`, the `git config` line that clears it.
 
 **The open freezes the context it was given.** `session start` writes
 `.ai/local/session-contexts/<stamp>--<session-id>.md`: front matter carrying
