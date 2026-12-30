@@ -28,7 +28,7 @@ use crate::mesh::journal::{ClaimMode, StreamLiveness};
 use crate::mesh::records::{EvidenceState, RecordConflict, RecordKind, RecordStatus};
 use crate::mesh::state::{ClaimState, CooperationState, ReviewState, SessionState, SessionView};
 use crate::monitor::{MonitorPage, MonitorSignal, MonitorSourceHealth, MonitorSourceState};
-use crate::peers::{claims_meet, rfc3339, OverlapPath, Peer};
+use crate::peers::{claims_meet, rfc3339, OverlapPath, Peer, Standing};
 use crate::repository;
 use crate::{capability, module};
 
@@ -208,6 +208,17 @@ pub struct BlackboardWorker {
     /// Seconds since its board last heard from it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_seen_seconds_ago: Option<u64>,
+    /// Seconds since it last made an MCP request that is not a ping, or announced (I3990).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub progress_seconds_ago: Option<u64>,
+    /// Seconds since its client's process tree last showed activity (I5055); absent when it
+    /// was not observed (another host, no pid, process gone), never 0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub activity_seconds_ago: Option<u64>,
+    /// `working`, `busy_silent`, `idle` or `unobserved`, from the two signals above; only
+    /// `idle` is stalled. Absent for a mesh session no board peer is joined to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub standing: Option<Standing>,
     /// Milliseconds since its runtime last beat. A beat is liveness, not work done.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_beat_ms: Option<u64>,
@@ -645,6 +656,9 @@ pub(crate) fn project(
             issue: joined.and_then(|s| s.info.issue.clone()),
             connected_at: Some(peer.connected_at.clone()),
             last_seen_seconds_ago: Some(peer.last_seen_seconds_ago),
+            progress_seconds_ago: peer.progress_seconds_ago,
+            activity_seconds_ago: peer.activity_seconds_ago,
+            standing: Some(peer.standing),
             last_beat_ms: beat,
             claims: claims_of_peer(peer, joined.map(&claims_of).unwrap_or_default()),
         });
@@ -680,6 +694,9 @@ pub(crate) fn project(
             issue: s.info.issue.clone(),
             connected_at: None,
             last_seen_seconds_ago: None,
+            progress_seconds_ago: None,
+            activity_seconds_ago: None,
+            standing: None,
             last_beat_ms: reads.beats.get(&s.runtime).and_then(|b| b.1),
             claims: claims_of(s),
         });
@@ -1093,6 +1110,8 @@ mod tests {
             connected_at: "2026-10-18T00:00:00Z".into(),
             last_seen_seconds_ago: 1,
             progress_seconds_ago: None,
+            activity_seconds_ago: None,
+            standing: Default::default(),
             attached: true,
             announcement: claims.last().cloned(),
             claims,

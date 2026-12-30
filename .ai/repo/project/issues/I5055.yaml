@@ -1,0 +1,38 @@
+id: I5055
+milestone: peer-blackboard
+title: "A busy peer is not a stalled peer: the board derives activity from the client's process tree"
+slug: a-busy-peer-is-not-a-stalled-peer
+priority: p1
+profile: implementation
+parallel_safe: true
+objective: "Give every board peer a second signal, activity_seconds_ago, from the CPU time and descendants of its client process tree on this host, and a standing (working, busy_silent, idle, unobserved), so that only idle is read as stalled."
+why: "Observed on 2026-12-05: the coordinator escalated two peers to the owner as stalled because progress_seconds_ago grew for 30-50 minutes, though both were busy in child shells and a git push whose pre-push hook makes no MCP call."
+current_state: "The board counts only MCP calls and announcements as progress (I3990)."
+desired_state: "Each peer row and each blackboard worker carries activity_seconds_ago (absent when not observed) and standing, sampled on read, throttled, local host only, with the mesh session ttl as the one stale bound."
+scope:
+  - ".ai/repo/project/issues/I5055.yaml"
+  - "apps/majordomus-cli/src/peers.rs"
+  - "apps/majordomus-cli/src/peers"
+  - "apps/majordomus-cli/src/capability/builtin/blackboard.rs"
+  - "apps/majordomus-cli/src/http/follow.rs"
+  - "apps/majordomus-cli/tests/peer_activity.rs"
+  - "docs/MCP.md"
+  - "docs/BLACKBOARD.md"
+  - "docs/generated"
+non_scope:
+  - "Suspending or keeping mesh claims by activity"
+  - "docs/MESH.md"
+acceptance_criteria:
+  - "A growing process tree with stale progress reads busy_silent, a quiet one idle, a remote or pid-less peer unobserved"
+  - "Sampling is throttled and never runs for a remote peer"
+  - "A served board shows the fields for a real child process"
+validation:
+  - "cargo test -p majordomus-cli peers"
+  - "cargo test -p majordomus-cli --test peer_activity"
+evidence_required:
+  - "peer_activity_standing_proved"
+depends_on: []
+serves:
+  - "the-peer-blackboard-is-one-reality#one-projection"
+created_at: 2026-12-05
+updated_at: 2026-12-05
