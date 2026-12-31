@@ -2,18 +2,18 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "48fefdb71a8e1160724cb4c1c029b8e96c079bb6",
+  "commit": "2560fc060516d07ab29a545dc32f2dbf33a9f2e0",
   "source_version": "1.6.0",
-  "registry_fingerprint": "1a2852c42f22c3d2e19b58b2b005f0deb8337119ef239fa3f7fda8c2bd10d47a"
+  "registry_fingerprint": "70fbbf8c8d569556221fbab5b5cd357b101079aaefaacfdbf81ec8f4866e08c3"
  },
  "counts": {
-  "pages": 7228,
-  "capabilities": 4522,
-  "cli_commands": 140,
-  "http_routes": 232,
-  "mcp_tools": 227,
-  "mcp_resources": 4330,
-  "modules": 98
+  "pages": 7257,
+  "capabilities": 4549,
+  "cli_commands": 141,
+  "http_routes": 233,
+  "mcp_tools": 228,
+  "mcp_resources": 4356,
+  "modules": 99
  },
  "kinds": [
   {
@@ -22,7 +22,7 @@
    "route": "/adrs/",
    "title": "Decisions",
    "reason": null,
-   "count": 177
+   "count": 178
   },
   {
    "kind": "application",
@@ -54,7 +54,7 @@
    "route": "/guarantees/",
    "title": null,
    "reason": null,
-   "count": 259
+   "count": 260
   },
   {
    "kind": "command",
@@ -78,7 +78,7 @@
    "route": null,
    "title": null,
    "reason": "A critique is the adversarial pass over one intent's plan, written by a worker, and work started under the intent without it or with a blocking finding open fails intent validation (ADR 0073). It is planning state of this repository; what the plan became is published on /plan/.",
-   "count": 46
+   "count": 47
   },
   {
    "kind": "deployment",
@@ -110,7 +110,7 @@
    "route": null,
    "title": null,
    "reason": "A document of the layer is prose already published where it belongs — /docs/, /method/, /context/ — and a second address for the same words is the duplication this file exists to prevent.",
-   "count": 372
+   "count": 374
   },
   {
    "kind": "domain",
@@ -150,7 +150,7 @@
    "route": null,
    "title": null,
    "reason": "An intent's stage and criteria are derived on every read from the plan and the evidence ledger (ADR 0070); a static page would freeze a derivation at the commit the site was built from. The milestones that realise an intent are published on /plan/, and `majordomus intent show` and the Cockpit's /cockpit/intents answer for the intent itself.",
-   "count": 50
+   "count": 52
   },
   {
    "kind": "issue",
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1529
+   "count": 1532
   },
   {
    "kind": "knowledge",
@@ -166,7 +166,7 @@
    "route": null,
    "title": null,
    "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-   "count": 282
+   "count": 286
   },
   {
    "kind": "mesh-declaration",
@@ -182,7 +182,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 124
+   "count": 125
   },
   {
    "kind": "moment",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 778
+   "count": 789
   },
   {
    "kind": "use-case",
@@ -1932,6 +1932,15 @@
    "section": "Decisions"
   },
   {
+   "route": "/adrs/adr-0258/",
+   "title": "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own",
+   "description": "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own",
+   "kind": "adr",
+   "id": "majordomus://adr/adr-0258",
+   "source": ".ai/repo/adrs/0258-chatgpt-reaches-majordomus-only-through-supported-mechanisms.md",
+   "section": "Decisions"
+  },
+  {
    "route": "/applications/",
    "title": "Applications",
    "description": "Where it fits, and where it does not. Every entry declares both, because a catalogue that only lists fits is not a description.",
@@ -3318,6 +3327,12 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/adrs/adr-0258/",
+   "title": "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own",
+   "description": "ChatGPT reaches Majordomus only through officially supported mechanisms, never by reading or resuming a browser conversation, and a vendor's writes have an intent of their own",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/applications/",
    "title": "Aplikace",
    "description": "Kam se hodí a kam ne. Každá položka deklaruje obojí, protože katalog, který uvádí jen to, kam se hodí, není popis.",
@@ -3969,6 +3984,12 @@
    "route": "/cs/docs/api/skills/",
    "title": "HTTP API: skills",
    "description": "Každá dovednost, kterou vrstva definuje jako prokázanou schopnost: zda ji pojmenovává test a kniha důkazů drží aktuální úspěšný běh tohoto testu, zda web promítá její stránku, zda ji drží doktrína a kontrola v CI a zda ji vyvolává workflow, prompt, profil, šablona providera, recept nebo CI workflow. Všechny čtyři se odvozují při každém čtení a žádná se nepíše ručně; aktivní dovednost, kterou nepojmenovává žádný test nebo ji nic nevyvolává, je sirotek.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/docs/api/stack/",
+   "title": "HTTP API: stack",
+   "description": "The repository's one stack — Rust, Rhai and WASM — measured against the Python it still carries: a baseline of the files that carry it today, which only shrinks (the intent one-stack-no-python-full-coverage, the owner's order of 2026-12-25).",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -5460,6 +5481,18 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/docs/cli/stack/",
+   "title": "majordomus stack",
+   "description": "The repository's one stack against the Python it still carries: every .py outside the declared fixture and every governed file that invokes python must be recorded in .ai/repo/python-baseline.txt, and the baseline only shrinks",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/docs/cli/stack/check/",
+   "title": "majordomus stack check",
+   "description": "Refuse every Python file and python invocation the baseline does not record, and every record whose file no longer carries Python; exit 10 on a finding, 12 when the tree cannot be measured",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/docs/cli/ui/",
    "title": "majordomus ui",
    "description": "The UI in one step: ensure this checkout's shared server the way serve ensure does, print the address of /ui (or of /ui/<screen>) and open it in a browser",
@@ -6090,6 +6123,12 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/docs/stack/",
+   "title": "One stack",
+   "description": "the one-stack gate: stack check, which refuses a new .py or python invocation outside the economics fixture against a baseline that only shrinks, and how a unit leaves it",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/docs/surfaces/",
    "title": "Jak Majordomus odvozuje své povrchy",
    "description": "jak do sebe systém zapadá: kanonický stav, objevování, typované registry, odvozené modely, governance a důkazy a každý povrch z nich promítnutý — co se píše, objevuje, odvozuje, pozoruje a usuzuje, schopnost a pravidlo vystopované od začátku do konce, matice generování, audit tvrzení s odkazy na soubory a zbývající architektonický dluh",
@@ -6705,6 +6744,12 @@
    "route": "/cs/guarantees/",
    "title": "Zaručené, poradní, plánované",
    "description": "Co Majordomus dnes dělá, řádek po řádku, se souborem, který to implementuje, testem, který to má dokázat, a tím, co říká zaznamenaný běh onoho testu.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/guarantees/a-bypass-is-observed/",
+   "title": "A default branch whose protection stopped requiring the ci verdict is refused by scripts/ci/github-check with the gh api command that restores it, and a requirement the gate could not read (a 403, an unread ruleset) is reported not read, never as a pass",
+   "description": "Every gate this repository runs is worth what the protection that requires the ci",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -8286,6 +8331,12 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/jeden-stack-zadny-python/",
+   "title": "Jeden stack, žádný Python",
+   "description": "Příkaz vlastníka z 25. prosince 2026: Rust, Rhai a WASM všude, kde je to možné, s pokrytím a benchem vynucenými, vždy. Proč Python heredoc uvnitř shellového skriptu neměří žádné pokrytí a žádný bench, zatímco schopnost měří obojí, jak stack.check odmítá nový Python proti baseline, která se jen zmenšuje, a co hotové není.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/jedna-vetev-jedno-misto/",
    "title": "Jedna větev, jedno místo",
    "description": "Několik sessions na jednom repozitáři potřebuje každá vlastní checkout. Proč tento repozitář nenechává nikoho vybrat, kam worktree patří, jak se to jedno místo odvozuje z gitu a jak se worktree přesune nebo odstraní, aniž by se cokoli ztratilo.",
@@ -8415,6 +8466,12 @@
    "route": "/cs/one-branch-one-place/",
    "title": "One branch, one place",
    "description": "Several sessions working on one repository each need a checkout of their own. Why this repository takes away the choice of where a worktree goes, how the one place is derived from git, and how a worktree is moved or removed without losing anything.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/one-stack-no-python/",
+   "title": "One stack, no Python",
+   "description": "The owner's order of 25 December 2026: Rust, Rhai and WASM wherever possible, with coverage and a bench enforced, always. Why a Python heredoc inside a shell script is measured by no coverage and no bench while a capability is measured by both, how stack.check refuses new Python against a baseline that only shrinks, and what is not done.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -17514,6 +17571,12 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/plan/i5055/",
+   "title": "I5055 — A busy peer is not a stalled peer: the board derives activity from the client's process tree",
+   "description": "Give every board peer a second signal, activity_seconds_ago, from the CPU time and descendants of its client process tree on this host, and a standing (working, busy_silent, idle, unobserved), so that only idle is read as stalled.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/plan/i5056/",
    "title": "I5056 — A staged merge derives to a fixed point: the changelog dates a decision by the merge's history, not HEAD's alone",
    "description": "While a merge is in progress (MERGE_HEAD exists), the changelog finds the commit that added each ADR in the history of HEAD and MERGE_HEAD together. A derive over a staged merge then writes the same docs/generated/changelog.* and artifacts.* that a check of the same tree expects, so a repair lane can merge master into an older branch and commit through the hooks.",
@@ -17982,9 +18045,21 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/plan/i5409/",
+   "title": "I5409 — A Pages build that waits for a runner is not a hung one, and is never replaced",
+   "description": "scripts/pages rebuild judges a build in flight by GitHub's own run behind it: no job running and one queued is a wait for a runner and is left alone with exit 13, and the age held against deploy.build_hung_after counts from the start of the job that runs, not from the request.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/plan/i5413/",
    "title": "I5413 — Incremental state and coverage builds are reclaimed from the worktrees of any cargo repository",
    "description": "scripts/reap-orphans --parts <repo> reports, and with --reclaim removes, the incremental state and the llvm-cov-target of every cargo target directory in the linked worktrees of a repository the caller names, asking the one liveness predicate first.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5425/",
+   "title": "I5425 — A record a fast-forward landed is dated by its push, so it does not read as deleted on GitHub",
+   "description": "scripts/github-sync dates the arrival of a canonical record on the trunk by the push that brought it, as GitHub records it, and by its commit's date in the trunk's history only where no such push can be read.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -18123,6 +18198,12 @@
    "route": "/cs/plan/one-kit-on-every-surface/",
    "title": "one-kit-on-every-surface — Code, charts, controls, embeds and shell blocks are one kit on every surface, declared in the design book and held there by a gate",
    "description": "A reader meets one code block, one chart, one copy control, one tab control and one shell block, whichever surface they are on: the site, /ui, the Cockpit or the docs. Each is declared once in the design book with its tokens, and a gate fails the change that renders one another way, so the kit stays one as the surfaces grow.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/one-stack-no-python/",
+   "title": "one-stack-no-python — The repository runs on Rust, Rhai and WASM alone: Python leaves, and the coverage gate refuses",
+   "description": "Every check, probe, builder and parser the repository runs is Rust, Rhai or WASM: the CI checks written as Python heredocs are typed capabilities with tests and benches, the handbook is built by the executable, the probes serve and read through the executable and jq, and lib/doctor.sh parses JSON without an interpreter. A gate refuses a tracked .py file or a python3 call outside the one declared fixture, and the count only shrinks. The coverage gate refuses rather than reports, on every change, and every capability has a bench.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -19812,6 +19893,12 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/registry/capabilities/stack-check/",
+   "title": "stack.check",
+   "description": "Every .py file outside test/fixtures/economics, and every file under bin/, lib/, scripts/, share/, .githooks/, .github/, .claude/hooks/, test/cases/, handbook/, the justfile and .just/ that invokes python or python3 — as git would commit the tree — must be recorded in .ai/repo/python-baseline.txt, and every record there must still carry Python: a new unit is refused (python.new), a record whose file lost its Python is refused until the line goes (python.stale), so the set only shrinks and every removal is a deliberate act the diff shows. The fixture is counted, never refused. Reads the work tree and git; writes nothing.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/registry/capabilities/trace-commit/",
    "title": "trace.commit",
    "description": "Jeden commit s úkolem a milníkem, kterým sloužil, nebo fakt, že žádný nelze najít. Přiřazen, když ho drží větve právě jednoho úkolu, nejednoznačný, když ho drží větve jmenující dva úkoly, a nepřiřazen, když ho nedrží žádná větev jmenující úkol — což je buď práce commitnutá bez prováděcí smlouvy, nebo větev smazaná po merge, a odpověď to říká, místo aby mezi nimi hádala.",
@@ -20313,6 +20400,12 @@
    "route": "/cs/registry/modules/skills/",
    "title": "Dovednosti",
    "description": "Každá dovednost, kterou vrstva definuje jako prokázanou schopnost: zda ji pojmenovává test a kniha důkazů drží aktuální úspěšný běh tohoto testu, zda web promítá její stránku, zda ji drží doktrína a kontrola v CI a zda ji vyvolává workflow, prompt, profil, šablona providera, recept nebo CI workflow. Všechny čtyři se odvozují při každém čtení a žádná se nepíše ručně; aktivní dovednost, kterou nepojmenovává žádný test nebo ji nic nevyvolává, je sirotek.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/registry/modules/stack/",
+   "title": "One stack",
+   "description": "The repository's one stack — Rust, Rhai and WASM — measured against the Python it still carries: a baseline of the files that carry it today, which only shrinks (the intent one-stack-no-python-full-coverage, the owner's order of 2026-12-25).",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -23442,6 +23535,12 @@
    "section": "Documentation"
   },
   {
+   "route": "/docs/api/stack/",
+   "title": "HTTP API: stack",
+   "description": "The repository's one stack — Rust, Rhai and WASM — measured against the Python it still carries: a baseline of the files that carry it today, which only shrinks (the intent one-stack-no-python-full-coverage, the owner's order of 2026-12-25).",
+   "section": "Documentation"
+  },
+  {
    "route": "/docs/api/trace/",
    "title": "HTTP API: trace",
    "description": "Which branches and commits realised an issue, and which issue and milestone a commit served — derived from git and from the canonical project model on every call, stored nowhere. A branch names an issue when one of its path components is an issue id; a commit belongs to the issue whose branches hold it; a commit no such branch holds is reported as unattributed rather than left out, because work with no execution contract is what a traceability report exists to make visible. Pull requests are a GitHub fact and this executable makes no network call: scripts/traceability reads them and joins them to this answer over the branch name.",
@@ -24930,6 +25029,18 @@
    "section": "Documentation"
   },
   {
+   "route": "/docs/cli/stack/",
+   "title": "majordomus stack",
+   "description": "The repository's one stack against the Python it still carries: every .py outside the declared fixture and every governed file that invokes python must be recorded in .ai/repo/python-baseline.txt, and the baseline only shrinks",
+   "section": "Documentation"
+  },
+  {
+   "route": "/docs/cli/stack/check/",
+   "title": "majordomus stack check",
+   "description": "Refuse every Python file and python invocation the baseline does not record, and every record whose file no longer carries Python; exit 10 on a finding, 12 when the tree cannot be measured",
+   "section": "Documentation"
+  },
+  {
    "route": "/docs/cli/ui/",
    "title": "majordomus ui",
    "description": "The UI in one step: ensure this checkout's shared server the way serve ensure does, print the address of /ui (or of /ui/<screen>) and open it in a browser",
@@ -25560,6 +25671,12 @@
    "section": "Documentation"
   },
   {
+   "route": "/docs/stack/",
+   "title": "One stack",
+   "description": "the one-stack gate: stack check, which refuses a new .py or python invocation outside the economics fixture against a baseline that only shrinks, and how a unit leaves it",
+   "section": "Documentation"
+  },
+  {
    "route": "/docs/surfaces/",
    "title": "How Majordomus derives its surfaces",
    "description": "how the system fits together: canonical state, discovery, typed registries, derived models, governance and evidence, and every surface projected from them — what is authored, discovered, derived, observed and inferred, a capability and a rule traced end to end, the generation matrix, a claim audit with file references, and the architecture debt that remains",
@@ -26175,6 +26292,12 @@
    "route": "/guarantees/",
    "title": "Guaranteed, advisory, planned",
    "description": "What Majordomus does today, row by row, with the file that implements it, the test that is to prove it, and what that test's recorded run says.",
+   "section": "Guaranteed, advisory, planned"
+  },
+  {
+   "route": "/guarantees/a-bypass-is-observed/",
+   "title": "A default branch whose protection stopped requiring the ci verdict is refused by scripts/ci/github-check with the gh api command that restores it, and a requirement the gate could not read (a 403, an unread ruleset) is reported not read, never as a pass",
+   "description": "Every gate this repository runs is worth what the protection that requires the ci",
    "section": "Guaranteed, advisory, planned"
   },
   {
@@ -27756,6 +27879,12 @@
    "section": "Guaranteed, advisory, planned"
   },
   {
+   "route": "/jeden-stack-zadny-python/",
+   "title": "Jeden stack, žádný Python",
+   "description": "Příkaz vlastníka z 25. prosince 2026: Rust, Rhai a WASM všude, kde je to možné, s pokrytím a benchem vynucenými, vždy. Proč Python heredoc uvnitř shellového skriptu neměří žádné pokrytí a žádný bench, zatímco schopnost měří obojí, jak stack.check odmítá nový Python proti baseline, která se jen zmenšuje, a co hotové není.",
+   "section": "Jeden stack, žádný Python"
+  },
+  {
    "route": "/jedna-vetev-jedno-misto/",
    "title": "Jedna větev, jedno místo",
    "description": "Několik sessions na jednom repozitáři potřebuje každá vlastní checkout. Proč tento repozitář nenechává nikoho vybrat, kam worktree patří, jak se to jedno místo odvozuje z gitu a jak se worktree přesune nebo odstraní, aniž by se cokoli ztratilo.",
@@ -27886,6 +28015,12 @@
    "title": "One branch, one place",
    "description": "Several sessions working on one repository each need a checkout of their own. Why this repository takes away the choice of where a worktree goes, how the one place is derived from git, and how a worktree is moved or removed without losing anything.",
    "section": "One branch, one place"
+  },
+  {
+   "route": "/one-stack-no-python/",
+   "title": "One stack, no Python",
+   "description": "The owner's order of 25 December 2026: Rust, Rhai and WASM wherever possible, with coverage and a bench enforced, always. Why a Python heredoc inside a shell script is measured by no coverage and no bench while a capability is measured by both, how stack.check refuses new Python against a baseline that only shrinks, and what is not done.",
+   "section": "One stack, no Python"
   },
   {
    "route": "/plan-se-napadne-driv-nez-se-postavi/",
@@ -36984,6 +37119,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5055/",
+   "title": "I5055 — A busy peer is not a stalled peer: the board derives activity from the client's process tree",
+   "description": "Give every board peer a second signal, activity_seconds_ago, from the CPU time and descendants of its client process tree on this host, and a standing (working, busy_silent, idle, unobserved), so that only idle is read as stalled.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i5056/",
    "title": "I5056 — A staged merge derives to a fixed point: the changelog dates a decision by the merge's history, not HEAD's alone",
    "description": "While a merge is in progress (MERGE_HEAD exists), the changelog finds the commit that added each ADR in the history of HEAD and MERGE_HEAD together. A derive over a staged merge then writes the same docs/generated/changelog.* and artifacts.* that a check of the same tree expects, so a repair lane can merge master into an older branch and commit through the hooks.",
@@ -37452,9 +37593,21 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5409/",
+   "title": "I5409 — A Pages build that waits for a runner is not a hung one, and is never replaced",
+   "description": "scripts/pages rebuild judges a build in flight by GitHub's own run behind it: no job running and one queued is a wait for a runner and is left alone with exit 13, and the age held against deploy.build_hung_after counts from the start of the job that runs, not from the request.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i5413/",
    "title": "I5413 — Incremental state and coverage builds are reclaimed from the worktrees of any cargo repository",
    "description": "scripts/reap-orphans --parts <repo> reports, and with --reclaim removes, the incremental state and the llvm-cov-target of every cargo target directory in the linked worktrees of a repository the caller names, asking the one liveness predicate first.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5425/",
+   "title": "I5425 — A record a fast-forward landed is dated by its push, so it does not read as deleted on GitHub",
+   "description": "scripts/github-sync dates the arrival of a canonical record on the trunk by the push that brought it, as GitHub records it, and by its commit's date in the trunk's history only where no such push can be read.",
    "section": "The plan"
   },
   {
@@ -37593,6 +37746,12 @@
    "route": "/plan/one-kit-on-every-surface/",
    "title": "one-kit-on-every-surface — Code, charts, controls, embeds and shell blocks are one kit on every surface, declared in the design book and held there by a gate",
    "description": "A reader meets one code block, one chart, one copy control, one tab control and one shell block, whichever surface they are on: the site, /ui, the Cockpit or the docs. Each is declared once in the design book with its tokens, and a gate fails the change that renders one another way, so the kit stays one as the surfaces grow.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/one-stack-no-python/",
+   "title": "one-stack-no-python — The repository runs on Rust, Rhai and WASM alone: Python leaves, and the coverage gate refuses",
+   "description": "Every check, probe, builder and parser the repository runs is Rust, Rhai or WASM: the CI checks written as Python heredocs are typed capabilities with tests and benches, the handbook is built by the executable, the probes serve and read through the executable and jq, and lib/doctor.sh parses JSON without an interpreter. A gate refuses a tracked .py file or a python3 call outside the one declared fixture, and the count only shrinks. The coverage gate refuses rather than reports, on every change, and every capability has a bench.",
    "section": "The plan"
   },
   {
@@ -39282,6 +39441,12 @@
    "section": "Registry"
   },
   {
+   "route": "/registry/capabilities/stack-check/",
+   "title": "stack.check",
+   "description": "Every .py file outside test/fixtures/economics, and every file under bin/, lib/, scripts/, share/, .githooks/, .github/, .claude/hooks/, test/cases/, handbook/, the justfile and .just/ that invokes python or python3 — as git would commit the tree — must be recorded in .ai/repo/python-baseline.txt, and every record there must still carry Python: a new unit is refused (python.new), a record whose file lost its Python is refused until the line goes (python.stale), so the set only shrinks and every removal is a deliberate act the diff shows. The fixture is counted, never refused. Reads the work tree and git; writes nothing.",
+   "section": "Registry"
+  },
+  {
    "route": "/registry/capabilities/trace-commit/",
    "title": "trace.commit",
    "description": "One commit with the issue and milestone it served, or the fact that none can be found. Attributed when exactly one issue's branches hold it, ambiguous when branches naming two issues do, and unattributed when no branch naming an issue holds it at all — which is either work committed without an execution contract or a branch deleted after its merge, and the answer says so rather than guessing between them.",
@@ -39783,6 +39948,12 @@
    "route": "/registry/modules/skills/",
    "title": "Skills",
    "description": "Every skill the layer defines as a proven capability: whether a test names it and the evidence ledger holds a current passing run of that test, whether the site projects its page, whether a doctrine and a CI gate hold it, and whether a workflow, prompt, profile, provider template, recipe or CI workflow invokes it. All four are derived on every read and none is authored; an active skill no test names or nothing invokes is an orphan.",
+   "section": "Registry"
+  },
+  {
+   "route": "/registry/modules/stack/",
+   "title": "One stack",
+   "description": "The repository's one stack — Rust, Rhai and WASM — measured against the Python it still carries: a baseline of the files that carry it today, which only shrinks (the intent one-stack-no-python-full-coverage, the owner's order of 2026-12-25).",
    "section": "Registry"
   },
   {
@@ -41591,7 +41762,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.6.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.6.0, built from commit 48fefdb71a8e1160724cb4c1c029b8e96c079bb6: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.6.0, built from commit 2560fc060516d07ab29a545dc32f2dbf33a9f2e0: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.6.0 — Rust API reference"
   },
   {
@@ -43122,6 +43293,12 @@
    "route": "/rustdoc/majordomus_cli/skill/",
    "title": "majordomus_cli::skill - Rust",
    "description": "Skills as proven capabilities: what the repository can show about each skill, derived.",
+   "section": "majordomus-cli 1.6.0 — Rust API reference"
+  },
+  {
+   "route": "/rustdoc/majordomus_cli/stack/",
+   "title": "majordomus_cli::stack - Rust",
+   "description": "The `stack` module: the repository’s one stack, measured against the Python it still carries (the intent `one-stack-no-python-full-coverage`, the owner’s order of 2026-12-25).",
    "section": "majordomus-cli 1.6.0 — Rust API reference"
   },
   {
