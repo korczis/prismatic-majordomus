@@ -25,6 +25,18 @@ validation:
 evidence_required:
   - "case_observatory_draws_the_blackboard"
 created_at: 2026-10-19
-updated_at: 2026-12-10T00:54:40Z
+updated_at: 2026-12-25T15:32:36Z
 started_at: 2026-12-10T00:54:40Z
 started_event: sha256:c918febd94c1036cc0919f3a91aaba6bc3ef6811545a137f856250aad0b94a8b
+verified_at: 2026-12-25T15:29:49Z
+verified_event: sha256:6d03722c03c7a4a2fd7c4ad120d2e8063c2c98fcc0f38271f0aa26c4d2a6a2eb
+completed_at: 2026-12-25T15:32:36Z
+completed_event: sha256:c186b0929561e0eb4a559e5cac0a64353ba0d27bcf5cd773e3a212ffcc2304d3
+evidence:
+  - covers: "case_observatory_draws_the_blackboard"
+    type: ci
+    command: "bash test/run.sh --runs-in ui 5074_the_observatory_draws_the_blackboard"
+    result: "case 5074 ok in a real browser: a board peer with no mesh session is drawn, two meeting claims draw their conflict, and the projection carries neither the intent nor the path; the observatory unit test finds no scope, branch or host name in it"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007064"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T15:30:50Z

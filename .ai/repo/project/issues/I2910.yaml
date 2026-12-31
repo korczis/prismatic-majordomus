@@ -23,8 +23,21 @@ acceptance_criteria:
 validation:
   - "majordomus plan validate"
   - "cargo test --test ui_idd"
-evidence_required: []
+evidence_required:
+  - a_published_move_reads_live_only_test
 created_at: 2026-10-18
-updated_at: 2026-11-28T07:25:34Z
+updated_at: 2026-12-25T14:48:56Z
 started_at: 2026-11-28T07:25:34Z
 started_event: sha256:758d2da155339af9a06a64a99b534d9207f52cd06cabc0ea04052fd0faadab55
+verified_at: 2026-12-25T14:44:05Z
+verified_event: sha256:4402345c1fe024a2f231eef1625c4916215242f750ae09244b9f502d6b8f950f
+completed_at: 2026-12-25T14:48:56Z
+completed_event: sha256:66f61bb0b87360f27cc954d2fd6cb369dc2b8da352bb46a8152b740b8f8f2ffd
+evidence:
+  - covers: "a_published_move_reads_live_only_test"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --test ui_idd; bash test/run.sh --runs-in ui 2910_a_published_move_says_live_only"
+    result: "a_move_on_the_published_workspace_reads_live_only ok; case 2910 ok in a real browser over the real snapshot: every move is a disabled control reading live only"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644697"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T14:45:54Z

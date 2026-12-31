@@ -27,6 +27,21 @@ validation:
   - "majordomus plan validate"
   - "cargo test --lib plan::"
   - "cargo test --test ui_idd_moves"
-evidence_required: []
+evidence_required:
+  - offered_move_is_the_admitted_move_test
 created_at: 2026-10-18
-updated_at: 2026-10-30
+updated_at: 2026-12-25T14:15:08Z
+started_at: 2026-12-25T14:10:53Z
+started_event: sha256:278aac41b85f9797d329665fd0eba2b73f3f6846821b6e78b94ca8fa6ff4463c
+verified_at: 2026-12-25T14:12:01Z
+verified_event: sha256:601061dcbda4480b4deac3d33e2605c6dcdbf37e8f9ad2bb5155ddd0548c762d
+completed_at: 2026-12-25T14:15:08Z
+completed_event: sha256:2ff4a0492759e8a616a8ff01c1a57517ad09cf4ebadd767e13b60b561c050222
+evidence:
+  - covers: "offered_move_is_the_admitted_move_test"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib ui::"
+    result: "the_workspace_offers_the_move_the_plan_admits ok over every status of the vocabulary; ui/idd.rs compares no status string outside its tests; a_move_needs_a_status_that_offers_one_and_an_intent_to_make_it_in ok for the issue inspector's link through idd::move_href"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T14:13:10Z

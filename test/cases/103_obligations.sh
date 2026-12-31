@@ -58,7 +58,7 @@ expect_exit 2 "$MJ" evidence --covers tests
 expect_grep 'narrative is not evidence'
 
 # ---------------------------------------------------------------- owed and unproved
-expect_exit 10 "$MJ" finish --outcome completed --note "done"
+expect_exit 10 "$MJ" finish --outcome completed
 expect_grep 'FAIL obligation +tests — owed, and no evidence was recorded'
 # an honest outcome is never refused for owing something
 expect_exit 0 "$MJ" check
@@ -73,7 +73,7 @@ expect_grep 'OK   obligation  tests — discharged over inputs'
 # ---------------------------------------------------------------- the point: staleness
 echo 'changed' >> 'lib/évidence file'
 git add -A >/dev/null && git commit -qm change
-expect_exit 10 "$MJ" finish --outcome completed --note "done"
+expect_exit 10 "$MJ" finish --outcome completed
 expect_grep 'it no longer describes what it proved'
 # recording it again over the new tree discharges it
 expect_exit 0 "$MJ" evidence --covers tests --type test --command 'bash test/run.sh'
@@ -99,7 +99,7 @@ expect_exit 0 "$MJ" check
 expect_grep 'OK   obligation  docs — discharged over inputs'
 echo 'a line the obligation is supposed to notice' >> "$nested"
 git add -A >/dev/null && git commit -qm nested
-expect_exit 10 "$MJ" finish --outcome completed --note "done"
+expect_exit 10 "$MJ" finish --outcome completed
 expect_grep 'docs — the evidence was taken over inputs .* it no longer describes what it proved'
 
 
@@ -147,7 +147,7 @@ PY
 # ---------------------------------------------------------------- commit
 # work in the tree is not work in the history, and git is asked rather than the worker
 echo 'outer' >> lib/a
-expect_exit 10 "$MJ" finish --outcome completed --note "done"
+expect_exit 10 "$MJ" finish --outcome completed
 expect_grep 'FAIL obligation +commit — 1 file\(s\) the task touched are still in the working tree'
 git add -A >/dev/null && git commit -qm outer
 expect_exit 0 "$MJ" check
@@ -179,7 +179,7 @@ expect_grep "OK   obligation  target — exact: origin/$B reaches"
 # Pushed and integrated are statements about a commit, not about a branch. A commit made
 # after the push is neither, and both tokens say so in their own words.
 echo 'further' >> lib/a && git add -A >/dev/null && git commit -qm further
-expect_exit 10 "$MJ" finish --outcome completed --note "done"
+expect_exit 10 "$MJ" finish --outcome completed
 expect_grep 'push — no remote-tracking ref reaches'
 expect_grep "target — origin/$B does not reach"
 git push -q origin "$B"
@@ -231,7 +231,7 @@ if start_http "$S/public"; then
 
   # the site serves an older commit: unpublished, and said in those words
   printf '{"commit":"deadbeefdeadbeefdeadbeefdeadbeefdeadbeef"}\n' > "$S/public/build.json"
-  expect_exit 10 "$MJ" finish --outcome completed --note "done"
+  expect_exit 10 "$MJ" finish --outcome completed
   expect_grep 'pages — after 0 s .* still serves deadbeef'
 
   # and a hand-recorded line does not rescue what the probe refutes
@@ -254,7 +254,7 @@ fi
 # Left to a person on purpose, and the vocabulary says why rather than leaving a reader to
 # infer it. A deployment is a fact about a machine this repository never contacts.
 owes deploy verify
-expect_exit 10 "$MJ" finish --outcome completed --note "done"
+expect_exit 10 "$MJ" finish --outcome completed
 expect_grep 'FAIL obligation +deploy — owed, and no evidence was recorded'
 expect_no_grep 'deploy — .*could not be established'
 expect_exit 0 "$MJ" evidence --covers deploy --type manual --command 'majordomus deployment'
@@ -264,7 +264,7 @@ expect_grep 'OK   obligation  deploy — discharged at this commit'
 expect_grep 'OK   obligation  verify — discharged at this commit'
 # and the hand-held record still goes stale the moment the branch moves past it
 echo 'after' >> lib/a && git add -A >/dev/null && git commit -qm after
-expect_exit 10 "$MJ" finish --outcome completed --note "done"
+expect_exit 10 "$MJ" finish --outcome completed
 expect_grep 'deploy — the evidence names .*, and the branch has moved since'
 
 # ================================================ an honest outcome is not stranded

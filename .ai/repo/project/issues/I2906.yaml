@@ -28,6 +28,21 @@ validation:
   - "majordomus plan validate"
   - "bash test/cases/3220_the_idd_loop_is_walked_in_a_browser.sh"
   - "scripts/ui audit --only /ui/idd"
-evidence_required: []
+evidence_required:
+  - every_id_is_a_link_case_3220
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-25T14:32:09Z
+started_at: 2026-12-25T14:26:18Z
+started_event: sha256:54f902eeb3d12b4a1a0c5a92bf2d8a77f218da0d059670fbde15ce981373a6d4
+verified_at: 2026-12-25T14:27:37Z
+verified_event: sha256:840f3fd4f5ddebbb9ebdbc9d86850edeb8cb739752273d79ff16ee2d73228cac
+completed_at: 2026-12-25T14:32:09Z
+completed_event: sha256:c71553b28b28433b38e3ddcf9ced446d5a5eb466cdb2a571c5eba9d80ddede05
+evidence:
+  - covers: "every_id_is_a_link_case_3220"
+    type: ci
+    command: "bash test/run.sh --runs-in ui 3220_the_idd_loop_is_walked_in_a_browser"
+    result: "case 3220 ok: on every step of the walk no milestone id and no issue id is bare text; the ui audit of every page reported 0 findings with links.bare-issue-id on"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007064"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T14:29:08Z

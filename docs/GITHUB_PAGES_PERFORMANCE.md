@@ -445,6 +445,17 @@ scripts/site-deploy              # the full gate and the push, the way a person 
 tree is HEAD's, and the preflight's `verification.docs` check reads the record
 (`docs/PREFLIGHT.md`). An unstaged edit is recorded with no tree, because the files that were
 checked are not the tree the index names.
+
+`scripts/pages current` also runs `scripts/pages observed`, and so does `scripts/derive-check`:
+`site/data/generated/delivery.json` must observe HEAD or an ancestor of it (in a merge in
+progress, an ancestor of one of its parents). The input hash does not cover the observation, and
+an offloaded derive that observed its throwaway input commit (a `git stash create` snapshot, a
+merge written by `commit-tree`) used to pass the hook and be refused by CI a round trip later
+(I4718). The refusal names the commit and its repair: `MAJORDOMUS_BIN_COMMIT=<HEAD>
+bin/majordomus --json plan delivery --at <HEAD>` written to the file, or `majordomus offload
+derive`, which observes the worktree's HEAD. A shallow clone that lacks the commit says so and
+passes.
+
 The cure is always the same: `scripts/generate-site-data` (or `just derive`) and commit the
 result.
 

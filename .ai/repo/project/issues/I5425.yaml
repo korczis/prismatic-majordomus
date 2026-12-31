@@ -1,0 +1,34 @@
+id: I5425
+milestone: work-graph-github
+title: "A record a fast-forward landed is dated by its push, so it does not read as deleted on GitHub"
+slug: a-landing-is-dated-by-its-push
+priority: p0
+profile: implementation
+parallel_safe: true
+objective: "`scripts/github-sync` dates the arrival of a canonical record on the trunk by the push that brought it, as GitHub records it, and by its commit's date in the trunk's history only where no such push can be read."
+why: "On 2026-12-31 #3821 landed by fast-forward at 02:24:23Z and brought the record I5413, whose commit is of 2026-12-30T11:35:21Z. The last projection had created records at 13:43:37Z, between the two. The script compared the commit's date with the projection, read I5413 as deleted-remotely although GitHub never had it, and refused to create it: github-projection run 52886016754 and the structure-b job of validate run 52886016895 were red on master. The guarded lander lands every head by fast-forward, so each landing of a new record that overlaps a projection repeats it. Replaying the 647 pushes of master since 2026-09-03 that this clone holds finds it three times since the two absences were told apart, with 25 records refused: I5100 on 2026-12-09 (run 48394929915), 23 records on 2026-12-25 (run 51781871874) and I5413."
+current_state: "I4290 told the two absences apart by the committer date of the first-parent commit that added the record. That holds for a merge commit, which is written when it lands, and not for a fast-forward, which writes none. scripts/ci/github-check has dated its own landing by the push since case 1038 section 4c."
+desired_state: "A record a push brought after the last projection reads never-created and --apply creates it, however old its commit is; one that landed before the projection and is gone still reads deleted-remotely and is refused."
+scope:
+  - "scripts/github-sync"
+  - "test/cases/45_github_projection.sh"
+  - "docs/PLANNING.md"
+  - ".ai/repo/project/issues/I5425.yaml"
+non_scope:
+  - "Creating I5413 on GitHub before this lands: MJ_GH_RECREATE is a person's decision."
+  - "How the guarded lander lands a head."
+depends_on:
+  - I4290
+acceptance_criteria:
+  - "A record whose commit is older than the last projection and whose push is newer reads never-created"
+  - "A record pushed before the last projection and not on GitHub still reads deleted-remotely"
+  - "A push that brings no record, or whose ends the clone does not hold, changes no record's date"
+  - "Every push since the last projection is read, however many pages GitHub gives them in"
+  - "Where the pushes cannot be read, the script says so and dates a record by its commit"
+validation:
+  - "bash test/run.sh 45_github_projection"
+evidence_required:
+  - "case_45_push_dates_the_landing"
+serves: []
+created_at: 2026-12-31
+updated_at: 2026-12-31

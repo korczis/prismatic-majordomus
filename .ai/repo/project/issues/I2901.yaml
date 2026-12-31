@@ -61,4 +61,25 @@ evidence_required:
   - "test"
   - "rust"
 created_at: 2026-10-18
-updated_at: 2026-10-29
+updated_at: 2026-12-25T16:24:21Z
+started_at: 2026-12-25T14:08:16Z
+started_event: sha256:f93da793b7c6dbf2882535f6bed55481de6b7691c01e1d2056dd726e6ed9f946
+verified_at: 2026-12-25T14:09:21Z
+verified_event: sha256:cde7df9a58a120c68e3a97650d807191e880a8faa7b79bf36b254996ed76ed14
+completed_at: 2026-12-25T16:24:21Z
+completed_event: sha256:66497c6af20b1ef28bfdd41235bcef8a3632d3994e57e772142ab76e96ca818b
+evidence:
+  - covers: "test"
+    type: ci
+    command: "bash test/run.sh 2901_one_grammar_names_a_record_id"
+    result: "case 2901 ok: no second spelling of the grammar, each planted spelling refused, malformed ids refused by name by plan validate, an adopter's layout passes, plan ids answers the ids a title and a branch name; cases 3970 and 3220 ok in the same run"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007191"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T16:21:53Z
+  - covers: "rust"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib plan::record_id_tests"
+    result: "the_grammar_is_the_schemas, a_tree_on_disk_answers_by_the_record_file_and_its_directory, an_index_answers_by_the_objects_kind and the_scan_finds_an_id_inside_a_component_and_never_inside_a_word ok"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T16:22:14Z

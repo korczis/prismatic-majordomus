@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-downstream-adopters-findings-are-fixed-in-the-tool](https://majordomus.dev/plan/a-downstream-adopters-findings-are-fixed-in-the-tool/) | PLANNED | 0/19 | 15 | 4 | 0 | 0 | 0 | An adopter on the next release gets each of those readings right without a local workaround: what answers is reported as answering, its proofs count, its hooks and ratchet come from the skeleton, its plan says what a change re-opens and which requirement is untraced, its owner's commits are the owner's, its tracker hears about progress once, every mention is a link both ways, optional fields are explicit, and doctor stays inside its budget. |
+| [a-downstream-adopters-findings-are-fixed-in-the-tool](https://majordomus.dev/plan/a-downstream-adopters-findings-are-fixed-in-the-tool/) | ACTIVE | 3/19 | 12 | 4 | 0 | 0 | 0 | An adopter on the next release gets each of those readings right without a local workaround: what answers is reported as answering, its proofs count, its hooks and ratchet come from the skeleton, its plan says what a change re-opens and which requirement is untraced, its owner's commits are the owner's, its tracker hears about progress once, every mention is a link both ways, optional fields are explicit, and doctor stays inside its budget. |
 
 ## Issues
 
@@ -30,10 +30,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4791](https://majordomus.dev/plan/i4791/) | READY | 0 | — | A derived mention index answers, for every rule, ADR, knowledge record, issue, milestone and requirement, which records name it and which it names, and doctor's prose-link finding names each dangling mention |
 | [I4792](https://majordomus.dev/plan/i4792/) | READY | 0 | — | Optional plan fields are a stated contract: every machine-readable plan answer carries an absent `due_on` (and every other optional milestone field) as an explicit null, and every shipped consumer renders both |
 | [I4793](https://majordomus.dev/plan/i4793/) | READY | 0 | — | doctor keeps its 20 s budget in a small adopter on a busy workstation: it reports time per section, and a section whose cost grows with the machine rather than the repository is bounded |
-| [I5223](https://majordomus.dev/plan/i5223/) | READY | 0 | — | An at-finish refusal names the reason its gate gave, whether or not the gate prints a FAIL line |
+| [I5223](https://majordomus.dev/plan/i5223/) | DONE | 0 | — | An at-finish refusal names the reason its gate gave, whether or not the gate prints a FAIL line |
 | [I5224](https://majordomus.dev/plan/i5224/) | READY | 0 | — | A vendored rule declares the policy keys and gate kinds it needs, and doctor fails when the repository lacks them |
-| [I5242](https://majordomus.dev/plan/i5242/) | READY | 0 | — | doctor fails a repository that publishes a surface and declares no site-audit and Markdown gate, unless the policy says `surfaces.public: none` and why |
-| [I5243](https://majordomus.dev/plan/i5243/) | READY | 0 | — | The fleet pack ships a runnable tool pinned by version and sha256, installed executable under rules/vendor/fleet/bin/, and doctor fails a copy that changed |
+| [I5242](https://majordomus.dev/plan/i5242/) | DONE | 0 | — | doctor fails a repository that publishes a surface and declares no site-audit and Markdown gate, unless the policy says `surfaces.public: none` and why |
+| [I5243](https://majordomus.dev/plan/i5243/) | DONE | 0 | — | The fleet pack ships a runnable tool pinned by version and sha256, installed executable under rules/vendor/fleet/bin/, and doctor fails a copy that changed |
 
 ## Findings
 
@@ -48,32 +48,24 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4781` | shares lib/doctor.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares share/skeleton/ai/repo/rules/README.md with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares lib/doctrine.sh with I5224; they may not run concurrently |
-| WARN | `scope_conflict` | `I4781` | shares lib/doctor.sh with I5242; they may not run concurrently |
-| WARN | `scope_conflict` | `I4781` | shares docs/DOCTRINE.md with I5243; they may not run concurrently |
 | WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I5224; they may not run concurrently |
-| WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I5242; they may not run concurrently |
+| WARN | `scope_conflict` | `I4787` | shares docs/PLANNING.md with I5425; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares share/skeleton/policy.yaml with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares lib/plan.sh with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares share/skeleton/policy.yaml with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares docs/PLANNING.md with I4894; they may not run concurrently |
-| WARN | `scope_conflict` | `I4788` | shares .githooks/pre-commit with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares docs/PLANNING.md with I5048; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares docs/PLANNING.md with I5049; they may not run concurrently |
-| WARN | `scope_conflict` | `I4788` | shares share/skeleton/policy.yaml with I5242; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares share/skeleton/policy.yaml with I4793; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares lib/finish.sh with I4805; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares lib/finish.sh with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares lib/common.sh with I4865; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
-| WARN | `scope_conflict` | `I4789` | shares lib/common.sh with I4914; they may not run concurrently |
-| WARN | `scope_conflict` | `I4789` | shares lib/common.sh with I4965; they may not run concurrently |
 | WARN | `scope_conflict` | `I4789` | shares lib/check.sh with I5021; they may not run concurrently |
-| WARN | `scope_conflict` | `I4789` | shares lib/common.sh with I5162; they may not run concurrently |
-| WARN | `scope_conflict` | `I4789` | shares share/skeleton/policy.yaml with I5242; they may not run concurrently |
 | WARN | `scope_conflict` | `I4791` | shares lib/knowledge.sh with I4987; they may not run concurrently |
 | WARN | `scope_conflict` | `I4791` | shares lib/knowledge.sh with I5019; they may not run concurrently |
 | WARN | `scope_conflict` | `I4792` | shares docs/PLANNING.md with I4894; they may not run concurrently |
@@ -83,13 +75,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4793` | shares lib/doctor.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4793` | shares share/skeleton/policy.yaml with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4793` | shares lib/doctor.sh with I5224; they may not run concurrently |
-| WARN | `scope_conflict` | `I4793` | shares lib/doctor.sh with I5242; they may not run concurrently |
 | WARN | `scope_conflict` | `I4793` | shares docs/PERFORMANCE.md with I5335; they may not run concurrently |
-| WARN | `scope_conflict` | `I5223` | shares lib/gates.sh with I5242; they may not run concurrently |
-| WARN | `scope_conflict` | `I5223` | shares docs/CI.md with I5341; they may not run concurrently |
-| WARN | `scope_conflict` | `I5223` | shares docs/CI.md with I5381; they may not run concurrently |
-| WARN | `scope_conflict` | `I5224` | shares lib/doctor.sh with I5242; they may not run concurrently |
-| WARN | `scope_conflict` | `I5224` | shares lib/fleet.sh with I5243; they may not run concurrently |
-| WARN | `scope_conflict` | `I5242` | shares docs/CI.md with I5341; they may not run concurrently |
-| WARN | `scope_conflict` | `I5242` | shares docs/CI.md with I5381; they may not run concurrently |
-| WARN | `scope_conflict` | `I5242` | shares .ai/repo/ci/gates.yaml with I5413; they may not run concurrently |

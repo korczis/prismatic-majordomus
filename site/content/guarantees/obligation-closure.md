@@ -1,7 +1,7 @@
 +++
 title = "A task that declares obligations reaches the outcome completed only when each one has evidence recorded against it, and evidence taken over files that have since changed, or at a commit the branch has since left, no longer discharges anything"
 description = "A task may declare requires beside scope. Scope is a containment promise — where a"
-weight = 174
+weight = 175
 [extra]
 claim_id = "obligation-closure"
 status = "guaranteed"
@@ -55,7 +55,7 @@ the judgement is written once and `check` can name a stale evidence without bloc
 ```bash
 majordomus start "a change" --scope lib/
 # declare what it owes, then try to finish without proving it
-majordomus finish --outcome completed --note "done"
+majordomus finish --outcome completed
 # FAIL obligation  tests — owed, and no evidence was recorded; exit 10
 
 majordomus evidence --covers tests --type test --command 'bash test/run.sh'
@@ -63,7 +63,7 @@ majordomus evidence --covers tests --type test --command 'bash test/run.sh'
 majordomus check     # OK obligation tests — discharged over inputs 28a9ccc503fb
 
 echo change >> lib/a && git add -A && git commit -qm change
-majordomus finish --outcome completed --note "done"
+majordomus finish --outcome completed
 # FAIL obligation  tests — the evidence was taken over inputs 28a9ccc503fb and this tree
 #                  hashes to 8c27a0fd8ec7; it no longer describes what it proved
 ```

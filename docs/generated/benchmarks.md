@@ -9,11 +9,11 @@ Every externally callable operation is a benchmark target, derived from the regi
 
 | scope | required | covered | missing | waived |
 |---|---|---|---|---|
-| direct | 250 | 191 | 0 | 59 |
-| http | 232 | 189 | 0 | 43 |
-| mcp | 227 | 185 | 0 | 42 |
+| direct | 251 | 192 | 0 | 59 |
+| http | 233 | 190 | 0 | 43 |
+| mcp | 228 | 186 | 0 | 42 |
 | system | 14 | 14 | 0 | 0 |
-| total | 723 | 579 | 0 | 144 |
+| total | 726 | 582 | 0 | 144 |
 
 ## Capabilities
 
@@ -248,6 +248,7 @@ Every externally callable operation is a benchmark target, derived from the regi
 | `skills.explain` | skills | query | — | covered | covered | covered | `first-skill` |
 | `skills.status` | skills | query | — | covered | covered | covered | `default` |
 | `skills.verify` | skills | query | — | covered | covered | covered | `default` |
+| `stack.check` | stack | query | — | covered | covered | covered | `default` |
 | `trace.commit` | trace | query | — | covered | covered | covered | `head` |
 | `trace.issue` | trace | query | — | covered | covered | covered | `first-issue` |
 | `trace.report` | trace | query | — | covered | covered | covered | `default`, `ten` |
@@ -336,6 +337,7 @@ Every screen and panel of the UI's own route list, read with `GET` and `Accept: 
 | `system.http.ui.panels.pull_requests` | `/ui/panels/pull-requests` | pinned | yes |
 | `system.http.ui.panels.delivery` | `/ui/panels/delivery` | pinned | yes |
 | `system.http.ui.panels.drain` | `/ui/panels/drain` | pinned | yes |
+| `system.http.ui.panels.issue_trace` | `/ui/panels/issue-trace` | pinned | yes |
 | `system.http.ui.panels.standing` | `/ui/panels/standing` | pinned | yes |
 | `system.http.ui.panels.shared_scope` | `/ui/panels/shared-scope` | pinned | yes |
 

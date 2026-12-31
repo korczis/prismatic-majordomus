@@ -32,3 +32,18 @@ evidence_required:
 serves:
   - "a-downstream-adopter-is-told-the-truth-and-keeps-its-proofs#a-projects-proofs-are-registered"
 created_at: 2026-12-15
+started_at: 2026-12-30T17:00:17Z
+started_event: sha256:6ae1f78f51bc2e1d76b491f513c9da528d9df7047984dfacb34e60f2b9111857
+updated_at: 2026-12-30T17:02:05Z
+verified_at: 2026-12-30T17:00:56Z
+verified_event: sha256:3d52466cc73277808fc6e24021c219ee678c8918ed021097105384f93f54d420
+completed_at: 2026-12-30T17:02:05Z
+completed_event: sha256:811dec8685866608a3345cc47a2669ef905ba6cf088aa961ff8d1de3a51e0b26
+evidence:
+  - covers: "at_finish_refusal_names_its_reason_case"
+    type: ci
+    command: "bash test/run.sh 5348_an_at_finish_refusal_names_its_reason 275_publication_is_current"
+    result: "both cases pass on the landed head; case 5348 fails with the old lib/gates.sh, whose refusal gives no reason; docs/CI.md names the line"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/52695183056/job/163115257135"
+    commit: aefe563c87e280c8bec562757511904811ae2c96
+    recorded_at: 2026-12-30T17:01:33Z

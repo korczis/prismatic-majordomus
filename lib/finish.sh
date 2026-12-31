@@ -18,6 +18,13 @@ MJ_FINISH_VLOG=""; MJ_FINISH_VLOG_BYTES=""; MJ_FINISH_VLOG_LINES=""
 MJ_FINISH_VLOGS_KEPT=20; MJ_FINISH_VLOG_TAIL=20
 export MJ_FINISH_OUTCOME
 
+mj_finish_usage_line() {
+  cat <<'U'
+usage: majordomus finish --outcome <completed|partial|blocked|no_match|failed> [--verify-command "<cmd>"] [--note <file>]
+       majordomus finish --check [--pushed "<commits>"]
+U
+}
+
 mj_cmd_finish() {
   local outcome="" verify="" check=0 note="" pushed="" pushed_given=0
   while [ $# -gt 0 ]; do case "$1" in
@@ -28,9 +35,7 @@ mj_cmd_finish() {
     --check) check=1; shift ;;
     --pushed) [ $# -ge 2 ] || mj_die "$MJ_EX_USAGE" "--pushed needs the commits a push publishes (\"\" for none)"; pushed="$2"; pushed_given=1; shift 2 ;;
     --pushed=*) pushed="${1#--pushed=}"; pushed_given=1; shift ;;
-    --help|-h) cat <<H
-usage: majordomus finish --outcome <completed|partial|blocked|no_match|failed> [--verify-command "<cmd>"] [--note <file>]
-       majordomus finish --check [--pushed "<commits>"]
+    --help|-h) mj_finish_usage_line; cat <<H
   evaluates every line of the finish contract, prints pass/fail for each, refuses (10) if any fails
   --verify-command  the project's own verification; its command, exit code, duration and the
                     tree it ran over are recorded, and a tree that changed under it is not a pass.
@@ -48,6 +53,19 @@ H
     *) mj_die "$MJ_EX_USAGE" "finish: unknown option $1" ;;
   esac; done
   [ "$pushed_given" = 0 ] || [ "$check" = 1 ] || mj_die "$MJ_EX_USAGE" "finish: --pushed is a question of --check"
+  # `--note` takes a file (I4681). Given the note's text instead, finish used to go on and
+  # report only an unmet majordomus.note-integrity, which named neither the flag nor what it
+  # wants; two sessions read that as a defect of their note. A path that is not a readable
+  # file is refused here, before any doctrine is judged, with the usage line. A pipe or
+  # /dev/stdin is readable and passes, as before.
+  if [ -n "$note" ] && { [ ! -r "$note" ] || [ -d "$note" ]; }; then
+    local shown="${note%%$'\n'*}"
+    shown="${shown:0:60}"
+    [ "$shown" = "$note" ] || shown="$shown..."
+    mj_err "finish: --note takes the path of a file holding the completion note (# Objective, # Current State, # Next Action), not its text; '$shown' is not a readable file"
+    mj_finish_usage_line >&2
+    exit "$MJ_EX_USAGE"
+  fi
   # A hook says what it pushes without changing the line doctor verifies: MAJORDOMUS_PUSHED,
   # set (even empty), is --pushed; the flag wins when both are given.
   if [ "$pushed_given" = 0 ] && [ -n "${MAJORDOMUS_PUSHED+set}" ]; then

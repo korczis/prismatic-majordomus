@@ -86,14 +86,14 @@ majordomus check
 # OK   obligation  target — exact: origin/master reaches 1bcd0b3790c5
 
 git commit -qm 'one more'
-majordomus finish --outcome completed --note done
+majordomus finish --outcome completed
 # FAIL obligation  push   — no remote-tracking ref reaches 9c8a74105c8c; the commit has not
 #                           reached the remote
 # FAIL obligation  target — origin/master does not reach 9c8a74105c8c; the work is not on
 #                           the trunk
 
 majordomus evidence --covers push --command 'git push'   # recorded, and it changes nothing
-majordomus finish --outcome completed --note done
+majordomus finish --outcome completed
 # FAIL obligation  push   — no remote-tracking ref reaches 9c8a74105c8c; ...
 ```
 

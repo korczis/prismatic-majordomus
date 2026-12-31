@@ -122,6 +122,8 @@ pub enum Command {
     Entity(EntityArgs),
     /// The repository's shell automation against the tracked migration inventory: every shell unit declared with an exemption, and every exemption naming a unit the tree still has
     Shell(ShellArgs),
+    /// The repository's one stack against the Python it still carries: every .py outside the declared fixture and every governed file that invokes python must be recorded in .ai/repo/python-baseline.txt, and the baseline only shrinks
+    Stack(StackArgs),
     /// Which waiting work is stalled — a run on master, a release or landing carrier, a mesh claim, an unreleased landing — each against its own deadline, and the bounded response: one rerun of a failed trunk check, then escalation on GitHub and the mesh
     Watchdog(WatchdogArgs),
     /// The boundary between the layer's tracked and local halves, checked against the layouts their contracts declare: every path a contract excludes, named with the contract
@@ -612,6 +614,55 @@ pub enum ShellCommand {
         /// Rewrite .ai/repo/automation/inventory.jsonl with its records in canonical order, then check
         #[arg(long)]
         canonical: bool,
+    },
+}
+
+#[derive(Debug, Args)]
+/// `majordomus stack`. The output shape is global, so it reads the way a person writes it.
+///
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{Cli, Command, OutputFormat, StackArgs};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from(["majordomus", "stack", "check", "--format", "json"]).unwrap();
+/// let Command::Stack(args) = cli.command else { panic!("not the stack command") };
+/// let args: StackArgs = args;
+/// assert!(matches!(args.format, OutputFormat::Json));
+/// ```
+pub struct StackArgs {
+    #[command(flatten)]
+    /// Where and how the repository is read.
+    pub repo: RepoArgs,
+
+    #[command(subcommand)]
+    /// `check`. Required: the group runs nothing of its own.
+    pub command: StackCommand,
+
+    #[arg(long, value_enum, default_value_t = OutputFormat::Text, global = true)]
+    /// Output shape
+    pub format: OutputFormat,
+}
+
+#[derive(Debug, Subcommand)]
+/// The subcommands of `majordomus stack`: `check` measures the Python the tree carries
+/// against the baseline, and `--write-baseline` records today's set first.
+///
+/// # Example
+///
+/// ```
+/// use majordomus_cli::cli::{Cli, Command, StackCommand};
+/// use clap::Parser;
+/// let cli = Cli::try_parse_from(["majordomus", "stack", "check", "--write-baseline"]).unwrap();
+/// let Command::Stack(args) = cli.command else { panic!("not the stack command") };
+/// assert!(matches!(args.command, StackCommand::Check { write_baseline: true }));
+/// ```
+pub enum StackCommand {
+    /// Refuse every Python file and python invocation the baseline does not record, and every record whose file no longer carries Python; exit 10 on a finding, 12 when the tree cannot be measured
+    Check {
+        /// Record today's set in .ai/repo/python-baseline.txt before checking: the deliberate act of accepting what the tree carries
+        #[arg(long)]
+        write_baseline: bool,
     },
 }
 
@@ -6985,6 +7036,17 @@ pub const EXAMPLES: &[CommandExamples] = &[
             argv: &["shell", "check", "--format", "json"],
             setup: &[],
             expect: Expect::ExitCode(10),
+        }],
+    },
+    CommandExamples {
+        command: "stack check",
+        examples: &[ExampleDoc {
+            id: "stack-check-json",
+            title: "The Python the tree carries, against the baseline",
+            description: "Every `.py` outside the economics fixture and every governed file that invokes python, each with whether `.ai/repo/python-baseline.txt` records it, as `/units`; the fixture's count apart; and every finding with its remedy as `/findings` — `python.new` for a unit the baseline does not record, `python.stale` for a line whose file no longer carries Python. A disposable repository carries none, so `/passes` is true and the exit is 0; on a finding the exit is 10, and 12 when the tree cannot be measured.",
+            argv: &["stack", "check", "--format", "json"],
+            setup: &[],
+            expect: Expect::Json(&["/units", "/findings", "/passes", "/baseline", "/fixture_files"]),
         }],
     },
     CommandExamples {

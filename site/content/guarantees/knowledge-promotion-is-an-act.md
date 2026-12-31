@@ -1,7 +1,7 @@
 +++
 title = "verified is written only by promote with evidence on stdin or by a person editing the file, never by the deriver; promotion moves the record to curated/ and rejection supersedes it with a reason, each leaving a ledger line"
 description = "The deriver writes candidates and nothing else. A record becomes verified through majordomus knowledge promote <id> with evidence on standard input, which moves it to curated/, or through a person editing the file. majordomus knowledge reject <id> --reason \"<why>\" sets it aside as superseded in place with the reason recorded. Each act leaves a ledger line, knowledge.promoted or knowledge.rejected, and the deriver skips a promoted or superseded id at the next boundary so that neither act is undone."
-weight = 247
+weight = 248
 [extra]
 claim_id = "knowledge-promotion-is-an-act"
 status = "guaranteed"
@@ -15,7 +15,7 @@ The deriver writes candidates and nothing else. A record becomes `verified` thro
 
 ## How it works
 
-`promote` reads the candidate, refuses (10) when stdin is empty — an act without evidence is an assertion — or carries a transcript marker, or when the record's status is not `candidate`, or when `--class` is outside the enumeration; it exits 12 when no candidate carries the id. It rewrites the front matter with `status: verified`, the class the person chose with `--class` when given, today's date, and `derived_from` unchanged plus the promoting episode when one is open; appends the evidence under `# Evidence`; writes `curated/<id>.md` through a temporary file and a rename; removes the candidate; appends `knowledge.promoted` with the id and the path; and prints the curated path last. `reject` rewrites the candidate in place as `superseded`, inserts `superseded_by` when `--by <id>` names an existing record, appends the reason under `# Rejected`, appends `knowledge.rejected` and prints the path last. `--reason` is required and non-empty (2).
+`promote` reads the candidate, refuses (10) when stdin is empty — an act without evidence is an assertion — or carries a transcript marker, or when the record's status is not `candidate`, or when `--class` is outside the enumeration, or when the record names an episode that is still open; it exits 12 when no candidate carries the id. It rewrites the front matter with `status: verified`, the class the person chose with `--class` when given, today's date, and `derived_from` unchanged, without the episode it runs in, which no other checkout could resolve; appends the evidence under `# Evidence`; writes `curated/<id>.md` through a temporary file and a rename; removes the candidate; appends `knowledge.promoted` with the id and the path; and prints the curated path last. `reject` rewrites the candidate in place as `superseded`, inserts `superseded_by` when `--by <id>` names an existing record, appends the reason under `# Rejected`, appends `knowledge.rejected` and prints the path last. `--reason` is required and non-empty (2).
 
 ## How to see it
 

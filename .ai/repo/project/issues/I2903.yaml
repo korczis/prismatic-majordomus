@@ -22,8 +22,21 @@ acceptance_criteria:
 validation:
   - "majordomus plan validate"
   - "cargo test --lib ui::idd::"
-evidence_required: []
+evidence_required:
+  - preferred_stages_are_intent_stages_test
 created_at: 2026-10-18
-updated_at: 2026-11-28T08:04:20Z
+updated_at: 2026-12-25T14:19:53Z
 started_at: 2026-11-28T08:04:20Z
 started_event: sha256:6fb116332a7b89ed55ed120ebc72ed3a55abc744bacc2a0c9f6d374ec14f57b7
+verified_at: 2026-12-25T14:16:20Z
+verified_event: sha256:2b0423dd9e30514f3ce525abdbe2fdad65b7421ae29c87da907c333026aa8621
+completed_at: 2026-12-25T14:19:53Z
+completed_event: sha256:f09953082ddc1f93732dd867d221873f6d5f269f51d458d63f85aa57f8b90593
+evidence:
+  - covers: "preferred_stages_are_intent_stages_test"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib ui::idd"
+    result: "the_intent_opened_is_the_named_one_then_the_preferred_stage ok; PREFERRED_STAGES is a slice of IntentStage, so a stage renamed or misspelled does not compile"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T14:17:38Z

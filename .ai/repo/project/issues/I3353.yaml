@@ -34,4 +34,25 @@ evidence_required:
   - "test_trial_record_refusals"
   - "test_trial_record_redaction"
 created_at: 2026-10-19
-updated_at: 2026-10-19
+updated_at: 2026-12-25T12:51:35Z
+started_at: 2026-12-25T12:47:25Z
+started_event: sha256:64cfa15124bb02a4146067fdcd0f3db919866a95c611699c76d6aa641b67de42
+verified_at: 2026-12-25T12:48:24Z
+verified_event: sha256:bf53eba4e1bd88a39c63ce004a2e37a6e91363bbdb029a2294dfcf194bf2010c
+completed_at: 2026-12-25T12:51:35Z
+completed_event: sha256:b14c1621e5fab82153c675438f1ad8ec226e0404ac81a38192ed57186d5e5f7d
+evidence:
+  - covers: "test_trial_record_refusals"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --test economics proof_trials"
+    result: "test_trial_record_refusals ok: a missing or undeclared field and an estimated or counterfactual value are refused each by its own finding; a record of another protocol or from before its registration is listed as not counted with its reason; doctests of TrialRecord, TrialOutcome, TrialValue, PublicationBasis, TrialEntry, TrialSet and trials ok"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644697"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T12:49:26Z
+  - covers: "test_trial_record_redaction"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --test economics proof_trials"
+    result: "test_trial_record_redaction ok: under basis none a name, a raw commit id, a path and free text are each refused with a finding of their own"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644697"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T12:49:47Z

@@ -1,0 +1,49 @@
+intent: a-vendor-writes-only-what-the-owner-allows
+reviewed_at: 82623c4056b
+reviewed_by: "claude-code subagent (read-only, fresh context, Plan type, same model family as the author), dispatched by the coordinator session 0bc437c9 to review the staged change on branch docs/adr-0212-is-superseded-and-remote-writes-get-their-own-intent: the new intent, ADR 0258, I3285, I3286, I4847, the then-new I5267, I4481 and milestone a-workspace-reaches-the-repository. Only read-only commands were run. Disposition: accept with required changes, 4 of 5 findings blocking. The author applied all five in the same change: the statement no longer promises execution requests, the criterion is observable and names a test, I5267 was withdrawn in favour of I3196, and I3196 gates I3285."
+findings:
+  - id: execution-requests-grants-and-idempotency-are-unserved
+    class: missed_requirement
+    subject: "a-vendor-writes-only-what-the-owner-allows#a-proposal-names-its-source"
+    finding: "The statement promised that a vendor can 'request execution', that each write is 'idempotent per request', and that a write needs a grant. Only one criterion existed, and it settled proposal provenance alone. No issue planned a vendor execution request. IntentProposeInput (apps/majordomus-cli/src/capability/builtin/intents.rs:418-429) carries no request identity, and an existing id is refused (intents.rs:458), so a retry after a lost reply fails. I3286's scope left out apps/majordomus-cli/src/intent.rs."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I3286
+      because: "Applied. 'or request execution' left the statement and ADR 0258 decision 3, and a non-goal now says an execution request needs its own criterion and issue. The criterion and I3286's acceptance criteria require refusal without a write grant (byte-identical tree) and an idempotent retry keyed by request identity. I3286's scope gains src/intent.rs, the intent schema, the allow-list and tests/intent.rs."
+  - id: the-criterion-has-nothing-to-observe
+    class: unproven_assumption
+    subject: "a-vendor-writes-only-what-the-owner-allows#a-proposal-names-its-source"
+    finding: "intent.v1 is closed and has no provenance key (intent.v1.schema.json:9, share/allow/intent.txt). An intent has no acceptance state (ADR 0144:48-55, 77-78), so 'nothing is recorded as accepted' was vacuous. Evidence 'command' is never counted as met (intent.v1.schema.json:109)."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I3286
+      because: "Applied. The criterion now reads: the vendor call writes exactly one intent file whose provenance field holds a workspace reference that validates, and writes no milestone, criterion, issue or acceptance record; without a grant the call is refused, and a retry is idempotent. Its evidence is a test, apps/majordomus-cli/tests/intent.rs, where I3286 adds case_a_workspace_proposes_an_intent. Adding the provenance field to intent.v1 is in I3286's scope."
+  - id: i5267-duplicates-i3196
+    class: unnecessary_work
+    subject: "I5267"
+    finding: "I3196 already plans an ingress-proxied request judged remote despite a loopback peer, fail-closed without forwarded headers (I3196:8-9, 28-33). It overlaps I5267's scope and conflicts with I5267's header rule. Header detection cannot catch an ssh or raw TCP tunnel, which ADR 0126:93-94 sanctions as the operator's route to loopback."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4847
+      because: "Applied. I5267 is withdrawn: its file is removed before it ever reached a ref. The intent's invariant, ADR 0258 and finding (b) of the sibling critique now point at I3196, and state that an operator's SSH forward stays local by design (ADR 0126)."
+  - id: adr-0258-omits-the-accepted-ingress-gate
+    class: missed_requirement
+    subject: "I3285"
+    finding: "Accepted ADR 0204 holds the server off every ingress until I3196 lands. ADR 0258 named an undefined 'exposure gate' instead, and I3285 did not depend on I3196, so it would read ready once I4481 landed. ADR 0258 fixed 'OAuth' without saying whether vendor identity resolves through web-sign-in (I1205)."
+    blocking: true
+    resolution:
+      state: planned
+      issue: I4847
+      because: "Applied. I3285 depends on I2123, I4481 and I3196. ADR 0258 decision 2 names I3196 and ADR 0204 in place of the undefined gate. It leaves to the ADR amending 0126 the question of whether a connector's OAuth identity resolves through web-sign-in's router identity (I1205), or why not."
+  - id: i4847-scope-and-done-condition-do-not-match-the-change
+    class: delivery_verification
+    subject: "I4847"
+    finding: "I4847's scope left out I3285, the milestone and the ADR 0258 path. Its first acceptance criterion required ADR 0212 to read superseded, which needs the owner's acceptance of ADR 0258, and that is out of I4847's scope."
+    blocking: false
+    resolution:
+      state: planned
+      issue: I4847
+      because: "Applied. The scope names I3285, the milestone and the ADR 0258 path. The first acceptance criterion now reads: ADR 0258 proposes to supersede ADR 0212, and the supersedes/superseded_by pair is written on the owner's acceptance, with adr check passing at each step."

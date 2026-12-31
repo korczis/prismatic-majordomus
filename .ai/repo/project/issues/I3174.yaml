@@ -29,4 +29,25 @@ evidence_required:
   - "case_a_stale_epoch_is_refused"
   - "mesh_lab_fenced_claim"
 created_at: 2026-10-18
-updated_at: 2026-10-18
+updated_at: 2026-12-25T15:42:47Z
+started_at: 2026-12-25T15:38:35Z
+started_event: sha256:395d1bde918e2dc33e0d6652288eb8828ca28bd1362f38573fe6d95eb816389b
+verified_at: 2026-12-25T15:39:35Z
+verified_event: sha256:21023c5e77b0d45436f67bdaeff740df56a4a30d817f0b57736cefe83f50c655
+completed_at: 2026-12-25T15:42:47Z
+completed_event: sha256:dcd7da18ae27db8a291214ae6186535bcbf983642a506a884d2b003d15212437
+evidence:
+  - covers: "case_a_stale_epoch_is_refused"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::"
+    result: "case_a_stale_epoch_is_refused, two_runtimes_racing_one_scope_end_with_one_holder_at_the_next_epoch and after_a_partition_the_lower_epoch_never_wins ok, the last over both delivery orders"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644644"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T15:40:36Z
+  - covers: "mesh_lab_fenced_claim"
+    type: ci
+    command: "bash test/mesh-lab/run"
+    result: "mesh_lab_fenced_claim pass: c took the scope at epoch 2 while a was cut off; healed, a reads its epoch 1 superseded and its outcome is refused with 422; 11 scenarios passed"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007112"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T15:41:01Z

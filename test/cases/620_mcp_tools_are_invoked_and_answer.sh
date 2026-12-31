@@ -69,6 +69,17 @@ jq -e '(.tiers | length) >= 5 and .default_budget_tokens > 0 and ([.tiers[] | se
 jq -e '[.tiers[].position] == ([.tiers[].position] | sort)' "$S/devpolicy.json" >/dev/null \
   || bad "the tiers are not in position order:" "$S/devpolicy.json"
 
+# ---------------------------------------------------------------- 3a. stack.check
+# The Python ratchet measured this checkout: every unit it names is a file of the tree, and
+# the set is the one .ai/repo/python-baseline.txt records, path for path, with no finding.
+answer majordomus_stack_check '{}' "$S/stack.json"
+jq -e '.measured and .passes and .findings == [] and .baseline == ".ai/repo/python-baseline.txt"' "$S/stack.json" >/dev/null \
+  || bad "majordomus_stack_check does not pass this checkout against its baseline:" "$S/stack.json"
+grep -vE '^(#|$)' "$ROOT/.ai/repo/python-baseline.txt" | LC_ALL=C sort > "$S/python.want"
+[ -s "$S/python.want" ] || bad ".ai/repo/python-baseline.txt records no file"
+jq -r '.units[].path' "$S/stack.json" | LC_ALL=C sort | cmp -s - "$S/python.want" \
+  || bad "majordomus_stack_check does not name the files .ai/repo/python-baseline.txt records:" "$S/stack.json"
+
 # ---------------------------------------------------------------- 3b. gates.policy
 # The one definition of done: the stages and the questions are the ones share/completion.yaml
 # declares, in its order, and the distribution is coherent — no token the vocabulary lacks.

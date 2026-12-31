@@ -828,6 +828,13 @@
       ]
     },
     {
+      "id": "modules/stack",
+      "source": "the `stack` module of the canonical Majordomus capability registry",
+      "formats": [
+        "markdown"
+      ]
+    },
+    {
       "id": "modules/trace",
       "source": "the `trace` module of the canonical Majordomus capability registry",
       "formats": [
@@ -2106,6 +2113,14 @@
       "sha256": "c130bef4f67bd6280db7328a8eea053c7b7bb26e85d2b7750e1765ecc0639cf9"
     },
     {
+      "path": ".claude/skills/mj-stack/SKILL.md",
+      "document": "editors/domain",
+      "format": "markdown",
+      "source": "module:stack",
+      "bytes": 1366,
+      "sha256": "3e0b588273463bcedb404a4194b89799bee020ecb1afeee2a88f26a38c84af60"
+    },
+    {
       "path": ".claude/skills/mj-trace/SKILL.md",
       "document": "editors/domain",
       "format": "markdown",
@@ -2350,16 +2365,16 @@
       "format": "json",
       "schema": "majordomus/benchmark-matrix/v1",
       "source": "the benchmark projection of the canonical capability registry",
-      "bytes": 69149,
-      "sha256": "1a87d20b34217acc378bd645edb96bd89d84c4e20aef9dede2502631be1fdbad"
+      "bytes": 69529,
+      "sha256": "75e1c2e36d4a2895e003daee6c981cd11de632b83ff5b00d586a1ca4ee4fb0ef"
     },
     {
       "path": "docs/generated/benchmarks.md",
       "document": "benchmarks",
       "format": "markdown",
       "source": "the benchmark projection of the canonical capability registry",
-      "bytes": 29852,
-      "sha256": "7f3f5fd135eebd217e9c5789cfe9e9dd418af672402d7c155e2ddba5b777ae8b"
+      "bytes": 30016,
+      "sha256": "5382d5ab0fa3c0ba1ba30fa51eeb2651f0ccf246207f632287c0132470d25da8"
     },
     {
       "path": "docs/generated/benchmarks.yaml",
@@ -2367,16 +2382,16 @@
       "format": "yaml",
       "schema": "majordomus/benchmark-matrix/v1",
       "source": "the benchmark projection of the canonical capability registry",
-      "bytes": 48427,
-      "sha256": "0bc724e438eae7ded1461af7add7a82529f83b430281e751228e6666a866a4f6"
+      "bytes": 48693,
+      "sha256": "82dda3da20620ef38fd8348328f8a8edb1b0fe226bb885a7a56f18876f53a6b5"
     },
     {
       "path": "docs/generated/capabilities.md",
       "document": "capabilities",
       "format": "markdown",
       "source": "the canonical Majordomus capability registry",
-      "bytes": 52421,
-      "sha256": "e05059291e2621529a63b7f8fe0771f7e2c7f2a1f102ac7bd29cd026c5ab4e24"
+      "bytes": 52679,
+      "sha256": "99c6b78bccde71bd648abedb784b0b5cd9f8904a41330df077e2bc136b1ae8f8"
     },
     {
       "path": "docs/generated/changelog.json",
@@ -2384,16 +2399,16 @@
       "format": "json",
       "schema": "majordomus/changelog/v1",
       "source": "the layer's release records, the decisions dated in each release's window, and the commits in its range",
-      "bytes": 2359575,
-      "sha256": "cd70c4cbe4e4154c07408018cb540a9ddd14ea052128d75296f3f64b4b265bf3"
+      "bytes": 2359577,
+      "sha256": "c3344c822152b86cd665e3f26e97554c132a0045cbb3a052925b74d470351c64"
     },
     {
       "path": "docs/generated/changelog.md",
       "document": "changelog",
       "format": "markdown",
       "source": "the layer's release records, the decisions dated in each release's window, and the commits in its range",
-      "bytes": 415113,
-      "sha256": "3f2545ff65593a2d07fb470e9ff388ce90ec0cb8c84c501185b96c01d5940290"
+      "bytes": 415115,
+      "sha256": "713e8f3aaf00603a0958ebd8c2d99c377e815ac263ce467085c9d4b02e636d60"
     },
     {
       "path": "docs/generated/changelog.yaml",
@@ -2401,8 +2416,8 @@
       "format": "yaml",
       "schema": "majordomus/changelog/v1",
       "source": "the layer's release records, the decisions dated in each release's window, and the commits in its range",
-      "bytes": 1853627,
-      "sha256": "ce343dfc7c13346130de47211004effcedf154a671f976a62bc990ae2459ab7e"
+      "bytes": 1853629,
+      "sha256": "e561946d61414ba04a9052c769447f24382ae3019ef6b587e0d408783f33e2e4"
     },
     {
       "path": "docs/generated/cli.json",
@@ -2410,16 +2425,16 @@
       "format": "json",
       "schema": "majordomus/cli/v1",
       "source": "the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it",
-      "bytes": 1489421,
-      "sha256": "d261be4ce01bbc0486a4906ecc700f40ceff7bb37d682b53ba7c48d7fca1d2ef"
+      "bytes": 1498086,
+      "sha256": "7f8123f793e393dd2e41794ece3e0325f0e6003bc9320bb9575cc1f304d330fb"
     },
     {
       "path": "docs/generated/cli.md",
       "document": "cli",
       "format": "markdown",
       "source": "the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it",
-      "bytes": 654317,
-      "sha256": "e2cdde9955934aa854082a8200482fe930580ff89bb2decbbccabf2a6ff14a78"
+      "bytes": 658703,
+      "sha256": "484b767e9d2bb90b86e8f5d20b8e15246527243b45b06bb7bac2af3d0260424a"
     },
     {
       "path": "docs/generated/cli.yaml",
@@ -2427,8 +2442,8 @@
       "format": "yaml",
       "schema": "majordomus/cli/v1",
       "source": "the clap declaration in apps/majordomus-cli/src/cli.rs and the examples beside it",
-      "bytes": 1168795,
-      "sha256": "1b0fdc58a81355bbde05cf2b5f05ebc1be26a88fc060f21d306a9115e60f1f44"
+      "bytes": 1175607,
+      "sha256": "c0fbc7983ee501299511cc6794c988e5af308c3d7d5fc183b4e09a93eba983ba"
     },
     {
       "path": "docs/generated/design.json",
@@ -2495,8 +2510,8 @@
       "document": "entities",
       "format": "json",
       "source": "the composed graph under site/data/publication.toml",
-      "bytes": 768011,
-      "sha256": "a5e76268f8589426952014186835556ba87b92898024277dbf841e5bec66f5de"
+      "bytes": 771741,
+      "sha256": "31bb70dc199756044cde1de8f577486cf2ef54395813dc6eac3cebc22d79ccf9"
     },
     {
       "path": "docs/generated/graph.json",
@@ -2504,8 +2519,8 @@
       "format": "json",
       "schema": "majordomus/capability-graph/v1",
       "source": "the composed graph of the registry and the index",
-      "bytes": 7597765,
-      "sha256": "c1cd8acb119698f2948df7d689a7cac64b08308acd4cb9169ce02889502bd23d"
+      "bytes": 7648603,
+      "sha256": "a0d59c7b36af7ceba6f6288c506f79f9c656a422ff0c71c99fa2e9a8806885b9"
     },
     {
       "path": "docs/generated/graph.schema.json",
@@ -2988,6 +3003,14 @@
       "sha256": "77fdd2c7eeab27f98328e2399191ad54216109450cdbca8eba5a69dd98ae0e1d"
     },
     {
+      "path": "docs/generated/modules/stack.md",
+      "document": "modules/stack",
+      "format": "markdown",
+      "source": "the `stack` module of the canonical Majordomus capability registry",
+      "bytes": 1581,
+      "sha256": "85577f6c3037b2a21083fba16d64ca85fe0029ac297d30694d531d7ab741a8eb"
+    },
+    {
       "path": "docs/generated/modules/trace.md",
       "document": "modules/trace",
       "format": "markdown",
@@ -3032,16 +3055,16 @@
       "document": "openapi",
       "format": "json",
       "source": "the canonical Majordomus capability registry",
-      "bytes": 3093006,
-      "sha256": "9416fc228ccdbe2b07a0980b880ec2a1beceb0cb6e45d9b03e976fda09a17eaf"
+      "bytes": 3101940,
+      "sha256": "9829f7ed098703c9fc2feee29a357418baee73a80889abd88ed57a5497d37484"
     },
     {
       "path": "docs/generated/openapi.yaml",
       "document": "openapi",
       "format": "yaml",
       "source": "the canonical Majordomus capability registry",
-      "bytes": 2504011,
-      "sha256": "1c6a1dd5be12f109dad67bfbc4e848c137bcdd7755df106afc000102c4fd0cb1"
+      "bytes": 2511334,
+      "sha256": "d740ec2584ff533f6490fc7a7e69098ff638f4546263152ebb544f8f35fd35ae"
     },
     {
       "path": "docs/generated/providers.json",
@@ -3075,8 +3098,8 @@
       "format": "json",
       "schema": "majordomus/capability-registry/v1",
       "source": "the canonical capability registry",
-      "bytes": 4859511,
-      "sha256": "86d39430414c139920204194f6b5915436676f561732966b51b2df213aae7467"
+      "bytes": 4867985,
+      "sha256": "c840be4aed917d3d548d559338955c149fa33d3f9ad667bff95c3afc27e2d86a"
     },
     {
       "path": "docs/generated/registry.yaml",
@@ -3084,8 +3107,8 @@
       "format": "yaml",
       "schema": "majordomus/capability-registry/v1",
       "source": "the canonical capability registry",
-      "bytes": 3922243,
-      "sha256": "0016821fe078ac2f7ed32113158f166efc88634f1b23c52502e285ffb8b0c65c"
+      "bytes": 3929200,
+      "sha256": "25bf3efd9bea4b6b584adff0d81cf8a2ea38f0e1f684f82f9397deab130f62f6"
     },
     {
       "path": "docs/generated/web.json",
@@ -3560,8 +3583,8 @@
       "format": "json",
       "schema": "majordomus-site-evidence-subjects/v1",
       "source": "the claims, rules, features, use cases, commands, documented command-line examples and builtin capabilities this repository declares, and the first coverage and negative headers of its test cases",
-      "bytes": 924446,
-      "sha256": "18aa0385752e06083fa4ad5350609d76d832f484b75504cc8d1f1e70ffa91a04"
+      "bytes": 931779,
+      "sha256": "2d2a03cb2064279a9d363c757481c51129fac3c36e9f26c38a4055b7db864a6f"
     },
     {
       "path": "site/data/registry/product-graph.json",
@@ -3569,7 +3592,7 @@
       "format": "json",
       "source": "the features, what they are made of, and the interfaces that follow, as the derived `product` graph",
       "bytes": 113274,
-      "sha256": "647ef320d90ef13cabf71de3d44bc146f7547938d7558559cda482d3585e81fe"
+      "sha256": "c500a739e66e4a9e31f2a2133844d1eea1ec932e89d2bdfefedcacc556eb058a"
     },
     {
       "path": "site/data/registry/product.json",
@@ -3577,8 +3600,8 @@
       "format": "json",
       "schema": "majordomus-site-product/v1",
       "source": "the product features of this repository's layer, resolved against the registry, the index, the catalogue and the topology",
-      "bytes": 800266,
-      "sha256": "60ba1013b8ee186f629ca760ca19b12ac498ddcd2b07f651dbba0e0fe95945a7"
+      "bytes": 800515,
+      "sha256": "5d6224a1084503faba78e99fadb1d478a95b4092bb1b4af7f0cf1317a9b4eb8e"
     },
     {
       "path": "site/data/registry/registry.json",
@@ -3586,8 +3609,8 @@
       "format": "json",
       "schema": "majordomus-site-registry/v2",
       "source": "the capability registry and the index of this repository's layer",
-      "bytes": 10082506,
-      "sha256": "b0d87bfe76b6d3c2a46ee81c9475a31bca2bdd9ea8d1f687d9729ee3cfa58fe1"
+      "bytes": 10117661,
+      "sha256": "c6df129423076921ca40a20d6d00042ca846de0a8c5a6a5800049df145b44f86"
     },
     {
       "path": "site/data/registry/why-graph.json",

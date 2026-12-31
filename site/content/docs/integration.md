@@ -977,6 +977,20 @@ json` stays the list of pull requests to close.
 
 ## Safety
 
+- The default branch still requires the verdict, or a gate says so (I3113). Every gate
+  is worth what the protection that requires the `ci` verdict is worth, so
+  `scripts/ci/github-check` reads that requirement on every run, from the ruleset that
+  applies to the branch (`repos/{repo}/rules/branches/{base}`, which the Actions token can
+  read) and from classic protection (`repos/{repo}/branches/{base}/protection`, which needs
+  administration rights). The check required is declared once, as `protection.requires` in
+  `.ai/repo/ci/github.yaml`, beside the workflow whose job produces it. Either reading that
+  requires it passes; both read and neither requiring it is refused with the `gh api` command
+  that restores it, and the gate never changes protection itself. A 403, a 404 "Branch not
+  protected", a protection without status checks and an unread ruleset are distinct readings:
+  the run under the Actions token prints an unread classic protection as not read and goes
+  on, and `scripts/ci/github-check --protection` under a credential with administration
+  rights exits 13 on any reading it could not make, never 0. Case
+  `test/cases/5301_protection_drift_is_refused.sh` drives every reading over a fixture forge.
 - One executor per base branch: `drain`, `cleanup --apply` and `repair --apply` hold an
   exclusive lease at `<git-common-dir>/majordomus/locks/integration-<base>.lock`, with the
   holder recorded. Holding it is holding an exclusive `flock` on that file for the

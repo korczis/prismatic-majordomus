@@ -2208,10 +2208,10 @@ mod tests {
         let first = board.list();
         assert_eq!(
             first[0].standing,
-            Standing::Idle,
-            "a baseline is not activity"
+            Standing::Unobserved,
+            "one sample shows neither activity nor quiet"
         );
-        assert_eq!(first[0].activity_seconds_ago, Some(0));
+        assert_eq!(first[0].activity_seconds_ago, None);
         fake.set(&[(10, 1, 100), (11, 10, 5)]); // a descendant started
         let listed = board.list();
         assert_eq!(listed[0].standing, Standing::BusySilent, "{listed:?}");

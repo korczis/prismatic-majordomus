@@ -3,8 +3,9 @@ schema: adr/v1
 id: adr-0212
 kind: adr
 title: "A workspace is read in the operator's own signed-in browser or from the vendor's export, never through a launched automation profile or another tool's credential"
-status: proposed
+status: superseded
 date: 2026-10-18
+superseded_by: adr-0258
 tags:
   - providers-economics
   - chatgpt-project

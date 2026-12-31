@@ -101,6 +101,12 @@ for k in $(jq -r '.[].kind' "$PUB"); do
     || fail "$DECL declares kind '$k' and the index holds no object of it; remove the entry or add the source class that discovers it"
 done
 
+# a kind is declared once: two entries would publish one kind two ways, and which one a
+# reader of the declaration honoured would be its reading order (the site generator used to
+# refuse this itself; since it reads the executable's projection, the refusal lives here)
+for dup in $(jq -r '[.[].kind] | group_by(.) | map(select(length > 1) | .[0]) | .[]' "$PUB"); do
+  fail "$DECL declares kind '$dup' twice; declare each kind once"
+done
 # a projection is one of three words, and each carries what it needs
 for bad in $(jq -r '.[] | select((.projection | IN("entity","section","none")) | not) | .kind' "$PUB"); do
   fail "$DECL gives kind '$bad' a projection that is not entity, section or none"

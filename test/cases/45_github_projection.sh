@@ -274,6 +274,61 @@ expect_no_grep 'deleted-remotely +issue I0003'
 expect_grep 'DRIFT +deleted-remotely +issue I0002'
 rm -f "$FX_I" "$FX_M"
 
+# --- a fast-forward lands old commits now: the push dates the record, not its commit
+#     I5413's commit was older than the last projection and its landing was newer, so it read
+#     deleted-remotely on the trunk although GitHub never had it (2026-12-31). Here the commit
+#     is of 2020, the projection of 2021 and the push of 2022.
+# MUTATION, RUN: drop the loop over PUSHES -> I0003 reads deleted-remotely with the push of
+# 2022; tell the two inputs of its awk apart by NR == FNR -> a push that brings no record
+# empties the dates and I0002 reads never-created. (Its test against PROJECTED_AT saves work
+# and changes no answer: a push from before the projection dates a record before it too.)
+old="$(git rev-parse refs/remotes/origin/master)"
+GIT_COMMITTER_DATE=2020-01-01T00:00:00Z git commit -q --amend --no-edit
+new="$(git rev-parse HEAD)"
+git push -q origin HEAD:refs/heads/master
+remote_at 2021-01-01T00:00:00Z
+pushes="$T/pushes"; printf '/pushes\n' >> .git/info/exclude
+check_pushed() { MJ_GH_FIXTURE_PUSHES="$pushes" check_fx; }
+: > "$pushes"
+expect_exit 11 check_pushed
+expect_grep 'DRIFT +deleted-remotely +issue I0003'
+printf '2022-01-01T00:00:00Z\t%s\t%s\n' "$old" "$new" > "$pushes"
+expect_exit 11 check_pushed
+expect_grep 'DRIFT +never-created +issue I0003'
+# a push from before the projection was seen by it, so what it brought was created and deleted
+printf '2020-06-01T00:00:00Z\t%s\t%s\n' "$old" "$new" > "$pushes"
+expect_exit 11 check_pushed
+expect_grep 'DRIFT +deleted-remotely +issue I0003'
+# a later push that brings no record, and one whose ends this clone has not, change no date
+remote_at 2999-01-01T00:00:00Z
+{ printf '3000-01-02T00:00:00Z\t%s\t%s\n' "$new" "$new"
+  printf '3000-01-01T00:00:00Z\t%s\t%s\n' "$(printf '%040d' 1)" "$(printf '%040d' 2)"; } > "$pushes"
+expect_exit 11 check_pushed
+expect_grep 'DRIFT +deleted-remotely +issue I0002'
+expect_grep 'DRIFT +deleted-remotely +issue I0003'
+# the live read asks GitHub for the pushes, every page of them, and says so when it cannot:
+# the stub gives a read of one page the newest push alone, and the landing is behind it
+# MUTATION, RUN: drop --paginate from the activity read -> I0003 reads deleted-remotely.
+remote_at 2021-01-01T00:00:00Z
+printf '2022-01-02T00:00:00Z\t%s\t%s\n2022-01-01T00:00:00Z\t%s\t%s\n' "$new" "$new" "$old" "$new" > "$pushes"
+cat > "$STUB/gh.pushes" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in *"/activity?ref=refs/heads/"*)
+  [ -n "${MJ_STUB_PUSHES:-}" ] || exit 1
+  case "$*" in *--paginate*) cat "$MJ_STUB_PUSHES" ;; *) head -n 1 "$MJ_STUB_PUSHES" ;; esac
+  exit 0 ;;
+esac
+exec "$(dirname "$0")/gh.rest" "$@"
+STUB
+mv "$STUB/gh" "$STUB/gh.rest"; mv "$STUB/gh.pushes" "$STUB/gh"; chmod +x "$STUB/gh"
+check_live() { PATH="$STUB:$PATH" MJ_STUB_MS="$FX_M" MJ_STUB_IS="$FX_I" MJ_STUB_CALLS="$CALLS" "$SYNC" --check; }
+MJ_STUB_PUSHES="$pushes" expect_exit 11 check_live
+expect_grep 'DRIFT +never-created +issue I0003'
+expect_exit 11 check_live
+expect_grep 'the pushes to the default branch of example/fixture could not be read'
+expect_grep 'DRIFT +deleted-remotely +issue I0003'
+rm -f "$FX_I" "$FX_M" "$pushes"
+
 # --- nothing the adapter does writes to the canonical model
 before="$(find .ai/repo/project -type f -print0 | mj_sha256_xargs -0 | LC_ALL=C sort)"
 "$SYNC" --plan >/dev/null; "$SYNC" --render M000 >/dev/null

@@ -307,9 +307,12 @@
           "4226_ci_judges_from_the_kit_evidence_secret",
           "4265_the_adopter_hook_runs_doctor_in_commit_context",
           "4400_a_profile_axis_names_the_limit_it_derives",
+          "4462_no_use_case_coverage_never_reads_ok",
           "44_model_doctrine",
           "4584_a_shell_wait_loop_is_a_finding",
           "4595_doctor_names_an_install_behind_its_lockfile",
+          "4661_a_cache_never_changes_a_read_only_answer",
+          "5302_a_path_only_invocation_is_wired",
           "5352_a_public_surface_declares_its_gates",
           "5353_the_fleet_pack_ships_pinned_tools",
           "5367_doctor_names_a_test_that_inherits_the_hooks_git",
@@ -348,6 +351,7 @@
           "4226_ci_judges_from_the_kit_evidence_secret",
           "4227_a_fleet_skill_is_proved_by_its_pack",
           "4400_a_profile_axis_names_the_limit_it_derives",
+          "5302_a_path_only_invocation_is_wired",
           "5352_a_public_surface_declares_its_gates",
           "5353_the_fleet_pack_ships_pinned_tools",
           "5367_doctor_names_a_test_that_inherits_the_hooks_git",
@@ -446,6 +450,7 @@
           "07_watch",
           "15_command_surface",
           "19_end_to_end",
+          "4661_a_cache_never_changes_a_read_only_answer",
           "708_health_sees_a_stopped_knowledge_writer",
           "711_candidates_are_reviewed_not_accumulated",
           "83_doctor_budget"
@@ -558,6 +563,7 @@
           "32_refusal_lifecycle",
           "33_event_registry",
           "3995_a_task_started_before_the_first_commit_finishes",
+          "4233_start_refuses_unsafe_scalars",
           "4628_a_finish_over_uncommitted_work_says_so",
           "4652_start_refusal_names_the_active_task_owner",
           "4914_a_launcher_named_as_the_executable_is_refused",
@@ -570,6 +576,7 @@
           "16_profiles",
           "3160_a_scope_entry_is_one_path",
           "32_refusal_lifecycle",
+          "4233_start_refuses_unsafe_scalars",
           "4652_start_refusal_names_the_active_task_owner",
           "4914_a_launcher_named_as_the_executable_is_refused"
         ]
@@ -630,7 +637,7 @@
           }
         ]
       },
-      "doc_md": "\nBegin a scoped task.\n\n**Arguments:** `<task>` one line. `--scope <path>[,<path>...]` required. `--profile\n<name>` default from `policy.profiles.default`. `--owner <string>` free-form, default\n`$USER`. `--issue <id>`, `--intent <id>`, or `--exempt <class> --because \"<reason>\"` name\nwhat the task serves.\n\n**Reads:** policy, profile, git state, and `intents.binding` through the built executable\nwhen the binding is asked.\n**Writes:** `state/current.yaml` and one `task.started` line to `state/ledger.jsonl`.\n\n**Behaviour:**\n- Refuses (`15`) if `state/current.yaml` exists and its outcome is not terminal. One\n  active task per checkout: hand the existing task over (`handover --close`) or finish\n  it first. No flag discards an active task.\n- Normalises each scope path: strips trailing `/`, canonicalises, refuses paths outside\n  the repository. Records the normalised form.\n- Reads every other worktree from `git worktree list` and, where one has an active\n  task, reports any scope that contains or is contained by this scope. Reported, not\n  blocked: that is a coordination fact for the person, not a rule. Git is the registry;\n  there is no sidecar file.\n- Records `repository_id`, `branch`, `head`, `working_tree` from git. Never from\n  arguments.\n- Asks what the task is bound to (ADR 0111) when given `--issue`, `--intent` or\n  `--exempt`, and on every start when the policy's `intent.binding` is `advisory` or\n  `required`. A refused answer to a question the worker put, or any refused or unreadable\n  answer under `required`, refuses (`15`) and writes nothing, naming each cause and the\n  three ways through. Under `advisory` a refusal is a warning. The record keeps what was\n  named, the standing, and two pins (`plan_revision`, `evidence_standing`); nothing of the\n  intent itself is stored. [Planning](https://majordomus.dev/docs/planning/) has the standings and causes.\n\n```\n$ majordomus start \"fix OAuth callback\" --scope lib/auth --profile debugging\nstarted t-20260903-193012-a4f1  profile=debugging  scope=lib/auth\nINFO overlap  ../wt-alice-oauth-refresh claims lib/auth/oauth — contained by your scope  [reproduce: majordomus check --overlap]\nnext: worker reads AGENTS.md; checkpoint every 15m; majordomus check\n```"
+      "doc_md": "\nBegin a scoped task.\n\n**Arguments:** `<task>` one line. `--scope <path>[,<path>...]` required. `--profile\n<name>` default from `policy.profiles.default`. `--owner <string>` free-form on one line,\ndefault `$USER`. `--issue <id>`, `--intent <id>`, or `--exempt <class> --because \"<reason>\"` name\nwhat the task serves.\n\n**Reads:** policy, profile, git state, and `intents.binding` through the built executable\nwhen the binding is asked.\n**Writes:** `state/current.yaml` and one `task.started` line to `state/ledger.jsonl`.\n\n**Behaviour:**\n- Refuses (`15`) if `state/current.yaml` exists and its outcome is not terminal. One\n  active task per checkout: hand the existing task over (`handover --close`) or finish\n  it first. No flag discards an active task.\n- Refuses (`2`) a task, `--owner` or `--because` that holds a line break, a tab or any\n  other control character, before a finished record is archived or anything is written:\n  the record keeps each of them as one scalar on one line, which is all the layer's YAML\n  readers accept. Every other character is kept: the three are written single-quoted, so\n  a quote, a backslash and a non-ASCII letter come back from `check` exactly as given.\n- Normalises each scope path: strips trailing `/`, canonicalises, refuses paths outside\n  the repository. Records the normalised form.\n- Reads every other worktree from `git worktree list` and, where one has an active\n  task, reports any scope that contains or is contained by this scope. Reported, not\n  blocked: that is a coordination fact for the person, not a rule. Git is the registry;\n  there is no sidecar file.\n- Records `repository_id`, `branch`, `head`, `working_tree` from git. Never from\n  arguments.\n- Asks what the task is bound to (ADR 0111) when given `--issue`, `--intent` or\n  `--exempt`, and on every start when the policy's `intent.binding` is `advisory` or\n  `required`. A refused answer to a question the worker put, or any refused or unreadable\n  answer under `required`, refuses (`15`) and writes nothing, naming each cause and the\n  three ways through. Under `advisory` a refusal is a warning. The record keeps what was\n  named, the standing, and two pins (`plan_revision`, `evidence_standing`); nothing of the\n  intent itself is stored. [Planning](https://majordomus.dev/docs/planning/) has the standings and causes.\n\n```\n$ majordomus start \"fix OAuth callback\" --scope lib/auth --profile debugging\nstarted t-20260903-193012-a4f1  profile=debugging  scope=lib/auth\nINFO overlap  ../wt-alice-oauth-refresh claims lib/auth/oauth — contained by your scope  [reproduce: majordomus check --overlap]\nnext: worker reads AGENTS.md; checkpoint every 15m; majordomus check\n```"
     },
     {
       "name": "context",
@@ -675,6 +682,7 @@
           "25_continuity_lifecycle",
           "3073_context_knowledge_slice",
           "3160_a_scope_entry_is_one_path",
+          "4661_a_cache_never_changes_a_read_only_answer",
           "710_briefing_names_the_candidates",
           "886_the_timing_report_is_json"
         ],
@@ -1114,7 +1122,9 @@
           "3190_a_scope_of_dot_is_the_repository",
           "32_refusal_lifecycle",
           "3995_a_task_started_before_the_first_commit_finishes",
+          "4233_start_refuses_unsafe_scalars",
           "4598_the_scope_refusal_names_its_remedies",
+          "4661_a_cache_never_changes_a_read_only_answer",
           "4914_a_launcher_named_as_the_executable_is_refused",
           "578_an_unknown_gate_refuses_completed",
           "707_knowledge_check_refuses_malformed_records"
@@ -1251,6 +1261,7 @@
           "4598_the_scope_refusal_names_its_remedies",
           "4610_a_push_names_a_tree_its_branch_did_not_verify",
           "4628_a_finish_over_uncommitted_work_says_so",
+          "4681_finish_note_says_it_takes_a_file",
           "5348_an_at_finish_refusal_names_its_reason",
           "572_verification_records_the_tree_it_proved",
           "578_an_unknown_gate_refuses_completed"
@@ -1270,6 +1281,7 @@
           "32_refusal_lifecycle",
           "4520_a_verify_command_runs_in_the_callers_environment",
           "4610_a_push_names_a_tree_its_branch_did_not_verify",
+          "4681_finish_note_says_it_takes_a_file",
           "5348_an_at_finish_refusal_names_its_reason",
           "572_verification_records_the_tree_it_proved",
           "578_an_unknown_gate_refuses_completed"
@@ -1479,7 +1491,8 @@
           "282_the_ledger_envelope_is_reserved",
           "32_refusal_lifecycle",
           "33_event_registry",
-          "408_a_receipt_is_provider_neutral"
+          "408_a_receipt_is_provider_neutral",
+          "4661_a_cache_never_changes_a_read_only_answer"
         ],
         "negative": [
           "22_history",
@@ -1768,7 +1781,8 @@
       "tests": {
         "behaviour": [
           "15_command_surface",
-          "24_prompt_search"
+          "24_prompt_search",
+          "4661_a_cache_never_changes_a_read_only_answer"
         ],
         "negative": [
           "24_prompt_search"
@@ -1866,7 +1880,8 @@
           "3049_a_second_workers_record_lands_on_the_first_workers_task",
           "3059_gate_state_is_answerable",
           "4268_an_adopter_runs_and_records_its_gates",
-          "4600_evidence_record_names_its_suite_coverage"
+          "4600_evidence_record_names_its_suite_coverage",
+          "4661_a_cache_never_changes_a_read_only_answer"
         ],
         "negative": [
           "103_obligations",
@@ -2017,6 +2032,7 @@
           "4227_a_fleet_skill_is_proved_by_its_pack",
           "4253_every_skill_remedy_runs",
           "4337_a_changed_skill_raises_its_version",
+          "4661_a_cache_never_changes_a_read_only_answer",
           "95_skills"
         ],
         "negative": [
@@ -2290,7 +2306,8 @@
         "behaviour": [
           "15_command_surface",
           "24_prompt_search",
-          "25_continuity_lifecycle"
+          "25_continuity_lifecycle",
+          "4661_a_cache_never_changes_a_read_only_answer"
         ],
         "negative": [
           "24_prompt_search"
@@ -2379,7 +2396,8 @@
         "behaviour": [
           "1030_a_derive_machine_has_the_pinned_toolchain",
           "18_doctrine_wiring",
-          "19_end_to_end"
+          "19_end_to_end",
+          "4661_a_cache_never_changes_a_read_only_answer"
         ],
         "negative": [
           "1030_a_derive_machine_has_the_pinned_toolchain",
@@ -2672,6 +2690,7 @@
       "tests": {
         "behaviour": [
           "15_command_surface",
+          "4661_a_cache_never_changes_a_read_only_answer",
           "484_the_version_is_authored_once",
           "900_prose_states_no_version"
         ],
@@ -2999,6 +3018,8 @@
           "3210_a_candidate_cites_its_own_commit",
           "405_the_knowledge_reader_honours_the_schema",
           "4258_documents_below_docs_are_discovered",
+          "4661_a_cache_never_changes_a_read_only_answer",
+          "5292_a_promoted_note_resolves_in_a_second_clone",
           "563_knowledge_is_derived_at_the_boundary",
           "564_knowledge_derivation_is_idempotent",
           "565_knowledge_switch_and_failure_leave_evidence",
@@ -3409,7 +3430,7 @@
           }
         ]
       },
-      "doc_md": "\nThe executable use cases of the repository: the Markdown objects under the manifest's\n`use-cases` section, each a task somebody performs with the tool, the commands, rules,\nclaims, responsibilities and applications it names, and a scenario that proves it against\n`bin/majordomus`. `docs/USE_CASES.md` is the contract; this section is the command.\n\n```\nmajordomus usecase list [--json]\nmajordomus usecase show <id>\nmajordomus usecase validate [--json]\nmajordomus usecase run [<id>...] [--json] [--out <dir>] [--keep]\nmajordomus usecase coverage [--json] [--check]\nmajordomus usecase impact [--base <ref>] [--json]\nmajordomus usecase scaffold [--missing] [--for command:<name>] [--dry-run]\n```\n\n`list` prints every use case with its category, status, whether it has a scenario and the\ncommands it names; `show` prints one file and the result of its last run. `validate`\nresolves every reference (a command against the dispatch table, a doctrine against the\nregistry, a claim against `docs/CLAIMS.yaml`, a responsibility against\n`docs/RESPONSIBILITIES.yaml`, an application both ways, a category against\n`taxonomy.yaml`, a setup script and a stdin body against the fixtures, an MCP tool\nagainst the executable's registry), refuses a key the schema does not declare, an id that\nis not the file name, a duplicate, a body without its sections, a scenario step running a\ncommand the use case does not list, and an active use case targeting a guarantee with no\nscenario. `doctor` applies the same validation under `majordomus.catalogue-integrity`.\n\n`run` executes each scenario in a disposable repository prepared by its setup script:\nevery step is one real invocation with argv from the file, its exit code and output are\nasserted, and the evidence, normalised (paths, timestamps, ids, hashes, durations), is\nwritten to `.ai/local/evidence/use-cases/<id>.json`; `--out` copies it elsewhere,\n`--keep` leaves the repository for inspection, and the event `use_cases.ran` is\nappended to the ledger. A use case without a scenario is reported as described, not run.\n\n`coverage` tallies every public command of the registry, every guaranteed claim with a\nresponsibility and every MCP tool the executable projects against the active use cases\nthat name it, run it, and have passing evidence; the policy's `use_cases.coverage` says,\nper class, whether a gap is `required`, `advisory` or `off`; `--check` exits 10 on a\nrequired gap, as `doctor`, `check` and `finish` do under `majordomus.use-case-coverage`.\n`impact` maps the files changed since `--base` (the upstream by default) and in the work\ntree to the commands, rules, use cases, scenarios and behavioural cases they reach, and\nnames the run to do next. `scaffold` writes a draft use case for a gap from what the\nregistry, the command's fixture and the claims already know; a draft validates and runs\nand never counts.\n\nA live step is judged on its whole argument vector, not on its first word. A command's\n`class` in `share/commands.yaml` is the worst thing any of its argument vectors does, so\n`knowledge` is `state-mutating` as a whole although `knowledge edges`, `nodes`, `sources`,\n`candidates` and `check` write nothing, and `check` is `read-only` although `check\n--checkpoint` records a checkpoint. Where a command's subcommands or flags differ, the\nregistry carries an `effects` list: a `subcommand` entry replaces the command's class for\nthat subcommand, and a `flag` entry raises it for any vector the flag appears in; a flag\nnever lowers a class. `usecase validate` refuses a live step whose vector is not\n`read-only` and names what decided it (`by command`, `by subcommand 'derive'` or `by flag\n'--checkpoint'`), and `usecase run --live` asks the same question again before it runs a\nstep, so a step that would write is reported unmet and is not run. `doctor` reconciles each\neffect with the command it is declared on: a subcommand must be a word of the command's\nsyntax, a flag must be written in it, and a flag may not be declared `read-only`.\n\nExit codes: 0; 2 for a usage error; 10 when validation, a scenario or a required coverage\ngap fails; 12 when the section, a use case or the registry is absent; 13 when a scenario\nrepository cannot be created."
+      "doc_md": "\nThe executable use cases of the repository: the Markdown objects under the manifest's\n`use-cases` section, each a task somebody performs with the tool, the commands, rules,\nclaims, responsibilities and applications it names, and a scenario that proves it against\n`bin/majordomus`. `docs/USE_CASES.md` is the contract; this section is the command.\n\n```\nmajordomus usecase list [--json]\nmajordomus usecase show <id>\nmajordomus usecase validate [--json]\nmajordomus usecase run [<id>...] [--json] [--out <dir>] [--keep]\nmajordomus usecase coverage [--json] [--check]\nmajordomus usecase impact [--base <ref>] [--json]\nmajordomus usecase scaffold [--missing] [--for command:<name>] [--dry-run]\n```\n\n`list` prints every use case with its category, status, whether it has a scenario and the\ncommands it names; `show` prints one file and the result of its last run. `validate`\nresolves every reference (a command against the dispatch table, a doctrine against the\nregistry, a claim against `docs/CLAIMS.yaml`, a responsibility against\n`docs/RESPONSIBILITIES.yaml`, an application both ways, a category against\n`taxonomy.yaml`, a setup script and a stdin body against the fixtures, an MCP tool\nagainst the executable's registry), refuses a key the schema does not declare, an id that\nis not the file name, a duplicate, a body without its sections, a scenario step running a\ncommand the use case does not list, and an active use case targeting a guarantee with no\nscenario. `doctor` applies the same validation under `majordomus.catalogue-integrity`.\n\n`run` executes each scenario in a disposable repository prepared by its setup script:\nevery step is one real invocation with argv from the file, its exit code and output are\nasserted, and the evidence, normalised (paths, timestamps, ids, hashes, durations), is\nwritten to `.ai/local/evidence/use-cases/<id>.json`; `--out` copies it elsewhere,\n`--keep` leaves the repository for inspection, and the event `use_cases.ran` is\nappended to the ledger. A use case without a scenario is reported as described, not run.\n\n`coverage` tallies every public command of the registry, every guaranteed claim with a\nresponsibility and every MCP tool the executable projects against the active use cases\nthat name it, run it, and have passing evidence; the policy's `use_cases.coverage` says,\nper class, whether a gap is `required`, `advisory` or `off`; `--check` exits 10 on a\nrequired gap, as `doctor`, `check` and `finish` do under `majordomus.use-case-coverage`.\nZero coverage of a non-empty list is never an `OK` there: with no target covered and no\nrequired gap, `doctor` prints `INFO use-case 0 of <N> target(s) covered` naming the\n`use_cases.coverage` entries that allow it (case 4462).\n`impact` maps the files changed since `--base` (the upstream by default) and in the work\ntree to the commands, rules, use cases, scenarios and behavioural cases they reach, and\nnames the run to do next. `scaffold` writes a draft use case for a gap from what the\nregistry, the command's fixture and the claims already know; a draft validates and runs\nand never counts.\n\nA live step is judged on its whole argument vector, not on its first word. A command's\n`class` in `share/commands.yaml` is the worst thing any of its argument vectors does, so\n`knowledge` is `state-mutating` as a whole although `knowledge edges`, `nodes`, `sources`,\n`candidates` and `check` write nothing, and `check` is `read-only` although `check\n--checkpoint` records a checkpoint. Where a command's subcommands or flags differ, the\nregistry carries an `effects` list: a `subcommand` entry replaces the command's class for\nthat subcommand, and a `flag` entry raises it for any vector the flag appears in; a flag\nnever lowers a class. `usecase validate` refuses a live step whose vector is not\n`read-only` and names what decided it (`by command`, `by subcommand 'derive'` or `by flag\n'--checkpoint'`), and `usecase run --live` asks the same question again before it runs a\nstep, so a step that would write is reported unmet and is not run. `doctor` reconciles each\neffect with the command it is declared on: a subcommand must be a word of the command's\nsyntax, a flag must be written in it, and a flag may not be declared `read-only`.\n\nExit codes: 0; 2 for a usage error; 10 when validation, a scenario or a required coverage\ngap fails; 12 when the section, a use case or the registry is absent; 13 when a scenario\nrepository cannot be created."
     },
     {
       "name": "rules",
@@ -3839,6 +3860,7 @@
       "tests": {
         "behaviour": [
           "3058_bench_compares_two_runs",
+          "4661_a_cache_never_changes_a_read_only_answer",
           "79_bench_command",
           "80_bench_persistence",
           "81_bench_baseline",

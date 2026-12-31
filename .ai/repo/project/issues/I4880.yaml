@@ -46,6 +46,25 @@ evidence_required:
   - "apps/majordomus-cli/tests/ui_implement_action.rs"
   - "case_4003_devtask_implement_claims_creates_and_starts_once"
 created_at: 2026-11-30
-updated_at: 2026-11-30T21:20:53Z
+updated_at: 2026-12-25T15:52:07Z
 started_at: 2026-11-30T21:20:53Z
 started_event: sha256:a40b231ec16a4e2d328ab2b2929bb33d585e63c1141612a9526421e5b6ec7540
+verified_at: 2026-12-25T15:48:51Z
+verified_event: sha256:c845751b7ad22912934fceff0fd75d4ab8acbeff832562795e40add9e4d79999
+completed_at: 2026-12-25T15:52:07Z
+completed_event: sha256:f2107ef4ac5c251fe152e4aa58af1947838b890c261920f4fe82433828c64703
+evidence:
+  - covers: "apps/majordomus-cli/tests/ui_implement_action.rs"
+    type: ci
+    command: "cargo test --locked --manifest-path apps/majordomus-cli/Cargo.toml --test ui_implement_action"
+    result: "its five tests ok: one Implement action on each inspector with details and delivery chain, only the server's own confirmation starts, another machine or origin is refused before anything runs, four confirmed starts released together answer one execution, a milestone starts what its waves admit and names the rest"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159984644697"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T15:49:54Z
+  - covers: "case_4003_devtask_implement_claims_creates_and_starts_once"
+    type: ci
+    command: "bash test/run.sh 4003_devtask_implement_claims_creates_and_starts_once"
+    result: "case 4003 ok: with nobody attached one execution is held queued and says why, a repeat answers the same one; case 4873 ok walks the Implement step; the Rust and browser coverage gates held every changed line"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/51750125699/job/159988007128"
+    commit: d523ca7568f2b6f2f1e2db4caceba405ae2fdb7a
+    recorded_at: 2026-12-25T15:50:18Z

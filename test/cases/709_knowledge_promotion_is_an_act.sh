@@ -54,6 +54,15 @@ expect_file "$P1"
 [ "$(event_count knowledge.promoted)" = 0 ] || { echo "    a refused promotion left a knowledge.promoted line"; exit 1; }
 must "a refused promotion rewrote the candidate" grep -q '^status: candidate$' "$P1"
 
+# an episode that is still open has no tracked record, so a note naming it would resolve only
+# in this checkout: refused, naming the remedy (I2694). Closed, it is promoted, and a new
+# episode is opened for the rest of the case.
+expect_exit 10 sh -c "printf 'evidence\n' | \"$MJ\" knowledge promote $ID1"
+expect_grep 'still open.*majordomus session close'
+expect_file "$P1"
+"$MJ" session close >/dev/null 2>&1 || { echo "    session close failed"; exit 1; }
+"$MJ" session start >/dev/null
+
 # ---------------------------------------------------------------- promoted
 # The class is set here, by the person: the deriver writes every decision as a convention,
 # and the act is where somebody says it is a constraint.
@@ -79,8 +88,9 @@ must "the knowledge.promoted line does not name the id and the curated path" \
 expect_exit 0 "$MJ" knowledge check
 expect_no_grep '^FAIL'
 
-# the deriver does not undo the act: the same evidence now yields a skip, not a candidate
-expect_exit 0 "$MJ" knowledge derive
+# the deriver does not undo the act: the same evidence (the closed episode's) now yields a
+# skip, not a candidate
+expect_exit 0 "$MJ" knowledge derive --episode "$SID"
 expect_grep "^skipped $CAND/$ID1\.md \(promoted\)"
 [ -f "$P1" ] && { echo "    the deriver rewrote a candidate that had been promoted"; exit 1; }
 # a second promotion of the same id has nothing to promote

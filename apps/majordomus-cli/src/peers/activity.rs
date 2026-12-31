@@ -194,7 +194,8 @@ pub enum Standing {
     /// Both signals are stale: the only standing a "stalled" wording or an escalation may
     /// key off.
     Idle,
-    /// The peer's process tree could not be observed (another host, no pid, process gone).
+    /// The peer's process tree could not be observed (another host, no pid, process gone), or
+    /// was sampled only once, which shows neither activity nor quiet.
     #[default]
     Unobserved,
 }
@@ -231,6 +232,9 @@ pub(super) struct Activity {
     cpu: HashMap<u32, u64>,
     /// When the tree was first seen: the baseline, which is not activity.
     first: Option<Instant>,
+    /// Whether a later sample was compared with the baseline: until one was, nobody knows
+    /// whether the tree is quiet.
+    compared: bool,
     /// When the tree last showed growth or a new descendant.
     grew: Option<Instant>,
 }
@@ -249,19 +253,23 @@ impl Activity {
         };
         if self.first.is_none() {
             self.first = Some(now);
-        } else if tree
-            .iter()
-            .any(|(pid, cpu)| self.cpu.get(pid).is_none_or(|old| cpu > old))
-        {
-            self.grew = Some(now);
+        } else {
+            self.compared = true;
+            if tree
+                .iter()
+                .any(|(pid, cpu)| self.cpu.get(pid).is_none_or(|old| cpu > old))
+            {
+                self.grew = Some(now);
+            }
         }
         self.cpu = tree;
     }
 
     /// Seconds since the newest growth, or since the baseline while none was seen; `None`
-    /// when the tree was never observed. And whether growth was ever seen.
+    /// until two samples were compared, because one sample cannot tell a quiet tree from a
+    /// busy one. And whether growth was ever seen.
     pub(super) fn reading(&self) -> (Option<u64>, bool) {
-        let at = self.grew.or(self.first);
+        let at = self.grew.or(self.first.filter(|_| self.compared));
         (at.map(|t| t.elapsed().as_secs()), self.grew.is_some())
     }
 }

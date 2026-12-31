@@ -30,6 +30,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I0202` | shares lib with I1988; they may not run concurrently |
 | WARN | `scope_conflict` | `I0202` | shares lib with I3072; they may not run concurrently |
 | WARN | `scope_conflict` | `I0202` | shares lib with I3141; they may not run concurrently |
+| WARN | `scope_conflict` | `I0202` | shares lib with I3259; they may not run concurrently |
 | WARN | `scope_conflict` | `I0202` | shares lib with I3303; they may not run concurrently |
 | WARN | `scope_conflict` | `I0202` | shares lib with I3378; they may not run concurrently |
 | WARN | `scope_conflict` | `I0202` | shares lib with I3825; they may not run concurrently |
