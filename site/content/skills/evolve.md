@@ -5,7 +5,7 @@ weight = 4
 [extra]
 id = "evolve"
 status = "active"
-version = 8
+version = 9
 source = ".ai/repo/skills/evolve/SKILL.md"
 +++
 {% raw %}
