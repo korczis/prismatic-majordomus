@@ -30,6 +30,18 @@ parses() {
        $1 == "count" && $3 == "git" { g += $2 } END { print y + 0, g + 0 }' "$T/timing.txt"
 }
 
+# processes <command...> — how many times one run started `basename`, the program the plan loader
+# once started for every record: 1600 starts took over a minute on a loaded Mac, and no counter
+# above sees them.
+mkdir -p "$T/shim"; real_basename="$(command -v basename)"
+printf '#!/bin/sh\necho x >> "%s"\nexec "%s" "$@"\n' "$T/basenames" "$real_basename" > "$T/shim/basename"
+chmod +x "$T/shim/basename"
+processes() {
+  : > "$T/basenames"
+  PATH="$T/shim:$PATH" "$@" > /dev/null || { echo "    $* failed" >&2; exit 1; }
+  wc -l < "$T/basenames" | tr -d ' '
+}
+
 N=8
 for size in $N $((2 * N)) $((4 * N)); do
   synthetic_repo "$size"
@@ -38,6 +50,7 @@ for size in $N $((2 * N)) $((4 * N)); do
     && [ "$(find src -name README.md | wc -l | tr -d ' ')" = "$size" ] \
     || { echo "    synthetic_repo $size did not leave $size issues, rules and context documents"; exit 1; }
   eval "plan_$size=\"\$(parses \"\$MJ\" plan validate)\""
+  eval "forks_$size=\"\$(processes \"\$MJ\" plan validate)\""
   eval "doctor_$size=\"\$(parses \"\$MJ\" doctor)\""
 done
 
@@ -56,6 +69,9 @@ for cmd in plan doctor; do
   at_most_linear "$cmd: YAML parses" "$1" "$3" "$5"
   at_most_linear "$cmd: git calls" "$2" "$4" "$6"
 done
+eval "set -- \$forks_$N \$forks_$((4 * N))"
+[ "$1" = "$2" ] || { echo "    plan validate starts basename $1 times at $N records and $2 times at $((4 * N)): once per record"; exit 1; }
+echo "    plan validate: $1 basename at $N records and at $((4 * N))"
 # the counters are measuring something: doctor reads every rule and context document
 eval "set -- \$doctor_$N \$doctor_$((4 * N))"
 [ "$3" -gt "$1" ] || { echo "    doctor made no more YAML parses at $((4 * N)) records than at $N; the counter measures nothing here"; exit 1; }

@@ -86,8 +86,11 @@ poll() {
 store() {
   rm -f "$T/store.port"
   python3 -I - "$T/store-root" "$T/store.port" "$1" >"$T/store.log" 2>&1 <<'PY' &
-import http.server, os, sys
+import http.server, os, socket, sys
 os.chdir(sys.argv[1])
+# HTTPServer asks the resolver for its own name before it listens; a macOS runner answers
+# after longer than the case waits, and nothing here reads the name
+socket.getfqdn = lambda *a: "localhost"
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass

@@ -92,3 +92,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I5224` | shares lib/fleet.sh with I5243; they may not run concurrently |
 | WARN | `scope_conflict` | `I5242` | shares docs/CI.md with I5341; they may not run concurrently |
 | WARN | `scope_conflict` | `I5242` | shares docs/CI.md with I5381; they may not run concurrently |
+| WARN | `scope_conflict` | `I5242` | shares .ai/repo/ci/gates.yaml with I5413; they may not run concurrently |

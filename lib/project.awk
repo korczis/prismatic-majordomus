@@ -231,17 +231,16 @@ END {
     for (i = 1; i <= mn; i++) if (mleft[mids[i]]) mrank[mids[i]] = 0
   }
 
+  # --- the issues of each milestone, collected once: a scan of every issue per milestone, and
+  #     again per count, was a quarter of a million lookups of a two-part key.
+  for (j = 1; j <= inum; j++) { mid = it[iids[j], "milestone"]; own[mid, ++ownn[mid]] = iids[j] }
+
   # --- milestone status
   for (i = 1; i <= mn; i++) {
     id = mids[i]
     tot = 0
     delete cnt
-    for (j = 1; j <= inum; j++) {
-      iid = iids[j]
-      if (it[iid, "milestone"] != id) continue
-      tot++
-      cnt[status[iid]]++
-    }
+    for (j = 1; j <= ownn[id]; j++) { tot++; cnt[status[own[id, j]]]++ }
     nd = cnt["DONE"] + 0; nr = cnt["READY"] + 0; na = cnt["ACTIVE"] + 0
     nv = cnt["VERIFY"] + 0; nc = cnt["CANCELLED"] + 0
     mcov = 1
@@ -322,16 +321,22 @@ END {
 
   # --- scope conflict: two issues that could run together but touch the same paths.
   #     Reported conservatively — an uncertain overlap serialises rather than races.
-  for (i = 1; i <= inum; i++) for (j = i + 1; j <= inum; j++) {
-    a = iids[i]; b = iids[j]
-    if (status[a] != "READY" && status[a] != "ACTIVE") continue
-    if (status[b] != "READY" && status[b] != "ACTIVE") continue
+  #     Only an issue that can run now can conflict, so the pairs are drawn from those: over
+  #     every issue of a 1500-issue plan they were 1.2 million, nearly all of finished work.
+  for (i = 1; i <= inum; i++) if (status[iids[i]] == "READY" || status[iids[i]] == "ACTIVE") open[++on] = iids[i]
+  for (i = 1; i <= on; i++) for (x = 1; x <= scpn[open[i]]; x++) path[i, x] = bare(scp[open[i], x])
+  for (i = 1; i <= on; i++) for (j = i + 1; j <= on; j++) {
+    a = open[i]; b = open[j]
     if (wave[a] != wave[b]) continue
-    for (x = 1; x <= scpn[a]; x++) for (y = 1; y <= scpn[b]; y++)
-      if (overlap(scp[a, x], scp[b, y])) {
-        finding("WARN", "scope_conflict", a, "shares " scp[a, x] " with " b "; they may not run concurrently")
-        x = scpn[a] + 1; break
+    hit = 0
+    for (x = 1; x <= scpn[a] && !hit; x++) {
+      pa = path[i, x]; under = pa "/"
+      for (y = 1; y <= scpn[b]; y++) {
+        pb = path[j, y]
+        if (pa == pb || index(pb, under) == 1 || index(pa, pb "/") == 1) { hit = x; break }
       }
+    }
+    if (hit) finding("WARN", "scope_conflict", a, "shares " scp[a, hit] " with " b "; they may not run concurrently")
   }
 
   # --- the active milestone: the lowest-ranked unblocked milestone that is ACTIVE, else the
@@ -415,13 +420,9 @@ END {
 # total is every issue; required is the denominator the milestone status derivation uses, so
 # no surface can print "n of total" for a milestone the engine calls DONE. Computed here and
 # nowhere else, and computed again after the gate, which changes statuses underneath it.
-function mcounts(id,   j, iid, tot, v, nsv, sv, cnt, out) {
+function mcounts(id,   j, tot, v, nsv, sv, cnt, out) {
   tot = 0
-  for (j = 1; j <= inum; j++) {
-    iid = iids[j]
-    if (it[iid, "milestone"] != id) continue
-    tot++; cnt[status[iid]]++
-  }
+  for (j = 1; j <= ownn[id]; j++) { tot++; cnt[status[own[id, j]]]++ }
   out = "total=" tot ",required=" (tot - (cnt["CANCELLED"] + 0))
   nsv = split(ISTATUS, sv, " ")
   for (v = 1; v <= nsv; v++) out = out "," sv[v] "=" (cnt[sv[v]] + 0)
@@ -444,21 +445,22 @@ function finding(level, code, subject, message) {
   if (level == "FAIL") vfail++
 }
 
-# does path a contain path b, or the reverse? Trailing slashes and ./ are normalised so
-# that a hand-written scope entry cannot silently miss an overlap.
-function overlap(a, b) {
-  sub(/^\.\//, "", a); sub(/\/+$/, "", a)
-  sub(/^\.\//, "", b); sub(/\/+$/, "", b)
-  if (a == b) return 1
-  if (index(b, a "/") == 1) return 1
-  if (index(a, b "/") == 1) return 1
-  return 0
-}
+# A scope path without a leading ./ and trailing slashes, so that a hand-written entry cannot
+# silently miss an overlap. Two paths overlap when they are equal or one contains the other;
+# each is normalised once, not once per pair, which was nine tenths of the engine's time.
+function bare(s) { sub(/^\.\//, "", s); sub(/\/+$/, "", s); return s }
 
-# insertion sort: the edge list is small and awk 3.2-era has no asort()
-function asortish(arr, n,   i, j, t) {
-  for (i = 2; i <= n; i++) { t = arr[i]; j = i - 1
-    while (j >= 1 && arr[j] > t) { arr[j + 1] = arr[j]; j-- }
-    arr[j + 1] = t }
+# A bottom-up merge sort, because awk has no asort() here. The edge list grows with the plan:
+# at 1800 edges the insertion sort this replaces moved close to a million strings.
+function asortish(arr, n,   w, lo, mid, hi, i, j, k, tmp) {
+  for (w = 1; w < n; w *= 2) {
+    for (lo = 1; lo <= n; lo += 2 * w) {
+      mid = lo + w; hi = lo + 2 * w; if (mid > n + 1) mid = n + 1; if (hi > n + 1) hi = n + 1
+      i = lo; j = mid
+      for (k = lo; k < hi; k++)
+        if (i < mid && (j >= hi || arr[i] <= arr[j])) tmp[k] = arr[i++]; else tmp[k] = arr[j++]
+    }
+    for (k = 1; k <= n; k++) arr[k] = tmp[k]
+  }
   return n
 }

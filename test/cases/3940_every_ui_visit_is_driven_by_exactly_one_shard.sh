@@ -190,7 +190,8 @@ if mj_runs python3; then
 #!/bin/sh
 [ "$1" = serve ] || { echo "fake majordomus: $1 is not served here" >&2; exit 4; }
 exec python3 -c '
-import http.server, os, sys
+import http.server, os, socket, sys
+socket.getfqdn = lambda *a: "localhost"  # HTTPServer resolves its own name first: slow on macOS
 if os.environ.get("FAKE_SERVE") == "nobind":
     print("majordomus: http: cannot bind 127.0.0.1:8790: Address already in use (os error 98)", file=sys.stderr)
     sys.exit(1)
@@ -208,7 +209,8 @@ SH
   chmod +x "$FAKE/majordomus"
   # another shard's server on this host: it answers every request, on a port of its own
   python3 -c '
-import http.server, sys
+import http.server, socket, sys
+socket.getfqdn = lambda *a: "localhost"  # HTTPServer resolves its own name first: slow on macOS
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200); self.end_headers(); self.wfile.write(b"another shard")

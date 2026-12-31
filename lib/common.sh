@@ -16,7 +16,16 @@ MJ_FINDINGS=0; MJ_FAILS=0
 
 # ---------------------------------------------------------------- output
 mj_err()  { printf 'majordomus: %s\n' "$*" >&2; }
-mj_die()  { local code="$1"; shift; mj_err "$*"; exit "$code"; }
+# In a provider hook exit 2 is an answer, not an error: it rejects the person's own prompt. The
+# hook commands set MJ_IN_HOOK, and a usage failure met anywhere below them ends as "missing",
+# with its reason still on stderr. Set here so that a caller's environment cannot turn it on.
+MJ_IN_HOOK=0
+mj_die() {
+  local code="$1"; shift
+  mj_err "$*"
+  if [ "$MJ_IN_HOOK" = 1 ] && [ "$code" = "$MJ_EX_USAGE" ]; then code="$MJ_EX_MISSING"; fi
+  exit "$code"
+}
 
 # mj_finding LEVEL category subject message [reproduce]
 mj_finding() {
@@ -1122,15 +1131,6 @@ mj_yload() {
       gsub(/-/, "___", k); gsub(/\./, "__", k)
       v = $0; sub(/^[^=]*=/, "", v)
       printf "%s__%s\t%s\n", p, k, v }' "$1")
-}
-# mj_yload_dir <dir> <prefix>: every file of a flat directory at once, one awk and one
-# loop; the variables are <prefix>_<file name>__<key>, the file name sanitised like a key
-mj_yload_dir() {
-  mj_yassign < <(awk -F= -v p="$2" 'FNR == 1 { pre = FILENAME; sub(/.*\//, "", pre); gsub(/-/, "___", pre); gsub(/\./, "__", pre); pre = p "_" pre }
-      { k = $1; if (k !~ /^[A-Za-z0-9_.-]+$/) next
-        gsub(/-/, "___", k); gsub(/\./, "__", k)
-        v = $0; sub(/^[^=]*=/, "", v)
-        printf "%s__%s\t%s\n", pre, k, v }' "$1"/*)
 }
 # mj_yv <prefix> <key>: the value loaded for a key, empty when absent
 # printed as a line, like the flat file's own line, so a caller that collects several

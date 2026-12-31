@@ -34,6 +34,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, openSync, readSync, closeSync,
   writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { isMain } from './is-main.mjs';
 
 export const IMAGE_BUDGET = 500 * 1024;
 export const IMAGE_TARGET = 300 * 1024;
@@ -468,4 +469,4 @@ export function main(argv) {
   return findings.length ? 10 : 0;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) process.exit(main(process.argv.slice(2)));
+if (isMain(import.meta.url)) process.exit(main(process.argv.slice(2)));

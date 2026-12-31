@@ -41,10 +41,11 @@ milliseconds; a thousand of them cost the tool its users. The fixes are the same
   (front matter only with `--front`, numbered outputs when basenames collide);
   `mj_sha256_many` hashes a list in one process; `lib/plan_json.awk` and `lib/mermaid.awk`
   build the plan's JSON and graphs in one pass over the model;
-- a file into variables once: `mj_yload` and `mj_yload_dir` turn a flat file, or a
-  directory of them, into shell variables with one awk and one eval; `mj_yv` and
-  `mj_yvlist` read them by expansion, and the plan accessors, the catalogue, the context
-  documents and the site generator read that way;
+- a file into variables once: `mj_yload` turns a flat file into shell variables with one
+  awk; `mj_yv` and `mj_yvlist` read them by expansion, and the catalogue, the context
+  documents and the site generator read that way. The plan loads only its model rows like
+  this: a record's fields are read from its flat file when asked for, because bash 3.2's
+  variable table does not grow and 54 000 fields cost every command 12 s and more there;
 - nothing per row that forks: the tab for `IFS` is computed once (`MJ_TAB`), a substring
   replaces a `cut`, and the generator's JSON strings and arrays are built by `jstr`,
   `jarr` and `jline` instead of a jq per value;

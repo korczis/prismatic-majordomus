@@ -32,6 +32,35 @@ expect_grep 'claude-code'
 expect_exit 12 "$MJ" capture prompt
 expect_grep 'provider is required'
 
+# A checkout whose configuration says core.bare = true, as a test that ran `git init` under a
+# hook leaves it (I4602), has no work tree. Every event the provider fires still ends as 12 with
+# the reason and its remedy on stderr. It ended as 2 with no word, so the provider refused every
+# prompt typed there and named no cause.
+hook_refusal() {  # hook_refusal DIR REASON
+  for args in "prompt" "session --event start" "session --event compact" "session --event end"; do
+    # shellcheck disable=SC2086  # the words of one command
+    rc=0; printf "{}" | "$MJ" --repo "$1" capture $args --provider claude-code > "$T/hook.out" 2> "$T/hook.err" || rc=$?
+    [ "$rc" = 12 ] || { echo "    capture $args in $1 ended $rc, not 12"; cat "$T/hook.err"; exit 1; }
+    [ ! -s "$T/hook.out" ] || { echo "    capture $args wrote to stdout"; cat "$T/hook.out"; exit 1; }
+    grep -qF "$2" "$T/hook.err" || { echo "    capture $args does not say: $2"; cat "$T/hook.err"; exit 1; }
+  done
+}
+git config core.bare true
+hook_refusal "$PWD" "core.bare = true"
+# any other command keeps its usage exit, also when the caller exports the variable of the hooks
+MJ_IN_HOOK=1 expect_exit 2 "$MJ" doctor
+git config core.bare false
+mkdir -p "$T/no-repository"
+GIT_CEILING_DIRECTORIES="$T" hook_refusal "$T/no-repository" "not inside a git repository"
+# an option that lost its value is answered the same way, never by a silent end
+for args in "prompt --provider" "session --provider" "session --provider claude-code --event" \
+  "prompt --provider claude-code --repo" "session --provider claude-code --event start --repo"; do
+  # shellcheck disable=SC2086  # the words of one command
+  expect_exit 12 "$MJ" capture $args
+  [ -n "$LAST_OUT" ] || { echo "    capture $args ended without a word"; exit 1; }
+done
+rm -rf "$T/no-repository" "$T/hook.out" "$T/hook.err"
+
 # ---------------------------------------------------------------- install
 expect_exit 0 "$MJ" capture install
 [ -x .claude/hooks/majordomus-capture ]

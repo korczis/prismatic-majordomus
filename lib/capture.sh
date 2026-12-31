@@ -556,9 +556,10 @@ H
 # success, because this runs in front of a person's prompt.
 mj_capture_prompt() {
   local provider="" dir log
+  MJ_IN_HOOK=1  # mj_die ends this process, so a `||` after a call that dies never runs
   while [ $# -gt 0 ]; do
     case "$1" in
-      --provider) provider="${2:-}"; shift 2 ;;
+      --provider) provider="${2:-}"; shift; [ $# -eq 0 ] || shift ;;
       --provider=*) provider="${1#--provider=}"; shift ;;
       *) mj_err "capture prompt: unknown option $1"; return "$MJ_EX_MISSING" ;;
     esac
@@ -570,7 +571,7 @@ mj_capture_prompt() {
 
   # A hook must work in a repository whose policy does not parse, so nothing here needs
   # more than the local half of the layer.
-  mj_require_repo 2>/dev/null || { mj_err "capture prompt: not in a repository"; return "$MJ_EX_MISSING"; }
+  mj_require_repo
   dir="$(mj_capture_dir)"
   mkdir -p "$dir" 2>/dev/null || { mj_err "capture prompt: cannot create $dir"; return "$MJ_EX_INTERNAL"; }
   # every capture, not only the one that created the directory: a mode set once is a mode
@@ -1500,13 +1501,14 @@ mj_capture_prune_one() {
 # the layer may be loaded into a context implicitly. Diagnostics go to stderr.
 mj_capture_session() {
   local provider="" event="" scan payload psession source reason
+  MJ_IN_HOOK=1
   # when this event began, for the end handler's budget
   MJ_CAPTURE_T0="$(mj_ms)"
   while [ $# -gt 0 ]; do
     case "$1" in
-      --provider) provider="${2:-}"; shift 2 ;;
+      --provider) provider="${2:-}"; shift; [ $# -eq 0 ] || shift ;;
       --provider=*) provider="${1#--provider=}"; shift ;;
-      --event) event="${2:-}"; shift 2 ;;
+      --event) event="${2:-}"; shift; [ $# -eq 0 ] || shift ;;
       --event=*) event="${1#--event=}"; shift ;;
       *) mj_err "capture session: unknown option $1"; return "$MJ_EX_MISSING" ;;
     esac
@@ -1524,7 +1526,7 @@ mj_capture_session() {
     || [ "$(mj_provider_capability "$provider" session)" = connection ] || {
     mj_err "capture session: no lifecycle adapter for provider '$provider' and no declared connection episode (have: $(mj_lifecycle_providers | paste -sd' ' -))"
     return "$MJ_EX_MISSING"; }
-  mj_require_repo 2>/dev/null || { mj_err "capture session: not in a repository"; return "$MJ_EX_MISSING"; }
+  mj_require_repo
   # sourced here rather than at the top of this file: the prompt path is the one a person
   # waits behind, and it needs none of the session machinery.
   # shellcheck source=session.sh

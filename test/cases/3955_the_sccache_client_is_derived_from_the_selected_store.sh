@@ -41,7 +41,8 @@ free_port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",
 
 # ---------------------------------------------------------------- the stubs
 cat > "$S/store.py" <<'PY'
-import http.server, sys
+import http.server, socket, sys
+socket.getfqdn = lambda *a: "localhost"  # HTTPServer resolves its own name first: slow on macOS
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200 if self.path == "/ready" else 404)

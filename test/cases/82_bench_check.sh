@@ -21,6 +21,14 @@ mkdir -p .ai/repo/benchmarks && echo '{"schema":"majordomus/benchmark-result/v1"
 expect_exit 15 "$MJ" bench version --samples 1 --warmup 0 --check --no-save
 expect_grep 'not comparable: schema is not majordomus/benchmark-baseline/v1'
 rm -f "$B"
+# --- a bash without a millisecond clock (3.2, the stock macOS one) gives no verdict: its samples
+# are whole seconds, and 0 ms was once "within thresholds" of any baseline
+if [ -z "${EPOCHREALTIME:-}" ]; then
+  expect_exit 0 "$MJ" bench version --samples 1 --warmup 0 --write-baseline --no-save
+  expect_exit 15 "$MJ" bench version --samples 1 --warmup 0 --check --no-save
+  expect_grep 'FAIL bench +clock .* not comparable: bash .* has no millisecond clock'
+  skip "no millisecond clock in this bash: only the refusals (12, 15) were checked"
+fi
 
 # --- within thresholds: a fresh measurement against a baseline it cannot exceed. Holding a
 # second measurement of the same ~9 ms command to the first was a verdict on the runner, not

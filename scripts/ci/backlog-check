@@ -91,7 +91,12 @@ fi
 if [ -x "$REAPER" ]; then
   # it removes target directories and nothing else. Every `rm -rf` in it must be over the
   # build directory it resolved; a removal of "$wt" would be a worktree reaper.
-  removals="$(grep -nE '^[^#]*rm -rf' "$REAPER" | grep -vE 'rm -rf "\$target"|rm -f ' || true)"
+  # The parts sweep (`--parts`, I5413) removes less than that: incremental state and coverage
+  # builds inside one. Its one removal is accepted only as the whole line that carries its own
+  # guard, so the same `rm` without the guard, or with a wider one, is refused like any other.
+  parts_removal='      case "$part" in "$wt"/*/incremental|"$wt"/*/llvm-cov-target) rm -rf "$part" || failed=1 ;; esac'
+  removals="$(grep -vxF -- "$parts_removal" "$REAPER" | grep -nE '^[^#]*rm -rf' \
+    | grep -vE 'rm -rf "\$target"|rm -f ' || true)"
   if [ -n "$removals" ]; then
     fail "$REAPER removes something other than a resolved build directory:"
     echo "$removals" | head -5 | sed 's/^/       /'

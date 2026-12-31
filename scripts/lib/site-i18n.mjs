@@ -23,6 +23,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { isMain } from './is-main.mjs';
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta',
   'param', 'source', 'track', 'wbr']);
@@ -813,7 +814,7 @@ export function sitemap({ publicDir, base, routes, languages, source, authored =
   writeFileSync(file, body);
 }
 
-if (import.meta.url === `file://${process.argv[1]}` && process.argv[2] === 'reach') {
+if (isMain(import.meta.url) && process.argv[2] === 'reach') {
   // node site-i18n.mjs reach <reach.json> <memory-after> <memory-before> [lang]
   const [, reachFile, afterDir, beforeDir, lang = 'cs'] = process.argv.slice(2);
   const reach = JSON.parse(readFileSync(reachFile, 'utf8')).keys;
@@ -827,7 +828,7 @@ if (import.meta.url === `file://${process.argv[1]}` && process.argv[2] === 'reac
   const none = rows.filter((r) => !r.pages);
   console.log(`site-i18n reach: ${rows.length} changed key(s), ${none.length} reaching no page`);
   process.exit(none.length ? 10 : 0);
-} else if (import.meta.url === `file://${process.argv[1]}`) {
+} else if (isMain(import.meta.url)) {
   const [cmd, publicDir, i18nDir, base, missingOut, exclude] = process.argv.slice(2);
   if (cmd !== 'build' || !publicDir || !i18nDir) {
     process.stderr.write('usage: site-i18n.mjs build <public> <i18n-dir> <base-url> [missing-out]\n');

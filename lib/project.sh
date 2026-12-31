@@ -49,32 +49,32 @@ mj_project_load() {
   # and the row order of the model must not depend on who loaded it
   # (the ids are collated, not the filenames: with the suffix in, `m-x.yaml` sorts before
   # `m.yaml` where the executable's order puts m first)
-  set -- ; for id in $(cd "$dir/milestones" 2>/dev/null && ls -1 2>/dev/null | sed -n 's/\.yaml$//p' | LC_ALL=C sort); do
-    [ -f "$dir/milestones/$id.yaml" ] && set -- "$@" "$dir/milestones/$id.yaml"
+  # (the ids come from the listing itself and the files are collected in an array: a basename
+  # per record forked 1600 processes, and `set -- "$@" ...` copies the whole list each time)
+  local files=() flats=()
+  for id in $(cd "$dir/milestones" 2>/dev/null && ls -1 2>/dev/null | sed -n 's/\.yaml$//p' | LC_ALL=C sort); do
+    f="$dir/milestones/$id.yaml"; [ -f "$f" ] || continue
+    files+=("$f"); flats+=("$MJ_PJ/flat/$id"); MJ_PJ_MILESTONES="$MJ_PJ_MILESTONES $id"
   done
-  for f in "$@"; do MJ_PJ_MILESTONES="$MJ_PJ_MILESTONES $(basename "$f" .yaml)"; done
-  for f in $(cd "$dir/issues" 2>/dev/null && ls -1 2>/dev/null | sed -n 's/\.yaml$//p' | LC_ALL=C sort); do
-    f="$dir/issues/$f.yaml"
-    [ -f "$f" ] || continue
-    id="$(basename "$f" .yaml)"
+  for id in $(cd "$dir/issues" 2>/dev/null && ls -1 2>/dev/null | sed -n 's/\.yaml$//p' | LC_ALL=C sort); do
+    f="$dir/issues/$id.yaml"; [ -f "$f" ] || continue
     # one id, one record: the flat directory is keyed by the filename, so a milestone and
     # an issue with one name would otherwise collapse into one flat file silently
     case " $MJ_PJ_MILESTONES " in *" $id "*) mj_err "duplicate id $id ($f)"; rc=2; continue ;; esac
-    set -- "$@" "$f"; MJ_PJ_ISSUES="$MJ_PJ_ISSUES $id"
+    files+=("$f"); flats+=("$MJ_PJ/flat/$id"); MJ_PJ_ISSUES="$MJ_PJ_ISSUES $id"
   done
-  [ $# -gt 0 ] && mj_yaml_flatten_many "$MJ_PJ/flat" "$@"
+  [ ${#files[@]} -gt 0 ] && mj_yaml_flatten_many "$MJ_PJ/flat" "${files[@]}"
   if [ -f "$MJ_PJ/flat/.errors" ]; then
     while IFS="$MJ_TAB" read -r id msg; do mj_err "$dir/$id: does not parse ($msg)"; done < "$MJ_PJ/flat/.errors"
     rc=2
   fi
-  set -- ; for id in $MJ_PJ_MILESTONES $MJ_PJ_ISSUES; do set -- "$@" "$MJ_PJ/flat/$id"; done
   awk -v ms=" $MJ_PJ_MILESTONES " 'FNR == 1 {
       if (id != "" && seen != id) { printf "%s\t%s\n", id, seen > "/dev/stderr"; bad = 1 }
       id = FILENAME; sub(/.*\//, "", id); seen = ""; tag = index(ms, " " id " ") ? "M" : "I" }
     $1 == "id" && seen == "" { v = $0; sub(/^[^=]*=/, "", v); seen = v }
     { k = $1; sub(/^[^=]*=/, "", $0); printf "%s\t%s\t%s\t%s\n", tag, id, k, $0 }
     END { if (id != "" && seen != id) { printf "%s\t%s\n", id, seen > "/dev/stderr"; bad = 1 }; exit bad }' \
-    FS='=' "$@" >> "$raw" 2>"$MJ_PJ/id.err" || rc=2
+    FS='=' ${flats[@]+"${flats[@]}"} >> "$raw" 2>"$MJ_PJ/id.err" || rc=2
   if [ -s "$MJ_PJ/id.err" ]; then
     while IFS="$MJ_TAB" read -r id msg; do
       f="$dir/milestones/$id.yaml"; [ -f "$f" ] || f="$dir/issues/$id.yaml"
@@ -84,9 +84,10 @@ mj_project_load() {
   [ "$rc" = 0 ] || return 2
   mj_pj_seal_rows "$raw" >> "$raw" || return 2
   awk -f "$MJ_LIB_DIR/project.awk" "$raw" > "$MJ_PJ/model.tsv" || return 2
-  # every record's fields and every model row become variables once, so the readers
-  # below expand them instead of running one awk per field or per row
-  mj_yload_dir "$MJ_PJ/flat" pj
+  # every model row becomes a variable once, so the readers below expand it instead of
+  # running one awk per row. The records' own fields stay in their flat files: a reader asks
+  # for fields of the one record it shows, and turning all 54 000 of them into variables cost
+  # every command 12 s and more under macOS's bash 3.2, whose variable table does not grow.
   mj_yassign < <(awk -F'\t' '$1 == "M" || $1 == "I" { id = $2; gsub(/-/, "___", id); gsub(/\./, "__", id)
       printf "pjrow_%s_%s\t%s\n", $1, id, $0 }' "$MJ_PJ/model.tsv")
   MJ_PJ_LOADED=1
@@ -252,8 +253,9 @@ mj_pj_warn_count()    { mj_pj_rows V | awk -F'\t' '$2=="WARN"' | wc -l | tr -d '
 
 # flattened canonical record of one milestone or issue, for the fields the model does not carry
 mj_pj_flat()  { printf '%s' "$MJ_PJ/flat/$1"; }
-mj_pj_get()   { local p="${1//-/___}"; mj_yv "pj_${p//./__}" "$2"; }
-mj_pj_list()  { local p="${1//-/___}"; mj_yvlist "pj_${p//./__}" "$2"; }
+# one field, or one list, of one record; an unknown id has none
+mj_pj_get()   { local f; f="$(mj_pj_flat "$1")"; [ ! -f "$f" ] || mj_yget "$f" "$2"; }
+mj_pj_list()  { local f; f="$(mj_pj_flat "$1")"; [ ! -f "$f" ] || mj_ylist "$f" "$2"; }
 
 # the next issue a worker should take: the lowest-wave READY issue of the active milestone,
 # highest priority first, then id. Derived on every call; never stored.

@@ -179,6 +179,9 @@ rescope() { # <issue id> <path>
 pj_issue I0012 M000
 rescope I0001 apps/thing
 rescope I0012 apps/thing/src/main.rs
+# and one written with a leading ./ and a trailing slash, which names the same directory
+pj_issue I0013 M000
+rescope I0013 ./apps/thing/
 git add -A >/dev/null && git commit -qm fixture
 expect_exit 0 "$MJ" plan validate
 compare_repository "$PWD" "a fixture with cancellation, a gate and an overlap" || exit 1
@@ -188,6 +191,8 @@ compare_repository "$PWD" "a fixture with cancellation, a gate and an overlap" |
 for code in evidence_missing scope_conflict; do
   grep -qx "$code" "$S/codes" || { echo "    the fixture no longer produces a $code finding"; exit 1; }
 done
+( "$MJ" plan validate 2>&1 ) | grep -qF "with I0013;" \
+  || { echo "    a scope written ./path/ is not seen to overlap the same path"; exit 1; }
 [ "$("$MJ" plan list | awk '$1=="I0007"{print $2}')" = CANCELLED ] \
   || { echo "    the fixture's cancelled issue is not CANCELLED"; exit 1; }
 [ "$("$MJ" plan list | awk '$1=="I0005"{print $2}')" = BLOCKED ] \

@@ -58,6 +58,15 @@ else
   node "$GEN" "$S/public" "$S/entities.json" "$S/registry.json" >/dev/null 2>&1 || note "a second run over one tree failed"
   # the second run also sees the first run's docs/index.json, which is not an index.html
   cmp -s "$IX" "$S/first.json" || note "two runs over one tree wrote different bytes"
+  # run by a path that goes through a symlink, as every temporary directory of macOS does, it is
+  # still the script that was run: it once did nothing there and exited 0
+  ln -s "$ROOT" "$S/linked"; rm "$IX"
+  node "$S/linked/scripts/lib/docs-index.mjs" "$S/public" "$S/entities.json" "$S/registry.json" >/dev/null 2>&1 \
+    || note "a run through a symlinked directory failed"
+  cmp -s "$IX" "$S/first.json" || note "a run through a symlinked directory wrote no index, or another one"
+  for m in share-check diagrams site-i18n; do
+    node "$S/linked/scripts/lib/$m.mjs" >/dev/null 2>&1 && note "$m.mjs did nothing when run through a symlinked directory"
+  done
   [ "$(jq -r '[.pages[].route] | join(" ")' "$IX")" = "/ /adrs/ /adrs/adr-0001/ /docs/ /rules/" ] \
     || note "pages are not the built documents sorted by route: $(jq -c '[.pages[].route]' "$IX")"
   [ "$(jq -r '.pages[] | select(.route == "/docs/") | .title' "$IX")" = "Documentation" ] \

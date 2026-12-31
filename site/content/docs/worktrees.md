@@ -566,7 +566,8 @@ in `apps/majordomus-cli/src/commands/worktree.rs`. A missing `lsof` is not plant
 ### One liveness predicate
 
 Three sweeps delete: `worktree cleanup --remove` (whole worktrees), `scripts/reap-orphans
---targets` (a worktree's `target/` and the shared build directory) and the build host's
+--targets` (a worktree's `target/` and the shared build directory; with `--parts <repo>` the incremental
+state and coverage builds of another repository's worktrees) and the build host's
 `disk-guard` (cargo build directories under people's and CI runners' homes). Until I4346 each
 decided for itself whether anybody was using what it was about to remove, and on 2026-10-28 the
 reaper removed a live worktree's `target/` — the only copy of the executable its hooks require
