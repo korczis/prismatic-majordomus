@@ -102,6 +102,22 @@ commit_file gen/index.json '{"generation": "clean"}' 'chore: derive'
 g push -q origin feature/clean
 g checkout -q master
 
+# Two branches merge the same two independent foundations. Each edits both shared
+# paths and adds one more path independently. Either foundation can be the first base.
+for side in left right; do
+  g checkout -q -b "feature/base-$side" master
+  commit_file "src/$side.rs" "base $side" "add $side"
+done
+for side in one two; do
+  g checkout -q -b "feature/join-$side" feature/base-left
+  g merge -q --no-ff --no-edit feature/base-right
+  commit_file src/left.rs "left $side" "edit left on $side"
+  commit_file src/right.rs "right $side" "edit right on $side"
+  commit_file src/separate.rs "new $side" "independent addition on $side"
+  g push -q origin "feature/join-$side"
+done
+g checkout -q master
+
 # The checkout CI has: a full clone, HEAD detached on the merge of the head into the base.
 C="$T/ci"
 git clone -q "$O" "$C"
@@ -114,6 +130,14 @@ pr() {   # pr <head branch> <command...>: the environment of a pull_request run
   env GITHUB_ACTIONS=true GITHUB_EVENT_NAME=pull_request GITHUB_BASE_REF=master \
     GITHUB_HEAD_REF="$head" MJ_ROOT="$C" "$@"
 }
+
+# Both shared additions must be recognised, and the independent one must still fail.
+ci_merge feature/join-one
+expect_exit 11 pr feature/join-one "$GATE"
+expect_grep '^  origin/feature/join-two +2 path\(s\) sharing the commit that added them'
+expect_no_grep 'COLLISION  src/(left|right)\.rs'
+expect_grep 'COLLISION  src/separate\.rs is added independently'
+expect_grep 'REFUSED'
 
 # ---------------------------------------------------------------- 1. a collision is refused
 ci_merge feature/pr

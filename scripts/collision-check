@@ -40,7 +40,7 @@
 # What a claim is, for a path the base does not have (the --new question):
 #   same       the branch carries the same bytes as the head: the same work, copied (a
 #              rescue branch of it, a cherry-pick). Listed, never a collision.
-#   related    the path is already there at the merge base of the branch and the head: the
+#   related    the path is already there at a merge base of the branch and the head: the
 #              two share the commit that added it — one is built on the other, or both on a
 #              third. Listed, never a collision: whoever lands second merges an edit.
 #   diverged   different here, but the branch carries another path the head adds with the
@@ -208,7 +208,7 @@ collided=0
 notes=""   # kind<TAB>branch<TAB>path, for the claims that are not collisions
 coll=""    # path<TAB>branch<TAB>new|base, every candidate collision, printed after the loop
 evidence="" # branches carrying some added path byte for byte: copies of this work
-mb=()      # each branch's merge base with the head, by branch index, asked once
+mb=()      # all best common ancestors with the head, once per branch
 i=0
 for path in "${paths[@]}"; do
   oid_of "${answers[$i]:-}"; base_oid="$OID"; i=$((i + 1))
@@ -230,10 +230,16 @@ for path in "${paths[@]}"; do
       [ "$head_oid" = "$EMPTY_BLOB" ] || evidence="${evidence}${ref}${NL}"
       continue
     fi
-    [ -n "${mb[$j]+set}" ] || mb[$j]="$(git merge-base "$ref" "$head_commit" 2>/dev/null || true)"
-    if [ -n "${mb[$j]}" ] && git cat-file -e "${mb[$j]}:$path" 2>/dev/null; then
-      notes="${notes}related${TAB}${ref}${TAB}${path}${NL}"; continue
+    # When both branches merged a later trunk, one best base can lack the file
+    # while another records its shared introduction. Their order is unspecified.
+    if [ -z "${mb[$j]+set}" ]; then
+      mb[$j]="$(git merge-base --all "$ref" "$head_commit" 2>/dev/null || true)"
     fi
+    while IFS= read -r ancestor; do
+      if [ -n "$ancestor" ] && git cat-file -e "$ancestor:$path" 2>/dev/null; then
+        notes="${notes}related${TAB}${ref}${TAB}${path}${NL}"; continue 2
+      fi
+    done <<< "${mb[$j]}"
     coll="${coll}${path}${TAB}${ref}${TAB}new${NL}"
   done
 done
