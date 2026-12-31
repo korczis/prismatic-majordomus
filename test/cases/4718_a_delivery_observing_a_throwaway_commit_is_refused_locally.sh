@@ -16,7 +16,7 @@ cp "$ROOT/.ai/repo/ci/pages.yaml" "$R/.ai/repo/ci/pages.yaml"
 printf '#!/bin/sh\necho fixture-hash\n' > "$R/scripts/generate-site-data"
 chmod +x "$R/scripts/generate-site-data"
 printf '{"source_hash":"fixture-hash"}\n' > "$R/site/data/generated/source.json"
-git -C "$R" init -q
+git -C "$R" init -q; git -C "$R" config user.email t@example.com; git -C "$R" config user.name t
 git -C "$R" add -A; git -C "$R" commit -qm base
 base="$(git -C "$R" rev-parse HEAD)"
 echo next > "$R/next.txt"; git -C "$R" add next.txt; git -C "$R" commit -qm next
@@ -66,7 +66,7 @@ git -C "$R" merge --abort
 absent=0123456789abcdef0123456789abcdef01234567
 observe "$absent"; expect_exit 10 "$R/scripts/pages" observed
 E="$T/export"; mkdir "$E"; (cd "$R" && tar -cf - --exclude=.git .) | tar -xf - -C "$E"
-git -C "$E" init -q; git -C "$E" add -A; git -C "$E" commit -qm export
+git -C "$E" init -q; git -C "$E" config user.email t@example.com; git -C "$E" config user.name t; git -C "$E" add -A; git -C "$E" commit -qm export
 "$E/scripts/pages" observed > "$T/out" 2>&1 || { cat "$T/out"; echo "    an export with no history was refused"; exit 1; }
 expect_grep "not judged" "$T/out"
 

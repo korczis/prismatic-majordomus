@@ -42,6 +42,13 @@ The other half of a bypass, a merge past the required check without a recorded
 authorisation, is I3114's and is not claimed here. Nor is the landing seat's credentialed
 run of `--protection` recorded as an execution yet; that is the rest of I3113.
 
+## Why it exists
+
+A protection rule lives outside the repository, so removing it leaves no diff: every gate
+stays green and nobody is told that a red change can merge. A gate that read the setting and
+took an unreadable answer for a kept one would be no better, so this one names what it could
+not read.
+
 ## Evidence
 
 `test/cases/5301_protection_drift_is_refused.sh` (`case_protection_drift_refused`) drives

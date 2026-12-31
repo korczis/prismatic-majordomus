@@ -311,9 +311,8 @@ pub fn enumerate(root: &Path) -> Result<(Vec<PythonUnit>, usize), String> {
             continue;
         }
         let mut text = Vec::new();
-        if let Ok(file) = std::fs::File::open(&full) {
-            let _ = file.take(READ_BYTES).read_to_end(&mut text);
-        }
+        let _ = std::fs::File::open(&full)
+            .and_then(|file| file.take(READ_BYTES).read_to_end(&mut text));
         if invokes_python(&text) {
             units.push(PythonUnit {
                 path,
@@ -646,6 +645,32 @@ mod tests {
             ["python.fixture", "python.malformed", "python.malformed"]
         );
         assert!(!report.passes);
+    }
+
+    /// What git lists and the work tree does not hold as a file is no unit: a tracked file
+    /// that was deleted, and a link, whose target is judged under its own path.
+    #[cfg(unix)]
+    #[test]
+    fn a_deleted_file_and_a_link_are_no_units_and_a_new_python_file_is_refused() {
+        let dir = repo();
+        let root = dir.path();
+        write(root, "handbook/gone.py", "pass\n");
+        write(root, "handbook/b.py", "pass\n");
+        git(root, &["add", "handbook/gone.py"]);
+        std::fs::remove_file(root.join("handbook/gone.py")).unwrap();
+        std::os::unix::fs::symlink("b.py", root.join("handbook/link.py")).unwrap();
+        let report = check(root);
+        assert_eq!(report.findings.len(), 1, "{:?}", report.findings);
+        assert_eq!(report.findings[0].path, "handbook/b.py");
+        assert!(report.findings[0].message.starts_with("a Python file "));
+    }
+
+    /// A path no process can be given: git is never started, and that is an error, not an
+    /// empty tree.
+    #[test]
+    fn a_tree_git_cannot_be_asked_about_is_an_error() {
+        let refused = enumerate(Path::new("no\0path")).unwrap_err();
+        assert!(refused.starts_with("cannot run git: "), "{refused}");
     }
 
     #[test]
