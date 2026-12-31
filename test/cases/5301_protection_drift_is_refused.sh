@@ -1,5 +1,6 @@
 # majordomus-covers: none
 # Evidence: case_protection_drift_refused (I3113).
+# Holds the guaranteed claim a-bypass-is-observed (docs/CLAIMS.yaml).
 # A default branch that stopped requiring the verdict check is a finding (I3113).
 #
 # Every gate this repository runs is worth what the protection that requires the `ci` verdict
