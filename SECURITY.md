@@ -28,8 +28,8 @@ it is described as real.
   on a command line, and a server bound beyond loopback says so in its log every time it
   starts. A caller beyond the machine's local network is closed out by default (I5155):
   without the access token in `MAJORDOMUS_HTTP_TOKEN` (at least 32 bytes, sent as
-  `Authorization: Bearer`) it reaches only liveness, readiness, `/robots.txt` and the three
-  mesh routes whose input is a signed message the handler verifies; everything else, `/mcp`,
+  `Authorization: Bearer`) it reaches only liveness, readiness, `/robots.txt` and the four
+  mesh routes that verify signed messages. Everything else, `/mcp`,
   the API, the UI and the Cockpit included, answers 401. A caller on the local network
   (loopback, the private IPv4 ranges of RFC 1918, link-local, IPv6 unique local `fc00::/7`)
   needs no token (owner decision 2026-12-19, "LAN allowed, outside refused"); the tailnet is

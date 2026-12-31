@@ -13,8 +13,8 @@
 //!
 //! - liveness and readiness, which a platform polls and which carry no repository data;
 //! - the mesh routes whose input is a signed message the handler verifies against the
-//!   declaration's trusted keys (`mesh.register`, `mesh.link.hello`, `mesh.link.sync`), so
-//!   that machines still find and link to each other with no token at all.
+//!   declaration's trusted keys (`mesh.register`, `mesh.link.hello`, `mesh.link.sync` and
+//!   `mesh.link.relay`). Peers can discover one another and communicate without a bearer token.
 //!
 //! Everything else (the API, `/mcp`, the UI, the Cockpit, the generated directories, the
 //! home page, OpenAPI and Swagger) is refused to it with 401. A process started with no token

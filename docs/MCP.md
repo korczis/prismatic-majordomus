@@ -400,9 +400,9 @@ still another host's: every command a remote caller is refused stays refused to 
 
 Every other caller, the tailnet on both families (`100.64.0.0/10` and `fd7a:115c:a1e0::/48`:
 the tailnet is not the LAN) and the internet included, reaches only `GET /api/v1/live`,
-`GET /api/v1/ready`, `/robots.txt` and the three mesh routes whose input is a signed message
-(`mesh.register`, `mesh.link.hello`, `mesh.link.sync`), so machines still find and link to
-each other with no token anywhere. Everything else, `/mcp`,
+`GET /api/v1/ready`, `/robots.txt` and the four mesh routes that verify signed messages
+(`mesh.register`, `mesh.link.hello`, `mesh.link.sync` and `mesh.link.relay`). Peers can discover
+one another and communicate without a bearer token. Everything else, `/mcp`,
 the API, the UI, the Cockpit, OpenAPI and Swagger included, answers `401 unauthorized` unless
 the request presents the token the server was started with:
 

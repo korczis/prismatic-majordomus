@@ -568,6 +568,14 @@ fn a_stranger_without_the_token_reaches_only_the_health_and_the_signed_routes() 
             if r.status == 401 {
                 continue;
             }
+            if c.execution.signed_input {
+                assert!(
+                    (400..500).contains(&r.status),
+                    "{} must reject a request missing its signed envelope: {}",
+                    c.id,
+                    r.status
+                );
+            }
             open.push(c.id.as_str().to_string());
         }
         open.sort();
@@ -577,6 +585,7 @@ fn a_stranger_without_the_token_reaches_only_the_health_and_the_signed_routes() 
                 "health.live",
                 "health.ready",
                 "mesh.link.hello",
+                "mesh.link.relay",
                 "mesh.link.sync",
                 "mesh.register"
             ],
