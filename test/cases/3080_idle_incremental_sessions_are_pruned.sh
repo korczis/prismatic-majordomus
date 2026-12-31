@@ -97,8 +97,7 @@ if ! command -v flock >/dev/null 2>&1; then
   [ "$RC" = 0 ] || { echo "    a sweep without flock(1) failed the build (exit $RC): $OUT"; exit 1; }
   idle_all_kept; kept_all
   expect_grep 'not swept: flock\(1\) is not installed'
-  echo "    ok (degraded): without flock(1) nothing is removed, and that is said"
-  exit 0
+  skip "no flock(1): only that nothing is removed, and that it is said, was checked"
 fi
 
 # ---------------------------------------------------------------- idle sessions are reclaimed
