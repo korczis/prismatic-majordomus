@@ -720,7 +720,7 @@ created anything: an apply creates every record it finds missing, so a record wh
 reached the trunk before that moment was created and then deleted. It reached the trunk with
 the push that brought it, which GitHub records with its time; its commit's date in the trunk's
 first-parent history stands in only where no such push can be read, because a fast-forward
-lands commits that are older than the landing (I5413 read as deleted that way). A record that reached the trunk later, a remote with no projected
+lands commits that are older than the landing (three landings read 25 records as deleted that way). A record that reached the trunk later, a remote with no projected
 record yet (an adopter's first apply) and a record a shallow clone cannot date are
 `never-created`. A record an apply failed to create while later ones were created reads
 `deleted-remotely` and is refused rather than guessed at; naming it creates it.

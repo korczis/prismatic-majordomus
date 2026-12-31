@@ -306,12 +306,18 @@ remote_at 2999-01-01T00:00:00Z
 expect_exit 11 check_pushed
 expect_grep 'DRIFT +deleted-remotely +issue I0002'
 expect_grep 'DRIFT +deleted-remotely +issue I0003'
-# the live read asks GitHub for the pushes, and says so when it cannot read them
+# the live read asks GitHub for the pushes, every page of them, and says so when it cannot:
+# the stub gives a read of one page the newest push alone, and the landing is behind it
+# MUTATION, RUN: drop --paginate from the activity read -> I0003 reads deleted-remotely.
 remote_at 2021-01-01T00:00:00Z
-printf '2022-01-01T00:00:00Z\t%s\t%s\n' "$old" "$new" > "$pushes"
+printf '2022-01-02T00:00:00Z\t%s\t%s\n2022-01-01T00:00:00Z\t%s\t%s\n' "$new" "$new" "$old" "$new" > "$pushes"
 cat > "$STUB/gh.pushes" <<'STUB'
 #!/usr/bin/env bash
-case "$*" in *"/activity?ref=refs/heads/"*) [ -n "${MJ_STUB_PUSHES:-}" ] || exit 1; cat "$MJ_STUB_PUSHES"; exit 0 ;; esac
+case "$*" in *"/activity?ref=refs/heads/"*)
+  [ -n "${MJ_STUB_PUSHES:-}" ] || exit 1
+  case "$*" in *--paginate*) cat "$MJ_STUB_PUSHES" ;; *) head -n 1 "$MJ_STUB_PUSHES" ;; esac
+  exit 0 ;;
+esac
 exec "$(dirname "$0")/gh.rest" "$@"
 STUB
 mv "$STUB/gh" "$STUB/gh.rest"; mv "$STUB/gh.pushes" "$STUB/gh"; chmod +x "$STUB/gh"

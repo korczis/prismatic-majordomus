@@ -96104,6 +96104,7 @@
             "A record whose commit is older than the last projection and whose push is newer reads never-created",
             "A record pushed before the last projection and not on GitHub still reads deleted-remotely",
             "A push that brings no record, or whose ends the clone does not hold, changes no record's date",
+            "Every push since the last projection is read, however many pages GitHub gives them in",
             "Where the pushes cannot be read, the script says so and dates a record by its commit"
           ],
           "created_at": "2026-12-31",

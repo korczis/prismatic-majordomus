@@ -950,14 +950,15 @@ fi
 # reached the trunk after it: I5413 did on 2026-12-31, and read deleted-remotely although
 # GitHub never had it. GitHub records every push with both ends and its moment, so a record a
 # push brought is dated by that push. Only the pushes since the last projection can change an
-# answer. Where they cannot be read, or an end is not in this clone, the history's date stays.
+# answer, and every page is read, because 268 pushes once stood between two projections. Where
+# they cannot be read, or an end is not in this clone, the history's date stays.
 PUSHES="$(mktemp "${TMPDIR:-/tmp}/mj.pushes.XXXXXX")"
 trap 'rm -f "$REMOTE_MS" "$REMOTE_IS" "$LANDED" "$PUSHES"; apply_unlock; mj_cleanup' EXIT
 if [ -s "$LANDED" ]; then
   if [ "$FIXTURE" = 1 ]; then
     [ -z "${MJ_GH_FIXTURE_PUSHES:-}" ] || cat "$MJ_GH_FIXTURE_PUSHES" > "$PUSHES"
   else
-    gh api "repos/$REPO/activity?ref=refs/heads/$(mj_pj_default_branch)&per_page=100" \
+    gh api --paginate "repos/$REPO/activity?ref=refs/heads/$(mj_pj_default_branch)&per_page=100" \
       --jq '.[] | [.timestamp, .before, .after] | @tsv' > "$PUSHES" 2>/dev/null \
       || { : > "$PUSHES"
            echo "github-sync: the pushes to the default branch of $REPO could not be read; a record is dated by its commit" >&2; }
