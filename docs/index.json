@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "aefe563c87e280c8bec562757511904811ae2c96",
+  "commit": "48fefdb71a8e1160724cb4c1c029b8e96c079bb6",
   "source_version": "1.6.0",
-  "registry_fingerprint": "cfb456152dbb7a8bdbc7cd9b2c060c4e51b8c8e6d69c088d469cf2f074ce5bdf"
+  "registry_fingerprint": "1a2852c42f22c3d2e19b58b2b005f0deb8337119ef239fa3f7fda8c2bd10d47a"
  },
  "counts": {
-  "pages": 7226,
-  "capabilities": 4519,
+  "pages": 7228,
+  "capabilities": 4522,
   "cli_commands": 140,
   "http_routes": 232,
   "mcp_tools": 227,
-  "mcp_resources": 4327,
+  "mcp_resources": 4330,
   "modules": 98
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1528
+   "count": 1529
   },
   {
    "kind": "knowledge",
@@ -166,7 +166,7 @@
    "route": null,
    "title": null,
    "reason": "Curated knowledge is written for the worker reading the layer, not for a visitor: it is the orientation a session starts from, and it changes with the work rather than with the product.",
-   "count": 281
+   "count": 282
   },
   {
    "kind": "mesh-declaration",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 777
+   "count": 778
   },
   {
    "kind": "use-case",
@@ -17979,6 +17979,12 @@
    "route": "/cs/plan/i5385/",
    "title": "I5385 — What the nightly macOS parts show red passes on macOS",
    "description": "Repair, or bound from a measurement, each case and crate test that fails only on the hosted macOS runner, now that the parts of I5381 finish and print the reasons.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5413/",
+   "title": "I5413 — Incremental state and coverage builds are reclaimed from the worktrees of any cargo repository",
+   "description": "scripts/reap-orphans --parts <repo> reports, and with --reclaim removes, the incremental state and the llvm-cov-target of every cargo target directory in the linked worktrees of a repository the caller names, asking the one liveness predicate first.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -37446,6 +37452,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i5413/",
+   "title": "I5413 — Incremental state and coverage builds are reclaimed from the worktrees of any cargo repository",
+   "description": "scripts/reap-orphans --parts <repo> reports, and with --reclaim removes, the incremental state and the llvm-cov-target of every cargo target directory in the linked worktrees of a repository the caller names, asking the one liveness predicate first.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/idd-reads-at-a-glance/",
    "title": "idd-reads-at-a-glance — The intent workspace reads at a glance and leads everywhere it names",
    "description": "The workspace reads in the order a person asks (what the intent is, what is missing, what to do next, the work, the evidence), every id on it is a link, its numbers are the intent's, its texts render through the UI's one prose renderer, it offers one primary action, and audit rules keep bare ids and raw markdown off every /ui page from now on.",
@@ -41579,7 +41591,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.6.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.6.0, built from commit aefe563c87e280c8bec562757511904811ae2c96: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.6.0, built from commit 48fefdb71a8e1160724cb4c1c029b8e96c079bb6: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.6.0 — Rust API reference"
   },
   {
