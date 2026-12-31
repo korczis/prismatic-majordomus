@@ -53,6 +53,8 @@
 # Every projected record GitHub serves says when it was created, and the newest of those is
 # the last apply that created anything: an apply creates every record it finds missing, so a
 # record that reached the trunk before that moment was created by it or by an earlier one.
+# When it reached the trunk is the push that brought it, which GitHub records, and otherwise
+# the date of its commit in the trunk's first-parent history.
 # A record that reached the trunk later, a remote that carries no projected record yet (the
 # first apply of an adopting repository), and a record whose arrival the history cannot date
 # (a shallow clone) all read never-created, which is what `missing` used to mean for every
@@ -65,7 +67,8 @@
 #
 #   MJ_GH_FIXTURE_ISSUES=<tsv> MJ_GH_FIXTURE_MILESTONES=<tsv> scripts/github-sync --check
 #     read the remote from files instead of the network, so reconciliation is provable
-#     offline. --apply refuses a fixture.
+#     offline. --apply refuses a fixture. MJ_GH_FIXTURE_PUSHES=<tsv> beside them names the
+#     pushes to the trunk: when, before, after, newest first.
 #
 # What --apply may project. GitHub is shared and the trunk is the one plan everybody shares,
 # so --apply projects the trunk and nothing else: HEAD must be the tip of the remote's
@@ -940,6 +943,36 @@ if [ -n "$PROJECTED_AT" ]; then
     | awk '/^@/ { at = substr($0, 2); next }
            NF   { n = $0; sub(/.*\//, "", n); sub(/\.yaml$/, "", n); first[n] = at }
            END  { for (n in first) print n "\t" first[n] }' > "$LANDED" || : > "$LANDED"
+fi
+
+# The history dates a commit, not a landing. A fast-forward lands old commits now and writes
+# none of its own, so a record can carry a date before the last projection and still have
+# reached the trunk after it: I5413 did on 2026-12-31, and read deleted-remotely although
+# GitHub never had it. GitHub records every push with both ends and its moment, so a record a
+# push brought is dated by that push. Only the pushes since the last projection can change an
+# answer, and every page is read, because 268 pushes once stood between two projections. Where
+# they cannot be read, or an end is not in this clone, the history's date stays.
+PUSHES="$(mktemp "${TMPDIR:-/tmp}/mj.pushes.XXXXXX")"
+trap 'rm -f "$REMOTE_MS" "$REMOTE_IS" "$LANDED" "$PUSHES"; apply_unlock; mj_cleanup' EXIT
+if [ -s "$LANDED" ]; then
+  if [ "$FIXTURE" = 1 ]; then
+    [ -z "${MJ_GH_FIXTURE_PUSHES:-}" ] || cat "$MJ_GH_FIXTURE_PUSHES" > "$PUSHES"
+  else
+    gh api --paginate "repos/$REPO/activity?ref=refs/heads/$(mj_pj_default_branch)&per_page=100" \
+      --jq '.[] | [.timestamp, .before, .after] | @tsv' > "$PUSHES" 2>/dev/null \
+      || { : > "$PUSHES"
+           echo "github-sync: the pushes to the default branch of $REPO could not be read; a record is dated by its commit" >&2; }
+  fi
+  # Newest first, as GitHub answers, so a record two pushes added keeps the older moment.
+  while IFS=$'\t' read -r pushed_at push_before push_after; do
+    [[ "$pushed_at" > "$PROJECTED_AT" ]] || continue
+    git -C "$MJ_ROOT" diff --name-only --no-renames --diff-filter=A "$push_before" "$push_after" -- \
+      "$MJ_PROJECT_DIR/issues" "$MJ_PROJECT_DIR/milestones" 2>/dev/null \
+      | awk -v at="$pushed_at" 'BEGIN { FS = OFS = "\t" }
+             !dates { n = $0; sub(/.*\//, "", n); sub(/\.yaml$/, "", n); new[n] = 1; next }
+             $1 in new { $2 = at }
+             { print }' - dates=1 "$LANDED" > "$LANDED.dated" && mv "$LANDED.dated" "$LANDED" || rm -f "$LANDED.dated"
+  done < "$PUSHES"
 fi
 
 # never-created or deleted-remotely, for a record GitHub does not serve. The log is newest
