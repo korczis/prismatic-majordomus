@@ -31,10 +31,15 @@ jq -e '.schema == "majordomus/benchmark-baseline/v1" and .repository.dirty == fa
 [ "$(git status --porcelain -uall)" = "?? $B" ] || { echo "    the baseline is not the one reviewable change"; git status --porcelain; exit 1; }
 [ -z "$(find .ai/repo/benchmarks -name '.*' -type f)" ] || { echo "    a temporary file survived the write"; exit 1; }
 git add "$B" && git commit -qm baseline
-# --- the written file round-trips: the same machine, the same command, zero regressions
-expect_exit 0 "$MJ" bench version --samples 2 --warmup 0 --check --no-save
-expect_grep 'OK +bench +version cold .* within thresholds'
-expect_grep 'OK +bench +version warm .* within thresholds'
+# --- the clock the command recorded decides whether this baseline can be compared
+if [ "$(jq -r .environment.clock "$B")" = seconds ]; then
+  expect_exit 15 "$MJ" bench version --samples 2 --warmup 0 --check --no-save
+  expect_grep 'FAIL bench +clock .* not comparable: bash .* has no millisecond clock'
+else
+  expect_exit 0 "$MJ" bench version --samples 2 --warmup 0 --check --no-save
+  expect_grep 'OK +bench +version cold .* within thresholds'
+  expect_grep 'OK +bench +version warm .* within thresholds'
+fi
 
 # --- a second write reports the move against the previous baseline, per target and mode
 expect_exit 0 "$MJ" bench version --samples 2 --warmup 0 --write-baseline --no-save

@@ -1956,6 +1956,8 @@ fn run_within(
         evidence: Vec::new(),
         pushed: None,
     };
+    // Once the work step is visible, a detach ends an admitted run normally.
+    let attached_at_start = still_attached(ctx, &input);
     p.step(
         "work",
         &format!(
@@ -1963,7 +1965,7 @@ fn run_within(
             input.worker, input.issue, input.worktree
         ),
     );
-    if !still_attached(ctx, &input) {
+    if !attached_at_start {
         p.step_done("work", false, Some("the worker is not attached".into()));
         return Err(CapabilityError::Refused(format!(
             "no_worker: {} is not attached to this server; nothing ran",
@@ -2958,7 +2960,10 @@ mod tests {
     ) -> crate::execution::Execution {
         for _ in 0..300 {
             let now = ctx.executions.store().get(id).unwrap();
-            if now.state == want {
+            // The engine enters Running before the handler checks its worker.
+            if now.state == want
+                && (want != ExecutionState::Running || now.steps.iter().any(|s| s.name == "work"))
+            {
                 return now;
             }
             std::thread::sleep(std::time::Duration::from_millis(20));

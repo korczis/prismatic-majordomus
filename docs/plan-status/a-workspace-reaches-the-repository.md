@@ -24,3 +24,4 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | level | code | subject | message |
 |---|---|---|---|
 | WARN | `scope_conflict` | `I4847` | shares .ai/repo/project/intents/what-a-workspace-decides-reaches-the-repository-with-its-source.yaml with I4895; they may not run concurrently |
+| WARN | `scope_conflict` | `I4847` | shares .ai/repo/project/intents/ with I5155; they may not run concurrently |

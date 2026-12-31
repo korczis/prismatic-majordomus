@@ -37,6 +37,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
+| WARN | `scope_conflict` | `I5059` | shares apps/majordomus-cli/src/http/mod.rs with I5155; they may not run concurrently |
 | WARN | `scope_conflict` | `I5059` | shares .github/workflows/validate.yml with I5257; they may not run concurrently |
 | WARN | `scope_conflict` | `I5059` | shares .github/workflows/validate.yml with I5272; they may not run concurrently |
 | WARN | `scope_conflict` | `I5059` | shares .github/workflows/validate.yml with I5381; they may not run concurrently |

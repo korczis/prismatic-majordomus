@@ -11,12 +11,11 @@
 //! "Answered" and not "answered at once": `tiny_http` gives each connection a thread of its
 //! pool for as long as the connection lives, and a connection that arrives in a burst can wait
 //! in the pool's queue until one of those threads is free — behind slow clients, until the
-//! deadline frees one. Without the deadline that wait had no end. The slow clients here
-//! connect a little apart, as separate clients do, so that each is given a thread.
+//! deadline frees one. The capacity test waits for each handler to acknowledge its body.
 
 mod common;
 
-use std::io::{Read, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -55,10 +54,14 @@ fn closed_by_deadline() -> u64 {
 fn trickle(address: &str, head: &'static [u8], give_up: Duration) -> Option<Duration> {
     let opened = Instant::now();
     let mut stream = TcpStream::connect(address).expect("connect");
+    let _ = stream.write_all(head);
+    trickle_body(stream, opened, give_up)
+}
+
+fn trickle_body(mut stream: TcpStream, opened: Instant, give_up: Duration) -> Option<Duration> {
     stream
         .set_read_timeout(Some(Duration::from_millis(100)))
         .unwrap();
-    let _ = stream.write_all(head);
     let mut next = Instant::now();
     let mut buffer = [0u8; 512];
     while opened.elapsed() < give_up {
@@ -172,47 +175,40 @@ fn past_the_handler_bound_a_request_is_refused_and_the_probe_is_answered() {
     let running = bound.start(Router::new(app.context.clone(), "test"));
     let refused_before = deadline::counts().map_or(0, |c| c.refused_busy);
 
-    // every handler reads a body that never comes; a few more than there are handlers, so
-    // that they fill whichever request takes a slot first, and the extra ones are refused
-    let bodies: &'static [u8] = b"POST /mcp HTTP/1.1\r\nHost: x\r\nContent-Length: 5000\r\n\r\n";
-    let opened = Instant::now();
-    let slow_client = || {
-        let address = address.clone();
-        std::thread::sleep(Duration::from_millis(25));
-        std::thread::spawn(move || trickle(&address, bodies, Duration::from_secs(20)))
-    };
-    let mut slow: Vec<_> = (0..server::MAX_HANDLERS + 4)
-        .map(|_| slow_client())
-        .collect();
-    // a request past the bound is refused at once, not read by a worker that would be held:
-    // asked until every handler has reached its slow body. A loaded machine takes a moment to
-    // arrange that, and may take longer than the deadline that frees the first of them, so
-    // more slow clients come for as long as a request is still answered
-    let refused = loop {
-        let asked = Instant::now();
-        let reply = majordomus_cli::mcp::bridge::request(
-            &url,
-            "GET",
-            "/api/v1/server",
-            &[],
-            None,
-            Duration::from_secs(5),
-        )
-        .expect("an answer");
-        if reply.status == 503 {
-            assert!(
-                asked.elapsed() < Duration::from_secs(1),
-                "the refusal waited"
-            );
-            break reply;
-        }
-        assert_eq!(reply.status, 200, "{}", reply.body);
-        assert!(
-            opened.elapsed() < DEADLINE * 5,
-            "the handlers never all held a slow body"
-        );
-        slow.extend((0..4).map(|_| slow_client()));
-    };
+    // tiny_http sends 100 Continue when the handler calls as_reader(). A connected
+    // client alone can still be queued. Count only handlers that started reading.
+    let mut slow = Vec::new();
+    for n in 0..server::MAX_HANDLERS {
+        let opened = Instant::now();
+        let mut stream = TcpStream::connect(&address).expect("connect");
+        stream.set_read_timeout(Some(DEADLINE)).unwrap();
+        stream
+            .write_all(
+                b"POST /mcp HTTP/1.1\r\nHost: x\r\nContent-Length: 5000\r\nExpect: 100-continue\r\n\r\n",
+            )
+            .unwrap();
+        let mut status = String::new();
+        BufReader::new(&stream).read_line(&mut status).unwrap();
+        assert!(status.starts_with("HTTP/1.1 100 "), "handler {n}: {status}");
+        slow.push(std::thread::spawn(move || {
+            trickle_body(stream, opened, Duration::from_secs(20))
+        }));
+    }
+    let asked = Instant::now();
+    let refused = majordomus_cli::mcp::bridge::request(
+        &url,
+        "GET",
+        "/api/v1/server",
+        &[],
+        None,
+        Duration::from_secs(5),
+    )
+    .expect("an answer");
+    assert_eq!(refused.status, 503, "{}", refused.body);
+    assert!(
+        asked.elapsed() < Duration::from_secs(1),
+        "the refusal waited"
+    );
     assert!(refused.body.contains("busy"), "{}", refused.body);
     // and the probe, which decides whether this server keeps its lease, is answered
     assert_eq!(get(&url, "/", Duration::from_secs(5)), Some(200));

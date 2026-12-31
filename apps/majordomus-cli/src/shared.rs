@@ -269,6 +269,17 @@ impl SharedServer {
         share_dir: Option<&std::path::Path>,
         hosting: &MeshHosting,
     ) -> Result<Self> {
+        // Who may reach this process from another host (I5155), read before anything is
+        // bound: a token too short to be one stops the start instead of opening a weak door.
+        let access = crate::http::access::Access::from_env()
+            .map_err(|reason| crate::error::Error::Http { reason })?;
+        // a process that advertises an endpoint or serves a deployment object is reached
+        // through its platform's proxy, so no peer of it is this machine, loopback included
+        let access = if hosting.advertise.is_some() || declared_by.is_some() {
+            access.behind_proxy()
+        } else {
+            access
+        };
         // Three ways to arrive at a socket, and they are not interchangeable: a canonical
         // object declared this address (bind it, say which object said so), the port is a
         // convenience (take a free one when it is taken), or the port is what was asked
@@ -282,6 +293,7 @@ impl SharedServer {
         let ctx_for_mesh = live.current();
         let endpoint = Arc::new(McpEndpoint::new(Arc::clone(&live), version, url.clone()));
         let router = Router::new(Arc::clone(&live), version)
+            .with_access(access)
             .with_mcp(Arc::clone(&endpoint))
             .with_cockpit(share_dir)
             .with_ui(share_dir);

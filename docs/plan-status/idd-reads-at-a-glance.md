@@ -296,6 +296,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5126; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5155; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5194; they may not run concurrently |
 | WARN | `scope_conflict` | `I2919` | shares .ai/repo/project with I5207; they may not run concurrently |
@@ -553,6 +554,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5126; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5155; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5194; they may not run concurrently |
 | WARN | `scope_conflict` | `I3003` | shares .ai/repo/project with I5207; they may not run concurrently |
@@ -809,6 +811,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5126; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5127; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5142; they may not run concurrently |
+| WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5155; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5193; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5194; they may not run concurrently |
 | WARN | `scope_conflict` | `I3005` | shares .ai/repo/project with I5207; they may not run concurrently |

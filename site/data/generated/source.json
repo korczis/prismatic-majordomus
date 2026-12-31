@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "source_version": "1.6.0",
-  "source_hash": "904d56960487d43da5f27f655563d2b745f32f50a35096c209c2866e8cb442f1",
+  "source_hash": "b41234a1ace7e3065b58997751bb0966d4b521b3b938138831fee61e41ae4e9e",
   "generator_version": 1,
   "input_files": [
     "bin/majordomus",
@@ -1035,6 +1035,7 @@
     "test/cases/507_evidence_subjects_are_derived.sh",
     "test/cases/50_blocker_across_handover.sh",
     "test/cases/51_derived_artifacts_committed.sh",
+    "test/cases/5202_a_remote_caller_without_the_token_reaches_nothing.sh",
     "test/cases/5204_the_adr_identity_lock_holds_when_mkdir_lies.sh",
     "test/cases/5205_no_lock_trusts_mkdirs_exit_status.sh",
     "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh",
@@ -3195,6 +3196,8 @@
     ".ai/repo/project/issues/I5143.yaml",
     ".ai/repo/project/issues/I5147.yaml",
     ".ai/repo/project/issues/I5153.yaml",
+    ".ai/repo/project/issues/I5155.yaml",
+    ".ai/repo/project/issues/I5156.yaml",
     ".ai/repo/project/issues/I5161.yaml",
     ".ai/repo/project/issues/I5162.yaml",
     ".ai/repo/project/issues/I5167.yaml",

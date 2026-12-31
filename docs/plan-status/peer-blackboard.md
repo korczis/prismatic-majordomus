@@ -34,3 +34,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 |---|---|---|---|
 | WARN | `scope_conflict` | `I5055` | shares docs/generated with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I5055` | shares apps/majordomus-cli/src/peers.rs with I5089; they may not run concurrently |
+| WARN | `scope_conflict` | `I5055` | shares docs/MCP.md with I5155; they may not run concurrently |
+| WARN | `scope_conflict` | `I5055` | shares apps/majordomus-cli/src/capability/builtin/blackboard.rs with I5156; they may not run concurrently |
+| WARN | `scope_conflict` | `I5089` | shares docs/MCP.md with I5155; they may not run concurrently |
+| WARN | `scope_conflict` | `I5089` | shares apps/majordomus-cli/src/capability/builtin/blackboard.rs with I5156; they may not run concurrently |

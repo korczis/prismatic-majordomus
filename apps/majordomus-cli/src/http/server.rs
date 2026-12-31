@@ -108,7 +108,8 @@ pub fn bind(host: &str, port: u16) -> Result<Bound> {
     {
         tracing::warn!(
             address = %address,
-            "bound to {address}, which is not a loopback address: every host that can reach this interface can read this repository's AI layer, its diagnostics and its peers, unencrypted; it can change nothing but through a signed mesh message (ADR 0126); bind 127.0.0.1 unless that is intended"
+            "bound to {address}, which is not a loopback address: a host on this machine's local network reads what a remote caller may read, a host beyond it gets the health and the signed mesh routes and everything else only with the access token {} (I5155); nothing is encrypted; bind 127.0.0.1 unless that is intended",
+            super::access::TOKEN_ENV
         );
     }
     Ok(Bound { server, address })
@@ -468,6 +469,9 @@ fn respond(request: tiny_http::Request, response: super::router::Response, head:
     {
         out.add_header(Header::from_bytes("Cache-Control", "no-store").expect("static header"));
     }
+    // nothing this process serves is for a search engine: the hosted hub's pages were being
+    // indexed when its provider scaled it to zero (I5155)
+    out.add_header(Header::from_bytes("X-Robots-Tag", "noindex, nofollow").expect("static header"));
     for (name, value) in &response.headers {
         // the length is the server's to write, and `wire_body` has already read it
         if name.eq_ignore_ascii_case("content-length") {
