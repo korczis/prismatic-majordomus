@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "1a2852c42f22c3d2e19b58b2b005f0deb8337119ef239fa3f7fda8c2bd10d47a",
+    "fingerprint": "a600e0ac915a82697eb4e7fa6544ead4ff3e7f38f4907c043f40f6af0562edba",
     "summary": {
-      "total": 4522,
+      "total": 4523,
       "builtin": 250,
-      "declarative": 4272,
+      "declarative": 4273,
       "by_kind": {
         "command": 53,
         "query": 197,
-        "resource": 4272
+        "resource": 4273
       },
       "by_stability": {
         "behaviorally_verified": 158,
         "experimental": 82,
-        "implemented": 4282
+        "implemented": 4283
       },
       "mcp_tools": 227,
-      "mcp_resources": 4330,
+      "mcp_resources": 4331,
       "http_routes": 232,
       "cli_commands": 140,
       "modules": 98,
@@ -107287,7 +107287,7 @@
         "title": "issue",
         "description": "Declarative objects of kind 'issue' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 1529,
+        "capabilities": 1530,
         "capability_ids": []
       },
       {
@@ -108034,7 +108034,7 @@
     ]
   },
   "index": {
-    "fingerprint": "75028148524d5aee81b45bf890ed3c537c4e16af054c5d9a7d37cf7b5f959849",
+    "fingerprint": "c5a4f8af549b0ecb441ecba5c62e9af6940d05604f5e6b0aff2aa2f520039c19",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108074,7 +108074,7 @@
       "gap": 6,
       "implementation": 55,
       "intent": 50,
-      "issue": 1529,
+      "issue": 1530,
       "knowledge": 282,
       "mesh-declaration": 1,
       "milestone": 124,
@@ -115961,7 +115961,7 @@
         "title": "Planning — milestones, issues, and the graph between them",
         "path": "docs/PLANNING.md",
         "source_class": "document",
-        "bytes": 54258
+        "bytes": 54505
       },
       {
         "uri": "majordomus://document/docs/PLAN_STATUS.md",
@@ -115970,7 +115970,7 @@
         "title": "Plan status",
         "path": "docs/PLAN_STATUS.md",
         "source_class": "document",
-        "bytes": 161446
+        "bytes": 161589
       },
       {
         "uri": "majordomus://document/docs/PREFLIGHT.md",
@@ -136938,6 +136938,17 @@
         "bytes": 2982
       },
       {
+        "uri": "majordomus://issue/I5425",
+        "kind": "issue",
+        "identity": "I5425",
+        "title": "A record a fast-forward landed is dated by its push, so it does not read as deleted on GitHub",
+        "description": "`scripts/github-sync` dates the arrival of a canonical record on the trunk by the push that brought it, as GitHub records it, and by its commit's date in the trunk's history only where no such push can be read.",
+        "path": ".ai/repo/project/issues/I5425.yaml",
+        "section": "project",
+        "source_class": "issue",
+        "bytes": 2483
+      },
+      {
         "uri": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "identity": "a-brief-is-reconciled-not-transcribed",
@@ -152306,7 +152317,7 @@
         "identity": "test/cases/45_github_projection.sh",
         "path": "test/cases/45_github_projection.sh",
         "source_class": "case",
-        "bytes": 15204
+        "bytes": 18020
       },
       {
         "uri": "majordomus://test/test/cases/4600_evidence_record_names_its_suite_coverage.sh",
@@ -155290,7 +155301,7 @@
       "identity": [
         "id"
       ],
-      "objects": 1529
+      "objects": 1530
     },
     {
       "name": "knowledge",
