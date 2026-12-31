@@ -96616,6 +96616,50 @@
         }
       },
       {
+        "id": "majordomus://issue/I5425",
+        "kind": "issue",
+        "label": "I5425",
+        "summary": "A record a fast-forward landed is dated by its push, so it does not read as deleted on GitHub",
+        "route": "/cockpit/objects/issue/i5425",
+        "source": ".ai/repo/project/issues/I5425.yaml",
+        "facts": {
+          "acceptance_criteria": [
+            "A record whose commit is older than the last projection and whose push is newer reads never-created",
+            "A record pushed before the last projection and not on GitHub still reads deleted-remotely",
+            "A push that brings no record, or whose ends the clone does not hold, changes no record's date",
+            "Every push since the last projection is read, however many pages GitHub gives them in",
+            "Where the pushes cannot be read, the script says so and dates a record by its commit"
+          ],
+          "created_at": "2026-12-31",
+          "depends_on": [
+            "I4290"
+          ],
+          "evidence_required": [
+            "case_45_push_dates_the_landing"
+          ],
+          "milestone": "work-graph-github",
+          "non_scope": [
+            "Creating I5413 on GitHub before this lands: MJ_GH_RECREATE is a person's decision.",
+            "How the guarded lander lands a head."
+          ],
+          "parallel_safe": true,
+          "priority": "p0",
+          "profile": "implementation",
+          "scope": [
+            "scripts/github-sync",
+            "test/cases/45_github_projection.sh",
+            "docs/PLANNING.md",
+            ".ai/repo/project/issues/I5425.yaml"
+          ],
+          "serves": [],
+          "slug": "a-landing-is-dated-by-its-push",
+          "updated_at": "2026-12-31",
+          "validation": [
+            "bash test/run.sh 45_github_projection"
+          ]
+        }
+      },
+      {
         "id": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "kind": "knowledge",
         "label": "a-brief-is-reconciled-not-transcribed",
@@ -173822,6 +173866,21 @@
         "kind": "belongs_to"
       },
       {
+        "source": "majordomus://issue/I5425",
+        "target": "kind:issue",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://issue/I5425",
+        "target": "majordomus://issue/I4290",
+        "kind": "depends_on"
+      },
+      {
+        "source": "majordomus://issue/I5425",
+        "target": "majordomus://milestone/work-graph-github",
+        "kind": "belongs_to"
+      },
+      {
         "source": "majordomus://knowledge/a-brief-is-reconciled-not-transcribed",
         "target": "kind:knowledge",
         "kind": "is_a"
@@ -187783,8 +187842,8 @@
       }
     ],
     "metadata": {
-      "nodes": 5039,
-      "edges": 11312,
+      "nodes": 5040,
+      "edges": 11315,
       "acyclic": false,
       "truncated": false
     }
