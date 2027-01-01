@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [peer-blackboard](https://majordomus.dev/plan/peer-blackboard/) | ACTIVE | 9/12 | 3 | 0 | 0 | 0 | 0 | One capability computes the blackboard from the records that exist; a change of the board or the journal is pushed over one WebSocket to every page that follows it, with the monitor's cursor for resume; /ui, /cockpit and the home page read the same frames; the published site carries a public-safe snapshot labelled as one. |
+| [peer-blackboard](https://majordomus.dev/plan/peer-blackboard/) | ACTIVE | 10/12 | 2 | 0 | 0 | 0 | 0 | One capability computes the blackboard from the records that exist; a change of the board or the journal is pushed over one WebSocket to every page that follows it, with the monitor's cursor for resume; /ui, /cockpit and the home page read the same frames; the published site carries a public-safe snapshot labelled as one. |
 
 ## Issues
 
@@ -25,16 +25,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I2999](https://majordomus.dev/plan/i2999/) | DONE | 4 | I2983 | From /ui/peers an operator answers a review, takes a handover or releases a claim, through its capability |
 | [I3073](https://majordomus.dev/plan/i3073/) | DONE | 4 | I2983 | The home page and the docs explain the peer blackboard: live on a runtime, a labelled snapshot on the published site |
 | [I4665](https://majordomus.dev/plan/i4665/) | DONE | 0 | — | Typed coordination records live in the mesh journal: written, revised by compare-and-swap, superseded, and read on the blackboard |
-| [I5055](https://majordomus.dev/plan/i5055/) | READY | 0 | — | A busy peer is not a stalled peer: the board derives activity from the client's process tree |
+| [I5055](https://majordomus.dev/plan/i5055/) | DONE | 0 | — | A busy peer is not a stalled peer: the board derives activity from the client's process tree |
 | [I5089](https://majordomus.dev/plan/i5089/) | READY | 0 | — | An announcement meets the repository's live mesh claims and id reservations, not only the boards |
 
 ## Findings
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I5055` | shares docs/generated with I5059; they may not run concurrently |
-| WARN | `scope_conflict` | `I5055` | shares apps/majordomus-cli/src/peers.rs with I5089; they may not run concurrently |
-| WARN | `scope_conflict` | `I5055` | shares docs/MCP.md with I5155; they may not run concurrently |
-| WARN | `scope_conflict` | `I5055` | shares apps/majordomus-cli/src/capability/builtin/blackboard.rs with I5156; they may not run concurrently |
 | WARN | `scope_conflict` | `I5089` | shares docs/MCP.md with I5155; they may not run concurrently |
 | WARN | `scope_conflict` | `I5089` | shares apps/majordomus-cli/src/capability/builtin/blackboard.rs with I5156; they may not run concurrently |

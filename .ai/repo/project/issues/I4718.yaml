@@ -31,3 +31,18 @@ evidence_required:
   - "case_4718"
 depends_on: []
 created_at: 2026-11-25
+started_at: 2026-12-31T23:55:13Z
+started_event: sha256:521a888f618c07b78e8f623bfdea22e741ddd0e9b46de7398e85b99b3f3f6a31
+updated_at: 2026-12-31T23:58:19Z
+verified_at: 2026-12-31T23:56:16Z
+verified_event: sha256:c6e34842a05cbe520f4734621ba707223076d154322a90ed449428b5dde09058
+completed_at: 2026-12-31T23:58:19Z
+completed_event: sha256:28086de0be2cc4d10dcb25f3929027d0759af6416716cfaea9eeeabc553041dd
+evidence:
+  - covers: "case_4718"
+    type: ci
+    command: "bash test/run.sh 4718_a_delivery_observing_a_throwaway_commit_is_refused_locally 3846_an_offload_derive_observes_its_base_commit"
+    result: "both pass in validate run 53019172850 on 2560fc060516: a delivery observing a commit-tree commit is refused locally, HEAD, an ancestor and a merge's first parent pass"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/53019172850"
+    commit: 2560fc060516d07ab29a545dc32f2dbf33a9f2e0
+    recorded_at: 2026-12-31T23:57:31Z

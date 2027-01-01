@@ -35,4 +35,18 @@ depends_on: []
 serves:
   - "the-peer-blackboard-is-one-reality#one-projection"
 created_at: 2026-12-05
-updated_at: 2026-12-05
+updated_at: 2026-12-31T23:52:04Z
+started_at: 2026-12-31T23:50:05Z
+started_event: sha256:c1a8acd7449f6471b5a1a1a9b944270b0e1e8ce56f70c964425196c6b4b90a7a
+verified_at: 2026-12-31T23:50:46Z
+verified_event: sha256:139c58553bf099d5c0debb61dfd3fbdb16d5d65986269d4fdad1ea3aa4b7a752
+completed_at: 2026-12-31T23:52:04Z
+completed_event: sha256:8d354c88b9bbb3fba4490b00905ae15c7d7a97ecb3800cb4123423fda413f61f
+evidence:
+  - covers: "peer_activity_standing_proved"
+    type: ci
+    command: "cargo test -p majordomus-cli --test peer_activity"
+    result: "passes in validate run 53019172850 on 2560fc060516 with the peers unit tests: growing tree busy_silent, quiet idle, remote or pid-less unobserved, sampling throttled, and a served board shows it for a real child process"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/53019172850"
+    commit: 2560fc060516d07ab29a545dc32f2dbf33a9f2e0
+    recorded_at: 2026-12-31T23:51:32Z

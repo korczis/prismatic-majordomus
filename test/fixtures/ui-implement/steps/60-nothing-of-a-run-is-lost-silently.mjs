@@ -84,7 +84,9 @@ export async function walk(w) {
       });
     });
     await page.goto(`${own.base}/ui/prs?issue=I0001`, { waitUntil: 'networkidle' });
-    // what the channel badge says, every time it says it
+    // what the channel badge says, every time it says it. The body is watched, not the panel: the
+    // page reads its screen again by itself and replaces it, and a watcher of the replaced panel
+    // sees nothing of the one the reader asks in
     await page.evaluate(() => {
       window.mjChannelSaid = [];
       new MutationObserver(() => {
@@ -92,7 +94,7 @@ export async function walk(w) {
           const said = window.mjChannelSaid;
           if (said[said.length - 1] !== badge.textContent) said.push(badge.textContent);
         }
-      }).observe(document.querySelector('#implement'), { subtree: true, childList: true, characterData: true });
+      }).observe(document.body, { subtree: true, childList: true, characterData: true });
     });
     await ask(page);
     await page.click('#implement [data-mj-implement-confirm]');

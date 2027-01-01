@@ -55,10 +55,10 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2700` | shares apps/majordomus-cli/src/capability/builtin/health.rs with I4501; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I4523; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I4703; they may not run concurrently |
+| WARN | `scope_conflict` | `I2700` | shares test/cases with I4784; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I4787; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I4790; they may not run concurrently |
 | WARN | `scope_conflict` | `I2700` | shares test/cases with I5275; they may not run concurrently |
-| WARN | `scope_conflict` | `I2700` | shares test/cases with I5425; they may not run concurrently |
 | WARN | `scope_conflict` | `I3606` | shares docs/MESH.md with I3607; they may not run concurrently |
 | WARN | `scope_conflict` | `I3606` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3608; they may not run concurrently |
 | WARN | `scope_conflict` | `I3606` | shares docs/MESH.md with I3770; they may not run concurrently |

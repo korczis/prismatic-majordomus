@@ -30,4 +30,18 @@ evidence_required:
   - "case_5302"
 risk: "Low. A wider pattern could call a comment wired; the comment shape is one of the case's four."
 created_at: 2026-11-25
-updated_at: 2026-12-13
+updated_at: 2026-12-31T23:54:24Z
+started_at: 2026-12-31T23:52:55Z
+started_event: sha256:1df4986db8b8dab6a678931887e2198091acf44da9386e402cd18b56ec695f00
+verified_at: 2026-12-31T23:53:31Z
+verified_event: sha256:dd7492ea4f1f93041f9bd61e05ea8dffa9ddbecdb4dc06b24e0d89213efb3bfd
+completed_at: 2026-12-31T23:54:24Z
+completed_event: sha256:c3d65ed0ca60f31f96d9c915e47139a3ab48f48492f1806320e4c36b378aeff5
+evidence:
+  - covers: "case_5302"
+    type: ci
+    command: "bash test/run.sh 5302_a_path_only_invocation_is_wired"
+    result: "passes in validate run 53019172850 on 2560fc060516: a path-only invocation is wired, a swallowed exit code and a comment are not"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/53019172850"
+    commit: 2560fc060516d07ab29a545dc32f2dbf33a9f2e0
+    recorded_at: 2026-12-31T23:54:01Z

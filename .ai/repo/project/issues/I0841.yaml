@@ -25,4 +25,18 @@ evidence_required:
   - flatten_cache
 risk: "Commands whose output carries a timestamp (context) are compared after the timestamp line is dropped, and the case says which line."
 created_at: 2026-09-05
-updated_at: 2026-09-05
+updated_at: 2027-01-01T00:05:33Z
+started_at: 2027-01-01T00:03:14Z
+started_event: sha256:83af62cc2529c4b0c51fa34709702f751d1a507f3f860a31916ab038d8cce7e6
+verified_at: 2027-01-01T00:04:05Z
+verified_event: sha256:18f141afd92a1fac780c229cb41c992ad0ca99d67710853c57b8043520fa4d9a
+completed_at: 2027-01-01T00:05:33Z
+completed_event: sha256:be72641f176d3206694dd23e76ad459094bc3a764c8bc2face7210a3991982d7
+evidence:
+  - covers: "flatten_cache"
+    type: ci
+    command: "bash test/run.sh 4661_a_cache_never_changes_a_read_only_answer"
+    result: "passes in validate run 53019172850 on 2560fc060516: every read-only command of the registry answers the same cold, warm and without a cache, and a changed file is a miss"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/53019172850"
+    commit: 2560fc060516d07ab29a545dc32f2dbf33a9f2e0
+    recorded_at: 2027-01-01T00:04:57Z

@@ -41,4 +41,25 @@ evidence_required:
 serves:
   - the-owner-directs-work-from-the-ui#the-workspace-reads-at-a-glance
 created_at: 2026-10-30
-updated_at: 2026-10-30
+updated_at: 2027-01-01T00:14:10Z
+started_at: 2027-01-01T00:10:25Z
+started_event: sha256:89b70bb317949547287e123934e2e808c951cc77d0c358ee6e4c1ec94bbdaf60
+verified_at: 2027-01-01T00:11:51Z
+verified_event: sha256:86e941636f7531e042f649144f69d414e503687473ce85416dc7b6c23b1564c3
+completed_at: 2027-01-01T00:14:10Z
+completed_event: sha256:12e8e2223b43b74145ce3fb9b1b57c35bbf73dfc13e0bff994b3e276303aa510
+evidence:
+  - covers: "issue_trace_on_the_inspector"
+    type: ci
+    command: "bash test/run.sh 1080_the_issues_are_browsed 1091_no_link_on_the_ui_is_dead"
+    result: "both pass in validate run 53019172850 on 2560fc060516 with the ui::prs tests: the issue's page lists its branches and commits from the trace, says when none names it, and links a commit only to a known forge"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/53019172850"
+    commit: 2560fc060516d07ab29a545dc32f2dbf33a9f2e0
+    recorded_at: 2027-01-01T00:13:10Z
+  - covers: "trace_panel_is_off_the_first_paint"
+    type: ci
+    command: "bash test/run.sh 1096_no_screen_waits_for_a_source"
+    result: "passes in validate run 53019172850 on 2560fc060516 with ui::prs::tests::the_trace_panel_answers_one_issue_off_the_first_paint"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/53019172850"
+    commit: 2560fc060516d07ab29a545dc32f2dbf33a9f2e0
+    recorded_at: 2027-01-01T00:13:37Z
