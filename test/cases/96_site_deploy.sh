@@ -41,13 +41,15 @@ while IFS="$(printf '\t')" read -r c_id c_mount c_artifact c_producer; do
 done <<EOF
 $composed
 EOF
-# the derived-data check reads the tool version from bin/majordomus and the commit from git,
-# and the Rust check needs a built executable; both belong to CI's gate, so the case builds
-# site/public itself and publishes with --skip-build, which is how the workflow calls it too.
-expect_exit 0 scripts/site-build
-# the build regenerates site/data/generated/source.json with a generation time; that is
-# the build's, not a change of ours, and the deploy's dirty-tree check must see a clean tree
-git checkout -q -- .
+# Build from the committed data, as Pages and case 12 do (I5274). Regenerating
+# delivery.json at a merge commit can dirty the build and remove its source links.
+# Restoring the checkout afterwards cannot repair a page built without those links.
+expect_exit 0 scripts/site-build --no-data
+jq -e --arg head "$(git rev-parse HEAD)" '.commit == $head and .dirty == false' \
+  site/public/build.json >/dev/null \
+  || { echo "    the site was not built from a clean checkout of HEAD"; exit 1; }
+git diff --exit-code --quiet HEAD -- \
+  || { echo "    the build changed tracked files"; exit 1; }
 # What the publication model says a publication holds and the site build does not compose (the
 # UI's snapshot, ADR 0141) is placed by the deploy job of the pages workflow, between the check
 # and the push. The case stands where that job stands, so it places a stand-in read at this
