@@ -48,7 +48,7 @@ expect_exit 0 scripts/site-build --no-data
 jq -e --arg head "$(git rev-parse HEAD)" '.commit == $head and .dirty == false' \
   site/public/build.json >/dev/null \
   || { echo "    the site was not built from a clean checkout of HEAD"; exit 1; }
-git diff --exit-code --quiet HEAD -- \
+git --no-pager diff --quiet HEAD -- \
   || { echo "    the build changed tracked files"; exit 1; }
 # What the publication model says a publication holds and the site build does not compose (the
 # UI's snapshot, ADR 0141) is placed by the deploy job of the pages workflow, between the check
