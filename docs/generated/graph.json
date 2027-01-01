@@ -67238,12 +67238,12 @@
           "scope": [
             "site/i18n/cs/memory",
             "site/i18n/cs/guide.json",
-            "test/cases/3726_the_czech_copy_says_it_right.sh",
+            "test/cases/5240_the_czech_copy_says_it_right.sh",
             ".ai/repo/project/issues/I3753.yaml"
           ],
           "slug": "the-czech-copy-says-it-right",
           "validation": [
-            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3726_the_czech_copy_says_it_right",
+            "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 5240_the_czech_copy_says_it_right",
             "env -u MAJORDOMUS_SHARE -u MAJORDOMUS_HTTP_HOST -u MJ_ROOT bash test/run.sh 3590_the_site_is_derived_in_every_language",
             "scripts/site-build && scripts/site-check"
           ]
@@ -127306,6 +127306,13 @@
         "source": "test/cases/5217_a_hand_written_page_is_never_resolved_as_derived.sh"
       },
       {
+        "id": "majordomus://test/test/cases/5240_the_czech_copy_says_it_right.sh",
+        "kind": "test",
+        "label": "test/cases/5240_the_czech_copy_says_it_right.sh",
+        "route": "/cockpit/objects/test/test-cases-5240-the-czech-copy-says-it-right-sh",
+        "source": "test/cases/5240_the_czech_copy_says_it_right.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/5242_readme_claims_bound.sh",
         "kind": "test",
         "label": "test/cases/5242_readme_claims_bound.sh",
@@ -182763,6 +182770,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/5240_the_czech_copy_says_it_right.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/5242_readme_claims_bound.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -188019,8 +188031,8 @@
       }
     ],
     "metadata": {
-      "nodes": 5044,
-      "edges": 11322,
+      "nodes": 5045,
+      "edges": 11323,
       "acyclic": false,
       "truncated": false
     }
