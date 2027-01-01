@@ -943,3 +943,124 @@ fn the_api_page_runs_only_the_scripts_it_ships() {
         "both CDN files are pinned by hash"
     );
 }
+
+#[test]
+fn access_configuration_rejects_invalid_values_and_redacts_debug_output() {
+    let access = Access::with_token(Some(TOKEN)).unwrap();
+    let debug = format!("{access:?}");
+    assert!(debug.contains("<set>"));
+    assert!(!debug.contains(TOKEN));
+    let invalid = format!("{TOKEN} space");
+    assert!(Access::with_token(Some(&invalid))
+        .unwrap_err()
+        .contains("not printable ASCII"));
+}
+
+#[test]
+fn a_short_access_value_prevents_server_startup() {
+    let f = Fixture::new();
+    let output = common::majordomus()
+        .args(["serve", "--port", "0"])
+        .current_dir(f.root())
+        .env("MAJORDOMUS_SHARE", common::dist_share())
+        .env(majordomus_cli::http::access::TOKEN_ENV, "short")
+        .output()
+        .expect("run the fixture server");
+    assert_eq!(output.status.code(), Some(13));
+    let reason = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        reason.contains("5 bytes; a token is at least 32"),
+        "{reason}"
+    );
+}
+
+#[test]
+fn a_proxy_or_an_advertised_endpoint_requires_access_even_over_loopback() {
+    use majordomus_cli::http::access::{BEHIND_PROXY_ENV, TOKEN_ENV};
+    for (args, behind) in [
+        (&[][..], "1"),
+        (&["--advertise", "https://example.invalid"][..], "0"),
+    ] {
+        let f = Fixture::new();
+        let server = common::Served::start_with_env(
+            &f.root(),
+            args,
+            &[(BEHIND_PROXY_ENV, behind), (TOKEN_ENV, "")],
+        );
+        let (status, _, _) = server.request("GET", "/api/v1/repository", None);
+        assert_eq!(status, 401, "args={args:?}, proxy={behind}");
+    }
+}
+
+#[test]
+fn an_unknown_method_does_not_inherit_the_health_checks_access() {
+    let f = Fixture::new();
+    let (app, router, _) = router(&f);
+    let live = app
+        .context
+        .registry
+        .get("health.live")
+        .unwrap()
+        .exposure
+        .http
+        .as_ref()
+        .unwrap();
+    let ask = |method| {
+        router.handle(&stranger(
+            PUBLIC,
+            Request::parse_target(method, &live.path, Vec::new()),
+        ))
+    };
+    assert_eq!(ask("GET").status, 200);
+    assert_eq!(ask("BREW").status, 401);
+}
+
+#[test]
+fn a_topology_that_cannot_be_served_is_explained_to_this_machine_alone() {
+    use majordomus_cli::web::model::{
+        Availability, Category, Mount, Surface, SurfaceKind, Topology, Visibility,
+    };
+    let f = Fixture::new();
+    let ctx = common::load_app(&f).context;
+    // a route this executable is said to answer and binds no handler to: the resolution
+    // refuses the whole topology
+    let mut surfaces = ctx.web.surfaces.clone();
+    surfaces.push(Surface {
+        id: "unbound".into(),
+        title: "Unbound".into(),
+        category: Category::Report,
+        visibility: Visibility::Public,
+        kind: SurfaceKind::NativeRoute,
+        mount: Mount::parse("/unbound").expect("a mount"),
+        producer: "test".into(),
+        feature: None,
+        artifact: None,
+        index: None,
+        availability: Availability::ServedOnly,
+        built_from: None,
+        provenance: std::collections::BTreeMap::new(),
+    });
+    let broken = Arc::new(ctx.with_web(Arc::new(Topology::new(surfaces))));
+    let router = Router::new(broken, "test");
+    assert!(router.served().is_err(), "the topology does not resolve");
+    let ask = |from: Option<&str>| {
+        router.handle(
+            &Request::parse_target("GET", "/api/v1/repository", Vec::new())
+                .with_remote(from.map(|a| a.parse().unwrap())),
+        )
+    };
+    let stranger = ask(Some(PUBLIC));
+    assert_eq!(stranger.status, 401, "{}", stranger.body.text());
+    assert!(
+        !stranger.body.text().contains("unbound"),
+        "a stranger is not told why: {}",
+        stranger.body.text()
+    );
+    let local = ask(None);
+    assert_eq!(local.status, 500, "{}", local.body.text());
+    assert!(
+        local.body.text().contains("unbound"),
+        "{}",
+        local.body.text()
+    );
+}

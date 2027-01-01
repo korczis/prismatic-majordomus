@@ -2126,6 +2126,42 @@ mod tests {
     }
 
     #[test]
+    fn the_callers_board_checkout_exempts_its_branch_from_delivery_holds() {
+        let repo = planned(&[("I0001", &[], &["src/a"])]);
+        let live = repo.context().unwrap();
+        let peer = live.peers.attach(crate::peers::Transport::Http);
+        let mut list = live
+            .execute("peers.list", json!({ "checkouts": "this" }))
+            .expect("the board");
+        let ctx = canned_context(&repo);
+        let root = repo.root().canonicalize().unwrap();
+        let branch = "fix/I0001";
+        let caller = list["peers"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|row| row["id"] == json!(peer.as_str()))
+            .unwrap();
+        caller["checkout"] = json!({
+            "id": "here", "worktree": root, "branch": branch, "this_checkout": true
+        });
+        can("peers.list", Some(list));
+        let session = format!("board-{}", peer.as_str());
+        let mut own = Vec::new();
+        let source = board_holds(&ctx, &root, Some(&session), &mut Vec::new(), &mut own);
+        can("peers.list", None);
+        assert_eq!(source.holds, 0);
+        assert_eq!(own, [branch]);
+
+        let item = flight("I0001", "branch", None, Some(("origin/fix/I0001", true)));
+        let reading = report(vec![item], &[]);
+        let (_, other) = holds_of(reading.clone(), &[]);
+        assert_eq!(other.len(), 1);
+        let (_, mine) = holds_of(reading, &[own[0].as_str()]);
+        assert!(mine.is_empty(), "{mine:?}");
+    }
+
+    #[test]
     fn a_draft_and_a_local_branch_hold_other_callers_and_keep_their_names() {
         let mut draft = flight("I0001", "pr_open", Some((7, "fix/I0001")), None);
         draft["pr_open"]["draft"] = json!(true);
