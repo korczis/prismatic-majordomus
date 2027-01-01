@@ -31,3 +31,18 @@ validation:
 evidence_required:
   - "test_a_release_reaches_every_linked_runtime"
 depends_on: []
+started_at: 2027-01-01T00:06:30Z
+started_event: sha256:0153da71cd4d8ef3825ec2dd005002a813db633e22f8d53166e2970d47f582cc
+updated_at: 2027-01-01T00:09:25Z
+verified_at: 2027-01-01T00:07:33Z
+verified_event: sha256:e25a0fff23985cf5c7acbe92ea81bf56b97d888f434bc219ad2f42260a3b0616
+completed_at: 2027-01-01T00:09:25Z
+completed_event: sha256:c5ef90a5677c9a133dc8e690aeedd091cf3ae53391cf58a42522203f09cdc76b
+evidence:
+  - covers: "test_a_release_reaches_every_linked_runtime"
+    type: ci
+    command: "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::"
+    result: "the named test passes in validate run 53019172850 on 2560fc060516, with case 130_mesh: a release written while no round gets through is delivered by the next one, in order; the doctor's replication check names the runtime meanwhile"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/53019172850"
+    commit: 2560fc060516d07ab29a545dc32f2dbf33a9f2e0
+    recorded_at: 2027-01-01T00:08:45Z

@@ -87,4 +87,3 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4850` | shares lib/doctor.sh with I5224; they may not run concurrently |
 | WARN | `scope_conflict` | `I4850` | shares scripts/ci/run-plan with I5381; they may not run concurrently |
 | WARN | `scope_conflict` | `I4856` | shares apps/majordomus-cli/src/http/follow.rs with I4893; they may not run concurrently |
-| WARN | `scope_conflict` | `I4856` | shares apps/majordomus-cli/src/http/follow.rs with I5055; they may not run concurrently |

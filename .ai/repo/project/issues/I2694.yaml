@@ -27,4 +27,18 @@ validation:
 evidence_required:
   - "promoted_note_resolves_in_a_second_clone_case"
 created_at: 2026-10-14
-updated_at: 2026-10-14
+updated_at: 2027-01-01T00:02:12Z
+started_at: 2026-12-31T23:59:12Z
+started_event: sha256:edd028f147134cf43c5ea03bd718e6ef2c1183810f446ac95623bc82de52d937
+verified_at: 2027-01-01T00:00:16Z
+verified_event: sha256:242909feb6ffb6011bd2c3b207c3b006fe5d9d87d604df7c4aaeb2e43a7a18a1
+completed_at: 2027-01-01T00:02:12Z
+completed_event: sha256:20bf76e344563ad8621994d4222a6efdca9972f87682b91f19c00ddeb4115bd3
+evidence:
+  - covers: "promoted_note_resolves_in_a_second_clone_case"
+    type: ci
+    command: "bash test/run.sh 5292_a_promoted_note_resolves_in_a_second_clone"
+    result: "passes in validate run 53019172850 on 2560fc060516: an open episode's candidate is refused naming session close, and the promoted note checks in a second clone"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/53019172850"
+    commit: 2560fc060516d07ab29a545dc32f2dbf33a9f2e0
+    recorded_at: 2027-01-01T00:01:22Z

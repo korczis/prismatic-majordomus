@@ -125,7 +125,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares apps/majordomus-cli/src/capability/builtin/mcp.rs with I4468; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares apps/majordomus-cli/tests/providers_projection.rs with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4483; they may not run concurrently |
-| WARN | `scope_conflict` | `I2148` | shares test/cases with I4485; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares apps/majordomus-cli/src/capability/builtin/mcp.rs with I4486; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4488; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4495; they may not run concurrently |
@@ -171,14 +170,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4702; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares share/skeleton with I4704; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares share/skeleton with I4706; they may not run concurrently |
-| WARN | `scope_conflict` | `I2148` | shares test/cases with I4718; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4741; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4753; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4754; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4778; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4780; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares share/skeleton with I4781; they may not run concurrently |
-| WARN | `scope_conflict` | `I2148` | shares test/cases with I4783; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares share/skeleton with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares share/skeleton with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I4791; they may not run concurrently |
@@ -210,7 +207,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5021; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5022; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5048; they may not run concurrently |
-| WARN | `scope_conflict` | `I2148` | shares docs/MCP.md with I5055; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5059; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5077; they may not run concurrently |
 | WARN | `scope_conflict` | `I2148` | shares test/cases with I5089; they may not run concurrently |
@@ -240,7 +236,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I2840` | shares apps/majordomus-cli/src/commands/mcp.rs with I4622; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares apps/majordomus-cli/src/mcp with I4849; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares apps/majordomus-cli/src/http/mcp.rs with I4893; they may not run concurrently |
-| WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I5055; they may not run concurrently |
 | WARN | `scope_conflict` | `I2840` | shares docs/MCP.md with I5089; they may not run concurrently |
 | WARN | `scope_conflict` | `I3992` | shares apps/majordomus-cli/src/mesh/cooperation.rs with I3993; they may not run concurrently |
 | WARN | `scope_conflict` | `I3992` | shares apps/majordomus-cli/src/mesh/journal.rs with I3994; they may not run concurrently |

@@ -31,7 +31,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3214` | shares share/ui/ui.js with I3793; they may not run concurrently |
 | WARN | `scope_conflict` | `I3214` | shares apps/majordomus-cli/src/ui/shell.rs with I4327; they may not run concurrently |
 | WARN | `scope_conflict` | `I3214` | shares share/ui/src/ui.css with I4483; they may not run concurrently |
-| WARN | `scope_conflict` | `I3214` | shares docs/MAJORDOMUS_UI.md with I4485; they may not run concurrently |
 | WARN | `scope_conflict` | `I3214` | shares share/ui/ui.js with I4494; they may not run concurrently |
 | WARN | `scope_conflict` | `I3214` | shares docs/MAJORDOMUS_UI.md with I4495; they may not run concurrently |
 | WARN | `scope_conflict` | `I3214` | shares docs/MAJORDOMUS_UI.md with I4853; they may not run concurrently |

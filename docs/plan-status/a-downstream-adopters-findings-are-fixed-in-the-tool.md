@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-downstream-adopters-findings-are-fixed-in-the-tool](https://majordomus.dev/plan/a-downstream-adopters-findings-are-fixed-in-the-tool/) | ACTIVE | 3/19 | 12 | 4 | 0 | 0 | 0 | An adopter on the next release gets each of those readings right without a local workaround: what answers is reported as answering, its proofs count, its hooks and ratchet come from the skeleton, its plan says what a change re-opens and which requirement is untraced, its owner's commits are the owner's, its tracker hears about progress once, every mention is a link both ways, optional fields are explicit, and doctor stays inside its budget. |
+| [a-downstream-adopters-findings-are-fixed-in-the-tool](https://majordomus.dev/plan/a-downstream-adopters-findings-are-fixed-in-the-tool/) | ACTIVE | 4/19 | 12 | 3 | 0 | 0 | 0 | An adopter on the next release gets each of those readings right without a local workaround: what answers is reported as answering, its proofs count, its hooks and ratchet come from the skeleton, its plan says what a change re-opens and which requirement is untraced, its owner's commits are the owner's, its tracker hears about progress once, every mention is a link both ways, optional fields are explicit, and doctor stays inside its budget. |
 
 ## Issues
 
@@ -20,8 +20,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I4780](https://majordomus.dev/plan/i4780/) | READY | 0 | — | `majordomus credential probe <service>` asks every declared source of one credential whether the service accepts it, and reports a status per source without ever printing the value |
 | [I4781](https://majordomus.dev/plan/i4781/) | READY | 0 | — | A project rule proved by its tests is in the registry: gated mode (`x-majordomus: tests: [...]`) is counted as enforced, and doctor resolves every named test in the adopter's tree |
 | [I4782](https://majordomus.dev/plan/i4782/) | BLOCKED | 1 | I4781 | Every project rule reaches a declared principle and every principle is refined by a rule: a generic coverage check over the rule dependency graph |
-| [I4783](https://majordomus.dev/plan/i4783/) | READY | 0 | — | An enforcement entry with `args: []` is proved wired by a hook line that invokes its path alone |
-| [I4784](https://majordomus.dev/plan/i4784/) | BLOCKED | 1 | I4783 | init offers versioned hooks: tracked `.githooks/` with the two tool lines and a slot for repository gates, `core.hooksPath` set for the clone, and every line an enforcement entry doctor proves |
+| [I4783](https://majordomus.dev/plan/i4783/) | DONE | 0 | — | An enforcement entry with `args: []` is proved wired by a hook line that invokes its path alone |
+| [I4784](https://majordomus.dev/plan/i4784/) | READY | 1 | I4783 | init offers versioned hooks: tracked `.githooks/` with the two tool lines and a slot for repository gates, `core.hooksPath` set for the clone, and every line an enforcement entry doctor proves |
 | [I4786](https://majordomus.dev/plan/i4786/) | BLOCKED | 2 | I4784 | `majordomus campsite` leaves every branch no worse than its merge base: declared metrics measured on both sides, a grown one refused, wired into pre-push and CI |
 | [I4787](https://majordomus.dev/plan/i4787/) | READY | 1 | I4261 | A plan declares its requirement sources, and plan validate names every requirement no issue traces and every trace no source holds |
 | [I4788](https://majordomus.dev/plan/i4788/) | READY | 0 | — | plan validate against a base revision names every milestone a change re-opens and every issue it moves from READY to BLOCKED, with the edit that did it |
@@ -39,7 +39,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | level | code | subject | message |
 |---|---|---|---|
-| WARN | `scope_conflict` | `I4781` | shares lib/doctor.sh with I4783; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares share/skeleton/policy.yaml with I4788; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares share/skeleton/policy.yaml with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares lib/doctor.sh with I4793; they may not run concurrently |
@@ -48,11 +47,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I4781` | shares lib/doctor.sh with I4850; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares share/skeleton/ai/repo/rules/README.md with I4892; they may not run concurrently |
 | WARN | `scope_conflict` | `I4781` | shares lib/doctrine.sh with I5224; they may not run concurrently |
-| WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I4793; they may not run concurrently |
-| WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I4805; they may not run concurrently |
-| WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I4850; they may not run concurrently |
-| WARN | `scope_conflict` | `I4783` | shares lib/doctor.sh with I5224; they may not run concurrently |
-| WARN | `scope_conflict` | `I4787` | shares docs/PLANNING.md with I5425; they may not run concurrently |
+| WARN | `scope_conflict` | `I4784` | shares share/skeleton/policy.yaml with I4790; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares share/skeleton/policy.yaml with I4789; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares lib/plan.sh with I4792; they may not run concurrently |
 | WARN | `scope_conflict` | `I4788` | shares share/skeleton/policy.yaml with I4793; they may not run concurrently |

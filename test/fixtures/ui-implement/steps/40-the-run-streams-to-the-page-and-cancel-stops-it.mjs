@@ -55,6 +55,7 @@ const SPREAD_MS = 200;
 // note in the page when each text is first drawn as an output line. The page's own clock is
 // read: counting lines from here took a round trip, which on a loaded runner outlasted the
 // worker's whole output, so lines that had arrived one by one were read as arriving together.
+// The body is watched, not the panel: the page's own reading replaces the screen the panel is in.
 const stampArrivals = (page, ...texts) => page.evaluate((wanted) => {
   const at = {};
   window.mjArrivals = at;
@@ -63,7 +64,7 @@ const stampArrivals = (page, ...texts) => page.evaluate((wanted) => {
     for (const text of wanted) {
       if (!(text in at) && drawn.some((l) => l.textContent.includes(text))) at[text] = performance.now();
     }
-  }).observe(document.querySelector('#implement'), { childList: true, subtree: true, characterData: true });
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
 }, texts);
 
 // confirm the preview and return the block of the run of `label`, once the server answered the

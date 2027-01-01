@@ -31,4 +31,18 @@ evidence_required:
   - "case_45_push_dates_the_landing"
 serves: []
 created_at: 2026-12-31
-updated_at: 2026-12-31
+updated_at: 2026-12-31T23:49:33Z
+started_at: 2026-12-31T23:48:07Z
+started_event: sha256:592349ccedb275ac58e62bafff9b1ecba7a9d219c5d82787c465750844286d2d
+verified_at: 2026-12-31T23:48:34Z
+verified_event: sha256:0e9bb3bb02bba92de2ca9613353e3a6876df24b6865f49332f6c016a9861554d
+completed_at: 2026-12-31T23:49:33Z
+completed_event: sha256:7c3966f16a63e97ff899c18ddef4c0205eb2db98b1ccf6aa8a045cafa46544a5
+evidence:
+  - covers: "case_45_push_dates_the_landing"
+    type: ci
+    command: "bash test/run.sh 45_github_projection"
+    result: "passes in validate run 53019172850 on 2560fc060516: a record is dated by the push that landed it, over every page of pushes, and by its commit when the pushes cannot be read"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/53019172850"
+    commit: 2560fc060516d07ab29a545dc32f2dbf33a9f2e0
+    recorded_at: 2026-12-31T23:49:08Z
