@@ -192,12 +192,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </div>
 <div class="mx-auto max-w-screen-xl px-4 py-10 sm:px-6 lg:px-8">
   <div class="min-w-0">
-  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span>
+  <p class="flex flex-wrap items-center gap-3"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>DONE</span>
 <span class="text-sm text-body">wave 0 · p1 · implementation profile · parallel safe</span></p>
   <p class="mt-3 text-sm text-body">Part of <a href="https://majordomus.dev/plan/mesh-journal-converges/" class="text-fg-brand underline">mesh-journal-converges — The cooperation journal is durable, converges under any delivery order, and never lets a stale claim win</a>.</p>
-  <div class="mt-6 rounded-base border border-default bg-neutral-primary-soft p-4">
-    <p class="text-sm text-body">Ready. Every dependency is done, so <code class="font-mono text-heading">majordomus plan start I3444</code> will be accepted.</p>
-  </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Objective</h2>
   <p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Make a claim release either reach every linked runtime or be refused: (a) mesh.release (MCP majordomus_mesh_release, POST /api/v1/mesh/claims/release) refuses with not_active, naming the reason, when the runtime that holds the claim&#39;s stream is not replicating, instead of answering with a written event that no linked runtime will ever see; and (b) a journal written while the runtime was not replicating is caught up by every linked runtime once replication resumes, so a release already written is folded everywhere.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Why</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">Found on 2026-10-19 while the owner&#39;s /ui/roadmap fixes were being claimed. The session that holds the release seat (9c) released claims c-4976f99ae66b, c-5dd3dfe0fda9, c-effc074ec6f2 and c-76d4d93c073e through its server on 127.0.0.1:8741, and the releases were written there (events 551 and 552 on stream 8241af227eccef89). That server answers GET /api/v1/mesh/state with active: null. The live primary server on 127.0.0.1:51311 (mesh active) still folds the claims as exclusive and held, and does not list stream 8241af227eccef89 among its streams, so an exclusive claim on the same paths stays refused with claim_conflict. The acquisitions had replicated while that mesh was active; the releases never did. The milestone promises that a stale claim never wins, and today it wins indefinitely. 9c and 2b confirmed the defect on the mesh.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Current state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">apps/majordomus-cli/src/capability/builtin/mesh.rs:998-1000 mesh_release calls cooperation(ctx)?.release(...); cooperation() at :246-256 refuses only when no Cooperation is running in the process. apps/majordomus-cli/src/mesh/cooperation.rs:3596-3612 release checks ownership and existence, then writes ClaimReleased to this runtime&#39;s journal. Nothing in either path asks whether the journal is being replicated to linked runtimes, and nothing replays to a linked runtime the events written while replication was off: a release written then stays local to the holder&#39;s journal.</p><h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Desired state</h2><p class="mt-2 max-w-3xl break-words text-base leading-relaxed text-body">A release on a runtime that is not replicating is refused as not_active with its reason, or is accepted and provably delivered: when replication resumes, each linked runtime folds every event the holder wrote in between, in order, and a claim released on the holder reads released on every linked runtime. mesh doctor names a runtime that holds live claims while not replicating.</p>
@@ -223,17 +220,22 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <ul class="mt-3 list-disc space-y-1 break-words ps-5 text-sm text-body"><li class="font-mono text-heading break-words">test_a_release_reaches_every_linked_runtime</li></ul>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Evidence</h2>
-  <p class="mt-2 text-sm text-body">None recorded. Every token above needs a command or an artifact behind it before this issue can be completed; narrative is refused.</p>
+  <div class="mt-4 overflow-x-auto rounded-base border border-default" tabindex="0">
+    <table class="w-full min-w-[34rem] text-left text-sm" tabindex="0">
+      <thead class="bg-neutral-secondary-soft text-xs uppercase tracking-wide text-body-subtle"><tr><th scope="col" class="px-4 py-2">covers</th><th scope="col" class="px-4 py-2">type</th><th scope="col" class="px-4 py-2">command</th><th scope="col" class="px-4 py-2">result</th><th scope="col" class="px-4 py-2">at commit</th></tr></thead>
+      <tbody><tr class="border-t border-default align-top"><td class="px-4 py-2 font-mono text-xs text-heading">test_a_release_reaches_every_linked_runtime</td><td class="px-4 py-2 font-mono text-xs text-body">ci</td><td class="px-4 py-2 font-mono text-xs text-body break-words">cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib mesh::</td><td class="px-4 py-2 text-body">the named test passes in validate run 53019172850 on 2560fc060516, with case 130_mesh: a release written while no round gets through is delivered by the next one, in order; the doctor&#39;s replication check names the runtime meanwhile</td><td class="px-4 py-2 font-mono text-xs text-body-subtle"><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/2560fc060516d07ab29a545dc32f2dbf33a9f2e0" class="underline">2560fc0</a></td></tr></tbody>
+    </table>
+  </div>
 
   <h2 class="mt-10 text-xl font-semibold tracking-tight text-heading">Timeline</h2>
   <dl class="mt-3 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3">
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">started</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verified</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
-    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">completed</dt><dd class="mt-1 font-mono text-sm text-heading break-words">—</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">started</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2027-01-01T00:06:30Z</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">verified</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2027-01-01T00:07:33Z</dd></div>
+    <div><dt class="font-mono text-xs uppercase tracking-wide text-body-subtle">completed</dt><dd class="mt-1 font-mono text-sm text-heading break-words">2027-01-01T00:09:25Z</dd></div>
   </dl>
   <p class="mt-3 max-w-3xl text-sm text-body">Those three fields, the evidence above and the state of the dependencies are all the status is made of. There is no status field to disagree with them.</p>
 
-  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/2560fc060516d07ab29a545dc32f2dbf33a9f2e0/.ai/repo/project/issues/I3444.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I3444.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I3444</code>.</p>
+  <p class="mt-8 text-sm text-body">Canonical record: <a data-forge="file" href="https://github.com/korczis/prismatic-majordomus/blob/a728ca66812223cbb4f1b149bf6aca26012482e8/.ai/repo/project/issues/I3444.yaml" class="break-all font-mono text-fg-brand underline inline-block py-1">.ai/repo/project/issues/I3444.yaml</a>. Read it back with <code class="font-mono text-heading">majordomus plan show I3444</code>.</p>
 </div>
 
 </div>
@@ -283,16 +285,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Project</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/2560fc060516d07ab29a545dc32f2dbf33a9f2e0/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/2560fc060516d07ab29a545dc32f2dbf33a9f2e0/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/2560fc060516d07ab29a545dc32f2dbf33a9f2e0/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/a728ca66812223cbb4f1b149bf6aca26012482e8/LICENSE" class="hover:text-heading hover:underline">MIT licence</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/a728ca66812223cbb4f1b149bf6aca26012482e8/SECURITY.md" class="hover:text-heading hover:underline">Security policy</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/a728ca66812223cbb4f1b149bf6aca26012482e8/CONTRIBUTING.md" class="hover:text-heading hover:underline">Contributing guide</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.6.0">v1.6.0</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/2560fc060516d07ab29a545dc32f2dbf33a9f2e0" class="font-mono underline">2560fc0</a> · inputs <span class="font-mono">904d56960487</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.6.0">v1.6.0</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/a728ca66812223cbb4f1b149bf6aca26012482e8" class="font-mono underline">a728ca6</a> · inputs <span class="font-mono">7d15481f86be</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>

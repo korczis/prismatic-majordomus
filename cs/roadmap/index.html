@@ -184,12 +184,12 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 <p>Uvedený je každý milník, který plán obsahuje, v pořadí grafu, a žádný nechybí kvůli poli, které někdo vyplnil nebo nevyplnil. Milník, který už vyšel, ukazuje release, který ho přinesl, a datum toho release: první záznam o release, který obsahuje jeho poslední přijatý úkol, odvozený ze záznamů a nikdy nepsaný ručně. Milník, který zatím žádný release nepřinesl, má označení <em>nevydáno</em> a ukazuje datum svého posledního doručeného úkolu, přečtené z historie. Pod ním jsou jeho úkoly seskupené podle deklarovaného stavu, každý s odkazem na vlastní stránku. Milník, který jmenuje tvrzení, ukazuje tvrzení, které by posunul z <em>plánovaného</em>. Jmenovat ho ještě neznamená povýšit ho: tvrzení se stává <strong>zaručeným</strong>, až pro něj existuje implementace, test chování a blokující CI job, a matice záruk bude do té doby uvádět <em>plánované</em>.</p>
 </article><dl class="mt-6 grid gap-x-6 gap-y-2 rounded-base border border-default bg-neutral-primary-soft p-4 text-sm sm:grid-cols-[auto_minmax(0,1fr)]" data-roadmap-observed>
   <dt class="text-body">Pozorováno</dt>
-  <dd class="min-w-0 break-words font-mono text-heading"><span data-observed-commit="2560fc060516d07ab29a545dc32f2dbf33a9f2e0"><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/2560fc060516d07ab29a545dc32f2dbf33a9f2e0" class="underline hover:text-fg-brand">2560fc06051</a></span>, committed <time datetime="2026-12-31T18:31:12+01:00" data-observed-time="2026-12-31T18:31:12+01:00">2026-12-31T18:31:12+01:00</time></dd>
+  <dd class="min-w-0 break-words font-mono text-heading"><span data-observed-commit="a728ca66812223cbb4f1b149bf6aca26012482e8"><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/a728ca66812223cbb4f1b149bf6aca26012482e8" class="underline hover:text-fg-brand">a728ca66812</a></span>, committed <time datetime="2027-01-01T01:36:16+01:00" data-observed-time="2027-01-01T01:36:16+01:00">2027-01-01T01:36:16+01:00</time></dd>
   <dt class="text-body">Milníky</dt>
   <dd class="text-heading">125, všechny, které plán obsahuje, v pořadí, které odvodí graf</dd><dt class="text-body">Úkoly</dt>
-  <dd class="min-w-0 break-words text-heading" data-roadmap-issues><span class="me-3 inline-block whitespace-nowrap"><span class="font-mono" data-roadmap-issue-status="READY">413</span> ready</span><span class="me-3 inline-block whitespace-nowrap"><span class="font-mono" data-roadmap-issue-status="BLOCKED">512</span> blocked</span><span class="me-3 inline-block whitespace-nowrap"><span class="font-mono" data-roadmap-issue-status="ACTIVE">3</span> active</span><span class="me-3 inline-block whitespace-nowrap"><span class="font-mono" data-roadmap-issue-status="VERIFY">6</span> verify</span><span class="me-3 inline-block whitespace-nowrap"><span class="font-mono" data-roadmap-issue-status="DONE">573</span> done</span><span class="me-3 inline-block whitespace-nowrap"><span class="font-mono" data-roadmap-issue-status="CANCELLED">25</span> cancelled</span></dd>
+  <dd class="min-w-0 break-words text-heading" data-roadmap-issues><span class="me-3 inline-block whitespace-nowrap"><span class="font-mono" data-roadmap-issue-status="READY">406</span> ready</span><span class="me-3 inline-block whitespace-nowrap"><span class="font-mono" data-roadmap-issue-status="BLOCKED">511</span> blocked</span><span class="me-3 inline-block whitespace-nowrap"><span class="font-mono" data-roadmap-issue-status="ACTIVE">3</span> active</span><span class="me-3 inline-block whitespace-nowrap"><span class="font-mono" data-roadmap-issue-status="VERIFY">6</span> verify</span><span class="me-3 inline-block whitespace-nowrap"><span class="font-mono" data-roadmap-issue-status="DONE">581</span> done</span><span class="me-3 inline-block whitespace-nowrap"><span class="font-mono" data-roadmap-issue-status="CANCELLED">25</span> cancelled</span></dd>
   <dt id="delivery" class="scroll-mt-24 text-body">Dodávka</dt>
-  <dd class="min-w-0 break-words text-heading">odvozeno z historie na <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/2560fc060516d07ab29a545dc32f2dbf33a9f2e0" class="font-mono underline hover:text-fg-brand">2560fc06051</a>: mergnuto a vydáno, každé odkazuje na commit nebo release, který je dokládá, a pojmenovává svůj pull request</dd>
+  <dd class="min-w-0 break-words text-heading">odvozeno z historie na <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/a728ca66812223cbb4f1b149bf6aca26012482e8" class="font-mono underline hover:text-fg-brand">a728ca66812</a>: mergnuto a vydáno, každé odkazuje na commit nebo release, který je dokládá, a pojmenovává svůj pull request</dd>
 </dl>
 
 <ol class="mt-8 space-y-4" data-roadmap-milestones>
@@ -615,23 +615,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </span>
     </div>
     <p class="mt-2 font-mono text-xs text-body" data-milestone-when>poslední doručení <time translate="no" datetime="2026-11-10T20:55:08Z">2026-11-10</time></p>
-    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="25" max="45" aria-label="Hotové povinné úkoly" data-milestone-bar="25/45"></progress>
+    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="26" max="45" aria-label="Hotové povinné úkoly" data-milestone-bar="26/45"></progress>
     <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-body">
-      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">25 z 45</dd></div><div class="flex gap-1"><dt>blokováno</dt><dd class="text-heading">10</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">9</dd></div><div class="flex gap-1"><dt>verify</dt><dd class="text-heading">1</dd></div>
+      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">26 z 45</dd></div><div class="flex gap-1"><dt>blokováno</dt><dd class="text-heading">10</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">8</dd></div><div class="flex gap-1"><dt>verify</dt><dd class="text-heading">1</dd></div>
     </dl><div class="mt-3 space-y-2">
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="READY" open>
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span> <span class="font-mono text-xs text-body">9 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span> <span class="font-mono text-xs text-body">8 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I0820">
             <a href="https://majordomus.dev/cs/plan/i0820/" class="shrink-0 font-mono text-xs text-heading underline">I0820</a>
             <span class="min-w-0 flex-1 basis-48 break-words text-body">Validátory katalogu, DAG, kontextu a příkazového povrchu čtou své vstupy jednou</span>
-            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="none">
-              <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
-            </span>
-          </li>
-          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I0841">
-            <a href="https://majordomus.dev/cs/plan/i0841/" class="shrink-0 font-mono text-xs text-heading underline">I0841</a>
-            <span class="min-w-0 flex-1 basis-48 break-words text-body">Ekvivalence cache dokázaná případy ve tvaru vlastností</span>
             <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="none">
               <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
             </span>
@@ -775,7 +768,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         </ul>
       </details>
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="DONE">
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">25 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">26 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I0817">
             <a href="https://majordomus.dev/cs/plan/i0817/" class="shrink-0 font-mono text-xs text-heading underline">I0817</a>
@@ -887,6 +880,13 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
             <span class="min-w-0 flex-1 basis-48 break-words text-body">bench compare a report největších regresí</span>
             <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="released">
               <span class="rounded border border-default px-1.5 py-0.5">released</span><a href="https://github.com/korczis/prismatic-majordomus/releases/tag/v1.0.0-alpha.10" class="underline">v1.0.0-alpha.10</a><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/da25e576de570fba638e8fc9dddfae8ec646cab1" class="underline">da25e57</a>
+            </span>
+          </li>
+          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I0841">
+            <a href="https://majordomus.dev/cs/plan/i0841/" class="shrink-0 font-mono text-xs text-heading underline">I0841</a>
+            <span class="min-w-0 flex-1 basis-48 break-words text-body">Ekvivalence cache dokázaná případy ve tvaru vlastností</span>
+            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="none">
+              <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
             </span>
           </li>
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I2068">
@@ -2151,22 +2151,10 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </span>
     </div>
     <p class="mt-2 font-mono text-xs text-body" data-milestone-when>poslední doručení <time translate="no" datetime="2026-11-07T00:37:04Z">2026-11-07</time></p>
-    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="14" max="17" aria-label="Hotové povinné úkoly" data-milestone-bar="14/17"></progress>
+    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="15" max="17" aria-label="Hotové povinné úkoly" data-milestone-bar="15/17"></progress>
     <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-body">
-      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">14 z 17</dd></div><div class="flex gap-1"><dt>blokováno</dt><dd class="text-heading">2</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">1</dd></div>
+      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">15 z 17</dd></div><div class="flex gap-1"><dt>blokováno</dt><dd class="text-heading">2</dd></div>
     </dl><div class="mt-3 space-y-2">
-      <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="READY" open>
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>PŘIPRAVENO</span> <span class="font-mono text-xs text-body">1 úkol</span></span></summary>
-        <ul class="divide-y divide-default border-t border-default">
-          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I5425">
-            <a href="https://majordomus.dev/cs/plan/i5425/" class="shrink-0 font-mono text-xs text-heading underline">I5425</a>
-            <span class="min-w-0 flex-1 basis-48 break-words text-body">A record a fast-forward landed is dated by its push, so it does not read as deleted on GitHub</span>
-            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="none">
-              <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
-            </span>
-          </li>
-        </ul>
-      </details>
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="BLOCKED" open>
         <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--blocked relative" data-status="blocked"><span aria-hidden="true">✕</span>BLOKOVÁNO</span> <span class="font-mono text-xs text-body">2 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
@@ -2187,7 +2175,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         </ul>
       </details>
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="DONE">
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">14 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">15 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I1401">
             <a href="https://majordomus.dev/cs/plan/i1401/" class="shrink-0 font-mono text-xs text-heading underline">I1401</a>
@@ -2285,6 +2273,13 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
             <span class="min-w-0 flex-1 basis-48 break-words text-body">An issue joins a closed milestone by number, so a record under a finished milestone can be created</span>
             <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="released">
               <span class="rounded border border-default px-1.5 py-0.5">released</span><a href="https://github.com/korczis/prismatic-majordomus/releases/tag/v1.0.1" class="underline">v1.0.1</a><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/22e476595988231290103b20b3512d8d41f065ea" class="underline">22e4765</a>
+            </span>
+          </li>
+          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I5425">
+            <a href="https://majordomus.dev/cs/plan/i5425/" class="shrink-0 font-mono text-xs text-heading underline">I5425</a>
+            <span class="min-w-0 flex-1 basis-48 break-words text-body">A record a fast-forward landed is dated by its push, so it does not read as deleted on GitHub</span>
+            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="none">
+              <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
             </span>
           </li>
         </ul>
@@ -2410,12 +2405,12 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </span>
     </div>
     <p class="mt-2 font-mono text-xs text-body" data-milestone-when>poslední doručení <time translate="no" datetime="2026-12-30T03:45:03Z">2026-12-30</time></p>
-    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="85" max="122" aria-label="Hotové povinné úkoly" data-milestone-bar="85/122"></progress>
+    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="86" max="122" aria-label="Hotové povinné úkoly" data-milestone-bar="86/122"></progress>
     <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-body">
-      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">85 z 122</dd></div><div class="flex gap-1"><dt>blokováno</dt><dd class="text-heading">13</dd></div><div class="flex gap-1"><dt>zrušeno</dt><dd class="text-heading">1</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">24</dd></div>
+      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">86 z 122</dd></div><div class="flex gap-1"><dt>blokováno</dt><dd class="text-heading">13</dd></div><div class="flex gap-1"><dt>zrušeno</dt><dd class="text-heading">1</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">23</dd></div>
     </dl><div class="mt-3 space-y-2">
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="READY" open>
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span> <span class="font-mono text-xs text-body">24 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span> <span class="font-mono text-xs text-body">23 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I1505">
             <a href="https://majordomus.dev/cs/plan/i1505/" class="shrink-0 font-mono text-xs text-heading underline">I1505</a>
@@ -2478,13 +2473,6 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
             <span class="min-w-0 flex-1 basis-48 break-words text-body">A session reads whether it is current, attached, announced and useful, from one capability</span>
             <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="none">
               <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
-            </span>
-          </li>
-          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I2694">
-            <a href="https://majordomus.dev/cs/plan/i2694/" class="shrink-0 font-mono text-xs text-heading underline">I2694</a>
-            <span class="min-w-0 flex-1 basis-48 break-words text-body">Povýšená poznámka se vyřeší v každém checkoutu, ne jen tam, kde byla povýšena</span>
-            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="merged">
-              <span class="rounded border border-default px-1.5 py-0.5">merged</span><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/7526ef1acf74b51728ff1251b2f41a215060b017" class="underline">7526ef1</a>
             </span>
           </li>
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I2698">
@@ -2684,7 +2672,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         </ul>
       </details>
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="DONE">
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">85 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">86 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I1501">
             <a href="https://majordomus.dev/cs/plan/i1501/" class="shrink-0 font-mono text-xs text-heading underline">I1501</a>
@@ -2992,6 +2980,13 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
             <span class="min-w-0 flex-1 basis-48 break-words text-body">Kontroly Observatory jsou uzavřeny důkazy: snímky obrazovky, naměřené snímkové frekvence, soak, cvičení obnovy</span>
             <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="released">
               <span class="rounded border border-default px-1.5 py-0.5">released</span><a href="https://github.com/korczis/prismatic-majordomus/releases/tag/v0.26.0" class="underline">v0.26.0</a><a data-forge="pull" href="https://github.com/korczis/prismatic-majordomus/pull/1129" class="underline" title="pull request, který ho mergnul">#1129</a><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/2ca25bb9cf91a6ea2aa3fe5eb013d44079e6375d" class="underline">2ca25bb</a>
+            </span>
+          </li>
+          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I2694">
+            <a href="https://majordomus.dev/cs/plan/i2694/" class="shrink-0 font-mono text-xs text-heading underline">I2694</a>
+            <span class="min-w-0 flex-1 basis-48 break-words text-body">Povýšená poznámka se vyřeší v každém checkoutu, ne jen tam, kde byla povýšena</span>
+            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="merged">
+              <span class="rounded border border-default px-1.5 py-0.5">merged</span><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/7526ef1acf74b51728ff1251b2f41a215060b017" class="underline">7526ef1</a>
             </span>
           </li>
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I2695">
@@ -5695,25 +5690,18 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </span>
     </div>
     <p class="mt-2 font-mono text-xs text-body" data-milestone-when>poslední doručení <time translate="no" datetime="2026-12-23T02:16:22Z">2026-12-23</time></p>
-    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="7" max="16" aria-label="Hotové povinné úkoly" data-milestone-bar="7/16"></progress>
+    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="8" max="16" aria-label="Hotové povinné úkoly" data-milestone-bar="8/16"></progress>
     <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-body">
-      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">7 z 16</dd></div><div class="flex gap-1"><dt>blokováno</dt><dd class="text-heading">1</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">8</dd></div>
+      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">8 z 16</dd></div><div class="flex gap-1"><dt>blokováno</dt><dd class="text-heading">1</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">7</dd></div>
     </dl><div class="mt-3 space-y-2">
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="READY" open>
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span> <span class="font-mono text-xs text-body">8 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span> <span class="font-mono text-xs text-body">7 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I2874">
             <a href="https://majordomus.dev/cs/plan/i2874/" class="shrink-0 font-mono text-xs text-heading underline">I2874</a>
             <span class="min-w-0 flex-1 basis-48 break-words text-body">A replicated mesh notice carries what a seat did, so a removal or a prune is seen on every machine</span>
             <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="none">
               <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
-            </span>
-          </li>
-          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I3444">
-            <a href="https://majordomus.dev/cs/plan/i3444/" class="shrink-0 font-mono text-xs text-heading underline">I3444</a>
-            <span class="min-w-0 flex-1 basis-48 break-words text-body">A claim released on a runtime that is not replicating reaches every linked runtime, or the release is refused</span>
-            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="merged">
-              <span class="rounded border border-default px-1.5 py-0.5">merged</span><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/92fab99508652a5d7c0f3773d86f4dd36a0c1c2d" class="underline">92fab99</a>
             </span>
           </li>
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I3608">
@@ -5773,7 +5761,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         </ul>
       </details>
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="DONE">
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">7 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">8 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I2137">
             <a href="https://majordomus.dev/cs/plan/i2137/" class="shrink-0 font-mono text-xs text-heading underline">I2137</a>
@@ -5822,6 +5810,13 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
             <span class="min-w-0 flex-1 basis-48 break-words text-body">Exkluzivní tvrzení nese fencing epochu a držitel vracející se pod starou epochou je odmítnut</span>
             <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="merged">
               <span class="rounded border border-default px-1.5 py-0.5">merged</span><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/8934251c776b08abbd1bd7a70089c1a0dd676ec6" class="underline">8934251</a>
+            </span>
+          </li>
+          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I3444">
+            <a href="https://majordomus.dev/cs/plan/i3444/" class="shrink-0 font-mono text-xs text-heading underline">I3444</a>
+            <span class="min-w-0 flex-1 basis-48 break-words text-body">A claim released on a runtime that is not replicating reaches every linked runtime, or the release is refused</span>
+            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="merged">
+              <span class="rounded border border-default px-1.5 py-0.5">merged</span><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/92fab99508652a5d7c0f3773d86f4dd36a0c1c2d" class="underline">92fab99</a>
             </span>
           </li>
         </ul>
@@ -5963,12 +5958,12 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </span>
     </div>
     <p class="mt-2 font-mono text-xs text-body" data-milestone-when>poslední doručení <time translate="no" datetime="2026-12-30T01:06:22Z">2026-12-30</time></p>
-    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="14" max="29" aria-label="Hotové povinné úkoly" data-milestone-bar="14/29"></progress>
+    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="15" max="29" aria-label="Hotové povinné úkoly" data-milestone-bar="15/29"></progress>
     <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-body">
-      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">14 z 29</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">15</dd></div>
+      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">15 z 29</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">14</dd></div>
     </dl><div class="mt-3 space-y-2">
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="READY" open>
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span> <span class="font-mono text-xs text-body">15 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span> <span class="font-mono text-xs text-body">14 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I2654">
             <a href="https://majordomus.dev/cs/plan/i2654/" class="shrink-0 font-mono text-xs text-heading underline">I2654</a>
@@ -6054,13 +6049,6 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
               <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
             </span>
           </li>
-          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I4718">
-            <a href="https://majordomus.dev/cs/plan/i4718/" class="shrink-0 font-mono text-xs text-heading underline">I4718</a>
-            <span class="min-w-0 flex-1 basis-48 break-words text-body">A derived delivery.json whose observed commit is not an ancestor of the tree it ships in is refused before the commit, with its remedy named, so an offloaded derive&#39;s throwaway input commit never reaches CI</span>
-            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="merged">
-              <span class="rounded border border-default px-1.5 py-0.5">merged</span><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/9e4de02ac8f6f4b23c6528575d9ae5b6c25df11b" class="underline">9e4de02</a>
-            </span>
-          </li>
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I4853">
             <a href="https://majordomus.dev/cs/plan/i4853/" class="shrink-0 font-mono text-xs text-heading underline">I4853</a>
             <span class="min-w-0 flex-1 basis-48 break-words text-body">The UI branches of 2026-10-19/20 (I3600, I3601, I3604) land or are retired</span>
@@ -6078,7 +6066,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         </ul>
       </details>
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="DONE">
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">14 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">15 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I2151">
             <a href="https://majordomus.dev/cs/plan/i2151/" class="shrink-0 font-mono text-xs text-heading underline">I2151</a>
@@ -6169,6 +6157,13 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
             <span class="min-w-0 flex-1 basis-48 break-words text-body">The published-site gate resolves the deploy subject&#39;s abbreviated commit once, so an abbreviation that is ambiguous in the reading clone is still the commit it names</span>
             <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="released">
               <span class="rounded border border-default px-1.5 py-0.5">released</span><a href="https://github.com/korczis/prismatic-majordomus/releases/tag/v1.3.0" class="underline">v1.3.0</a><a data-forge="pull" href="https://github.com/korczis/prismatic-majordomus/pull/3107" class="underline" title="pull request, který ho mergnul">#3107</a><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/93739746f8d9f488bbd3e999fc9ed27818ac81a9" class="underline">9373974</a>
+            </span>
+          </li>
+          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I4718">
+            <a href="https://majordomus.dev/cs/plan/i4718/" class="shrink-0 font-mono text-xs text-heading underline">I4718</a>
+            <span class="min-w-0 flex-1 basis-48 break-words text-body">A derived delivery.json whose observed commit is not an ancestor of the tree it ships in is refused before the commit, with its remedy named, so an offloaded derive&#39;s throwaway input commit never reaches CI</span>
+            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="merged">
+              <span class="rounded border border-default px-1.5 py-0.5">merged</span><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/9e4de02ac8f6f4b23c6528575d9ae5b6c25df11b" class="underline">9e4de02</a>
             </span>
           </li>
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I5274">
@@ -10357,25 +10352,18 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </span>
     </div>
     <p class="mt-2 font-mono text-xs text-body" data-milestone-when>poslední doručení <time translate="no" datetime="2026-12-23T06:24:06Z">2026-12-23</time></p>
-    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="9" max="12" aria-label="Hotové povinné úkoly" data-milestone-bar="9/12"></progress>
+    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="10" max="12" aria-label="Hotové povinné úkoly" data-milestone-bar="10/12"></progress>
     <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-body">
-      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">9 z 12</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">3</dd></div>
+      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">10 z 12</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">2</dd></div>
     </dl><div class="mt-3 space-y-2">
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="READY" open>
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span> <span class="font-mono text-xs text-body">3 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span> <span class="font-mono text-xs text-body">2 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I2984">
             <a href="https://majordomus.dev/cs/plan/i2984/" class="shrink-0 font-mono text-xs text-heading underline">I2984</a>
             <span class="min-w-0 flex-1 basis-48 break-words text-body">The published site shows a public-safe blackboard, labelled as the snapshot it is</span>
             <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="none">
               <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
-            </span>
-          </li>
-          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I5055">
-            <a href="https://majordomus.dev/cs/plan/i5055/" class="shrink-0 font-mono text-xs text-heading underline">I5055</a>
-            <span class="min-w-0 flex-1 basis-48 break-words text-body">A busy peer is not a stalled peer: the board derives activity from the client&#39;s process tree</span>
-            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="merged">
-              <span class="rounded border border-default px-1.5 py-0.5">merged</span><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/fb15e1c36b20a12b4ce6ce5d17647b1f58ea5b4e" class="underline">fb15e1c</a>
             </span>
           </li>
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I5089">
@@ -10388,7 +10376,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         </ul>
       </details>
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="DONE">
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">9 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">10 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I2980">
             <a href="https://majordomus.dev/cs/plan/i2980/" class="shrink-0 font-mono text-xs text-heading underline">I2980</a>
@@ -10451,6 +10439,13 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
             <span class="min-w-0 flex-1 basis-48 break-words text-body">Typed coordination records live in the mesh journal: written, revised by compare-and-swap, superseded, and read on the blackboard</span>
             <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="released">
               <span class="rounded border border-default px-1.5 py-0.5">released</span><a href="https://github.com/korczis/prismatic-majordomus/releases/tag/v1.2.0" class="underline">v1.2.0</a><a data-forge="pull" href="https://github.com/korczis/prismatic-majordomus/pull/3101" class="underline" title="pull request, který ho mergnul">#3101</a><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/d02c59d447c2cc147eb5357ad4b2396ac54ffff8" class="underline">d02c59d</a>
+            </span>
+          </li>
+          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I5055">
+            <a href="https://majordomus.dev/cs/plan/i5055/" class="shrink-0 font-mono text-xs text-heading underline">I5055</a>
+            <span class="min-w-0 flex-1 basis-48 break-words text-body">A busy peer is not a stalled peer: the board derives activity from the client&#39;s process tree</span>
+            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="merged">
+              <span class="rounded border border-default px-1.5 py-0.5">merged</span><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/fb15e1c36b20a12b4ce6ce5d17647b1f58ea5b4e" class="underline">fb15e1c</a>
             </span>
           </li>
         </ul>
@@ -11916,9 +11911,9 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </span>
     </div>
     <p class="mt-2 font-mono text-xs text-body" data-milestone-when>poslední doručení <time translate="no" datetime="2026-12-15T22:33:05Z">2026-12-15</time></p>
-    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="3" max="19" aria-label="Hotové povinné úkoly" data-milestone-bar="3/19"></progress>
+    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="4" max="19" aria-label="Hotové povinné úkoly" data-milestone-bar="4/19"></progress>
     <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-body">
-      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">3 z 19</dd></div><div class="flex gap-1"><dt>blokováno</dt><dd class="text-heading">4</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">12</dd></div>
+      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">4 z 19</dd></div><div class="flex gap-1"><dt>blokováno</dt><dd class="text-heading">3</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">12</dd></div>
     </dl><div class="mt-3 space-y-2">
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="READY" open>
         <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span> <span class="font-mono text-xs text-body">12 úkolů</span></span></summary>
@@ -11944,11 +11939,11 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
               <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
             </span>
           </li>
-          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I4783">
-            <a href="https://majordomus.dev/cs/plan/i4783/" class="shrink-0 font-mono text-xs text-heading underline">I4783</a>
-            <span class="min-w-0 flex-1 basis-48 break-words text-body">An enforcement entry with `args: []` is proved wired by a hook line that invokes its path alone</span>
-            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="merged">
-              <span class="rounded border border-default px-1.5 py-0.5">merged</span><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/d25ec80ea134600cfd6f530e5c41ed86d50df62d" class="underline">d25ec80</a>
+          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I4784">
+            <a href="https://majordomus.dev/cs/plan/i4784/" class="shrink-0 font-mono text-xs text-heading underline">I4784</a>
+            <span class="min-w-0 flex-1 basis-48 break-words text-body">init offers versioned hooks: tracked `.githooks/` with the two tool lines and a slot for repository gates, `core.hooksPath` set for the clone, and every line an enforcement entry doctor proves</span>
+            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="none">
+              <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
             </span>
           </li>
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I4787">
@@ -12010,7 +12005,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         </ul>
       </details>
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="BLOCKED" open>
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--blocked relative" data-status="blocked"><span aria-hidden="true">✕</span>BLOKOVÁNO</span> <span class="font-mono text-xs text-body">4 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--blocked relative" data-status="blocked"><span aria-hidden="true">✕</span>BLOKOVÁNO</span> <span class="font-mono text-xs text-body">3 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I4779">
             <a href="https://majordomus.dev/cs/plan/i4779/" class="shrink-0 font-mono text-xs text-heading underline">I4779</a>
@@ -12026,13 +12021,6 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
               <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
             </span>
           </li>
-          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I4784">
-            <a href="https://majordomus.dev/cs/plan/i4784/" class="shrink-0 font-mono text-xs text-heading underline">I4784</a>
-            <span class="min-w-0 flex-1 basis-48 break-words text-body">init offers versioned hooks: tracked `.githooks/` with the two tool lines and a slot for repository gates, `core.hooksPath` set for the clone, and every line an enforcement entry doctor proves</span>
-            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="none">
-              <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
-            </span>
-          </li>
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I4786">
             <a href="https://majordomus.dev/cs/plan/i4786/" class="shrink-0 font-mono text-xs text-heading underline">I4786</a>
             <span class="min-w-0 flex-1 basis-48 break-words text-body">`majordomus campsite` leaves every branch no worse than its merge base: declared metrics measured on both sides, a grown one refused, wired into pre-push and CI</span>
@@ -12043,8 +12031,15 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         </ul>
       </details>
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="DONE">
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">3 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">4 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
+          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I4783">
+            <a href="https://majordomus.dev/cs/plan/i4783/" class="shrink-0 font-mono text-xs text-heading underline">I4783</a>
+            <span class="min-w-0 flex-1 basis-48 break-words text-body">An enforcement entry with `args: []` is proved wired by a hook line that invokes its path alone</span>
+            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="merged">
+              <span class="rounded border border-default px-1.5 py-0.5">merged</span><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/d25ec80ea134600cfd6f530e5c41ed86d50df62d" class="underline">d25ec80</a>
+            </span>
+          </li>
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I5223">
             <a href="https://majordomus.dev/cs/plan/i5223/" class="shrink-0 font-mono text-xs text-heading underline">I5223</a>
             <span class="min-w-0 flex-1 basis-48 break-words text-body">An at-finish refusal names the reason its gate gave, whether or not the gate prints a FAIL line</span>
@@ -12618,12 +12613,12 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 </span>
     </div>
     <p class="mt-2 font-mono text-xs text-body" data-milestone-when>poslední doručení <time translate="no" datetime="2026-12-21T04:16:38Z">2026-12-21</time></p>
-    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="22" max="27" aria-label="Hotové povinné úkoly" data-milestone-bar="22/27"></progress>
+    <progress class="mt-3 block h-2 w-full overflow-hidden rounded-full accent-brand" value="23" max="27" aria-label="Hotové povinné úkoly" data-milestone-bar="23/27"></progress>
     <dl class="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-xs text-body">
-      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">22 z 27</dd></div><div class="flex gap-1"><dt>blokováno</dt><dd class="text-heading">1</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">4</dd></div>
+      <div class="flex gap-1"><dt>hotovo</dt><dd class="text-heading">23 z 27</dd></div><div class="flex gap-1"><dt>blokováno</dt><dd class="text-heading">1</dd></div><div class="flex gap-1"><dt>připraveno</dt><dd class="text-heading">3</dd></div>
     </dl><div class="mt-3 space-y-2">
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="READY" open>
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span> <span class="font-mono text-xs text-body">4 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--ready relative" data-status="ready"><span aria-hidden="true">○</span>READY</span> <span class="font-mono text-xs text-body">3 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I2919">
             <a href="https://majordomus.dev/cs/plan/i2919/" class="shrink-0 font-mono text-xs text-heading underline">I2919</a>
@@ -12646,13 +12641,6 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
               <span class="rounded border border-default px-1.5 py-0.5">žádné</span>
             </span>
           </li>
-          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I4485">
-            <a href="https://majordomus.dev/cs/plan/i4485/" class="shrink-0 font-mono text-xs text-heading underline">I4485</a>
-            <span class="min-w-0 flex-1 basis-48 break-words text-body">An issue opens what realised it: its branches and their commits, from the trace</span>
-            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="merged">
-              <span class="rounded border border-default px-1.5 py-0.5">merged</span><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/e7e2ac20af2436407a8fa29608822d1be61627f8" class="underline">e7e2ac2</a>
-            </span>
-          </li>
         </ul>
       </details>
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="BLOCKED" open>
@@ -12668,7 +12656,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
         </ul>
       </details>
       <details class="rounded-base border border-default bg-neutral-primary" data-issue-group="DONE">
-        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">22 úkolů</span></span></summary>
+        <summary class="cursor-pointer px-3 py-2 text-sm text-heading"><span class="inline-flex flex-wrap items-center gap-2 align-middle"><span class="mj-badge mj-badge--done relative" data-status="done"><span aria-hidden="true">✓</span>HOTOVO</span> <span class="font-mono text-xs text-body">23 úkolů</span></span></summary>
         <ul class="divide-y divide-default border-t border-default">
           <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I2901">
             <a href="https://majordomus.dev/cs/plan/i2901/" class="shrink-0 font-mono text-xs text-heading underline">I2901</a>
@@ -12822,6 +12810,13 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
             <span class="min-w-0 flex-1 basis-48 break-words text-body">The intent workspace answers within its 100 ms budget: its shared-scope fold holds the first pairs, not every pair</span>
             <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="released">
               <span class="rounded border border-default px-1.5 py-0.5">released</span><a href="https://github.com/korczis/prismatic-majordomus/releases/tag/v1.0.0-alpha.8" class="underline">v1.0.0-alpha.8</a><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/b83c6a0fdfbc4cc61a3f9c9105467a5d085aa69b" class="underline">b83c6a0</a>
+            </span>
+          </li>
+          <li class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-3 py-2 text-sm" data-issue="I4485">
+            <a href="https://majordomus.dev/cs/plan/i4485/" class="shrink-0 font-mono text-xs text-heading underline">I4485</a>
+            <span class="min-w-0 flex-1 basis-48 break-words text-body">An issue opens what realised it: its branches and their commits, from the trace</span>
+            <span class="flex min-w-0 max-w-full flex-wrap items-baseline gap-x-2 font-mono text-xs text-heading" data-delivery="merged">
+              <span class="rounded border border-default px-1.5 py-0.5">merged</span><a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/e7e2ac20af2436407a8fa29608822d1be61627f8" class="underline">e7e2ac2</a>
             </span>
           </li>
         </ul>
@@ -14881,7 +14876,7 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
 
 
 <p class="mt-8 text-sm text-body">
-  Generováno z <a class="font-mono underline" href="https://github.com/korczis/prismatic-majordomus/tree/2560fc060516d07ab29a545dc32f2dbf33a9f2e0/.ai/repo/project/milestones">.ai/repo/project/milestones/</a> a <a class="font-mono underline" href="https://github.com/korczis/prismatic-majordomus/tree/2560fc060516d07ab29a545dc32f2dbf33a9f2e0/.ai/repo/project/issues">.ai/repo/project/issues/</a> toutéž projekcí, kterou vypisuje <code class="font-mono">majordomus plan roadmap</code>. Aktuální stav jako dokument je <a class="underline" href="https://github.com/korczis/prismatic-majordomus/blob/2560fc060516d07ab29a545dc32f2dbf33a9f2e0/docs/PLAN_STATUS.md">docs/PLAN_STATUS.md</a>.
+  Generováno z <a class="font-mono underline" href="https://github.com/korczis/prismatic-majordomus/tree/a728ca66812223cbb4f1b149bf6aca26012482e8/.ai/repo/project/milestones">.ai/repo/project/milestones/</a> a <a class="font-mono underline" href="https://github.com/korczis/prismatic-majordomus/tree/a728ca66812223cbb4f1b149bf6aca26012482e8/.ai/repo/project/issues">.ai/repo/project/issues/</a> toutéž projekcí, kterou vypisuje <code class="font-mono">majordomus plan roadmap</code>. Aktuální stav jako dokument je <a class="underline" href="https://github.com/korczis/prismatic-majordomus/blob/a728ca66812223cbb4f1b149bf6aca26012482e8/docs/PLAN_STATUS.md">docs/PLAN_STATUS.md</a>.
 </p>
 
 </div>
@@ -14931,16 +14926,16 @@ for(var i=0;i<p.length;i++){if(p[i]===S)return;if(L.indexOf(p[i])>=0){var u=loca
       <div class="min-w-0">
         <h2 class="mb-3 font-mono text-xs uppercase tracking-wide text-body-subtle">Projekt</h2><ul class="space-y-2 text-sm font-medium text-body">
           <li><a href="https://github.com/korczis/prismatic-majordomus" class="hover:text-heading hover:underline">GitHub</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/2560fc060516d07ab29a545dc32f2dbf33a9f2e0/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/2560fc060516d07ab29a545dc32f2dbf33a9f2e0/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
-          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/2560fc060516d07ab29a545dc32f2dbf33a9f2e0/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/a728ca66812223cbb4f1b149bf6aca26012482e8/LICENSE" class="hover:text-heading hover:underline">Licence MIT</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/a728ca66812223cbb4f1b149bf6aca26012482e8/SECURITY.md" class="hover:text-heading hover:underline">Bezpečnostní politika</a></li>
+          <li><a href="https://github.com/korczis/prismatic-majordomus/blob/a728ca66812223cbb4f1b149bf6aca26012482e8/CONTRIBUTING.md" class="hover:text-heading hover:underline">Průvodce pro přispěvatele</a></li>
         </ul>
       </div>
     </div>
     <hr class="my-6 border-default sm:mx-auto lg:my-8"><div class="space-y-4">
     <div class="sm:flex sm:items-center sm:justify-between">
       <a href="https://majordomus.dev/cs/" class="mb-4 flex items-center gap-2.5 sm:mb-0"><svg viewBox="0 0 64 64" class="h-6 w-6 text-heading" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><title>Prismatic Majordomus</title><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><!-- one incoming beam: the canonical policy --><path d="M4 32h16"/><!-- the prism: the supervisory layer --><path d="M32 12 46 52H18Z"/><!-- three outgoing beams: the workers --><path d="M44 24l16-8"/><path d="M46 32h14"/><path d="M44 40l16 8"/></g><g fill="currentColor"><circle cx="60" cy="16" r="3"/><circle cx="60" cy="32" r="3"/><circle cx="60" cy="48" r="3"/></g></svg><span class="self-center text-lg font-semibold text-heading">Prismatic Majordomus</span></a>
-    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.6.0">v1.6.0</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/2560fc060516d07ab29a545dc32f2dbf33a9f2e0" class="font-mono underline">2560fc0</a> · inputs <span class="font-mono">904d56960487</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
+    </div><p class="block text-sm text-body sm:text-center">Built from the source of Prismatic Majordomus <span class="font-mono" data-version-role="source" data-source-version="1.6.0">v1.6.0</span> at commit <a data-forge="commit" href="https://github.com/korczis/prismatic-majordomus/commit/a728ca66812223cbb4f1b149bf6aca26012482e8" class="font-mono underline">a728ca6</a> · inputs <span class="font-mono">7d15481f86be</span>. Facts, counts and inventories on this site are generated from the repository; the files written by hand hold words, order and settings, and <a href="https://majordomus.dev/cs/architecture/" class="underline">how this site is derived</a> names them.</p>
     </div>
   </div>
 </footer>
