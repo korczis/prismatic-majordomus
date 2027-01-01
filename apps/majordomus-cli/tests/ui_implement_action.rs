@@ -24,6 +24,7 @@ use std::net::IpAddr;
 
 use common::Fixture;
 use majordomus_cli::capability::HttpMethod;
+use majordomus_cli::http::access::{Access, MIN_TOKEN_BYTES};
 use majordomus_cli::http::{Request, Router};
 use serde_json::{json, Value};
 
@@ -268,13 +269,27 @@ fn only_the_servers_own_confirmation_starts_and_nothing_else_does() {
 fn another_machine_or_another_origin_is_refused_before_anything_runs() {
     let f = fixture();
     let (app, router) = served(&f);
+    let access = "x".repeat(MIN_TOKEN_BYTES);
+    let router = router.with_access(Access::with_token(Some(&access)).unwrap());
+    let bearer = format!("Bearer {access}");
     let (_, preview) = post(&router, json!({ "kind": "issue", "id": "I0001" }));
     let confirmation = token(&preview);
     let start = json!({ "kind": "issue", "id": "I0001", "confirmation": confirmation });
 
-    for address in ["192.168.100.30", "100.92.246.32", "::ffff:10.0.0.2"] {
-        for body in [json!({ "kind": "issue", "id": "I0001" }), start.clone()] {
-            let (status, refused) = post_from(&router, address, &[], body);
+    let tailnet = "100.64.0.1";
+    let auth = [("authorization", bearer.as_str())];
+    for body in [json!({ "kind": "issue", "id": "I0001" }), start.clone()] {
+        // Outside the LAN, access is checked before the start route is reached.
+        let (status, denied) = post_from(&router, tailnet, &[], body.clone());
+        assert_eq!(status, 401, "{denied}");
+        assert_eq!(denied["error"]["code"], "unauthorized", "{denied}");
+        // A valid token admits the caller but never authorizes a remote start.
+        for (address, headers) in [
+            ("192.168.100.30", &[][..]),
+            ("::ffff:10.0.0.2", &[][..]),
+            (tailnet, &auth[..]),
+        ] {
+            let (status, refused) = post_from(&router, address, headers, body.clone());
             assert_eq!(status, 403, "{address}: {refused}");
             assert_eq!(refused["error"]["code"], "forbidden", "{refused}");
             assert!(
