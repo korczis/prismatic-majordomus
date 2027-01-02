@@ -39,7 +39,7 @@
 # checkouts and their .ai/local are never touched.
 #
 # Exit: 0 measured · 2 usage · 3 refused (not a disposable fixture, or a tool is missing) ·
-# 4 the runtime could not be brought up at all.
+# 4 the runtime could not be brought up at all · 12 the executable is a launcher or loops.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
@@ -73,6 +73,10 @@ esac
 [[ "$HOLD" =~ ^[1-9][0-9]*$ ]] || die "--hold takes a positive integer of seconds"
 for t in jq lsof git ps; do command -v "$t" >/dev/null 2>&1 || refuse "$t is not installed"; done
 [ -n "$BIN" ] && [ -x "$BIN" ] || refuse "no majordomus executable: pass --bin or set MAJORDOMUS_BIN (an ordinary command never builds, ADR 0224)"
+# Check the effective choice, including --bin, before creating or marking a fixture.
+# shellcheck source=../lib/rust_bin.sh
+. "$ROOT/lib/rust_bin.sh"
+MAJORDOMUS_BIN="$BIN" mj_rust_bin_guard "$ROOT" 'fabric-baseline: ' || exit 12
 MJ="$ROOT/bin/majordomus"
 [ -x "$MJ" ] || refuse "$MJ is missing"
 

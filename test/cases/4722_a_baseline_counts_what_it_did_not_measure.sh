@@ -16,6 +16,7 @@
 #   E. refused (exit 3) with nothing made: a temporary directory inside a git work tree, a
 #      marker that is a symbolic link, and a machine whose process table cannot be read.
 #      --help names the exit code, with the others.
+#   F. a launcher supplied through the environment or --bin is rejected before fixture setup.
 . "$ROOT/test/lib.sh"
 RB="$(rust_bin)" || rust_bin_exit $?
 command -v jq >/dev/null 2>&1 || skip "jq not installed"
@@ -101,3 +102,12 @@ printf '#!/bin/sh\nexit 1\n' > "$FX/no-ps/ps"; chmod +x "$FX/no-ps/ps"
 refused no-process-table 'the process table is unavailable' \
   env PATH="$FX/no-ps:$PATH" "$FB" --level L1 --runs 1 --bin "$RB" --fixture "$FX/e"
 [ -z "$(find "$FX/e" -name 'measurement.*')" ] || { echo "    a measurement was begun without a process table"; exit 1; }
+
+# The missing directory would give exit 3 if the launcher guard ran too late.
+launcher="$ROOT/bin/majordomus"
+expect_exit 12 env MAJORDOMUS_BIN="$launcher" "$FB" --level L1 --fixture "$FX/missing"
+expect_exit 12 env MAJORDOMUS_BIN="$RB" "$FB" --level L1 --bin "$launcher" --fixture "$FX/missing"
+[[ "$LAST_OUT" == *'MAJORDOMUS_BIN names'*'launcher'* ]] || {
+  echo "    the baseline did not identify the launcher"; exit 1
+}
+expect_exit 3 env MAJORDOMUS_BIN="$launcher" "$FB" --level L1 --bin "$RB" --fixture "$FX/missing"
