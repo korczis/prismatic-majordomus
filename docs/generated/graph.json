@@ -126978,6 +126978,13 @@
         "source": "test/cases/4661_a_cache_never_changes_a_read_only_answer.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4663_fabric_legacy_baseline.sh",
+        "kind": "test",
+        "label": "test/cases/4663_fabric_legacy_baseline.sh",
+        "route": "/cockpit/objects/test/test-cases-4663-fabric-legacy-baseline-sh",
+        "source": "test/cases/4663_fabric_legacy_baseline.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
         "kind": "test",
         "label": "test/cases/4665_a_host_lists_its_runtimes.sh",
@@ -127004,6 +127011,13 @@
         "label": "test/cases/4718_a_delivery_observing_a_throwaway_commit_is_refused_locally.sh",
         "route": "/cockpit/objects/test/test-cases-4718-a-delivery-observing-a-throwaway-commit-is-refused-locally-sh",
         "source": "test/cases/4718_a_delivery_observing_a_throwaway_commit_is_refused_locally.sh"
+      },
+      {
+        "id": "majordomus://test/test/cases/4722_a_baseline_counts_what_it_did_not_measure.sh",
+        "kind": "test",
+        "label": "test/cases/4722_a_baseline_counts_what_it_did_not_measure.sh",
+        "route": "/cockpit/objects/test/test-cases-4722-a-baseline-counts-what-it-did-not-measure-sh",
+        "source": "test/cases/4722_a_baseline_counts_what_it_did_not_measure.sh"
       },
       {
         "id": "majordomus://test/test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
@@ -182550,6 +182564,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4663_fabric_legacy_baseline.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -182566,6 +182585,11 @@
       },
       {
         "source": "majordomus://test/test/cases/4718_a_delivery_observing_a_throwaway_commit_is_refused_locally.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
+        "source": "majordomus://test/test/cases/4722_a_baseline_counts_what_it_did_not_measure.sh",
         "target": "kind:test",
         "kind": "is_a"
       },
@@ -188081,8 +188105,8 @@
       }
     ],
     "metadata": {
-      "nodes": 5045,
-      "edges": 11323,
+      "nodes": 5047,
+      "edges": 11325,
       "acyclic": false,
       "truncated": false
     }

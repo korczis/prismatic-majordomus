@@ -6,23 +6,23 @@
     "version": "1.6.0"
   },
   "registry": {
-    "fingerprint": "b241dd58594b2c38bde43825a361975969592e2327f22ee9cb71d3de3cdda3aa",
+    "fingerprint": "099857c42e4d76f240c29eb060422f0150e2ba8cba69882d4221bfe4c38ea03d",
     "summary": {
-      "total": 4554,
+      "total": 4556,
       "builtin": 251,
-      "declarative": 4303,
+      "declarative": 4305,
       "by_kind": {
         "command": 53,
         "query": 198,
-        "resource": 4303
+        "resource": 4305
       },
       "by_stability": {
         "behaviorally_verified": 159,
         "experimental": 82,
-        "implemented": 4313
+        "implemented": 4315
       },
       "mcp_tools": 228,
-      "mcp_resources": 4361,
+      "mcp_resources": 4363,
       "http_routes": 233,
       "cli_commands": 141,
       "modules": 99,
@@ -108270,7 +108270,7 @@
         "title": "test",
         "description": "Declarative objects of kind 'test' from the repository's AI layer.",
         "source": "declarative",
-        "capabilities": 791,
+        "capabilities": 793,
         "capability_ids": []
       },
       {
@@ -108378,7 +108378,7 @@
     ]
   },
   "index": {
-    "fingerprint": "b81ce2ee57411044e43d59450a4659a7566f21ab1205357c8ee342630f566d27",
+    "fingerprint": "3c4a0ebad021940a0d91d5e597ba376a63527a9d523293f8c6b34494b7c02522",
     "state": "ok",
     "layer_schema": "ai-repository/v1",
     "sections": {
@@ -108432,7 +108432,7 @@
       "session": 96,
       "skill": 13,
       "taxonomy": 10,
-      "test": 791,
+      "test": 793,
       "use-case": 50,
       "workspace": 1
     },
@@ -116324,7 +116324,7 @@
         "title": "Performance truth",
         "path": "docs/PERFORMANCE.md",
         "source_class": "document",
-        "bytes": 14993
+        "bytes": 17932
       },
       {
         "uri": "majordomus://document/docs/PERSONAL_MODE.md",
@@ -152987,6 +152987,14 @@
         "bytes": 6669
       },
       {
+        "uri": "majordomus://test/test/cases/4663_fabric_legacy_baseline.sh",
+        "kind": "test",
+        "identity": "test/cases/4663_fabric_legacy_baseline.sh",
+        "path": "test/cases/4663_fabric_legacy_baseline.sh",
+        "source_class": "case",
+        "bytes": 5534
+      },
+      {
         "uri": "majordomus://test/test/cases/4665_a_host_lists_its_runtimes.sh",
         "kind": "test",
         "identity": "test/cases/4665_a_host_lists_its_runtimes.sh",
@@ -153017,6 +153025,14 @@
         "path": "test/cases/4718_a_delivery_observing_a_throwaway_commit_is_refused_locally.sh",
         "source_class": "case",
         "bytes": 4883
+      },
+      {
+        "uri": "majordomus://test/test/cases/4722_a_baseline_counts_what_it_did_not_measure.sh",
+        "kind": "test",
+        "identity": "test/cases/4722_a_baseline_counts_what_it_did_not_measure.sh",
+        "path": "test/cases/4722_a_baseline_counts_what_it_did_not_measure.sh",
+        "source_class": "case",
+        "bytes": 6701
       },
       {
         "uri": "majordomus://test/test/cases/4778_plan_evidence_records_a_named_trunk_commit.sh",
@@ -156114,7 +156130,7 @@
       "format": "text",
       "front_matter": "none",
       "identity": [],
-      "objects": 791
+      "objects": 793
     },
     {
       "name": "use-case",
