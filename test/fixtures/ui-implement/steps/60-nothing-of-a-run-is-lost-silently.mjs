@@ -19,7 +19,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ask } from './20-implement-is-confirmed-by-the-server-and-started-once.mjs';
-import { serve, until } from './50-a-reload-a-late-viewer-and-a-restart-replay-the-run.mjs';
+import {
+  serve, stopServer, until,
+} from './50-a-reload-a-late-viewer-and-a-restart-replay-the-run.mjs';
 
 export const says = 'a dropped socket resumed from the last rendered sequence with no gap or '
   + 'duplicate, a killed worker ended its run interrupted, Implement again started attempt 2 '
@@ -196,9 +198,7 @@ export async function walk(w) {
     await page.goto('about:blank');
   } finally {
     await page.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});
-    own.child.removeAllListeners('exit');
-    own.child.stdin.end();
-    own.child.kill('SIGTERM');
+    await stopServer(w, own);
     rmSync(join(root, '..'), { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 }

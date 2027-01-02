@@ -14,7 +14,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { serve } from './50-a-reload-a-late-viewer-and-a-restart-replay-the-run.mjs';
+import { serve, stopServer } from './50-a-reload-a-late-viewer-and-a-restart-replay-the-run.mjs';
 
 export const says = 'a second node followed the run through its own trusted node: its page showed '
   + 'the same events in the same order as the origin\'s, named the node running it, offered no '
@@ -157,11 +157,7 @@ export async function walk(w) {
     await here.close();
     await there.close();
   } finally {
-    for (const s of servers) {
-      s.child.removeAllListeners('exit');
-      s.child.stdin.end();
-      s.child.kill('SIGTERM');
-    }
+    await Promise.all(servers.map((server) => stopServer(w, server)));
     rmSync(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 }
