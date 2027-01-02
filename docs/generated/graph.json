@@ -52801,6 +52801,8 @@
         "route": "/cockpit/objects/issue/i3113",
         "source": ".ai/repo/project/issues/I3113.yaml",
         "facts": {
+          "completed_at": "2027-01-01T06:55:00Z",
+          "completed_event": "sha256:3487a1d35ca7c34638ad643b7bbf25c72ec4670ddcece59f7b11eaa8a7fe6d13",
           "created_at": "2026-10-18",
           "evidence_required": [
             "case_protection_drift_refused"
@@ -52826,11 +52828,15 @@
             "a-claim-stands-only-on-its-evidence#protection-drift-observed"
           ],
           "slug": "protection-drift-is-refused",
-          "updated_at": "2026-12-13",
+          "started_at": "2027-01-01T06:51:06Z",
+          "started_event": "sha256:4d7543f9360da928b07aeae924cac2ced922408f992c4764a96ac2763dcfaff2",
+          "updated_at": "2027-01-01T06:55:00Z",
           "validation": [
             "MJ_TEST_JOBS=4 bash test/run.sh 97_github_gate",
             "cargo test --manifest-path apps/majordomus-cli/Cargo.toml --lib integration::forge"
-          ]
+          ],
+          "verified_at": "2027-01-01T06:52:37Z",
+          "verified_event": "sha256:bd440e03b3c6b3f482d5a744520753e97dfa5851196f92522f9a21825d08c496"
         }
       },
       {
@@ -126733,6 +126739,13 @@
         "source": "test/cases/431_economics_claims_gated.sh"
       },
       {
+        "id": "majordomus://test/test/cases/4323_a_full_disk_is_one_finding.sh",
+        "kind": "test",
+        "label": "test/cases/4323_a_full_disk_is_one_finding.sh",
+        "route": "/cockpit/objects/test/test-cases-4323-a-full-disk-is-one-finding-sh",
+        "source": "test/cases/4323_a_full_disk_is_one_finding.sh"
+      },
+      {
         "id": "majordomus://test/test/cases/4324_a_worktree_whose_work_is_in_trunk_is_finished.sh",
         "kind": "test",
         "label": "test/cases/4324_a_worktree_whose_work_is_in_trunk_is_finished.sh",
@@ -182389,6 +182402,11 @@
         "kind": "is_a"
       },
       {
+        "source": "majordomus://test/test/cases/4323_a_full_disk_is_one_finding.sh",
+        "target": "kind:test",
+        "kind": "is_a"
+      },
+      {
         "source": "majordomus://test/test/cases/4324_a_worktree_whose_work_is_in_trunk_is_finished.sh",
         "target": "kind:test",
         "kind": "is_a"
@@ -188105,8 +188123,8 @@
       }
     ],
     "metadata": {
-      "nodes": 5047,
-      "edges": 11325,
+      "nodes": 5048,
+      "edges": 11326,
       "acyclic": false,
       "truncated": false
     }

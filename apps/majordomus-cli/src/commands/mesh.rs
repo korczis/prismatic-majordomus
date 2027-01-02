@@ -1272,6 +1272,7 @@ fn render_peers(v: &Value) -> String {
                     .map(|ms| format!(" rtt {ms}ms"))
                     .unwrap_or_default(),
             ));
+            render_instances(link, "    ", &mut out);
             for sess in r["sessions"].as_array().into_iter().flatten() {
                 render_session(sess, "    ", &mut out);
             }
@@ -1288,6 +1289,27 @@ fn render_peers(v: &Value) -> String {
     }
     out.push_str(&format!("digest     {}", s(v, "digest")));
     out
+}
+
+/// The processes a runtime runs as, each with the endpoints it answers on, when there is
+/// more than one: two servers of one checkout, which `mesh doctor` fails on (I3606). A
+/// runtime served by one process, as every runtime should be, prints nothing here.
+fn render_instances(link: &Value, indent: &str, out: &mut String) {
+    let instances = link["instances"].as_array().map_or(&[][..], Vec::as_slice);
+    if instances.len() < 2 {
+        return;
+    }
+    for i in instances {
+        let endpoints: Vec<&str> = (i["endpoints"].as_array().into_iter().flatten())
+            .filter_map(Value::as_str)
+            .collect();
+        let at = if endpoints.is_empty() {
+            String::new()
+        } else {
+            format!(" at {}", endpoints.join(", "))
+        };
+        out.push_str(&format!("{indent}instance {}{at}\n", s(i, "instance")));
+    }
 }
 
 fn render_peer(v: &Value) -> String {
@@ -1318,6 +1340,7 @@ fn render_peer(v: &Value) -> String {
             link["failures"]
         ));
     }
+    render_instances(link, "", &mut out);
     for sess in r["sessions"].as_array().into_iter().flatten() {
         render_session(sess, "", &mut out);
     }
@@ -2180,6 +2203,42 @@ mod tests {
             text.contains("v1.3.0 follow pinned"),
             "mesh peers prints each runtime's version and follow setting (I2723):\n{text}"
         );
+    }
+
+    /// Two processes serving one checkout are one runtime with two instances: the tree and
+    /// the detail list the runtime once and name both with their endpoints, and a runtime of
+    /// one instance prints no instance line (I3606).
+    #[test]
+    fn a_runtime_two_processes_serve_is_listed_once_with_its_instances() {
+        let one = json!([{ "instance": "i1", "endpoints": ["h:1"] }]);
+        let two = json!([
+            { "instance": "i1", "endpoints": ["h:1"] },
+            { "instance": "i2", "endpoints": ["h:2", "k:2"] },
+            { "instance": "i3", "endpoints": [] },
+        ]);
+        let mut v = two_machines();
+        v["machines"][1]["runtimes"][0]["link"]["instances"] = two;
+        let text = render_peers(&v);
+        assert!(
+            text.contains(
+                "\n    instance i1 at h:1\n    instance i2 at h:2, k:2\n    instance i3\n"
+            ),
+            "{text}"
+        );
+        assert_eq!(text.matches("runtime  bbbbbbbb").count(), 1, "{text}");
+        let mut detail = json!({
+            "found": true,
+            "machine": v["machines"][1]["name"],
+            "runtime": v["machines"][1]["runtimes"][0],
+        });
+        let text = render_peer(&detail);
+        assert!(
+            text.contains("\ninstance i1 at h:1\ninstance i2 at h:2, k:2\ninstance i3"),
+            "{text}"
+        );
+        detail["runtime"]["link"]["instances"] = one;
+        let text = render_peer(&detail);
+        assert!(!text.contains("instance"), "{text}");
     }
 
     #[test]
@@ -3106,7 +3165,7 @@ mod tests {
 
     /// I3992: in a checkout whose lease names a ready server the beat is posted to that
     /// server — after one probe that it answers for the checkout — and the hook still
-    /// answers 0.
+    /// answers 0. The probe asks the liveness route and compares the lease token (I2700).
     #[test]
     fn a_hook_beat_is_posted_to_the_server_the_checkouts_lease_names() {
         use std::io::{BufRead, Read, Write};
@@ -3114,15 +3173,16 @@ mod tests {
         let root = std::fs::canonicalize(dir.path()).unwrap();
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
-        let index = json!({
-            "name": "majordomus",
+        let live = json!({
+            "alive": true,
             "repository_id": crate::repository::identity(&root),
+            "lease_digest": crate::lease::token_digest("t"),
         });
-        // answers the probe with the index, then the beat; hands back each request line
-        // and body it was asked
+        // answers the probe on the liveness route as the leaseholder of the lease written
+        // below, then the beat; hands back each request line and body it was asked
         let server = std::thread::spawn(move || {
             let mut asked = Vec::new();
-            for answer in [index.to_string(), "{}".to_string()] {
+            for answer in [live.to_string(), "{}".to_string()] {
                 let (stream, _) = listener.accept().unwrap();
                 let mut reader = std::io::BufReader::new(stream);
                 let mut head = Vec::new();
@@ -3168,7 +3228,8 @@ mod tests {
         let here = query(Some(root.clone()), OutputFormat::Text);
         assert_eq!(hook_beat("claude-code", &here, &mut stop.as_bytes()), 0);
         let asked = server.join().unwrap();
-        assert!(asked[0].0.starts_with("GET / "), "{asked:?}");
+        let probe = format!("GET {} ", crate::capability::builtin::health::LIVE_PATH);
+        assert!(asked[0].0.starts_with(&probe), "{asked:?}");
         assert!(
             asked[1].0.starts_with("POST /api/v1/mesh/beats "),
             "{asked:?}"

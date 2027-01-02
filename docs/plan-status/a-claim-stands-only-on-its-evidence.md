@@ -9,7 +9,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 
 | milestone | status | done of required | ready | blocked | active | verify | cancelled | outcome |
 |---|---|---|---|---|---|---|---|---|
-| [a-claim-stands-only-on-its-evidence](https://majordomus.dev/plan/a-claim-stands-only-on-its-evidence/) | ACTIVE | 4/26 | 16 | 6 | 0 | 0 | 0 | The owner wants every rule, guarantee and delivered feature that Majordomus states to be backed by a recorded execution at the revision being shown. For a blocking rule, that execution shows a violation being refused. Every way around a gate (an override, a disabled protection, a proposed decision cited as law) must be visible. Any statement that lacks this evidence reads as not proven on every surface, never as done. |
+| [a-claim-stands-only-on-its-evidence](https://majordomus.dev/plan/a-claim-stands-only-on-its-evidence/) | ACTIVE | 5/26 | 16 | 5 | 0 | 0 | 0 | The owner wants every rule, guarantee and delivered feature that Majordomus states to be backed by a recorded execution at the revision being shown. For a blocking rule, that execution shows a violation being refused. Every way around a gate (an override, a disabled protection, a proposed decision cited as law) must be visible. Any statement that lacks this evidence reads as not proven on every surface, never as done. |
 
 ## Issues
 
@@ -21,8 +21,8 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | [I3110](https://majordomus.dev/plan/i3110/) | READY | 0 | — | A blocking rule reads proven only when one of its cases shows its violation refused |
 | [I3111](https://majordomus.dev/plan/i3111/) | BLOCKED | 1 | I3110 | Every dispatched blocking validator is run against a declared violation, and one that accepts it fails the case |
 | [I3112](https://majordomus.dev/plan/i3112/) | BLOCKED | 1 | I2786, I3110 | rule-proof-check prints the blocking rules no recorded run proves, and that count only falls |
-| [I3113](https://majordomus.dev/plan/i3113/) | READY | 0 | — | github-check refuses when master's protection no longer requires the verdict check gates.yaml names |
-| [I3114](https://majordomus.dev/plan/i3114/) | BLOCKED | 1 | I3113 | A merge past the required check is observed from the forge and matched to the owner's recorded authorisation |
+| [I3113](https://majordomus.dev/plan/i3113/) | DONE | 0 | — | github-check refuses when master's protection no longer requires the verdict check gates.yaml names |
+| [I3114](https://majordomus.dev/plan/i3114/) | READY | 1 | I3113 | A merge past the required check is observed from the forge and matched to the owner's recorded authorisation |
 | [I3115](https://majordomus.dev/plan/i3115/) | READY | 0 | — | A rule or guarantee that cites a proposed decision as its authority is listed, and the owner's acceptance queue is derived from it |
 | [I3116](https://majordomus.dev/plan/i3116/) | READY | 0 | — | The debt every ratchet baseline holds is one derived table, with its rule and its trend |
 | [I3117](https://majordomus.dev/plan/i3117/) | DONE | 1 | I2962, I2963 | The README and the launch page say only what master does about model invocation, doctrine dispatch and overrides |
@@ -104,7 +104,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3089` | shares .ai/repo/adrs/0069-a-capability-may-be-scripted.md with I4307; they may not run concurrently |
 | WARN | `scope_conflict` | `I3089` | shares .ai/repo/adrs/0069-a-capability-may-be-scripted.md with I4481; they may not run concurrently |
 | WARN | `scope_conflict` | `I3089` | shares SECURITY.md with I5155; they may not run concurrently |
-| WARN | `scope_conflict` | `I3110` | shares .ai/repo/project/intents with I3113; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares apps/majordomus-cli/src/rules with I3115; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares scripts/generate-site-data with I3116; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares .ai/repo/project/intents with I3120; they may not run concurrently |
@@ -135,24 +134,12 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I3110` | shares .ai/repo/project/intents with I4847; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
 | WARN | `scope_conflict` | `I3110` | shares .ai/repo/project/intents with I5155; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares docs/CLAIMS.yaml with I3118; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares .github/workflows/github.yml with I3120; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares .ai/repo/project/intents with I3162; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares docs/CLAIMS.yaml with I3163; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares .ai/repo/project/intents with I3166; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares .ai/repo/project/intents with I3226; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares docs/INTEGRATION.md with I3911; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares docs/INTEGRATION.md with I4333; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares scripts/ci/github-check with I4468; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares .ai/repo/ci/github.yaml with I4488; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares docs/INTEGRATION.md with I4582; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares docs/INTEGRATION.md with I4597; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares docs/INTEGRATION.md with I4754; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares scripts/ci/github-check with I4812; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares scripts/ci/github-check with I4813; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares .ai/repo/project/intents with I4847; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares .ai/repo/project/intents with I4895; they may not run concurrently |
-| WARN | `scope_conflict` | `I3113` | shares .ai/repo/project/intents with I5155; they may not run concurrently |
+| WARN | `scope_conflict` | `I3114` | shares docs/INTEGRATION.md with I3915; they may not run concurrently |
+| WARN | `scope_conflict` | `I3114` | shares apps/majordomus-cli/src/integration/drain.rs with I4342; they may not run concurrently |
+| WARN | `scope_conflict` | `I3114` | shares docs/INTEGRATION.md with I4366; they may not run concurrently |
+| WARN | `scope_conflict` | `I3114` | shares apps/majordomus-cli/src/capability/builtin/integration.rs with I4501; they may not run concurrently |
+| WARN | `scope_conflict` | `I3114` | shares docs/INTEGRATION.md with I4523; they may not run concurrently |
+| WARN | `scope_conflict` | `I3114` | shares docs/INTEGRATION.md with I4790; they may not run concurrently |
 | WARN | `scope_conflict` | `I3115` | shares scripts/generate-site-data with I3116; they may not run concurrently |
 | WARN | `scope_conflict` | `I3115` | shares lib/adr.sh with I3312; they may not run concurrently |
 | WARN | `scope_conflict` | `I3115` | shares scripts/generate-site-data with I3750; they may not run concurrently |

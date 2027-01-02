@@ -260,6 +260,7 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1988` | shares share/schemas with I2870; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I3071; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I3072; they may not run concurrently |
+| WARN | `scope_conflict` | `I1988` | shares docs with I3114; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I3122; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I3124; they may not run concurrently |
 | WARN | `scope_conflict` | `I1988` | shares docs with I3141; they may not run concurrently |
@@ -504,7 +505,6 @@ and the semantics are in [`PLANNING.md`](../PLANNING.md).
 | WARN | `scope_conflict` | `I1999` | shares lib with I3083; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares docs/CLI.md with I3087; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I3110; they may not run concurrently |
-| WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I3113; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I3115; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares lib with I3116; they may not run concurrently |
 | WARN | `scope_conflict` | `I1999` | shares apps/majordomus-cli/src with I3118; they may not run concurrently |

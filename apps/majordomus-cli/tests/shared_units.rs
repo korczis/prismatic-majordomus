@@ -6,7 +6,7 @@ mod common;
 
 use std::io::Write;
 use std::net::TcpListener;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, SystemTime};
 
 use common::Fixture;
@@ -22,6 +22,15 @@ use serde_json::{json, Value};
 
 fn init() -> Value {
     json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": { "name": "unit", "version": "0", "title": "Unit" } } })
+}
+
+/// The one lease this test process may hold. What a process says it holds is process-wide
+/// (`lease::held`), and its liveness route answers the digest of that one lease (I2700), so
+/// two tests publishing at once each read the other's lease as a stranger's.
+static LEASE: Mutex<()> = Mutex::new(());
+
+fn sole_leaseholder() -> MutexGuard<'static, ()> {
+    LEASE.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
 /// A shared server's router and endpoint over a fixture, bound on a free loopback port.
@@ -87,6 +96,7 @@ fn the_peer_board_identifies_touches_announces_and_summarises() {
 
 #[test]
 fn the_lease_is_held_probed_published_and_released() {
+    let _sole = sole_leaseholder();
     let f = Fixture::new();
     let repo = Repository::discover(&f.root()).unwrap();
     let path = lease::lease_path(&repo);
@@ -103,10 +113,10 @@ fn the_lease_is_held_probed_published_and_released() {
     let (running, _endpoint) = bound(&f);
     let url = running.url();
     assert!(
-        !lease::probe(&url, std::path::Path::new("/somewhere/else")),
+        !lease::probe(&url, std::path::Path::new("/somewhere/else"), None),
         "another root is not this server"
     );
-    assert!(lease::probe(&url, &f.root()));
+    assert!(lease::probe(&url, &f.root(), None));
     held.publish(&url).unwrap();
     match lease::elect(&repo).unwrap() {
         Role::Peer { url: seen } => assert_eq!(seen, url),
@@ -151,6 +161,7 @@ fn the_lease_is_held_probed_published_and_released() {
 /// so nothing objected. Answering is not the same as being current.
 #[test]
 fn a_server_whose_binary_was_replaced_loses_the_lease() {
+    let _sole = sole_leaseholder();
     let f = Fixture::new();
     let repo = Repository::discover(&f.root()).unwrap();
     let path = lease::lease_path(&repo);

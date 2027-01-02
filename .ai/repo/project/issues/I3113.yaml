@@ -34,4 +34,24 @@ validation:
 evidence_required:
   - "case_protection_drift_refused"
 created_at: 2026-10-18
-updated_at: 2026-12-13
+updated_at: 2027-01-01T06:55:00Z
+started_at: 2027-01-01T06:51:06Z
+started_event: sha256:4d7543f9360da928b07aeae924cac2ced922408f992c4764a96ac2763dcfaff2
+verified_at: 2027-01-01T06:52:37Z
+verified_event: sha256:bd440e03b3c6b3f482d5a744520753e97dfa5851196f92522f9a21825d08c496
+completed_at: 2027-01-01T06:55:00Z
+completed_event: sha256:3487a1d35ca7c34638ad643b7bbf25c72ec4670ddcece59f7b11eaa8a7fe6d13
+evidence:
+  - covers: "case_protection_drift_refused"
+    type: ci
+    command: "bash test/run.sh 5301_protection_drift_is_refused"
+    result: "ok in validate run 53081181860 on a728ca668122: ruleset, classic, 403 and 404 readings against a fixture forge"
+    artifact: "https://github.com/korczis/prismatic-majordomus/actions/runs/53081181860/job/164371988560"
+    commit: a728ca66812223cbb4f1b149bf6aca26012482e8
+    recorded_at: 2027-01-01T06:53:47Z
+  - covers: "case_protection_drift_refused"
+    type: manual
+    command: "scripts/ci/github-check --protection"
+    result: "exit 0 in a clean checkout of a728ca668122, 2027-01-01, by the session that landed #3832, under the owner's gh credential: OK github-check master requires ci (ruleset lacks, classic requires)"
+    commit: a728ca66812223cbb4f1b149bf6aca26012482e8
+    recorded_at: 2027-01-01T06:54:17Z
