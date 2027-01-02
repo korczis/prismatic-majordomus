@@ -34,6 +34,30 @@ mj_runs node || skip "$(mj_runs_why node)"
 unset MAJORDOMUS_HTTP_HOST
 OUTER="${MJ_JS_COVERAGE_DIR:-}"
 FX="$ROOT/test/fixtures/ui-implement"
+# Make the last write after SIGTERM deterministic, even on a fast machine.
+server_step="$FX/steps/50-a-reload-a-late-viewer-and-a-restart-replay-the-run.mjs"
+node --input-type=module - "$server_step" <<'JS' || exit 1
+import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
+import { pathToFileURL } from 'node:url';
+const { stopServer } = await import(pathToFileURL(process.argv[2]));
+const child = new EventEmitter();
+const events = [];
+child.exitCode = child.signalCode = null;
+child.stdin = { end: () => events.push('end') };
+child.kill = (signal) => {
+  events.push(signal);
+  setImmediate(() => {
+    events.push('last write');
+    child.signalCode = signal;
+    child.emit('exit', null, signal);
+  });
+};
+await stopServer({ WAIT: 5000 }, { child });
+assert.deepEqual(events, ['end', 'SIGTERM', 'last write']);
+await stopServer({ WAIT: 5000 }, { child });
+assert.equal(events.length, 3);
+JS
 . "$FX/fixture.sh"
 ui_implement_fixture
 

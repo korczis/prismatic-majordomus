@@ -14,6 +14,7 @@
 // started again: I0001's page shows its kept lines, then `unknown_outcome`, and nothing ran it
 // again.
 import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -57,6 +58,15 @@ export function serve(w, root, env) {
       reject(new Error(`the step's server exited ${code}: ${said}`));
     });
   });
+}
+
+// The server can still write runtime state after SIGTERM. Wait before removing its checkout.
+export async function stopServer(w, { child }) {
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  const exited = once(child, 'exit', { signal: AbortSignal.timeout(w.WAIT) });
+  child.stdin.end();
+  child.kill('SIGTERM');
+  await exited;
 }
 
 // what a person's confirmed Implement sends, from the server's own origin
@@ -180,9 +190,7 @@ export async function walk(w) {
     // server reconnects to nothing, and that refusal would be read as the next step's error
     await page.goto('about:blank');
   } finally {
-    own.child.removeAllListeners('exit');
-    own.child.stdin.end();
-    own.child.kill('SIGTERM');
+    await stopServer(w, own);
     rmSync(join(root, '..'), { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 }

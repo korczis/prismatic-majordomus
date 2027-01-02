@@ -10,12 +10,11 @@
 // The viewer's run names the node that runs it, offers no Cancel and no Deliver, and a cancel
 // sent to the viewer's node is refused by name while the run is not touched.
 import { randomBytes, createPrivateKey, createPublicKey } from 'node:crypto';
-import { once } from 'node:events';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { serve } from './50-a-reload-a-late-viewer-and-a-restart-replay-the-run.mjs';
+import { serve, stopServer } from './50-a-reload-a-late-viewer-and-a-restart-replay-the-run.mjs';
 
 export const says = 'a second node followed the run through its own trusted node: its page showed '
   + 'the same events in the same order as the origin\'s, named the node running it, offered no '
@@ -158,14 +157,7 @@ export async function walk(w) {
     await here.close();
     await there.close();
   } finally {
-    // A server can still write to its checkout after SIGTERM. Let both exit before removal.
-    await Promise.all(servers.map(async ({ child }) => {
-      if (child.exitCode !== null || child.signalCode !== null) return;
-      const exited = once(child, 'exit', { signal: AbortSignal.timeout(w.WAIT) });
-      child.stdin.end();
-      child.kill('SIGTERM');
-      await exited;
-    }));
+    await Promise.all(servers.map((server) => stopServer(w, server)));
     rmSync(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 }
