@@ -11,7 +11,11 @@
 mod common;
 
 use common::{Fixture, Served};
+use majordomus_cli::capability::builtin::health::LIVE_PATH;
 use majordomus_cli::capability::builtin::server::{local_half, standing_at, ServerStanding};
+use majordomus_cli::lease::{self, LeaseFile};
+use majordomus_cli::repository::identity;
+use majordomus_cli::Repository;
 use serde_json::{json, Value};
 
 /// The check the report carries under `id`, or a failure naming what it did carry.
@@ -34,6 +38,30 @@ fn rank(status: &Value) -> u8 {
         "unknown" => 3,
         other => panic!("unknown health status {other}"),
     }
+}
+
+/// The liveness route of a real server names the checkout, the leaseholder and the lease it
+/// holds, by the digest of its token and never by the token; the probe accepts it for that
+/// lease and refuses it for any other (I2700).
+#[test]
+fn a_served_checkout_names_its_lease_on_the_liveness_route() {
+    let f = Fixture::new();
+    let s = Served::start(&f.root(), &[]);
+    let repo = Repository::discover(&f.root()).expect("the fixture is a repository");
+    let read = LeaseFile::read(&lease::lease_path(&repo));
+    let token = &read.document().expect("the server's lease").token;
+
+    let (status, live) = s.get(LIVE_PATH);
+    assert_eq!(status, 200, "{live}");
+    assert_eq!(live["repository_id"], identity(repo.root()));
+    assert_eq!(live[lease::LEASEHOLDER_KEY], true, "{live}");
+    assert_eq!(live["lease_digest"], lease::token_digest(token));
+    assert!(!live.to_string().contains(token.as_str()), "{live}");
+
+    let url = format!("http://{}", s.address);
+    assert!(lease::probe(&url, repo.root(), Some(token)));
+    assert!(!lease::probe(&url, repo.root(), Some("another-lease")));
+    assert_eq!(lease::serving(&repo), Some(url));
 }
 
 /// A running server reports itself, with the address it answers on and the version it

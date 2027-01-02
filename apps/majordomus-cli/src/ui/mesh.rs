@@ -393,6 +393,7 @@ fn inspector(name: &str, machines: &[Value], peers: &Answer, events: &Answer, kn
                 .child(el("td").child(word_badge(&text(r, "liveness"))))
                 .child(el("td").class("mj-ui-mono mj-ui-dim").text(beat))
                 .child(el("td").class("mj-ui-mono").text(sessions.to_string()))
+                .child(el("td").class("mj-ui-mono").text(instances(r)))
         })
         .collect::<Vec<_>>();
     let session_rows = runtimes
@@ -472,7 +473,13 @@ fn inspector(name: &str, machines: &[Value], peers: &Answer, events: &Answer, kn
             ),
         )
         .child(table(
-            &["Runtime", "Liveness", "Last beat", "Active sessions"],
+            &[
+                "Runtime",
+                "Liveness",
+                "Last beat",
+                "Active sessions",
+                "Live instances",
+            ],
             runtime_rows,
             "It runs no runtime the mesh knows.",
         ))
@@ -490,6 +497,32 @@ fn inspector(name: &str, machines: &[Value], peers: &Answer, events: &Answer, kn
         &[peers, events],
     )
     .attr("id", "node")
+}
+
+/// The live instances of a runtime, as this runtime's link to it knows them: each by its
+/// short id with the endpoints it spoke from. Two of them are two processes serving one
+/// checkout, which `mesh doctor`'s `instances` check fails on (I3606); a runtime with no
+/// link says so, because only a link sees an instance.
+fn instances(runtime: &Value) -> String {
+    let Some(list) = runtime.pointer("/link/instances").and_then(Value::as_array) else {
+        return "no link".into();
+    };
+    list.iter()
+        .map(|i| {
+            let id = short(&text(i, "instance"));
+            let endpoints: Vec<&str> = i
+                .get("endpoints")
+                .and_then(Value::as_array)
+                .map(|e| e.iter().filter_map(Value::as_str).collect())
+                .unwrap_or_default();
+            if endpoints.is_empty() {
+                id
+            } else {
+                format!("{id} ({})", endpoints.join(", "))
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" · ")
 }
 
 /// The journal's latest events, newest first; with `node`, only the streams of that node.
@@ -790,7 +823,18 @@ mod tests {
                         "node": "88bb",
                         "name": "attic",
                         "local": false,
-                        "runtimes": [{ "runtime": "88bb-r3", "liveness": "gone", "sessions": [] }]
+                        "runtimes": [{
+                            "runtime": "88bb-r3",
+                            "liveness": "gone",
+                            "sessions": [],
+                            "link": {
+                                "instances": [
+                                    { "instance": "88bb-r3-i1", "endpoints": ["192.0.2.7:7000"] },
+                                    { "instance": "88bb-r3-i2", "endpoints": ["192.0.2.7:7001"] },
+                                    { "instance": "88bb-r3-i3", "endpoints": [] }
+                                ]
+                            }
+                        }]
                     },
                     { "node": "99cc", "name": "ghost" }
                 ],
@@ -1039,6 +1083,37 @@ mod tests {
             !inspector.contains("r9"),
             "another machine's event is not this machine's: {inspector}"
         );
+    }
+
+    /// Two processes serving one checkout are two live instances of its runtime: the
+    /// inspector names both, each with the endpoint it spoke from, and a runtime this one has
+    /// no link to says so rather than counting one (I3606).
+    #[test]
+    fn a_doubled_runtime_names_both_instances() {
+        let html = render(
+            &peers(),
+            &events(),
+            &claims(),
+            Some("attic"),
+            &Known::default(),
+        )
+        .main
+        .render();
+        assert!(html.contains("Live instances"), "{html}");
+        assert!(
+            html.contains("i1 (192.0.2.7:7000) · i2 (192.0.2.7:7001) · i3"),
+            "each instance with its endpoints, and one with none by its id alone: {html}"
+        );
+        let studio = render(
+            &peers(),
+            &events(),
+            &claims(),
+            Some("studio"),
+            &Known::default(),
+        )
+        .main
+        .render();
+        assert!(studio.contains("no link"), "{studio}");
     }
 
     /// A session that beat says beside its name how long ago its worker last made progress

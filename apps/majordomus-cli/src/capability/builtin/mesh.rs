@@ -315,6 +315,9 @@ fn mesh_doctor_on(
             cooperation.own_exclusive_claims(),
             &cooperation.peers(),
         ));
+        report.checks.push(crate::mesh::doctor::instances_check(
+            &cooperation.doubled_instances(),
+        ));
     }
     if input.build_host {
         let policy = crate::mesh::cache_provision::Policy::declared();
