@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Who may reach this server from another host (I5155)."><title>majordomus_cli::http::access - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-1ed95124.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="majordomus_cli" data-themes="" data-resource-suffix="" data-rustdoc-version="1.98.1 (48a229cea 2026-09-01)" data-channel="1.98.1" data-search-js="search-9944d736.js" data-stringdex-js="stringdex-2da4960a.js" data-settings-js="settings-170eb4bf.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-417ebf0a.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-f7c3ffd8.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module access</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../majordomus_cli/index.html">majordomus_<wbr>cli</a><span class="version">1.6.0</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module access</a></h2><h3><a href="#structs">Module Items</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#constants" title="Constants">Constants</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In majordomus_<wbr>cli::<wbr>http</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">majordomus_cli</a>::<wbr><a href="../index.html">http</a></div><h1>Module <span>access</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/majordomus_cli/http/access.rs.html#1-572">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Who may reach this server from another host (I5155).</p>
+<p>A caller on this machine (loopback, or a request built in this process) is answered as
+before, and so is a caller on this machine’s local network: a peer in the private IPv4
+ranges of RFC 1918, IPv4 link-local <code>169.254.0.0/16</code>, the IPv6 unique local range
+<code>fc00::/7</code> or IPv6 link-local <code>fe80::/10</code> (owner decision 2026-12-19: “LAN allowed,
+outside refused”). Such a caller is still another host’s: it reads, and a capability that
+refuses a remote caller (<code>admits_remote</code>) still refuses it.</p>
+<p>A caller beyond the local network is answered only when it presents the access token this
+process was started with, as <code>Authorization: Bearer &lt;token&gt;</code>, or when it asks for one of
+the few routes that must answer a stranger:</p>
+<ul>
+<li>liveness and readiness, which a platform polls and which carry no repository data;</li>
+<li>the mesh routes whose input is a signed message the handler verifies against the
+declaration’s trusted keys (<code>mesh.register</code>, <code>mesh.link.hello</code>, <code>mesh.link.sync</code> and
+<code>mesh.link.relay</code>). Peers can discover one another and communicate without a bearer token.</li>
+</ul>
+<p>Everything else (the API, <code>/mcp</code>, the UI, the Cockpit, the generated directories, the
+home page, OpenAPI and Swagger) is refused to it with 401. A process started with no token
+therefore serves the internet nothing but those routes: the default is closed, and binding
+<code>0.0.0.0</code> no longer hands the read surface to whoever can reach the port.</p>
+<p>The caller is judged by the socket’s peer address and nothing it says about itself. A
+forwarding header (<code>Forwarded</code>, <code>X-Forwarded-For</code>, <code>X-Real-IP</code>) never admits anyone: a
+request that carries one came through a proxy, so whoever sent it is a stranger, however
+local the proxy’s own address and whatever address the header names.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>majordomus_cli::http::access::Access;
+<span class="kw">use </span>majordomus_cli::http::Request;
+<span class="kw">let </span>token = <span class="string">"t"</span>.repeat(<span class="number">32</span>);
+<span class="kw">let </span>access = Access::with_token(<span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span>token)).unwrap();
+<span class="kw">let </span>from = |peer: <span class="kw-2">&amp;</span>str, headers: <span class="kw-2">&amp;</span>[(<span class="kw-2">&amp;</span>str, <span class="kw-2">&amp;</span>str)]| {
+    Request::parse_target(<span class="string">"GET"</span>, <span class="string">"/ui/"</span>, <span class="macro">vec!</span>[])
+        .with_headers(headers.iter().map(|(n, v)| (n.to_string(), v.to_string())).collect())
+        .with_remote(<span class="prelude-val">Some</span>(peer.parse().unwrap()))
+};
+<span class="comment">// this machine and its LAN: no token
+</span><span class="macro">assert!</span>(!access.stranger(<span class="kw-2">&amp;</span>from(<span class="string">"127.0.0.1"</span>, <span class="kw-2">&amp;</span>[])));
+<span class="macro">assert!</span>(!access.stranger(<span class="kw-2">&amp;</span>from(<span class="string">"192.168.1.20"</span>, <span class="kw-2">&amp;</span>[])));
+<span class="comment">// beyond the LAN: the token, or 401
+</span><span class="macro">assert!</span>(access.stranger(<span class="kw-2">&amp;</span>from(<span class="string">"203.0.113.9"</span>, <span class="kw-2">&amp;</span>[])));
+<span class="kw">let </span>bearer = <span class="macro">format!</span>(<span class="string">"Bearer {token}"</span>);
+<span class="macro">assert!</span>(!access.stranger(<span class="kw-2">&amp;</span>from(<span class="string">"203.0.113.9"</span>, <span class="kw-2">&amp;</span>[(<span class="string">"Authorization"</span>, bearer.as_str())])));
+<span class="macro">assert_eq!</span>(access.refusal().status, <span class="number">401</span>);
+<span class="comment">// a header claiming the LAN admits nobody
+</span><span class="macro">assert!</span>(access.stranger(<span class="kw-2">&amp;</span>from(<span class="string">"203.0.113.9"</span>, <span class="kw-2">&amp;</span>[(<span class="string">"X-Forwarded-For"</span>, <span class="string">"192.168.1.20"</span>)])));
+<span class="macro">assert!</span>(access.stranger(<span class="kw-2">&amp;</span>from(<span class="string">"192.168.1.30"</span>, <span class="kw-2">&amp;</span>[(<span class="string">"X-Forwarded-For"</span>, <span class="string">"192.168.1.20"</span>)])));</code></pre></div>
+<p>On 2026-12-12 the hosted hub answered unauthenticated internet callers on every one of
+those surfaces, and its provider scaled it to zero
+(<code>.ai/repo/knowledge/curated/the-hosted-hub-was-exposed-and-its-key-revoked.md</code>). This
+module is the gate that was missing. The token authorises reading only: a capability
+that refuses a remote caller (<code>admits_remote</code>) still refuses one that holds the token.</p>
+</div></details><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.Access.html" title="struct majordomus_cli::http::access::Access">Access</a></dt><dd>The access policy of one server process: the token it accepts from another host, if any.</dd></dl><h2 id="constants" class="section-header">Constants<a href="#constants" class="anchor">§</a></h2><dl class="item-table"><dt><a class="constant" href="constant.BEHIND_PROXY_ENV.html" title="constant majordomus_cli::http::access::BEHIND_PROXY_ENV">BEHIND_<wbr>PROXY_<wbr>ENV</a></dt><dd>Set to <code>1</code> when this process is reached through a proxy on this machine or its network that
+does not add a forwarding header: every caller is then a stranger, loopback and the local
+network included.</dd><dt><a class="constant" href="constant.FORWARDING_HEADERS.html" title="constant majordomus_cli::http::access::FORWARDING_HEADERS">FORWARDING_<wbr>HEADERS</a></dt><dd>The headers a forwarding proxy adds. A request that carries one came through a proxy, and
+whoever sent it is on another host whatever the socket says: a reverse proxy on this
+machine (nginx on <code>127.0.0.1</code>, a tunnel, a sidecar) would otherwise make every internet
+caller look like this machine (I5155 review).</dd><dt><a class="constant" href="constant.MIN_TOKEN_BYTES.html" title="constant majordomus_cli::http::access::MIN_TOKEN_BYTES">MIN_<wbr>TOKEN_<wbr>BYTES</a></dt><dd>The shortest token accepted: 32 bytes, the size of <code>openssl rand -hex 16</code> and well
+past what an online guess can reach.</dd><dt><a class="constant" href="constant.OPEN_CAPABILITIES.html" title="constant majordomus_cli::http::access::OPEN_CAPABILITIES">OPEN_<wbr>CAPABILITIES</a></dt><dd>The capabilities a caller on another host reaches without a token, besides those whose
+input is signed: what a platform’s health check polls.</dd><dt><a class="constant" href="constant.ROBOTS_PATH.html" title="constant majordomus_cli::http::access::ROBOTS_PATH">ROBOTS_<wbr>PATH</a></dt><dd>The path <a href="constant.ROBOTS_TXT.html" title="constant majordomus_cli::http::access::ROBOTS_TXT"><code>ROBOTS_TXT</code></a> is served at, to every caller.</dd><dt><a class="constant" href="constant.ROBOTS_TXT.html" title="constant majordomus_cli::http::access::ROBOTS_TXT">ROBOTS_<wbr>TXT</a></dt><dd>The body of <code>/robots.txt</code>: nothing here is for a crawler.</dd><dt><a class="constant" href="constant.TAILNET_IPV6_PREFIX.html" title="constant majordomus_cli::http::access::TAILNET_IPV6_PREFIX">TAILNET_<wbr>IPV6_<wbr>PREFIX</a></dt><dd>The first three segments of Tailscale’s IPv6 prefix, <code>fd7a:115c:a1e0::/48</code>. It lies inside
+the unique local range <code>fc00::/7</code>, and a tailnet peer is not on the LAN: it needs the token
+on IPv6 as on IPv4 (<code>100.64.0.0/10</code>).</dd><dt><a class="constant" href="constant.TOKEN_ENV.html" title="constant majordomus_cli::http::access::TOKEN_ENV">TOKEN_<wbr>ENV</a></dt><dd>The environment variable the token is read from. Set it from the machine’s secret store
+(the macOS Keychain through direnv, or the platform’s secret config); it is never a
+field of a tracked file.</dd></dl><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.constant_time_eq.html" title="fn majordomus_cli::http::access::constant_time_eq">constant_<wbr>time_<wbr>eq</a></dt><dd>Compare two byte strings in time that depends on their lengths only, never on where they
+first differ.</dd><dt><a class="fn" href="fn.is_local_network.html" title="fn majordomus_cli::http::access::is_local_network">is_<wbr>local_<wbr>network</a></dt><dd>Whether <code>ip</code> is this machine or on its local network, the peers the owner admits without
+the access token (decision 2026-12-19): loopback, the private IPv4 ranges of RFC 1918
+(<code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>), IPv4 link-local <code>169.254.0.0/16</code>, the
+IPv6 unique local range <code>fc00::/7</code> and IPv6 link-local <code>fe80::/10</code>, in either family and in
+the IPv4-mapped IPv6 form a dual-stack socket reports. The tailnet is not the LAN, on
+either family: its IPv4 range (<code>100.64.0.0/10</code>, shared address space) is not private, and
+its IPv6 prefix <a href="constant.TAILNET_IPV6_PREFIX.html" title="constant majordomus_cli::http::access::TAILNET_IPV6_PREFIX"><code>TAILNET_IPV6_PREFIX</code></a> is cut out of <code>fc00::/7</code>, so one peer is never
+admitted by one family and refused by the other. Every public address is not local either.</dd></dl></section></div></main></body></html>

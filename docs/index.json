@@ -2,17 +2,17 @@
  "schema": 1,
  "generated_by": "scripts/lib/docs-index.mjs",
  "build": {
-  "commit": "a728ca66812223cbb4f1b149bf6aca26012482e8",
+  "commit": "59d6a2d8efc21baee55d879556efcad83ade4223",
   "source_version": "1.6.0",
-  "registry_fingerprint": "4531353ecdbbe11032cf51b7ecb4790f8d27f71802c61b04be6cf06fb2f9af9c"
+  "registry_fingerprint": "b241dd58594b2c38bde43825a361975969592e2327f22ee9cb71d3de3cdda3aa"
  },
  "counts": {
-  "pages": 7257,
-  "capabilities": 4549,
+  "pages": 7264,
+  "capabilities": 4554,
   "cli_commands": 141,
   "http_routes": 233,
   "mcp_tools": 228,
-  "mcp_resources": 4356,
+  "mcp_resources": 4361,
   "modules": 99
  },
  "kinds": [
@@ -158,7 +158,7 @@
    "route": "/plan/",
    "title": null,
    "reason": null,
-   "count": 1532
+   "count": 1535
   },
   {
    "kind": "knowledge",
@@ -270,7 +270,7 @@
    "route": null,
    "title": null,
    "reason": "A test object is a case file. What it proves is published — on /guarantees/ for the claim and on the rule's own page for the rule — and that is the direction a reader asks in.",
-   "count": 789
+   "count": 791
   },
   {
    "kind": "use-case",
@@ -3905,7 +3905,7 @@
   {
    "route": "/cs/docs/api/proceed/",
    "title": "HTTP API: proceed",
-   "description": "The decision a session starts from (ADR 0177): the issue to take, every READY issue it passed over with the constraint that issue failed and the hold that failed it, and the terms of the order, composed from the plan, every checkout's board and every linked machine's live claims. Writes nothing.",
+   "description": "The decision a session starts from (ADR 0177): the issue to take, every READY issue it passed over with the constraint that issue failed and the hold that failed it, and the terms of the order, composed from the plan, every checkout's board, every linked machine's live claims and the work in flight plan.delivery finds. Writes nothing.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -16329,6 +16329,12 @@
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
+   "route": "/cs/plan/i4562/",
+   "title": "I4562 — proceed never hands out an issue already in flight on a pushed branch or an open pull request",
+   "description": "proceed.plan and proceed.step hold an issue that plan.delivery finds at stage branch or pr_open as held by the work in flight, naming the branch or the pull request, whether or not its author still holds a live mesh claim or a board announcement.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
    "route": "/cs/plan/i4565/",
    "title": "I4565 — The kit licence judge starts its git through the busy retry, so a stand-in git written a moment ago is waited for, not failed",
    "description": "Every start of git in design::licence (git_out, git_ok and the cat-file --batch child) goes through crate::process::retrying_busy, so a test's stand-in git that another test thread's forked child still holds open no longer fails the judge with ETXTBSY.",
@@ -17778,6 +17784,18 @@
    "route": "/cs/plan/i5153/",
    "title": "I5153 — The generation refusal names the untracked files of the crate, and the crate's CI artifact directory is ignored",
    "description": "When an executable is refused as not of this tree's generation because the crate holds untracked files, the reason names those files, at most three of them with their count, on every path that prints mj_rust_same_generation's reason.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5155/",
+   "title": "I5155 — A caller beyond the local network without the access token reaches only the health and the signed mesh routes",
+   "description": "One gate at the top of Router::handle (apps/majordomus-cli/src/http/router.rs): a request whose socket peer is neither loopback nor on the local network (RFC 1918 IPv4, IPv4 link-local 169.254.0.0/16, IPv6 unique local fc00::/7 less the tailnet's fd7a:115c:a1e0::/48, IPv6 link-local fe80::/10), or that carries a forwarding header, and that does not present MAJORDOMUS_HTTP_TOKEN as Authorization: Bearer is answered 401 unless its route belongs to health.live, health.ready or a capability whose input is signed (mesh.register, mesh.link.hello, mesh.link.sync, mesh.link.relay). The token is read once at SharedServer::start (src/shared.rs) by src/http/access.rs; a token shorter than 32 bytes stops the start. Every response carries X-Robots-Tag: noindex, nofollow and /robots.txt disallows everything.",
+   "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
+  },
+  {
+   "route": "/cs/plan/i5156/",
+   "title": "I5156 — A token holder on another host is refused every read the deny-list missed: the blackboard, MCP resources, objects.get, the observatory and dashboard pages, and the queries that run git or gh",
+   "description": "Close, behind the I5155 gate, the bypasses the 2026-12-12 audit found: blackboard.snapshot (and brief.session, plan.flight, guard.edit, reasoning.*, proceed.* where they embed mesh state) answers a remote caller without the mesh sections or not at all; MCP resources/read and objects.get pass the caller's remoteness to resolve(), so a local-only capability behind a resource URI is refused; the /ui/observatory and dashboard pages are gated by the policy of the capabilities they read, not a hand-typed page list; integration.* queries that run git fetch, git ls-remote or gh carry an effect class that admits_remote refuses; and remote requests are rate-limited per address. Residuals of the I5155 review: mesh.register answers an untrusted registrant this node's signed advertisement (endpoints, tailnet addresses, name; ADR 0220 decision 5) and admits it to a registry an untrusted flood can churn; mesh.link.hello names the served repository id before it checks trust, and not_active returns the cooperation reason to strangers; the router resolves the generation before the gate, so a stranger can wait on a reload; MAJORDOMUS_HTTP_TOKEN and MAJORDOMUS_MESH_NODE_SEED are inherited by every child process.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -19655,7 +19673,7 @@
   {
    "route": "/cs/registry/capabilities/proceed-plan/",
    "title": "proceed.plan",
-   "description": "The READY issues in the plan's hand-out order (the asked milestone first, then wave, priority and id, as plan.next), each refused when another worker holds it: a live mesh claim names it as its issue or a hold claims its record (claimed), a board or mesh announcement names its id as a word of its own (named, quoted beside it), or a live exclusive mesh claim of another session meets its scope (scope_held); advisory holds over its scope are listed as shared_with and refuse nothing. The first issue nothing refuses is selected, with what it unblocks, what finishes it and the commands that take it; reason says why in one sentence, and sources whether the board and the mesh could be read. A decision that could not read the board, or a declared mesh, is provisional and gives no commands. The caller's own session (its mesh claims on this runtime, and its board announcements) is never held against it; a session of the same name on another runtime is another worker. Composed by the server holding this checkout's lease, which holds the board and the mesh; the command line asks it. Writes nothing.",
+   "description": "The READY issues in the plan's hand-out order (the asked milestone first, then wave, priority and id, as plan.next), each refused when another worker holds it: a live mesh claim names it as its issue or a hold claims its record (claimed), a board or mesh announcement names its id as a word of its own (named, quoted beside it), a live exclusive mesh claim of another session meets its scope (scope_held), or plan.delivery places it at stage branch or pr_open on a branch or an open pull request that is not the caller's (in_flight, naming the pull request and its head or the branch and its commit, whether or not its author still holds a claim); advisory holds over its scope are listed as shared_with and refuse nothing. The first issue nothing refuses is selected, with what it unblocks, what finishes it and the commands that take it; reason says why in one sentence, and sources whether the plan, the board, the mesh and the delivery could be read. A decision that could not read the board, a declared mesh, or the delivery at all (plan.delivery did not answer, or neither its branches nor its forge were read), is provisional and gives no commands; a delivery read in part (a forge never observed from this checkout) is partial, names what it missed, and still decides with the holds it read. The caller's own session (its mesh claims on this runtime, its board announcements, and the branch checked out where the decision is composed or on its board peer's checkout) is never held against it; a session of the same name on another runtime is another worker. Composed by the server holding this checkout's lease, which holds the board and the mesh; the command line asks it. Writes nothing.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -20321,7 +20339,7 @@
   {
    "route": "/cs/registry/modules/proceed/",
    "title": "What a session proceeds with",
-   "description": "The decision a session starts from (ADR 0177): the issue to take, every READY issue it passed over with the constraint that issue failed and the hold that failed it, and the terms of the order, composed from the plan, every checkout's board and every linked machine's live claims. Writes nothing.",
+   "description": "The decision a session starts from (ADR 0177): the issue to take, every READY issue it passed over with the constraint that issue failed and the hold that failed it, and the terms of the order, composed from the plan, every checkout's board, every linked machine's live claims and the work in flight plan.delivery finds. Writes nothing.",
    "section": "Prismatic Majordomus — Vaši AI agenti říkají, že je práce hotová. Majordomus je přiměje to dokázat"
   },
   {
@@ -23453,7 +23471,7 @@
   {
    "route": "/docs/api/proceed/",
    "title": "HTTP API: proceed",
-   "description": "The decision a session starts from (ADR 0177): the issue to take, every READY issue it passed over with the constraint that issue failed and the hold that failed it, and the terms of the order, composed from the plan, every checkout's board and every linked machine's live claims. Writes nothing.",
+   "description": "The decision a session starts from (ADR 0177): the issue to take, every READY issue it passed over with the constraint that issue failed and the hold that failed it, and the terms of the order, composed from the plan, every checkout's board, every linked machine's live claims and the work in flight plan.delivery finds. Writes nothing.",
    "section": "Documentation"
   },
   {
@@ -35877,6 +35895,12 @@
    "section": "The plan"
   },
   {
+   "route": "/plan/i4562/",
+   "title": "I4562 — proceed never hands out an issue already in flight on a pushed branch or an open pull request",
+   "description": "proceed.plan and proceed.step hold an issue that plan.delivery finds at stage branch or pr_open as held by the work in flight, naming the branch or the pull request, whether or not its author still holds a live mesh claim or a board announcement.",
+   "section": "The plan"
+  },
+  {
    "route": "/plan/i4565/",
    "title": "I4565 — The kit licence judge starts its git through the busy retry, so a stand-in git written a moment ago is waited for, not failed",
    "description": "Every start of git in design::licence (git_out, git_ok and the cat-file --batch child) goes through crate::process::retrying_busy, so a test's stand-in git that another test thread's forked child still holds open no longer fails the judge with ETXTBSY.",
@@ -37326,6 +37350,18 @@
    "route": "/plan/i5153/",
    "title": "I5153 — The generation refusal names the untracked files of the crate, and the crate's CI artifact directory is ignored",
    "description": "When an executable is refused as not of this tree's generation because the crate holds untracked files, the reason names those files, at most three of them with their count, on every path that prints mj_rust_same_generation's reason.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5155/",
+   "title": "I5155 — A caller beyond the local network without the access token reaches only the health and the signed mesh routes",
+   "description": "One gate at the top of Router::handle (apps/majordomus-cli/src/http/router.rs): a request whose socket peer is neither loopback nor on the local network (RFC 1918 IPv4, IPv4 link-local 169.254.0.0/16, IPv6 unique local fc00::/7 less the tailnet's fd7a:115c:a1e0::/48, IPv6 link-local fe80::/10), or that carries a forwarding header, and that does not present MAJORDOMUS_HTTP_TOKEN as Authorization: Bearer is answered 401 unless its route belongs to health.live, health.ready or a capability whose input is signed (mesh.register, mesh.link.hello, mesh.link.sync, mesh.link.relay). The token is read once at SharedServer::start (src/shared.rs) by src/http/access.rs; a token shorter than 32 bytes stops the start. Every response carries X-Robots-Tag: noindex, nofollow and /robots.txt disallows everything.",
+   "section": "The plan"
+  },
+  {
+   "route": "/plan/i5156/",
+   "title": "I5156 — A token holder on another host is refused every read the deny-list missed: the blackboard, MCP resources, objects.get, the observatory and dashboard pages, and the queries that run git or gh",
+   "description": "Close, behind the I5155 gate, the bypasses the 2026-12-12 audit found: blackboard.snapshot (and brief.session, plan.flight, guard.edit, reasoning.*, proceed.* where they embed mesh state) answers a remote caller without the mesh sections or not at all; MCP resources/read and objects.get pass the caller's remoteness to resolve(), so a local-only capability behind a resource URI is refused; the /ui/observatory and dashboard pages are gated by the policy of the capabilities they read, not a hand-typed page list; integration.* queries that run git fetch, git ls-remote or gh carry an effect class that admits_remote refuses; and remote requests are rate-limited per address. Residuals of the I5155 review: mesh.register answers an untrusted registrant this node's signed advertisement (endpoints, tailnet addresses, name; ADR 0220 decision 5) and admits it to a registry an untrusted flood can churn; mesh.link.hello names the served repository id before it checks trust, and not_active returns the cooperation reason to strangers; the router resolves the generation before the gate, so a stranger can wait on a reload; MAJORDOMUS_HTTP_TOKEN and MAJORDOMUS_MESH_NODE_SEED are inherited by every child process.",
    "section": "The plan"
   },
   {
@@ -39203,7 +39239,7 @@
   {
    "route": "/registry/capabilities/proceed-plan/",
    "title": "proceed.plan",
-   "description": "The READY issues in the plan's hand-out order (the asked milestone first, then wave, priority and id, as plan.next), each refused when another worker holds it: a live mesh claim names it as its issue or a hold claims its record (claimed), a board or mesh announcement names its id as a word of its own (named, quoted beside it), or a live exclusive mesh claim of another session meets its scope (scope_held); advisory holds over its scope are listed as shared_with and refuse nothing. The first issue nothing refuses is selected, with what it unblocks, what finishes it and the commands that take it; reason says why in one sentence, and sources whether the board and the mesh could be read. A decision that could not read the board, or a declared mesh, is provisional and gives no commands. The caller's own session (its mesh claims on this runtime, and its board announcements) is never held against it; a session of the same name on another runtime is another worker. Composed by the server holding this checkout's lease, which holds the board and the mesh; the command line asks it. Writes nothing.",
+   "description": "The READY issues in the plan's hand-out order (the asked milestone first, then wave, priority and id, as plan.next), each refused when another worker holds it: a live mesh claim names it as its issue or a hold claims its record (claimed), a board or mesh announcement names its id as a word of its own (named, quoted beside it), a live exclusive mesh claim of another session meets its scope (scope_held), or plan.delivery places it at stage branch or pr_open on a branch or an open pull request that is not the caller's (in_flight, naming the pull request and its head or the branch and its commit, whether or not its author still holds a claim); advisory holds over its scope are listed as shared_with and refuse nothing. The first issue nothing refuses is selected, with what it unblocks, what finishes it and the commands that take it; reason says why in one sentence, and sources whether the plan, the board, the mesh and the delivery could be read. A decision that could not read the board, a declared mesh, or the delivery at all (plan.delivery did not answer, or neither its branches nor its forge were read), is provisional and gives no commands; a delivery read in part (a forge never observed from this checkout) is partial, names what it missed, and still decides with the holds it read. The caller's own session (its mesh claims on this runtime, its board announcements, and the branch checked out where the decision is composed or on its board peer's checkout) is never held against it; a session of the same name on another runtime is another worker. Composed by the server holding this checkout's lease, which holds the board and the mesh; the command line asks it. Writes nothing.",
    "section": "Registry"
   },
   {
@@ -39869,7 +39905,7 @@
   {
    "route": "/registry/modules/proceed/",
    "title": "What a session proceeds with",
-   "description": "The decision a session starts from (ADR 0177): the issue to take, every READY issue it passed over with the constraint that issue failed and the hold that failed it, and the terms of the order, composed from the plan, every checkout's board and every linked machine's live claims. Writes nothing.",
+   "description": "The decision a session starts from (ADR 0177): the issue to take, every READY issue it passed over with the constraint that issue failed and the hold that failed it, and the terms of the order, composed from the plan, every checkout's board, every linked machine's live claims and the work in flight plan.delivery finds. Writes nothing.",
    "section": "Registry"
   },
   {
@@ -41762,7 +41798,7 @@
   {
    "route": "/rustdoc/",
    "title": "majordomus-cli 1.6.0 — Rust API reference",
-   "description": "The rustdoc reference of majordomus-cli 1.6.0, built from commit a728ca66812223cbb4f1b149bf6aca26012482e8: the public items of the library and of the executable, and the source they were built from.",
+   "description": "The rustdoc reference of majordomus-cli 1.6.0, built from commit 59d6a2d8efc21baee55d879556efcad83ade4223: the public items of the library and of the executable, and the source they were built from.",
    "section": "majordomus-cli 1.6.0 — Rust API reference"
   },
   {
@@ -42639,6 +42675,12 @@
    "route": "/rustdoc/majordomus_cli/http/",
    "title": "majordomus_cli::http - Rust",
    "description": "The HTTP projection: the surfaces this repository exposes, resolved once and served.",
+   "section": "majordomus-cli 1.6.0 — Rust API reference"
+  },
+  {
+   "route": "/rustdoc/majordomus_cli/http/access/",
+   "title": "majordomus_cli::http::access - Rust",
+   "description": "Who may reach this server from another host (I5155).",
    "section": "majordomus-cli 1.6.0 — Rust API reference"
   },
   {

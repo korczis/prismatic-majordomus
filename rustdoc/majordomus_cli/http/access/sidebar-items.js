@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BEHIND_PROXY_ENV","FORWARDING_HEADERS","MIN_TOKEN_BYTES","OPEN_CAPABILITIES","ROBOTS_PATH","ROBOTS_TXT","TAILNET_IPV6_PREFIX","TOKEN_ENV"],"fn":["constant_time_eq","is_local_network"],"struct":["Access"]};
