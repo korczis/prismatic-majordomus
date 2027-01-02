@@ -1267,6 +1267,33 @@ mod tests {
         assert!(!pinned.view_without_waiting().1);
     }
 
+    /// The liveness route, which the lease probe asks, is answered while a rebuild runs and
+    /// the repository has moved: a server rebuilding its index is not a silent one (I2700).
+    #[test]
+    fn the_liveness_route_is_answered_while_the_index_is_rebuilt() {
+        let (fixture, live) = followed();
+        let live = Arc::new(live);
+        let router = crate::http::router::Router::new(Arc::clone(&live), "test");
+        let rebuilding = live.rebuilding.lock().expect("the rebuild");
+        Command::new("git")
+            .arg("-C")
+            .arg(fixture.root())
+            .args(["commit", "-q", "--allow-empty", "-m", "two"])
+            .output()
+            .expect("git");
+        let (said, heard) = std::sync::mpsc::channel();
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                let path = crate::capability::builtin::health::LIVE_PATH;
+                let asked = crate::http::router::Request::parse_target("GET", path, Vec::new());
+                let _ = said.send(router.handle(&asked).status);
+            });
+            let answered = heard.recv_timeout(std::time::Duration::from_secs(20));
+            drop(rebuilding);
+            assert_eq!(answered, Ok(200), "the probe waited for the rebuild");
+        });
+    }
+
     #[test]
     fn a_directory_that_is_not_a_work_tree_has_nothing_to_watch() {
         let plain = tempfile::tempdir().expect("a temporary directory");

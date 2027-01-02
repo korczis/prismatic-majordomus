@@ -677,6 +677,7 @@ pub fn converge_with(
         // wedged owner. The patience is the declared busy grace, and never more than what
         // is left of `wait` — a `wait` of zero, the shell prompt's, stays a single probe.
         let owner = file.document().map_or(0, |d| d.pid);
+        let token = file.document().map(|d| d.token.clone());
         let patience = if started {
             Duration::ZERO
         } else {
@@ -687,7 +688,7 @@ pub fn converge_with(
         let (standing, reason) = standing_of(
             &file,
             lease::file_age(&path),
-            |url| lease::probe_patiently(url, repo.root(), owner, patience),
+            |url| lease::probe_patiently(url, repo.root(), owner, token.as_deref(), patience),
             crate::VERSION,
         );
         record_if_gone(repo.root(), &repo.local_path(), standing, &file);
@@ -1052,7 +1053,7 @@ fn stop(repo: &Repository, wait: Duration) -> Result<u8> {
         )?;
         return Ok(10);
     };
-    if !lease::probe(&url, repo.root()) {
+    if !lease::probe(&url, repo.root(), Some(&doc.token)) {
         say(
             &mut out,
             format!(

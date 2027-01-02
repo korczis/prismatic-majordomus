@@ -42220,6 +42220,27 @@
                 "null"
               ],
               "description": "Whether that commit's tree carried uncommitted changes when this executable was built;\n`null` when the build did not know."
+            },
+            "repository_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Which checkout this process serves, as `crate::repository::identity` names it: the\ndigest of its root, never the path. The lease probe asks this route and compares it\nwith the identity of the checkout whose lease it read (I2700)."
+            },
+            "leaseholder": {
+              "type": [
+                "boolean",
+                "null"
+              ],
+              "description": "Whether this process still holds the lease of the checkout it serves: `false` once\nanother process took it over (`crate::lease::was_lost`). The same answer the index\ngives under `crate::lease::LEASEHOLDER_KEY`."
+            },
+            "lease_digest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The digest of the lease token this process holds (`crate::lease::token_digest`),\nnever the token itself; absent in a process that holds no lease. A probe that read a\nlease whose token digests to something else is answered by another process, and does\nnot take it for the leaseholder (I2700)."
             }
           },
           "required": [
@@ -58053,6 +58074,13 @@
                 "linked_at": {
                   "type": "string",
                   "description": "When the current link was established, RFC 3339."
+                },
+                "instances": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/InstanceView"
+                  },
+                  "description": "Every instance of the peer's runtime this runtime holds a link with, in order. One\nruntime is one checkout's server, so this names one instance; two name two processes\nserving that checkout at once, each with the endpoints it answers on (I3606)."
                 }
               },
               "required": [
@@ -58175,6 +58203,37 @@
                 }
               ],
               "description": "A link's standing, from this runtime's side. It is a statement about a connection and\nnever about the peer: a runtime reachable only through a third party is `Expired` here\nwhile its streams beat on everywhere, which is why claims follow streams and not this.\n\nThe variants are ordered by how far the link has fallen, so the worst link in a table\nis the maximum and a reader never has to rank them by hand.\n\n```\nuse majordomus_cli::mesh::cooperation::LinkState;\n\nlet table = [LinkState::Connected, LinkState::Unreachable, LinkState::Degraded];\nassert_eq!(table.iter().max(), Some(&LinkState::Unreachable), \"the worst link shows\");\nassert_eq!(serde_json::to_value(LinkState::Connected).unwrap(), \"connected\");\n```"
+            },
+            "InstanceView": {
+              "type": "object",
+              "properties": {
+                "instance": {
+                  "type": "string",
+                  "description": "The instance: one run of the runtime's server."
+                },
+                "endpoints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Where that process answers, from its card."
+                },
+                "inbound": {
+                  "type": "boolean",
+                  "description": "Whether it dials this runtime."
+                },
+                "outbound": {
+                  "type": "boolean",
+                  "description": "Whether this runtime's outbound link reaches it."
+                }
+              },
+              "required": [
+                "instance",
+                "endpoints",
+                "inbound",
+                "outbound"
+              ],
+              "description": "One live instance of a peer's runtime: the process, and how this runtime is linked to it.\n\n```\nuse majordomus_cli::mesh::cooperation::InstanceView;\nlet one = InstanceView { instance: \"i1\".into(), endpoints: vec![\"h:1\".into()], inbound: true, outbound: false };\nassert_eq!(serde_json::to_value(&one).unwrap()[\"endpoints\"][0], \"h:1\");\n```"
             },
             "RefusedView": {
               "type": "object",
@@ -62973,6 +63032,13 @@
                 "linked_at": {
                   "type": "string",
                   "description": "When the current link was established, RFC 3339."
+                },
+                "instances": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/InstanceView"
+                  },
+                  "description": "Every instance of the peer's runtime this runtime holds a link with, in order. One\nruntime is one checkout's server, so this names one instance; two name two processes\nserving that checkout at once, each with the endpoints it answers on (I3606)."
                 }
               },
               "required": [
@@ -63095,6 +63161,37 @@
                 }
               ],
               "description": "A link's standing, from this runtime's side. It is a statement about a connection and\nnever about the peer: a runtime reachable only through a third party is `Expired` here\nwhile its streams beat on everywhere, which is why claims follow streams and not this.\n\nThe variants are ordered by how far the link has fallen, so the worst link in a table\nis the maximum and a reader never has to rank them by hand.\n\n```\nuse majordomus_cli::mesh::cooperation::LinkState;\n\nlet table = [LinkState::Connected, LinkState::Unreachable, LinkState::Degraded];\nassert_eq!(table.iter().max(), Some(&LinkState::Unreachable), \"the worst link shows\");\nassert_eq!(serde_json::to_value(LinkState::Connected).unwrap(), \"connected\");\n```"
+            },
+            "InstanceView": {
+              "type": "object",
+              "properties": {
+                "instance": {
+                  "type": "string",
+                  "description": "The instance: one run of the runtime's server."
+                },
+                "endpoints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Where that process answers, from its card."
+                },
+                "inbound": {
+                  "type": "boolean",
+                  "description": "Whether it dials this runtime."
+                },
+                "outbound": {
+                  "type": "boolean",
+                  "description": "Whether this runtime's outbound link reaches it."
+                }
+              },
+              "required": [
+                "instance",
+                "endpoints",
+                "inbound",
+                "outbound"
+              ],
+              "description": "One live instance of a peer's runtime: the process, and how this runtime is linked to it.\n\n```\nuse majordomus_cli::mesh::cooperation::InstanceView;\nlet one = InstanceView { instance: \"i1\".into(), endpoints: vec![\"h:1\".into()], inbound: true, outbound: false };\nassert_eq!(serde_json::to_value(&one).unwrap()[\"endpoints\"][0], \"h:1\");\n```"
             },
             "MeshClaimBrief": {
               "type": "object",
@@ -64210,6 +64307,13 @@
                 "linked_at": {
                   "type": "string",
                   "description": "When the current link was established, RFC 3339."
+                },
+                "instances": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/InstanceView"
+                  },
+                  "description": "Every instance of the peer's runtime this runtime holds a link with, in order. One\nruntime is one checkout's server, so this names one instance; two name two processes\nserving that checkout at once, each with the endpoints it answers on (I3606)."
                 }
               },
               "required": [
@@ -64332,6 +64436,37 @@
                 }
               ],
               "description": "A link's standing, from this runtime's side. It is a statement about a connection and\nnever about the peer: a runtime reachable only through a third party is `Expired` here\nwhile its streams beat on everywhere, which is why claims follow streams and not this.\n\nThe variants are ordered by how far the link has fallen, so the worst link in a table\nis the maximum and a reader never has to rank them by hand.\n\n```\nuse majordomus_cli::mesh::cooperation::LinkState;\n\nlet table = [LinkState::Connected, LinkState::Unreachable, LinkState::Degraded];\nassert_eq!(table.iter().max(), Some(&LinkState::Unreachable), \"the worst link shows\");\nassert_eq!(serde_json::to_value(LinkState::Connected).unwrap(), \"connected\");\n```"
+            },
+            "InstanceView": {
+              "type": "object",
+              "properties": {
+                "instance": {
+                  "type": "string",
+                  "description": "The instance: one run of the runtime's server."
+                },
+                "endpoints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Where that process answers, from its card."
+                },
+                "inbound": {
+                  "type": "boolean",
+                  "description": "Whether it dials this runtime."
+                },
+                "outbound": {
+                  "type": "boolean",
+                  "description": "Whether this runtime's outbound link reaches it."
+                }
+              },
+              "required": [
+                "instance",
+                "endpoints",
+                "inbound",
+                "outbound"
+              ],
+              "description": "One live instance of a peer's runtime: the process, and how this runtime is linked to it.\n\n```\nuse majordomus_cli::mesh::cooperation::InstanceView;\nlet one = InstanceView { instance: \"i1\".into(), endpoints: vec![\"h:1\".into()], inbound: true, outbound: false };\nassert_eq!(serde_json::to_value(&one).unwrap()[\"endpoints\"][0], \"h:1\");\n```"
             },
             "MeshClaimBrief": {
               "type": "object",
